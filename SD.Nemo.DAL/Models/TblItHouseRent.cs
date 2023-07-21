@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace SD_Nemo_API.Data
+{
+    public partial class TblItHouseRent
+    {
+        [Key]
+        public Guid GuidItHouseRentId { get; set; }
+        public Guid GuidUtilityFinancialYearId { get; set; }
+        public Guid GuidEmployeeId { get; set; }
+        public DateTime DtRentalPeriodFrom { get; set; }
+        public DateTime? DRentalPeriodTo { get; set; }
+        public decimal DDeclaredRentPerMonth { get; set; }
+        public decimal? DActualRentPaid { get; set; }
+        public string TAddress { get; set; } = null!;
+        public string TLandlordName { get; set; } = null!;
+        public string TLandlordPan { get; set; } = null!;
+        public bool BMetroOrNonMetroCity { get; set; }
+
+        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
+    }
+}

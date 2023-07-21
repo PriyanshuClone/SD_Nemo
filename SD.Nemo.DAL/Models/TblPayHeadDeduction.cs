@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace SD_Nemo_API.Data
+{
+    public partial class TblPayHeadDeduction
+    {
+        public TblPayHeadDeduction()
+        {
+            TblEmployeeEsiDetails = new HashSet<TblEmployeeEsiDetail>();
+            TblEmployeeLoanRecoveries = new HashSet<TblEmployeeLoanRecovery>();
+            TblEmployeePfDetails = new HashSet<TblEmployeePfDetail>();
+            TblEmployeeVpfDetails = new HashSet<TblEmployeeVpfDetail>();
+        }
+
+        [Key]
+        public Guid GuidPayHeadDeductionId { get; set; }
+        public string TPayHeadDeductionName { get; set; } = null!;
+        public string? TPayHeadDeductionDisplayName { get; set; }
+
+        public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
+        public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }
+        public virtual ICollection<TblEmployeePfDetail> TblEmployeePfDetails { get; set; }
+        public virtual ICollection<TblEmployeeVpfDetail> TblEmployeeVpfDetails { get; set; }
+    }
+}

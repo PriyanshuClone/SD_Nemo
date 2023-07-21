@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace SD_Nemo_API.Data
+{
+    public partial class TblPayHeadTemplate
+    {
+        public TblPayHeadTemplate()
+        {
+            TblEmployeeCtcs = new HashSet<TblEmployeeCtc>();
+            TblPayHeadTemplateDetails = new HashSet<TblPayHeadTemplateDetail>();
+        }
+
+        [Key]
+        public Guid GuidPayHeadTemplateId { get; set; }
+        public string TPayHeadTemplateName { get; set; } = null!;
+        public int NStatus { get; set; }
+        public DateTime DtRecordInsertedOn { get; set; }
+        public Guid GuidRecordInsertedBy { get; set; }
+        public DateTime? DtRecordUpdatedOn { get; set; }
+        public Guid? GuidRecordUpdatedBy { get; set; }
+
+        public virtual ICollection<TblEmployeeCtc> TblEmployeeCtcs { get; set; }
+        public virtual ICollection<TblPayHeadTemplateDetail> TblPayHeadTemplateDetails { get; set; }
+    }
+}

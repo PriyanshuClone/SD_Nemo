@@ -1,0 +1,81 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace SD_Nemo_API.Data
+{
+    public partial class TblEmployeeBasicDetail
+    {
+        public TblEmployeeBasicDetail()
+        {
+            TblCompanyTaxDeductors = new HashSet<TblCompanyTaxDeductor>();
+            TblEmployeeAllowedLeaves = new HashSet<TblEmployeeAllowedLeaf>();
+            TblEmployeeBankDetails = new HashSet<TblEmployeeBankDetail>();
+            TblEmployeeCtcs = new HashSet<TblEmployeeCtc>();
+            TblEmployeeEducationDetails = new HashSet<TblEmployeeEducationDetail>();
+            TblEmployeeEsiDetails = new HashSet<TblEmployeeEsiDetail>();
+            TblEmployeeFamilyDetails = new HashSet<TblEmployeeFamilyDetail>();
+            TblEmployeeIdentificationProofs = new HashSet<TblEmployeeIdentificationProof>();
+            TblEmployeeLoanPayments = new HashSet<TblEmployeeLoanPayment>();
+            TblEmployeeNominees = new HashSet<TblEmployeeNominee>();
+            TblEmployeePerquisites = new HashSet<TblEmployeePerquisite>();
+            TblEmployeePfDetails = new HashSet<TblEmployeePfDetail>();
+            TblEmployeeReimbursements = new HashSet<TblEmployeeReimbursement>();
+            TblEmployeeStatutoryIdentityNos = new HashSet<TblEmployeeStatutoryIdentityNo>();
+            TblEmployeeVpfDetails = new HashSet<TblEmployeeVpfDetail>();
+            TblItHomeLoanRepayments = new HashSet<TblItHomeLoanRepayment>();
+            TblItHouseRents = new HashSet<TblItHouseRent>();
+            TblItInvestmentAmounts = new HashSet<TblItInvestmentAmount>();
+            TblItOtherSourcesOfIncomeAmounts = new HashSet<TblItOtherSourcesOfIncomeAmount>();
+            TblItPreviousEmployments = new HashSet<TblItPreviousEmployment>();
+            TblItRentalIncomes = new HashSet<TblItRentalIncome>();
+        }
+
+        [Key]
+        public Guid GuidEmployeeId { get; set; }
+        public string? TEmployeeCode { get; set; }
+        public Guid? GuidUserId { get; set; }
+        public int NDesignationId { get; set; }
+        public string TEmployeeFirstName { get; set; } = null!;
+        public string? TEmployeeMiddleName { get; set; }
+        public string? TEmployeeLastName { get; set; }
+        public int NStatus { get; set; }
+        public DateTime DtRecordInsertedOn { get; set; }
+        public Guid GuidRecordInsertedBy { get; set; }
+        public DateTime? DtRecordUpdatedOn { get; set; }
+        public Guid? GuidRecordUpdatedBy { get; set; }
+        public Guid GuidCompanyId { get; set; }
+        public int NDepartmentId { get; set; }
+        public Guid? GuidContactId { get; set; }
+        public Guid? GuidCompanyBranchId { get; set; }
+
+        //[ForeignKey("GuidCompanyId")]
+        public virtual TblCompanyInfo GuidCompany { get; set; } = null!;
+        public virtual TblCompanyBranch? GuidCompanyBranch { get; set; }
+        public virtual TblEmployeeContactDetail? GuidContact { get; set; }
+        public virtual TblUser? GuidUser { get; set; }
+        public virtual TblDepartment NDepartment { get; set; } = null!;
+        public virtual ICollection<TblCompanyTaxDeductor> TblCompanyTaxDeductors { get; set; }
+        public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }
+        public virtual ICollection<TblEmployeeBankDetail> TblEmployeeBankDetails { get; set; }
+        public virtual ICollection<TblEmployeeCtc> TblEmployeeCtcs { get; set; }
+        public virtual ICollection<TblEmployeeEducationDetail> TblEmployeeEducationDetails { get; set; }
+        public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
+        public virtual ICollection<TblEmployeeFamilyDetail> TblEmployeeFamilyDetails { get; set; }
+        public virtual ICollection<TblEmployeeIdentificationProof> TblEmployeeIdentificationProofs { get; set; }
+        public virtual ICollection<TblEmployeeLoanPayment> TblEmployeeLoanPayments { get; set; }
+        public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }
+        public virtual ICollection<TblEmployeePerquisite> TblEmployeePerquisites { get; set; }
+        public virtual ICollection<TblEmployeePfDetail> TblEmployeePfDetails { get; set; }
+        public virtual ICollection<TblEmployeeReimbursement> TblEmployeeReimbursements { get; set; }
+        public virtual ICollection<TblEmployeeStatutoryIdentityNo> TblEmployeeStatutoryIdentityNos { get; set; }
+        public virtual ICollection<TblEmployeeVpfDetail> TblEmployeeVpfDetails { get; set; }
+        public virtual ICollection<TblItHomeLoanRepayment> TblItHomeLoanRepayments { get; set; }
+        public virtual ICollection<TblItHouseRent> TblItHouseRents { get; set; }
+        public virtual ICollection<TblItInvestmentAmount> TblItInvestmentAmounts { get; set; }
+        public virtual ICollection<TblItOtherSourcesOfIncomeAmount> TblItOtherSourcesOfIncomeAmounts { get; set; }
+        public virtual ICollection<TblItPreviousEmployment> TblItPreviousEmployments { get; set; }
+        public virtual ICollection<TblItRentalIncome> TblItRentalIncomes { get; set; }
+    }
+}
