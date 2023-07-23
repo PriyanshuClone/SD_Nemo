@@ -1,0 +1,59 @@
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AccountController : ControllerBase
+    {
+
+        private readonly IAccountService_BL _accountService_BL;
+
+        public AccountController(IAccountService_BL accountService_BL)
+        {
+            _accountService_BL = accountService_BL;
+        }
+
+        [HttpPost("Registration")]
+        public async Task<IActionResult> Register([FromBody] RegistrationRequestDto userForRegistration)
+        {
+            if (userForRegistration == null || !ModelState.IsValid)
+                return BadRequest();
+
+           
+            var result = await _accountService_BL.Register(userForRegistration);
+            if (!result.IsSuccessfulRegistration)
+            {
+               
+                return BadRequest(new RegistrationResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+        }
+
+        [HttpPost("Login")]
+        //[ValidateAntiForgeryToken]
+        public async Task<LoginResponseDto> Login([FromBody] LoginRequestDto userForLogin)
+        {
+
+            if (userForLogin == null || !ModelState.IsValid)
+                return new LoginResponseDto { Errors = "Invalid UserName or Password" };
+
+
+            return await _accountService_BL.Login(userForLogin);
+
+            
+        }
+
+        [HttpPost("AssignRole")]
+        public async Task<bool> AssignRole([FromBody] RoleRequestDto roleRequestDto)
+        {
+            return await _accountService_BL.AssignRole(roleRequestDto);
+        }
+    }
+}

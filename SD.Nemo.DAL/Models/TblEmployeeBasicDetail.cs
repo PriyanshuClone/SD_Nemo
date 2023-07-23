@@ -54,7 +54,6 @@ namespace SD_Nemo_API.Data
         public virtual TblCompanyInfo GuidCompany { get; set; } = null!;
         public virtual TblCompanyBranch? GuidCompanyBranch { get; set; }
         public virtual TblEmployeeContactDetail? GuidContact { get; set; }
-        public virtual TblUser? GuidUser { get; set; }
         public virtual TblDepartment NDepartment { get; set; } = null!;
         public virtual ICollection<TblCompanyTaxDeductor> TblCompanyTaxDeductors { get; set; }
         public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }

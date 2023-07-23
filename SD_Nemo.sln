@@ -3,11 +3,16 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31912.275
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SD.Nemo.WebAPI", "SD.Nemo.WebAPI\SD.Nemo.WebAPI.csproj", "{27FFCD33-C0B9-4CCC-B1B1-3A22B923C349}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SD.Nemo.WebAPI", "SD.Nemo.WebAPI\SD.Nemo.WebAPI.csproj", "{27FFCD33-C0B9-4CCC-B1B1-3A22B923C349}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SD.Nemo.DAL", "SD.Nemo.DAL\SD.Nemo.DAL.csproj", "{4F0A2B7C-F534-49E5-9566-97D63C5EF161}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SD.Nemo.DAL", "SD.Nemo.DAL\SD.Nemo.DAL.csproj", "{4F0A2B7C-F534-49E5-9566-97D63C5EF161}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SD.Nemo.BAL", "SD.Nemo.BAL\SD.Nemo.BAL.csproj", "{D7ACE9A8-DBFC-463A-A71B-1B7AEA22AB4A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SD.Nemo.BAL", "SD.Nemo.BAL\SD.Nemo.BAL.csproj", "{D7ACE9A8-DBFC-463A-A71B-1B7AEA22AB4A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{6A71F240-1D5C-4A36-BEA9-3FEBAB43893E}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class Employee : IdentityUser
+    public class TblEmployee : IdentityUser
     {
         public string? FirstName { get; set; }
         public string? LastName { get; set; }

@@ -1,6 +1,41 @@
-var builder = WebApplication.CreateBuilder(args);
+using AutoMapper;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using SD.Nemo.BAL;
+using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Mapper;
+using SD.Nemo.BAL.Service;
+using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 
+var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
+
+builder.Services.AddDbContext<SD_NemoDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
+
+builder.Services.AddIdentity<TblEmployee, IdentityRole>()
+    .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
 // Add services to the container.
+// Auto Mapper Configurations
+var mappingConfig = new MapperConfiguration(mc =>
+{
+    mc.AddProfile(new MappingProfile());
+});
+
+IMapper mapper = mappingConfig.CreateMapper();
+
+builder.Services.AddSingleton(mapper);
+
+builder.Services.AddTransient<IAccountService_BL, AccountService_BL>();
+
+builder.Services.AddTransient<IAccountService_DL, AccountService_DL>();
+
+builder.Services.AddSingleton<JwtOptions>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -16,7 +51,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+app.UseCors(option => option.AllowAnyOrigin()
+                             .AllowAnyHeader()
+                              .AllowAnyMethod());
 
 app.UseAuthorization();
 
