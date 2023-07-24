@@ -41,7 +41,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
 
             if (userForLogin == null || !ModelState.IsValid)
-                return new LoginResponseDto { Errors = "Invalid UserName or Password" };
+                return new LoginResponseDto { Errors = "Invalid Employee Name  or Password" };
 
 
             return await _accountService_BL.Login(userForLogin);
