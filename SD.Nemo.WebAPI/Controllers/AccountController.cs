@@ -37,7 +37,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpPost("Login")]
-        //[ValidateAntiForgeryToken]
         public async Task<LoginResponseDto> Login([FromBody] LoginRequestDto userForLogin)
         {
 
