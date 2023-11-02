@@ -15,3 +15,4 @@ namespace SD.Nemo.BAL.IService
         Task<bool> AssignRole(RoleRequestDto roleRequestDto);
     }
 }
+

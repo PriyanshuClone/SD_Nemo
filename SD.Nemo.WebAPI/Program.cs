@@ -34,6 +34,9 @@ builder.Services.AddSingleton(mapper);
 builder.Services.AddTransient<IAccountService_BL, AccountService_BL>();
 
 builder.Services.AddTransient<IAccountService_DL, AccountService_DL>();
+builder.Services.AddTransient<ICompanyService_BL, CompanyService_BL>();
+
+builder.Services.AddTransient<ICompanyService_DL, CompanyService_DL>();
 
 builder.Services.AddSingleton<JwtOptions>();
 

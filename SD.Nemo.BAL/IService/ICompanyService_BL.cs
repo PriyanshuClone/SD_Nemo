@@ -1,0 +1,26 @@
+﻿using SD.Nemo.BAL.DtoModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.IService
+{
+    public interface ICompanyService_BL
+    {
+        Task<CompanyResponseDto> CreateCompany(CompanyRequestDto UserForCompany);
+
+        List<CompanyRequestDto> CompanyList();
+
+        Task<CompanyRequestDto> CompanyById(Guid guidCompanyId);
+
+        Task<CompanyResponseDto> CompanyUpdate(CompanyRequestDto UserForComoany);
+
+        Task<bool> DeleteCompany(Guid guidCompanyId);
+
+
+
+
+    }
+}

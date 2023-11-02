@@ -11,6 +11,6 @@ namespace SD.Nemo.DAL.Models
     {
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
-        public Guid guidEmployeeId { get; set; }
+        //public Guid guidEmployeeId { get; set; }
     }
 }

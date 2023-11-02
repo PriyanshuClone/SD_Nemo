@@ -20,7 +20,8 @@ namespace SD_Nemo_API.Data
         [Key]
         public Guid GuidCompanyBranchId { get; set; }
         public Guid? GuidCompanyId { get; set; }
-        public Guid? GuidContactId { get; set; }
+        public Guid? GuidContactId { get; set; }       //do not use
+        
         public string? TCompanyBranchName { get; set; }
         public Guid? GuidLocationId { get; set; }
         public int NStatus { get; set; }

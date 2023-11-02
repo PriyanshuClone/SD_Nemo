@@ -155,6 +155,34 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
+                {
+                    b.Property<Guid>("GuidCompanyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("NStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TCompanyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TDateFieldSeperator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TDateFormat")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TIndustry")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GuidCompanyId");
+
+                    b.ToTable("Companies", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblEmployee", b =>
                 {
                     b.Property<string>("Id")

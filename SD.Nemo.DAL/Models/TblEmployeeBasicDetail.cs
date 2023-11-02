@@ -51,7 +51,7 @@ namespace SD_Nemo_API.Data
         public Guid? GuidCompanyBranchId { get; set; }
 
         //[ForeignKey("GuidCompanyId")]
-        public virtual TblCompanyInfo GuidCompany { get; set; } = null!;
+        public virtual Company GuidCompany { get; set; } = null!;
         public virtual TblCompanyBranch? GuidCompanyBranch { get; set; }
         public virtual TblEmployeeContactDetail? GuidContact { get; set; }
         public virtual TblDepartment NDepartment { get; set; } = null!;

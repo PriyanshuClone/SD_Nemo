@@ -23,7 +23,7 @@ namespace SD_Nemo_API.Data
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual TblCompanyInfo GuidCompany { get; set; } = null!;
+        public virtual Company GuidCompany { get; set; } = null!;
         public virtual TblCompanyBranch GuidCompanyBranch { get; set; } = null!;
     }
 }

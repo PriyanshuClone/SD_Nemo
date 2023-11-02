@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +24,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<IdentityUserLogin<string>> EmployeeLogins { get; set; }
         public DbSet<IdentityUserClaim<string>> EmployeeClaims { get; set; }
         public DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
-
+        public DbSet<Company> Companies{ get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -37,6 +38,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<IdentityUserLogin<string>>().ToTable("EmployeeLogins");
             builder.Entity<IdentityUserClaim<string>>().ToTable("EmployeeClaims");
             builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
+            builder.Entity<Company>().ToTable("Companies", "dbo");
         }
+       
     }
 }

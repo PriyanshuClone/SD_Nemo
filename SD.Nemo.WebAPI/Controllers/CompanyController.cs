@@ -1,0 +1,82 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+using AutoMapper;
+using SD.Nemo.BAL;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CompanyController : ControllerBase
+    {
+
+        private readonly ICompanyService_BL _companyService_BL;
+        public CompanyController(ICompanyService_BL companyService_BL)
+        {
+            _companyService_BL = companyService_BL;
+        }
+
+        [HttpPost("CreateCompany")]
+        public async Task<IActionResult> CreateCompany([FromBody] CompanyRequestDto obj_CompanyRequestDto)
+        {
+            if (obj_CompanyRequestDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _companyService_BL.CreateCompany(obj_CompanyRequestDto);
+
+
+            if (!result.IsSuccessfulCompanyCreate) 
+            {
+
+                return BadRequest(new CompanyResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("CompanyList")]
+        public List<CompanyRequestDto> CompanyList()
+        {
+            return _companyService_BL.CompanyList();
+        }
+
+        [HttpGet("CompanyById")]
+
+        public async Task<ActionResult<CompanyRequestDto>> CompanyById(Guid guidCompanyId)
+        {
+            var companyRequestDto = await _companyService_BL.CompanyById(guidCompanyId);
+            if (companyRequestDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (companyRequestDto);
+        }
+
+
+        [HttpPut("CompanyUpdate")]
+        public async Task<ActionResult> CompanyUpdate([FromBody] CompanyRequestDto companyRequestDto)
+        {
+            if (companyRequestDto.guidCompanyId == null)
+            {
+                return BadRequest();
+            }
+            await _companyService_BL.CompanyUpdate(companyRequestDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteCompany")]
+        public async Task<bool> DeleteCompany(Guid guidCompanyId)
+        {
+            var CompanyToDelet = await _companyService_BL.DeleteCompany(guidCompanyId);
+
+            return CompanyToDelet;
+
+        }
+
+
+
+    }
+}
