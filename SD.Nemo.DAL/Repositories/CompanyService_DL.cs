@@ -47,8 +47,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Company> CompanyUpdate(Company company)
         {
             _SD_NemoDbContext.Entry(company).State = EntityState.Modified;
-            //await _SD_NemoDbContext.SaveChangesAsync();
-            _SD_NemoDbContext.SaveChanges();
+            await _SD_NemoDbContext.SaveChangesAsync();
+            //_SD_NemoDbContext.SaveChanges();
             return company;
         }
 

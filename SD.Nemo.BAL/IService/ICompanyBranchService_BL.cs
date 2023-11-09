@@ -1,0 +1,41 @@
+﻿using SD.Nemo.BAL.DtoModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.IService
+{
+    public interface ICompanyBranchService_BL
+    {
+        Task<CompanyBranchResponseDto> CreateCompanyBranch(CompanyBrachRequestDto UserForCompanyBranch);
+
+        List<CompanyBrachRequestDto> CompanyBranchList();
+
+        Task<CompanyBrachRequestDto> CompanyBranchById(Guid GuidCompanyBranchId);
+
+        Task<CompanyBranchResponseDto> CompanyBranchUpdate(CompanyBrachRequestDto UserForCompanyBranch);
+
+        Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId);
+
+
+
+
+
+        // Company Branch Detail
+
+
+
+        Task<CompanyBranchContactDetailResponseDto> CreateCompanyBranchContactDetail(CompanyBranchContactRequestDetailDto UserCompanyBranchContactRequestDetailDto);
+
+        List<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailList();
+
+        Task<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId);
+
+        Task<CompanyBranchContactDetailResponseDto> CompanyBranchContactDetailUpdate(CompanyBranchContactRequestDetailDto UserCompanyBranchContactRequestDetailDto);
+
+        Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId);
+
+    }
+}
