@@ -38,6 +38,11 @@ builder.Services.AddTransient<ICompanyService_BL, CompanyService_BL>();
 
 builder.Services.AddTransient<ICompanyService_DL, CompanyService_DL>();
 
+builder.Services.AddTransient<ICompanyBranchService_BL, CompanyBranchService_BL>();
+
+builder.Services.AddTransient<ICompanyBranchService_DL, CompanyBranchService_DL>();
+
+
 builder.Services.AddSingleton<JwtOptions>();
 
 builder.Services.AddControllers();

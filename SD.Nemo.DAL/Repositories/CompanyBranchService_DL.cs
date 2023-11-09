@@ -1,0 +1,117 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Repositories
+{
+    public class CompanyBranchService_DL : ICompanyBranchService_DL
+    {
+
+        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        public CompanyBranchService_DL (SD_NemoDbContext  SD_NemoDbContext)
+        {
+            _SD_NemoDbContext = SD_NemoDbContext;
+        }
+
+
+
+
+        public async Task<TblCompanyBranch> CreateCompanyBranch(TblCompanyBranch tblCompanyBranch)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tblCompanyBranch);
+            _SD_NemoDbContext.SaveChanges();
+            return tblCompanyBranch;
+        }
+
+        public List<TblCompanyBranch> CompanyBranchList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.CompanyBranches.ToList();
+        }
+
+
+        public async Task<TblCompanyBranch> CompanyBranchById(Guid GuidCompanyBranchId)
+        {
+            var companyBranchdto = await _SD_NemoDbContext.CompanyBranches.FindAsync(GuidCompanyBranchId);
+
+            return companyBranchdto;
+        }
+
+
+        public async Task<TblCompanyBranch> CompanyBranchUpdate(TblCompanyBranch tblCompanyBranch)
+        {
+            _SD_NemoDbContext.Entry(tblCompanyBranch).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            //_SD_NemoDbContext.SaveChanges();
+            return tblCompanyBranch;
+        }
+
+
+        public async Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId)
+        {
+            var CompanyBranchToDelet = await _SD_NemoDbContext.CompanyBranches.FirstOrDefaultAsync(x => x.GuidCompanyBranchId == GuidCompanyBranchId);
+            var result = _SD_NemoDbContext.CompanyBranches.Remove(CompanyBranchToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+        //  company branch detail
+
+
+
+
+
+        public async Task<TblCompanyBranchContactDetail> CreateCompanyBranchContactDetail(TblCompanyBranchContactDetail tblCompanyBranchContactDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tblCompanyBranchContactDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return tblCompanyBranchContactDetail;
+        }
+
+
+        public List<TblCompanyBranchContactDetail> CompanyBranchContactDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.CompanyBranchContactDetailes.ToList();
+        }
+
+
+        public async Task<TblCompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)
+        {
+
+            var companyBranchDetaildto = await _SD_NemoDbContext.CompanyBranchContactDetailes.FindAsync(GuidCompanyBranchContactDetailsId);
+
+            return companyBranchDetaildto;
+
+        }
+
+
+        public async Task<TblCompanyBranchContactDetail> CompanyBranchContactDetailUpdate(TblCompanyBranchContactDetail tblCompanyBranchContactDetail)
+        {
+            _SD_NemoDbContext.Entry(tblCompanyBranchContactDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            //_SD_NemoDbContext.SaveChanges();
+            return tblCompanyBranchContactDetail;
+        }
+
+
+        public async Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId)
+        {
+            var CompanyBranchDetailToDelet = await _SD_NemoDbContext.CompanyBranchContactDetailes.FirstOrDefaultAsync(x => x.GuidCompanyBranchContactDetailsId == GuidCompanyBranchContactDetailsId);
+            var result = _SD_NemoDbContext.CompanyBranchContactDetailes.Remove(CompanyBranchDetailToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+    }
+}

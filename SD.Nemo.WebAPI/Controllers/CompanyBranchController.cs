@@ -1,0 +1,169 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CompanyBranchController : ControllerBase
+    {
+        private readonly ICompanyBranchService_BL  _CompanyBranchService_BL;
+        public CompanyBranchController(ICompanyBranchService_BL CompanyBranchService_BL)
+        {
+            _CompanyBranchService_BL = CompanyBranchService_BL;
+        }
+
+
+
+        [HttpPost("CreateCompanyBranch")]
+        public async Task<IActionResult> CreateCompanyBranch([FromBody] CompanyBrachRequestDto obj_CompanyBrachRequestDto)
+        {
+            if (obj_CompanyBrachRequestDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _CompanyBranchService_BL.CreateCompanyBranch(obj_CompanyBrachRequestDto);
+
+
+            if (!result.IsSuccessfulCompanyBranchCreate)
+            {
+
+                return BadRequest(new CompanyBranchResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+
+        [HttpGet("CompanyBranchList")]
+        public List<CompanyBrachRequestDto> CompanyBranchList()
+        {
+            return _CompanyBranchService_BL.CompanyBranchList();
+        }
+
+
+
+
+        [HttpGet("CompanyBranchById")]
+        public async Task<ActionResult<CompanyBrachRequestDto>> CompanyBranchById(Guid GuidCompanyBranchId)
+        {
+            var companyBrachRequestDto = await _CompanyBranchService_BL.CompanyBranchById(GuidCompanyBranchId);
+            if (companyBrachRequestDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (companyBrachRequestDto);
+        }
+
+
+
+        [HttpPut("CompanyBranchUpdate")]
+        public async Task<ActionResult> CompanyBranchUpdate([FromBody] CompanyBrachRequestDto companyBrachRequestDto)
+        {
+            if (companyBrachRequestDto.GuidCompanyBranchId == null)
+            {
+                return BadRequest();
+            }
+            await _CompanyBranchService_BL.CompanyBranchUpdate(companyBrachRequestDto);
+            return NoContent();
+        }
+
+
+
+
+        [HttpDelete("DeleteCompanyBranch")]
+        public async Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId)
+        {
+            var CompanyBranchToDelet = await _CompanyBranchService_BL.DeleteCompanyBranch(GuidCompanyBranchId);
+
+            return CompanyBranchToDelet;
+
+        }
+
+
+
+
+
+        // company branch contact detAil
+
+
+
+
+
+        [HttpPost("CreateCompanyBranchContactDetail")]
+        public async Task<IActionResult> CreateCompanyBranchContactDetail([FromBody] CompanyBranchContactRequestDetailDto obj_CompanyBranchContactRequestDetailDto)
+        {
+            if (obj_CompanyBranchContactRequestDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _CompanyBranchService_BL.CreateCompanyBranchContactDetail(obj_CompanyBranchContactRequestDetailDto);
+
+
+            if (!result.IsSuccessfulCompanyBranchDetailCreate)
+            {
+
+                return BadRequest(new CompanyBranchContactDetailResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+
+        [HttpGet("CompanyBranchContactDetailList")]
+        public List<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailList()
+        {
+            return _CompanyBranchService_BL.CompanyBranchContactDetailList();
+        }
+
+
+
+
+        [HttpGet("CompanyBranchContactDetailById")]
+        public async Task<ActionResult<CompanyBranchContactRequestDetailDto>> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)
+        {
+            var companyBranchContactRequestDetailDto = await _CompanyBranchService_BL.CompanyBranchContactDetailById(GuidCompanyBranchContactDetailsId);
+            if (companyBranchContactRequestDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (companyBranchContactRequestDetailDto);
+        }
+
+
+
+        [HttpPut("CompanyBranchContactDetailUpdate")]
+        public async Task<ActionResult> CompanyBranchContactDetailUpdate([FromBody] CompanyBranchContactRequestDetailDto  companyBranchContactRequestDetailDto)
+        {
+            if (companyBranchContactRequestDetailDto.GuidCompanyBranchContactDetailsId == null)
+            {
+                return BadRequest();
+            }
+            await _CompanyBranchService_BL.CompanyBranchContactDetailUpdate(companyBranchContactRequestDetailDto);
+            return NoContent();
+        }
+
+
+
+
+        [HttpDelete("DeleteCompanyBranchContactDetail")]
+        public async Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId)
+        {
+            var CompanyBranchDetailToDelet = await _CompanyBranchService_BL.DeleteCompanyBranchContactDetail(GuidCompanyBranchContactDetailsId);
+
+            return CompanyBranchDetailToDelet;
+
+        }
+
+
+
+
+
+    }
+
+
+
+}
+
