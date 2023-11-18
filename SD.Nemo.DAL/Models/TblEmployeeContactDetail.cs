@@ -8,7 +8,7 @@ namespace SD_Nemo_API.Data
     {
         public TblEmployeeContactDetail()
         {
-            TblCompanyBranches = new HashSet<TblCompanyBranch>();
+            TblCompanyBranches = new HashSet<CompanyBranch>();
             TblEmployeeBasicDetails = new HashSet<TblEmployeeBasicDetail>();
         }
 
@@ -27,7 +27,7 @@ namespace SD_Nemo_API.Data
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual ICollection<TblCompanyBranch> TblCompanyBranches { get; set; }
+        public virtual ICollection<CompanyBranch> TblCompanyBranches { get; set; }
         public virtual ICollection<TblEmployeeBasicDetail> TblEmployeeBasicDetails { get; set; }
     }
 }

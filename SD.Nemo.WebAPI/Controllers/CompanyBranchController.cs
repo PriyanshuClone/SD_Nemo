@@ -62,7 +62,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("CompanyBranchUpdate")]
         public async Task<ActionResult> CompanyBranchUpdate([FromBody] CompanyBrachRequestDto companyBrachRequestDto)
         {
-            if (companyBrachRequestDto.GuidCompanyBranchId == null)
+            if (companyBrachRequestDto.Id == null)
             {
                 return BadRequest();
             }
@@ -135,9 +135,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("CompanyBranchContactDetailUpdate")]
-        public async Task<ActionResult> CompanyBranchContactDetailUpdate([FromBody] CompanyBranchContactRequestDetailDto  companyBranchContactRequestDetailDto)
+        public async Task<ActionResult> CompanyBranchContactDetailUpdate(CompanyBranchContactRequestDetailDto  companyBranchContactRequestDetailDto)
         {
-            if (companyBranchContactRequestDetailDto.GuidCompanyBranchContactDetailsId == null)
+            if (companyBranchContactRequestDetailDto.Id == null)
             {
                 return BadRequest();
             }

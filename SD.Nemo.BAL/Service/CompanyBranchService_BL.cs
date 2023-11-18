@@ -25,7 +25,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<CompanyBranchResponseDto> CreateCompanyBranch(CompanyBrachRequestDto obj_CompanyBrachRequestDto)
         {
-            var tblCompanyBranch = _mapper.Map<TblCompanyBranch>(obj_CompanyBrachRequestDto);
+            var tblCompanyBranch = _mapper.Map<CompanyBranch>(obj_CompanyBrachRequestDto);
             var result = await _CompanyBranchService_DL.CreateCompanyBranch(tblCompanyBranch);
             CompanyBranchResponseDto CompanyBranchResponseDto = new CompanyBranchResponseDto();
             if (result != null)
@@ -43,7 +43,7 @@ namespace SD.Nemo.BAL.Service
 
         public List<CompanyBrachRequestDto> CompanyBranchList()
         {
-            List<TblCompanyBranch> CompanyBranchfromdb = _CompanyBranchService_DL.CompanyBranchList();
+            List<CompanyBranch> CompanyBranchfromdb = _CompanyBranchService_DL.CompanyBranchList();
             List<CompanyBrachRequestDto> companyBrachRequestDto = _mapper.Map<List<CompanyBrachRequestDto>>(CompanyBranchfromdb);
             return companyBrachRequestDto;
         }
@@ -61,7 +61,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<CompanyBranchResponseDto> CompanyBranchUpdate(CompanyBrachRequestDto companyBrachRequestDto)
         {
 
-            TblCompanyBranch tblCompanyBranch = _mapper.Map<TblCompanyBranch>(companyBrachRequestDto);
+            CompanyBranch tblCompanyBranch = _mapper.Map<CompanyBranch>(companyBrachRequestDto);
 
             var result = await _CompanyBranchService_DL.CompanyBranchUpdate(tblCompanyBranch);
             CompanyBranchResponseDto companyBranchResponseDto = new CompanyBranchResponseDto();
@@ -98,7 +98,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<CompanyBranchContactDetailResponseDto> CreateCompanyBranchContactDetail(CompanyBranchContactRequestDetailDto obj_CompanyBranchContactRequestDetailDto)
         {
-            var tblCompanyBranchContactDetail = _mapper.Map<TblCompanyBranchContactDetail>(obj_CompanyBranchContactRequestDetailDto);
+            var tblCompanyBranchContactDetail = _mapper.Map<CompanyBranchContactDetail>(obj_CompanyBranchContactRequestDetailDto);
             var result = await _CompanyBranchService_DL.CreateCompanyBranchContactDetail(tblCompanyBranchContactDetail);
             CompanyBranchContactDetailResponseDto CompanyBranchContactDetailResponseDto = new CompanyBranchContactDetailResponseDto();
             if (result != null)
@@ -116,7 +116,7 @@ namespace SD.Nemo.BAL.Service
 
         public List<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailList()
         {
-            List<TblCompanyBranchContactDetail> CompanyBranchDetailfromdb = _CompanyBranchService_DL.CompanyBranchContactDetailList();
+            List<CompanyBranchContactDetail> CompanyBranchDetailfromdb = _CompanyBranchService_DL.CompanyBranchContactDetailList();
             List<CompanyBranchContactRequestDetailDto> companyBranchContactRequestDetailDto = _mapper.Map<List<CompanyBranchContactRequestDetailDto>>(CompanyBranchDetailfromdb);
             return companyBranchContactRequestDetailDto;
         }
@@ -134,7 +134,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<CompanyBranchContactDetailResponseDto> CompanyBranchContactDetailUpdate(CompanyBranchContactRequestDetailDto companyBranchContactRequestDetailDto)
         {
 
-            TblCompanyBranchContactDetail tblCompanyBranchContactDetail = _mapper.Map<TblCompanyBranchContactDetail>(companyBranchContactRequestDetailDto);
+            CompanyBranchContactDetail tblCompanyBranchContactDetail = _mapper.Map<CompanyBranchContactDetail>(companyBranchContactRequestDetailDto);
 
             var result = await _CompanyBranchService_DL.CompanyBranchContactDetailUpdate(tblCompanyBranchContactDetail);
             CompanyBranchContactDetailResponseDto companyBranchContactDetailResponseDto = new CompanyBranchContactDetailResponseDto();

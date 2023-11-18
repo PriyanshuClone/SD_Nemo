@@ -5,25 +5,20 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class Company
+    public class Company
     {
-        //public Company()
-        //{
-        //    TblCompanyStatutoryIdentityNos = new HashSet<TblCompanyStatutoryIdentityNo>();
-        //    TblEmployeeBasicDetails = new HashSet<TblEmployeeBasicDetail>();
-        //    TblEsirules = new HashSet<TblEsirule>();
-        //}
-
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid guidCompanyId { get; set; }
-        public string TCompanyName { get; set; } = null!;
-        public string? TIndustry { get; set; }
-        public string? TDateFormat { get; set; }
-       
-        public int NStatus { get; set; }
-        public string TDateFieldSeperator { get; set; } = null!;
+        [Column("CompanyId")]
+        public Guid Id { get; set; }
 
-       
+        [Required]
+        //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
+        public string CompanyName { get; set; }
+        public string Industry { get; set; }
+        public string DateFormat { get; set; }
+        public int Status { get; set; }
+        public string DateFieldSeperator { get; set; }
+        public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
     }
 }

@@ -9,13 +9,13 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface ICompanyBranchService_DL
     {
-        Task<TblCompanyBranch> CreateCompanyBranch(TblCompanyBranch tblCompanyBranch);
+        Task<CompanyBranch> CreateCompanyBranch(CompanyBranch tblCompanyBranch);
 
-        List<TblCompanyBranch> CompanyBranchList();
+        List<CompanyBranch> CompanyBranchList();
 
-        Task<TblCompanyBranch> CompanyBranchById(Guid GuidCompanyBranchId);
+        Task<CompanyBranch> CompanyBranchById(Guid GuidCompanyBranchId);
 
-        Task<TblCompanyBranch> CompanyBranchUpdate(TblCompanyBranch tblCompanyBranch);
+        Task<CompanyBranch> CompanyBranchUpdate(CompanyBranch tblCompanyBranch);
 
         Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId);
 
@@ -24,13 +24,13 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        Task<TblCompanyBranchContactDetail> CreateCompanyBranchContactDetail(TblCompanyBranchContactDetail tblCompanyBranchContactDetail);
+        Task<CompanyBranchContactDetail> CreateCompanyBranchContactDetail(CompanyBranchContactDetail tblCompanyBranchContactDetail);
 
-        List<TblCompanyBranchContactDetail> CompanyBranchContactDetailList();
+        List<CompanyBranchContactDetail> CompanyBranchContactDetailList();
 
-        Task<TblCompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId);
+        Task<CompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId);
 
-        Task<TblCompanyBranchContactDetail> CompanyBranchContactDetailUpdate(TblCompanyBranchContactDetail tblCompanyBranchContactDetail);
+        Task<CompanyBranchContactDetail> CompanyBranchContactDetailUpdate(CompanyBranchContactDetail tblCompanyBranchContactDetail);
 
         Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId);
 

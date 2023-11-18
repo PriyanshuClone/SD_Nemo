@@ -13,10 +13,10 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
             CreateMap<CompanyRequestDto, Company>();
             CreateMap<Company, CompanyRequestDto>();
-            CreateMap<CompanyBrachRequestDto, TblCompanyBranch>();
-            CreateMap<TblCompanyBranch, CompanyBrachRequestDto>();
-            CreateMap<CompanyBranchContactRequestDetailDto, TblCompanyBranchContactDetail>();
-            CreateMap<TblCompanyBranchContactDetail, CompanyBranchContactRequestDetailDto>();
+            CreateMap<CompanyBrachRequestDto, CompanyBranch>();
+            CreateMap<CompanyBranch, CompanyBrachRequestDto>();
+            CreateMap<CompanyBranchContactRequestDetailDto, CompanyBranchContactDetail>();
+            CreateMap<CompanyBranchContactDetail, CompanyBranchContactRequestDetailDto>();
         }
     }
 }
