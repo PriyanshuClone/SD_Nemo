@@ -28,7 +28,7 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual TblCompanyBranch GuidCompanyBranch { get; set; } = null!;
+        public virtual CompanyBranch GuidCompanyBranch { get; set; } = null!;
     }
 
 

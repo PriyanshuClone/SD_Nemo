@@ -24,6 +24,6 @@ namespace SD_Nemo_API.Data
         public Guid? GuidRecordUpdatedBy { get; set; }
 
         public virtual Company GuidCompany { get; set; } = null!;
-        public virtual TblCompanyBranch GuidCompanyBranch { get; set; } = null!;
+        public virtual CompanyBranch GuidCompanyBranch { get; set; } = null!;
     }
 }

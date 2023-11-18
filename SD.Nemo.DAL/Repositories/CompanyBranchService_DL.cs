@@ -22,21 +22,21 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<TblCompanyBranch> CreateCompanyBranch(TblCompanyBranch tblCompanyBranch)
+        public async Task<CompanyBranch> CreateCompanyBranch(CompanyBranch tblCompanyBranch)
         {
             var result = await _SD_NemoDbContext.AddAsync(tblCompanyBranch);
             _SD_NemoDbContext.SaveChanges();
             return tblCompanyBranch;
         }
 
-        public List<TblCompanyBranch> CompanyBranchList()
+        public List<CompanyBranch> CompanyBranchList()
         {
             var result = _SD_NemoDbContext;
             return result.CompanyBranches.ToList();
         }
 
 
-        public async Task<TblCompanyBranch> CompanyBranchById(Guid GuidCompanyBranchId)
+        public async Task<CompanyBranch> CompanyBranchById(Guid GuidCompanyBranchId)
         {
             var companyBranchdto = await _SD_NemoDbContext.CompanyBranches.FindAsync(GuidCompanyBranchId);
 
@@ -44,7 +44,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<TblCompanyBranch> CompanyBranchUpdate(TblCompanyBranch tblCompanyBranch)
+        public async Task<CompanyBranch> CompanyBranchUpdate(CompanyBranch tblCompanyBranch)
         {
             _SD_NemoDbContext.Entry(tblCompanyBranch).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -55,7 +55,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId)
         {
-            var CompanyBranchToDelet = await _SD_NemoDbContext.CompanyBranches.FirstOrDefaultAsync(x => x.GuidCompanyBranchId == GuidCompanyBranchId);
+            var CompanyBranchToDelet = await _SD_NemoDbContext.CompanyBranches.FirstOrDefaultAsync(x => x.Id == GuidCompanyBranchId);
             var result = _SD_NemoDbContext.CompanyBranches.Remove(CompanyBranchToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -70,7 +70,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<TblCompanyBranchContactDetail> CreateCompanyBranchContactDetail(TblCompanyBranchContactDetail tblCompanyBranchContactDetail)
+        public async Task<CompanyBranchContactDetail> CreateCompanyBranchContactDetail(CompanyBranchContactDetail tblCompanyBranchContactDetail)
         {
             var result = await _SD_NemoDbContext.AddAsync(tblCompanyBranchContactDetail);
             _SD_NemoDbContext.SaveChanges();
@@ -78,14 +78,14 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public List<TblCompanyBranchContactDetail> CompanyBranchContactDetailList()
+        public List<CompanyBranchContactDetail> CompanyBranchContactDetailList()
         {
             var result = _SD_NemoDbContext;
             return result.CompanyBranchContactDetailes.ToList();
         }
 
 
-        public async Task<TblCompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)
+        public async Task<CompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)
         {
 
             var companyBranchDetaildto = await _SD_NemoDbContext.CompanyBranchContactDetailes.FindAsync(GuidCompanyBranchContactDetailsId);
@@ -95,7 +95,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<TblCompanyBranchContactDetail> CompanyBranchContactDetailUpdate(TblCompanyBranchContactDetail tblCompanyBranchContactDetail)
+        public async Task<CompanyBranchContactDetail> CompanyBranchContactDetailUpdate(CompanyBranchContactDetail tblCompanyBranchContactDetail)
         {
             _SD_NemoDbContext.Entry(tblCompanyBranchContactDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -106,7 +106,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId)
         {
-            var CompanyBranchDetailToDelet = await _SD_NemoDbContext.CompanyBranchContactDetailes.FirstOrDefaultAsync(x => x.GuidCompanyBranchContactDetailsId == GuidCompanyBranchContactDetailsId);
+            var CompanyBranchDetailToDelet = await _SD_NemoDbContext.CompanyBranchContactDetailes.FirstOrDefaultAsync(x => x.Id == GuidCompanyBranchContactDetailsId);
             var result = _SD_NemoDbContext.CompanyBranchContactDetailes.Remove(CompanyBranchDetailToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
