@@ -1,5 +1,8 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,18 +11,15 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class CompanyBrachRequestDto
     {
-        public Guid GuidCompanyBranchId { get; set; }
+        public Guid Id { get; set; }
+        public Guid? AddressId { get; set; }
 
-        public Guid guidAddressId { get; set; }
-        public Guid? GuidCompanyId { get; set; }
-        //public Guid? GuidContactId { get; set; }
-        public string? TCompanyBranchName { get; set; }
-        public int NStatus { get; set; }
-
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
+        [Required]
+        public string CompanyBranchName { get; set; }
+        public int Status { get; set; }
+        public Guid? CompanyId { get; set; }
+       // public Company Company { get; set; }
+        //public virtual ICollection<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailsDto { get; set; } = new HashSet<CompanyBranchContactRequestDetailDto>();
 
     }
 }

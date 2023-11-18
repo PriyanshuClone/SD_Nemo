@@ -157,116 +157,98 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
                 {
-                    b.Property<Guid>("guidCompanyId")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CompanyId");
 
-                    b.Property<int>("NStatus")
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DateFieldSeperator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DateFormat")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Industry")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("TCompanyName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TDateFieldSeperator")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TDateFormat")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TIndustry")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("guidCompanyId");
+                    b.HasKey("Id");
 
                     b.ToTable("Companies", "dbo");
                 });
 
-            modelBuilder.Entity("SD_Nemo_API.Data.TblCompanyBranch", b =>
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
-                    b.Property<Guid>("GuidCompanyBranchId")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CompanyBranchId");
+
+                    b.Property<Guid?>("AddressId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("DtRecordInsertedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DtRecordUpdatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("GuidCompanyId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("GuidRecordInsertedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("GuidRecordUpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("NStatus")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TCompanyBranchName")
+                    b.Property<string>("CompanyBranchName")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("guidAddressId")
+                    b.Property<Guid>("CompanyId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("GuidCompanyBranchId");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("CompanyBranches", "dbo");
                 });
 
-            modelBuilder.Entity("SD_Nemo_API.Data.TblCompanyBranchContactDetail", b =>
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranchContactDetail", b =>
                 {
-                    b.Property<Guid>("GuidCompanyBranchContactDetailsId")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CompanyBranchContactDetailId");
+
+                    b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("DtRecordInsertedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DtRecordUpdatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("GuidCompanyBranchId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("GuidRecordInsertedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("GuidRecordUpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("NStatus")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TBranchContactPerson")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TBranchPrimaryEmailId")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TBranchPrimaryMobileNo")
+                    b.Property<string>("ContactPerson")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TBranchPrimaryPhoneNo")
+                    b.Property<string>("PrimaryEmailId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TBranchSecondaryEmailId")
+                    b.Property<string>("PrimaryMobileNo")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TBranchSecondaryMobileNo")
+                    b.Property<string>("SecondaryEmailId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TBranchSecondaryPhoneNo")
+                    b.Property<string>("SecondaryMobileNo")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("GuidCompanyBranchContactDetailsId");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
-                    b.HasIndex("GuidCompanyBranchId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("CompanyBranchContactDetailes", "dbo");
                 });
@@ -393,15 +375,36 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("SD_Nemo_API.Data.TblCompanyBranchContactDetail", b =>
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
-                    b.HasOne("SD_Nemo_API.Data.TblCompanyBranch", "GuidCompanyBranch")
-                        .WithMany()
-                        .HasForeignKey("GuidCompanyBranchId")
+                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
+                        .WithMany("CompanyBranchs")
+                        .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("GuidCompanyBranch");
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranchContactDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany("CompanyBranchContactDetails")
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
+                {
+                    b.Navigation("CompanyBranchs");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
+                {
+                    b.Navigation("CompanyBranchContactDetails");
                 });
 #pragma warning restore 612, 618
         }

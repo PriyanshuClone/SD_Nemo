@@ -10,13 +10,15 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class CompanyRequestDto
     {
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid guidCompanyId { get; set; }
-        public string TCompanyName { get; set; } 
-        public string? TIndustry { get; set; }
-        public string? TDateFormat { get; set; }
-        public int NStatus { get; set; }
-        public string TDateFieldSeperator { get; set; } 
+        public Guid Id { get; set; }
+
+        [Required]
+        public string CompanyName { get; set; }
+        public string Industry { get; set; }
+        public string DateFormat { get; set; }
+        public int Status { get; set; }
+        public string DateFieldSeperator { get; set; }
+        //public virtual ICollection<CompanyBrachRequestDto> CompanyBranchsDto { get; set; } = new List<CompanyBrachRequestDto>();
 
 
     }

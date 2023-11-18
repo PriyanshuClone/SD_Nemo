@@ -58,7 +58,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("CompanyUpdate")]
         public async Task<ActionResult> CompanyUpdate([FromBody] CompanyRequestDto companyRequestDto)
         {
-            if (companyRequestDto.guidCompanyId == null)
+            if (companyRequestDto.Id == null)
             {
                 return BadRequest();
             }
