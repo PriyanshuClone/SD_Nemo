@@ -13,11 +13,14 @@ namespace SD.Nemo.BAL.IService
 
         List<CompanyBrachRequestDto> CompanyBranchList();
 
+
         Task<CompanyBrachRequestDto> CompanyBranchById(Guid GuidCompanyBranchId);
 
         Task<CompanyBranchResponseDto> CompanyBranchUpdate(CompanyBrachRequestDto UserForCompanyBranch);
 
         Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId);
+        List<CompanyBrachRequestDto> CompanyBranchListByCompanyGuid(Guid CompanyId);
+
 
 
 
@@ -36,6 +39,7 @@ namespace SD.Nemo.BAL.IService
         Task<CompanyBranchContactDetailResponseDto> CompanyBranchContactDetailUpdate(CompanyBranchContactRequestDetailDto UserCompanyBranchContactRequestDetailDto);
 
         Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId);
+        List<CompanyBranchContactRequestDetailDto> CompanyContactListByCompanyBranch(Guid CompanyBranchId);
 
     }
 }

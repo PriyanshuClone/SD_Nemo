@@ -26,7 +26,17 @@ namespace SD.Nemo.DAL.Data
         public DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<Company> Companies{ get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
+        public DbSet<AddressDetail> TblAddressDetailes { get; set; }
         public DbSet<CompanyBranchContactDetail> CompanyBranchContactDetailes { get; set; }
+        public DbSet<EmployeeBasicDetail> TblEmployeeBasicDetailes { get; set; }
+        public DbSet<EmployeeContactDetail> TblEmployeeContactDetailes { get; set; }
+        public DbSet<EmployeeContactDetailsFamily> EmployeeFamilyDetailes { get; set; }
+        public DbSet<EmployeeBankDetail> EmployeeBankDetailes { get; set; }
+        public DbSet<EmployeeFamilyDetail> EmployeeFamilys { get; set; }
+
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -46,6 +56,16 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Company>().ToTable("Companies", "dbo");
             builder.Entity<CompanyBranch>().ToTable("CompanyBranches", "dbo");
             builder.Entity<CompanyBranchContactDetail>().ToTable("CompanyBranchContactDetailes", "dbo");
+            builder.Entity<EmployeeBasicDetail>().ToTable("TblEmployeeBasicDetailes", "dbo");
+            builder.Entity<EmployeeContactDetail>().ToTable("TblEmployeeContactDetailes", "dbo");
+            builder.Entity<AddressDetail>().ToTable("TblAddressDetailes", "dbo");
+            builder.Entity<EmployeeContactDetailsFamily>().ToTable("EmployeeFamilyDetailes", "dbo");
+            builder.Entity<EmployeeBankDetail>().ToTable("EmployeeBankDetailes", "dbo");
+            builder.Entity<EmployeeFamilyDetail>().ToTable("EmployeeFamilys", "dbo");
+
+
+
+
 
         }
 

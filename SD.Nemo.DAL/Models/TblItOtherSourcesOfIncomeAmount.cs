@@ -14,7 +14,7 @@ namespace SD_Nemo_API.Data
         public decimal DOtheSourcesOfIncomeDeclaredAmount { get; set; }
         public decimal? DOtheSourcesOfIncomeActualAmount { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblItOtherSourcesOfIncomeHead GuidItOtherSourcesOfIncomeHead { get; set; } = null!;
         public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }

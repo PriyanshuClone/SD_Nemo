@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -12,6 +13,8 @@ namespace SD_Nemo_API.Data
         [Column("CompanyBranchId")]
         public Guid Id { get; set; }
         public Guid? AddressId { get; set; }
+        [ForeignKey(nameof(AddressId))]
+        public AddressDetail AddressDetail { get; set; }
 
         [Required]
         public string CompanyBranchName { get; set; }

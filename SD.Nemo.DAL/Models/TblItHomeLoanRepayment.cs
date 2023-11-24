@@ -23,7 +23,7 @@ namespace SD_Nemo_API.Data
         public string TLenderPan { get; set; } = null!;
         public bool BIsPropertySelfOccupied { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
         public virtual ICollection<TblItRentalIncome> TblItRentalIncomes { get; set; }
     }

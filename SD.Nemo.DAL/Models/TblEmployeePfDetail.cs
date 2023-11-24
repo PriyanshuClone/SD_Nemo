@@ -21,7 +21,7 @@ namespace SD_Nemo_API.Data
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblPayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;
     }
 }

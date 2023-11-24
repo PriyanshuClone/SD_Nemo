@@ -16,7 +16,7 @@ namespace SD_Nemo_API.Data
         public decimal? DMunicipalTaxesPaid { get; set; }
         public decimal? DStandardDeductionRate { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblItHomeLoanRepayment GuidItHomeLoanRepayment { get; set; } = null!;
         public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }

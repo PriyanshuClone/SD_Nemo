@@ -14,8 +14,8 @@ namespace SD_Nemo_API.Data
         public Guid GuidEmployeeNomineeTypeId { get; set; }
         public decimal DNomineePercentOfShare { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual TblEmployeeFamilyDetail GuidEmployeeFamilyDetail { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeFamilyDetail GuidEmployeeFamilyDetail { get; set; } = null!;
         public virtual TblEmployeeNomineeType GuidEmployeeNomineeType { get; set; } = null!;
     }
 }

@@ -49,6 +49,16 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+        public List<CompanyBrachRequestDto> CompanyBranchListByCompanyGuid(Guid CompanyId)
+        {
+            List<CompanyBranch> CompanyBranchFromdb = _CompanyBranchService_DL.CompanyBranchListByCompanyGuid(CompanyId);
+            List<CompanyBrachRequestDto> companyBrachRequestDto = _mapper.Map<List<CompanyBrachRequestDto>>(CompanyBranchFromdb);
+            return companyBrachRequestDto;
+        }
+
+
+
         public async Task<CompanyBrachRequestDto> CompanyBranchById(Guid GuidCompanyBranchId)
         {
             var companyBrachRequest = await _CompanyBranchService_DL.CompanyBranchById(GuidCompanyBranchId);
@@ -120,6 +130,16 @@ namespace SD.Nemo.BAL.Service
             List<CompanyBranchContactRequestDetailDto> companyBranchContactRequestDetailDto = _mapper.Map<List<CompanyBranchContactRequestDetailDto>>(CompanyBranchDetailfromdb);
             return companyBranchContactRequestDetailDto;
         }
+
+
+
+        public List<CompanyBranchContactRequestDetailDto> CompanyContactListByCompanyBranch(Guid CompanyBranchId)
+        {
+            List<CompanyBranchContactDetail> CompanyBranchFromdb = _CompanyBranchService_DL.CompanyContactListByCompanyBranch(CompanyBranchId);
+            List<CompanyBranchContactRequestDetailDto> companyBranchContactRequestDetailDto = _mapper.Map<List<CompanyBranchContactRequestDetailDto>>(CompanyBranchFromdb);
+            return companyBranchContactRequestDetailDto;
+        }
+
 
 
         public async Task<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)
