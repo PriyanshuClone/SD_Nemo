@@ -44,6 +44,15 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public List<CompanyBranch> CompanyBranchListByCompanyGuid(Guid CompanyId)
+        {
+            var companyBranch = _SD_NemoDbContext.CompanyBranches.Where(x => x.CompanyId == CompanyId).ToList();
+            //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
+            return companyBranch;
+        }
+
+
+
         public async Task<CompanyBranch> CompanyBranchUpdate(CompanyBranch tblCompanyBranch)
         {
             _SD_NemoDbContext.Entry(tblCompanyBranch).State = EntityState.Modified;
@@ -83,6 +92,15 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.CompanyBranchContactDetailes.ToList();
         }
+
+
+        public List<CompanyBranchContactDetail> CompanyContactListByCompanyBranch(Guid CompanyBranchId)
+        {
+            var companyBranch = _SD_NemoDbContext.CompanyBranchContactDetailes.Where(x => x.CompanyBranchId == CompanyBranchId).ToList();
+            //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
+            return companyBranch;
+        }
+
 
 
         public async Task<CompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)

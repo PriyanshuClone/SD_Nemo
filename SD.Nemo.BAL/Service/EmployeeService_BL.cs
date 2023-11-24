@@ -24,20 +24,300 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
-        //public async Task<EmployeeBasicDetailResponseDto> CreateEmployeeBasicDetail(EmployeeBasicDetailRequestDto UserForEmployeeBasicDetail)
-        //{
-        //    var company = _mapper.Map<Company>(obj_EmployeeBasicDetailRequestDto);
-        //    var result = await _employeeService_DL.CreateEmployeeBasicDetail(company);
-        //    EmployeeBasicDetailResponseDto employeeBasicDetailResponseDto = new EmployeeBasicDetailResponseDto();
-        //    if (result != null)
-        //    {
-        //        employeeBasicDetailResponseDto.IsSuccessfulEmployeeBasicDetail = true;
-        //    }
-        //    else
-        //    {
-        //        employeeBasicDetailResponseDto.Errors = new List<string>();
-        //    }
-        //    return employeeBasicDetailResponseDto;
-        //}
+        public async Task<EmployeeBasicDetailResponseDto> CreateEmployeeBasicDetail(EmployeeBasicDetailRequestDto obj_EmployeeBasicDetailRequestDto)
+        {
+            var tblEmployeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeBasicDetailRequestDto);
+            var result = await _employeeService_DL.CreateEmployeeBasicDetail(tblEmployeeBasicDetail);
+            EmployeeBasicDetailResponseDto employeeBasicDetailResponseDto = new EmployeeBasicDetailResponseDto();
+            if (result != null)
+            {
+                employeeBasicDetailResponseDto.IsSuccessfulEmployeeBasicDetail = true;
+            }
+            else
+            {
+                employeeBasicDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeBasicDetailResponseDto;
+        }
+
+        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList()
+        {
+            List<EmployeeBasicDetail> Employeefromdb = _employeeService_DL.EmployeeBasicDetailList();
+            List<EmployeeBasicDetailRequestDto> employeeBasicDetailRequestDto = _mapper.Map<List<EmployeeBasicDetailRequestDto>>(Employeefromdb);
+            return employeeBasicDetailRequestDto;
+        }
+
+        public async Task<EmployeeBasicDetailRequestDto> EmployeeBasicDetailById(Guid GuidEmployeeId)
+        {
+            var employeerequest = await _employeeService_DL.EmployeeBasicDetailById(GuidEmployeeId);
+            EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto = _mapper.Map<EmployeeBasicDetailRequestDto>(employeerequest);
+            return employeeBasicDetailRequestDto;
+        }
+
+        public async Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto)
+        {
+            EmployeeBasicDetail tblEmployeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(employeeBasicDetailRequestDto);
+
+            var result = await _employeeService_DL.EmployeeBasicDetailUpdate(tblEmployeeBasicDetail);
+            EmployeeBasicDetailResponseDto employeeBasicDetailResponseDto = new EmployeeBasicDetailResponseDto();
+            if (result != null)
+            {
+                employeeBasicDetailResponseDto.IsSuccessfulEmployeeBasicDetail = true;
+            }
+            else
+            {
+                employeeBasicDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeBasicDetailResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
+        {
+            var EmployeeToDelet = await _employeeService_DL.DeleteEmployeeBasicDetail(GuidEmployeeId);
+            return EmployeeToDelet != null;
+
+            
+        }
+
+
+        //// Employe Contact Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        public async Task<EmployeeContactDetailResponseDto> CreateEmployeeContactDetail(EmployeeContactDetailDto obj_EmployeeContactDetailDto)
+        {
+            var tblEmployeeContactDetail = _mapper.Map<EmployeeContactDetail>(obj_EmployeeContactDetailDto);
+            var result = await _employeeService_DL.CreateEmployeeContactDetail(tblEmployeeContactDetail);
+            EmployeeContactDetailResponseDto employeeContactDetailResponseDto = new EmployeeContactDetailResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailResponseDto.IsSuccessfulEmployeeContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailResponseDto;
+        }
+
+        public List<EmployeeContactDetailDto> EmployeeContactDetailList()
+        {
+            List<EmployeeContactDetail> Employeefromdb = _employeeService_DL.EmployeeContactDetailList();
+            List<EmployeeContactDetailDto> employeeContactDetailDto = _mapper.Map<List<EmployeeContactDetailDto>>(Employeefromdb);
+            return employeeContactDetailDto;
+        }
+
+        public async Task<EmployeeContactDetailDto> EmployeeContactDetailById(Guid GuidEmployeeContactDetailsId)
+        {
+            var employeeContactrequest = await _employeeService_DL.EmployeeContactDetailById(GuidEmployeeContactDetailsId);
+            EmployeeContactDetailDto employeeContactDetailDto = _mapper.Map<EmployeeContactDetailDto>(employeeContactrequest);
+            return employeeContactDetailDto;
+        }
+
+
+        public async Task<EmployeeContactDetailResponseDto> EmployeeContactDetailUpdate(EmployeeContactDetailDto employeeContactDetailDto)
+        {
+            EmployeeContactDetail  tblEmployeeContactDetail = _mapper.Map<EmployeeContactDetail>(employeeContactDetailDto);
+
+            var result = await _employeeService_DL.EmployeeContactDetailUpdate(tblEmployeeContactDetail);
+            EmployeeContactDetailResponseDto employeeContactDetailResponseDto = new EmployeeContactDetailResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailResponseDto.IsSuccessfulEmployeeContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeContactDetail(Guid GuidEmployeeContactDetailsId)
+        {
+            var EmployeeContactToDelet = await _employeeService_DL.DeleteEmployeeContactDetail(GuidEmployeeContactDetailsId);
+            return EmployeeContactToDelet != null;
+
+
+        }
+
+
+        //// Employe Family Contact Detail.................x......x...........x..............x......x.........x..
+
+
+
+        public async Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyDetail(EmployeeContactDetailsFamilyDto obj_EmployeeContactDetailsFamilyDto)
+        {
+            var tblEmployeeContactDetailsFamily = _mapper.Map<EmployeeContactDetailsFamily>(obj_EmployeeContactDetailsFamilyDto);
+            var result = await _employeeService_DL.CreateEmployeeFamilyDetail(tblEmployeeContactDetailsFamily);
+            EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailsFamilyResponseDto.IsSuccessfulEmployeeFamilyContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailsFamilyResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailsFamilyResponseDto;
+        }
+
+        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailList()
+        {
+            List<EmployeeContactDetailsFamily> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyDetailList();
+            List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyfromdb);
+            return employeeContactDetailsFamilyDto;
+        }
+
+        public async Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        {
+            var employeeFamilyrequest = await _employeeService_DL.EmployeeFamilyDetailById(GuidEmployeeContactDetailsFamilyId);
+            EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto = _mapper.Map<EmployeeContactDetailsFamilyDto>(employeeFamilyrequest);
+            return employeeContactDetailsFamilyDto;
+        }
+
+
+        public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyDetailUpdate(EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
+        {
+            EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily = _mapper.Map<EmployeeContactDetailsFamily>(employeeContactDetailsFamilyDto);
+
+            var result = await _employeeService_DL.EmployeeFamilyDetailUpdate(tblEmployeeContactDetailsFamily);
+            EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailsFamilyResponseDto.IsSuccessfulEmployeeFamilyContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailsFamilyResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailsFamilyResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeFamilyDetail(Guid GuidEmployeeContactDetailsFamilyId)
+        {
+            var EmployeeFamilyToDelet = await _employeeService_DL.DeleteEmployeeFamilyDetail(GuidEmployeeContactDetailsFamilyId);
+            return EmployeeFamilyToDelet != null;
+        }
+
+
+        //// Employe Bank Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        public async Task<EmployeeBankDetailResponseDto> CreateEmployeeBankDetail(EmployeeBankDetailDto obj_EmployeeBankDetailDto)
+        {
+            var tblEmployeeBankDetail = _mapper.Map<EmployeeBankDetail>(obj_EmployeeBankDetailDto);
+            var result = await _employeeService_DL.CreateEmployeeBankDetail(tblEmployeeBankDetail);
+            EmployeeBankDetailResponseDto employeeBankDetailResponseDto = new EmployeeBankDetailResponseDto();
+            if (result != null)
+            {
+                employeeBankDetailResponseDto.IsSuccessfulEmployeeBankDetail = true;
+            }
+            else
+            {
+                employeeBankDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeBankDetailResponseDto;
+        }
+
+        public List<EmployeeBankDetailDto> EmployeeBankDetailList()
+        {
+            List<EmployeeBankDetail> EmployeeFamilyfromdb = _employeeService_DL.EmployeeBankDetailList();
+            List<EmployeeBankDetailDto> employeeBankDetailDto = _mapper.Map<List<EmployeeBankDetailDto>>(EmployeeFamilyfromdb);
+            return employeeBankDetailDto;
+        }
+
+        public async Task<EmployeeBankDetailDto> EmployeeBankDetailById(Guid GuidEmployeeBankDetailsId)
+        {
+            var employeeBankDetailrequest = await _employeeService_DL.EmployeeBankDetailById(GuidEmployeeBankDetailsId);
+            EmployeeBankDetailDto employeeBankDetailDto = _mapper.Map<EmployeeBankDetailDto>(employeeBankDetailrequest);
+            return employeeBankDetailDto;
+        }
+
+
+        public async Task<EmployeeBankDetailResponseDto> EmployeeBankDetailUpdate(EmployeeBankDetailDto employeeBankDetailDto)
+        {
+            EmployeeBankDetail tblEmployeeBankDetail = _mapper.Map<EmployeeBankDetail>(employeeBankDetailDto);
+
+            var result = await _employeeService_DL.EmployeeBankDetailUpdate(tblEmployeeBankDetail);
+            EmployeeBankDetailResponseDto employeeBankDetailResponseDto = new EmployeeBankDetailResponseDto();
+            if (result != null)
+            {
+                employeeBankDetailResponseDto.IsSuccessfulEmployeeBankDetail = true;
+            }
+            else
+            {
+                employeeBankDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeBankDetailResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeBankDetail(Guid GuidEmployeeBankDetailsId)
+        {
+            var EmployeeBankDetailToDelet = await _employeeService_DL.DeleteEmployeeBankDetail(GuidEmployeeBankDetailsId);
+            return EmployeeBankDetailToDelet != null;
+        }
+
+
+
+        //// Employe Family  Detail.................x......x...........x..............x......x.........x..
+         
+
+        public async Task<EmployeeFamilyDetailResponseDto> CreateEmployeeFamily(EmployeeFamilyDetailDto obj_EmployeeFamilyDetailDto)
+        {
+            var employeeFamilyDetail = _mapper.Map<EmployeeFamilyDetail>(obj_EmployeeFamilyDetailDto);
+            var result = await _employeeService_DL.CreateEmployeeFamily(employeeFamilyDetail);
+            EmployeeFamilyDetailResponseDto employeeFamilyDetailResponseDto = new EmployeeFamilyDetailResponseDto();
+            if (result != null)
+            {
+                employeeFamilyDetailResponseDto.IsSuccessfulEmployeeFamily = true;
+            }
+            else
+            {
+                employeeFamilyDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeFamilyDetailResponseDto;
+        }
+
+        public List<EmployeeFamilyDetailDto> EmployeeFamilyList()
+        {
+            List<EmployeeFamilyDetail> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyList();
+            List<EmployeeFamilyDetailDto> employeeFamilyDetailDto = _mapper.Map<List<EmployeeFamilyDetailDto>>(EmployeeFamilyfromdb);
+            return employeeFamilyDetailDto;
+        }
+
+        public async Task<EmployeeFamilyDetailDto> EmployeeFamilyById(Guid Id)
+        {
+            var employeeDetailrequest = await _employeeService_DL.EmployeeFamilyById(Id);
+            EmployeeFamilyDetailDto employeeFamilyDetailDto = _mapper.Map<EmployeeFamilyDetailDto>(employeeDetailrequest);
+            return employeeFamilyDetailDto;
+        }
+
+
+        public async Task<EmployeeFamilyDetailResponseDto> EmployeeFamilyUpdate(EmployeeFamilyDetailDto employeeFamilyDetailDto)
+        {
+            EmployeeFamilyDetail employeeFamilyDetail = _mapper.Map<EmployeeFamilyDetail>(employeeFamilyDetailDto);
+
+            var result = await _employeeService_DL.EmployeeFamilyUpdate(employeeFamilyDetail);
+            EmployeeFamilyDetailResponseDto employeeFamilyDetailResponseDto = new EmployeeFamilyDetailResponseDto();
+            if (result != null)
+            {
+                employeeFamilyDetailResponseDto.IsSuccessfulEmployeeFamily = true;
+            }
+            else
+            {
+                employeeFamilyDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeFamilyDetailResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeFamily(Guid Id)
+        {
+            var EmployeeFamilyDetailToDelet = await _employeeService_DL.DeleteEmployeeFamily(Id);
+            return EmployeeFamilyDetailToDelet != null;
+        }
+
     }
 }

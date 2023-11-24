@@ -18,6 +18,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<CompanyBranch> CompanyBranchUpdate(CompanyBranch tblCompanyBranch);
 
         Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId);
+        List<CompanyBranch> CompanyBranchListByCompanyGuid(Guid CompanyId);
 
 
         // company branch detail
@@ -34,6 +35,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId);
 
+        List<CompanyBranchContactDetail> CompanyContactListByCompanyBranch(Guid CompanyBranchId);
 
 
     }

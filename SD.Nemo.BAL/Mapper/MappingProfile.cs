@@ -17,6 +17,26 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<CompanyBranch, CompanyBrachRequestDto>();
             CreateMap<CompanyBranchContactRequestDetailDto, CompanyBranchContactDetail>();
             CreateMap<CompanyBranchContactDetail, CompanyBranchContactRequestDetailDto>();
+
+            CreateMap<EmployeeBasicDetailRequestDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
+
+            CreateMap<AddressDetailRequestDto, AddressDetail>();
+            CreateMap<AddressDetail, AddressDetailRequestDto>();
+
+            CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
+            CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
+
+            CreateMap<EmployeeContactDetailDto, EmployeeContactDetail>();
+            CreateMap<EmployeeContactDetail, EmployeeContactDetailDto>();
+
+            CreateMap<EmployeeContactDetailsFamilyDto, EmployeeContactDetailsFamily>();
+            CreateMap<EmployeeContactDetailsFamily, EmployeeContactDetailsFamilyDto>();
+
+
+            CreateMap<EmployeeFamilyDetailDto, EmployeeFamilyDetail>();
+            CreateMap<EmployeeFamilyDetail, EmployeeFamilyDetailDto>();
+
         }
     }
 }

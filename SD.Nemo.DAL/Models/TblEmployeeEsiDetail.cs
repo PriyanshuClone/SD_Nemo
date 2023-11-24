@@ -13,7 +13,7 @@ namespace SD_Nemo_API.Data
         public DateTime DtEmployeeEsiEffectiveDate { get; set; }
         public bool BIncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblPayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;
     }
 }

@@ -16,7 +16,7 @@ namespace SD_Nemo_API.Data
         public decimal DEmployeePfamount { get; set; }
         public decimal DLeaveEncashmentAmountExemptions { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }
 }

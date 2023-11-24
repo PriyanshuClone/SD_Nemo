@@ -8,7 +8,7 @@ namespace SD_Nemo_API.Data
     {
         public TblDepartment()
         {
-            TblEmployeeBasicDetails = new HashSet<TblEmployeeBasicDetail>();
+            TblEmployeeBasicDetails = new HashSet<EmployeeBasicDetail>();
         }
 
         [Key]
@@ -22,6 +22,6 @@ namespace SD_Nemo_API.Data
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual ICollection<TblEmployeeBasicDetail> TblEmployeeBasicDetails { get; set; }
+        public virtual ICollection<EmployeeBasicDetail> TblEmployeeBasicDetails { get; set; }
     }
 }

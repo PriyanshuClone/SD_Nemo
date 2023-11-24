@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblEmployeeBasicDetail
+    public partial class EmployeeBasicDetail
     {
         //public TblEmployeeBasicDetail()
         //{
@@ -33,26 +33,31 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-        public Guid GuidEmployeeId { get; set; }
-        public string? TEmployeeCode { get; set; }
-        public Guid? GuidUserId { get; set; }
-        public int NDesignationId { get; set; }
-        public string TEmployeeFirstName { get; set; } = null!;
-        public string? TEmployeeMiddleName { get; set; }
-        public string? TEmployeeLastName { get; set; }
-        public int NStatus { get; set; }
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
-        public Guid GuidCompanyId { get; set; }
+         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeeId")]
+        public Guid Id { get; set; }
+        public string? EmployeeCode { get; set; }
+        //public Guid? GuidUserId { get; set; }
+        public int DesignationId { get; set; }
+        public string EmployeeFirstName { get; set; } = null!;
+        public string? EmployeeMiddleName { get; set; }
+        public string? EmployeeLastName { get; set; }
+        public int Status { get; set; }
+        //public DateTime DtRecordInsertedOn { get; set; }
+        //public Guid GuidRecordInsertedBy { get; set; }
+        //public DateTime? DtRecordUpdatedOn { get; set; }
+        //public Guid? GuidRecordUpdatedBy { get; set; }
+        public Guid CompanyId { get; set; }
+
+        [ForeignKey(nameof(CompanyId))]
+        public Company Company { get; set; }
 
 
         //public int NDepartmentId { get; set; }
         //public Guid? GuidContactId { get; set; }
-        public Guid? GuidCompanyBranchId { get; set; }
+        //public Guid? GuidCompanyBranchId { get; set; }
 
-        //[ForeignKey("GuidCompanyId")]
+
         //public virtual Company GuidCompany { get; set; } = null!;
         //public virtual TblCompanyBranch? GuidCompanyBranch { get; set; }
         //public virtual TblEmployeeContactDetail? GuidContact { get; set; }

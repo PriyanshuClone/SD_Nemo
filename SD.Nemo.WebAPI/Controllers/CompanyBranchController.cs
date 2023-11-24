@@ -44,6 +44,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("CompanyBranchListByCompanyGuid")]
+        public List<CompanyBrachRequestDto> CompanyBranchListByCompanyGuid(Guid CompanyId)
+        {
+            return _CompanyBranchService_BL.CompanyBranchListByCompanyGuid(CompanyId);
+        }
+
+
+
 
 
         [HttpGet("CompanyBranchById")]
@@ -117,6 +125,15 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             return _CompanyBranchService_BL.CompanyBranchContactDetailList();
         }
+
+
+
+        [HttpGet("CompanyContactListByCompanyBranch")]
+        public List<CompanyBranchContactRequestDetailDto> CompanyContactListByCompanyBranch(Guid CompanyBranchId)
+        {
+            return _CompanyBranchService_BL.CompanyContactListByCompanyBranch(CompanyBranchId);
+        }
+
 
 
 

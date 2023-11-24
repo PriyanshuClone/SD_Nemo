@@ -24,7 +24,7 @@ namespace SD_Nemo_API.Data
         public string? TBillNo { get; set; }
         public string? TProofImage { get; set; }
 
-        public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual ICollection<TblReimbursementsHead> TblReimbursementsHeads { get; set; }
     }
 }
