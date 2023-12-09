@@ -12,10 +12,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid Id { get; set; }
         public Guid EmployeeId { get; set; }
-
-
-        //[ForeignKey(nameof(EmployeeId))]
-        //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public Guid? AddressId { get; set; }
         public string? WorkEmailId { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }

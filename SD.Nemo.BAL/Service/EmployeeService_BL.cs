@@ -47,11 +47,11 @@ namespace SD.Nemo.BAL.Service
             return employeeBasicDetailRequestDto;
         }
 
-        public async Task<EmployeeBasicDetailRequestDto> EmployeeBasicDetailById(Guid GuidEmployeeId)
+        public async Task<EmployeeBasicDetailFieldResponseDto> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
             var employeerequest = await _employeeService_DL.EmployeeBasicDetailById(GuidEmployeeId);
-            EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto = _mapper.Map<EmployeeBasicDetailRequestDto>(employeerequest);
-            return employeeBasicDetailRequestDto;
+            EmployeeBasicDetailFieldResponseDto employeeBasicDetailFieldResponseDto = _mapper.Map<EmployeeBasicDetailFieldResponseDto>(employeerequest);
+            return employeeBasicDetailFieldResponseDto;
         }
 
         public async Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto)
@@ -108,6 +108,18 @@ namespace SD.Nemo.BAL.Service
             return employeeContactDetailDto;
         }
 
+        public List<EmployeeContactDetailDto> EmployeeContactDetailListByEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeeContactDetail> EmployeeContactDetailFromdb = _employeeService_DL.EmployeeContactDetailListByEmployeeId(EmployeeId);
+            List<EmployeeContactDetailDto> employeeContactDetailDto = _mapper.Map<List<EmployeeContactDetailDto>>(EmployeeContactDetailFromdb);
+            return employeeContactDetailDto;
+        }
+
+
+
+
+
+
         public async Task<EmployeeContactDetailDto> EmployeeContactDetailById(Guid GuidEmployeeContactDetailsId)
         {
             var employeeContactrequest = await _employeeService_DL.EmployeeContactDetailById(GuidEmployeeContactDetailsId);
@@ -146,10 +158,10 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyDetail(EmployeeContactDetailsFamilyDto obj_EmployeeContactDetailsFamilyDto)
+        public async Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyContactDetail(EmployeeContactDetailsFamilyDto obj_EmployeeContactDetailsFamilyDto)
         {
             var tblEmployeeContactDetailsFamily = _mapper.Map<EmployeeContactDetailsFamily>(obj_EmployeeContactDetailsFamilyDto);
-            var result = await _employeeService_DL.CreateEmployeeFamilyDetail(tblEmployeeContactDetailsFamily);
+            var result = await _employeeService_DL.CreateEmployeeFamilyContactDetail(tblEmployeeContactDetailsFamily);
             EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
             if (result != null)
             {
@@ -162,26 +174,36 @@ namespace SD.Nemo.BAL.Service
             return employeeContactDetailsFamilyResponseDto;
         }
 
-        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailList()
+
+        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList()
         {
-            List<EmployeeContactDetailsFamily> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyDetailList();
+            List<EmployeeContactDetailsFamily> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyContactDetailList();
             List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyfromdb);
             return employeeContactDetailsFamilyDto;
         }
 
-        public async Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+
+        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
         {
-            var employeeFamilyrequest = await _employeeService_DL.EmployeeFamilyDetailById(GuidEmployeeContactDetailsFamilyId);
+            List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailFromdb = _employeeService_DL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
+            List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyContactDetailFromdb);
+            return employeeContactDetailsFamilyDto;
+        }
+
+
+        public async Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        {
+            var employeeFamilyrequest = await _employeeService_DL.EmployeeFamilyContactDetailById(GuidEmployeeContactDetailsFamilyId);
             EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto = _mapper.Map<EmployeeContactDetailsFamilyDto>(employeeFamilyrequest);
             return employeeContactDetailsFamilyDto;
         }
 
 
-        public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyDetailUpdate(EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
+        public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
         {
             EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily = _mapper.Map<EmployeeContactDetailsFamily>(employeeContactDetailsFamilyDto);
 
-            var result = await _employeeService_DL.EmployeeFamilyDetailUpdate(tblEmployeeContactDetailsFamily);
+            var result = await _employeeService_DL.EmployeeFamilyContactDetailUpdate(tblEmployeeContactDetailsFamily);
             EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
             if (result != null)
             {
@@ -194,9 +216,9 @@ namespace SD.Nemo.BAL.Service
             return employeeContactDetailsFamilyResponseDto;
         }
 
-        public async Task<bool> DeleteEmployeeFamilyDetail(Guid GuidEmployeeContactDetailsFamilyId)
+        public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
         {
-            var EmployeeFamilyToDelet = await _employeeService_DL.DeleteEmployeeFamilyDetail(GuidEmployeeContactDetailsFamilyId);
+            var EmployeeFamilyToDelet = await _employeeService_DL.DeleteEmployeeFamilyContactDetail(GuidEmployeeContactDetailsFamilyId);
             return EmployeeFamilyToDelet != null;
         }
 
@@ -228,6 +250,17 @@ namespace SD.Nemo.BAL.Service
             List<EmployeeBankDetailDto> employeeBankDetailDto = _mapper.Map<List<EmployeeBankDetailDto>>(EmployeeFamilyfromdb);
             return employeeBankDetailDto;
         }
+
+
+        public List<EmployeeBankDetailDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeeBankDetail> EmployeebankDetailFromdb = _employeeService_DL.EmployeeBankDetailListByEmployeeId(EmployeeId);
+            List<EmployeeBankDetailDto> employeeBankDetailDto = _mapper.Map<List<EmployeeBankDetailDto>>(EmployeebankDetailFromdb);
+            return employeeBankDetailDto;
+        }
+
+
+
 
         public async Task<EmployeeBankDetailDto> EmployeeBankDetailById(Guid GuidEmployeeBankDetailsId)
         {
@@ -265,10 +298,10 @@ namespace SD.Nemo.BAL.Service
         //// Employe Family  Detail.................x......x...........x..............x......x.........x..
          
 
-        public async Task<EmployeeFamilyDetailResponseDto> CreateEmployeeFamily(EmployeeFamilyDetailDto obj_EmployeeFamilyDetailDto)
+        public async Task<EmployeeFamilyDetailResponseDto> CreateEmployeeFamilyDetail(EmployeeFamilyDetailDto obj_EmployeeFamilyDetailDto)
         {
             var employeeFamilyDetail = _mapper.Map<EmployeeFamilyDetail>(obj_EmployeeFamilyDetailDto);
-            var result = await _employeeService_DL.CreateEmployeeFamily(employeeFamilyDetail);
+            var result = await _employeeService_DL.CreateEmployeeFamilyDetail(employeeFamilyDetail);
             EmployeeFamilyDetailResponseDto employeeFamilyDetailResponseDto = new EmployeeFamilyDetailResponseDto();
             if (result != null)
             {
@@ -281,26 +314,37 @@ namespace SD.Nemo.BAL.Service
             return employeeFamilyDetailResponseDto;
         }
 
-        public List<EmployeeFamilyDetailDto> EmployeeFamilyList()
+        public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailList()
         {
-            List<EmployeeFamilyDetail> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyList();
+            List<EmployeeFamilyDetail> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyDetailList();
             List<EmployeeFamilyDetailDto> employeeFamilyDetailDto = _mapper.Map<List<EmployeeFamilyDetailDto>>(EmployeeFamilyfromdb);
             return employeeFamilyDetailDto;
         }
 
-        public async Task<EmployeeFamilyDetailDto> EmployeeFamilyById(Guid Id)
+
+        public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
         {
-            var employeeDetailrequest = await _employeeService_DL.EmployeeFamilyById(Id);
+            List<EmployeeFamilyDetail> EmployeeFamilyDetailFromdb = _employeeService_DL.EmployeeFamilyDetailListbyEmployeeId(EmployeeId);
+            List<EmployeeFamilyDetailDto> employeeFamilyDetailDto = _mapper.Map<List<EmployeeFamilyDetailDto>>(EmployeeFamilyDetailFromdb);
+            return employeeFamilyDetailDto;
+        }
+
+
+
+
+        public async Task<EmployeeFamilyDetailDto> EmployeeFamilyDetailById(Guid Id)
+        {
+            var employeeDetailrequest = await _employeeService_DL.EmployeeFamilyDetailById(Id);
             EmployeeFamilyDetailDto employeeFamilyDetailDto = _mapper.Map<EmployeeFamilyDetailDto>(employeeDetailrequest);
             return employeeFamilyDetailDto;
         }
 
 
-        public async Task<EmployeeFamilyDetailResponseDto> EmployeeFamilyUpdate(EmployeeFamilyDetailDto employeeFamilyDetailDto)
+        public async Task<EmployeeFamilyDetailResponseDto> EmployeeFamilyDetailUpdate(EmployeeFamilyDetailDto employeeFamilyDetailDto)
         {
             EmployeeFamilyDetail employeeFamilyDetail = _mapper.Map<EmployeeFamilyDetail>(employeeFamilyDetailDto);
 
-            var result = await _employeeService_DL.EmployeeFamilyUpdate(employeeFamilyDetail);
+            var result = await _employeeService_DL.EmployeeFamilyDetailUpdate(employeeFamilyDetail);
             EmployeeFamilyDetailResponseDto employeeFamilyDetailResponseDto = new EmployeeFamilyDetailResponseDto();
             if (result != null)
             {
@@ -313,10 +357,79 @@ namespace SD.Nemo.BAL.Service
             return employeeFamilyDetailResponseDto;
         }
 
-        public async Task<bool> DeleteEmployeeFamily(Guid Id)
+        public async Task<bool> DeleteEmployeeFamilyDetail(Guid Id)
         {
-            var EmployeeFamilyDetailToDelet = await _employeeService_DL.DeleteEmployeeFamily(Id);
+            var EmployeeFamilyDetailToDelet = await _employeeService_DL.DeleteEmployeeFamilyDetail(Id);
             return EmployeeFamilyDetailToDelet != null;
+        }
+
+
+        //// Employe Education  Detail.................x......x...........x..............x......x.........x..
+
+
+        public async Task<EmployeeEducationDetailResponseDto> CreateEmployeeEducationDetail(EmployeeEducationDetailDto obj_EmployeeEducationDetailDto)
+        {
+            var employeeEducationDetail = _mapper.Map<EmployeeEducationDetail>(obj_EmployeeEducationDetailDto);
+            var result = await _employeeService_DL.CreateEmployeeEducationDetail(employeeEducationDetail);
+            EmployeeEducationDetailResponseDto employeeEducationDetailResponseDto = new EmployeeEducationDetailResponseDto();
+            if (result != null)
+            {
+                employeeEducationDetailResponseDto.IsSuccessfulEmployeeEducationDetail = true;
+            }
+            else
+            {
+                employeeEducationDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeEducationDetailResponseDto;
+        }
+
+        public List<EmployeeEducationDetailDto> EmployeeEducationDetailList()
+        {
+            List<EmployeeEducationDetail> EmployeeEducationfromdb = _employeeService_DL.EmployeeEducationDetailList();
+            List<EmployeeEducationDetailDto> employeeEducationDetailDto = _mapper.Map<List<EmployeeEducationDetailDto>>(EmployeeEducationfromdb);
+            return employeeEducationDetailDto;
+        }
+
+
+        //public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
+        //{
+        //    List<EmployeeFamilyDetail> EmployeeFamilyDetailFromdb = _employeeService_DL.EmployeeFamilyDetailListbyEmployeeId(EmployeeId);
+        //    List<EmployeeFamilyDetailDto> employeeFamilyDetailDto = _mapper.Map<List<EmployeeFamilyDetailDto>>(EmployeeFamilyDetailFromdb);
+        //    return employeeFamilyDetailDto;
+        //}
+
+
+
+
+        public async Task<EmployeeEducationDetailDto> EmployeeEducationDetailById(Guid Id)
+        {
+            var employeeDetailrequest = await _employeeService_DL.EmployeeEducationDetailById(Id);
+            EmployeeEducationDetailDto employeeEducationDetailDto = _mapper.Map<EmployeeEducationDetailDto>(employeeDetailrequest);
+            return employeeEducationDetailDto;
+        }
+
+
+        public async Task<EmployeeEducationDetailResponseDto> EmployeeEducationDetailUpdate(EmployeeEducationDetailDto employeeEducationDetailDto)
+        {
+            EmployeeEducationDetail employeeEducationDetail = _mapper.Map<EmployeeEducationDetail>(employeeEducationDetailDto);
+
+            var result = await _employeeService_DL.EmployeeEducationDetailUpdate(employeeEducationDetail);
+            EmployeeEducationDetailResponseDto employeeEducationDetailResponseDto = new EmployeeEducationDetailResponseDto();
+            if (result != null)
+            {
+                employeeEducationDetailResponseDto.IsSuccessfulEmployeeEducationDetail = true;
+            }
+            else
+            {
+                employeeEducationDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeEducationDetailResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeEducationDetail(Guid Id)
+        {
+            var EmployeeEducationDetailToDelet = await _employeeService_DL.DeleteEmployeeEducationDetail(Id);
+            return EmployeeEducationDetailToDelet != null;
         }
 
     }

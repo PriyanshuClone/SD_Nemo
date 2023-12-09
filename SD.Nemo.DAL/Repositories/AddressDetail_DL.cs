@@ -29,13 +29,13 @@ namespace SD.Nemo.DAL.Repositories
         public List<AddressDetail> AddressDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.TblAddressDetailes.ToList();
+            return result.AddressDetailes.ToList();
         }
 
         public async Task<AddressDetail> AddressDetailById(Guid guidAddressId)
         {
 
-            var Address = await _SD_NemoDbContext.TblAddressDetailes.FindAsync(guidAddressId);
+            var Address = await _SD_NemoDbContext.AddressDetailes.FindAsync(guidAddressId);
           
             return Address;
 
@@ -49,8 +49,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteAddressDetail(Guid guidAddressId)
         {
-            var AddressToDelet = await _SD_NemoDbContext.TblAddressDetailes.FirstOrDefaultAsync(x => x.Id == guidAddressId);
-            var result = _SD_NemoDbContext.TblAddressDetailes.Remove(AddressToDelet);
+            var AddressToDelet = await _SD_NemoDbContext.AddressDetailes.FirstOrDefaultAsync(x => x.Id == guidAddressId);
+            var result = _SD_NemoDbContext.AddressDetailes.Remove(AddressToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }

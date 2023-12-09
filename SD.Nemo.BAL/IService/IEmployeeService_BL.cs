@@ -13,11 +13,13 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList();
 
-        Task<EmployeeBasicDetailRequestDto> EmployeeBasicDetailById(Guid GuidEmployeeId);
+        Task<EmployeeBasicDetailFieldResponseDto> EmployeeBasicDetailById(Guid GuidEmployeeId);
 
         Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeBasicDetailRequestDto UserForEmployee);
 
         Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId);
+
+
 
 
         //// Employe Contact Detail.................x......x...........x..............x......x.........x..
@@ -32,19 +34,23 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeContactDetail(Guid GuidEmployeeContactDetailsId);
 
+        List<EmployeeContactDetailDto> EmployeeContactDetailListByEmployeeId(Guid EmployeeId);
+
 
         //// Employe Family Contact Detail.................x......x...........x..............x......x.........x..
 
 
-        Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyDetail(EmployeeContactDetailsFamilyDto UserForEmployeeFamilyDetail);
+        Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyContactDetail(EmployeeContactDetailsFamilyDto UserForEmployeeFamilyDetail);
 
-        List<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailList();
+        List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList();
 
-        Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailById(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
 
-        Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyDetailUpdate(EmployeeContactDetailsFamilyDto UserForEmployeeFamily);
+        Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto UserForEmployeeFamily);
 
-        Task<bool> DeleteEmployeeFamilyDetail(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
+        List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
+
 
 
         //// Employe bank Contact Detail.................x......x...........x..............x......x.........x..
@@ -61,17 +67,37 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeBankDetail(Guid GuidEmployeeBankDetailsId);
 
+        List<EmployeeBankDetailDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId);
+
+
+
         //// Employe Family  Detail.................x......x...........x..............x......x.........x..
 
-        Task<EmployeeFamilyDetailResponseDto> CreateEmployeeFamily(EmployeeFamilyDetailDto UserForEmployeeFamily);
+        Task<EmployeeFamilyDetailResponseDto> CreateEmployeeFamilyDetail(EmployeeFamilyDetailDto UserForEmployeeFamily);
 
-        List<EmployeeFamilyDetailDto> EmployeeFamilyList();
+        List<EmployeeFamilyDetailDto> EmployeeFamilyDetailList();
 
-        Task<EmployeeFamilyDetailDto> EmployeeFamilyById(Guid Id);
+        Task<EmployeeFamilyDetailDto> EmployeeFamilyDetailById(Guid Id);
 
-        Task<EmployeeFamilyDetailResponseDto> EmployeeFamilyUpdate(EmployeeFamilyDetailDto UserForEmployeeFamily);
+        Task<EmployeeFamilyDetailResponseDto> EmployeeFamilyDetailUpdate(EmployeeFamilyDetailDto UserForEmployeeFamily);
 
-        Task<bool> DeleteEmployeeFamily(Guid Id);
+        Task<bool> DeleteEmployeeFamilyDetail(Guid Id);
+        List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId);
+
+
+        //// Employe Education  Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeeEducationDetailResponseDto> CreateEmployeeEducationDetail(EmployeeEducationDetailDto UserForEmployeeEducation);
+
+        List<EmployeeEducationDetailDto> EmployeeEducationDetailList();
+
+        Task<EmployeeEducationDetailDto> EmployeeEducationDetailById(Guid Id);
+
+        Task<EmployeeEducationDetailResponseDto> EmployeeEducationDetailUpdate(EmployeeEducationDetailDto UserForEmployeeEduaction);
+
+        Task<bool> DeleteEmployeeEducationDetail(Guid Id);
+        //List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId);
 
 
     }

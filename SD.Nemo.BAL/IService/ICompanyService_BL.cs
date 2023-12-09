@@ -15,7 +15,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<CompanyRequestDto> CompanyById(Guid guidCompanyId);
 
-        Task<CompanyResponseDto> CompanyUpdate(CompanyRequestDto UserForComoany);
+        Task<CompanyResponseDto> CompanyUpdate(CompanyRequestDto UserForCompany);
 
         Task<bool> DeleteCompany(Guid guidCompanyId);
 

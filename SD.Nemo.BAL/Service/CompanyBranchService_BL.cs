@@ -22,7 +22,11 @@ namespace SD.Nemo.BAL.Service
             _CompanyBranchService_DL = CompanyBranchService_DL;
             _mapper = mapper;
         }
-
+        /// <summary>
+        /// this is creat branch
+        /// </summary>
+        /// <param name="obj_CompanyBrachRequestDto"></param>
+        /// <returns></returns>
         public async Task<CompanyBranchResponseDto> CreateCompanyBranch(CompanyBrachRequestDto obj_CompanyBrachRequestDto)
         {
             var tblCompanyBranch = _mapper.Map<CompanyBranch>(obj_CompanyBrachRequestDto);

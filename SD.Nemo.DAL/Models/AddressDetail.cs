@@ -15,12 +15,13 @@ namespace SD.Nemo.DAL.Models
         [Column("AddressId")]
         public Guid Id { get; set; }
 
+        [Required]
         public string AddressName { get; set; }
         public Guid guidLocationId { get; set; }
         public String AddressLine1 { get; set; }
         public String AddressLine2 { get; set; }
         public String AddressLine3 { get; set; }
-        public String PincCode { get; set; }
+        public String PinCode { get; set; }
 
 
     }

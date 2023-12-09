@@ -21,6 +21,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
+
         //// Employe Contact Detail.................x......x...........x..............x......x.........x..
 
 
@@ -35,19 +36,24 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteEmployeeContactDetail(Guid GuidEmployeeContactDetailsId);
 
+        List<EmployeeContactDetail> EmployeeContactDetailListByEmployeeId(Guid EmployeeId);
+
 
         //// Employe Family Contact Detail.................x......x...........x..............x......x.........x..
 
 
-        Task<EmployeeContactDetailsFamily> CreateEmployeeFamilyDetail(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
+        Task<EmployeeContactDetailsFamily> CreateEmployeeFamilyContactDetail(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
 
-        List<EmployeeContactDetailsFamily> EmployeeFamilyDetailList();
+        List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList();
 
-        Task<EmployeeContactDetailsFamily> EmployeeFamilyDetailById(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
 
-        Task<EmployeeContactDetailsFamily> EmployeeFamilyDetailUpdate(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
+        Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
 
-        Task<bool> DeleteEmployeeFamilyDetail(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
+
+        List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
+
 
 
         //// Employe Bank Contact Detail.................x......x...........x..............x......x.........x..
@@ -63,19 +69,41 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteEmployeeBankDetail(Guid GuidEmployeeBankDetailsId);
 
+        List<EmployeeBankDetail> EmployeeBankDetailListByEmployeeId(Guid EmployeeId);
+
+
 
         //// Employe Family Contact Detail.................x......x...........x..............x......x.........x..
 
 
-        Task<EmployeeFamilyDetail> CreateEmployeeFamily(EmployeeFamilyDetail employeeFamilyDetail);
+        Task<EmployeeFamilyDetail> CreateEmployeeFamilyDetail(EmployeeFamilyDetail employeeFamilyDetail);
 
-        List<EmployeeFamilyDetail> EmployeeFamilyList();
+        List<EmployeeFamilyDetail> EmployeeFamilyDetailList();
 
-        Task<EmployeeFamilyDetail> EmployeeFamilyById(Guid Id);
+        Task<EmployeeFamilyDetail> EmployeeFamilyDetailById(Guid Id);
 
-        Task<EmployeeFamilyDetail> EmployeeFamilyUpdate(EmployeeFamilyDetail employeeFamilyDetail);
+        Task<EmployeeFamilyDetail> EmployeeFamilyDetailUpdate(EmployeeFamilyDetail employeeFamilyDetail);
 
-        Task<bool> DeleteEmployeeFamily(Guid Id);
+        Task<bool> DeleteEmployeeFamilyDetail(Guid Id);
+        List<EmployeeFamilyDetail> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId);
+
+
+
+        ///Employe Education Contact Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeeEducationDetail> CreateEmployeeEducationDetail(EmployeeEducationDetail employeeEducationDetail);
+
+        List<EmployeeEducationDetail> EmployeeEducationDetailList();
+
+        Task<EmployeeEducationDetail> EmployeeEducationDetailById(Guid Id);
+
+        Task<EmployeeEducationDetail> EmployeeEducationDetailUpdate(EmployeeEducationDetail employeeEducationDetail);
+
+        Task<bool> DeleteEmployeeEducationDetail(Guid Id);
+        //List<EmployeeFamilyDetail> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId);
+
+
 
 
     }

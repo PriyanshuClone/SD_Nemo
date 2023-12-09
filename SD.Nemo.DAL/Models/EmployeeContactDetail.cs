@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -17,11 +18,15 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeContactDetailsId")]
         public Guid Id { get; set; }
-        public Guid EmployeeId { get; set; }
-      
 
+        public Guid? AddressId { get; set; }
+        [ForeignKey(nameof(AddressId))]
+        public AddressDetail AddressDetail { get; set; }
+
+        public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        [Required]
         public string? WorkEmailId { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
