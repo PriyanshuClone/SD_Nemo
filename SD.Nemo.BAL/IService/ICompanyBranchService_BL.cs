@@ -9,6 +9,11 @@ namespace SD.Nemo.BAL.IService
 {
     public interface ICompanyBranchService_BL
     {
+        /// <summary>
+        ///  this is interface
+        /// </summary>
+        /// <param name="UserForCompanyBranch"></param>
+        /// <returns></returns>
         Task<CompanyBranchResponseDto> CreateCompanyBranch(CompanyBrachRequestDto UserForCompanyBranch);
 
         List<CompanyBrachRequestDto> CompanyBranchList();

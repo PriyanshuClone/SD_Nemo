@@ -11,6 +11,7 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("CompanyBranchContactDetailId")]
         public Guid Id { get; set; }
+        [Required]
         public string ContactPerson { get; set; }
         public string PrimaryEmailId { get; set; }
         public string SecondaryEmailId { get; set; }

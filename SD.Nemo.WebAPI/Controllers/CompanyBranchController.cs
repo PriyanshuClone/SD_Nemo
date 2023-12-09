@@ -16,11 +16,15 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        /// <summary>
+        /// this is controller
+        /// </summary>
+        /// <param name="obj_CompanyBrachRequestDto"></param>
+        /// <returns></returns>
         [HttpPost("CreateCompanyBranch")]
         public async Task<IActionResult> CreateCompanyBranch([FromBody] CompanyBrachRequestDto obj_CompanyBrachRequestDto)
         {
-            if (obj_CompanyBrachRequestDto == null || !ModelState.IsValid)
+            if (obj_CompanyBrachRequestDto == null ||   !ModelState.IsValid)
                 return BadRequest();
             var result = await _CompanyBranchService_BL.CreateCompanyBranch(obj_CompanyBrachRequestDto);
 
@@ -70,7 +74,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("CompanyBranchUpdate")]
         public async Task<ActionResult> CompanyBranchUpdate([FromBody] CompanyBrachRequestDto companyBrachRequestDto)
         {
-            if (companyBrachRequestDto.Id == null)
+            if (companyBrachRequestDto.Id == null || companyBrachRequestDto.CompanyId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -154,7 +158,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("CompanyBranchContactDetailUpdate")]
         public async Task<ActionResult> CompanyBranchContactDetailUpdate(CompanyBranchContactRequestDetailDto  companyBranchContactRequestDetailDto)
         {
-            if (companyBranchContactRequestDetailDto.Id == null)
+            if (companyBranchContactRequestDetailDto.Id == null || companyBranchContactRequestDetailDto.CompanyBranchId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }

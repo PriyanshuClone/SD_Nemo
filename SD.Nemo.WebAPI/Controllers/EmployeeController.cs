@@ -43,7 +43,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("EmployeeBasicDetailById")]
 
-        public async Task<ActionResult<EmployeeBasicDetailRequestDto>> EmployeeBasicDetailById(Guid GuidEmployeeId)
+        public async Task<ActionResult<EmployeeBasicDetailFieldResponseDto>> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
             var employeeBasicDetailRequestDto = await _employeeService_BL.EmployeeBasicDetailById(GuidEmployeeId);
             if (employeeBasicDetailRequestDto == null)
@@ -57,7 +57,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeBasicDetailUpdate")]
         public async Task<ActionResult> EmployeeBasicDetailUpdate([FromBody] EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto)
         {
-            if (employeeBasicDetailRequestDto.Id == null)
+            if (employeeBasicDetailRequestDto.Id == null || employeeBasicDetailRequestDto.CompanyId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -107,6 +107,13 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("EmployeeContactDetailListByEmployeeId")]
+        public List<EmployeeContactDetailDto> EmployeeContactDetailListByEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.EmployeeContactDetailListByEmployeeId(EmployeeId);
+        }
+
+
         [HttpGet("EmployeeContactDetailById")]
 
         public async Task<ActionResult<EmployeeContactDetailDto>> EmployeeContactDetailById(Guid GuidEmployeeContactDetailsId)
@@ -123,7 +130,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeContactDetailUpdate")]
         public async Task<ActionResult> EmployeeContactDetailUpdate([FromBody] EmployeeContactDetailDto employeeContactDetailDto)
         {
-            if (employeeContactDetailDto.Id == null)
+            if (employeeContactDetailDto.Id == null || !ModelState.IsValid || employeeContactDetailDto.EmployeeId == null)
             {
                 return BadRequest();
             }
@@ -149,12 +156,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpPost("CreateEmployeeFamilyDetail")]
-        public async Task<IActionResult> CreateEmployeeFamilyDetail([FromBody] EmployeeContactDetailsFamilyDto obj_EmployeeContactDetailsFamilyDto)
+        [HttpPost("CreateEmployeeFamilyContactDetail")]
+        public async Task<IActionResult> CreateEmployeeFamilyContactDetail([FromBody] EmployeeContactDetailsFamilyDto obj_EmployeeContactDetailsFamilyDto)
         {
             if (obj_EmployeeContactDetailsFamilyDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _employeeService_BL.CreateEmployeeFamilyDetail(obj_EmployeeContactDetailsFamilyDto);
+            var result = await _employeeService_BL.CreateEmployeeFamilyContactDetail(obj_EmployeeContactDetailsFamilyDto);
 
 
             if (!result.IsSuccessfulEmployeeFamilyContactDetail)
@@ -167,18 +174,25 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("EmployeeFamilyDetailList")]
-        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyDetailList()
+        [HttpGet("EmployeeFamilyContactDetailList")]
+        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList()
         {
-            return _employeeService_BL.EmployeeFamilyDetailList();
+            return _employeeService_BL.EmployeeFamilyContactDetailList();
         }
 
 
-        [HttpGet("EmployeeFamilyDetailById")]
-
-        public async Task<ActionResult<EmployeeContactDetailsFamilyDto>> EmployeeFamilyDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        [HttpGet("EmployeeFamilyConatctDetailListbyEmployeeFamilyId")]
+        public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
         {
-            var employeeContactDetailsFamilyDto = await _employeeService_BL.EmployeeFamilyDetailById(GuidEmployeeContactDetailsFamilyId);
+            return _employeeService_BL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
+        }
+
+
+        [HttpGet("EmployeeFamilyContactDetailById")]
+
+        public async Task<ActionResult<EmployeeContactDetailsFamilyDto>> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        {
+            var employeeContactDetailsFamilyDto = await _employeeService_BL.EmployeeFamilyContactDetailById(GuidEmployeeContactDetailsFamilyId);
             if (employeeContactDetailsFamilyDto == null)
             {
                 return NotFound("invalid Id");
@@ -187,22 +201,22 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpPut("EmployeeFamilyDetailUpdate")]
-        public async Task<ActionResult> EmployeeFamilyDetailUpdate([FromBody] EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
+        [HttpPut("EmployeeFamilyContactDetailUpdate")]
+        public async Task<ActionResult> EmployeeFamilyContactDetailUpdate([FromBody] EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
         {
-            if (employeeContactDetailsFamilyDto.Id == null)
+            if (employeeContactDetailsFamilyDto.Id == null || !ModelState.IsValid || employeeContactDetailsFamilyDto.EmployeeFamilyId == null)
             {
                 return BadRequest();
             }
-            await _employeeService_BL.EmployeeFamilyDetailUpdate(employeeContactDetailsFamilyDto);
+            await _employeeService_BL.EmployeeFamilyContactDetailUpdate(employeeContactDetailsFamilyDto);
             return NoContent();
         }
 
 
-        [HttpDelete("DeleteEmployeeFamilyDetail")]
-        public async Task<bool> DeleteEmployeeFamilyDetail(Guid GuidEmployeeContactDetailsFamilyId)
+        [HttpDelete("DeleteEmployeeFamilyContactDetail")]
+        public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
         {
-            var employeeFamilyDetailToDelet = await _employeeService_BL.DeleteEmployeeFamilyDetail(GuidEmployeeContactDetailsFamilyId);
+            var employeeFamilyDetailToDelet = await _employeeService_BL.DeleteEmployeeFamilyContactDetail(GuidEmployeeContactDetailsFamilyId);
 
             return employeeFamilyDetailToDelet;
 
@@ -237,6 +251,15 @@ namespace SD.Nemo.WebAPI.Controllers
             return _employeeService_BL.EmployeeBankDetailList();
         }
 
+        [HttpGet("EmployeeBankDetailListByEmployeeId")]
+        public List<EmployeeBankDetailDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.EmployeeBankDetailListByEmployeeId(EmployeeId);
+        }
+
+
+
+
 
         [HttpGet("EmployeeBankDetailById")]
 
@@ -254,7 +277,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeBankDetailUpdate")]
         public async Task<ActionResult> EmployeeBankDetailUpdate([FromBody] EmployeeBankDetailDto employeeBankDetailDto)
         {
-            if (employeeBankDetailDto.Id == null)
+            if (employeeBankDetailDto.Id == null || !ModelState.IsValid || employeeBankDetailDto.EmployeeId == null)
             {
                 return BadRequest();
             }
@@ -274,12 +297,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //// Employe Family  Detail.................x......x...........x..............x......x.........x..
 
-        [HttpPost("CreateEmployeeFamily")]
-        public async Task<IActionResult> CreateEmployeeFamily([FromBody] EmployeeFamilyDetailDto obj_EmployeeFamilyDetailDto)
+        [HttpPost("CreateEmployeeFamilyDetail")]
+        public async Task<IActionResult> CreateEmployeeFamilyDetail([FromBody] EmployeeFamilyDetailDto obj_EmployeeFamilyDetailDto)
         {
             if (obj_EmployeeFamilyDetailDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _employeeService_BL.CreateEmployeeFamily(obj_EmployeeFamilyDetailDto);
+            var result = await _employeeService_BL.CreateEmployeeFamilyDetail(obj_EmployeeFamilyDetailDto);
 
 
             if (!result.IsSuccessfulEmployeeFamily)
@@ -292,18 +315,25 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("EmployeeFamilyList")]
-        public List<EmployeeFamilyDetailDto> EmployeeFamilyList()
+        [HttpGet("EmployeeFamilyDetailList")]
+        public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailList()
         {
-            return _employeeService_BL.EmployeeFamilyList();
+            return _employeeService_BL.EmployeeFamilyDetailList();
         }
 
 
-        [HttpGet("EmployeeFamilyById")]
-
-        public async Task<ActionResult<EmployeeFamilyDetailDto>> EmployeeFamilyById(Guid Id)
+        [HttpGet("EmployeeFamilyDetailListbyEmployeeId")]
+        public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
         {
-            var employeeDto = await _employeeService_BL.EmployeeFamilyById(Id);
+            return _employeeService_BL.EmployeeFamilyDetailListbyEmployeeId(EmployeeId);
+        }
+
+
+        [HttpGet("EmployeeFamilyDetailById")]
+
+        public async Task<ActionResult<EmployeeFamilyDetailDto>> EmployeeFamilyDetailById(Guid Id)
+        {
+            var employeeDto = await _employeeService_BL.EmployeeFamilyDetailById(Id);
             if (employeeDto == null)
             {
                 return NotFound("invalid Id");
@@ -312,27 +342,97 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpPut("EmployeeFamilyUpdate")]
-        public async Task<ActionResult> EmployeeFamilyUpdate([FromBody] EmployeeFamilyDetailDto employeeFamilyDetailDto)
+        [HttpPut("EmployeeFamilyDetailUpdate")]
+        public async Task<ActionResult> EmployeeFamilyDetailUpdate([FromBody] EmployeeFamilyDetailDto employeeFamilyDetailDto)
         {
-            if (employeeFamilyDetailDto.Id == null)
+            if (employeeFamilyDetailDto.Id == null || !ModelState.IsValid || employeeFamilyDetailDto.EmployeeId == null)
             {
                 return BadRequest();
             }
-            await _employeeService_BL.EmployeeFamilyUpdate(employeeFamilyDetailDto);
+            await _employeeService_BL.EmployeeFamilyDetailUpdate(employeeFamilyDetailDto);
             return NoContent();
         }
 
 
-        [HttpDelete("DeleteEmployeeFamily")]
-        public async Task<bool> DeleteEmployeeFamily(Guid Id)
+        [HttpDelete("DeleteEmployeeFamilyDetail")]
+        public async Task<bool> DeleteEmployeeFamilyDetail(Guid Id)
         {
-            var employeeBankDetailToDelet = await _employeeService_BL.DeleteEmployeeFamily(Id);
+            var employeeFamilyDetailToDelet = await _employeeService_BL.DeleteEmployeeFamilyDetail(Id);
 
-            return employeeBankDetailToDelet;
+            return employeeFamilyDetailToDelet;
 
         }
 
+
+        //// Employe Eduction  Detail.................x......x...........x..............x......x.........x..
+
+
+
+        [HttpPost("CreateEmployeeEducationDetail")]
+        public async Task<IActionResult> CreateEmployeeEducationDetail([FromBody] EmployeeEducationDetailDto obj_EmployeeEducationDetailDto)
+        {
+            if (obj_EmployeeEducationDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _employeeService_BL.CreateEmployeeEducationDetail(obj_EmployeeEducationDetailDto);
+
+
+            if (!result.IsSuccessfulEmployeeEducationDetail)
+            {
+
+                return BadRequest(new EmployeeEducationDetailResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeeEducationDetailList")]
+        public List<EmployeeEducationDetailDto> EmployeeEducationDetailList()
+        {
+            return _employeeService_BL.EmployeeEducationDetailList();
+        }
+
+
+        //[HttpGet("EmployeeEductionDetailListbyEmployeeId")]
+        //public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
+        //{
+        //    return _employeeService_BL.EmployeeFamilyDetailListbyEmployeeId(EmployeeId);
+        //}
+
+
+        [HttpGet("EmployeeEducationDetailById")]
+
+        public async Task<ActionResult<EmployeeEducationDetailDto>> EmployeeEducationDetailById(Guid Id)
+        {
+            var employeeEducationDto = await _employeeService_BL.EmployeeEducationDetailById(Id);
+            if (employeeEducationDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeeEducationDto);
+        }
+
+
+        [HttpPut("EmployeeEducationDetailUpdate")]
+        public async Task<ActionResult> EmployeeEducationDetailUpdate([FromBody] EmployeeEducationDetailDto employeeEducationDetailDto)
+        {
+            if (employeeEducationDetailDto.Id == null || !ModelState.IsValid || employeeEducationDetailDto.EmployeeId == null)
+            {
+                return BadRequest();
+            }
+            await _employeeService_BL.EmployeeEducationDetailUpdate(employeeEducationDetailDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeeEducationDetail")]
+        public async Task<bool> DeleteEmployeeEducationDetail(Guid Id)
+        {
+            var employeeEducationDetailToDelet = await _employeeService_BL.DeleteEmployeeEducationDetail(Id);
+
+            return employeeEducationDetailToDelet;
+
+        }
 
     }
 

@@ -17,6 +17,8 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeFamilyId")]
         public Guid Id { get; set; }
+
+        [Required]
         public string MemberName { get; set; } = null!;
         public string MemberRelation { get; set; } = null!;
         //public DateTime? DtMemberDob { get; set; }

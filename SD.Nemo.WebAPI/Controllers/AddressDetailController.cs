@@ -57,7 +57,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("AddressDetailUpdate")]
         public async Task<ActionResult> AddressDetailUpdate([FromBody] AddressDetailRequestDto addressDetailRequestDto)
         {
-            if (addressDetailRequestDto.Id == null)
+            if (addressDetailRequestDto.Id == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }

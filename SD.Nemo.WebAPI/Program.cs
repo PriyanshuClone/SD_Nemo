@@ -50,6 +50,16 @@ builder.Services.AddTransient<IAddressDetail_BL, AddressDetail_BL>();
 builder.Services.AddTransient<IAddressDetail_DL, AddressDetail_DL>();
 
 
+builder.Services.AddTransient<IDesignation_BL ,Designation_BL > ();
+
+builder.Services.AddTransient<IDesignation_DL, Designation_DL>();
+
+
+builder.Services.AddTransient<ICompanyStatutoryIdentity_BL, CompanyStatutoryIdentity_BL>();
+
+builder.Services.AddTransient<ICompanyStatutoryIdentity_DL, CompanyStatutoryIdentity_DL>();
+
+
 builder.Services.AddSingleton<JwtOptions>();
 
 builder.Services.AddControllers();

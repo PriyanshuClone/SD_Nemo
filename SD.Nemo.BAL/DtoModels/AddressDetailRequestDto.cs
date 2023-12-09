@@ -15,6 +15,6 @@ namespace SD.Nemo.BAL.DtoModels
         public String AddressLine1 { get; set; }
         public String AddressLine2 { get; set; }
         public String AddressLine3 { get; set; }
-        public String PincCode { get; set; }
+        public String PinCode { get; set; }
     }
 }

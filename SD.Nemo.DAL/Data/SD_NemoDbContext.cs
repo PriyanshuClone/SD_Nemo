@@ -26,13 +26,19 @@ namespace SD.Nemo.DAL.Data
         public DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<Company> Companies{ get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
-        public DbSet<AddressDetail> TblAddressDetailes { get; set; }
+        public DbSet<AddressDetail> AddressDetailes { get; set; }
         public DbSet<CompanyBranchContactDetail> CompanyBranchContactDetailes { get; set; }
-        public DbSet<EmployeeBasicDetail> TblEmployeeBasicDetailes { get; set; }
-        public DbSet<EmployeeContactDetail> TblEmployeeContactDetailes { get; set; }
-        public DbSet<EmployeeContactDetailsFamily> EmployeeFamilyDetailes { get; set; }
+        public DbSet<EmployeeBasicDetail> EmployeeBasicDetailes { get; set; }
+        public DbSet<EmployeeContactDetail> EmployeeContactDetailes { get; set; }
+        public DbSet<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailes { get; set; }
         public DbSet<EmployeeBankDetail> EmployeeBankDetailes { get; set; }
-        public DbSet<EmployeeFamilyDetail> EmployeeFamilys { get; set; }
+        public DbSet<EmployeeFamilyDetail> EmployeeFamilyDetailes { get; set; }
+        public DbSet<CompanyStatutoryIdentity> CompanyStatutoryIdentities { get; set; }
+        public DbSet<Designation> Designations { get; set; }
+        public DbSet<EmployeeEducationDetail> EmployeeEducationDetails { get; set; }
+
+
+
 
 
 
@@ -56,12 +62,18 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Company>().ToTable("Companies", "dbo");
             builder.Entity<CompanyBranch>().ToTable("CompanyBranches", "dbo");
             builder.Entity<CompanyBranchContactDetail>().ToTable("CompanyBranchContactDetailes", "dbo");
-            builder.Entity<EmployeeBasicDetail>().ToTable("TblEmployeeBasicDetailes", "dbo");
-            builder.Entity<EmployeeContactDetail>().ToTable("TblEmployeeContactDetailes", "dbo");
-            builder.Entity<AddressDetail>().ToTable("TblAddressDetailes", "dbo");
-            builder.Entity<EmployeeContactDetailsFamily>().ToTable("EmployeeFamilyDetailes", "dbo");
+            builder.Entity<EmployeeBasicDetail>().ToTable("EmployeeBasicDetailes", "dbo");
+            builder.Entity<EmployeeContactDetail>().ToTable("EmployeeContactDetailes", "dbo");
+            builder.Entity<AddressDetail>().ToTable("AddressDetailes", "dbo");
+            builder.Entity<EmployeeContactDetailsFamily>().ToTable("EmployeeFamilyContactDetailes", "dbo");
             builder.Entity<EmployeeBankDetail>().ToTable("EmployeeBankDetailes", "dbo");
-            builder.Entity<EmployeeFamilyDetail>().ToTable("EmployeeFamilys", "dbo");
+            builder.Entity<EmployeeFamilyDetail>().ToTable("EmployeeFamilyDetailes", "dbo");
+            builder.Entity<CompanyStatutoryIdentity>().ToTable("CompanyStatutoryIdentities", "dbo");
+            builder.Entity<Designation>().ToTable("Designations", "dbo");
+            builder.Entity<EmployeeEducationDetail>().ToTable("EmployeeEducationDetails", "dbo");
+
+
+
 
 
 
