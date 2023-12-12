@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblEmployeeLeavesTaken
+    public partial class EmployeeLeavesTaken
     {
         [Key]
         public Guid GuidEmployeeLeavesTakenId { get; set; }
@@ -12,6 +12,6 @@ namespace SD_Nemo_API.Data
         public int NNoOfLeavesTaken { get; set; }
         public DateTime DtDateOfLeave { get; set; }
 
-        public virtual TblEmployeeAllowedLeaf GuidEmployeeAllowedLeaves { get; set; } = null!;
+        //public virtual EmployeeAllowedLeaf GuidEmployeeAllowedLeaves { get; set; } = null!;
     }
 }

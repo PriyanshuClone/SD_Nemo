@@ -4,12 +4,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblLeavesPolicy
+    public partial class LeavesPolicy
     {
-        public TblLeavesPolicy()
-        {
-            TblEmployeeAllowedLeaves = new HashSet<TblEmployeeAllowedLeaf>();
-        }
+        //public TblLeavesPolicy()
+        //{
+        //    TblEmployeeAllowedLeaves = new HashSet<TblEmployeeAllowedLeaf>();
+        //}
 
         [Key]
         public Guid GuidLeavesPolicyId { get; set; }
@@ -17,7 +17,7 @@ namespace SD_Nemo_API.Data
         public int NNoOfLeavesAllowed { get; set; }
         public string TFrequency { get; set; } = null!;
 
-        public virtual TblLeavesType GuidLeavesType { get; set; } = null!;
-        public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }
+        //public virtual LeavesType GuidLeavesType { get; set; } = null!;
+        //public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }
     }
 }

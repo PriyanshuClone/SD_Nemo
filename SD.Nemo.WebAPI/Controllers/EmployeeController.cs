@@ -393,11 +393,11 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        //[HttpGet("EmployeeEductionDetailListbyEmployeeId")]
-        //public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
-        //{
-        //    return _employeeService_BL.EmployeeFamilyDetailListbyEmployeeId(EmployeeId);
-        //}
+        [HttpGet("EmployeeEductionDetailListbyEmployeeId")]
+        public List<EmployeeEducationDetailDto> EmployeeEductionDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.EmployeeEductionDetailListbyEmployeeId(EmployeeId);
+        }
 
 
         [HttpGet("EmployeeEducationDetailById")]
@@ -433,6 +433,152 @@ namespace SD.Nemo.WebAPI.Controllers
             return employeeEducationDetailToDelet;
 
         }
+
+      
+       /// Employee Personal Detail ..............................X.....................X...........................X...
+      
+
+
+        [HttpPost("CreateEmployeePersonalDetail")]
+        public async Task<IActionResult> CreateEmployeePersonalDetail([FromBody] EmployeePersonalDetailDto obj_EmployeePersonalDetailDto)
+        {
+            if (obj_EmployeePersonalDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _employeeService_BL.CreateEmployeePersonalDetail(obj_EmployeePersonalDetailDto);
+
+
+            if (!result.IsSuccessfulEmployeePersonalDetailDto)
+            {
+
+                return BadRequest(new EmployeePersonalDetailResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeePersonalDetailList")]
+        public List<EmployeePersonalDetailDto> EmployeePersonalDetailList()
+        {
+            return _employeeService_BL.EmployeePersonalDetailList();
+        }
+
+
+        [HttpGet("EmployeePersonalDetailListbyEmployeeId")]
+        public List<EmployeePersonalDetailDto> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.EmployeePersonalDetailListbyEmployeeId(EmployeeId);
+        }
+
+
+        [HttpGet("EmployeePersonalDetailById")]
+
+        public async Task<ActionResult<EmployeePersonalDetailDto>> EmployeePersonalDetailById(Guid Id)
+        {
+            var employeePersonalDetailDto = await _employeeService_BL.EmployeePersonalDetailById(Id);
+            if (employeePersonalDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeePersonalDetailDto);
+        }
+
+
+        [HttpPut("EmployeePersonalDetailUpdate")]
+        public async Task<ActionResult> EmployeePersonalDetailUpdate([FromBody] EmployeePersonalDetailDto employeePersonalDetailDto)
+        {
+            if (employeePersonalDetailDto.Id == null || !ModelState.IsValid || employeePersonalDetailDto.EmployeeId == null)
+            {
+                return BadRequest();
+            }
+            await _employeeService_BL.EmployeePersonalDetailUpdate(employeePersonalDetailDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeePersonalDetail")]
+        public async Task<bool> DeleteEmployeePersonalDetail(Guid Id)
+        {
+            var employeePersonalDetailToDelet = await _employeeService_BL.DeleteEmployeePersonalDetail(Id);
+
+            return employeePersonalDetailToDelet;
+
+        }
+
+
+
+
+
+        /// Employee Identification Detail ..............................X.....................X...........................X...
+
+
+
+        [HttpPost("CreateEmployeeIdentificationDetail")]
+        public async Task<IActionResult> CreateEmployeeIdentificationDetail([FromBody] EmployeeIdentificationProofDto employeeIdentificationProofDto)
+        {
+            if (employeeIdentificationProofDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _employeeService_BL.CreateEmployeeIdentificationDetail(employeeIdentificationProofDto);
+
+
+            if (!result.IsSuccessfulEmployeeIdentificationProof)
+            {
+
+                return BadRequest(new EmployeeIdentificationProofResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeeIdentificationDetailList")]
+        public List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailList()
+        {
+            return _employeeService_BL.EmployeeIdentificationDetailList();
+        }
+
+
+        [HttpGet("EmployeeIdentificationDetailListbyEmployeeId")]
+        public List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.EmployeeIdentificationDetailListbyEmployeeId(EmployeeId);
+        }
+
+
+        [HttpGet("EmployeeIdentificationDetailById")]
+
+        public async Task<ActionResult<EmployeeIdentificationProofDto>> EmployeeIdentificationDetailById(Guid Id)
+        {
+            var employeeIdentificationDetailDto = await _employeeService_BL.EmployeeIdentificationDetailById(Id);
+            if (employeeIdentificationDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeeIdentificationDetailDto);
+        }
+
+
+        [HttpPut("EmployeeIdentificationDetailUpdate")]
+        public async Task<ActionResult> EmployeeIdentificationDetailUpdate([FromBody] EmployeeIdentificationProofDto employeeIdentificationProofDto)
+        {
+            if (employeeIdentificationProofDto.Id == null || !ModelState.IsValid || employeeIdentificationProofDto.EmployeeId == null)
+            {
+                return BadRequest();
+            }
+            await _employeeService_BL.EmployeeIdentificationDetailUpdate(employeeIdentificationProofDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeeIdentificationDetail")]
+        public async Task<bool> DeleteEmployeeIdentificationDetail(Guid Id)
+        {
+            var employeeIdentificationDetailToDelet = await _employeeService_BL.DeleteEmployeeIdentificationDetail(Id);
+
+            return employeeIdentificationDetailToDelet;
+
+        }
+
 
     }
 

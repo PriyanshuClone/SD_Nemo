@@ -22,6 +22,6 @@ namespace SD_Nemo_API.Data
         public Guid? GuidRecordUpdatedBy { get; set; }
 
         public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual TblPayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;
+        public virtual PayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;
     }
 }

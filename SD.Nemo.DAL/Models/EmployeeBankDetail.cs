@@ -18,7 +18,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         [Required]
-        public int AccountNumber { get; set; }
+        public string AccountNumber { get; set; }
         public string Ifsccode { get; set; } = null!;
         public string? MicrCode { get; set; }
         public string AccountHolderName { get; set; } = null!;
