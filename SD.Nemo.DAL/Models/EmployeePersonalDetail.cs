@@ -1,0 +1,33 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace SD_Nemo_API.Data
+{
+    public partial class EmployeePersonalDetail
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeePersonalDetailsId")]
+        public Guid Id { get; set; }
+
+        public Guid EmployeeId { get; set; }
+
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public DateTime? EmployeeDob { get; set; }
+        public int GenderId { get; set; }
+        //public DateTime DtEmployeeDoj { get; set; }
+        //public DateTime? DtEmployeeDoe { get; set; }
+        public int? MaritalStatus { get; set; }
+        public int Status { get; set; }
+        //public DateTime DtRecordInsertedOn { get; set; }
+        //public Guid GuidRecordInsertedBy { get; set; }
+        //public DateTime? DtRecordUpdatedOn { get; set; }
+        //public Guid? GuidRecordUpdatedBy { get; set; }
+        public string EmployeeNationality { get; set; } = null!;
+        public string? EmployeeBloodGroup { get; set; }
+        public string? EmployeePhoto { get; set; }
+    }
+}

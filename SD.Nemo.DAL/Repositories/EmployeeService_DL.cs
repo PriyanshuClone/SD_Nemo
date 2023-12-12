@@ -277,11 +277,11 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeeEducationDetails.ToList();
         }
 
-        //public List<EmployeeFamilyDetail> EmployeeEducationDetailById(Guid EmployeeId)
-        //{
-        //    var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyDetailes.Where(x => x.EmployeeId == EmployeeId).ToList();
-        //    return employeeFamilyDetail;
-        //}
+        public List<EmployeeEducationDetail> EmployeeEductionDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            var employeeEducationDetail = _SD_NemoDbContext.EmployeeEducationDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeeEducationDetail;
+        }
 
 
         public async Task<EmployeeEducationDetail> EmployeeEducationDetailById(Guid Id)
@@ -307,6 +307,111 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+
+        //// Employe Personal  Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        public async Task<EmployeePersonalDetail> CreateEmployeePersonalDetail(EmployeePersonalDetail employeePersonalDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeePersonalDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return employeePersonalDetail;
+        }
+
+        public List<EmployeePersonalDetail> EmployeePersonalDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeePersonalDetails.ToList();
+        }
+
+        public List<EmployeePersonalDetail> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            var employeePersonalDetail = _SD_NemoDbContext.EmployeePersonalDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeePersonalDetail;
+        }
+
+
+        public async Task<EmployeePersonalDetail> EmployeePersonalDetailById(Guid Id)
+        {
+
+            var employeePersonalDetail = await _SD_NemoDbContext.EmployeePersonalDetails.FindAsync(Id);
+
+            return employeePersonalDetail;
+
+        }
+        public async Task<EmployeePersonalDetail> EmployeePersonalDetailUpdate(EmployeePersonalDetail employeePersonalDetail)
+        {
+            _SD_NemoDbContext.Entry(employeePersonalDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return employeePersonalDetail;
+        }
+
+        public async Task<bool> DeleteEmployeePersonalDetail(Guid Id)
+        {
+            var EmployeePersonalToDelet = await _SD_NemoDbContext.EmployeePersonalDetails.FirstOrDefaultAsync(x => x.Id == Id);
+            var result = _SD_NemoDbContext.EmployeePersonalDetails.Remove(EmployeePersonalToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+
+        //// Employe Identification  Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        public async Task<EmployeeIdentificationProof> CreateEmployeeIdentificationDetail(EmployeeIdentificationProof employeeIdentificationProof)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeIdentificationProof);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeIdentificationProof;
+        }
+
+        public List<EmployeeIdentificationProof> EmployeeIdentificationDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeIdentificationProofs.ToList();
+        }
+
+        public List<EmployeeIdentificationProof> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId)
+        {
+                var employeeIdentificationDetail = _SD_NemoDbContext.EmployeeIdentificationProofs.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeeIdentificationDetail;
+        }
+
+
+        public async Task<EmployeeIdentificationProof> EmployeeIdentificationDetailById(Guid Id)
+        {
+
+            var employeeIdentificationDetail = await _SD_NemoDbContext.EmployeeIdentificationProofs.FindAsync(Id);
+
+            return employeeIdentificationDetail;
+
+        }
+        public async Task<EmployeeIdentificationProof> EmployeeIdentificationDetailUpdate(EmployeeIdentificationProof employeeIdentificationProof)
+        {
+            _SD_NemoDbContext.Entry(employeeIdentificationProof).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return employeeIdentificationProof;
+        }
+
+        public async Task<bool> DeleteEmployeeIdentificationDetail(Guid Id)
+        {
+            var EmployeeIdentificationToDelet = await _SD_NemoDbContext.EmployeeIdentificationProofs.FirstOrDefaultAsync(x => x.Id == Id);
+            var result = _SD_NemoDbContext.EmployeeIdentificationProofs.Remove(EmployeeIdentificationToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
 
     }
 

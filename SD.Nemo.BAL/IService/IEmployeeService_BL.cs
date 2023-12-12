@@ -97,7 +97,39 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeEducationDetailResponseDto> EmployeeEducationDetailUpdate(EmployeeEducationDetailDto UserForEmployeeEduaction);
 
         Task<bool> DeleteEmployeeEducationDetail(Guid Id);
-        //List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId);
+        List<EmployeeEducationDetailDto> EmployeeEductionDetailListbyEmployeeId(Guid EmployeeId);
+
+
+        //// Employe Personal  Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeePersonalDetailResponseDto> CreateEmployeePersonalDetail(EmployeePersonalDetailDto UserForEmployeePersonalDetail);
+
+        List<EmployeePersonalDetailDto> EmployeePersonalDetailList();
+
+        Task<EmployeePersonalDetailDto> EmployeePersonalDetailById(Guid Id);
+
+        Task<EmployeePersonalDetailResponseDto> EmployeePersonalDetailUpdate(EmployeePersonalDetailDto UserForEmployeePersonalDetail);
+
+        Task<bool> DeleteEmployeePersonalDetail(Guid Id);
+        List<EmployeePersonalDetailDto> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId);
+
+
+
+
+        //// Employe Identification  Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeeIdentificationProofResponseDto> CreateEmployeeIdentificationDetail(EmployeeIdentificationProofDto UserForEmployeeIdentificationDetail);
+
+        List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailList();
+
+        Task<EmployeeIdentificationProofDto> EmployeeIdentificationDetailById(Guid Id);
+
+        Task<EmployeeIdentificationProofResponseDto> EmployeeIdentificationDetailUpdate(EmployeeIdentificationProofDto UserForEmployeeIdentificationDetail);
+
+        Task<bool> DeleteEmployeeIdentificationDetail(Guid Id);
+        List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId);
 
 
     }

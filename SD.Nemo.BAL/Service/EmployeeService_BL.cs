@@ -391,12 +391,12 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public List<EmployeeFamilyDetailDto> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
-        //{
-        //    List<EmployeeFamilyDetail> EmployeeFamilyDetailFromdb = _employeeService_DL.EmployeeFamilyDetailListbyEmployeeId(EmployeeId);
-        //    List<EmployeeFamilyDetailDto> employeeFamilyDetailDto = _mapper.Map<List<EmployeeFamilyDetailDto>>(EmployeeFamilyDetailFromdb);
-        //    return employeeFamilyDetailDto;
-        //}
+        public List<EmployeeEducationDetailDto> EmployeeEductionDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeeEducationDetail> EmployeeEducationDetailFromdb = _employeeService_DL.EmployeeEductionDetailListbyEmployeeId(EmployeeId);
+            List<EmployeeEducationDetailDto> employeeEducationDetailDto = _mapper.Map<List<EmployeeEducationDetailDto>>(EmployeeEducationDetailFromdb);
+            return employeeEducationDetailDto;
+        }
 
 
 
@@ -431,6 +431,151 @@ namespace SD.Nemo.BAL.Service
             var EmployeeEducationDetailToDelet = await _employeeService_DL.DeleteEmployeeEducationDetail(Id);
             return EmployeeEducationDetailToDelet != null;
         }
+
+
+
+        //// Employe Personal  Detail.................x......x...........x..............x......x.........x..
+
+
+        public async Task<EmployeePersonalDetailResponseDto> CreateEmployeePersonalDetail(EmployeePersonalDetailDto obj_employeePersonalDetailDto)
+        {
+            var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_employeePersonalDetailDto);
+            var result = await _employeeService_DL.CreateEmployeePersonalDetail(employeePersonalDetail);
+            EmployeePersonalDetailResponseDto employeePersonalDetailResponse = new EmployeePersonalDetailResponseDto();
+            if (result != null)
+            {
+                employeePersonalDetailResponse.IsSuccessfulEmployeePersonalDetailDto = true;
+            }
+            else
+            {
+                employeePersonalDetailResponse.Errors = new List<string>();
+            }
+            return employeePersonalDetailResponse;
+        }
+
+        public List<EmployeePersonalDetailDto> EmployeePersonalDetailList()
+        {
+            List<EmployeePersonalDetail> EmployeePersonalfromdb = _employeeService_DL.EmployeePersonalDetailList();
+            List<EmployeePersonalDetailDto> employeePersonalDetailDto = _mapper.Map<List<EmployeePersonalDetailDto>>(EmployeePersonalfromdb);
+            return employeePersonalDetailDto;
+        }
+
+
+        public List<EmployeePersonalDetailDto> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeePersonalDetail> EmployeePersonalDetailFromdb = _employeeService_DL.EmployeePersonalDetailListbyEmployeeId(EmployeeId);
+            List<EmployeePersonalDetailDto> employeePersonalDetailDtos = _mapper.Map<List<EmployeePersonalDetailDto>>(EmployeePersonalDetailFromdb);
+            return employeePersonalDetailDtos;
+        }
+
+
+
+
+        public async Task<EmployeePersonalDetailDto> EmployeePersonalDetailById(Guid Id)
+        {
+            var employeeDetailrequest = await _employeeService_DL.EmployeePersonalDetailById(Id);
+            EmployeePersonalDetailDto employeePersonalDetailDto = _mapper.Map<EmployeePersonalDetailDto>(employeeDetailrequest);
+            return employeePersonalDetailDto;
+        }
+
+
+        public async Task<EmployeePersonalDetailResponseDto> EmployeePersonalDetailUpdate(EmployeePersonalDetailDto employeePersonalDetailDto)
+        {
+            EmployeePersonalDetail employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(employeePersonalDetailDto);
+
+            var result = await _employeeService_DL.EmployeePersonalDetailUpdate(employeePersonalDetail);
+            EmployeePersonalDetailResponseDto employeePersonalDetailResponse = new EmployeePersonalDetailResponseDto();
+            if (result != null)
+            {
+                employeePersonalDetailResponse.IsSuccessfulEmployeePersonalDetailDto = true;
+            }
+            else
+            {
+                employeePersonalDetailResponse.Errors = new List<string>();
+            }
+            return employeePersonalDetailResponse;
+        }
+
+        public async Task<bool> DeleteEmployeePersonalDetail(Guid Id)
+        {
+            var EmployeepersonalDetailToDelet = await _employeeService_DL.DeleteEmployeePersonalDetail(Id);
+            return EmployeepersonalDetailToDelet != null;
+        }
+
+
+
+
+
+        //// Employe  Identification  Detail.................x......x...........x..............x......x.........x..
+
+
+        public async Task<EmployeeIdentificationProofResponseDto> CreateEmployeeIdentificationDetail(EmployeeIdentificationProofDto employeeIdentificationProofDto)
+        {
+            var employeeIdentificationProof = _mapper.Map<EmployeeIdentificationProof>(employeeIdentificationProofDto);
+            var result = await _employeeService_DL.CreateEmployeeIdentificationDetail(employeeIdentificationProof);
+            EmployeeIdentificationProofResponseDto employeeIdentificationProofResponse = new EmployeeIdentificationProofResponseDto();
+            if (result != null)
+            {
+                employeeIdentificationProofResponse.IsSuccessfulEmployeeIdentificationProof = true;
+            }
+            else
+            {
+                employeeIdentificationProofResponse.Errors = new List<string>();
+            }
+            return employeeIdentificationProofResponse;
+        }
+
+        public List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailList()
+        {
+            List<EmployeeIdentificationProof> EmployeeIdentificationfromdb = _employeeService_DL.EmployeeIdentificationDetailList();
+            List<EmployeeIdentificationProofDto> employeeIdentificationProofDtos = _mapper.Map<List<EmployeeIdentificationProofDto>>(EmployeeIdentificationfromdb);
+            return employeeIdentificationProofDtos;
+        }
+
+
+        public List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeeIdentificationProof> EmployeeIdentificationDetailFromdb = _employeeService_DL.EmployeeIdentificationDetailListbyEmployeeId(EmployeeId);
+            List<EmployeeIdentificationProofDto> employeeIdentificationProofDtos = _mapper.Map<List<EmployeeIdentificationProofDto>>(EmployeeIdentificationDetailFromdb);
+            return employeeIdentificationProofDtos;
+        }
+
+
+
+
+        public async Task<EmployeeIdentificationProofDto> EmployeeIdentificationDetailById(Guid Id)
+        {
+            var employeeDetailrequest = await _employeeService_DL.EmployeeIdentificationDetailById(Id);
+            EmployeeIdentificationProofDto employeeIdentificationProofDto = _mapper.Map<EmployeeIdentificationProofDto>(employeeDetailrequest);
+            return employeeIdentificationProofDto;
+        }
+
+
+        public async Task<EmployeeIdentificationProofResponseDto> EmployeeIdentificationDetailUpdate(EmployeeIdentificationProofDto employeeIdentificationProofDto)
+        {
+            EmployeeIdentificationProof employeeIdentificationProof = _mapper.Map<EmployeeIdentificationProof>(employeeIdentificationProofDto);
+
+            var result = await _employeeService_DL.EmployeeIdentificationDetailUpdate(employeeIdentificationProof);
+            EmployeeIdentificationProofResponseDto employeeIdentificationProofResponse = new EmployeeIdentificationProofResponseDto();
+            if (result != null)
+            {
+                employeeIdentificationProofResponse.IsSuccessfulEmployeeIdentificationProof = true;
+            }
+            else
+            {
+                employeeIdentificationProofResponse.Errors = new List<string>();
+            }
+            return employeeIdentificationProofResponse;
+        }
+
+        public async Task<bool> DeleteEmployeeIdentificationDetail(Guid Id)
+        {
+            var EmployeeIdentificationDetailToDelet = await _employeeService_DL.DeleteEmployeeIdentificationDetail(Id);
+            return EmployeeIdentificationDetailToDelet != null;
+        }
+
+
+
 
     }
 }

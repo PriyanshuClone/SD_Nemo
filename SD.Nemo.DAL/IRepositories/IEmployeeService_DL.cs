@@ -101,9 +101,41 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeEducationDetail> EmployeeEducationDetailUpdate(EmployeeEducationDetail employeeEducationDetail);
 
         Task<bool> DeleteEmployeeEducationDetail(Guid Id);
-        //List<EmployeeFamilyDetail> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId);
+        List<EmployeeEducationDetail> EmployeeEductionDetailListbyEmployeeId(Guid EmployeeId);
 
 
+
+
+        ///Employe Personal Contact Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeePersonalDetail> CreateEmployeePersonalDetail(EmployeePersonalDetail employeePersonalDetail);
+
+        List<EmployeePersonalDetail> EmployeePersonalDetailList();
+
+        Task<EmployeePersonalDetail> EmployeePersonalDetailById(Guid Id);
+
+        Task<EmployeePersonalDetail> EmployeePersonalDetailUpdate(EmployeePersonalDetail employeePersonalDetail);
+
+        Task<bool> DeleteEmployeePersonalDetail(Guid Id);
+        List<EmployeePersonalDetail> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId);
+
+
+
+
+        ///Employe  Identification Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeeIdentificationProof> CreateEmployeeIdentificationDetail(EmployeeIdentificationProof employeeIdentificationDetail);
+
+        List<EmployeeIdentificationProof> EmployeeIdentificationDetailList();
+
+        Task<EmployeeIdentificationProof> EmployeeIdentificationDetailById(Guid Id);
+
+        Task<EmployeeIdentificationProof> EmployeeIdentificationDetailUpdate(EmployeeIdentificationProof employeeIdentificationDetail);
+
+        Task<bool> DeleteEmployeeIdentificationDetail(Guid Id);
+        List<EmployeeIdentificationProof> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId);
 
 
     }
