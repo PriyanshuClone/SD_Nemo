@@ -26,13 +26,13 @@ namespace SD.Nemo.DAL.Data
         public DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<Company> Companies{ get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
-        public DbSet<AddressDetail> AddressDetailes { get; set; }
-        public DbSet<CompanyBranchContactDetail> CompanyBranchContactDetailes { get; set; }
-        public DbSet<EmployeeBasicDetail> EmployeeBasicDetailes { get; set; }
-        public DbSet<EmployeeContactDetail> EmployeeContactDetailes { get; set; }
-        public DbSet<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailes { get; set; }
-        public DbSet<EmployeeBankDetail> EmployeeBankDetailes { get; set; }
-        public DbSet<EmployeeFamilyDetail> EmployeeFamilyDetailes { get; set; }
+        public DbSet<AddressDetail> AddressDetails { get; set; }
+        public DbSet<CompanyBranchContactDetail> CompanyBranchContactDetails { get; set; }
+        public DbSet<EmployeeBasicDetail> EmployeeBasicDetails { get; set; }
+        public DbSet<EmployeeContactDetail> EmployeeContactDetails { get; set; }
+        public DbSet<EmployeeContactDetailsFamily> EmployeeFamilyContactDetails { get; set; }
+        public DbSet<EmployeeBankDetail> EmployeeBankDetails { get; set; }
+        public DbSet<EmployeeFamilyDetail> EmployeeFamilyDetails { get; set; }
         public DbSet<CompanyStatutoryIdentity> CompanyStatutoryIdentities { get; set; }
         public DbSet<Designation> Designations { get; set; }
         public DbSet<EmployeeEducationDetail> EmployeeEducationDetails { get; set; }

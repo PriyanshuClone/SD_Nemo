@@ -30,13 +30,13 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeBasicDetail> EmployeeBasicDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetailes.ToList();
+            return result.EmployeeBasicDetails.ToList();
         }
 
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
 
-            var employee = await _SD_NemoDbContext.EmployeeBasicDetailes.Include(C => C.Company).FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
            
             return employee;
 
@@ -51,8 +51,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
         {
-            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetailes.FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
-            var result = _SD_NemoDbContext.EmployeeBasicDetailes.Remove(EmployeeToDelet);
+            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
+            var result = _SD_NemoDbContext.EmployeeBasicDetails.Remove(EmployeeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
@@ -72,12 +72,12 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeContactDetail> EmployeeContactDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeContactDetailes.ToList();
+            return result.EmployeeContactDetails.ToList();
         }
 
         public List<EmployeeContactDetail> EmployeeContactDetailListByEmployeeId(Guid EmployeeId)
         {
-            var EmployeeContactDetail = _SD_NemoDbContext.EmployeeContactDetailes.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var EmployeeContactDetail = _SD_NemoDbContext.EmployeeContactDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
             return EmployeeContactDetail;
         }
 
@@ -86,7 +86,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeContactDetail> EmployeeContactDetailById(Guid GuidEmployeeContactDetailsId)
         {
 
-            var employee = await _SD_NemoDbContext.EmployeeContactDetailes.FindAsync(GuidEmployeeContactDetailsId);
+            var employee = await _SD_NemoDbContext.EmployeeContactDetails.FindAsync(GuidEmployeeContactDetailsId);
 
             return employee;
 
@@ -101,8 +101,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeContactDetail(Guid GuidEmployeeContactDetailsId)
         {
-            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeContactDetailes.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsId);
-            var result = _SD_NemoDbContext.EmployeeContactDetailes.Remove(EmployeeToDelet);
+            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeContactDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsId);
+            var result = _SD_NemoDbContext.EmployeeContactDetails.Remove(EmployeeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
@@ -121,13 +121,13 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeFamilyContactDetailes.ToList();
+            return result.EmployeeFamilyContactDetails.ToList();
         }
 
 
         public List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
         {
-            var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyContactDetailes.Where(x => x.EmployeeFamilyId == EmployeeFamilyId).ToList();
+            var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyContactDetails.Where(x => x.EmployeeFamilyId == EmployeeFamilyId).ToList();
             return employeeFamilyDetail;
         }
 
@@ -135,7 +135,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
         {
 
-            var employeeFamily = await _SD_NemoDbContext.EmployeeFamilyContactDetailes.FindAsync(GuidEmployeeContactDetailsFamilyId);
+            var employeeFamily = await _SD_NemoDbContext.EmployeeFamilyContactDetails.FindAsync(GuidEmployeeContactDetailsFamilyId);
 
             return employeeFamily;
 
@@ -150,8 +150,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
         {
-            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyContactDetailes.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsFamilyId);
-            var result = _SD_NemoDbContext.EmployeeFamilyContactDetailes.Remove(EmployeeFamilyToDelet);
+            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyContactDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsFamilyId);
+            var result = _SD_NemoDbContext.EmployeeFamilyContactDetails.Remove(EmployeeFamilyToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
@@ -171,12 +171,12 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeBankDetail> EmployeeBankDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeBankDetailes.ToList();
+            return result.EmployeeBankDetails.ToList();
         }
 
         public List<EmployeeBankDetail> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
         {
-            var employeeBankDetail = _SD_NemoDbContext.EmployeeBankDetailes.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var employeeBankDetail = _SD_NemoDbContext.EmployeeBankDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
             return employeeBankDetail;
         }
 
@@ -186,7 +186,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeBankDetail> EmployeeBankDetailById(Guid GuidEmployeeBankDetailsId)
         {
 
-            var employeeBankDetail = await _SD_NemoDbContext.EmployeeBankDetailes.FindAsync(GuidEmployeeBankDetailsId);
+            var employeeBankDetail = await _SD_NemoDbContext.EmployeeBankDetails.FindAsync(GuidEmployeeBankDetailsId);
 
             return employeeBankDetail;
 
@@ -201,8 +201,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeBankDetail(Guid GuidEmployeeBankDetailsId)
         {
-            var EmployeeBankToDelet = await _SD_NemoDbContext.EmployeeBankDetailes.FirstOrDefaultAsync(x => x.Id == GuidEmployeeBankDetailsId);
-            var result = _SD_NemoDbContext.EmployeeBankDetailes.Remove(EmployeeBankToDelet);
+            var EmployeeBankToDelet = await _SD_NemoDbContext.EmployeeBankDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeBankDetailsId);
+            var result = _SD_NemoDbContext.EmployeeBankDetails.Remove(EmployeeBankToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
@@ -223,12 +223,12 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeFamilyDetail> EmployeeFamilyDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeFamilyDetailes.ToList();
+            return result.EmployeeFamilyDetails.ToList();
         }
 
         public List<EmployeeFamilyDetail> EmployeeFamilyDetailListbyEmployeeId(Guid EmployeeId)
         {
-            var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyDetailes.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
             return employeeFamilyDetail;
         }
 
@@ -236,7 +236,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeFamilyDetail> EmployeeFamilyDetailById(Guid Id)
         {
 
-            var employeeFamilyDetail = await _SD_NemoDbContext.EmployeeFamilyDetailes.FindAsync(Id);
+            var employeeFamilyDetail = await _SD_NemoDbContext.EmployeeFamilyDetails.FindAsync(Id);
 
             return employeeFamilyDetail;
 
@@ -251,8 +251,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeFamilyDetail(Guid Id)
         {
-            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyDetailes.FirstOrDefaultAsync(x => x.Id == Id);
-            var result = _SD_NemoDbContext.EmployeeFamilyDetailes.Remove(EmployeeFamilyToDelet);
+            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyDetails.FirstOrDefaultAsync(x => x.Id == Id);
+            var result = _SD_NemoDbContext.EmployeeFamilyDetails.Remove(EmployeeFamilyToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
