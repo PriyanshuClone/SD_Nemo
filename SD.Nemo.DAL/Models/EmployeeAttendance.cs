@@ -1,14 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class EmployeeAttendance
     {
         [Key]
-        public Guid GuidEmployeeAttendanceId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeeAttendanceId")]
+        public Guid Id { get; set; }
+
+        public Guid EmployeeId { get; set; }
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string? AttendanceMonth { get; set; }
         public int PresentDays { get; set; }
         public int AbsentDays { get; set; }
