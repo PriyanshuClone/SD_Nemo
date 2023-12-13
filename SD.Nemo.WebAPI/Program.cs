@@ -59,6 +59,10 @@ builder.Services.AddTransient<ICompanyStatutoryIdentity_BL, CompanyStatutoryIden
 
 builder.Services.AddTransient<ICompanyStatutoryIdentity_DL, CompanyStatutoryIdentity_DL>();
 
+builder.Services.AddTransient<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
+
+builder.Services.AddTransient<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
+
 
 builder.Services.AddSingleton<JwtOptions>();
 

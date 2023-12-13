@@ -316,6 +316,44 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("Designations", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeAttendance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeAttendanceId");
+
+                    b.Property<int>("AbsentDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AttendanceMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CompOffDays")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Holidays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LeavesAvailed")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PresentDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WeekOffDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("EmployeeAttendances", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBankDetail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -614,11 +652,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EmployeePhoto")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("GenderId")
-                        .HasColumnType("int");
+                    b.Property<string>("GenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("MaritalStatus")
-                        .HasColumnType("int");
+                    b.Property<string>("MaritalStatus")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -824,6 +863,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeAttendance", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBankDetail", b =>

@@ -38,6 +38,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeEducationDetail> EmployeeEducationDetails { get; set; }
         public DbSet<EmployeePersonalDetail> EmployeePersonalDetails { get; set; }
         public DbSet<EmployeeIdentificationProof> EmployeeIdentificationProofs { get; set; }
+        public DbSet<EmployeeAttendance> EmployeeAttendances { get; set; }
+
 
 
 
@@ -77,6 +79,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeEducationDetail>().ToTable("EmployeeEducationDetails", "dbo");
             builder.Entity<EmployeePersonalDetail>().ToTable("EmployeePersonalDetails", "dbo");
             builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", "dbo");
+            builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", "dbo");
+
 
 
 

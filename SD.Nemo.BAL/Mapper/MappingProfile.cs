@@ -54,6 +54,9 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeIdentificationProofDto, EmployeeIdentificationProof>();
             CreateMap<EmployeeIdentificationProof, EmployeeIdentificationProofDto>();
+
+            CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
+            CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
         }
     }
 }
