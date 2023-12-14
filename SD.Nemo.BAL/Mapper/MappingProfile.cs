@@ -57,6 +57,9 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
+
+            CreateMap<PayHeadDto, PayHead>();
+            CreateMap<PayHead, PayHeadDto>();
         }
     }
 }
