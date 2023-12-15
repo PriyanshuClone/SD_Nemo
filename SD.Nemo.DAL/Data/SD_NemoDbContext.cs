@@ -40,6 +40,12 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeIdentificationProof> EmployeeIdentificationProofs { get; set; }
         public DbSet<EmployeeAttendance> EmployeeAttendances { get; set; }
         public DbSet<PayHead> PayHeads { get; set; }
+        public DbSet<PayHeadTemplate> PayHeadTemplates { get; set; }
+        public DbSet<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
+        public DbSet<EmployeeMonthlyPay> EmployeeMonthlyPays { get; set; }
+
+
+
 
 
 
@@ -83,6 +89,12 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", "dbo");
             builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", "dbo");
             builder.Entity<PayHead>().ToTable("PayHeads", "dbo");
+            builder.Entity<PayHeadTemplate>().ToTable("PayHeadTemplates", "dbo");
+            builder.Entity<PayHeadTemplateDetail>().ToTable("PayHeadTemplateDetails", "dbo");
+            builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", "dbo");
+
+
+
 
 
         }

@@ -16,7 +16,42 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHead> PayHeadUpdate(PayHead payHead);
 
         Task<bool> DeletePayHead(Guid guidPayHeadId);
+       
+        /// PayHeadTemplate.......................x...................x...............x...........x
+       
+        Task<PayHeadTemplate> CreatePayHeadTemplate(PayHeadTemplate payHeadTemplate);
+        List<PayHeadTemplate> PayHeadTemplateList();
+        Task<PayHeadTemplate> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
+        Task<PayHeadTemplate> PayHeadTemplateUpdate(PayHeadTemplate payHead);
+
+        Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
+
+
+
+        /// PayHeadTemplateDetail.......................x...................x...............x...........x
+
+        Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetail(PayHeadTemplateDetail payHeadTemplateDetail);
+        List<PayHeadTemplateDetail> PayHeadTemplateDetailList();
+        Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId);
+
+        Task<PayHeadTemplateDetail> PayHeadTemplateDetailUpdate(PayHeadTemplateDetail payHeadTemplateDetail);
+
+        Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId);
+
+
+
+        /// EmployeeMonthlyPay.......................x...................x...............x...........x
+
+
+
+        Task<EmployeeMonthlyPay> CreateEmployeeMonthlyPay(EmployeeMonthlyPay employeeMonthlyPay);
+        List<EmployeeMonthlyPay> EmployeeMonthlyPayList();
+        Task<EmployeeMonthlyPay> EmployeeMonthlyPayById(Guid guidEmployeeMonthlyPayId);
+
+        Task<EmployeeMonthlyPay> EmployeeMonthlyPayUpdate(EmployeeMonthlyPay employeeMonthlyPay);
+
+        Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId);
 
     }
 }
