@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
@@ -13,9 +14,11 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-        public Guid GuidPayHeadTemplateId { get; set; }
-        public string TPayHeadTemplateName { get; set; } = null!;
-        public int NStatus { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("PayHeadTemplateId")]
+        public Guid Id { get; set; }
+        public string PayHeadTemplateName { get; set; } = null!;
+        public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
         //public DateTime? DtRecordUpdatedOn { get; set; }

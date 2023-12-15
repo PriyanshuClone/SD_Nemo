@@ -39,6 +39,14 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeePersonalDetail> EmployeePersonalDetails { get; set; }
         public DbSet<EmployeeIdentificationProof> EmployeeIdentificationProofs { get; set; }
         public DbSet<EmployeeAttendance> EmployeeAttendances { get; set; }
+        public DbSet<PayHead> PayHeads { get; set; }
+        public DbSet<PayHeadTemplate> PayHeadTemplates { get; set; }
+        public DbSet<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
+        public DbSet<EmployeeMonthlyPay> EmployeeMonthlyPays { get; set; }
+
+
+
+
 
 
 
@@ -80,18 +88,74 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeePersonalDetail>().ToTable("EmployeePersonalDetails", "dbo");
             builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", "dbo");
             builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", "dbo");
-
-
-
-
-
-
+            builder.Entity<PayHead>().ToTable("PayHeads", "dbo");
+            builder.Entity<PayHeadTemplate>().ToTable("PayHeadTemplates", "dbo");
+            builder.Entity<PayHeadTemplateDetail>().ToTable("PayHeadTemplateDetails", "dbo");
+            builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", "dbo");
 
 
 
 
 
         }
+
+
+
+
+
+
+
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            OnBeforeSaving();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override async Task<int> SaveChangesAsync(
+           bool acceptAllChangesOnSuccess,
+           CancellationToken cancellationToken = default(CancellationToken)
+        )
+        {
+            OnBeforeSaving();
+            return (await base.SaveChangesAsync(acceptAllChangesOnSuccess,
+                          cancellationToken));
+        }
+
+        private void OnBeforeSaving()
+        {
+            var entries = ChangeTracker.Entries();
+            var utcNow = DateTime.UtcNow;
+
+            foreach (var entry in entries)
+            {
+                // for entities that inherit from BaseEntity,
+                // set UpdatedOn / CreatedOn appropriately
+                if (entry.Entity is BaseEntity trackable)
+                {
+                    switch (entry.State)
+                    {
+                        case EntityState.Modified:
+                            // set the updated date to "now"
+                            trackable.ModifiedDate = utcNow;
+
+                            // mark property as "don't touch"
+                            // we don't want to update on a Modify operation
+                            entry.Property("CreatedOn").IsModified = false;
+                            break;
+
+                        case EntityState.Added:
+                            // set both updated and created date to "now"
+                            trackable.CreatedDate = utcNow;
+                            trackable.CreatedBy = utcNow;
+                            break;
+                    }
+                }
+            }
+        }
+
+
+
+
 
     }
 }

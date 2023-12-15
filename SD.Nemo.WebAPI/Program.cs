@@ -63,6 +63,17 @@ builder.Services.AddTransient<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
 
 builder.Services.AddTransient<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
 
+builder.Services.AddTransient<IPayRoll_BL, PayRoll_BL>();
+
+builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
+
+
+
+
+
+
+
+
 
 builder.Services.AddSingleton<JwtOptions>();
 
