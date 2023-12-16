@@ -35,7 +35,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var PayHeaddto = await _SD_NemoDbContext.PayHeads.FindAsync(guidPayHeadId);
-           
+
             return PayHeaddto;
 
         }
@@ -54,9 +54,9 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-       
+
         /// Payheadtemplate................x................................x.......................x
-       
+
 
         public async Task<PayHeadTemplate> CreatePayHeadTemplate(PayHeadTemplate payHeadTemplate)
         {
@@ -95,16 +95,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
-       
-
-
-
-
-
-        ///PayHeadTemplateDetail...................x............................x......................x........................x
-
+        /////PayHeadTemplateDetail...................x............................x......................x........................x
 
 
 
@@ -150,7 +141,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        ///EmployeeMonthlyPay...................x............................x......................x........................x
+        /////EmployeeMonthlyPay...................x............................x......................x........................x
 
 
 

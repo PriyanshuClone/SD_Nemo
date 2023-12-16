@@ -79,7 +79,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-       
+
         [HttpPost("CreatePayHeadTemplate")]
         public async Task<IActionResult> CreatePayHeadTemplate([FromBody] PayHeadTemplateDto obj_PayHeadTemplateDto)
         {
@@ -139,7 +139,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        ///PayHeadTemplateDetail.................x........................x....................x..........x
+        //    ///PayHeadTemplateDetail.................x........................x....................x..........x
 
 
 
@@ -205,7 +205,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        ///EmployeeMonthlyPay..................x...................x...................x......................x......................x
+        //    ///EmployeeMonthlyPay..................x...................x...................x......................x......................x
 
 
 

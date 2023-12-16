@@ -21,7 +21,7 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        /// payheadtemplate.................x.................x................x..........x
+        ///// payheadtemplate.................x.................x................x..........x
 
 
         Task<PayHeadTemplateResponseDto> CreatePayHeadTemplate(PayHeadTemplateDto UserForPayHeadTemplate);
@@ -36,7 +36,7 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        /// PayHeadTemplateDetail..............x.......................x......................x..........x
+        ///// PayHeadTemplateDetail..............x.......................x......................x..........x
 
 
         Task<PayHeadTemplateDetailResponseDto> CreatePayHeadTemplateDetail(PayHeadTemplateDetailDto UserForPayHeadTemplateDetail);
@@ -54,7 +54,7 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        /// EmployeeMonthlyPay..............x.......................x......................x..........x
+        ///// EmployeeMonthlyPay..............x.......................x......................x..........x
 
 
         Task<EmployeeMonthlyPayResponseDto> CreateEmployeeMonthlyPay(EmployeeMonthlyPayDto UserForEmployeeMonthlyPay);
