@@ -5,9 +5,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeMonthlyPay
+    public  class EmployeeMonthlyPay
     {
-        [System.ComponentModel.DataAnnotations.Key]
+
+       // public partial class EmployeeMonthlyPay    ----------- previous name of this table
+        //[System.ComponentModel.DataAnnotations.Key]
+        [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeMonthlyPayId")]
         public Guid Id { get; set; }
@@ -18,8 +21,8 @@ namespace SD_Nemo_API.Data
 
         public Guid EmployeeAttendanceId { get; set; }
 
-        [ForeignKey(nameof(EmployeeAttendanceId))]
-        public EmployeeAttendance EmployeeAttendance { get; set; }
+        //[ForeignKey(nameof(EmployeeAttendanceId))]
+        //public EmployeeAttendance EmployeeAttendance { get; set; }
         public Guid GuidEmployeeCtcdetailsId { get; set; }
         public string PayMonth { get; set; } = null!;
         public string? Remarks { get; set; }

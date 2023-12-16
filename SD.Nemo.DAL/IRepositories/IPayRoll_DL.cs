@@ -16,9 +16,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHead> PayHeadUpdate(PayHead payHead);
 
         Task<bool> DeletePayHead(Guid guidPayHeadId);
-       
-        /// PayHeadTemplate.......................x...................x...............x...........x
-       
+
+        ///// PayHeadTemplate.......................x...................x...............x...........x
+
         Task<PayHeadTemplate> CreatePayHeadTemplate(PayHeadTemplate payHeadTemplate);
         List<PayHeadTemplate> PayHeadTemplateList();
         Task<PayHeadTemplate> PayHeadTemplateById(Guid guidPayHeadTemplateId);
@@ -29,7 +29,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        /// PayHeadTemplateDetail.......................x...................x...............x...........x
+        ///// PayHeadTemplateDetail.......................x...................x...............x...........x
 
         Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetail(PayHeadTemplateDetail payHeadTemplateDetail);
         List<PayHeadTemplateDetail> PayHeadTemplateDetailList();
@@ -41,7 +41,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        /// EmployeeMonthlyPay.......................x...................x...............x...........x
+        ///// EmployeeMonthlyPay.......................x...................x...............x...........x
 
 
 
