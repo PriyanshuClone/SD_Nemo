@@ -17,7 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         //[ForeignKey(nameof(EmployeeId))]
         //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-        public DateTime? EmployeeDob { get; set; }
+        public String? EmployeeDob { get; set; }
         public string GenderId { get; set; }
         //public DateTime DtEmployeeDoj { get; set; }
         //public DateTime? DtEmployeeDoe { get; set; }

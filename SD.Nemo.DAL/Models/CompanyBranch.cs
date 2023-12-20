@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public class CompanyBranch : BaseEntity
+    public class CompanyBranch 
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

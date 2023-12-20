@@ -132,5 +132,22 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeIdentificationProofDto> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId);
 
 
+
+
+        //// Employe StatutoryIdentity.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeeStatutoryIdentityNoResponseDto> CreateEmployeeStatutoryIdentityNo(EmployeeStatutoryIdentityNoDto UserForEmployeeStatutoryIdentity);
+
+        List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityList();
+
+        Task<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityById(Guid Id);
+
+        Task<EmployeeStatutoryIdentityNoResponseDto> EmployeeStatutoryIdentityUpdate(EmployeeStatutoryIdentityNoDto UserForEmployeeStatutoryIdentity);
+
+        Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id);
+        List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId);
+
+
     }
 }

@@ -28,6 +28,7 @@ namespace SD_Nemo_API.Data
         public decimal? PayHeadAmount { get; set; }
         public string PayHeadType { get; set; } = null!;
         public int Status { get; set; }
+
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
         //public DateTime? DtRecordUpdatedOn { get; set; }
