@@ -52,6 +52,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeMonthlyPay> EmployeeMonthlyPayUpdate(EmployeeMonthlyPay employeeMonthlyPay);
 
         Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId);
-
+        
     }
 }

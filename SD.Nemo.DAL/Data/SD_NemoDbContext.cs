@@ -6,6 +6,7 @@ using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -43,6 +44,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<PayHeadTemplate> PayHeadTemplates { get; set; }
         public DbSet<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
         public DbSet<EmployeeMonthlyPay> EmployeeMonthlyPays { get; set; }
+        public DbSet<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityNos { get; set; }
+
 
 
 
@@ -92,7 +95,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<PayHeadTemplate>().ToTable("PayHeadTemplates", "dbo");
             builder.Entity<PayHeadTemplateDetail>().ToTable("PayHeadTemplateDetails", "dbo");
             builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", "dbo");
-
+            builder.Entity<EmployeeStatutoryIdentityNo>().ToTable("EmployeeStatutoryIdentityNos", "dbo");
 
 
 
@@ -102,57 +105,24 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-
-
-        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        public override int SaveChanges()
         {
-            OnBeforeSaving();
-            return base.SaveChanges(acceptAllChangesOnSuccess);
-        }
-
-        public override async Task<int> SaveChangesAsync(
-           bool acceptAllChangesOnSuccess,
-           CancellationToken cancellationToken = default(CancellationToken)
-        )
-        {
-            OnBeforeSaving();
-            return (await base.SaveChangesAsync(acceptAllChangesOnSuccess,
-                          cancellationToken));
-        }
-
-        private void OnBeforeSaving()
-        {
-            var entries = ChangeTracker.Entries();
-            var utcNow = DateTime.UtcNow;
-
-            foreach (var entry in entries)
+            var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
+            //var currentUsername = HttpContext.Current != null && HttpContext.Current.User != null
+            //? HttpContext.Current.User.Identity.Name
+                 //: "Anonymous";
+            foreach (var entity in entities)
             {
-                // for entities that inherit from BaseEntity,
-                // set UpdatedOn / CreatedOn appropriately
-                if (entry.Entity is BaseEntity trackable)
+                if (entity.State == EntityState.Added)
                 {
-                    switch (entry.State)
-                    {
-                        case EntityState.Modified:
-                            // set the updated date to "now"
-                            trackable.ModifiedDate = utcNow;
-
-                            // mark property as "don't touch"
-                            // we don't want to update on a Modify operation
-                            entry.Property("CreatedOn").IsModified = false;
-                            break;
-
-                        case EntityState.Added:
-                            // set both updated and created date to "now"
-                            trackable.CreatedDate = utcNow;
-                            trackable.CreatedBy = utcNow;
-                            break;
-                    }
+                    ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
+                    //((BaseEntity)entity.Entity).CreatedBy = currentUsername;
                 }
+                           ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                //((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
             }
+            return base.SaveChanges();
         }
-
 
 
 

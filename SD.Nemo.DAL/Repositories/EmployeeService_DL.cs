@@ -413,6 +413,60 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+
+        //// Employe StatutoryIdentity  Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        public async Task<EmployeeStatutoryIdentityNo> CreateEmployeeStatutoryIdentityNo(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeStatutoryIdentityNo);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeStatutoryIdentityNo;
+        }
+
+        public List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeStatutoryIdentityNos.ToList();
+        }
+
+        public List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId)
+        {
+            var employeeStatutoryIdentityNo = _SD_NemoDbContext.EmployeeStatutoryIdentityNos.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeeStatutoryIdentityNo;
+        }
+
+
+        public async Task<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityById(Guid Id)
+        {
+
+            var employeeStatutoryIdentityNo = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.FindAsync(Id);
+
+            return employeeStatutoryIdentityNo;
+
+        }
+        public async Task<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityUpdate(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo)
+        {
+            _SD_NemoDbContext.Entry(employeeStatutoryIdentityNo).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return employeeStatutoryIdentityNo;
+        }
+
+        public async Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id)
+        {
+            var EmployeeStatutoryIdentityToDelet = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.FirstOrDefaultAsync(x => x.Id == Id);
+            var result = _SD_NemoDbContext.EmployeeStatutoryIdentityNos.Remove(EmployeeStatutoryIdentityToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
     }
 
 }

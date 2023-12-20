@@ -138,5 +138,25 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeeIdentificationProof> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId);
 
 
+
+
+
+        ///Employe  Identification Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        Task<EmployeeStatutoryIdentityNo> CreateEmployeeStatutoryIdentityNo(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo);
+
+        List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityList();
+
+        Task<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityById(Guid Id);
+
+        Task<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityUpdate(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo);
+
+        Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id);
+        List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId);
+
+
     }
 }
