@@ -311,6 +311,43 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("CompanyStatutoryIdentities", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyTaxDeductor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CompanyTaxDeductorId");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TaxDeductorDesignation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TaxDeductorEmailId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TaxDeductorFatherName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TaxDeductorMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TaxDeductorName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.ToTable("CompanyTaxDeductors", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.Designation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -683,8 +720,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EmployeeBloodGroup")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("EmployeeDob")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("EmployeeDob")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
@@ -1021,6 +1058,17 @@ namespace SD.Nemo.DAL.Migrations
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyStatutoryIdentity", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.CompanyTaxDeductor", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
                         .WithMany()

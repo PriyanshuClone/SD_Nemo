@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Models;
@@ -45,21 +46,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
         public DbSet<EmployeeMonthlyPay> EmployeeMonthlyPays { get; set; }
         public DbSet<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityNos { get; set; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        public DbSet<CompanyTaxDeductor> CompanyTaxDeductors { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -96,21 +83,17 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<PayHeadTemplateDetail>().ToTable("PayHeadTemplateDetails", "dbo");
             builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", "dbo");
             builder.Entity<EmployeeStatutoryIdentityNo>().ToTable("EmployeeStatutoryIdentityNos", "dbo");
-
-
-
+            builder.Entity<CompanyTaxDeductor>().ToTable("CompanyTaxDeductors", "dbo");
 
         }
-
-
-
 
         public override int SaveChanges()
         {
             var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
-            //var currentUsername = HttpContext.Current != null && HttpContext.Current.User != null
+
+            //var currentUsername = System.Web.HttpContext.Current != null && HttpContext.Current.User != null
             //? HttpContext.Current.User.Identity.Name
-                 //: "Anonymous";
+            //     : "Anonymous";
             foreach (var entity in entities)
             {
                 if (entity.State == EntityState.Added)
@@ -118,7 +101,11 @@ namespace SD.Nemo.DAL.Data
                     ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
                     //((BaseEntity)entity.Entity).CreatedBy = currentUsername;
                 }
-                           ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                else if (entity.State == EntityState.Modified)
+                {
+                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                }
+                           //((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
                 //((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
             }
             return base.SaveChanges();
