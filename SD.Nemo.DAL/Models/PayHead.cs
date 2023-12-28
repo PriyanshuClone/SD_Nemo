@@ -16,8 +16,8 @@ namespace SD_Nemo_API.Data
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Column("PayHeadId")]
-        public Guid Id { get; set; }
+        //[Column("PayHeadId")]
+        public Guid PayHeadId { get; set; }
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
         public string PayHeadFrequency { get; set; } = null!;

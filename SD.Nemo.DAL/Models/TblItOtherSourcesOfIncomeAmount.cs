@@ -16,6 +16,6 @@ namespace SD_Nemo_API.Data
 
         public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual TblItOtherSourcesOfIncomeHead GuidItOtherSourcesOfIncomeHead { get; set; } = null!;
-        public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
+        public virtual UtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }
 }

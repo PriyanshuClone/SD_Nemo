@@ -47,6 +47,11 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeMonthlyPay> EmployeeMonthlyPays { get; set; }
         public DbSet<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityNos { get; set; }
         public DbSet<CompanyTaxDeductor> CompanyTaxDeductors { get; set; }
+        public DbSet<UtilityFinancialYear> UtilityFinancialYears { get; set; }
+        public DbSet<ItPreviousEmployment> ItPreviousEmployments { get; set; }
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -84,6 +89,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", "dbo");
             builder.Entity<EmployeeStatutoryIdentityNo>().ToTable("EmployeeStatutoryIdentityNos", "dbo");
             builder.Entity<CompanyTaxDeductor>().ToTable("CompanyTaxDeductors", "dbo");
+            builder.Entity<UtilityFinancialYear>().ToTable("UtilityFinancialYears", "dbo");
+            builder.Entity<ItPreviousEmployment>().ToTable("ItPreviousEmployments", "dbo");
+
+
 
         }
 

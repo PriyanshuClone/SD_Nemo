@@ -20,6 +20,6 @@ namespace SD_Nemo_API.Data
         public bool BMetroOrNonMetroCity { get; set; }
 
         public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
+        public virtual UtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }
 }
