@@ -10,264 +10,264 @@ namespace SD.Nemo.WebAPI.Controllers
     public class PayRollController : ControllerBase
     {
 
-        private readonly IPayRoll_BL _PayRoll_BL;
-        public PayRollController(IPayRoll_BL PayRoll_BL)
-        {
-            _PayRoll_BL = PayRoll_BL;
-        }
+        //private readonly IPayRoll_BL _PayRoll_BL;
+        //public PayRollController(IPayRoll_BL PayRoll_BL)
+        //{
+        //    _PayRoll_BL = PayRoll_BL;
+        //}
 
-        [HttpPost("CreatePayHead")]
-        public async Task<IActionResult> CreatePayHead([FromBody] PayHeadDto obj_PayHeadDto)
-        {
-            if (obj_PayHeadDto == null || !ModelState.IsValid)
-                return BadRequest();
-            var result = await _PayRoll_BL.CreatePayHead(obj_PayHeadDto);
+        //[HttpPost("CreatePayHead")]
+        //public async Task<IActionResult> CreatePayHead([FromBody] PayHeadDto obj_PayHeadDto)
+        //{
+        //    if (obj_PayHeadDto == null || !ModelState.IsValid)
+        //        return BadRequest();
+        //    var result = await _PayRoll_BL.CreatePayHead(obj_PayHeadDto);
 
 
-            if (!result.IsSuccessfulPayHead)
-            {
+        //    if (!result.IsSuccessfulPayHead)
+        //    {
 
-                return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
-            }
+        //        return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
+        //    }
 
-            return StatusCode(200);
+        //    return StatusCode(200);
 
-        }
+        //}
 
-        [HttpGet("PayHeadList")]
-        public List<PayHeadDto> PayHeadList()
-        {
-            return _PayRoll_BL.PayHeadList();
-        }
+        //[HttpGet("PayHeadList")]
+        //public List<PayHeadDto> PayHeadList()
+        //{
+        //    return _PayRoll_BL.PayHeadList();
+        //}
 
-        [HttpGet("PayHeadById")]
+        //[HttpGet("PayHeadById")]
 
-        public async Task<ActionResult<PayHeadDto>> PayHeadById(Guid guidPayHeadId)
-        {
-            var payheadDto = await _PayRoll_BL.PayHeadById(guidPayHeadId);
-            if (payheadDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (payheadDto);
-        }
+        //public async Task<ActionResult<PayHeadDto>> PayHeadById(Guid guidPayHeadId)
+        //{
+        //    var payheadDto = await _PayRoll_BL.PayHeadById(guidPayHeadId);
+        //    if (payheadDto == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (payheadDto);
+        //}
 
 
-        [HttpPut("PayHeadUpdate")]
-        public async Task<ActionResult> PayHeadUpdate([FromBody] PayHeadDto payHeadDto)
-        {
-            if (payHeadDto.Id == null || !ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            await _PayRoll_BL.PayHeadUpdate(payHeadDto);
-            return NoContent();
-        }
+        //[HttpPut("PayHeadUpdate")]
+        //public async Task<ActionResult> PayHeadUpdate([FromBody] PayHeadDto payHeadDto)
+        //{
+        //    if (payHeadDto.Id == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _PayRoll_BL.PayHeadUpdate(payHeadDto);
+        //    return NoContent();
+        //}
 
 
-        [HttpDelete("DeletePayHead")]
-        public async Task<bool> DeletePayHead(Guid guidPayHeadId)
-        {
-            var PayHeadToDelet = await _PayRoll_BL.DeletePayHead(guidPayHeadId);
+        //[HttpDelete("DeletePayHead")]
+        //public async Task<bool> DeletePayHead(Guid guidPayHeadId)
+        //{
+        //    var PayHeadToDelet = await _PayRoll_BL.DeletePayHead(guidPayHeadId);
 
-            return PayHeadToDelet;
+        //    return PayHeadToDelet;
 
-        }
+        //}
 
 
-        /// PayHeadTemplate........................x..............x............x............x....
+        ///// PayHeadTemplate........................x..............x............x............x....
 
 
 
 
-        [HttpPost("CreatePayHeadTemplate")]
-        public async Task<IActionResult> CreatePayHeadTemplate([FromBody] PayHeadTemplateDto obj_PayHeadTemplateDto)
-        {
-            if (obj_PayHeadTemplateDto == null || !ModelState.IsValid)
-                return BadRequest();
-            var result = await _PayRoll_BL.CreatePayHeadTemplate(obj_PayHeadTemplateDto);
+        //[HttpPost("CreatePayHeadTemplate")]
+        //public async Task<IActionResult> CreatePayHeadTemplate([FromBody] PayHeadTemplateDto obj_PayHeadTemplateDto)
+        //{
+        //    if (obj_PayHeadTemplateDto == null || !ModelState.IsValid)
+        //        return BadRequest();
+        //    var result = await _PayRoll_BL.CreatePayHeadTemplate(obj_PayHeadTemplateDto);
 
 
-            if (!result.IsSuccessPayHeadTemplate)
-            {
+        //    if (!result.IsSuccessPayHeadTemplate)
+        //    {
 
-                return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
-            }
+        //        return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
+        //    }
 
-            return StatusCode(200);
+        //    return StatusCode(200);
 
-        }
+        //}
 
-        [HttpGet("PayHeadTemplateList")]
-        public List<PayHeadTemplateDto> PayHeadTemplateList()
-        {
-            return _PayRoll_BL.PayHeadTemplateList();
-        }
+        //[HttpGet("PayHeadTemplateList")]
+        //public List<PayHeadTemplateDto> PayHeadTemplateList()
+        //{
+        //    return _PayRoll_BL.PayHeadTemplateList();
+        //}
 
-        [HttpGet("PayHeadTemplateById")]
+        //[HttpGet("PayHeadTemplateById")]
 
-        public async Task<ActionResult<PayHeadTemplateDto>> PayHeadTemplateById(Guid guidPayHeadTemplateId)
-        {
-            var payheadTemplateDto = await _PayRoll_BL.PayHeadTemplateById(guidPayHeadTemplateId);
-            if (payheadTemplateDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (payheadTemplateDto);
-        }
+        //public async Task<ActionResult<PayHeadTemplateDto>> PayHeadTemplateById(Guid guidPayHeadTemplateId)
+        //{
+        //    var payheadTemplateDto = await _PayRoll_BL.PayHeadTemplateById(guidPayHeadTemplateId);
+        //    if (payheadTemplateDto == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (payheadTemplateDto);
+        //}
 
 
-        [HttpPut("PayHeadTemplateUpdate")]
-        public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateDto payHeadTemplateDto)
-        {
-            if (payHeadTemplateDto.Id == null || !ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateDto);
-            return NoContent();
-        }
+        //[HttpPut("PayHeadTemplateUpdate")]
+        //public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateDto payHeadTemplateDto)
+        //{
+        //    if (payHeadTemplateDto.Id == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateDto);
+        //    return NoContent();
+        //}
 
 
-        [HttpDelete("DeletePayHeadTemplate")]
-        public async Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId)
-        {
-            var PayHeadTemplateToDelet = await _PayRoll_BL.DeletePayHeadTemplate(guidPayHeadTemplateId);
+        //[HttpDelete("DeletePayHeadTemplate")]
+        //public async Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId)
+        //{
+        //    var PayHeadTemplateToDelet = await _PayRoll_BL.DeletePayHeadTemplate(guidPayHeadTemplateId);
 
-            return PayHeadTemplateToDelet;
+        //    return PayHeadTemplateToDelet;
 
-        }
+        //}
 
 
-        //    ///PayHeadTemplateDetail.................x........................x....................x..........x
+        ////    ///PayHeadTemplateDetail.................x........................x....................x..........x
 
 
 
 
 
-        [HttpPost("CreatePayHeadTemplateDetail")]
-        public async Task<IActionResult> CreatePayHeadTemplateDetail([FromBody] PayHeadTemplateDetailDto obj_PayHeadTemplateDetailDto)
-        {
-            if (obj_PayHeadTemplateDetailDto == null || !ModelState.IsValid)
-                return BadRequest();
-            var result = await _PayRoll_BL.CreatePayHeadTemplateDetail(obj_PayHeadTemplateDetailDto);
+        //[HttpPost("CreatePayHeadTemplateDetail")]
+        //public async Task<IActionResult> CreatePayHeadTemplateDetail([FromBody] PayHeadTemplateDetailDto obj_PayHeadTemplateDetailDto)
+        //{
+        //    if (obj_PayHeadTemplateDetailDto == null || !ModelState.IsValid)
+        //        return BadRequest();
+        //    var result = await _PayRoll_BL.CreatePayHeadTemplateDetail(obj_PayHeadTemplateDetailDto);
 
 
-            if (!result.IsSuccessPayHeadTemplateDetail)
-            {
+        //    if (!result.IsSuccessPayHeadTemplateDetail)
+        //    {
 
-                return BadRequest(new PayHeadTemplateDetailResponseDto { Errors = result.Errors });
-            }
+        //        return BadRequest(new PayHeadTemplateDetailResponseDto { Errors = result.Errors });
+        //    }
 
-            return StatusCode(200);
+        //    return StatusCode(200);
 
-        }
+        //}
 
-        [HttpGet("PayHeadTemplateDetailList")]
-        public List<PayHeadTemplateDetailDto> PayHeadTemplateDetailList()
-        {
-            return _PayRoll_BL.PayHeadTemplateDetailList();
-        }
+        //[HttpGet("PayHeadTemplateDetailList")]
+        //public List<PayHeadTemplateDetailDto> PayHeadTemplateDetailList()
+        //{
+        //    return _PayRoll_BL.PayHeadTemplateDetailList();
+        //}
 
-        [HttpGet("PayHeadTemplateDetailById")]
+        //[HttpGet("PayHeadTemplateDetailById")]
 
-        public async Task<ActionResult<PayHeadTemplateDetailDto>> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
-        {
-            var payheadTemplateDetailDto = await _PayRoll_BL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
-            if (payheadTemplateDetailDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (payheadTemplateDetailDto);
-        }
+        //public async Task<ActionResult<PayHeadTemplateDetailDto>> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        //{
+        //    var payheadTemplateDetailDto = await _PayRoll_BL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
+        //    if (payheadTemplateDetailDto == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (payheadTemplateDetailDto);
+        //}
 
 
-        [HttpPut("PayHeadTemplateDetailUpdate")]
-        public async Task<ActionResult> PayHeadTemplateDetailUpdate([FromBody] PayHeadTemplateDetailDto payHeadTemplateDetail)
-        {
-            if (payHeadTemplateDetail.Id == null || !ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            await _PayRoll_BL.PayHeadTemplateDetailUpdate(payHeadTemplateDetail);
-            return NoContent();
-        }
+        //[HttpPut("PayHeadTemplateDetailUpdate")]
+        //public async Task<ActionResult> PayHeadTemplateDetailUpdate([FromBody] PayHeadTemplateDetailDto payHeadTemplateDetail)
+        //{
+        //    if (payHeadTemplateDetail.Id == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _PayRoll_BL.PayHeadTemplateDetailUpdate(payHeadTemplateDetail);
+        //    return NoContent();
+        //}
 
 
-        [HttpDelete("DeletePayHeadTemplateDetail")]
-        public async Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId)
-        {
-            var PayHeadTemplateToDelet = await _PayRoll_BL.DeletePayHeadTemplateDetail(guidPayHeadTemplateDetailId);
+        //[HttpDelete("DeletePayHeadTemplateDetail")]
+        //public async Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId)
+        //{
+        //    var PayHeadTemplateToDelet = await _PayRoll_BL.DeletePayHeadTemplateDetail(guidPayHeadTemplateDetailId);
 
-            return PayHeadTemplateToDelet;
+        //    return PayHeadTemplateToDelet;
 
-        }
+        //}
 
 
 
-            ///EmployeeMonthlyPay..................x...................x...................x......................x......................x
+        //    ///EmployeeMonthlyPay..................x...................x...................x......................x......................x
 
 
 
 
 
-        [HttpPost("CreateEmployeeMonthlyPay")]
-        public async Task<IActionResult> CreateEmployeeMonthlyPay([FromBody] EmployeeMonthlyPayDto obj_EmployeeMonthlyPayDto)
-        {
-            if (obj_EmployeeMonthlyPayDto == null || !ModelState.IsValid)
-                return BadRequest();
-            var result = await _PayRoll_BL.CreateEmployeeMonthlyPay(obj_EmployeeMonthlyPayDto);
+        //[HttpPost("CreateEmployeeMonthlyPay")]
+        //public async Task<IActionResult> CreateEmployeeMonthlyPay([FromBody] EmployeeMonthlyPayDto obj_EmployeeMonthlyPayDto)
+        //{
+        //    if (obj_EmployeeMonthlyPayDto == null || !ModelState.IsValid)
+        //        return BadRequest();
+        //    var result = await _PayRoll_BL.CreateEmployeeMonthlyPay(obj_EmployeeMonthlyPayDto);
 
 
-            if (!result.IsSuccessfulEmployeeMonthlyPay)
-            {
+        //    if (!result.IsSuccessfulEmployeeMonthlyPay)
+        //    {
 
-                return BadRequest(new EmployeeMonthlyPayResponseDto { Errors = result.Errors });
-            }
+        //        return BadRequest(new EmployeeMonthlyPayResponseDto { Errors = result.Errors });
+        //    }
 
-            return StatusCode(200);
+        //    return StatusCode(200);
 
-        }
+        //}
 
-        [HttpGet("EmployeeMonthlyPayList")]
-        public List<EmployeeMonthlyPayDto> EmployeeMonthlyPayList()
-        {
-            return _PayRoll_BL.EmployeeMonthlyPayList();
-        }
+        //[HttpGet("EmployeeMonthlyPayList")]
+        //public List<EmployeeMonthlyPayDto> EmployeeMonthlyPayList()
+        //{
+        //    return _PayRoll_BL.EmployeeMonthlyPayList();
+        //}
 
-        [HttpGet("EmployeeMonthlyPayById")]
+        //[HttpGet("EmployeeMonthlyPayById")]
 
-        public async Task<ActionResult<EmployeeMonthlyPayDto>> EmployeeMonthlyPayById(Guid guidEmployeeMonthlyPayId)
-        {
-            var employeeMonthlyPayDto = await _PayRoll_BL.EmployeeMonthlyPayById(guidEmployeeMonthlyPayId);
-            if (employeeMonthlyPayDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeMonthlyPayDto);
-        }
+        //public async Task<ActionResult<EmployeeMonthlyPayDto>> EmployeeMonthlyPayById(Guid guidEmployeeMonthlyPayId)
+        //{
+        //    var employeeMonthlyPayDto = await _PayRoll_BL.EmployeeMonthlyPayById(guidEmployeeMonthlyPayId);
+        //    if (employeeMonthlyPayDto == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (employeeMonthlyPayDto);
+        //}
 
 
-        [HttpPut("EmployeeMonthlyPayUpdate")]
-        public async Task<ActionResult> EmployeeMonthlyPayUpdate([FromBody] EmployeeMonthlyPayDto employeeMonthlyPayDto)
-        {
-            if (employeeMonthlyPayDto.Id == null || !ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            await _PayRoll_BL.EmployeeMonthlyPayUpdate(employeeMonthlyPayDto);
-            return NoContent();
-        }
+        //[HttpPut("EmployeeMonthlyPayUpdate")]
+        //public async Task<ActionResult> EmployeeMonthlyPayUpdate([FromBody] EmployeeMonthlyPayDto employeeMonthlyPayDto)
+        //{
+        //    if (employeeMonthlyPayDto.Id == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _PayRoll_BL.EmployeeMonthlyPayUpdate(employeeMonthlyPayDto);
+        //    return NoContent();
+        //}
 
 
-        [HttpDelete("DeleteEmployeeMonthlyPay")]
-        public async Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId)
-        {
-            var EmployeeMonthlyPayToDelet = await _PayRoll_BL.DeleteEmployeeMonthlyPay(guidEmployeeMonthlyPayId);
+        //[HttpDelete("DeleteEmployeeMonthlyPay")]
+        //public async Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId)
+        //{
+        //    var EmployeeMonthlyPayToDelet = await _PayRoll_BL.DeleteEmployeeMonthlyPay(guidEmployeeMonthlyPayId);
 
-            return EmployeeMonthlyPayToDelet;
+        //    return EmployeeMonthlyPayToDelet;
 
-        }
+        //}
 
 
     }

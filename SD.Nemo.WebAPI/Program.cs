@@ -67,6 +67,18 @@ builder.Services.AddTransient<IPayRoll_BL, PayRoll_BL>();
 
 builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
 
+builder.Services.AddTransient<IPayRollNew_BL, PayRollNew_BL>();
+
+builder.Services.AddTransient<IPayHead_DL, PayHead_DL>();
+builder.Services.AddTransient<IPayHeadTemplate_DL, PayHeadTemplate_DL>();
+builder.Services.AddTransient<IPayHeadTemplateDetail_DL, PayHeadTemplateDetail_DL>();
+
+builder.Services.AddTransient<IItPreviousEmployment_BL, ItPreviousEmployment_BL>();
+
+builder.Services.AddTransient<IItPreviousEmployment_DL, ItPreviousEmployment_DL>();
+
+
+
 
 
 
