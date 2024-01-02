@@ -11,7 +11,9 @@ using System.Threading.Tasks;
 namespace SD.Nemo.DAL.Repositories
 {
     public class ItPreviousEmployment_DL : IItPreviousEmployment_DL
+
     {
+
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         public ItPreviousEmployment_DL(SD_NemoDbContext SD_NemoDbContext)
         {
@@ -30,7 +32,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.ItPreviousEmployments.ToList();
         }
 
-        public async Task<ItPreviousEmployment> ItPreviousEmploymentById(Guid guidItPreviousEmployment )
+        public async Task<ItPreviousEmployment> ItPreviousEmploymentById(Guid guidItPreviousEmployment)
         {
 
             var itPreviousEmployment = await _SD_NemoDbContext.ItPreviousEmployments.FindAsync(guidItPreviousEmployment);

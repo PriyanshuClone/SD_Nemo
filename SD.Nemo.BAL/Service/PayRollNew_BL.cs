@@ -29,7 +29,7 @@ namespace SD.Nemo.BAL.Service
             _PayHeadTemplateDetail_DL = PayHeadTemplateDetail_DL;
         }
 
-        public async Task<PayHeadResponseDto> CreatePayRollComman(PayHeadCommanDto obj_PayHeadCommanDto)
+        public async Task<PayHeadResponseDto> CreatePayRollComman(PayHeadCommonDto obj_PayHeadCommanDto)
         {
             var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto);
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto);

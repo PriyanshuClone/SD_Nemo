@@ -77,6 +77,11 @@ builder.Services.AddTransient<IItPreviousEmployment_BL, ItPreviousEmployment_BL>
 
 builder.Services.AddTransient<IItPreviousEmployment_DL, ItPreviousEmployment_DL>();
 
+builder.Services.AddTransient<IUtilityFinancialYear_BL, UtilityFinancialYear_BL>();
+
+builder.Services.AddTransient<IUtilityFinancialYear_DL, UtilityFinancialYear_DL>();
+
+
 
 
 

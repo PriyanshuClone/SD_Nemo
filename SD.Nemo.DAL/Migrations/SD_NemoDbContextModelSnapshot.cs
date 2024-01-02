@@ -774,12 +774,48 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeStatutoryIdentityNos", "dbo");
                 });
 
-            modelBuilder.Entity("SD_Nemo_API.Data.PayHead", b =>
+            modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PayHeadId");
+                        .HasColumnName("ItPreviousEmploymentId");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("EmployeePfamount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("IncomeAfterExemptions")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("IncomeTaxAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LeaveEncashmentAmountExemptions")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ProfessionalTaxAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("ItPreviousEmployments", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.PayHead", b =>
+                {
+                    b.Property<Guid>("PayHeadId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool?>("CalculatePercentOnCtc")
                         .HasColumnType("bit");
@@ -815,17 +851,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("PayHeadId");
 
                     b.ToTable("PayHeads", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("PayHeadTemplateId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PayHeadTemplateId");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PayHeadTemplateName")
                         .IsRequired()
@@ -834,17 +869,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("PayHeadTemplateId");
 
                     b.ToTable("PayHeadTemplates", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplateDetail", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("PayHeadTemplateDetailsId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PayHeadTemplateDetailsId");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PayHeadId")
                         .HasColumnType("uniqueidentifier");
@@ -855,13 +889,36 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("PayHeadTemplateDetailsId");
 
                     b.HasIndex("PayHeadId");
 
                     b.HasIndex("PayHeadTemplateId");
 
                     b.ToTable("PayHeadTemplateDetails", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
+                {
+                    b.Property<Guid>("UtilityFinancialYearId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("UtilityFinancialYearId");
+
+                    b.Property<string>("FinancialYearEnds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FinancialYearStarts")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("UtilityFinancialYearId");
+
+                    b.ToTable("UtilityFinancialYears", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AddressDetail", b =>
@@ -1194,6 +1251,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeBasicDetail");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("UtilityFinancialYear");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplateDetail", b =>

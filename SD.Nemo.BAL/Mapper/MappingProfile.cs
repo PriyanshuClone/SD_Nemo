@@ -55,6 +55,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeIdentificationProofDto, EmployeeIdentificationProof>();
             CreateMap<EmployeeIdentificationProof, EmployeeIdentificationProofDto>();
 
+            CreateMap<EmployeeStatutoryIdentityNoDto, EmployeeStatutoryIdentityNo>();
+            CreateMap<EmployeeStatutoryIdentityNo, EmployeeStatutoryIdentityNoDto>();
+
+
             CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
 
@@ -71,9 +75,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
 
 
-            CreateMap<PayHeadCommanDto, PayHead>();
-            CreateMap<PayHeadCommanDto, PayHeadTemplate>();
-            CreateMap<PayHeadCommanDto, PayHeadTemplateDetail>();
+            CreateMap<PayHeadCommonDto, PayHead>();
+            CreateMap<PayHeadCommonDto, PayHeadTemplate>();
+            CreateMap<PayHeadCommonDto, PayHeadTemplateDetail>();
 
             CreateMap<UtilityFinancialYearDto, UtilityFinancialYear>();
             CreateMap<UtilityFinancialYear, UtilityFinancialYearDto>();
