@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -40,17 +41,18 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<UtilityFinancialYearDto> UtilityFinancialYearList()
+
+        public List<UtilityFinancialYearDto> UtilityFinancialYeartList()
         {
-            List<UtilityFinancialYear> UtilityFinancialYearfromdb = _UtilityFinancialYear_DL.UtilityFinancialYearList();
+            List<UtilityFinancialYear> UtilityFinancialYearfromdb = _UtilityFinancialYear_DL.UtilityFinancialYeartList();
             List<UtilityFinancialYearDto> utilityFinancialYearDtos = _mapper.Map<List<UtilityFinancialYearDto>>(UtilityFinancialYearfromdb);
             return utilityFinancialYearDtos;
         }
 
-        public async Task<UtilityFinancialYearDto> UtilityFinancialYearById(Guid guidUtilityFinancialYearId)
+        public async Task<UtilityFinancialYearDto> UtilityFinancialYearById(Guid guidutilityFinancialYear)
         {
-            var UtilityFinancialYearDtorequest = await _UtilityFinancialYear_DL.UtilityFinancialYearById(guidUtilityFinancialYearId);
-            UtilityFinancialYearDto utilityFinancialYearDto = _mapper.Map<UtilityFinancialYearDto>(UtilityFinancialYearDtorequest);
+            var iUtilityFinancialYearDtorequest = await _UtilityFinancialYear_DL.UtilityFinancialYearById(guidutilityFinancialYear);
+            UtilityFinancialYearDto utilityFinancialYearDto = _mapper.Map<UtilityFinancialYearDto>(iUtilityFinancialYearDtorequest);
             return utilityFinancialYearDto;
         }
 
@@ -71,10 +73,10 @@ namespace SD.Nemo.BAL.Service
             return utilityFinancialYearResponse;
         }
 
-        public async Task<bool> DeleteUtilityFinancialYear(Guid guidUtilityFinancialYearId)
+        public async Task<bool> DeleteUtilityFinancialYear(Guid guidutilityFinancialYear)
         {
-            var deleteUtilityFinancialYear = await _UtilityFinancialYear_DL.DeleteUtilityFinancialYear(guidUtilityFinancialYearId);
-            return deleteUtilityFinancialYear != null;
+            var deleteutilityFinancialYear = await _UtilityFinancialYear_DL.DeleteUtilityFinancialYear(guidutilityFinancialYear);
+            return deleteutilityFinancialYear != null;
 
         }
     }

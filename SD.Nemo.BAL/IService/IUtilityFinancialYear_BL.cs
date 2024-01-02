@@ -9,16 +9,14 @@ namespace SD.Nemo.BAL.IService
 {
     public interface IUtilityFinancialYear_BL
     {
-
         Task<UtilityFinancialYearResponse> CreateUtilityFinancialYear(UtilityFinancialYearDto UserForUtilityFinancialYearDto);
+        List<UtilityFinancialYearDto> UtilityFinancialYeartList();
 
-        List<UtilityFinancialYearDto> UtilityFinancialYearList();
-
-        Task<UtilityFinancialYearDto> UtilityFinancialYearById(Guid guidUtilityFinancialYearId);
+        Task<UtilityFinancialYearDto> UtilityFinancialYearById(Guid guidutilityFinancialYear);
 
         Task<UtilityFinancialYearResponse> UtilityFinancialYearUpdate(UtilityFinancialYearDto UserForUtilityFinancialYearDto);
 
-        Task<bool> DeleteUtilityFinancialYear(Guid guidUtilityFinancialYearId);
+        Task<bool> DeleteUtilityFinancialYear(Guid guidutilityFinancialYear);
 
     }
 }

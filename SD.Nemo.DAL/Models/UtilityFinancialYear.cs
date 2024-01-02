@@ -5,8 +5,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class UtilityFinancialYear
+    public  class UtilityFinancialYear
+
     {
+        //     public partial class UtilityFinancialYear    // prvious name of table
+
         //public TblUtilityFinancialYear()
         //{
         //    TblItHomeLoanRepayments = new HashSet<TblItHomeLoanRepayment>();
@@ -20,9 +23,9 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("UtilityFinancialYearId")]
-        public Guid Id { get; set; }
-        public DateTime FinancialYearStarts { get; set; }
-        public DateTime FinancialYearEnds { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
+        public string FinancialYearStarts { get; set; }
+        public string FinancialYearEnds { get; set; }
         public int Status { get; set; }
 
         //public virtual ICollection<TblItHomeLoanRepayment> TblItHomeLoanRepayments { get; set; }

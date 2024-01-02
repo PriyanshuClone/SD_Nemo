@@ -10,9 +10,8 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
-    public class UtilityFinancialYear_DL : IUtilityFinancialYear_DL
+    public class UtilityFinancialYear_DL: IUtilityFinancialYear_DL
     {
-
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         public UtilityFinancialYear_DL(SD_NemoDbContext SD_NemoDbContext)
         {
@@ -25,16 +24,16 @@ namespace SD.Nemo.DAL.Repositories
             return utilityFinancialYear;
         }
 
-        public List<UtilityFinancialYear> UtilityFinancialYearList()
+        public List<UtilityFinancialYear> UtilityFinancialYeartList()
         {
             var result = _SD_NemoDbContext;
             return result.UtilityFinancialYears.ToList();
         }
 
-        public async Task<UtilityFinancialYear> UtilityFinancialYearById(Guid guidUtilityFinancialYearId)
+        public async Task<UtilityFinancialYear> UtilityFinancialYearById(Guid guidutilityFinancialYear)
         {
 
-            var utilityFinancialYear = await _SD_NemoDbContext.UtilityFinancialYears.FindAsync(guidUtilityFinancialYearId);
+            var utilityFinancialYear = await _SD_NemoDbContext.UtilityFinancialYears.FindAsync(guidutilityFinancialYear);
 
             return utilityFinancialYear;
 
@@ -46,13 +45,12 @@ namespace SD.Nemo.DAL.Repositories
             return utilityFinancialYear;
         }
 
-        public async Task<bool> DeleteUtilityFinancialYear(Guid guidUtilityFinancialYearId)
+        public async Task<bool> DeleteUtilityFinancialYear(Guid guidutilityFinancialYear)
         {
-            var UtilityFinancialYearToDelet = await _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefaultAsync(x => x.Id == guidUtilityFinancialYearId);
-            var result = _SD_NemoDbContext.UtilityFinancialYears.Remove(UtilityFinancialYearToDelet);
+            var DeleteUtilityFinancialYearToDelet = await _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefaultAsync(x => x.UtilityFinancialYearId == guidutilityFinancialYear);
+            var result = _SD_NemoDbContext.UtilityFinancialYears.Remove(DeleteUtilityFinancialYearToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
-
     }
 }

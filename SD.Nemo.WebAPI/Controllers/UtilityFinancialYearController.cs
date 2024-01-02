@@ -33,29 +33,30 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("UtilityFinancialYearList")]
-        public List<UtilityFinancialYearDto> UtilityFinancialYearList()
+
+        [HttpGet("UtilityFinancialYeartList")]
+        public List<UtilityFinancialYearDto> UtilityFinancialYeartList()
         {
-            return _UtilityFinancialYear_BL.UtilityFinancialYearList();
+            return _UtilityFinancialYear_BL.UtilityFinancialYeartList();
         }
 
         [HttpGet("UtilityFinancialYearById")]
 
-        public async Task<ActionResult<UtilityFinancialYearDto>> UtilityFinancialYearById(Guid guidUtilityFinancialYearId)
+        public async Task<ActionResult<UtilityFinancialYearDto>> UtilityFinancialYearById(Guid guidutilityFinancialYear)
         {
-            var utilityFinancialYear = await _UtilityFinancialYear_BL.UtilityFinancialYearById(guidUtilityFinancialYearId);
-            if (utilityFinancialYear == null)
+            var utilityFinancialYearById = await _UtilityFinancialYear_BL.UtilityFinancialYearById(guidutilityFinancialYear);
+            if (utilityFinancialYearById == null)
             {
                 return NotFound("invalid Id");
             }
-            return (utilityFinancialYear);
+            return (utilityFinancialYearById);
         }
 
 
         [HttpPut("UtilityFinancialYearUpdate")]
         public async Task<ActionResult> UtilityFinancialYearUpdate([FromBody] UtilityFinancialYearDto utilityFinancialYearDto)
         {
-            if (utilityFinancialYearDto.Id == null || !ModelState.IsValid)
+            if (utilityFinancialYearDto.UtilityFinancialYearId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -65,11 +66,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteUtilityFinancialYear")]
-        public async Task<bool> DeleteUtilityFinancialYear(Guid guidUtilityFinancialYearId)
+        public async Task<bool> DeleteUtilityFinancialYear(Guid guidutilityFinancialYear)
         {
-            var utilityFinancialYearToDelet = await _UtilityFinancialYear_BL.DeleteUtilityFinancialYear(guidUtilityFinancialYearId);
+            var DeleteUtilityFinancialYearToDelet = await _UtilityFinancialYear_BL.DeleteUtilityFinancialYear(guidutilityFinancialYear);
 
-            return utilityFinancialYearToDelet;
+            return DeleteUtilityFinancialYearToDelet;
 
         }
     }

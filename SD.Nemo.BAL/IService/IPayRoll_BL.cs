@@ -9,63 +9,63 @@ namespace SD.Nemo.BAL.IService
 {
     public interface IPayRoll_BL
     {
-        //Task<PayHeadResponseDto> CreatePayHead(PayHeadDto UserForPayHead);
+        Task<PayHeadResponseDto> CreatePayHead(PayHeadDto UserForPayHead);
 
-        //List<PayHeadDto> PayHeadList();
+        List<PayHeadDto> PayHeadList();
 
-        //Task<PayHeadDto> PayHeadById(Guid guidPayHeadId);
+        Task<PayHeadDto> PayHeadById(Guid guidPayHeadId);
 
-        //Task<PayHeadResponseDto> PayHeadUpdate(PayHeadDto UserForPayHead);
+        Task<PayHeadResponseDto> PayHeadUpdate(PayHeadDto UserForPayHead);
 
-        //Task<bool> DeletePayHead(Guid guidPayHeadId);
-
-
-
-        /////// payheadtemplate.................x.................x................x..........x
-
-
-        //Task<PayHeadTemplateResponseDto> CreatePayHeadTemplate(PayHeadTemplateDto UserForPayHeadTemplate);
-
-        //List<PayHeadTemplateDto> PayHeadTemplateList();
-
-        //Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId);
-
-        //Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateDto UserForPayHeadTemplate);
-
-        //Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
+        Task<bool> DeletePayHead(Guid guidPayHeadId);
 
 
 
-        /////// PayHeadTemplateDetail..............x.......................x......................x..........x
+        ///// payheadtemplate.................x.................x................x..........x
 
 
-        //Task<PayHeadTemplateDetailResponseDto> CreatePayHeadTemplateDetail(PayHeadTemplateDetailDto UserForPayHeadTemplateDetail);
+        Task<PayHeadTemplateResponseDto> CreatePayHeadTemplate(PayHeadTemplateDto UserForPayHeadTemplate);
 
-        //List<PayHeadTemplateDetailDto> PayHeadTemplateDetailList();
+        List<PayHeadTemplateDto> PayHeadTemplateList();
 
-        //Task<PayHeadTemplateDetailDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId);
+        Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
-        //Task<PayHeadTemplateDetailResponseDto> PayHeadTemplateDetailUpdate(PayHeadTemplateDetailDto UserForPayHeadTemplateDetail);
+        Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateDto UserForPayHeadTemplate);
 
-        //Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId);
+        Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
 
 
+
+        ///// PayHeadTemplateDetail..............x.......................x......................x..........x
+
+
+        Task<PayHeadTemplateDetailResponseDto> CreatePayHeadTemplateDetail(PayHeadTemplateDetailDto UserForPayHeadTemplateDetail);
+
+        List<PayHeadTemplateDetailDto> PayHeadTemplateDetailList();
+
+        Task<PayHeadTemplateDetailDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId);
+
+        Task<PayHeadTemplateDetailResponseDto> PayHeadTemplateDetailUpdate(PayHeadTemplateDetailDto UserForPayHeadTemplateDetail);
+
+        Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId);
 
 
 
 
-        /////// EmployeeMonthlyPay..............x.......................x......................x..........x
 
 
-        //Task<EmployeeMonthlyPayResponseDto> CreateEmployeeMonthlyPay(EmployeeMonthlyPayDto UserForEmployeeMonthlyPay);
+        ///// EmployeeMonthlyPay..............x.......................x......................x..........x
 
-        //List<EmployeeMonthlyPayDto> EmployeeMonthlyPayList();
 
-        //Task<EmployeeMonthlyPayDto> EmployeeMonthlyPayById(Guid guidEmployeeMonthlyPayId);
+        Task<EmployeeMonthlyPayResponseDto> CreateEmployeeMonthlyPay(EmployeeMonthlyPayDto UserForEmployeeMonthlyPay);
 
-        //Task<EmployeeMonthlyPayResponseDto> EmployeeMonthlyPayUpdate(EmployeeMonthlyPayDto UserForEmployeeMonthlyPay);
+        List<EmployeeMonthlyPayDto> EmployeeMonthlyPayList();
 
-        //Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId);
+        Task<EmployeeMonthlyPayDto> EmployeeMonthlyPayById(Guid guidEmployeeMonthlyPayId);
+
+        Task<EmployeeMonthlyPayResponseDto> EmployeeMonthlyPayUpdate(EmployeeMonthlyPayDto UserForEmployeeMonthlyPay);
+
+        Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId);
 
 
 

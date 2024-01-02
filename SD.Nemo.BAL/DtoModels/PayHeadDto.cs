@@ -8,7 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PayHeadDto
     {
-        public Guid Id { get; set; }
+        public Guid PayHeadId { get; set; }
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
         public string PayHeadFrequency { get; set; } = null!;

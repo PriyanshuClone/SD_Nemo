@@ -16,7 +16,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpPost("CreatePayRollComman")]
-        public async Task<IActionResult> CreatePayRollComman([FromBody] PayHeadCommanDto obj_PayHeadCommanDto)
+        public async Task<IActionResult> CreatePayRollComman([FromBody] PayHeadCommonDto obj_PayHeadCommanDto)
         {
             if (obj_PayHeadCommanDto == null || !ModelState.IsValid)
                 return BadRequest();

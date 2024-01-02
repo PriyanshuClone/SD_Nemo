@@ -10,11 +10,12 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IUtilityFinancialYear_DL
     {
         Task<UtilityFinancialYear> CreateUtilityFinancialYear(UtilityFinancialYear utilityFinancialYear);
-        List<UtilityFinancialYear> UtilityFinancialYearList();
-        Task<UtilityFinancialYear> UtilityFinancialYearById(Guid guidUtilityFinancialYearId);
+        List<UtilityFinancialYear> UtilityFinancialYeartList();
+        Task<UtilityFinancialYear> UtilityFinancialYearById(Guid guidutilityFinancialYear);
 
         Task<UtilityFinancialYear> UtilityFinancialYearUpdate(UtilityFinancialYear utilityFinancialYear);
 
-        Task<bool> DeleteUtilityFinancialYear(Guid guidUtilityFinancialYearId);
+        Task<bool> DeleteUtilityFinancialYear(Guid guidutilityFinancialYear);
+
     }
 }

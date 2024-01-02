@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.DtoModels
 {
-    public class PayHeadCommanDto
+    public class PayHeadCommonDto
     {
         // payhead table.............................x..................x....................x
         public Guid PayHeadId { get; set; }
