@@ -11,9 +11,9 @@ namespace SD.Nemo.WebAPI.Controllers
     {
 
         private readonly ICompanyTaxDeductor_BL _CompanyTaxDeductor_BL;
-        public CompanyTaxDeductorController(ICompanyTaxDeductor_BL companyTaxDeductor_BL)
+        public CompanyTaxDeductorController(ICompanyTaxDeductor_BL CompanyTaxDeductor_BL)
         {
-            _CompanyTaxDeductor_BL = companyTaxDeductor_BL;
+            _CompanyTaxDeductor_BL = CompanyTaxDeductor_BL;
         }
 
 

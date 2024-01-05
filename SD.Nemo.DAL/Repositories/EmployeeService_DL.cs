@@ -251,7 +251,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeFamilyDetail(Guid Id)
         {
-            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyDetails.FirstOrDefaultAsync(x => x.Id == Id);
+            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyDetails.FirstOrDefaultAsync(x => x.EmployeeFamilyId == Id);
             var result = _SD_NemoDbContext.EmployeeFamilyDetails.Remove(EmployeeFamilyToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

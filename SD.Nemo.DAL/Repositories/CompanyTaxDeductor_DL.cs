@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
-    public class CompanyTaxDeductor_DL
+    public class CompanyTaxDeductor_DL : ICompanyTaxDeductor_DL
     {
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         public CompanyTaxDeductor_DL(SD_NemoDbContext SD_NemoDbContext)

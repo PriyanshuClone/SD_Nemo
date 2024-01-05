@@ -22,7 +22,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(CompanyId))]
         public Company Company { get; set; }
 
-        //public DateTime DtEsiEffectiveDate { get; set; }
+        public DateTime DtEsiEffectiveDate { get; set; }
         public string EsiDeductionCycle { get; set; } = null!;
         public decimal EsiEmployeeContributionRate { get; set; }
         public decimal EsiEmployerContributionRate { get; set; }
