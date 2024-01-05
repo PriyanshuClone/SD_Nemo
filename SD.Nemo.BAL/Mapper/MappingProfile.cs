@@ -85,6 +85,19 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ItPreviousEmploymentDto, ItPreviousEmployment>();
             CreateMap<ItPreviousEmployment, ItPreviousEmploymentDto>();
 
+            CreateMap<CompanyTaxDeductorDto, CompanyTaxDeductor>();
+            CreateMap<CompanyTaxDeductor, CompanyTaxDeductorDto>();
+
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNominee>();
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNomineeType>();
+
+            CreateMap<EsiruleDto, Esirule>();
+            CreateMap<Esirule, EsiruleDto>();
+
+            CreateMap<PfruleDto, Pfrule>();
+            CreateMap<Pfrule, PfruleDto>();
+
+
 
         }
     }

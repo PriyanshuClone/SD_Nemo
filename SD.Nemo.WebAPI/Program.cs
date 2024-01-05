@@ -81,6 +81,29 @@ builder.Services.AddTransient<IUtilityFinancialYear_BL, UtilityFinancialYear_BL>
 
 builder.Services.AddTransient<IUtilityFinancialYear_DL, UtilityFinancialYear_DL>();
 
+builder.Services.AddTransient<ICompanyTaxDeductor_BL, CompanyTaxDeductor_BL>();
+
+builder.Services.AddTransient<ICompanyTaxDeductor_DL, CompanyTaxDeductor_DL>();
+
+builder.Services.AddTransient<IEmployeeNomineeCommon_BL, EmployeeNomineeCommon_BL>();
+builder.Services.AddTransient<IEmployeeNominee_DL, EmployeeNominee_DL>();
+
+builder.Services.AddTransient<IEmployeeNomineeType_DL, EmployeeNomineeType_DL>();
+
+builder.Services.AddTransient<IEsirule_BL, Esirule_BL>();
+
+builder.Services.AddTransient<IEsirule_DL, Esirule_DL>();
+
+
+builder.Services.AddTransient<IPfrule_BL, Pfrule_BL>();
+
+builder.Services.AddTransient<IPfrule_DL, Pfrule_DL>();
+
+
+
+
+
+
 
 
 

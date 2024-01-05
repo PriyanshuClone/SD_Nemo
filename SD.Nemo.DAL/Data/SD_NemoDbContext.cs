@@ -49,7 +49,10 @@ namespace SD.Nemo.DAL.Data
         public DbSet<CompanyTaxDeductor> CompanyTaxDeductors { get; set; }
         public DbSet<UtilityFinancialYear> UtilityFinancialYears { get; set; }
         public DbSet<ItPreviousEmployment> ItPreviousEmployments { get; set; }
-
+        public DbSet<EmployeeNominee> EmployeeNominees { get; set; }
+        public DbSet<EmployeeNomineeType> EmployeeNomineeTypes { get; set; }
+        public DbSet<Esirule> Esirules { get; set; }
+        public DbSet<Pfrule> Pfrules { get; set; }
 
 
 
@@ -91,6 +94,13 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<CompanyTaxDeductor>().ToTable("CompanyTaxDeductors", "dbo");
             builder.Entity<UtilityFinancialYear>().ToTable("UtilityFinancialYears", "dbo");
             builder.Entity<ItPreviousEmployment>().ToTable("ItPreviousEmployments", "dbo");
+            builder.Entity<EmployeeNominee>().ToTable("EmployeeNominees", "dbo");
+            builder.Entity<EmployeeNomineeType>().ToTable("EmployeeNomineeTypes", "dbo");
+            builder.Entity<Esirule>().ToTable("Esirules", "dbo");
+            builder.Entity<Pfrule>().ToTable("Pfrules", "dbo");
+
+
+
 
 
 

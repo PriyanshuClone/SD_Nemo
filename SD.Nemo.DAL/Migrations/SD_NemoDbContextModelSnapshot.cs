@@ -615,10 +615,9 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeFamilyId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("EmployeeFamilyId");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
@@ -634,7 +633,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeFamilyId");
 
                     b.HasIndex("EmployeeId");
 
@@ -700,6 +699,50 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.ToTable("EmployeeMonthlyPays", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeNominee", b =>
+                {
+                    b.Property<Guid>("EmployeeNomineeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeFamilyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeNomineeTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("NomineePercentOfShare")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("EmployeeNomineeId");
+
+                    b.HasIndex("EmployeeFamilyId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("EmployeeNomineeTypeId");
+
+                    b.ToTable("EmployeeNominees", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeNomineeType", b =>
+                {
+                    b.Property<Guid>("EmployeeNomineeTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("NomineeType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EmployeeNomineeTypeId");
+
+                    b.ToTable("EmployeeNomineeTypes", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeePersonalDetail", b =>
@@ -772,6 +815,53 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.ToTable("EmployeeStatutoryIdentityNos", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.Esirule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EsiRulesId");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DtEsiEffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EsiDeductionCycle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("EsiEmployeeContributionRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("EsiEmployerContributionRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("EsiSalaryBasis")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("EsiSalaryLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IncludeEmployerContributionInCtc")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("Esirules", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
@@ -896,6 +986,66 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("PayHeadTemplateId");
 
                     b.ToTable("PayHeadTemplateDetails", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.Pfrule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PfRulesId");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("GuidCompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IncludeEdliInCtcCompanyValue")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IncludeEmployerContributionInCtcCompanyValue")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IncludePfAdminChargesInCtcCompanyValue")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("OverridePfEmployeeLevel")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PfDeductionCycle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("PfEffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("PfEmployeeContributionRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("PfEmployerContributionRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("PfEmployerPensionRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PfSalaryBasis")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PfsalaryLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("GuidCompanyBranchId");
+
+                    b.ToTable("Pfrules", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
@@ -1231,6 +1381,33 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBasicDetail");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeNominee", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeFamilyDetail", "EmployeeFamilyDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeFamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeNomineeType", "EmployeeNomineeType")
+                        .WithMany()
+                        .HasForeignKey("EmployeeNomineeTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("EmployeeFamilyDetail");
+
+                    b.Navigation("EmployeeNomineeType");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeePersonalDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
@@ -1251,6 +1428,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeBasicDetail");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.Esirule", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
@@ -1289,6 +1485,23 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHead");
 
                     b.Navigation("PayHeadTemplate");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.Pfrule", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "GuidCompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("GuidCompanyBranchId");
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("GuidCompanyBranch");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
