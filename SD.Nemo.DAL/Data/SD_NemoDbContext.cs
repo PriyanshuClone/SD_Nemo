@@ -53,6 +53,10 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeNomineeType> EmployeeNomineeTypes { get; set; }
         public DbSet<Esirule> Esirules { get; set; }
         public DbSet<Pfrule> Pfrules { get; set; }
+        public DbSet<Department> Departments { get; set; }
+        public DbSet<PayHeadDeduction> PayHeadDeductions { get; set; }
+
+
 
 
 
@@ -98,6 +102,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeNomineeType>().ToTable("EmployeeNomineeTypes", "dbo");
             builder.Entity<Esirule>().ToTable("Esirules", "dbo");
             builder.Entity<Pfrule>().ToTable("Pfrules", "dbo");
+            builder.Entity<Department>().ToTable("Departments", "dbo");
+            builder.Entity<PayHeadDeduction>().ToTable("PayHeadDeductions", "dbo");
+
+
 
 
 

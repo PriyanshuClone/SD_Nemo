@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace SD_Nemo_API.Data
+{
+    public partial class Department
+    {
+        //public TblDepartment()
+        //{
+        //    TblEmployeeBasicDetails = new HashSet<EmployeeBasicDetail>();
+        //}
+
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("DepartmentId")]
+        public Guid Id { get; set; }
+        public string DepartmentName { get; set; } = null!;
+        public int DepartmentCode { get; set; }
+        public string? Description { get; set; }
+        public int Status { get; set; }
+        //public DateTime RecordInsertedOn { get; set; }
+        //public Guid GuidRecordInsertedBy { get; set; }
+        //public DateTime? DtRecordUpdatedOn { get; set; }
+        //public Guid? GuidRecordUpdatedBy { get; set; }
+
+        //public virtual ICollection<EmployeeBasicDetail> TblEmployeeBasicDetails { get; set; }
+    }
+}
