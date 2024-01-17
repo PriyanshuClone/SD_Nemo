@@ -53,5 +53,19 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteEmployeeMonthlyPay(Guid guidEmployeeMonthlyPayId);
 
+
+
+        ///// PayHeadDeduction.......................x...................x...............x...........x
+
+
+
+        Task<PayHeadDeduction> CreatePayHeadDeduction(PayHeadDeduction payHeadDeduction);
+        List<PayHeadDeduction> PayHeadDeductionList();
+        Task<PayHeadDeduction> PayHeadDeductionById(Guid guidPayHeadDeductionId);
+
+        Task<PayHeadDeduction> PayHeadDeductionUpdate(PayHeadDeduction payHeadDeduction);
+
+        Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId);
+
     }
 }

@@ -270,5 +270,74 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+
+        ///PayHeadDeduction..................x...................x...................x......................x......................x
+
+
+
+
+
+        [HttpPost("CreatePayHeadDeduction")]
+        public async Task<IActionResult> CreatePayHeadDeduction([FromBody] PayHeadDeductionDto obj_PayHeadDeductionDtoo)
+        {
+            if (obj_PayHeadDeductionDtoo == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _PayRoll_BL.CreatePayHeadDeduction(obj_PayHeadDeductionDtoo);
+
+
+            if (!result.IsSuccessfulPayHeadDeduction)
+            {
+
+                return BadRequest(new PayHeadDeductionResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("PayHeadDeductionList")]
+        public List<PayHeadDeductionDto> PayHeadDeductionList()
+        {
+            return _PayRoll_BL.PayHeadDeductionList();
+        }
+
+        [HttpGet("PayHeadDeductionById")]
+
+        public async Task<ActionResult<PayHeadDeductionDto>> PayHeadDeductionById(Guid guidPayHeadDeductionId)
+        {
+            var payHeadDeductionDto = await _PayRoll_BL.PayHeadDeductionById(guidPayHeadDeductionId);
+            if (payHeadDeductionDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (payHeadDeductionDto);
+        }
+
+
+        [HttpPut("PayHeadDeductionUpdate")]
+        public async Task<ActionResult> PayHeadDeductionUpdate([FromBody] PayHeadDeductionDto payHeadDeductionDto)
+        {
+            if (payHeadDeductionDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _PayRoll_BL.PayHeadDeductionUpdate(payHeadDeductionDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeletePayHeadDeduction")]
+        public async Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId)
+        {
+            var PayHeadDeductionToDelet = await _PayRoll_BL.DeletePayHeadDeduction(guidPayHeadDeductionId);
+
+            return PayHeadDeductionToDelet;
+
+        }
+
+
+
+
     }
 }

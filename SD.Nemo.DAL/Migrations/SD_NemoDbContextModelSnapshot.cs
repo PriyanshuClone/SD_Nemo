@@ -340,6 +340,31 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("CompanyTaxDeductors", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.Department", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("DepartmentId");
+
+                    b.Property<int>("DepartmentCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DepartmentName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Departments", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.Designation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -944,6 +969,25 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("PayHeadId");
 
                     b.ToTable("PayHeads", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.PayHeadDeduction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PayHeadDeductionId");
+
+                    b.Property<string>("PayHeadDeductionDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayHeadDeductionName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PayHeadDeductions", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
