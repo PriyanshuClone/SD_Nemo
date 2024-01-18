@@ -99,6 +99,10 @@ builder.Services.AddTransient<IPfrule_BL, Pfrule_BL>();
 
 builder.Services.AddTransient<IPfrule_DL, Pfrule_DL>();
 
+builder.Services.AddTransient<ILoan_BL, Loan_BL>();
+
+builder.Services.AddTransient<ILoan_DL, Loan_DL>();
+
 
 
 

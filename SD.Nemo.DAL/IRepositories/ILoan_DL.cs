@@ -1,0 +1,49 @@
+﻿using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.IRepositories
+{
+    public interface ILoan_DL
+    {
+
+        Task<Loan> CreateLoan(Loan loan);
+        List<Loan> LoanList();
+        Task<Loan> LoanById(Guid guidLoanId);
+
+        Task<Loan> LoanUpdate(Loan loan);
+
+        Task<bool> DeleteLoan(Guid guidLoanId);
+
+
+
+        ///EmployeeLoanPaymentDto.............x..............x...................x................x..........x..................x
+
+
+        Task<EmployeeLoanPayment> CreateEmployeeLoanPayment(EmployeeLoanPayment employeeLoanPayment);
+        List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList();
+        Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
+
+        Task<EmployeeLoanPayment> EmployeeLoanPaymentUpdate(EmployeeLoanPayment employeeLoanPayment);
+
+        Task<bool> DeleteEmployeeLoanPayment(Guid guidEmployeeLoanPaymentId);
+
+
+        ////EmployeeLoanRecoveryDto.................x................x.........................x............................x.........x
+
+
+        Task<EmployeeLoanRecovery> CreateEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecovery);
+        List<EmployeeLoanRecovery> EmployeeLoanRecoveryDtoList();
+        Task<EmployeeLoanRecovery> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId);
+
+        Task<EmployeeLoanRecovery> EmployeeLoanRecoveryUpdate(EmployeeLoanRecovery employeeLoanRecovery);
+
+        Task<bool> DeleteEmployeeLoanRecovery(Guid guidEmployeeLoanRecoveryId);
+
+
+
+    }
+}

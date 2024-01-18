@@ -36,13 +36,15 @@ namespace SD.Nemo.BAL.Service
             var payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(obj_PayHeadCommanDto);
 
 
-            var result = await _PayHead_DL.CreatePayRollComman(payHead);
-            var results = await _PayHeadTemplate_DL.CreatePayRollComman(payHeadTemplate);
-            var resultes = await _PayHeadTemplateDetail_DL.CreatePayRollComman(payHeadTemplateDetail);
+            var resultPayHead = await _PayHead_DL.CreatePayRollComman(payHead);
+            payHeadTemplateDetail.PayHeadId = resultPayHead.PayHeadId;
+            var resultsPayHeadTemplate = await _PayHeadTemplate_DL.CreatePayRollComman(payHeadTemplate);
+            payHeadTemplateDetail.PayHeadTemplateId= resultsPayHeadTemplate.PayHeadTemplateId;
+            var resultesPayHeadTemplateDetail = await _PayHeadTemplateDetail_DL.CreatePayRollComman(payHeadTemplateDetail);
 
 
             PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
-            if (result != null || results != null || resultes != null)
+            if (resultPayHead != null || resultsPayHeadTemplate != null || resultesPayHeadTemplateDetail != null)
             {
                 payHeadResponse.IsSuccessfulPayHead = true;
             }
@@ -57,4 +59,3 @@ namespace SD.Nemo.BAL.Service
 
     }
 }
-//IPayHeadTemplateDetail_DL PayHeadTemplateDetail_DL ,  resultes != null

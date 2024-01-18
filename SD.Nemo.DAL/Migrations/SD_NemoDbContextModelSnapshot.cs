@@ -696,6 +696,37 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeIdentificationProofs", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeLoanPayementId");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("InstallmentAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LoanAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("LoanId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("LoanTenure")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("LoanId");
+
+                    b.ToTable("EmployeeLoanPayments", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeMonthlyPay", b =>
                 {
                     b.Property<Guid>("Id")
@@ -924,6 +955,27 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("UtilityFinancialYearId");
 
                     b.ToTable("ItPreviousEmployments", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.Loan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LoanId");
+
+                    b.Property<string>("LoanName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PerquisitesRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Loans", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHead", b =>
@@ -1412,6 +1464,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeBasicDetail");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanPayment", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Loan", "Loan")
+                        .WithMany()
+                        .HasForeignKey("LoanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("Loan");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeMonthlyPay", b =>
