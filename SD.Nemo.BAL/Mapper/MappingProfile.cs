@@ -97,6 +97,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PfruleDto, Pfrule>();
             CreateMap<Pfrule, PfruleDto>();
 
+            CreateMap<LoanDto, Loan>();
+            CreateMap<Loan, LoanDto>();
+
+            CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
+            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
+
+            CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
+            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
+
 
 
         }
