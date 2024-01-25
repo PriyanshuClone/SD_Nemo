@@ -103,6 +103,9 @@ builder.Services.AddTransient<ILoan_BL, Loan_BL>();
 
 builder.Services.AddTransient<ILoan_DL, Loan_DL>();
 
+builder.Services.AddTransient<IDepartment_BL, Department_BL>();
+
+builder.Services.AddTransient<IDepartment_DL, Department_DL>();
 
 
 
