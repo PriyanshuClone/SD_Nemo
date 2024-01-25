@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.IService
 
         List<EsiruleDto> EsiruleList();
 
-        Task<EsiruleDto> EsiruleById(Guid GuidEsiruleById);
+        Task<EsiruleFildeResponseDto> EsiruleById(Guid GuidEsiruleById);
 
         Task<EsiruleResponseDto> EsiruleByUpdate(EsiruleDto UserForEsiruleDto);
 

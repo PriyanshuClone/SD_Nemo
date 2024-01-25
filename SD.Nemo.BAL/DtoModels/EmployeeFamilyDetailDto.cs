@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeFamilyDetailDto
     {
-        public Guid Id { get; set; }
+        public Guid EmployeeFamilyId { get; set; }
         public string MemberName { get; set; } = null!;
         public string MemberRelation { get; set; } = null!;
         public DateTime? DtMemberDob { get; set; }

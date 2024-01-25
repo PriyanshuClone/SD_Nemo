@@ -93,6 +93,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EsiruleDto, Esirule>();
             CreateMap<Esirule, EsiruleDto>();
+            CreateMap<Esirule, EsiruleFildeResponseDto>();
 
             CreateMap<PfruleDto, Pfrule>();
             CreateMap<Pfrule, PfruleDto>();
@@ -105,6 +106,9 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
+
+            CreateMap<DepartmentDto, Department>();
+            CreateMap<Department, DepartmentDto>();
 
 
 

@@ -47,11 +47,11 @@ namespace SD.Nemo.BAL.Service
             return esiruleDtos;
         }
 
-        public async Task<EsiruleDto> EsiruleById(Guid GuidEsiruleById)
+        public async Task<EsiruleFildeResponseDto> EsiruleById(Guid GuidEsiruleById)
         {
             var Esirule = await _Esirule_DL.EsiruleById(GuidEsiruleById);
-            EsiruleDto esiruleDto = _mapper.Map<EsiruleDto>(Esirule);
-            return esiruleDto;
+            EsiruleFildeResponseDto esiruleFildeResponseDto = _mapper.Map<EsiruleFildeResponseDto>(Esirule);
+            return esiruleFildeResponseDto;
         }
 
         public async Task<EsiruleResponseDto> EsiruleByUpdate(EsiruleDto esiruleDto)

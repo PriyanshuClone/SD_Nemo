@@ -43,7 +43,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("EsiruleById")]
 
-        public async Task<ActionResult<EsiruleDto>> EsiruleById(Guid GuidEsiruleById)
+        public async Task<ActionResult<EsiruleFildeResponseDto>> EsiruleById(Guid GuidEsiruleById)
         {
             var esiruleDto = await _Esirule_BL.EsiruleById(GuidEsiruleById);
             if (esiruleDto == null)
