@@ -4,11 +4,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblProfessionalTax
+    public partial class ProfessionalTax
     {
-        public TblProfessionalTax()
+        public ProfessionalTax()
         {
-            TblProfessionalTaxSlabs = new HashSet<TblProfessionalTaxSlab>();
+            TblProfessionalTaxSlabs = new HashSet<ProfessionalTaxSlab>();
         }
 
         [Key]
@@ -24,7 +24,7 @@ namespace SD_Nemo_API.Data
         public Guid? GuidRecordUpdatedBy { get; set; }
 
         public virtual CompanyBranch? GuidCompanyBranch { get; set; }
-        public virtual TblProfessionalTaxSlab? GuidProfessionalTaxSlab { get; set; }
-        public virtual ICollection<TblProfessionalTaxSlab> TblProfessionalTaxSlabs { get; set; }
+        public virtual ProfessionalTaxSlab? GuidProfessionalTaxSlab { get; set; }
+        public virtual ICollection<ProfessionalTaxSlab> TblProfessionalTaxSlabs { get; set; }
     }
 }

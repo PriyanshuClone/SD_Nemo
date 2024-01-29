@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblItRentalIncome
+    public partial class ItRentalIncome
     {
         [Key]
         public Guid GuidItRentalIncomeId { get; set; }
@@ -17,7 +17,7 @@ namespace SD_Nemo_API.Data
         public decimal? DStandardDeductionRate { get; set; }
 
         public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual TblItHomeLoanRepayment GuidItHomeLoanRepayment { get; set; } = null!;
+        public virtual ItHomeLoanRepayment GuidItHomeLoanRepayment { get; set; } = null!;
         public virtual UtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }
 }

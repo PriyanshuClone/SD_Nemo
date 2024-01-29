@@ -109,6 +109,11 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<DepartmentDto, Department>();
             CreateMap<Department, DepartmentDto>();
+            CreateMap<ItInvestmentSectionDto, ItInvestmentSection>();
+            CreateMap<ItInvestmentSection, ItInvestmentSectionDto>();
+
+            CreateMap<ItInvestmentOptionDto, ItInvestmentOption>();
+            CreateMap<ItInvestmentOption, ItInvestmentOptionDto>();
 
 
 

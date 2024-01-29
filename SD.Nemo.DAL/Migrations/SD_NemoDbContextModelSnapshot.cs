@@ -951,6 +951,131 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("Esirules", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.ItInvestmentAmount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ItInvestmentAmountId");
+
+                    b.Property<decimal?>("ActualEligibleForDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ActualInvestmentAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DeclaredEligibleForDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DeclaredInvestmentAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ItInvestmentOptionsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ItInvestmentOptionsId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("ItInvestmentAmounts", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItInvestmentOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ItInvestmentOptionsId");
+
+                    b.Property<Guid>("ItInvestmentSectionsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TInvestmentName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItInvestmentSectionsId");
+
+                    b.ToTable("ItInvestmentOptions", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItInvestmentSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ItInvestmentSectionsId");
+
+                    b.Property<string>("TInvestmentSectionName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ItInvestmentSections", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItOtherSourcesOfIncomeAmount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ItOtherSourcesOfIncomeAmountId");
+
+                    b.Property<decimal?>("DOtheSourcesOfIncomeActualAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DOtheSourcesOfIncomeDeclaredAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ItOtherSourcesOfIncomeHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ItOtherSourcesOfIncomeHeadId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("ItOtherSourcesOfIncomeAmounts", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItOtherSourcesOfIncomeHead", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ItOtherSourcesOfIncomeHeadId");
+
+                    b.Property<string>("OtherSourcesOfIncomeHeadName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ItOtherSourcesOfIncomeHeads", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1612,6 +1737,69 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Company");
 
                     b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItInvestmentAmount", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("SD_Nemo_API.Data.ItInvestmentOption", "ItInvestmentOption")
+                        .WithMany()
+                        .HasForeignKey("ItInvestmentOptionsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("ItInvestmentOption");
+
+                    b.Navigation("UtilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItInvestmentOption", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.ItInvestmentSection", "ItInvestmentSection")
+                        .WithMany()
+                        .HasForeignKey("ItInvestmentSectionsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ItInvestmentSection");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ItOtherSourcesOfIncomeAmount", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.ItOtherSourcesOfIncomeHead", "ItOtherSourcesOfIncomeHead")
+                        .WithMany()
+                        .HasForeignKey("ItOtherSourcesOfIncomeHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("ItOtherSourcesOfIncomeHead");
+
+                    b.Navigation("UtilityFinancialYear");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>

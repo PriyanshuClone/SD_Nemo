@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblProfessionalTaxSlab
+    public partial class ProfessionalTaxSlab
     {
         [Key]
         public Guid GuidProfessionalTaxSlabId { get; set; }
