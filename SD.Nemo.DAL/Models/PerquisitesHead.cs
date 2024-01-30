@@ -4,11 +4,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblPerquisitesHead
+    public partial class PerquisitesHead
     {
-        public TblPerquisitesHead()
+        public PerquisitesHead()
         {
-            TblEmployeePerquisites = new HashSet<TblEmployeePerquisite>();
+            TblEmployeePerquisites = new HashSet<EmployeePerquisite>();
         }
 
         [Key]
@@ -21,6 +21,6 @@ namespace SD_Nemo_API.Data
         public Guid GuidRecordInsertedBy { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual ICollection<TblEmployeePerquisite> TblEmployeePerquisites { get; set; }
+        public virtual ICollection<EmployeePerquisite> TblEmployeePerquisites { get; set; }
     }
 }

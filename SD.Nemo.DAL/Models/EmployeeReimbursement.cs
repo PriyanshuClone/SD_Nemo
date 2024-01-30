@@ -4,22 +4,27 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblEmployeePerquisite
+    public partial class EmployeeReimbursement
     {
+        public EmployeeReimbursement()
+        {
+            TblReimbursementsHeads = new HashSet<ReimbursementsHead>();
+        }
+
         [Key]
-        public Guid GuidPerquisitesCalculationId { get; set; }
-        public Guid GuidPerquisitesHeadId { get; set; }
+        public Guid GuidEmployeeReimbursementsId { get; set; }
+        public Guid GuidReimbursementsHeadId { get; set; }
         public Guid GuidEmployeeId { get; set; }
-        public decimal? DValueOfPerquisitesAsPerRule { get; set; }
-        public decimal? DAmountRecoveredFromEmployee { get; set; }
-        public decimal? DAmountChargableToTax { get; set; }
+        public decimal DReimbursementAmount { get; set; }
         public int NStatus { get; set; }
         public DateTime DtRecordInsertedOn { get; set; }
         public Guid GuidRecordInsertedBy { get; set; }
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
+        public string? TBillNo { get; set; }
+        public string? TProofImage { get; set; }
 
         public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual TblPerquisitesHead GuidPerquisitesHead { get; set; } = null!;
+        public virtual ICollection<ReimbursementsHead> TblReimbursementsHeads { get; set; }
     }
 }

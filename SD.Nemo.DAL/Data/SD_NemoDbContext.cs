@@ -58,6 +58,16 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Loan> Loans { get; set; }
         public DbSet<EmployeeLoanPayment> EmployeeLoanPayments { get; set; }
         public DbSet<EmployeeLoanRecovery> EmployeeLoanRecoveries { get; set; }
+        public DbSet<ItInvestmentSection> ItInvestmentSections { get; set; }
+        public DbSet<ItInvestmentOption> ItInvestmentOptions { get; set; }
+        public DbSet<ItInvestmentAmount> ItInvestmentAmounts { get; set; }
+        public DbSet<ItOtherSourcesOfIncomeHead> ItOtherSourcesOfIncomeHeads { get; set; }
+        public DbSet<ItOtherSourcesOfIncomeAmount> ItOtherSourcesOfIncomeAmounts { get; set; }
+
+
+
+
+
 
 
 
@@ -113,6 +123,16 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Loan>().ToTable("Loans", "dbo");
             builder.Entity<EmployeeLoanPayment>().ToTable("EmployeeLoanPayments", "dbo");
             builder.Entity<EmployeeLoanRecovery>().ToTable("EmployeeLoanRecoveries", "dbo");
+            builder.Entity<ItInvestmentSection>().ToTable("ItInvestmentSections", "dbo");
+            builder.Entity<ItInvestmentOption>().ToTable("ItInvestmentOptions", "dbo");
+            builder.Entity<ItInvestmentAmount>().ToTable("ItInvestmentAmounts", "dbo");
+            builder.Entity<ItOtherSourcesOfIncomeHead>().ToTable("ItOtherSourcesOfIncomeHeads", "dbo");
+            builder.Entity<ItOtherSourcesOfIncomeAmount>().ToTable("ItOtherSourcesOfIncomeAmounts", "dbo");
+
+
+
+
+
 
 
 

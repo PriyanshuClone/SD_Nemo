@@ -20,6 +20,8 @@ namespace SD.Nemo.BAL.DtoModels
         public int Status { get; set; }
         
         public Guid CompanyId { get; set; }
+        public Guid CompanyBranchId { get; set; }
+
 
         //[ForeignKey(nameof(CompanyId))]
         //public Company Company { get; set; }

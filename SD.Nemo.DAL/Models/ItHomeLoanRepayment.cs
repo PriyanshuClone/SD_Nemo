@@ -4,11 +4,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblItHomeLoanRepayment
+    public partial class ItHomeLoanRepayment
     {
-        public TblItHomeLoanRepayment()
+        public ItHomeLoanRepayment()
         {
-            TblItRentalIncomes = new HashSet<TblItRentalIncome>();
+            TblItRentalIncomes = new HashSet<ItRentalIncome>();
         }
 
         [Key]
@@ -25,6 +25,6 @@ namespace SD_Nemo_API.Data
 
         public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         public virtual UtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
-        public virtual ICollection<TblItRentalIncome> TblItRentalIncomes { get; set; }
+        public virtual ICollection<ItRentalIncome> TblItRentalIncomes { get; set; }
     }
 }

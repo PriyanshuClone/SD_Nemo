@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblReimbursementsHead
+    public partial class ReimbursementsHead
     {
         [Key]
         public Guid GuidReimbursementsHeadId { get; set; }
@@ -18,6 +18,6 @@ namespace SD_Nemo_API.Data
         public DateTime? DtRecordUpdatedOn { get; set; }
         public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual TblEmployeeReimbursement GuidEmployeeReimbursements { get; set; } = null!;
+        public virtual EmployeeReimbursement GuidEmployeeReimbursements { get; set; } = null!;
     }
 }
