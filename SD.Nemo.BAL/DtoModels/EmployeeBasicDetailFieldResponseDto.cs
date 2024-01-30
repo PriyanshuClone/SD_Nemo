@@ -19,8 +19,11 @@ namespace SD.Nemo.BAL.DtoModels
         public int Status { get; set; }
         public Guid CompanyId { get; set; }
         public Company Company { get; set; }
+        public Guid CompanyBranchId { get; set; }
+        public CompanyBranch CompanyBranch { get; set; }
 
-       
+
+
 
 
     }
