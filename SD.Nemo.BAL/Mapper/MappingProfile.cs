@@ -71,6 +71,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
 
+            CreateMap<PayHeadDeductionDto, PayHeadDeduction>();
+            CreateMap<PayHeadDeductionDto, PayHeadDeductionDto>();
+
             CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();
             CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
 

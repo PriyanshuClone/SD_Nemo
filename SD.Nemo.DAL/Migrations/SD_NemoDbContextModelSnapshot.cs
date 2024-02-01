@@ -1118,6 +1118,40 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ItPreviousEmployments", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.LabourWelfare", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LabourWelfareId");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LabourWelfareDeductionCycle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("LabourWelfareEmployeeContribution")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LabourWelfareEmployerContribution")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("LabourWelfareStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.ToTable("LabourWelfares", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.Loan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1832,6 +1866,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBasicDetail");
 
                     b.Navigation("UtilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.LabourWelfare", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplateDetail", b =>
