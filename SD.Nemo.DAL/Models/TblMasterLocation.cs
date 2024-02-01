@@ -9,7 +9,7 @@ namespace SD_Nemo_API.Data
         public TblMasterLocation()
         {
             InverseGuidParentLocation = new HashSet<TblMasterLocation>();
-            TblLabourWelfares = new HashSet<TblLabourWelfare>();
+            TblLabourWelfares = new HashSet<LabourWelfare>();
         }
 
         [Key]
@@ -27,6 +27,6 @@ namespace SD_Nemo_API.Data
         public virtual TblMasterLocation? GuidParentLocation { get; set; }
         public virtual TblMasterLocationType NLocationTypeNavigation { get; set; } = null!;
         public virtual ICollection<TblMasterLocation> InverseGuidParentLocation { get; set; }
-        public virtual ICollection<TblLabourWelfare> TblLabourWelfares { get; set; }
+        public virtual ICollection<LabourWelfare> TblLabourWelfares { get; set; }
     }
 }
