@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD_Nemo_API.Data;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class LabourWelfare_BL
+    public class LabourWelfare_BL : ILabourWelfare_BL
     {
         private readonly ILabourWelfare_DL _LabourWelfare_DL;
         private readonly IMapper _mapper;

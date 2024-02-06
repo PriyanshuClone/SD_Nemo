@@ -742,8 +742,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("AmountRecovered")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime>("DateOfReceipt")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("DateOfReceipt")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("EmployeeLoanPayementId")
                         .HasColumnType("uniqueidentifier");
@@ -907,6 +908,41 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.ToTable("EmployeeStatutoryIdentityNos", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeVpfDetail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeVpfDetailsId");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("EmployeeVpfAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("EmployeeVpfEffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeVpfFixedOrPercent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("EmployeeVpfPercent")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PayHeadDeductionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("PayHeadDeductionId");
+
+                    b.ToTable("EmployeeVpfDetails", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.Esirule", b =>
@@ -1765,6 +1801,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeBasicDetail");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeVpfDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHeadDeduction", "PayHeadDeduction")
+                        .WithMany()
+                        .HasForeignKey("PayHeadDeductionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("PayHeadDeduction");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.Esirule", b =>

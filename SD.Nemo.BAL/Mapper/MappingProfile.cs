@@ -72,7 +72,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
 
             CreateMap<PayHeadDeductionDto, PayHeadDeduction>();
-            CreateMap<PayHeadDeductionDto, PayHeadDeductionDto>();
+            CreateMap<PayHeadDeduction, PayHeadDeductionDto>();
 
             CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();
             CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
@@ -118,7 +118,14 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ItInvestmentOptionDto, ItInvestmentOption>();
             CreateMap<ItInvestmentOption, ItInvestmentOptionDto>();
 
+            CreateMap<ItInvestmentAmountDto, ItInvestmentAmount>();
+            CreateMap<ItInvestmentAmount, ItInvestmentAmountDto>();
 
+            CreateMap<ItOtherSourcesOfIncomeHeadDto, ItOtherSourcesOfIncomeHead>();
+            CreateMap<ItOtherSourcesOfIncomeHead, ItOtherSourcesOfIncomeHeadDto>();
+
+            CreateMap<LabourWelfareDto, LabourWelfare>();
+            CreateMap<LabourWelfare, LabourWelfareDto>();
 
         }
     }
