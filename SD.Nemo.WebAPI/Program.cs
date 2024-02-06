@@ -110,7 +110,9 @@ builder.Services.AddTransient<IItInvestment_BL, ItInvestment_BL>();
 
 builder.Services.AddTransient<IItInvestment_DL, ItInvestment_DL>();
 
+builder.Services.AddTransient<ILabourWelfare_BL, LabourWelfare_BL>();
 
+builder.Services.AddTransient<ILabourWelfare_DL, LabourWelfare_DL>();
 
 
 

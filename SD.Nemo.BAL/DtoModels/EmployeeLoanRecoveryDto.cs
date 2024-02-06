@@ -19,7 +19,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         //[ForeignKey(nameof(PayHeadDeductionId))]
         //public PayHeadDeduction PayHeadDeduction { get; set; }
-        public DateTime DateOfReceipt { get; set; }
+        public string DateOfReceipt { get; set; }
         public decimal? InstallmentDue { get; set; }
         public decimal AmountRecovered { get; set; }
     }

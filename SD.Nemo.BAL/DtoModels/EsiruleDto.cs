@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid CompanyBranchId { get; set; }
         public Guid CompanyId { get; set; }
-        public DateTime DtEsiEffectiveDate { get; set; }
+        public string EsiEffectiveDate { get; set; }
         public string EsiDeductionCycle { get; set; } = null!;
         public decimal EsiEmployeeContributionRate { get; set; }
         public decimal EsiEmployerContributionRate { get; set; }
