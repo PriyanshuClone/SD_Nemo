@@ -20,6 +20,6 @@ namespace SD_Nemo_API.Data
         public string DateFormat { get; set; }
         public int Status { get; set; }
         public string DateFieldSeperator { get; set; }
-        public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
+        //public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
     }
 }
