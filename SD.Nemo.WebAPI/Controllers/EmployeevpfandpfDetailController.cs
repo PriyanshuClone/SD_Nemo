@@ -76,5 +76,73 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        ////EmployeepfDetailToDelet..................x.................x..................x................................x........................x
+
+
+
+       
+        
+
+        [HttpPost("CreateEmployeePfDetail")]
+        public async Task<IActionResult> CreateEmployeePfDetail([FromBody] EmployeePfDetailDto obj_EmployeePfDetailDto)
+        {
+            if (obj_EmployeePfDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _EmployeevpfandpfDetail_BL.CreateEmployeePfDetail(obj_EmployeePfDetailDto);
+
+
+            if (!result.IsSuccessfulEmployeePfDetail)
+            {
+
+                return BadRequest(new EmployeePfDetailResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeePfDetailList")]
+        public List<EmployeePfDetailDto> EmployeePfDetailList()
+        {
+            return _EmployeevpfandpfDetail_BL.EmployeePfDetailList();
+        }
+
+        [HttpGet("EmployeePfDetailById")]
+
+        public async Task<ActionResult<EmployeePfDetailDto>> EmployeePfDetailById(Guid guidEmployeePfDetailId)
+        {
+            var employeePfDetailDto = await _EmployeevpfandpfDetail_BL.EmployeePfDetailById(guidEmployeePfDetailId);
+            if (employeePfDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeePfDetailDto);
+        }
+
+
+        [HttpPut("EmployeePfDetailUpdate")]
+        public async Task<ActionResult> EmployeePfDetailUpdate([FromBody] EmployeePfDetailDto employeePfDetailDto)
+        {
+            if (employeePfDetailDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _EmployeevpfandpfDetail_BL.EmployeePfDetailUpdate(employeePfDetailDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeePfDetail")]
+        public async Task<bool> DeleteEmployeePfDetail(Guid guidEmployeePfDetailId)
+        {
+            var EmployeePfDetailToDelet = await _EmployeevpfandpfDetail_BL.DeleteEmployeePfDetail(guidEmployeePfDetailId );
+
+            return EmployeePfDetailToDelet;
+
+        }
+
+
+
     }
 }

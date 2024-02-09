@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid Id { get; set; }
         //public Guid LabourWelfareId { get; set; }
+        public Guid CompanyId { get; set; }
+
         public Guid CompanyBranchId { get; set; }
 
      

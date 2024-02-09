@@ -79,5 +79,67 @@ namespace SD.Nemo.BAL.Service
          
         }
 
+
+
+        //EmployeePfDetailDto.......x.............................x............................x.........................x...........................x
+
+        public async Task<EmployeePfDetailResponse> CreateEmployeePfDetail(EmployeePfDetailDto obj_EmployeePfDetailDto)
+        {
+            var employeePfDetail = _mapper.Map<EmployeePfDetail>(obj_EmployeePfDetailDto);
+            var result = await _EmployeevpfandpfDetail_DL.CreateEmployeePfDetail (employeePfDetail);
+            EmployeePfDetailResponse employeePfDetailResponse = new EmployeePfDetailResponse();
+            if (result != null)
+            {
+                employeePfDetailResponse.IsSuccessfulEmployeePfDetail = true;
+            }
+            else
+            {
+                employeePfDetailResponse.Errors = new List<string>();
+            }
+            return employeePfDetailResponse;
+
+        }
+
+        public List<EmployeePfDetailDto> EmployeePfDetailList()
+        {
+            List<EmployeePfDetail> EmployeePfDetailfromdb = _EmployeevpfandpfDetail_DL.EmployeePfDetailList();
+            List<EmployeePfDetailDto> employeePfDetailDtos = _mapper.Map<List<EmployeePfDetailDto>>(EmployeePfDetailfromdb);
+            return employeePfDetailDtos;
+        }
+
+        public async Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeeVpfDetailId)
+        {
+            var employeePfDetailDtorequest = await _EmployeevpfandpfDetail_DL.EmployeePfDetailById(guidEmployeeVpfDetailId);
+            EmployeePfDetailDto employeePfDetailDto = _mapper.Map<EmployeePfDetailDto>(employeePfDetailDtorequest);
+            return employeePfDetailDto;
+        }
+
+        public async Task<EmployeePfDetailResponse> EmployeePfDetailUpdate(EmployeePfDetailDto employeePfDetailDto)
+        {
+            EmployeePfDetail employeePfDetail = _mapper.Map<EmployeePfDetail>(employeePfDetailDto);
+
+            var result = await _EmployeevpfandpfDetail_DL.EmployeePfDetailUpdate(employeePfDetail);
+            EmployeePfDetailResponse employeePfDetailResponse = new EmployeePfDetailResponse();
+            if (result != null)
+            {
+                employeePfDetailResponse.IsSuccessfulEmployeePfDetail = true;
+            }
+            else
+            {
+                employeePfDetailResponse.Errors = new List<string>();
+            }
+            return employeePfDetailResponse;
+        }
+
+        public async Task<bool> DeleteEmployeePfDetail(Guid guidEmployeeVpfDetailId)
+        {
+            var EmployeePfDetailToDelet = await _EmployeevpfandpfDetail_DL.DeleteEmployeePfDetail(guidEmployeeVpfDetailId);
+            return EmployeePfDetailToDelet != null;
+
+
+        }
+
+
+
     }
 }

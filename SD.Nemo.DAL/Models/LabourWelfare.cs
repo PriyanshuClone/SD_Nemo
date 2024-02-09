@@ -12,6 +12,10 @@ namespace SD_Nemo_API.Data
         [Column("LabourWelfareId")]
         public Guid Id { get; set; }
         //public Guid LabourWelfareId { get; set; }
+        public Guid CompanyId { get; set; }
+
+        [ForeignKey(nameof(CompanyId))]
+        public virtual Company Company { get; set; }
         public Guid CompanyBranchId { get; set; }
 
         [ForeignKey(nameof(CompanyBranchId))]

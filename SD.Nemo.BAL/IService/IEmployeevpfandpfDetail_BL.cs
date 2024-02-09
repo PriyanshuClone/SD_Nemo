@@ -20,5 +20,20 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeVpfDetail(Guid guidEmployeeVpfDetailId);
 
+
+        ////EmployeePfDetailDto...........x........................x.........................x........................x...................x
+
+
+        Task<EmployeePfDetailResponse> CreateEmployeePfDetail(EmployeePfDetailDto UserForEmployeePfDetail);
+
+        List<EmployeePfDetailDto> EmployeePfDetailList();
+
+        Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeePfDetailId);
+
+        Task<EmployeePfDetailResponse> EmployeePfDetailUpdate(EmployeePfDetailDto UserForEmployeePfDetail);
+
+        Task<bool> DeleteEmployeePfDetail(Guid guidEmployeePfDetailId);
+
+
     }
 }
