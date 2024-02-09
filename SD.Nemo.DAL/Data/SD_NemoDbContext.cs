@@ -65,6 +65,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ItOtherSourcesOfIncomeAmount> ItOtherSourcesOfIncomeAmounts { get; set; }
         public DbSet<LabourWelfare> LabourWelfares { get; set; }
         public DbSet<EmployeeVpfDetail> EmployeeVpfDetails { get; set; }
+        public DbSet<EmployeePfDetail> EmployeePfDetails { get; set; }
 
 
 
@@ -132,6 +133,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ItOtherSourcesOfIncomeAmount>().ToTable("ItOtherSourcesOfIncomeAmounts", "dbo");
             builder.Entity<LabourWelfare>().ToTable("LabourWelfares", "dbo");
             builder.Entity<EmployeeVpfDetail>().ToTable("EmployeeVpfDetails", "dbo");
+            builder.Entity<EmployeePfDetail>().ToTable("EmployeePfDetails", "dbo");
+
 
 
 

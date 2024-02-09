@@ -9,13 +9,13 @@ namespace SD.Nemo.DAL.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<DateTime>(
-                name: "DtEsiEffectiveDate",
-                schema: "dbo",
-                table: "Esirules",
-                type: "datetime2",
-                nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+            //migrationBuilder.AddColumn<DateTime>(
+            //    name: "EsiEffectiveDate",
+            //    schema: "dbo",
+            //    table: "Esirules",
+            //    type: "datetime2",
+            //    nullable: false,
+            //    defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
 
             migrationBuilder.CreateTable(
                 name: "Pfrules",
@@ -76,7 +76,7 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo");
 
             migrationBuilder.DropColumn(
-                name: "DtEsiEffectiveDate",
+                name: "EsiEffectiveDate",
                 schema: "dbo",
                 table: "Esirules");
         }

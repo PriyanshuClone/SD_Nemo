@@ -16,5 +16,20 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeVpfDetail> EmployeeVpfDetailUpdate(EmployeeVpfDetail employeeVpfDetail);
 
         Task<bool> DeleteEmployeeVpfDetail(Guid guidEmployeeVpfDetailId);
+
+
+
+        ////
+
+
+        Task<EmployeePfDetail> CreateEmployeePfDetail(EmployeePfDetail employeePfDetail);
+        List<EmployeePfDetail> EmployeePfDetailList();
+        Task<EmployeePfDetail> EmployeePfDetailById(Guid guidEmployeePfDetailId);
+
+        Task<EmployeePfDetail> EmployeePfDetailUpdate(EmployeePfDetail employeePfDetail);
+
+        Task<bool> DeleteEmployeePfDetail(Guid guidEmployeePfDetailId);
+
+
     }
 }
