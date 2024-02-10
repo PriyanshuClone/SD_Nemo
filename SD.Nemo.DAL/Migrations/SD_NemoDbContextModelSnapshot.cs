@@ -1421,6 +1421,72 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("Pfrules", "dbo");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTax", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ProfessionalTaxId");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProfessionalTaxDeductionCycle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProfessionalTaxState")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.ToTable("ProfessionalTaxes", "dbo");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTaxSlab", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ProfessionalTaxSlabId");
+
+                    b.Property<string>("ProfessioanlTaxGrossSalarySlab")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ProfessionalTaxAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProfessionalTaxBasisFixedOrPercent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ProfessionalTaxId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("ProfessionalTaxPercent")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProfessionalTaxSlabFrequency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfessionalTaxId");
+
+                    b.ToTable("ProfessionalTaxSlabs", "dbo");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
                 {
                     b.Property<Guid>("UtilityFinancialYearId")
@@ -2041,6 +2107,28 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyBranch");
 
                     b.Navigation("GuidCompanyBranch");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTax", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTaxSlab", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.ProfessionalTax", "ProfessionalTax")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalTaxId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProfessionalTax");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>

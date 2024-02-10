@@ -66,15 +66,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<LabourWelfare> LabourWelfares { get; set; }
         public DbSet<EmployeeVpfDetail> EmployeeVpfDetails { get; set; }
         public DbSet<EmployeePfDetail> EmployeePfDetails { get; set; }
-
-
-
-
-
-
-
-
-
+        public DbSet<ProfessionalTax> ProfessionalTaxes { get; set; }
+        public DbSet<ProfessionalTaxSlab> ProfessionalTaxSlabs { get; set; }
 
 
 
@@ -134,19 +127,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<LabourWelfare>().ToTable("LabourWelfares", "dbo");
             builder.Entity<EmployeeVpfDetail>().ToTable("EmployeeVpfDetails", "dbo");
             builder.Entity<EmployeePfDetail>().ToTable("EmployeePfDetails", "dbo");
-
-
-
-
-
-
-
-
-
-
-
-
-
+            builder.Entity<ProfessionalTax>().ToTable("ProfessionalTaxes", "dbo");
+            builder.Entity<ProfessionalTaxSlab>().ToTable("ProfessionalTaxSlabs", "dbo");
 
 
 

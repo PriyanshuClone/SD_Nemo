@@ -1,0 +1,145 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TaxController : ControllerBase
+    {
+
+        private readonly ITax_BL _Tax_BL;
+        public TaxController(ITax_BL Tax_BL)
+        {
+            _Tax_BL = Tax_BL;
+        }
+
+        [HttpPost("CreateProfessionalTax")]
+        public async Task<IActionResult> CreateProfessionalTax([FromBody] ProfessionalTaxDto obj_ProfessionalTaxDto)
+        {
+            if (obj_ProfessionalTaxDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Tax_BL.CreateProfessionalTax(obj_ProfessionalTaxDto);
+
+
+            if (!result.IsSuccessfulProfessionalTax)
+            {
+
+                return BadRequest(new ProfessionalTaxResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("ProfessionalTaxList")]
+        public List<ProfessionalTaxDto> ProfessionalTaxList()
+        {
+            return _Tax_BL.ProfessionalTaxList();
+        }
+
+        [HttpGet("ProfessionalTaxById")]
+
+        public async Task<ActionResult<ProfessionalTaxDto>> ProfessionalTaxById(Guid guidprofessionalTaxId)
+        {
+            var professionalTaxDto = await _Tax_BL.ProfessionalTaxById(guidprofessionalTaxId);
+            if (professionalTaxDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (professionalTaxDto);
+        }
+
+
+        [HttpPut("ProfessionalTaxUpdate")]
+        public async Task<ActionResult> ProfessionalTaxUpdate([FromBody] ProfessionalTaxDto professionalTaxDto)
+        {
+            if (professionalTaxDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _Tax_BL.ProfessionalTaxUpdate(professionalTaxDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteProfessionalTax")]
+        public async Task<bool> DeleteProfessionalTax(Guid guidprofessionalTaxId)
+        {
+            var professionalTaxToDelet = await _Tax_BL.DeleteProfessionalTax(guidprofessionalTaxId);
+
+            return professionalTaxToDelet;
+
+        }
+
+
+
+        /////...............x.................................x.....................................x..................................x
+
+
+
+        [HttpPost("CreateProfessionalTaxSlab")]
+        public async Task<IActionResult> CreateProfessionalTaxSlab([FromBody] ProfessionalTaxSlabDto obj_ProfessionalTaxSlab)
+        {
+            if (obj_ProfessionalTaxSlab == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Tax_BL.CreateProfessionalTaxSlab(obj_ProfessionalTaxSlab);
+
+
+            if (!result.IsSuccessfulProfessionalTaxSlab)
+            {
+
+                return BadRequest(new ProfessionalTaxSlabResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("ProfessionalTaxSlabList")]
+        public List<ProfessionalTaxSlabDto> ProfessionalTaxSlabList()
+        {
+            return _Tax_BL.ProfessionalTaxSlabList();
+        }
+
+        [HttpGet("ProfessionalTaxSlabById")]
+
+        public async Task<ActionResult<ProfessionalTaxSlabDto>> ProfessionalTaxSlabById(Guid guidprofessionalTaxSlabId)
+        {
+            var professionalTaxSlabDto = await _Tax_BL.ProfessionalTaxSlabById(guidprofessionalTaxSlabId);
+            if (professionalTaxSlabDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (professionalTaxSlabDto);
+        }
+
+
+        [HttpPut("ProfessionalTaxSlabUpdate")]
+        public async Task<ActionResult> ProfessionalTaxSlabUpdate([FromBody] ProfessionalTaxSlabDto professionalTaxSlabDto)
+        {
+            if (professionalTaxSlabDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _Tax_BL.ProfessionalTaxSlabUpdate(professionalTaxSlabDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteProfessionalTaxSlab")]
+        public async Task<bool> DeleteProfessionalTaxSlab(Guid guidprofessionalTaxSlabId)
+        {
+            var professionalTaxSlabToDelet = await _Tax_BL.DeleteProfessionalTaxSlab(guidprofessionalTaxSlabId);
+
+            return professionalTaxSlabToDelet;
+
+        }
+
+
+
+
+    }
+}
