@@ -1371,7 +1371,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("GuidCompanyBranchId")
+                    b.Property<Guid>("CompanyId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IncludeEdliInCtcCompanyValue")
@@ -1416,7 +1416,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("CompanyBranchId");
 
-                    b.HasIndex("GuidCompanyBranchId");
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("Pfrules", "dbo");
                 });
@@ -2100,13 +2100,15 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "GuidCompanyBranch")
+                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
                         .WithMany()
-                        .HasForeignKey("GuidCompanyBranchId");
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
 
                     b.Navigation("CompanyBranch");
-
-                    b.Navigation("GuidCompanyBranch");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTax", b =>

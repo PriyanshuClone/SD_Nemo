@@ -34,7 +34,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Esirule> EsiruleById(Guid GuidEsiruleById)
         {
 
-            var esiruledto = await _SD_NemoDbContext.Esirules.Include(C => C.Company).FirstOrDefaultAsync(x => x.Id == GuidEsiruleById); 
+            var esiruledto = await _SD_NemoDbContext.Esirules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidEsiruleById); 
 
             return esiruledto;
 

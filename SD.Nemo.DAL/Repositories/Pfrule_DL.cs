@@ -34,7 +34,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Pfrule> PfruleById(Guid GuidPfrule)
         {
 
-            var pfrule = await _SD_NemoDbContext.Pfrules.FindAsync(GuidPfrule);
+            var pfrule = await _SD_NemoDbContext.Pfrules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidPfrule);
 
             return pfrule;
 

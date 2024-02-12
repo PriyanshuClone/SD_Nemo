@@ -87,6 +87,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<ItPreviousEmploymentDto, ItPreviousEmployment>();
             CreateMap<ItPreviousEmployment, ItPreviousEmploymentDto>();
+            CreateMap<ItPreviousEmployment, ItPreviousEmploymentFieldResponse>();
+
 
             CreateMap<CompanyTaxDeductorDto, CompanyTaxDeductor>();
             CreateMap<CompanyTaxDeductor, CompanyTaxDeductorDto>();
@@ -100,6 +102,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<PfruleDto, Pfrule>();
             CreateMap<Pfrule, PfruleDto>();
+            CreateMap<Pfrule, PfruleFieldResponseDto>();
+
 
             CreateMap<LoanDto, Loan>();
             CreateMap<Loan, LoanDto>();

@@ -44,14 +44,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("PfruleById")]
 
-        public async Task<ActionResult<PfruleDto>> PfruleById(Guid GuidPfrule)
+        public async Task<ActionResult<PfruleFieldResponseDto>> PfruleById(Guid GuidPfrule)
         {
-            var pfruleDto = await _Pfrule_BL.PfruleById(GuidPfrule);
-            if (pfruleDto == null)
+            var pfruleFieldResponseDto = await _Pfrule_BL.PfruleById(GuidPfrule);
+            if (pfruleFieldResponseDto == null)
             {
                 return NotFound("invalid Id");
             }
-            return (pfruleDto);
+            return (pfruleFieldResponseDto);
         }
 
 

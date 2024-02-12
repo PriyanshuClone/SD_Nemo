@@ -13,7 +13,7 @@ namespace SD.Nemo.BAL.IService
 
         List<ItPreviousEmploymentDto> ItPreviousEmploymentList();
 
-        Task<ItPreviousEmploymentDto> ItPreviousEmploymentById(Guid guidItPreviousEmployment);
+        Task<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentById(Guid guidItPreviousEmployment);
 
         Task<ItPreviousEmploymentResponse> ItPreviousEmploymentUpdate(ItPreviousEmploymentDto UserForItPreviousEmploymentDto);
 

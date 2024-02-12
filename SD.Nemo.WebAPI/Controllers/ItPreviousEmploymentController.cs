@@ -42,14 +42,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("ItPreviousEmploymentById")]
 
-        public async Task<ActionResult<ItPreviousEmploymentDto>> ItPreviousEmploymentById(Guid guidItPreviousEmployment)
+        public async Task<ActionResult<ItPreviousEmploymentFieldResponse>> ItPreviousEmploymentById(Guid guidItPreviousEmployment)
         {
-            var itPreviousEmploymentById = await _ItPreviousEmployment_BL.ItPreviousEmploymentById(guidItPreviousEmployment);
-            if (itPreviousEmploymentById == null)
+            var itPreviousEmploymentFieldResponse = await _ItPreviousEmployment_BL.ItPreviousEmploymentById(guidItPreviousEmployment);
+            if (itPreviousEmploymentFieldResponse == null)
             {
                 return NotFound("invalid Id");
             }
-            return (itPreviousEmploymentById);
+            return (itPreviousEmploymentFieldResponse);
         }
 
 

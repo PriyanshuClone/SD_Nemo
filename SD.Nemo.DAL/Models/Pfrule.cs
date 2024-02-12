@@ -15,7 +15,11 @@ namespace SD_Nemo_API.Data
         public Guid CompanyBranchId { get; set; }
 
         [ForeignKey(nameof(CompanyBranchId))]
-        public virtual CompanyBranch CompanyBranch { get; set; }
+        public CompanyBranch CompanyBranch { get; set; }
+        public Guid CompanyId { get; set; }
+
+        [ForeignKey(nameof(CompanyId))]
+        public Company Company { get; set; }
         public DateTime PfEffectiveDate { get; set; }
         public string PfDeductionCycle { get; set; } = null!;
         public decimal PfEmployeeContributionRate { get; set; }
@@ -33,6 +37,6 @@ namespace SD_Nemo_API.Data
         //public DateTime? DtRecordUpdatedOn { get; set; }
         //public Guid? GuidRecordUpdatedBy { get; set; }
 
-        public virtual CompanyBranch? GuidCompanyBranch { get; set; }
+        //public virtual CompanyBranch? GuidCompanyBranch { get; set; }
     }
 }

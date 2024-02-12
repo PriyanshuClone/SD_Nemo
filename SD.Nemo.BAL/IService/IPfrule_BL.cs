@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.IService
 
         List<PfruleDto> PfruleList();
 
-        Task<PfruleDto> PfruleById(Guid GuidPfrule);
+        Task<PfruleFieldResponseDto> PfruleById(Guid GuidPfrule);
 
         Task<PfruleResponse> PfruleByUpdate(PfruleDto UserForPfruleDto);
 

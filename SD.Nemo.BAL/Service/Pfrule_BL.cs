@@ -47,11 +47,11 @@ namespace SD.Nemo.BAL.Service
             return pfruleDtos;
         }
 
-        public async Task<PfruleDto> PfruleById(Guid GuidPfrule)
+        public async Task<PfruleFieldResponseDto> PfruleById(Guid GuidPfrule)
         {
             var pfrule = await _Pfrule_DL.PfruleById(GuidPfrule);
-            PfruleDto pfruleDto = _mapper.Map<PfruleDto>(pfrule);
-            return pfruleDto;
+            PfruleFieldResponseDto pfruleFieldResponseDto = _mapper.Map<PfruleFieldResponseDto>(pfrule);
+            return pfruleFieldResponseDto;
         }
 
         public async Task<PfruleResponse> PfruleByUpdate(PfruleDto pfruleDto)

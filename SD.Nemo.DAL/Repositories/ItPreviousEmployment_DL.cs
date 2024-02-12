@@ -35,7 +35,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<ItPreviousEmployment> ItPreviousEmploymentById(Guid guidItPreviousEmployment)
         {
 
-            var itPreviousEmployment = await _SD_NemoDbContext.ItPreviousEmployments.FindAsync(guidItPreviousEmployment);
+            var itPreviousEmployment = await _SD_NemoDbContext.ItPreviousEmployments.Include(U => U.UtilityFinancialYear).FirstOrDefaultAsync(x => x.Id == guidItPreviousEmployment);
 
             return itPreviousEmployment;
 
