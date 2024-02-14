@@ -8,12 +8,12 @@ namespace SD_Nemo_API.Data
     {
         public TblUtilityFinancialYear()
         {
-            TblItHomeLoanRepayments = new HashSet<TblItHomeLoanRepayment>();
-            TblItHouseRents = new HashSet<TblItHouseRent>();
+            TblItHomeLoanRepayments = new HashSet<ItHomeLoanRepayment>();
+            TblItHouseRents = new HashSet<ItHouseRent>();
             TblItInvestmentAmounts = new HashSet<TblItInvestmentAmount>();
             TblItOtherSourcesOfIncomeAmounts = new HashSet<TblItOtherSourcesOfIncomeAmount>();
             TblItPreviousEmployments = new HashSet<TblItPreviousEmployment>();
-            TblItRentalIncomes = new HashSet<TblItRentalIncome>();
+            TblItRentalIncomes = new HashSet<ItRentalIncome>();
         }
 
         [Key]
@@ -21,11 +21,11 @@ namespace SD_Nemo_API.Data
         public DateTime DtFinancialYearStarts { get; set; }
         public DateTime DtFinancialYearEnds { get; set; }
 
-        public virtual ICollection<TblItHomeLoanRepayment> TblItHomeLoanRepayments { get; set; }
-        public virtual ICollection<TblItHouseRent> TblItHouseRents { get; set; }
+        public virtual ICollection<ItHomeLoanRepayment> TblItHomeLoanRepayments { get; set; }
+        public virtual ICollection<ItHouseRent> TblItHouseRents { get; set; }
         public virtual ICollection<TblItInvestmentAmount> TblItInvestmentAmounts { get; set; }
         public virtual ICollection<TblItOtherSourcesOfIncomeAmount> TblItOtherSourcesOfIncomeAmounts { get; set; }
         public virtual ICollection<TblItPreviousEmployment> TblItPreviousEmployments { get; set; }
-        public virtual ICollection<TblItRentalIncome> TblItRentalIncomes { get; set; }
+        public virtual ICollection<ItRentalIncome> TblItRentalIncomes { get; set; }
     }
 }

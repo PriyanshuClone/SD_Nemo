@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
@@ -15,9 +16,10 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public Guid GuidPayHeadDeductionId { get; set; }
-        public string TPayHeadDeductionName { get; set; } = null!;
-        public string? TPayHeadDeductionDisplayName { get; set; }
+        public string TPayHeadDeductionName { get; set; }
+        public string TPayHeadDeductionDisplayName { get; set; }
 
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
         //public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }

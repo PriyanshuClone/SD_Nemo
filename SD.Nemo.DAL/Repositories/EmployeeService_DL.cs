@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -370,6 +371,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeIdentificationProof> CreateEmployeeIdentificationDetail(EmployeeIdentificationProof employeeIdentificationProof)
         {
+            employeeIdentificationProof.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(employeeIdentificationProof.EmployeeIdentificationNo);
             var result = await _SD_NemoDbContext.AddAsync(employeeIdentificationProof);
             _SD_NemoDbContext.SaveChanges();
             return employeeIdentificationProof;
@@ -377,13 +379,21 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeIdentificationProof> EmployeeIdentificationDetailList()
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeIdentificationProofs.ToList();
+            var result = _SD_NemoDbContext.EmployeeIdentificationProofs.ToList();
+            foreach (var item in result)
+            {
+                item.EmployeeIdentificationNo = EncryptDecryptManager.Decrypt(item.EmployeeIdentificationNo);
+            }
+            return result;
         }
 
         public List<EmployeeIdentificationProof> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId)
         {
-                var employeeIdentificationDetail = _SD_NemoDbContext.EmployeeIdentificationProofs.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var employeeIdentificationDetail = _SD_NemoDbContext.EmployeeIdentificationProofs.Where(x => x.EmployeeId == EmployeeId).ToList();
+            foreach(var item in employeeIdentificationDetail)
+            {
+                item.EmployeeIdentificationNo = EncryptDecryptManager.Decrypt(item.EmployeeIdentificationNo);
+            }
             return employeeIdentificationDetail;
         }
 
@@ -392,7 +402,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var employeeIdentificationDetail = await _SD_NemoDbContext.EmployeeIdentificationProofs.FindAsync(Id);
-
+            employeeIdentificationDetail.EmployeeIdentificationNo = EncryptDecryptManager.Decrypt(employeeIdentificationDetail.EmployeeIdentificationNo);
             return employeeIdentificationDetail;
 
         }

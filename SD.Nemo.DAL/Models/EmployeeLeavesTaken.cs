@@ -1,16 +1,22 @@
-﻿using System;
+﻿//using SD.Nemo.DAL.Migrations;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class EmployeeLeavesTaken
     {
         [Key]
-        public Guid GuidEmployeeLeavesTakenId { get; set; }
-        public Guid GuidEmployeeAllowedLeavesId { get; set; }
-        public int NNoOfLeavesTaken { get; set; }
-        public DateTime DtDateOfLeave { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public Guid EmployeeLeavesTakenId { get; set; }
+        public Guid EmployeeAllowedLeavesId { get; set; }
+
+        [ForeignKey(nameof(EmployeeAllowedLeavesId))]
+        public EmployeeAllowedLeaves EmployeeAllowedLeaves { get; set; }
+        public int NoOfLeavesTaken { get; set; }
+        public DateTime DateOfLeave { get; set; }
 
         //public virtual EmployeeAllowedLeaf GuidEmployeeAllowedLeaves { get; set; } = null!;
     }

@@ -1,6 +1,9 @@
-﻿using System;
+﻿
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
@@ -12,12 +15,15 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-        public Guid GuidEmployeeCtcId { get; set; }
-        public Guid? GuidPayHeadTemplateId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
-        public DateTime DtEffectiveDate { get; set; }
-        public decimal? DCtcAmount { get; set; }
-        public int NStatus { get; set; }
+        public Guid EmployeeCtcId { get; set; }
+        public Guid? PayHeadTemplateId { get; set; }
+        public Guid EmployeeId { get; set; }
+
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public DateTime EffectiveDate { get; set; }
+        public decimal? CtcAmount { get; set; }
+        public int Status { get; set; }
     //    public DateTime DtRecordInsertedOn { get; set; }
     //    public Guid GuidRecordInsertedBy { get; set; }
     //    public DateTime? DtRecordUpdatedOn { get; set; }

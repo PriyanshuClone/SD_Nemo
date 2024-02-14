@@ -15,6 +15,7 @@ namespace SD.Nemo.DAL.Repositories
         private readonly UserManager<TblEmployee> _userManager;
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly RoleManager<IdentityRole> _roleManager;
+
         public AccountService_DL(UserManager<TblEmployee> userManager, SD_NemoDbContext SD_NemoDbContext,
             RoleManager<IdentityRole> roleManager)
         {
@@ -35,7 +36,6 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<bool> CheckEmployeePasswordAsync(TblEmployee tblEmployee, string Password)
         {
             return await _userManager.CheckPasswordAsync(tblEmployee, Password);
-
         }
 
         public async Task<bool> AssignEmployeeRole(string email, string role)

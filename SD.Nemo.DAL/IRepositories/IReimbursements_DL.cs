@@ -1,0 +1,35 @@
+﻿using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.IRepositories
+{
+    public interface IReimbursements_DL
+    {
+        // Reimnursements Head
+        Task<ReimbursementsHead> CreateReimbursementsHead(ReimbursementsHead reimbursementsHead);
+
+        List<ReimbursementsHead> ReimbursementsHeadList();
+
+        Task<ReimbursementsHead> ReimbursementsHeadById(Guid GuidReimbursementsHeadId);
+
+        Task<ReimbursementsHead> ReimbursementsHeadUpdate(ReimbursementsHead reimbursementsHead);
+
+        Task<bool> DeleteReimbursementsHead(Guid GuidReimbursementsHeadId);
+
+        // Employee Reimbursement
+
+        Task<EmployeeReimbursement> CreateEmployeeReimbursement(EmployeeReimbursement employeeReimbursements);
+
+        List<EmployeeReimbursement> EmployeeReimbursementList();
+
+        Task<EmployeeReimbursement> EmployeeReimbursementById(Guid GuidEmployeeReimbursementsId);
+
+        Task<EmployeeReimbursement> EmployeeReimbursementUpdate(EmployeeReimbursement employeeReimbursements);
+
+        Task<bool> DeleteEmployeeReimbursement(Guid GuidEmployeeReimbursementsId);
+    }
+}

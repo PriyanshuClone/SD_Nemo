@@ -63,6 +63,27 @@ builder.Services.AddTransient<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
 
 builder.Services.AddTransient<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
 
+builder.Services.AddTransient<IPayRoll_BL, PayRoll_BL>();
+
+builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
+
+builder.Services.AddTransient<ILeaves_BL, Leaves_BL>();
+
+builder.Services.AddTransient<ILeaves_DL, Leaves_DL>();
+
+
+builder.Services.AddTransient<IReimbursements_BL, Reimbursements_BL>();
+
+builder.Services.AddTransient<IReimbursements_DL, Reimbursements_DL>();
+
+builder.Services.AddTransient<IPerquisites_BL, Perquisites_BL>();
+
+builder.Services.AddTransient<IPerquisites_DL, Perquisites_DL>();
+
+builder.Services.AddTransient<I_IncomeTax_BL, IncomeTax_BL>();
+
+builder.Services.AddTransient<I_IncomeTax_DL, IncomeTax_DL>();
+
 
 builder.Services.AddSingleton<JwtOptions>();
 
