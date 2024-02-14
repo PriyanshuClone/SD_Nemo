@@ -18,7 +18,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         //[ForeignKey(nameof(CompanyBranchId))]
         //public virtual CompanyBranch CompanyBranch { get; set; }
-        public DateTime PfEffectiveDate { get; set; }
+        public string PfEffectiveDate { get; set; }
         public string PfDeductionCycle { get; set; } = null!;
         public decimal PfEmployeeContributionRate { get; set; }
         public decimal PfEmployerContributionRate { get; set; }
