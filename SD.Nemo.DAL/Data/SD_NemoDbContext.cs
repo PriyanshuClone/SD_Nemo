@@ -2,22 +2,19 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Data
 {
     public class SD_NemoDbContext : IdentityDbContext<TblEmployee>
     {
-        public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options) :base(options)
+        private string _currentUserEmail;
+        public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, IUserResolverService? userService) :base(options)
         {
-
+            _currentUserEmail = !string.IsNullOrEmpty(userService.GetUserEmail()) ? userService.GetUserEmail() : "Anonymous";
         }
 
         public DbSet<TblEmployee> Employees { get; set; }
@@ -137,32 +134,45 @@ namespace SD.Nemo.DAL.Data
 
         }
 
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
+        {
+            AddCreatedByOrUpdatedBy();
+            return await base.SaveChangesAsync(true, cancellationToken);
+        }
+
         public override int SaveChanges()
         {
-            var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
-
-            //var currentUsername = System.Web.HttpContext.Current != null && HttpContext.Current.User != null
-            //? HttpContext.Current.User.Identity.Name
-            //     : "Anonymous";
-            foreach (var entity in entities)
-            {
-                if (entity.State == EntityState.Added)
-                {
-                    ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
-                    //((BaseEntity)entity.Entity).CreatedBy = currentUsername;
-                }
-                else if (entity.State == EntityState.Modified)
-                {
-                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-                }
-                           //((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-                //((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
-            }
+            AddCreatedByOrUpdatedBy();
             return base.SaveChanges();
         }
 
 
+        public void AddCreatedByOrUpdatedBy()
+        {
 
+            var entities = ChangeTracker.Entries().Where(x => x.Entity is IBaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
+            foreach (var entity in entities)
+            {
+                if (entity.State == EntityState.Added)
+                {
+                    ((IBaseClass)entity.Entity).CreatedDate = DateTime.Now;
+                    ((IBaseClass)entity.Entity).CreatedBy = _currentUserEmail;
+                    ((IBaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                    ((IBaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+                    break;
+                }
+                else if (entity.State == EntityState.Modified)
+                {
+                    Entry((IBaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
+                    Entry((IBaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
+                    ((IBaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                    ((IBaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+                    break;
+                }
+                
+            }
 
+        }
+        
     }
 }

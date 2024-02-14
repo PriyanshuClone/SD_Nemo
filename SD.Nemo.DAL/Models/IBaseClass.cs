@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class BaseClass
+    public interface IBaseClass
     {
         public DateTime CreatedDate { get; set; }
         public DateTime ModifiedDate { get; set; }
-        //public String CreatedBy { get; set; }
-        //public String ModifiedBy { get; set; }
+        public String CreatedBy { get; set; }
+        public String ModifiedBy { get; set; }
     }
 }

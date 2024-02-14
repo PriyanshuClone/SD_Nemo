@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public class Company : BaseClass
+    public class Company : IBaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -21,5 +21,10 @@ namespace SD_Nemo_API.Data
         public int Status { get; set; }
         public string DateFieldSeperator { get; set; }
         //public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
+
+        public virtual DateTime CreatedDate { get; set; }
+        public virtual DateTime ModifiedDate { get; set; }
+        public virtual String CreatedBy { get; set; }
+        public virtual String ModifiedBy { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL;
@@ -7,6 +8,7 @@ using SD.Nemo.BAL.IService;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class AccountController : ControllerBase
@@ -19,6 +21,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _accountService_BL = accountService_BL;
         }
 
+        [AllowAnonymous]
         [HttpPost("Registration")]
         public async Task<IActionResult> Register([FromBody] RegistrationRequestDto userForRegistration)
         {
@@ -36,6 +39,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
+        [AllowAnonymous]
         [HttpPost("Login")]
         public async Task<LoginResponseDto> Login([FromBody] LoginRequestDto userForLogin)
         {
