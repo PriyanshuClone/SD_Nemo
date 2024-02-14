@@ -28,7 +28,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<LabourWelfare> LabourWelfareList()
         {
             var result = _SD_NemoDbContext;
-            return result.LabourWelfares.ToList();
+            return result.LabourWelfares.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).ToList();
         }
 
         public async Task<LabourWelfare> LabourWelfareById(Guid guidLabourWelfareId)

@@ -35,7 +35,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("LabourWelfareList")]
-        public List<LabourWelfareDto> LabourWelfareList()
+        public List<LabourWelfarefieldResponseDto> LabourWelfareList()
         {
             return _LabourWelfare_BL.LabourWelfareList();
         }
