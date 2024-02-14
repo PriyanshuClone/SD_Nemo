@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.IService
     {
         Task<ItPreviousEmploymentResponse> CreateItPreviousEmployment(ItPreviousEmploymentDto UserForItPreviousEmploymentDto);
 
-        List<ItPreviousEmploymentDto> ItPreviousEmploymentList();
+        List<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentList();
 
         Task<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentById(Guid guidItPreviousEmployment);
 

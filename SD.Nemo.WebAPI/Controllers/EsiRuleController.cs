@@ -35,7 +35,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EsiruleList")]
-        public List<EsiruleDto> EsiruleList()
+        public List<EsiruleFildeResponseDto> EsiruleList()
         {
             return _Esirule_BL.EsiruleList();
         }

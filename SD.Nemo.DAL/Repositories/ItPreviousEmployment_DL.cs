@@ -29,7 +29,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<ItPreviousEmployment> ItPreviousEmploymentList()
         {
             var result = _SD_NemoDbContext;
-            return result.ItPreviousEmployments.ToList();
+            return result.ItPreviousEmployments.Include(U => U.UtilityFinancialYear).ToList();
         }
 
         public async Task<ItPreviousEmployment> ItPreviousEmploymentById(Guid guidItPreviousEmployment)

@@ -28,7 +28,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<Pfrule> PfruleList()
         {
             var result = _SD_NemoDbContext;
-            return result.Pfrules.ToList();
+            return result.Pfrules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).ToList();
         }
 
         public async Task<Pfrule> PfruleById(Guid GuidPfrule)

@@ -35,7 +35,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("ItPreviousEmploymentList")]
-        public List<ItPreviousEmploymentDto> ItPreviousEmploymentList()
+        public List<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentList()
         {
             return _ItPreviousEmployment_BL.ItPreviousEmploymentList();
         }

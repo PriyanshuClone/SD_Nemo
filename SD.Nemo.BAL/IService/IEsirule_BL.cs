@@ -12,7 +12,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EsiruleResponseDto> CreateEsirule(EsiruleDto UserForEsiruleDto);
 
-        List<EsiruleDto> EsiruleList();
+        List<EsiruleFildeResponseDto> EsiruleList();
 
         Task<EsiruleFildeResponseDto> EsiruleById(Guid GuidEsiruleById);
 

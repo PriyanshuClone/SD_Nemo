@@ -36,7 +36,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("PfruleList")]
-        public List<PfruleDto> PfruleList()
+        public List<PfruleFieldResponseDto> PfruleList()
         {
             return _Pfrule_BL.PfruleList();
         }

@@ -12,7 +12,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<PfruleResponse> CreatePfrule(PfruleDto UserForPfruleDto);
 
-        List<PfruleDto> PfruleList();
+        List<PfruleFieldResponseDto> PfruleList();
 
         Task<PfruleFieldResponseDto> PfruleById(Guid GuidPfrule);
 

@@ -28,7 +28,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<Esirule> EsiruleList()
         {
             var result = _SD_NemoDbContext;
-            return result.Esirules.ToList();
+            return result.Esirules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).ToList();
         }
 
         public async Task<Esirule> EsiruleById(Guid GuidEsiruleById)

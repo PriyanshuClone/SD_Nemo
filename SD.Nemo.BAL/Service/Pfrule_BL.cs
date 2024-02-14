@@ -40,11 +40,11 @@ namespace SD.Nemo.BAL.Service
             return pfruleResponse;
         }
 
-        public List<PfruleDto> PfruleList()
+        public List<PfruleFieldResponseDto> PfruleList()
         {
             List<Pfrule> pfruleDtosfromdb = _Pfrule_DL.PfruleList();
-            List<PfruleDto> pfruleDtos = _mapper.Map<List<PfruleDto>>(pfruleDtosfromdb);
-            return pfruleDtos;
+            List<PfruleFieldResponseDto> pfruleFieldResponseDtos = _mapper.Map<List<PfruleFieldResponseDto>>(pfruleDtosfromdb);
+            return pfruleFieldResponseDtos;
         }
 
         public async Task<PfruleFieldResponseDto> PfruleById(Guid GuidPfrule)
