@@ -1390,8 +1390,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("PfEffectiveDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("PfEffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("PfEmployeeContributionRate")
                         .HasColumnType("decimal(18,2)");

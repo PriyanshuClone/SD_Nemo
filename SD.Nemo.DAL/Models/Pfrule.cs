@@ -20,7 +20,7 @@ namespace SD_Nemo_API.Data
 
         [ForeignKey(nameof(CompanyId))]
         public Company Company { get; set; }
-        public DateTime PfEffectiveDate { get; set; }
+        public string PfEffectiveDate { get; set; }
         public string PfDeductionCycle { get; set; } = null!;
         public decimal PfEmployeeContributionRate { get; set; }
         public decimal PfEmployerContributionRate { get; set; }
