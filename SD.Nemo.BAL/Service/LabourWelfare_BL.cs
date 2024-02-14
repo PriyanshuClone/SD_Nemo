@@ -41,11 +41,11 @@ namespace SD.Nemo.BAL.Service
           
         }
 
-        public List<LabourWelfareDto> LabourWelfareList()
+        public List<LabourWelfarefieldResponseDto> LabourWelfareList()
         {
             List<LabourWelfare> LabourWelfarefromdb = _LabourWelfare_DL.LabourWelfareList();
-            List<LabourWelfareDto> labourWelfareDtos = _mapper.Map<List<LabourWelfareDto>>(LabourWelfarefromdb);
-            return labourWelfareDtos;
+            List<LabourWelfarefieldResponseDto> labourWelfarefieldResponseDtos = _mapper.Map<List<LabourWelfarefieldResponseDto>>(LabourWelfarefromdb);
+            return labourWelfarefieldResponseDtos;
         }
 
         public async Task<LabourWelfareDto> LabourWelfareById(Guid guidLabourWelfareId)

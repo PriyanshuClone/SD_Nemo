@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.IService
     {
         Task<LabourWelfareResponse> CreateLabourWelfare(LabourWelfareDto UserForLabourWelfareD);
 
-        List<LabourWelfareDto> LabourWelfareList();
+        List<LabourWelfarefieldResponseDto> LabourWelfareList();
 
         Task<LabourWelfareDto> LabourWelfareById(Guid guidLabourWelfareId);
 

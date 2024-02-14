@@ -20,7 +20,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(PayHeadDeductionId))]
         public PayHeadDeduction PayHeadDeduction { get; set; }
         public bool EmployeePfApplicable { get; set; }
-        public DateTime? EmployeePfEffectiveDate { get; set; }
+        public string? EmployeePfEffectiveDate { get; set; }
         public bool? IncludeEdliInCtcOverruleCompanyValue { get; set; }
         public bool? IncludePfAdminChargesInCtcOverruleCompanyValue { get; set; }
         public bool? IncludePfEmployerContributionInCtcOverruleCompanyValue { get; set; }

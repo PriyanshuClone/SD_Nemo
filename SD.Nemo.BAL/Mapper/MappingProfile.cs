@@ -130,6 +130,14 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<LabourWelfareDto, LabourWelfare>();
             CreateMap<LabourWelfare, LabourWelfareDto>();
+            CreateMap<LabourWelfare, LabourWelfarefieldResponseDto>();
+
+
+            CreateMap<EmployeePfDetailDto, EmployeePfDetail>();
+            CreateMap<EmployeePfDetail, EmployeePfDetailDto>();
+
+            CreateMap<EmployeeVpfDetailDto, EmployeeVpfDetail>();
+            CreateMap<EmployeeVpfDetail, EmployeeVpfDetailDto>();
 
         }
     }

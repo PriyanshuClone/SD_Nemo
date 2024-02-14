@@ -891,8 +891,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<bool>("EmployeePfApplicable")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime?>("EmployeePfEffectiveDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("EmployeePfEffectiveDate")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IncludeEdliInCtcOverruleCompanyValue")
                         .HasColumnType("bit");
@@ -963,8 +963,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("EmployeeVpfAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime>("EmployeeVpfEffectiveDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("EmployeeVpfEffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeVpfFixedOrPercent")
                         .IsRequired()

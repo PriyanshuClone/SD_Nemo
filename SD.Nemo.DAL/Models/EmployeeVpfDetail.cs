@@ -19,7 +19,7 @@ namespace SD_Nemo_API.Data
         public Guid PayHeadDeductionId { get; set; }
         [ForeignKey(nameof(PayHeadDeductionId))]
         public PayHeadDeduction PayHeadDeduction { get; set; }
-        public DateTime EmployeeVpfEffectiveDate { get; set; }
+        public string EmployeeVpfEffectiveDate { get; set; }
         public string EmployeeVpfFixedOrPercent { get; set; } = null!;
         public decimal? EmployeeVpfAmount { get; set; }
         public decimal? EmployeeVpfPercent { get; set; }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD_Nemo_API.Data;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class EmployeevpfandpfDetail_BL
+    public class EmployeevpfandpfDetail_BL : IEmployeevpfandpfDetail_BL
     {
 
         private readonly IEmployeevpfandpfDetail_DL _EmployeevpfandpfDetail_DL;
