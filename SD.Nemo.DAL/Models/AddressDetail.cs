@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class AddressDetail
+    public class AddressDetail : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

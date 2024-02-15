@@ -1,10 +1,11 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class ItHomeLoanRepayment
+    public partial class ItHomeLoanRepayment : BaseClass
     {
         public ItHomeLoanRepayment()
         {

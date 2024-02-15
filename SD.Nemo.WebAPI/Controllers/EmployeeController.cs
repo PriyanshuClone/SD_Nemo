@@ -22,6 +22,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             if (obj_EmployeeBasicDetailRequestDto == null || !ModelState.IsValid)
                 return BadRequest();
+
             var result = await _employeeService_BL.CreateEmployeeBasicDetail(obj_EmployeeBasicDetailRequestDto);
 
 

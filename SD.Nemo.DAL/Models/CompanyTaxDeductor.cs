@@ -1,11 +1,12 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class CompanyTaxDeductor
+    public partial class CompanyTaxDeductor : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

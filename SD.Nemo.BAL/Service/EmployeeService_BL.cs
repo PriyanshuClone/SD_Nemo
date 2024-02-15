@@ -27,8 +27,11 @@ namespace SD.Nemo.BAL.Service
         public async Task<EmployeeBasicDetailResponseDto> CreateEmployeeBasicDetail(EmployeeBasicDetailRequestDto obj_EmployeeBasicDetailRequestDto)
         {
             var tblEmployeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeBasicDetailRequestDto);
+
             var result = await _employeeService_DL.CreateEmployeeBasicDetail(tblEmployeeBasicDetail);
+
             EmployeeBasicDetailResponseDto employeeBasicDetailResponseDto = new EmployeeBasicDetailResponseDto();
+
             if (result != null)
             {
                 employeeBasicDetailResponseDto.IsSuccessfulEmployeeBasicDetail = true;

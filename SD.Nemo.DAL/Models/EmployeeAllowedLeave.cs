@@ -1,9 +1,10 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeAllowedLeave
+    public partial class EmployeeAllowedLeave : BaseClass
     {
         //public TblEmployeeAllowedLeave()
         //{

@@ -150,23 +150,23 @@ namespace SD.Nemo.DAL.Data
         public void AddCreatedByOrUpdatedBy()
         {
 
-            var entities = ChangeTracker.Entries().Where(x => x.Entity is IBaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
+            var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
             foreach (var entity in entities)
             {
                 if (entity.State == EntityState.Added)
                 {
-                    ((IBaseClass)entity.Entity).CreatedDate = DateTime.Now;
-                    ((IBaseClass)entity.Entity).CreatedBy = _currentUserEmail;
-                    ((IBaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-                    ((IBaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+                    ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
+                    ((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
+                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                    ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
                     break;
                 }
                 else if (entity.State == EntityState.Modified)
                 {
-                    Entry((IBaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
-                    Entry((IBaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
-                    ((IBaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-                    ((IBaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+                    Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
+                    Entry((BaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
+                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                    ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
                     break;
                 }
                 

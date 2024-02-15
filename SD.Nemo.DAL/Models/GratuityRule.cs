@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class GratuityRule
+    public class GratuityRule : BaseClass
     {
         public Guid GratuituRuleId { get; set; }
         public decimal maxGratuityAmount { get; set; }

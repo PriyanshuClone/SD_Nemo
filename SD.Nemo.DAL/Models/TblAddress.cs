@@ -1,9 +1,10 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblAddress
+    public partial class TblAddress : BaseClass
     {
         public int LocationMappingId { get; set; }
         public int LocationId { get; set; }

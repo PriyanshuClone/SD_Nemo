@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public interface IBaseClass
+    public class BaseClass
     {
         public DateTime CreatedDate { get; set; }
         public DateTime ModifiedDate { get; set; }

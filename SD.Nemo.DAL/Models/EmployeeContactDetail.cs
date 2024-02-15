@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeContactDetail
+    public partial class EmployeeContactDetail : BaseClass
     {
         //public TblEmployeeContactDetail()
         //{

@@ -1,10 +1,11 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class ItRentalIncome
+    public partial class ItRentalIncome : BaseClass
     {
         [Key]
         public Guid GuidItRentalIncomeId { get; set; }
