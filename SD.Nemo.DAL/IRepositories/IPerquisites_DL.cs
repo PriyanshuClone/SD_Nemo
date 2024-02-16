@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.BAL.DtoModels;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;

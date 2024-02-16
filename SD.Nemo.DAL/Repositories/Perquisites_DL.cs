@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
-using SD.Nemo.DAL.Migrations;
+//using SD.Nemo.DAL.Migrations;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;

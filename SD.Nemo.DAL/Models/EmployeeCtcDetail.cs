@@ -1,5 +1,6 @@
 ﻿
 //using SD.Nemo.DAL.Migrations;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
