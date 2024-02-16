@@ -10,7 +10,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace SD.Nemo.BAL.DtoModels
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeePerquisite
+    public partial class EmployeePerquisite : BaseClass
     {
         [Key]
         public Guid GuidPerquisitesCalculationId { get; set; }

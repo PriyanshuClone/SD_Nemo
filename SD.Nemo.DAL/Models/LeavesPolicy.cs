@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class LeavesPolicy
+    public partial class LeavesPolicy : BaseClass
     {
         //public TblLeavesPolicy()
         //{

@@ -1,11 +1,12 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public  class EmployeeMonthlyPay
+    public  class EmployeeMonthlyPay : BaseClass
     {
 
        // public partial class EmployeeMonthlyPay    ----------- previous name of this table

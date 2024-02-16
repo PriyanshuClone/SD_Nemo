@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -6,7 +7,7 @@ using System.ComponentModel.Design;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class Esirule
+    public partial class Esirule : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -22,7 +23,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(CompanyId))]
         public Company Company { get; set; }
 
-        public string EsiEffectiveDate { get; set; }
+        public DateTime EsiEffectiveDate { get; set; }
         public string EsiDeductionCycle { get; set; } = null!;
         public decimal EsiEmployeeContributionRate { get; set; }
         public decimal EsiEmployerContributionRate { get; set; }

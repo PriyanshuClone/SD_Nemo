@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 ﻿
 
+=======
+﻿using SD.Nemo.DAL.Models;
+>>>>>>> 18916bf4d67b6bbcbac0ac34eba8ff1a953348cd
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -7,7 +11,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeCtc
+    public partial class EmployeeCtc : BaseClass
     {
         //public TblEmployeeCtc()
         //{

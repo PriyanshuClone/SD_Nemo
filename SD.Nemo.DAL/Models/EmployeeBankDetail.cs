@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD.Nemo.DAL.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -6,7 +7,7 @@ using System.ComponentModel.Design;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeBankDetail
+    public partial class EmployeeBankDetail : BaseClass
     {
         [Key]
         

@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class EmployeeController : ControllerBase
@@ -21,6 +22,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             if (obj_EmployeeBasicDetailRequestDto == null || !ModelState.IsValid)
                 return BadRequest();
+
             var result = await _employeeService_BL.CreateEmployeeBasicDetail(obj_EmployeeBasicDetailRequestDto);
 
 

@@ -1,6 +1,8 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Mapper;
@@ -9,6 +11,8 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
+using System.Text;
+using WebApi.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
@@ -18,8 +22,30 @@ builder.Services.AddDbContext<SD_NemoDbContext>(options =>
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
-builder.Services.AddIdentity<TblEmployee, IdentityRole>()
-    .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
+builder.Services.AddIdentity<TblEmployee, IdentityRole>() 
+.AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
+
+// Adding Authentication
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+})// Adding Jwt Bearer
+.AddJwtBearer(options =>
+{
+    options.SaveToken = true;
+    options.RequireHttpsMetadata = false;
+    options.TokenValidationParameters = new TokenValidationParameters()
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+       // ValidAudience = "Sprint-digitech-client",
+       // ValidIssuer = "microsoft-identity",
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes("this is my custom Secret key for authentication"))
+    };
+});
+
 // Add services to the container.
 // Auto Mapper Configurations
 var mappingConfig = new MapperConfiguration(mc =>
@@ -138,9 +164,9 @@ builder.Services.AddTransient<IEmployeevpfandpfDetail_BL,EmployeevpfandpfDetail_
 
 builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail_DL>();
 
+builder.Services.AddTransient<IUserResolverService, UserResolverService>();
 
-
-
+builder.Services.AddTransient<IJwtUtils, JwtUtils>();
 
 
 
@@ -154,6 +180,11 @@ builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail
 builder.Services.AddSingleton<JwtOptions>();
 
 builder.Services.AddControllers();
+
+//IHttpContextAccessor register
+builder.Services.AddHttpContextAccessor();
+
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -161,7 +192,7 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -171,7 +202,12 @@ app.UseCors(option => option.AllowAnyOrigin()
                              .AllowAnyHeader()
                               .AllowAnyMethod());
 
+app.UseAuthentication();
+
 app.UseAuthorization();
+
+// custom jwt auth middleware
+app.UseMiddleware<JwtMiddleware>();
 
 app.MapControllers();
 

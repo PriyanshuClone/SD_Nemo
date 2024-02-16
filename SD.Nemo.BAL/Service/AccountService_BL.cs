@@ -65,11 +65,11 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-
+            
         private string GenerateToken(TblEmployee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes("SprintDigitechSecretKey");
+            var key = Encoding.ASCII.GetBytes("this is my custom Secret key for authentication");
             var claims = new List<Claim>()
             {
                 new Claim(JwtRegisteredClaimNames.Email , employee.Email),
@@ -79,10 +79,10 @@ namespace SD.Nemo.BAL.Service
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Audience = "Sprint-digitech-client",
-                Issuer = "microsoft-identity",
-                Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddDays(1),
+               // Audience = "Sprint-digitech-client",
+               // Issuer = "microsoft-identity",
+                 Subject = new ClaimsIdentity(claims),
+               // Expires = DateTime.UtcNow.AddDays(1),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
                                                                   SecurityAlgorithms.HmacSha256)
             };
