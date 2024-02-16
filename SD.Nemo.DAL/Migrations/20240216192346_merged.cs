@@ -738,7 +738,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -778,7 +778,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -815,7 +815,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -859,7 +859,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -1772,7 +1772,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "EmployeeFamilyDetailes",
                         principalColumn: "EmployeeFamilyId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_EmployeeNominees_EmployeeNomineeTypes_EmployeeNomineeTypeId",
                         column: x => x.EmployeeNomineeTypeId,
@@ -1851,7 +1851,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "ItHomeLoanRepayments",
                         principalColumn: "GuidItHomeLoanRepaymentId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateIndex(
