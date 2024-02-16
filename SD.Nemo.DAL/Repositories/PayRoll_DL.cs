@@ -2,14 +2,8 @@
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD_Nemo_API.Data;
-using Microsoft.EntityFrameworkCore;
-using SD.Nemo.DAL.Data;
-using SD.Nemo.DAL.IRepositories;
-//using SD.Nemo.DAL.Migrations;
-using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -232,14 +226,6 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-
-    public class PayRoll_DL : IPayRoll_DL
-    {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public PayRoll_DL(SD_NemoDbContext SD_NemoDbContext)
-        {
-            _SD_NemoDbContext = SD_NemoDbContext;
-        }
         // EmployeeEsiDetails
 
         public async Task<EmployeeEsiDetail> CreateEmployeeEsiDetail(EmployeeEsiDetail employeeEsiDetail)

@@ -188,21 +188,21 @@ namespace SD.Nemo.DAL.Data
                 if (entity.State == EntityState.Added)
                 {
                     ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
-                    ((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
+                    //((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
                     ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-                    ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+                    //((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
                     break;
                 }
                 else if (entity.State == EntityState.Modified)
                 {
-                    Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
+                    //Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
                     Entry((BaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
                     ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
                 }
                            //((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
                 //((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
             }
-            return base.SaveChanges();
+            //return base.SaveChanges();
         }
 
         }
@@ -221,11 +221,11 @@ namespace SD.Nemo.DAL.Data
         //    return (await base.SaveChangesAsync(acceptAllChangesOnSuccess,
         //                  cancellationToken));
         //}
-                    ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
-                    break;
-                }
+            //        ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+            //        break;
+            //    }
                 
-            }
+            //}
 
         //private void OnBeforeSaving()
         //{
@@ -285,6 +285,6 @@ namespace SD.Nemo.DAL.Data
 
         }
         
-    }
+    
 
-}
+

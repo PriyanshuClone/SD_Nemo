@@ -71,6 +71,8 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeLeavesTakenResponseDto> EmployeeLeavesTakenUpdate(EmployeeLeavesTakenRequestDto employeeLeavesTaken);
 
         Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId);
+
+        // PayHead
         Task<PayHeadResponseDto> CreatePayHead(PayHeadDto UserForPayHead);
 
         List<PayHeadDto> PayHeadList();

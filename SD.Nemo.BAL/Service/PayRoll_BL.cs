@@ -205,7 +205,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        /////EmployeeMonthlyPay...............................x....................x.....................x....................x
+        //EmployeeMonthlyPay...............................x....................x.....................x....................x
 
 
 
@@ -267,7 +267,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        ///  /////EmployeeMonthlyPay...............................x....................x.....................x....................x
+        //PayHeadDeduction...............................x....................x.....................x....................x
 
 
 
@@ -326,24 +326,12 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-
-    public class PayRoll_BL : IPayRoll_BL
-    {
-        public readonly IPayRoll_DL _payroll_DL;
-        public readonly IMapper _mapper;
-
-        public PayRoll_BL(IPayRoll_DL payroll_DL, IMapper mapper)
-        {
-            _payroll_DL = payroll_DL;
-            _mapper = mapper;
-        }
-
         //EmployeeEsiDetail
 
         public async Task<EmployeeEsiDetailResponseDto> CreateEmployeeEsiDetail(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail)
         {
             var tblEmployeeEsiDetail = _mapper.Map<EmployeeEsiDetail>(UserForEmployeeEsiDetail);
-            var result = await _payroll_DL.CreateEmployeeEsiDetail(tblEmployeeEsiDetail);
+            var result = await _PayRoll_DL.CreateEmployeeEsiDetail(tblEmployeeEsiDetail);
             EmployeeEsiDetailResponseDto employeeEsiDetailResponseDto = new EmployeeEsiDetailResponseDto();
             if (result != null)
             {
@@ -358,14 +346,14 @@ namespace SD.Nemo.BAL.Service
 
         public List<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsList()
         {
-            List<EmployeeEsiDetail> Employeefromdb = _payroll_DL.EmployeeEsiDetailsList();
+            List<EmployeeEsiDetail> Employeefromdb = _PayRoll_DL.EmployeeEsiDetailsList();
             List<EmployeeEsiDetailRequestDto> employeeEsiDetailRequestDto = _mapper.Map<List<EmployeeEsiDetailRequestDto>>(Employeefromdb);
             return employeeEsiDetailRequestDto;
         }
 
         public async Task<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid GuidEmployeeEsiDetailId)
         {
-            var employeerequest = await _payroll_DL.EmployeeEsiDetailsById(GuidEmployeeEsiDetailId);
+            var employeerequest = await _PayRoll_DL.EmployeeEsiDetailsById(GuidEmployeeEsiDetailId);
             EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto = _mapper.Map<EmployeeEsiDetailRequestDto>(employeerequest);
             return employeeEsiDetailRequestDto;
         }
@@ -374,7 +362,7 @@ namespace SD.Nemo.BAL.Service
         {
             EmployeeEsiDetail tblEmployeeEsiDetail = _mapper.Map<EmployeeEsiDetail>(UserForEmployeeEsiDetail);
 
-            var result = await _payroll_DL.EmployeeEsiDetailUpdate(tblEmployeeEsiDetail);
+            var result = await _PayRoll_DL.EmployeeEsiDetailUpdate(tblEmployeeEsiDetail);
             EmployeeEsiDetailResponseDto employeeEsiDetailResponseDto = new EmployeeEsiDetailResponseDto();
             if (result != null)
             {
@@ -389,7 +377,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailId)
         {
-            var EmployeeToDelete = await _payroll_DL.DeleteEmployeeEsiDetail(GuidEmployeeEsiDetailId);
+            var EmployeeToDelete = await _PayRoll_DL.DeleteEmployeeEsiDetail(GuidEmployeeEsiDetailId);
             return EmployeeToDelete != null;
         }
 
@@ -398,7 +386,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<EmployeeCtcResponseDto> CreateEmployeeCtc(EmployeeCtcRequestDto UserForEmployeeCtc)
         {
             var tblEmployeeCtc = _mapper.Map<EmployeeCtc>(UserForEmployeeCtc);
-            var result = await _payroll_DL.CreateEmployeeCtc(tblEmployeeCtc);
+            var result = await _PayRoll_DL.CreateEmployeeCtc(tblEmployeeCtc);
             EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto();
             if (result != null)
             {
@@ -413,14 +401,14 @@ namespace SD.Nemo.BAL.Service
 
         public List<EmployeeCtcRequestDto> EmployeeCtcList()
         {
-            List<EmployeeCtc> Employeefromdb = _payroll_DL.EmployeeCtcList();
+            List<EmployeeCtc> Employeefromdb = _PayRoll_DL.EmployeeCtcList();
             List<EmployeeCtcRequestDto> employeeCtcRequestDto = _mapper.Map<List<EmployeeCtcRequestDto>>(Employeefromdb);
             return employeeCtcRequestDto;
         }
 
         public async Task<EmployeeCtcRequestDto> EmployeeCtcById(Guid GuidEmployeeId)
         {
-            var employeerequest = await _payroll_DL.EmployeeCtcById(GuidEmployeeId);
+            var employeerequest = await _PayRoll_DL.EmployeeCtcById(GuidEmployeeId);
             EmployeeCtcRequestDto employeeCtcRequestDto = _mapper.Map<EmployeeCtcRequestDto>(employeerequest);
             return employeeCtcRequestDto;
         }
@@ -429,7 +417,7 @@ namespace SD.Nemo.BAL.Service
         {
             EmployeeCtc tblEmployeeCtc = _mapper.Map<EmployeeCtc>(UserForEmployee);
 
-            var result = await _payroll_DL.EmployeeCtcUpdate(tblEmployeeCtc);
+            var result = await _PayRoll_DL.EmployeeCtcUpdate(tblEmployeeCtc);
             EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto();
             if (result != null)
             {
@@ -444,7 +432,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeId)
         {
-            var EmployeeToDelete = await _payroll_DL.DeleteEmployeeCtc(GuidEmployeeId);
+            var EmployeeToDelete = await _PayRoll_DL.DeleteEmployeeCtc(GuidEmployeeId);
             return EmployeeToDelete != null;
         }
 
@@ -454,7 +442,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<EmployeeCtcDetailResponseDto> CreateEmployeeCtcDetail(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail)
         {
             var tblEmployeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(UserForEmployeeCtcDetail);
-            var result = await _payroll_DL.CreateEmployeeCtcDetail(tblEmployeeCtcDetail);
+            var result = await _PayRoll_DL.CreateEmployeeCtcDetail(tblEmployeeCtcDetail);
             EmployeeCtcDetailResponseDto employeeCtcDetailResponseDto = new EmployeeCtcDetailResponseDto();
             if (result != null)
             {
@@ -469,14 +457,14 @@ namespace SD.Nemo.BAL.Service
 
         public List<EmployeeCtcDetailRequestDto> EmployeeCtcDetailList()
         {
-            List<EmployeeCtcDetail> Employeefromdb = _payroll_DL.EmployeeCtcDetailList();
+            List<EmployeeCtcDetail> Employeefromdb = _PayRoll_DL.EmployeeCtcDetailList();
             List<EmployeeCtcDetailRequestDto> employeeCtcDetailRequestDto = _mapper.Map<List<EmployeeCtcDetailRequestDto>>(Employeefromdb);
             return employeeCtcDetailRequestDto;
         }
 
         public async Task<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailById(Guid GuidEmployeeId)
         {
-            var employeerequest = await _payroll_DL.EmployeeCtcDetailById(GuidEmployeeId);
+            var employeerequest = await _PayRoll_DL.EmployeeCtcDetailById(GuidEmployeeId);
             EmployeeCtcDetailFeildResponseDto employeeCtcDetailFeildResponseDto = _mapper.Map<EmployeeCtcDetailFeildResponseDto>(employeerequest);
             return employeeCtcDetailFeildResponseDto;
         }
@@ -485,7 +473,7 @@ namespace SD.Nemo.BAL.Service
         {
             EmployeeCtcDetail tblEmployeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(UserForEmployeeCtcDetail);
 
-            var result = await _payroll_DL.EmployeeCtcDetailUpdate(tblEmployeeCtcDetail);
+            var result = await _PayRoll_DL.EmployeeCtcDetailUpdate(tblEmployeeCtcDetail);
             EmployeeCtcDetailResponseDto employeeCtcDetailResponseDto = new EmployeeCtcDetailResponseDto();
             if (result != null)
             {
@@ -501,7 +489,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId)
         {
-            var EmployeeToDelete = await _payroll_DL.DeleteEmployeeCtcDetail(GuidEmployeeId);
+            var EmployeeToDelete = await _PayRoll_DL.DeleteEmployeeCtcDetail(GuidEmployeeId);
             return EmployeeToDelete != null;
         }
 
@@ -575,7 +563,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<EmployeeAllowedLeavesResponseDto> CreateEmployeeAllowedLeaves(EmployeeAllowedLeavesRequestDto employeeAllowedLeaves)
         {
             var tblEmployeeAllowedLeaves = _mapper.Map<EmployeeAllowedLeaves>(employeeAllowedLeaves);
-            var result = await _payroll_DL.CreateEmployeeAllowedLeaves(tblEmployeeAllowedLeaves);
+            var result = await _PayRoll_DL.CreateEmployeeAllowedLeaves(tblEmployeeAllowedLeaves);
             EmployeeAllowedLeavesResponseDto employeeAllowedLeavesResponseDto = new EmployeeAllowedLeavesResponseDto();
             if (result != null)
             {
@@ -590,14 +578,14 @@ namespace SD.Nemo.BAL.Service
 
         public List<EmployeeAllowedLeavesRequestDto> EmployeeAllowedLeavesList()
         {
-            List<EmployeeAllowedLeaves> EmployeeAllowedLeavesfromdb = _payroll_DL.EmployeeAllowedLeavesList();
+            List<EmployeeAllowedLeaves> EmployeeAllowedLeavesfromdb = _PayRoll_DL.EmployeeAllowedLeavesList();
             List<EmployeeAllowedLeavesRequestDto> employeeAllowedLeavesRequestDto = _mapper.Map<List<EmployeeAllowedLeavesRequestDto>>(EmployeeAllowedLeavesfromdb);
             return employeeAllowedLeavesRequestDto;
         }
 
         public async Task<EmployeeAllowedLeavesRequestDto> EmployeeAllowedLeavesById(Guid employeeAllowedLeavesId)
         {
-            var employeeAllowedLeavesrequest = await _payroll_DL.EmployeeAllowedLeavesById(employeeAllowedLeavesId);
+            var employeeAllowedLeavesrequest = await _PayRoll_DL.EmployeeAllowedLeavesById(employeeAllowedLeavesId);
             EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto = _mapper.Map<EmployeeAllowedLeavesRequestDto>(employeeAllowedLeavesrequest);
             return employeeAllowedLeavesRequestDto;
         }
@@ -606,7 +594,7 @@ namespace SD.Nemo.BAL.Service
         {
             EmployeeAllowedLeaves tblEmployeeAllowedLeaves = _mapper.Map<EmployeeAllowedLeaves>(employeeAllowedLeaves);
 
-            var result = await _payroll_DL.EmployeeAllowedLeavesUpdate(tblEmployeeAllowedLeaves);
+            var result = await _PayRoll_DL.EmployeeAllowedLeavesUpdate(tblEmployeeAllowedLeaves);
             EmployeeAllowedLeavesResponseDto employeeAllowedLeavesResponseDto = new EmployeeAllowedLeavesResponseDto();
             if (result != null)
             {
@@ -621,7 +609,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteEmployeeAllowedLeaves(Guid employeeAllowedLeavesId)
         {
-            var employeeAllowedLeavesToDelete = await _payroll_DL.DeleteEmployeeAllowedLeaves(employeeAllowedLeavesId);
+            var employeeAllowedLeavesToDelete = await _PayRoll_DL.DeleteEmployeeAllowedLeaves(employeeAllowedLeavesId);
             return employeeAllowedLeavesToDelete != null;
         }
 
@@ -632,7 +620,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<EmployeeLeavesTakenResponseDto> CreateEmployeeLeavesTaken(EmployeeLeavesTakenRequestDto employeeLeavesTaken)
         {
             var tblEmployeeLeavesTaken = _mapper.Map<EmployeeLeavesTaken>(employeeLeavesTaken);
-            var result = await _payroll_DL.CreateEmployeeLeavesTaken(tblEmployeeLeavesTaken);
+            var result = await _PayRoll_DL.CreateEmployeeLeavesTaken(tblEmployeeLeavesTaken);
             EmployeeLeavesTakenResponseDto employeeLeavesTakenResponseDto = new EmployeeLeavesTakenResponseDto();
             if (result != null)
             {
@@ -647,14 +635,14 @@ namespace SD.Nemo.BAL.Service
 
         public List<EmployeeLeavesTakenRequestDto> EmployeeLeavesTakenList()
         {
-            List<EmployeeLeavesTaken> employeeLeavesTakenfromdb = _payroll_DL.EmployeeLeavesTakenList();
+            List<EmployeeLeavesTaken> employeeLeavesTakenfromdb = _PayRoll_DL.EmployeeLeavesTakenList();
             List<EmployeeLeavesTakenRequestDto> employeeLeavesTakenRequestDto = _mapper.Map<List<EmployeeLeavesTakenRequestDto>>(employeeLeavesTakenfromdb);
             return employeeLeavesTakenRequestDto;
         }
 
         public async Task<EmployeeLeavesTakenRequestDto> EmployeeLeavesTakenById(Guid employeeLeavesTakenId)
         {
-            var EmployeeLeavesTakenrequest = await _payroll_DL.EmployeeLeavesTakenById(employeeLeavesTakenId);
+            var EmployeeLeavesTakenrequest = await _PayRoll_DL.EmployeeLeavesTakenById(employeeLeavesTakenId);
             EmployeeLeavesTakenRequestDto employeeLeavesTakenRequestDto = _mapper.Map<EmployeeLeavesTakenRequestDto>(EmployeeLeavesTakenrequest);
             return employeeLeavesTakenRequestDto;
         }
@@ -663,7 +651,7 @@ namespace SD.Nemo.BAL.Service
         {
             EmployeeLeavesTaken tblEmployeeLeavesTaken = _mapper.Map<EmployeeLeavesTaken>(employeeLeavesTaken);
 
-            var result = await _payroll_DL.EmployeeLeavesTakenUpdate(tblEmployeeLeavesTaken);
+            var result = await _PayRoll_DL.EmployeeLeavesTakenUpdate(tblEmployeeLeavesTaken);
             EmployeeLeavesTakenResponseDto employeeLeavesTakenResponseDto = new EmployeeLeavesTakenResponseDto();
             if (result != null)
             {
@@ -678,7 +666,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId)
         {
-            var employeeLeavesTakenToDelete = await _payroll_DL.DeleteEmployeeLeavesTaken(employeeLeavesTakenId);
+            var employeeLeavesTakenToDelete = await _PayRoll_DL.DeleteEmployeeLeavesTaken(employeeLeavesTakenId);
             return employeeLeavesTakenToDelete != null;
         }
 

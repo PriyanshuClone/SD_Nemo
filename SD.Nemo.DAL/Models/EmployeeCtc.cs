@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-﻿
-
-=======
-﻿using SD.Nemo.DAL.Models;
->>>>>>> 18916bf4d67b6bbcbac0ac34eba8ff1a953348cd
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
