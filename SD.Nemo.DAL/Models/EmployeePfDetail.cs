@@ -9,14 +9,18 @@ namespace SD_Nemo_API.Data
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid EmployeePfDetailsId { get; set; }
+        [Column("EmployeePfDetailsId")]
+        public Guid Id { get; set; }
+        //public Guid EmployeePfDetailsId { get; set; }
         public Guid EmployeeId { get; set; }
 
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public Guid PayHeadDeductionId { get; set; }
+        [ForeignKey(nameof(PayHeadDeductionId))]
+        public PayHeadDeduction PayHeadDeduction { get; set; }
         public bool EmployeePfApplicable { get; set; }
-        public DateTime? DtEmployeePfEffectiveDate { get; set; }
+        public string? EmployeePfEffectiveDate { get; set; }
         public bool? IncludeEdliInCtcOverruleCompanyValue { get; set; }
         public bool? IncludePfAdminChargesInCtcOverruleCompanyValue { get; set; }
         public bool? IncludePfEmployerContributionInCtcOverruleCompanyValue { get; set; }

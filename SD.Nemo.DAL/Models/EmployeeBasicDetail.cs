@@ -53,6 +53,10 @@ namespace SD_Nemo_API.Data
 
         [ForeignKey(nameof(CompanyId))]
         public Company Company { get; set; }
+        public Guid CompanyBranchId { get; set; }
+
+        [ForeignKey(nameof(CompanyBranchId))]
+        public CompanyBranch CompanyBranch { get; set; }
 
 
         //public int NDepartmentId { get; set; }

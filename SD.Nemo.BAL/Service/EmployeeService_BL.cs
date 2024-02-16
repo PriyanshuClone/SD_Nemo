@@ -577,5 +577,77 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+
+        //// Employee  StatutoryIdentity(.................x......x...........x..............x......x.........x..
+
+
+        public async Task<EmployeeStatutoryIdentityNoResponseDto> CreateEmployeeStatutoryIdentityNo(EmployeeStatutoryIdentityNoDto employeeStatutoryIdentityNoDto)
+        {
+            var employeeStatutoryIdentityNo = _mapper.Map<EmployeeStatutoryIdentityNo>(employeeStatutoryIdentityNoDto);
+            var result = await _employeeService_DL.CreateEmployeeStatutoryIdentityNo(employeeStatutoryIdentityNo);
+            EmployeeStatutoryIdentityNoResponseDto employeeStatutoryIdentityNoResponseDto = new EmployeeStatutoryIdentityNoResponseDto();
+            if (result != null)
+            {
+                employeeStatutoryIdentityNoResponseDto.IsSuccessfulEmployeeStatutoryIdentity = true;
+            }
+            else
+            {
+                employeeStatutoryIdentityNoResponseDto.Errors = new List<string>();
+            }
+            return employeeStatutoryIdentityNoResponseDto;
+        }
+
+        public List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityList()
+        {
+            List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityfromdb = _employeeService_DL.EmployeeStatutoryIdentityList();
+            List<EmployeeStatutoryIdentityNoDto> employeeStatutoryIdentityNoDto = _mapper.Map<List<EmployeeStatutoryIdentityNoDto>>(EmployeeStatutoryIdentityfromdb);
+            return employeeStatutoryIdentityNoDto;
+        }
+
+
+        public List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityfromdb = _employeeService_DL.EmployeeStatutoryIdentityListbyEmployeeId(EmployeeId);
+            List<EmployeeStatutoryIdentityNoDto> employeeStatutoryIdentityNoDto = _mapper.Map<List<EmployeeStatutoryIdentityNoDto>>(EmployeeStatutoryIdentityfromdb);
+            return employeeStatutoryIdentityNoDto;
+        }
+
+
+
+
+        public async Task<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityById(Guid Id)
+        {
+            var employeeStatutoryDetailrequest = await _employeeService_DL.EmployeeStatutoryIdentityById(Id);
+            EmployeeStatutoryIdentityNoDto employeeStatutoryIdentityNoDto = _mapper.Map<EmployeeStatutoryIdentityNoDto>(employeeStatutoryDetailrequest);
+            return employeeStatutoryIdentityNoDto;
+        }
+
+
+        public async Task<EmployeeStatutoryIdentityNoResponseDto> EmployeeStatutoryIdentityUpdate(EmployeeStatutoryIdentityNoDto employeeStatutoryIdentityNoDto)
+        {
+            EmployeeStatutoryIdentityNo employeeStatutoryIdentity = _mapper.Map<EmployeeStatutoryIdentityNo>(employeeStatutoryIdentityNoDto);
+
+            var result = await _employeeService_DL.EmployeeStatutoryIdentityUpdate(employeeStatutoryIdentity);
+            EmployeeStatutoryIdentityNoResponseDto employeeStatutoryIdentityNoResponseDto = new EmployeeStatutoryIdentityNoResponseDto();
+            if (result != null)
+            {
+                employeeStatutoryIdentityNoResponseDto.IsSuccessfulEmployeeStatutoryIdentity = true;
+            }
+            else
+            {
+                employeeStatutoryIdentityNoResponseDto.Errors = new List<string>();
+            }
+            return employeeStatutoryIdentityNoResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id)
+        {
+            var EmployeeStatutoryDetailToDelet = await _employeeService_DL.DeleteEmployeeStatutoryIdentity(Id);
+            return EmployeeStatutoryDetailToDelet != null;
+        }
+
+
+
     }
 }

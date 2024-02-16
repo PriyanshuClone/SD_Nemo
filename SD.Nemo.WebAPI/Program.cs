@@ -84,6 +84,72 @@ builder.Services.AddTransient<I_IncomeTax_BL, IncomeTax_BL>();
 
 builder.Services.AddTransient<I_IncomeTax_DL, IncomeTax_DL>();
 
+builder.Services.AddTransient<IPayRoll_BL, PayRoll_BL>();
+
+builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
+
+builder.Services.AddTransient<IPayRollNew_BL, PayRollNew_BL>();
+
+builder.Services.AddTransient<IPayHead_DL, PayHead_DL>();
+builder.Services.AddTransient<IPayHeadTemplate_DL, PayHeadTemplate_DL>();
+builder.Services.AddTransient<IPayHeadTemplateDetail_DL, PayHeadTemplateDetail_DL>();
+
+builder.Services.AddTransient<IItPreviousEmployment_BL, ItPreviousEmployment_BL>();
+
+builder.Services.AddTransient<IItPreviousEmployment_DL, ItPreviousEmployment_DL>();
+
+builder.Services.AddTransient<IUtilityFinancialYear_BL, UtilityFinancialYear_BL>();
+
+builder.Services.AddTransient<IUtilityFinancialYear_DL, UtilityFinancialYear_DL>();
+
+builder.Services.AddTransient<ICompanyTaxDeductor_BL, CompanyTaxDeductor_BL>();
+
+builder.Services.AddTransient<ICompanyTaxDeductor_DL, CompanyTaxDeductor_DL>();
+
+builder.Services.AddTransient<IEmployeeNomineeCommon_BL, EmployeeNomineeCommon_BL>();
+builder.Services.AddTransient<IEmployeeNominee_DL, EmployeeNominee_DL>();
+
+builder.Services.AddTransient<IEmployeeNomineeType_DL, EmployeeNomineeType_DL>();
+
+builder.Services.AddTransient<IEsirule_BL, Esirule_BL>();
+
+builder.Services.AddTransient<IEsirule_DL, Esirule_DL>();
+
+
+builder.Services.AddTransient<IPfrule_BL, Pfrule_BL>();
+
+builder.Services.AddTransient<IPfrule_DL, Pfrule_DL>();
+
+builder.Services.AddTransient<ILoan_BL, Loan_BL>();
+
+builder.Services.AddTransient<ILoan_DL, Loan_DL>();
+
+builder.Services.AddTransient<IDepartment_BL, Department_BL>();
+
+builder.Services.AddTransient<IDepartment_DL, Department_DL>();
+builder.Services.AddTransient<IItInvestment_BL, ItInvestment_BL>();
+
+builder.Services.AddTransient<IItInvestment_DL, ItInvestment_DL>();
+
+builder.Services.AddTransient<ILabourWelfare_BL, LabourWelfare_BL>();
+
+builder.Services.AddTransient<ILabourWelfare_DL, LabourWelfare_DL>();
+builder.Services.AddTransient<IEmployeevpfandpfDetail_BL,EmployeevpfandpfDetail_BL>();
+
+builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail_DL>();
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 builder.Services.AddSingleton<JwtOptions>();
 

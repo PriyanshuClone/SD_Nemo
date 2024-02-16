@@ -18,7 +18,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string CompanyBranchName { get; set; }
         public int Status { get; set; }
         public Guid? CompanyId { get; set; }
-       // public Company Company { get; set; }
+
+        //public Company Company { get; set; }
         //public virtual ICollection<CompanyBranchContactRequestDetailDto> CompanyBranchContactDetailsDto { get; set; } = new HashSet<CompanyBranchContactRequestDetailDto>();
 
     }

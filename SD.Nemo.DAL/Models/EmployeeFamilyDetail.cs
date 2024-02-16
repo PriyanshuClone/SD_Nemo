@@ -15,8 +15,8 @@ namespace SD_Nemo_API.Data
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Column("EmployeeFamilyId")]
-        public Guid Id { get; set; }
+        //[Column("EmployeeFamilyId")]
+        public Guid EmployeeFamilyId { get; set; }
 
         [Required]
         public string MemberName { get; set; } = null!;

@@ -345,7 +345,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeFamilyDetailUpdate")]
         public async Task<ActionResult> EmployeeFamilyDetailUpdate([FromBody] EmployeeFamilyDetailDto employeeFamilyDetailDto)
         {
-            if (employeeFamilyDetailDto.Id == null || !ModelState.IsValid || employeeFamilyDetailDto.EmployeeId == null)
+            if (employeeFamilyDetailDto.EmployeeFamilyId == null || !ModelState.IsValid || employeeFamilyDetailDto.EmployeeId == null)
             {
                 return BadRequest();
             }
@@ -576,6 +576,79 @@ namespace SD.Nemo.WebAPI.Controllers
             var employeeIdentificationDetailToDelet = await _employeeService_BL.DeleteEmployeeIdentificationDetail(Id);
 
             return employeeIdentificationDetailToDelet;
+
+        }
+
+
+
+
+        /// Employee StatutoryIdentityNo ..............................X.....................X...........................X...
+
+
+
+        [HttpPost("CreateEmployeeStatutoryIdentityNo")]
+        public async Task<IActionResult> CreateEmployeeStatutoryIdentityNo([FromBody] EmployeeStatutoryIdentityNoDto employeeStatutoryIdentityNoDto)
+        {
+            if (employeeStatutoryIdentityNoDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _employeeService_BL.CreateEmployeeStatutoryIdentityNo(employeeStatutoryIdentityNoDto);
+
+
+            if (!result.IsSuccessfulEmployeeStatutoryIdentity)
+            {
+
+                return BadRequest(new EmployeeStatutoryIdentityNoResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeeStatutoryIdentityList")]
+        public List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityList()
+        {
+            return _employeeService_BL.EmployeeStatutoryIdentityList();
+        }
+
+
+        [HttpGet("EmployeeStatutoryIdentityListbyEmployeeId")]
+        public List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.EmployeeStatutoryIdentityListbyEmployeeId(EmployeeId);
+        }
+
+
+        [HttpGet("EmployeeStatutoryIdentityById")]
+
+        public async Task<ActionResult<EmployeeStatutoryIdentityNoDto>> EmployeeStatutoryIdentityById(Guid Id)
+        {
+            var employeeStatutoryIdentityNoDto = await _employeeService_BL.EmployeeStatutoryIdentityById(Id);
+            if (employeeStatutoryIdentityNoDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeeStatutoryIdentityNoDto);
+        }
+
+
+        [HttpPut("EmployeeStatutoryIdentityUpdate")]
+        public async Task<ActionResult> EmployeeStatutoryIdentityUpdate([FromBody] EmployeeStatutoryIdentityNoDto employeeStatutoryIdentityNoDto)
+        {
+            if (employeeStatutoryIdentityNoDto.Id == null || !ModelState.IsValid || employeeStatutoryIdentityNoDto.EmployeeId == null)
+            {
+                return BadRequest();
+            }
+            await _employeeService_BL.EmployeeStatutoryIdentityUpdate(employeeStatutoryIdentityNoDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeeStatutoryIdentity")]
+        public async Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id)
+        {
+            var employeeStatutoryIdentityToDelet = await _employeeService_BL.DeleteEmployeeStatutoryIdentity(Id);
+
+            return employeeStatutoryIdentityToDelet;
 
         }
 

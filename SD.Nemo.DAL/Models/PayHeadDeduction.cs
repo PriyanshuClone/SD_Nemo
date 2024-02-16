@@ -16,10 +16,12 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
+        
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid GuidPayHeadDeductionId { get; set; }
-        public string TPayHeadDeductionName { get; set; }
-        public string TPayHeadDeductionDisplayName { get; set; }
+        [Column("PayHeadDeductionId")]
+        public Guid Id { get; set; }
+        public string PayHeadDeductionName { get; set; } = null!;
+        public string? PayHeadDeductionDisplayName { get; set; }
 
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
         //public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }

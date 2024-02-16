@@ -18,11 +18,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }
         public int Status { get; set; }
-        //public DateTime DtRecordInsertedOn { get; set; }
-        //public Guid GuidRecordInsertedBy { get; set; }
-        //public DateTime? DtRecordUpdatedOn { get; set; }
-        //public Guid? GuidRecordUpdatedBy { get; set; }
+        
         public Guid CompanyId { get; set; }
+        public Guid CompanyBranchId { get; set; }
+
 
         //[ForeignKey(nameof(CompanyId))]
         //public Company Company { get; set; }

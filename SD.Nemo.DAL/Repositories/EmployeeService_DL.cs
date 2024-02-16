@@ -37,7 +37,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
 
-            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
            
             return employee;
 
@@ -252,7 +252,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeFamilyDetail(Guid Id)
         {
-            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyDetails.FirstOrDefaultAsync(x => x.Id == Id);
+            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyDetails.FirstOrDefaultAsync(x => x.EmployeeFamilyId == Id);
             var result = _SD_NemoDbContext.EmployeeFamilyDetails.Remove(EmployeeFamilyToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -421,6 +421,60 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+
+
+
+        //// Employe StatutoryIdentity  Detail.................x......x...........x..............x......x.........x..
+
+
+
+
+        public async Task<EmployeeStatutoryIdentityNo> CreateEmployeeStatutoryIdentityNo(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeStatutoryIdentityNo);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeStatutoryIdentityNo;
+        }
+
+        public List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeStatutoryIdentityNos.ToList();
+        }
+
+        public List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId)
+        {
+            var employeeStatutoryIdentityNo = _SD_NemoDbContext.EmployeeStatutoryIdentityNos.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeeStatutoryIdentityNo;
+        }
+
+
+        public async Task<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityById(Guid Id)
+        {
+
+            var employeeStatutoryIdentityNo = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.FindAsync(Id);
+
+            return employeeStatutoryIdentityNo;
+
+        }
+        public async Task<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityUpdate(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo)
+        {
+            _SD_NemoDbContext.Entry(employeeStatutoryIdentityNo).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return employeeStatutoryIdentityNo;
+        }
+
+        public async Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id)
+        {
+            var EmployeeStatutoryIdentityToDelet = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.FirstOrDefaultAsync(x => x.Id == Id);
+            var result = _SD_NemoDbContext.EmployeeStatutoryIdentityNos.Remove(EmployeeStatutoryIdentityToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
 
 
     }

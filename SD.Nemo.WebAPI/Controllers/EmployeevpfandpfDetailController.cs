@@ -1,0 +1,148 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class EmployeevpfandpfDetailController : ControllerBase
+    {
+
+
+        private readonly IEmployeevpfandpfDetail_BL _EmployeevpfandpfDetail_BL;
+        public EmployeevpfandpfDetailController(IEmployeevpfandpfDetail_BL EmployeevpfandpfDetail_BL)
+        {
+            _EmployeevpfandpfDetail_BL = EmployeevpfandpfDetail_BL;
+        }
+
+        [HttpPost("CreateEmployeeVpfDetail")]
+        public async Task<IActionResult> CreateEmployeeVpfDetail([FromBody] EmployeeVpfDetailDto obj_EmployeeVpfDetailDto)
+        {
+            if (obj_EmployeeVpfDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _EmployeevpfandpfDetail_BL.CreateEmployeeVpfDetail(obj_EmployeeVpfDetailDto);
+
+
+            if (!result.IsSuccessfulEmployeeVpfDetail)
+            {
+
+                return BadRequest(new EmployeeVpfDetailResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeeVpfDetailList")]
+        public List<EmployeeVpfDetailDto> EmployeeVpfDetailList()
+        {
+            return _EmployeevpfandpfDetail_BL.EmployeeVpfDetailList();
+        }
+
+        [HttpGet("EmployeeVpfDetailById")]
+
+        public async Task<ActionResult<EmployeeVpfDetailDto>> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId)
+        {
+            var employeeVpfDetailDto = await _EmployeevpfandpfDetail_BL.EmployeeVpfDetailById(guidEmployeeVpfDetailId);
+            if (employeeVpfDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeeVpfDetailDto);
+        }
+
+
+        [HttpPut("EmployeeVpfDetailUpdate")]
+        public async Task<ActionResult> EmployeeVpfDetailUpdate([FromBody] EmployeeVpfDetailDto employeeVpfDetailDto)
+        {
+            if (employeeVpfDetailDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _EmployeevpfandpfDetail_BL.EmployeeVpfDetailUpdate(employeeVpfDetailDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeeVpfDetail")]
+        public async Task<bool> DeleteEmployeeVpfDetail(Guid guidEmployeeVpfDetailId)
+        {
+            var EmployeeVpfDetailToDelet = await _EmployeevpfandpfDetail_BL.DeleteEmployeeVpfDetail(guidEmployeeVpfDetailId);
+
+            return EmployeeVpfDetailToDelet;
+
+        }
+
+
+
+        ////EmployeepfDetailToDelet..................x.................x..................x................................x........................x
+
+
+
+       
+        
+
+        [HttpPost("CreateEmployeePfDetail")]
+        public async Task<IActionResult> CreateEmployeePfDetail([FromBody] EmployeePfDetailDto obj_EmployeePfDetailDto)
+        {
+            if (obj_EmployeePfDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _EmployeevpfandpfDetail_BL.CreateEmployeePfDetail(obj_EmployeePfDetailDto);
+
+
+            if (!result.IsSuccessfulEmployeePfDetail)
+            {
+
+                return BadRequest(new EmployeePfDetailResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeePfDetailList")]
+        public List<EmployeePfDetailDto> EmployeePfDetailList()
+        {
+            return _EmployeevpfandpfDetail_BL.EmployeePfDetailList();
+        }
+
+        [HttpGet("EmployeePfDetailById")]
+
+        public async Task<ActionResult<EmployeePfDetailDto>> EmployeePfDetailById(Guid guidEmployeePfDetailId)
+        {
+            var employeePfDetailDto = await _EmployeevpfandpfDetail_BL.EmployeePfDetailById(guidEmployeePfDetailId);
+            if (employeePfDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeePfDetailDto);
+        }
+
+
+        [HttpPut("EmployeePfDetailUpdate")]
+        public async Task<ActionResult> EmployeePfDetailUpdate([FromBody] EmployeePfDetailDto employeePfDetailDto)
+        {
+            if (employeePfDetailDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _EmployeevpfandpfDetail_BL.EmployeePfDetailUpdate(employeePfDetailDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeePfDetail")]
+        public async Task<bool> DeleteEmployeePfDetail(Guid guidEmployeePfDetailId)
+        {
+            var EmployeePfDetailToDelet = await _EmployeevpfandpfDetail_BL.DeleteEmployeePfDetail(guidEmployeePfDetailId );
+
+            return EmployeePfDetailToDelet;
+
+        }
+
+
+
+    }
+}

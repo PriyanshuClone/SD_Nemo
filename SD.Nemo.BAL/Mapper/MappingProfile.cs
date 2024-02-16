@@ -93,8 +93,90 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeIdentificationProofDto, EmployeeIdentificationProof>();
             CreateMap<EmployeeIdentificationProof, EmployeeIdentificationProofDto>();
 
+            CreateMap<EmployeeStatutoryIdentityNoDto, EmployeeStatutoryIdentityNo>();
+            CreateMap<EmployeeStatutoryIdentityNo, EmployeeStatutoryIdentityNoDto>();
+
+
             CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
+
+            CreateMap<PayHeadDto, PayHead>();
+            CreateMap<PayHead, PayHeadDto>();
+
+            CreateMap<PayHeadTemplateDto, PayHeadTemplate>();
+            CreateMap<PayHeadTemplate, PayHeadTemplateDto>();
+
+            CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
+            CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
+
+            CreateMap<PayHeadDeductionDto, PayHeadDeduction>();
+            CreateMap<PayHeadDeduction, PayHeadDeductionDto>();
+
+            CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();
+            CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
+
+
+            CreateMap<PayHeadCommonDto, PayHead>();
+            CreateMap<PayHeadCommonDto, PayHeadTemplate>();
+            CreateMap<PayHeadCommonDto, PayHeadTemplateDetail>();
+
+            CreateMap<UtilityFinancialYearDto, UtilityFinancialYear>();
+            CreateMap<UtilityFinancialYear, UtilityFinancialYearDto>();
+
+            CreateMap<ItPreviousEmploymentDto, ItPreviousEmployment>();
+            CreateMap<ItPreviousEmployment, ItPreviousEmploymentDto>();
+            CreateMap<ItPreviousEmployment, ItPreviousEmploymentFieldResponse>();
+
+
+            CreateMap<CompanyTaxDeductorDto, CompanyTaxDeductor>();
+            CreateMap<CompanyTaxDeductor, CompanyTaxDeductorDto>();
+
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNominee>();
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNomineeType>();
+
+            CreateMap<EsiruleDto, Esirule>();
+            CreateMap<Esirule, EsiruleDto>();
+            CreateMap<Esirule, EsiruleFildeResponseDto>();
+
+            CreateMap<PfruleDto, Pfrule>();
+            CreateMap<Pfrule, PfruleDto>();
+            CreateMap<Pfrule, PfruleFieldResponseDto>();
+
+
+            CreateMap<LoanDto, Loan>();
+            CreateMap<Loan, LoanDto>();
+
+            CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
+            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
+
+            CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
+            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
+
+            CreateMap<DepartmentDto, Department>();
+            CreateMap<Department, DepartmentDto>();
+            CreateMap<ItInvestmentSectionDto, ItInvestmentSection>();
+            CreateMap<ItInvestmentSection, ItInvestmentSectionDto>();
+
+            CreateMap<ItInvestmentOptionDto, ItInvestmentOption>();
+            CreateMap<ItInvestmentOption, ItInvestmentOptionDto>();
+
+            CreateMap<ItInvestmentAmountDto, ItInvestmentAmount>();
+            CreateMap<ItInvestmentAmount, ItInvestmentAmountDto>();
+
+            CreateMap<ItOtherSourcesOfIncomeHeadDto, ItOtherSourcesOfIncomeHead>();
+            CreateMap<ItOtherSourcesOfIncomeHead, ItOtherSourcesOfIncomeHeadDto>();
+
+            CreateMap<LabourWelfareDto, LabourWelfare>();
+            CreateMap<LabourWelfare, LabourWelfareDto>();
+            CreateMap<LabourWelfare, LabourWelfarefieldResponseDto>();
+
+
+            CreateMap<EmployeePfDetailDto, EmployeePfDetail>();
+            CreateMap<EmployeePfDetail, EmployeePfDetailDto>();
+
+            CreateMap<EmployeeVpfDetailDto, EmployeeVpfDetail>();
+            CreateMap<EmployeeVpfDetail, EmployeeVpfDetailDto>();
+
 
             CreateMap<ItHouseRentRequestDto, ItHouseRent>();
             CreateMap<ItHouseRent, ItHouseRentRequestDto>();
