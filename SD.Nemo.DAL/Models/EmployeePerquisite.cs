@@ -1,14 +1,14 @@
-﻿using SD.Nemo.DAL.Migrations;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.BAL.DtoModels
-namespace SD_Nemo_API.Data
 {
     public partial class EmployeePerquisite : BaseClass
     {

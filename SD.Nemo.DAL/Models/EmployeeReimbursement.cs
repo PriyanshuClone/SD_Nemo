@@ -6,10 +6,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-<<<<<<<< HEAD:SD.Nemo.BAL/DtoModels/EmployeeReimbursementRequestDto.cs
-    public class EmployeeReimbursementRequestDto
-    {
-========
     public partial class EmployeeReimbursement
     {
         //public TblEmployeeReimbursement()
@@ -18,7 +14,6 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
->>>>>>>> 58688932b2c2dd59d7a5b025392bda72fc0136f5:SD.Nemo.DAL/Models/EmployeeReimbursement.cs
         public Guid GuidEmployeeReimbursementsId { get; set; }
         public Guid GuidReimbursementsHeadId { get; set; }
 
@@ -36,8 +31,6 @@ namespace SD_Nemo_API.Data
         public Guid? GuidRecordUpdatedBy { get; set; }
         public string? TBillNo { get; set; }
         public string? TProofImage { get; set; }
-<<<<<<<< HEAD:SD.Nemo.BAL/DtoModels/EmployeeReimbursementRequestDto.cs
-========
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual ICollection<TblReimbursementsHead> TblReimbursementsHeads { get; set; }
