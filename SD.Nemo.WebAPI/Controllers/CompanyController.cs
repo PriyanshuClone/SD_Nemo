@@ -28,11 +28,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
             if (!result.IsSuccessfulCompanyCreate) 
             {
-
-                return BadRequest(new CompanyResponseDto { Errors = result.Errors });
+                return StatusCode(500, new CompanyResponseDto { Errors = result.Errors });
+               // return BadRequest(new CompanyResponseDto { Errors = result.Errors });
+            }
+            else
+            {
+                return StatusCode(200);
             }
 
-            return StatusCode(200);
+           
 
         }
 

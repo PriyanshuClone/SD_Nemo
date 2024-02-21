@@ -22,9 +22,16 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Company> CreateCompany(Company company)
         {
-            var result =  await _SD_NemoDbContext.AddAsync(company);
-            _SD_NemoDbContext.SaveChanges();
-            return company;
+            try
+            {
+                var result = await _SD_NemoDbContext.AddAsync(company);
+                _SD_NemoDbContext.SaveChanges();
+                return company;
+            }
+            catch(Exception exp) 
+            {
+                throw exp;
+            }
         }
 
         public List<Company> CompanyList()
