@@ -128,6 +128,12 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ItOtherSourcesOfIncomeHeadDto, ItOtherSourcesOfIncomeHead>();
             CreateMap<ItOtherSourcesOfIncomeHead, ItOtherSourcesOfIncomeHeadDto>();
 
+            CreateMap<ProfessionalTaxDto, ProfessionalTax>();
+            CreateMap<ProfessionalTax, ProfessionalTaxDto>();
+
+            CreateMap<ProfessionalTaxSlabDto, ProfessionalTaxSlab>();
+            CreateMap<ProfessionalTaxSlab, ProfessionalTaxSlabDto>();
+
             CreateMap<LabourWelfareDto, LabourWelfare>();
             CreateMap<LabourWelfare, LabourWelfareDto>();
             CreateMap<LabourWelfare, LabourWelfarefieldResponseDto>();

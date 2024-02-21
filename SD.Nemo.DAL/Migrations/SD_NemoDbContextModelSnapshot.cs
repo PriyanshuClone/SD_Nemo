@@ -2128,6 +2128,56 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AddressDetailes", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("GratuituRuleId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EligibilityLimitInYears")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GratuityRuleName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("MaxGratuityAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NoOfDaysInMonth")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoOfDaysToCalculate")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.ToTable("GratuityRules", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblEmployee", b =>
                 {
                     b.Property<string>("Id")
@@ -2714,6 +2764,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("ProfessionalTax");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PayHead");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>

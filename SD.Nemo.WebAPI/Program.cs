@@ -143,6 +143,12 @@ builder.Services.AddTransient<IEmployeevpfandpfDetail_BL,EmployeevpfandpfDetail_
 
 builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail_DL>();
 
+builder.Services.AddTransient<ITax_BL, Tax_BL>();
+
+builder.Services.AddTransient<ITax_DL, Tax_DL>();
+
+
+
 builder.Services.AddTransient<IUserResolverService, UserResolverService>();
 
 builder.Services.AddTransient<IJwtUtils, JwtUtils>();
