@@ -6,6 +6,7 @@ using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -28,20 +29,26 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<CompanyResponseDto> CreateCompany(CompanyRequestDto obj_CompanyRequestDto)
         {
-            var company = _mapper.Map<Company>(obj_CompanyRequestDto);
-            var result = await _companyService_DL.CreateCompany(company);
             CompanyResponseDto companyResponseDto = new CompanyResponseDto();
-            if (result != null)
+            try
             {
-                companyResponseDto.IsSuccessfulCompanyCreate = true;
+                var company = _mapper.Map<Company>(obj_CompanyRequestDto);
+                var result = await _companyService_DL.CreateCompany(company);
+           
+                if (result != null)
+                {
+                    companyResponseDto.IsSuccessfulCompanyCreate = true;
+                }
+              
+               
             }
-            else
+            catch (Exception ex)
             {
-                companyResponseDto.Errors = new List<string>();
+                companyResponseDto.IsSuccessfulCompanyCreate = false;
+                companyResponseDto.Errors = new string[] { ex.Message.ToString() };
+               // companyResponseDto.Errors.app(new[] { ex.Message.ToString() } );
             }
-            return  companyResponseDto;
-            
-            //return new CompanyResponseDto { IsSuccessfulCompanyDetail = result.succeeded, Errors = result.Errors.Select(c => c.Description) };
+            return companyResponseDto;
         }
 
         public List<CompanyRequestDto> CompanyList()
