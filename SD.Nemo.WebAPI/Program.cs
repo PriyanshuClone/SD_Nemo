@@ -171,7 +171,9 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IUserResolverService, UserResolverService>();
 
             builder.Services.AddTransient<IJwtUtils, JwtUtils>();
+            builder.Services.AddTransient<IEmployeeGratuity_BL, EmployeeGratuity_BL>();
 
+            builder.Services.AddTransient<IEmployeeGratuity_DL, EmployeeGratuity_DL>();
 
 
 

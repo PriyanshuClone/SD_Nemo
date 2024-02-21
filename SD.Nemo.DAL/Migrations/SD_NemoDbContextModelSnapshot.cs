@@ -937,8 +937,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("DtEmployeeEsiEffectiveDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("EmployeeEsiEffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("GuidEmployeeId")
                         .HasColumnType("uniqueidentifier");
@@ -2746,6 +2747,49 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AddressDetailes", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeGratuityId");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("EmployerMaxGratuityAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("GratuituRuleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("OverrideMaxGratutityAmount")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("gratuityAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("gratuityLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("monthsServed")
+                        .HasColumnType("int");
+
+                    b.Property<int>("yearsServed")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("GratuituRuleId");
+
+                    b.ToTable("EmployeeGratuities", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3543,6 +3587,25 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBasicDetail");
 
                     b.Navigation("TblPerquisitesHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.GratuityRule", "GratuityRule")
+                        .WithMany()
+                        .HasForeignKey("GratuituRuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("GratuityRule");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>

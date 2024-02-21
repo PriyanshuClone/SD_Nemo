@@ -19,7 +19,7 @@ namespace SD_Nemo_API.Data
 
         [ForeignKey(nameof(GuidPayHeadDeductionId))]
         public PayHeadDeduction PayHeadDeduction { get; set; }
-        public DateTime DtEmployeeEsiEffectiveDate { get; set; }
+        public string EmployeeEsiEffectiveDate { get; set; }
         public bool BIncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;

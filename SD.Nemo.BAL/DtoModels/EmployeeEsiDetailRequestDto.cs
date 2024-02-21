@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid GuidEmployeeEsiDetailId { get; set; }
         public Guid GuidEmployeeId { get; set; }
         public Guid GuidPayHeadDeductionId { get; set; }
-        public DateTime DtEmployeeEsiEffectiveDate { get; set; }
+        public string EmployeeEsiEffectiveDate { get; set; }
         public bool BIncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
     }
 }

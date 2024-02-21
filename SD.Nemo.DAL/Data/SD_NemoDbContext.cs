@@ -68,6 +68,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ProfessionalTax> ProfessionalTaxes { get; set; }
         public DbSet<ProfessionalTaxSlab> ProfessionalTaxSlabs { get; set; }
         public DbSet<GratuityRule> GratuityRules { get; set; }
+        public DbSet<EmployeeGratuity> EmployeeGratuities { get; set; }
 
 
 
@@ -159,6 +160,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ItHomeLoanRepayment>().ToTable("ItHomeLoanRepayments", "dbo");
             builder.Entity<ItRentalIncome>().ToTable("ItRentalIncomes", "dbo");
             builder.Entity<GratuityRule>().ToTable("GratuityRules", "dbo");
+            builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", "dbo");
+
 
 
 

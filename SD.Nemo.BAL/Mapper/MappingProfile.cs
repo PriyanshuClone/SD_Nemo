@@ -186,6 +186,12 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<ItRentalIncomeRequestDto, ItRentalIncome>();
             CreateMap<ItRentalIncome, ItRentalIncomeRequestDto>();
+
+            CreateMap<EmployeeGratuityDto, EmployeeGratuity>();
+            CreateMap<EmployeeGratuity, EmployeeGratuityDto>();
+
+            CreateMap<EmployeeEsiDetailRequestDto, EmployeeEsiDetail>();
+            CreateMap<EmployeeEsiDetail, EmployeeEsiDetailRequestDto>();
         }
     }
 }
