@@ -364,9 +364,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("EmployeeEsiDetailsById")]
 
-        public async Task<ActionResult<EmployeeEsiDetailRequestDto>> EmployeeEsiDetailsById(Guid GuidEmployeeId)
+        public async Task<ActionResult<EmployeeEsiDetailRequestDto>> EmployeeEsiDetailsById(Guid EsiDetailsId)
         {
-            var employeeEsiDetailRequestDto = await _PayRoll_BL.EmployeeEsiDetailsById(GuidEmployeeId);
+            var employeeEsiDetailRequestDto = await _PayRoll_BL.EmployeeEsiDetailsById(EsiDetailsId);
             if (employeeEsiDetailRequestDto == null)
             {
                 return NotFound("invalid Id");

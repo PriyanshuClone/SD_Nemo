@@ -9,20 +9,25 @@ namespace SD_Nemo_API.Data
     public partial class ItRentalIncome : BaseClass
     {
         [Key]
-        public Guid GuidItRentalIncomeId { get; set; }
-        public Guid GuidUtilityFinancialYearId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("ItRentalIncomeId")]
+        public Guid Id { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
+
+        [ForeignKey(nameof(UtilityFinancialYearId))]
+        public UtilityFinancialYear UtilityFinancialYear { get; set; }
         public Guid EmployeeId { get; set; }
 
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-        public Guid GuidItHomeLoanRepaymentId { get; set; }
+        public Guid ItHomeLoanRepaymentId { get; set; }
 
-        [ForeignKey(nameof(GuidItHomeLoanRepaymentId))]
+        [ForeignKey(nameof(ItHomeLoanRepaymentId))]
         public ItHomeLoanRepayment ItHomeLoanRepayment { get; set; }
-        public string TAddress { get; set; } = null!;
+        public string Address { get; set; } = null!;
         public string AnnualRentRecd { get; set; } = null!;
-        public decimal? DMunicipalTaxesPaid { get; set; }
-        public decimal? DStandardDeductionRate { get; set; }
+        public decimal MunicipalTaxesPaid { get; set; }
+        public decimal StandardDeductionRate { get; set; }
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual ItHomeLoanRepayment GuidItHomeLoanRepayment { get; set; } = null!;

@@ -14,9 +14,9 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-        //[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        //[Column("EmployeeNomineeTypeId")]
-        public Guid EmployeeNomineeTypeId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeeNomineeTypeId")]
+        public Guid Id { get; set; }
         public string NomineeType { get; set; } = null!;
 
         //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }

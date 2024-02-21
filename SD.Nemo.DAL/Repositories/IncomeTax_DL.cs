@@ -50,7 +50,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteItHouseRent(Guid GuidItHouseRentId)
         {
-            var itHouseRent = await _SD_NemoDbContext.ItHouseRents.FirstOrDefaultAsync(x => x.GuidItHouseRentId == GuidItHouseRentId);
+            var itHouseRent = await _SD_NemoDbContext.ItHouseRents.FirstOrDefaultAsync(x => x.Id == GuidItHouseRentId);
             var result = _SD_NemoDbContext.ItHouseRents.Remove(itHouseRent);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -87,7 +87,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteItHomeLoanRepayment(Guid GuidItHomeLoanRepaymentId)
         {
-            var itHomeLoanRepayment = await _SD_NemoDbContext.ItHomeLoanRepayments.FirstOrDefaultAsync(x => x.GuidItHomeLoanRepaymentId == GuidItHomeLoanRepaymentId);
+            var itHomeLoanRepayment = await _SD_NemoDbContext.ItHomeLoanRepayments.FirstOrDefaultAsync(x => x.Id == GuidItHomeLoanRepaymentId);
             var result = _SD_NemoDbContext.ItHomeLoanRepayments.Remove(itHomeLoanRepayment);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -123,7 +123,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteItRentalIncome(Guid GuidItRentalIncomeId)
         {
-            var itRentalIncome = await _SD_NemoDbContext.ItRentalIncomes.FirstOrDefaultAsync(x => x.GuidItRentalIncomeId == GuidItRentalIncomeId);
+            var itRentalIncome = await _SD_NemoDbContext.ItRentalIncomes.FirstOrDefaultAsync(x => x.Id == GuidItRentalIncomeId);
             var result = _SD_NemoDbContext.ItRentalIncomes.Remove(itRentalIncome);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

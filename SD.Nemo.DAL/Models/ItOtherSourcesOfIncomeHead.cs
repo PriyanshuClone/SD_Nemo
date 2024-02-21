@@ -17,7 +17,6 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("ItOtherSourcesOfIncomeHeadId")]
         public Guid Id { get; set; }
-        //public Guid ItOtherSourcesOfIncomeHeadId { get; set; }
         public string OtherSourcesOfIncomeHeadName { get; set; } = null!;
 
         //public virtual ICollection<ItOtherSourcesOfIncomeAmount> TblItOtherSourcesOfIncomeAmounts { get; set; }

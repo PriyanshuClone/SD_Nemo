@@ -11,10 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class ItInvestmentOptionDto
     {
         public Guid Id { get; set; }
-        //public Guid ItInvestmentOptionsId { get; set; }
         public Guid ItInvestmentSectionsId { get; set; }
-
-        public string TInvestmentName { get; set; } = null!;
+        public string InvestmentName { get; set; } = null!;
 
     }
 }

@@ -8,10 +8,10 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeEsiDetailRequestDto
     {
-        public Guid GuidEmployeeEsiDetailId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
-        public Guid GuidPayHeadDeductionId { get; set; }
+        public Guid Id { get; set; }
+        public Guid EmployeeId { get; set; }
+        public Guid PayHeadDeductionId { get; set; }
         public string EmployeeEsiEffectiveDate { get; set; }
-        public bool BIncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
+        public bool IncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
     }
 }

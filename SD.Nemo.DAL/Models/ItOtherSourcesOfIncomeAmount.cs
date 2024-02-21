@@ -12,7 +12,6 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("ItOtherSourcesOfIncomeAmountId")]
         public Guid Id { get; set; }
-        //public Guid ItOtherSourcesOfIncomeAmountId { get; set; }
         public Guid UtilityFinancialYearId { get; set; }
         [ForeignKey(nameof(UtilityFinancialYearId))]
         public UtilityFinancialYear UtilityFinancialYear { get; set; }
@@ -24,8 +23,8 @@ namespace SD_Nemo_API.Data
         public Guid ItOtherSourcesOfIncomeHeadId { get; set; }
         [ForeignKey(nameof(ItOtherSourcesOfIncomeHeadId))]
         public ItOtherSourcesOfIncomeHead ItOtherSourcesOfIncomeHead { get; set; }
-        public decimal DOtheSourcesOfIncomeDeclaredAmount { get; set; }
-        public decimal? DOtheSourcesOfIncomeActualAmount { get; set; }
+        public decimal OtheSourcesOfIncomeDeclaredAmount { get; set; }
+        public decimal OtheSourcesOfIncomeActualAmount { get; set; }
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual ItOtherSourcesOfIncomeHead GuidItOtherSourcesOfIncomeHead { get; set; } = null!;

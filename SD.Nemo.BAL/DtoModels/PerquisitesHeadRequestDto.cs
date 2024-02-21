@@ -8,13 +8,13 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PerquisitesHeadRequestDto
     {
-        public Guid GuidPerquisitesHeadId { get; set; }
-        public string TPerquisitesHeadName { get; set; } = null!;
-        public string? TPerquisitesDisplayName { get; set; }
-        public int NStatus { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
+        public Guid Id { get; set; }
+        public string PerquisitesHeadName { get; set; } = null!;
+        public string PerquisitesDisplayName { get; set; }
+        public int Status { get; set; }
+        public string RecordUpdatedOn { get; set; }
+        public string RecordInsertedOn { get; set; }
+        public Guid RecordInsertedBy { get; set; }
+        public Guid RecordUpdatedBy { get; set; }
     }
 }

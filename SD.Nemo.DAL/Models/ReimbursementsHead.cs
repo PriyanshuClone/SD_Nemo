@@ -2,23 +2,23 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class ReimbursementsHead : BaseClass
     {
         [Key]
-        public Guid GuidReimbursementsHeadId { get; set; }
-        //public Guid GuidEmployeeReimbursementsId { get; set; }
-        public string TReimbursementHeadName { get; set; } = null!;
-        public string? TReimbursementDisplayName { get; set; }
-        public decimal DMaximumReimbursableAmount { get; set; }
-        public int NStatus { get; set; }
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
-
-        //public virtual TblEmployeeReimbursement GuidEmployeeReimbursements { get; set; } = null!;
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("ReimbursementsHeadId")]
+        public Guid Id { get; set; }
+        public string ReimbursementHeadName { get; set; } = null!;
+        public string ReimbursementDisplayName { get; set; }
+        public decimal MaximumReimbursableAmount { get; set; }
+        public int Status { get; set; }
+        public string RecordInsertedOn { get; set; }
+        public Guid RecordInsertedBy { get; set; }
+        public string RecordUpdatedOn { get; set; }
+        public Guid RecordUpdatedBy { get; set; }
     }
 }

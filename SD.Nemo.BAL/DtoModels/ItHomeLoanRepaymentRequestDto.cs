@@ -10,15 +10,15 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class ItHomeLoanRepaymentRequestDto
     {
-        public Guid GuidItHomeLoanRepaymentId { get; set; }
-        public Guid GuidUtilityFinancialYearId { get; set; }
+        public Guid Id { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
         public Guid EmployeeId { get; set; }
-        public decimal? DDeclaredPrincipalPaid { get; set; }
-        public decimal? DActualPrincipalPaid { get; set; }
-        public decimal DDeclaredInterestPaid { get; set; }
-        public decimal? DActualInterestPaid { get; set; }
-        public string TLenderName { get; set; } = null!;
-        public string TLenderPan { get; set; } = null!;
-        public bool BIsPropertySelfOccupied { get; set; }
+        public decimal DeclaredPrincipalPaid { get; set; }
+        public decimal ActualPrincipalPaid { get; set; }
+        public decimal DeclaredInterestPaid { get; set; }
+        public decimal ActualInterestPaid { get; set; }
+        public string LenderName { get; set; } = null!;
+        public string LenderPan { get; set; } = null!;
+        public bool IsPropertySelfOccupied { get; set; }
     }
 }

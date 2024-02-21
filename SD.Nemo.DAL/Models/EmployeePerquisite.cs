@@ -13,23 +13,25 @@ namespace SD.Nemo.BAL.DtoModels
     public partial class EmployeePerquisite : BaseClass
     {
         [Key]
-        public Guid GuidPerquisitesCalculationId { get; set; }
-        public Guid GuidPerquisitesHeadId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeePerquisiteId")]
+        public Guid Id { get; set; }
+        public Guid PerquisitesHeadId { get; set; }
 
-        [ForeignKey(nameof(GuidPerquisitesHeadId))]
+        [ForeignKey(nameof(PerquisitesHeadId))]
         public PerquisitesHead TblPerquisitesHead { get; set; }
         public Guid EmployeeId { get; set; }
 
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-        public decimal? DValueOfPerquisitesAsPerRule { get; set; }
-        public decimal? DAmountRecoveredFromEmployee { get; set; }
-        public decimal? DAmountChargableToTax { get; set; }
-        public int NStatus { get; set; }
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
+        public decimal ValueOfPerquisitesAsPerRule { get; set; }
+        public decimal AmountRecoveredFromEmployee { get; set; }
+        public decimal AmountChargableToTax { get; set; }
+        public int Status { get; set; }
+        public string RecordInsertedOn { get; set; }
+        public Guid RecordInsertedBy { get; set; }
+        public string RecordUpdatedOn { get; set; }
+        public Guid? RecordUpdatedBy { get; set; }
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual TblPerquisitesHead GuidPerquisitesHead { get; set; } = null!;
