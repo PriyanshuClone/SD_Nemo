@@ -655,8 +655,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("DesignationId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("EmployeeCode")
                         .IsRequired()
@@ -687,6 +687,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("CompanyBranchId");
 
                     b.HasIndex("CompanyId");
+
+                    b.HasIndex("DesignationId");
 
                     b.ToTable("EmployeeBasicDetailes", "dbo");
                 });
@@ -3152,9 +3154,17 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.Designation", "Designation")
+                        .WithMany()
+                        .HasForeignKey("DesignationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Company");
 
                     b.Navigation("CompanyBranch");
+
+                    b.Navigation("Designation");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeContactDetail", b =>
