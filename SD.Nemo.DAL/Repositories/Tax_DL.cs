@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
-    public class Tax_DL
+    public class Tax_DL : ITax_DL
     {
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         public Tax_DL(SD_NemoDbContext SD_NemoDbContext)

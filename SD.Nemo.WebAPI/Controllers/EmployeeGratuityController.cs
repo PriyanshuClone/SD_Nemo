@@ -24,7 +24,7 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _EmployeeGratuity_BL.CreateEmployeeGratuity(obj_EmployeeGratuityDto);
 
 
-            if (!result.IsSuccessfuEmployeeGratuity)
+            if (!result.IsSuccessfulEmployeeGratuity)
             {
 
                 return BadRequest(new EmployeeGratuityResponse { Errors = result.Errors });
@@ -73,6 +73,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return EmployeeGratuityToDelet;
 
         }
+
 
 
     }

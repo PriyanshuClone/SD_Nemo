@@ -12,8 +12,8 @@ using SD.Nemo.DAL.Data;
 namespace SD.Nemo.DAL.Migrations
 {
     [DbContext(typeof(SD_NemoDbContext))]
-    [Migration("20240222122105_employeeBasicDetailsUpdated2")]
-    partial class employeeBasicDetailsUpdated2
+    [Migration("20240223091445_sprintdigitech")]
+    partial class sprintdigitech
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
