@@ -1,0 +1,35 @@
+﻿using SD.Nemo.BAL.DtoModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.IService
+{
+    public interface IReimbursements_BL
+    {
+        // Reimbursements Head
+        Task<ReimbursementsHeadResponseDto> CreateReimbursementsHead(ReimbursementsHeadRequestDto UserForReimbursementsHead);
+
+        List<ReimbursementsHeadRequestDto> ReimbursementsHeadList();
+
+        Task<ReimbursementsHeadRequestDto> ReimbursementsHeadById(Guid GuidReimbursementsHeadId);
+
+        Task<ReimbursementsHeadResponseDto> ReimbursementsHeadUpdate(ReimbursementsHeadRequestDto UserForReimbursementsHead);
+
+        Task<bool> DeleteReimbursementsHead(Guid GuidReimbursementsHeadId);
+
+        // Employee Reimbursement
+
+        Task<EmployeeReimbursementResponseDto> CreateEmployeeReimbursement(EmployeeReimbursementRequestDto UserForEmployeeReimbursement);
+
+        List<EmployeeReimbursementRequestDto> EmployeeReimbursementList();
+
+        Task<EmployeeReimbursementRequestDto> EmployeeReimbursementById(Guid GuidEmployeeReimbursementsId);
+
+        Task<EmployeeReimbursementResponseDto> EmployeeReimbursementUpdate(EmployeeReimbursementRequestDto UserForEmployeeReimbursement);
+
+        Task<bool> DeleteEmployeeReimbursement(Guid GuidEmployeeReimbursementsId);
+    }
+}

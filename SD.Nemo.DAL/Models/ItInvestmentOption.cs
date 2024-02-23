@@ -22,7 +22,7 @@ namespace SD_Nemo_API.Data
 
         [ForeignKey(nameof(ItInvestmentSectionsId))]
         public ItInvestmentSection ItInvestmentSection { get; set; }
-        public string TInvestmentName { get; set; } = null!;
+        public string InvestmentName { get; set; } = null!;
 
         //public virtual ItInvestmentSection GuidItInvestmentSections { get; set; } = null!;
         //public virtual ICollection<ItInvestmentAmount> TblItInvestmentAmounts { get; set; }

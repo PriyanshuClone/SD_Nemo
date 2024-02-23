@@ -2,26 +2,29 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class PerquisitesHead : BaseClass
     {
-        public PerquisitesHead()
-        {
-            TblEmployeePerquisites = new HashSet<EmployeePerquisite>();
-        }
+        //public TblPerquisitesHead()
+        //{
+        //    TblEmployeePerquisites = new HashSet<TblEmployeePerquisite>();
+        //}
 
         [Key]
-        public Guid GuidPerquisitesHeadId { get; set; }
-        public string TPerquisitesHeadName { get; set; } = null!;
-        public string? TPerquisitesDisplayName { get; set; }
-        public int NStatus { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("PerquisitesHeadId")]
+        public Guid Id { get; set; }
+        public string PerquisitesHeadName { get; set; } = null!;
+        public string PerquisitesDisplayName { get; set; }
+        public int Status { get; set; }
+        public string RecordUpdatedOn { get; set; }
+        public string RecordInsertedOn { get; set; }
+        public Guid RecordInsertedBy { get; set; }
+        public Guid RecordUpdatedBy { get; set; }
 
-        public virtual ICollection<EmployeePerquisite> TblEmployeePerquisites { get; set; }
+        //public virtual ICollection<TblEmployeePerquisite> TblEmployeePerquisites { get; set; }
     }
 }

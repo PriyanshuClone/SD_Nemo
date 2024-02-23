@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
@@ -16,6 +17,7 @@ namespace SD.Nemo.DAL.Data
         {
             _currentUserEmail = !string.IsNullOrEmpty(userService.GetUserEmail()) ? userService.GetUserEmail() : "Anonymous";
         }
+
 
         public DbSet<TblEmployee> Employees { get; set; }
         public DbSet<IdentityRole> Roles { get; set; }
@@ -66,11 +68,29 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ProfessionalTax> ProfessionalTaxes { get; set; }
         public DbSet<ProfessionalTaxSlab> ProfessionalTaxSlabs { get; set; }
         public DbSet<GratuityRule> GratuityRules { get; set; }
+        public DbSet<EmployeeGratuity> EmployeeGratuities { get; set; }
+        public DbSet<BonusRule> BonusRules { get; set; }
 
 
 
 
 
+
+
+        public DbSet<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
+        public DbSet<EmployeeCtc> EmployeeCtcs { get; set; }
+        public DbSet<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
+        public DbSet<LeavesType> LeavesTypes { get; set; }
+        public DbSet<LeavesPolicy> LeavesPolicies { get; set; }
+        public DbSet<EmployeeAllowedLeaves> EmployeeAllowedLeaves { get; set; }
+        public DbSet<EmployeeLeavesTaken> EmployeeLeavesTakens { get; set; }
+        public DbSet<ReimbursementsHead> ReimbursementsHeads { get; set; }
+        public DbSet<EmployeeReimbursement> EmployeeReimbursements { get; set; }
+        public DbSet<PerquisitesHead> PerquisitesHeads { get; set; }
+        public DbSet<EmployeePerquisite> EmployeePerquisites { get; set; }
+        public DbSet<ItHouseRent> ItHouseRents { get; set; }
+        public DbSet<ItHomeLoanRepayment> ItHomeLoanRepayments { get; set; }
+        public DbSet<ItRentalIncome> ItRentalIncomes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -128,7 +148,24 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeePfDetail>().ToTable("EmployeePfDetails", "dbo");
             builder.Entity<ProfessionalTax>().ToTable("ProfessionalTaxes", "dbo");
             builder.Entity<ProfessionalTaxSlab>().ToTable("ProfessionalTaxSlabs", "dbo");
+            builder.Entity<EmployeeCtc>().ToTable("EmployeeCtcs", "dbo");
+            builder.Entity<EmployeeCtcDetail>().ToTable("EmployeeCtcDetails", "dbo");
+            builder.Entity<LeavesType>().ToTable("LeavesTypes", "dbo");
+            builder.Entity<LeavesPolicy>().ToTable("LeavesPolicies", "dbo");
+            builder.Entity<EmployeeAllowedLeaves>().ToTable("EmployeeAllowedLeaves", "dbo");
+            builder.Entity<EmployeeLeavesTaken>().ToTable("EmployeeLeavesTakens", "dbo");
+            builder.Entity<ReimbursementsHead>().ToTable("ReimbursementsHeads", "dbo");
+            builder.Entity<EmployeeReimbursement>().ToTable("EmployeeReimbursements", "dbo");
+            builder.Entity<PerquisitesHead>().ToTable("PerquisitesHeads", "dbo");
+            builder.Entity<EmployeePerquisite>().ToTable("EmployeePerquisites", "dbo");
+            builder.Entity<ItHouseRent>().ToTable("ItHouseRents", "dbo");
+            builder.Entity<ItHomeLoanRepayment>().ToTable("ItHomeLoanRepayments", "dbo");
+            builder.Entity<ItRentalIncome>().ToTable("ItRentalIncomes", "dbo");
             builder.Entity<GratuityRule>().ToTable("GratuityRules", "dbo");
+            builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", "dbo");
+            builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
+
+
 
 
 
@@ -153,7 +190,6 @@ namespace SD.Nemo.DAL.Data
 
         public void AddCreatedByOrUpdatedBy()
         {
-
             var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
             foreach (var entity in entities)
             {
@@ -173,10 +209,126 @@ namespace SD.Nemo.DAL.Data
                     ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
                     break;
                 }
-                
-            }
 
+            }
         }
-        
+
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+    //    public void AddCreatedByOrUpdatedBy()
+    //    {
+
+    //        var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
+    //        foreach (var entity in entities)
+    //        {
+    //            if (entity.State == EntityState.Added)
+    //            {
+    //                ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
+    //                //((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
+    //                ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+    //                //((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+    //                break;
+    //            }
+    //            else if (entity.State == EntityState.Modified)
+    //            {
+    //                //Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
+    //                Entry((BaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
+    //                ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+    //            }
+    //                       //((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+    //            //((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
+    //        }
+    //        //return base.SaveChanges();
+    //    }
+
+    //    }
+    ////public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    ////{
+    ////    OnBeforeSaving();
+    ////    return base.SaveChanges(acceptAllChangesOnSuccess);
+    ////}
+
+    ////public override async Task<int> SaveChangesAsync(
+    ////   bool acceptAllChangesOnSuccess,
+    ////   CancellationToken cancellationToken = default(CancellationToken)
+    ////)
+    ////{
+    ////    OnBeforeSaving();
+    ////    return (await base.SaveChangesAsync(acceptAllChangesOnSuccess,
+    ////                  cancellationToken));
+    ////}
+    ////        ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
+    ////        break;
+    ////    }
+
+    ////}
+
+    ////private void OnBeforeSaving()
+    ////{
+    ////    var entries = ChangeTracker.Entries();
+    ////    var utcNow = DateTime.UtcNow;
+
+    ////    foreach (var entry in entries)
+    ////    {
+    ////        // for entities that inherit from BaseEntity,
+    ////        // set UpdatedOn / CreatedOn appropriately
+    ////        if (entry.Entity is BaseEntity trackable)
+    ////        {
+    ////            switch (entry.State)
+    ////            {
+    ////                case EntityState.Modified:
+    ////                    // set the updated date to "now"
+    ////                    trackable.ModifiedDate = utcNow;
+
+    ////                    // mark property as "don't touch"
+    ////                    // we don't want to update on a Modify operation
+    ////                    entry.Property("CreatedOn").IsModified = false;
+    ////                    break;
+
+    ////                case EntityState.Added:
+    ////                    // set both updated and created date to "now"
+    ////                    trackable.CreatedDate = utcNow;
+    ////                    trackable.ModifiedDate = utcNow;
+    ////                    break;
+    ////            }
+    ////        }
+    ////    }
+    ////}
+
+
+    //public override int SaveChanges()
+    //{
+    //    var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseEntity && (x.State == EntityState.Added || x.State == EntityState.Modified));
+    //    var currentUsername = HttpContext.Connection.RemoteIpAddress != null && HttpContext.Current.User != null
+    //        ? HttpContext.Current.User.Identity.Name
+    //        : "Anonymous";
+    //    foreach (var entity in entities)
+    //    {
+    //        if (entity.State == EntityState.Added)
+    //        {
+    //            ((BaseEntity)entity.Entity).CreatedDate = DateTime.Now;
+    //            ((BaseEntity)entity.Entity).CreatedBy = currentUsername;
+    //        }
+    //        else if (entity.State == EntityState.Modified)
+    //        {
+    //            ((BaseEntity)entity.Entity).ModifiedDate = DateTime.Now;
+    //            ((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
+    //        }
+
+    //    }
+    //    return base.SaveChanges();
+        
+    
+
+

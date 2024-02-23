@@ -2,30 +2,34 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class ItHomeLoanRepayment : BaseClass
     {
-        public ItHomeLoanRepayment()
-        {
-            TblItRentalIncomes = new HashSet<ItRentalIncome>();
-        }
-
         [Key]
-        public Guid GuidItHomeLoanRepaymentId { get; set; }
-        public Guid GuidUtilityFinancialYearId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
-        public decimal? DDeclaredPrincipalPaid { get; set; }
-        public decimal? DActualPrincipalPaid { get; set; }
-        public decimal DDeclaredInterestPaid { get; set; }
-        public decimal? DActualInterestPaid { get; set; }
-        public string TLenderName { get; set; } = null!;
-        public string TLenderPan { get; set; } = null!;
-        public bool BIsPropertySelfOccupied { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("ItHomeLoanRepaymentId")]
+        public Guid Id { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
 
-        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual UtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
-        public virtual ICollection<ItRentalIncome> TblItRentalIncomes { get; set; }
+        [ForeignKey(nameof(UtilityFinancialYearId))]
+        public UtilityFinancialYear UtilityFinancialYear { get; set; }
+        public Guid EmployeeId { get; set; }
+
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public decimal DeclaredPrincipalPaid { get; set; }
+        public decimal ActualPrincipalPaid { get; set; }
+        public decimal DeclaredInterestPaid { get; set; }
+        public decimal ActualInterestPaid { get; set; }
+        public string LenderName { get; set; } = null!;
+        public string LenderPan { get; set; } = null!;
+        public bool IsPropertySelfOccupied { get; set; }
+
+        //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        //public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
+        //public virtual ICollection<TblItRentalIncome> TblItRentalIncomes { get; set; }
     }
 }

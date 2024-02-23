@@ -2,17 +2,26 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class EmployeeEsiDetail : BaseClass
     {
         [Key]
-        public Guid GuidEmployeeEsiDetailsId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
-        public Guid GuidPayHeadDeductionId { get; set; }
-        public DateTime DtEmployeeEsiEffectiveDate { get; set; }
-        public bool BIncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeeEsiDetailId")]
+        public Guid Id { get; set; }
+        public Guid EmployeeId { get; set; }
+
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public Guid PayHeadDeductionId { get; set; }
+
+        [ForeignKey(nameof(PayHeadDeductionId))]
+        public PayHeadDeduction PayHeadDeduction { get; set; }
+        public string EmployeeEsiEffectiveDate { get; set; }
+        public bool IncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual PayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;

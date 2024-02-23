@@ -31,7 +31,7 @@ namespace SD_Nemo_API.Data
         public bool IncludeEdliInCtcCompanyValue { get; set; }
         public bool IncludePfAdminChargesInCtcCompanyValue { get; set; }
         public bool OverridePfEmployeeLevel { get; set; }
-        public decimal? PfsalaryLimit { get; set; }
+        public decimal PfsalaryLimit { get; set; }
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }

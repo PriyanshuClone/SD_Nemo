@@ -2,25 +2,31 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
     public partial class ItHouseRent : BaseClass
     {
         [Key]
-        public Guid GuidItHouseRentId { get; set; }
-        public Guid GuidUtilityFinancialYearId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
-        public DateTime DtRentalPeriodFrom { get; set; }
-        public DateTime? DRentalPeriodTo { get; set; }
-        public decimal DDeclaredRentPerMonth { get; set; }
-        public decimal? DActualRentPaid { get; set; }
-        public string TAddress { get; set; } = null!;
-        public string TLandlordName { get; set; } = null!;
-        public string TLandlordPan { get; set; } = null!;
-        public bool BMetroOrNonMetroCity { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("ItHouseRentId")]
+        public Guid Id { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
+        public Guid EmployeeId { get; set; }
 
-        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual UtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public string RentalPeriodFrom { get; set; }
+        public string RentalPeriodTo { get; set; }
+        public decimal DeclaredRentPerMonth { get; set; }
+        public decimal ActualRentPaid { get; set; }
+        public string Address { get; set; } = null!;
+        public string LandlordName { get; set; } = null!;
+        public string LandlordPan { get; set; } = null!;
+        public bool MetroOrNonMetroCity { get; set; }
+
+        //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        //public virtual TblUtilityFinancialYear GuidUtilityFinancialYear { get; set; } = null!;
     }
 }

@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
 
         public Guid Id { get; set; }
-        public string TInvestmentSectionName { get; set; } = null!;
+        public string InvestmentSectionName { get; set; } = null!;
 
     }
 }

@@ -1,7 +1,9 @@
-﻿using SD.Nemo.DAL.Models;
+﻿//using SD.Nemo.DAL.Migrations;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
@@ -13,10 +15,14 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-        public Guid GuidLeavesPolicyId { get; set; }
-        public Guid GuidLeavesTypeId { get; set; }
-        public int NNoOfLeavesAllowed { get; set; }
-        public string TFrequency { get; set; } = null!;
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public Guid LeavesPolicyId { get; set; }
+        public Guid LeavesTypeId { get; set; }
+
+        [ForeignKey(nameof(LeavesTypeId))]
+        public LeavesType LeavesType { get; set; }
+        public int NoOfLeavesAllowed { get; set; }
+        public string Frequency { get; set; } = null!;
 
         //public virtual LeavesType GuidLeavesType { get; set; } = null!;
         //public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }

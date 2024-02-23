@@ -17,8 +17,7 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("ItInvestmentSectionsId")]
         public Guid Id { get; set; }
-        //public Guid ItInvestmentSectionsId { get; set; }
-        public string TInvestmentSectionName { get; set; } = null!;
+        public string InvestmentSectionName { get; set; } = null!;
 
         //public virtual ICollection<ItInvestmentOption> TblItInvestmentOptions { get; set; }
     }

@@ -6,10 +6,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SD_Nemo_API.Data;
+using SD.Nemo.DAL.Repositories;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class EmployeeGratuity
+    public class EmployeeGratuity : BaseClass
     {
 
         [Key]
@@ -19,10 +20,14 @@ namespace SD.Nemo.DAL.Models
 
         [Required]
         public decimal gratuityLimit { get; set; }
+        public decimal gratuityAmount { get; set; }
+        public decimal EmployerMaxGratuityAmount { get; set; }
         public int yearsServed { get; set; }
         public int monthsServed { get; set; }
         public decimal gratuityAmount { get; set; }
         public bool OverrideMaxGratutityAmount { get; set; }
+        public int Status { get; set; }
+
 
         public decimal EmployerMaxGratuityAmount { get; set; }
         public Guid EmployeeId { get; set; }

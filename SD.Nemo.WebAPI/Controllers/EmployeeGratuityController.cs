@@ -24,7 +24,7 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _EmployeeGratuity_BL.CreateEmployeeGratuity(obj_EmployeeGratuityDto);
 
 
-            if (!result.IsSuccessfulEmployeeGratuity)
+            if (!result.IsSuccessfuEmployeeGratuity)
             {
 
                 return BadRequest(new EmployeeGratuityResponse { Errors = result.Errors });

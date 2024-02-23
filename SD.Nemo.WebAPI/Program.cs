@@ -14,134 +14,159 @@ using SD.Nemo.DAL.Repositories;
 using System.Text;
 using WebApi.Authorization;
 
-var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
-
-builder.Services.AddDbContext<SD_NemoDbContext>(options =>
-    options.UseSqlServer(connectionString));
-
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
-
-builder.Services.AddIdentity<TblEmployee, IdentityRole>() 
-.AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
-
-// Adding Authentication
-builder.Services.AddAuthentication(options =>
+namespace SD.Nemo.WebAPI
 {
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-})// Adding Jwt Bearer
-.AddJwtBearer(options =>
-{
-    options.SaveToken = true;
-    options.RequireHttpsMetadata = false;
-    options.TokenValidationParameters = new TokenValidationParameters()
+    public class Program
     {
-        ValidateIssuer = false,
-        ValidateAudience = false,
-       // ValidAudience = "Sprint-digitech-client",
-       // ValidIssuer = "microsoft-identity",
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes("this is my custom Secret key for authentication"))
-    };
-});
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+            var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
 
-// Add services to the container.
-// Auto Mapper Configurations
-var mappingConfig = new MapperConfiguration(mc =>
-{
-    mc.AddProfile(new MappingProfile());
-});
+            builder.Services.AddDbContext<SD_NemoDbContext>(options =>
+                options.UseSqlServer(connectionString));
 
-IMapper mapper = mappingConfig.CreateMapper();
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
-builder.Services.AddSingleton(mapper);
+            builder.Services.AddIdentity<TblEmployee, IdentityRole>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
 
-builder.Services.AddTransient<IAccountService_BL, AccountService_BL>();
+            // Adding Authentication
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })// Adding Jwt Bearer
+            .AddJwtBearer(options =>
+            {
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = false;
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    // ValidAudience = "Sprint-digitech-client",
+                    // ValidIssuer = "microsoft-identity",
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes("this is my custom Secret key for authentication"))
+                };
+            });
 
-builder.Services.AddTransient<IAccountService_DL, AccountService_DL>();
-builder.Services.AddTransient<ICompanyService_BL, CompanyService_BL>();
-
-builder.Services.AddTransient<ICompanyService_DL, CompanyService_DL>();
-
-builder.Services.AddTransient<ICompanyBranchService_BL, CompanyBranchService_BL>();
-
-builder.Services.AddTransient<ICompanyBranchService_DL, CompanyBranchService_DL>();
-builder.Services.AddTransient<IEmployeeService_BL, EmployeeService_BL>();
-
-builder.Services.AddTransient<IEmployeeService_DL, EmployeeService_DL>();
-
-builder.Services.AddTransient<IAddressDetail_BL, AddressDetail_BL>();
-
-builder.Services.AddTransient<IAddressDetail_DL, AddressDetail_DL>();
-
-
-builder.Services.AddTransient<IDesignation_BL ,Designation_BL > ();
-
-builder.Services.AddTransient<IDesignation_DL, Designation_DL>();
-
-
-builder.Services.AddTransient<ICompanyStatutoryIdentity_BL, CompanyStatutoryIdentity_BL>();
-
-builder.Services.AddTransient<ICompanyStatutoryIdentity_DL, CompanyStatutoryIdentity_DL>();
-
-builder.Services.AddTransient<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
-
-builder.Services.AddTransient<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
-
-builder.Services.AddTransient<IPayRoll_BL, PayRoll_BL>();
-
-builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
-
-builder.Services.AddTransient<IPayRollNew_BL, PayRollNew_BL>();
-
-builder.Services.AddTransient<IPayHead_DL, PayHead_DL>();
-builder.Services.AddTransient<IPayHeadTemplate_DL, PayHeadTemplate_DL>();
-builder.Services.AddTransient<IPayHeadTemplateDetail_DL, PayHeadTemplateDetail_DL>();
-
-builder.Services.AddTransient<IItPreviousEmployment_BL, ItPreviousEmployment_BL>();
-
-builder.Services.AddTransient<IItPreviousEmployment_DL, ItPreviousEmployment_DL>();
-
-builder.Services.AddTransient<IUtilityFinancialYear_BL, UtilityFinancialYear_BL>();
-
-builder.Services.AddTransient<IUtilityFinancialYear_DL, UtilityFinancialYear_DL>();
-
-builder.Services.AddTransient<ICompanyTaxDeductor_BL, CompanyTaxDeductor_BL>();
-
-builder.Services.AddTransient<ICompanyTaxDeductor_DL, CompanyTaxDeductor_DL>();
-
-builder.Services.AddTransient<IEmployeeNomineeCommon_BL, EmployeeNomineeCommon_BL>();
-builder.Services.AddTransient<IEmployeeNominee_DL, EmployeeNominee_DL>();
-
-builder.Services.AddTransient<IEmployeeNomineeType_DL, EmployeeNomineeType_DL>();
-
-builder.Services.AddTransient<IEsirule_BL, Esirule_BL>();
-
-builder.Services.AddTransient<IEsirule_DL, Esirule_DL>();
+            // Add services to the container.
+            // Auto Mapper Configurations
+            var mappingConfig = new MapperConfiguration(mc =>
+            {
+                mc.AddProfile(new MappingProfile());
+            });
 
 
-builder.Services.AddTransient<IPfrule_BL, Pfrule_BL>();
+            IMapper mapper = mappingConfig.CreateMapper();
 
-builder.Services.AddTransient<IPfrule_DL, Pfrule_DL>();
+            builder.Services.AddSingleton(mapper);
 
-builder.Services.AddTransient<ILoan_BL, Loan_BL>();
+            builder.Services.AddTransient<IAccountService_BL, AccountService_BL>();
 
-builder.Services.AddTransient<ILoan_DL, Loan_DL>();
+            builder.Services.AddTransient<IAccountService_DL, AccountService_DL>();
+            builder.Services.AddTransient<ICompanyService_BL, CompanyService_BL>();
 
-builder.Services.AddTransient<IDepartment_BL, Department_BL>();
+            builder.Services.AddTransient<ICompanyService_DL, CompanyService_DL>();
 
-builder.Services.AddTransient<IDepartment_DL, Department_DL>();
-builder.Services.AddTransient<IItInvestment_BL, ItInvestment_BL>();
+            builder.Services.AddTransient<ICompanyBranchService_BL, CompanyBranchService_BL>();
 
-builder.Services.AddTransient<IItInvestment_DL, ItInvestment_DL>();
+            builder.Services.AddTransient<ICompanyBranchService_DL, CompanyBranchService_DL>();
+            builder.Services.AddTransient<IEmployeeService_BL, EmployeeService_BL>();
 
-builder.Services.AddTransient<ILabourWelfare_BL, LabourWelfare_BL>();
+            builder.Services.AddTransient<IEmployeeService_DL, EmployeeService_DL>();
 
-builder.Services.AddTransient<ILabourWelfare_DL, LabourWelfare_DL>();
-builder.Services.AddTransient<IEmployeevpfandpfDetail_BL,EmployeevpfandpfDetail_BL>();
+            builder.Services.AddTransient<IAddressDetail_BL, AddressDetail_BL>();
 
-builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail_DL>();
+            builder.Services.AddTransient<IAddressDetail_DL, AddressDetail_DL>();
+
+
+            builder.Services.AddTransient<IDesignation_BL, Designation_BL>();
+
+            builder.Services.AddTransient<IDesignation_DL, Designation_DL>();
+
+
+            builder.Services.AddTransient<ICompanyStatutoryIdentity_BL, CompanyStatutoryIdentity_BL>();
+
+            builder.Services.AddTransient<ICompanyStatutoryIdentity_DL, CompanyStatutoryIdentity_DL>();
+
+            builder.Services.AddTransient<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
+
+            builder.Services.AddTransient<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
+
+            builder.Services.AddTransient<ILeaves_BL, Leaves_BL>();
+
+            builder.Services.AddTransient<ILeaves_DL, Leaves_DL>();
+
+
+            builder.Services.AddTransient<IReimbursements_BL, Reimbursements_BL>();
+
+            builder.Services.AddTransient<IReimbursements_DL, Reimbursements_DL>();
+
+            builder.Services.AddTransient<IPerquisites_BL, Perquisites_BL>();
+
+            builder.Services.AddTransient<IPerquisites_DL, Perquisites_DL>();
+
+            builder.Services.AddTransient<I_IncomeTax_BL, IncomeTax_BL>();
+
+            builder.Services.AddTransient<I_IncomeTax_DL, IncomeTax_DL>();
+
+            builder.Services.AddTransient<IPayRoll_BL, PayRoll_BL>();
+
+            builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
+
+            builder.Services.AddTransient<IPayRollNew_BL, PayRollNew_BL>();
+
+            builder.Services.AddTransient<IPayHead_DL, PayHead_DL>();
+            builder.Services.AddTransient<IPayHeadTemplate_DL, PayHeadTemplate_DL>();
+            builder.Services.AddTransient<IPayHeadTemplateDetail_DL, PayHeadTemplateDetail_DL>();
+
+            builder.Services.AddTransient<IItPreviousEmployment_BL, ItPreviousEmployment_BL>();
+
+            builder.Services.AddTransient<IItPreviousEmployment_DL, ItPreviousEmployment_DL>();
+
+            builder.Services.AddTransient<IUtilityFinancialYear_BL, UtilityFinancialYear_BL>();
+
+            builder.Services.AddTransient<IUtilityFinancialYear_DL, UtilityFinancialYear_DL>();
+
+            builder.Services.AddTransient<ICompanyTaxDeductor_BL, CompanyTaxDeductor_BL>();
+
+            builder.Services.AddTransient<ICompanyTaxDeductor_DL, CompanyTaxDeductor_DL>();
+
+            builder.Services.AddTransient<IEmployeeNomineeCommon_BL, EmployeeNomineeCommon_BL>();
+            builder.Services.AddTransient<IEmployeeNominee_DL, EmployeeNominee_DL>();
+
+            builder.Services.AddTransient<IEmployeeNomineeType_DL, EmployeeNomineeType_DL>();
+
+            builder.Services.AddTransient<IEsirule_BL, Esirule_BL>();
+
+            builder.Services.AddTransient<IEsirule_DL, Esirule_DL>();
+
+
+            builder.Services.AddTransient<IPfrule_BL, Pfrule_BL>();
+
+            builder.Services.AddTransient<IPfrule_DL, Pfrule_DL>();
+
+            builder.Services.AddTransient<ILoan_BL, Loan_BL>();
+
+            builder.Services.AddTransient<ILoan_DL, Loan_DL>();
+
+            builder.Services.AddTransient<IDepartment_BL, Department_BL>();
+
+            builder.Services.AddTransient<IDepartment_DL, Department_DL>();
+            builder.Services.AddTransient<IItInvestment_BL, ItInvestment_BL>();
+
+            builder.Services.AddTransient<IItInvestment_DL, ItInvestment_DL>();
+
+            builder.Services.AddTransient<ILabourWelfare_BL, LabourWelfare_BL>();
+
+            builder.Services.AddTransient<ILabourWelfare_DL, LabourWelfare_DL>();
+            builder.Services.AddTransient<IEmployeevpfandpfDetail_BL, EmployeevpfandpfDetail_BL>();
+
+            builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail_DL>();
 
 builder.Services.AddTransient<ITax_BL, Tax_BL>();
 
@@ -151,7 +176,10 @@ builder.Services.AddTransient<ITax_DL, Tax_DL>();
 
 builder.Services.AddTransient<IUserResolverService, UserResolverService>();
 
-builder.Services.AddTransient<IJwtUtils, JwtUtils>();
+            builder.Services.AddTransient<IJwtUtils, JwtUtils>();
+            builder.Services.AddTransient<IEmployeeGratuity_BL, EmployeeGratuity_BL>();
+
+            builder.Services.AddTransient<IEmployeeGratuity_DL, EmployeeGratuity_DL>();
 
 
 
@@ -161,39 +189,54 @@ builder.Services.AddTransient<IJwtUtils, JwtUtils>();
 
 
 
+            builder.Services.AddSingleton<JwtOptions>();
 
-builder.Services.AddSingleton<JwtOptions>();
+            builder.Services.AddControllers();
 
-builder.Services.AddControllers();
-
-//IHttpContextAccessor register
-builder.Services.AddHttpContextAccessor();
+            //IHttpContextAccessor register
+            builder.Services.AddHttpContextAccessor();
 
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 
-var app = builder.Build();
+            var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
+
+            app.UseCors(option => option.AllowAnyOrigin()
+                                         .AllowAnyHeader()
+                                          .AllowAnyMethod());
+
+            app.UseAuthentication();
+
+            app.UseAuthorization();
+
+            // custom jwt auth middleware
+            app.UseMiddleware<JwtMiddleware>();
+
+            app.MapControllers();
+
+            //using (var scope = app.Services.CreateScope())
+            //{
+            //    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+            //    var roles = new[] { "Admin", "Manager", "Member" };
+
+            //    foreach (var role in roles)
+            //    {
+            //        if (!await roleManager.RoleExistsAsync(role))
+            //            await roleManager.CreateAsync(new IdentityRole(role));
+            //    }
+            //}
+
+            app.Run();
+        }
+    }
 }
-
-app.UseCors(option => option.AllowAnyOrigin()
-                             .AllowAnyHeader()
-                              .AllowAnyMethod());
-
-app.UseAuthentication();
-
-app.UseAuthorization();
-
-// custom jwt auth middleware
-app.UseMiddleware<JwtMiddleware>();
-
-app.MapControllers();
-
-app.Run();

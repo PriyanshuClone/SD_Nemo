@@ -2,30 +2,31 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeReimbursement : BaseClass
+    public partial class EmployeeReimbursement
     {
-        public EmployeeReimbursement()
-        {
-            TblReimbursementsHeads = new HashSet<ReimbursementsHead>();
-        }
-
         [Key]
-        public Guid GuidEmployeeReimbursementsId { get; set; }
-        public Guid GuidReimbursementsHeadId { get; set; }
-        public Guid GuidEmployeeId { get; set; }
-        public decimal DReimbursementAmount { get; set; }
-        public int NStatus { get; set; }
-        public DateTime DtRecordInsertedOn { get; set; }
-        public Guid GuidRecordInsertedBy { get; set; }
-        public DateTime? DtRecordUpdatedOn { get; set; }
-        public Guid? GuidRecordUpdatedBy { get; set; }
-        public string? TBillNo { get; set; }
-        public string? TProofImage { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeeReimbursementId")]
+        public Guid Id { get; set; }
+        public Guid ReimbursementsHeadId { get; set; }
 
-        public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        public virtual ICollection<ReimbursementsHead> TblReimbursementsHeads { get; set; }
+        [ForeignKey(nameof(ReimbursementsHeadId))]
+        public ReimbursementsHead ReimbursementsHead { get; set; }
+        public Guid EmployeeId { get; set; }
+
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public decimal ReimbursementAmount { get; set; }
+        public int Status { get; set; }
+        public string RecordInsertedOn { get; set; }
+        public Guid RecordInsertedBy { get; set; }
+        public string RecordUpdatedOn { get; set; }
+        public Guid RecordUpdatedBy { get; set; }
+        public string BillNo { get; set; }
+        public string ProofImage { get; set; }
     }
 }

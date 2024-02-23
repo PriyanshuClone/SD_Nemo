@@ -29,6 +29,44 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
 
+            CreateMap<EmployeeCtcRequestDto, EmployeeCtc>();
+            CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
+
+            CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+
+            CreateMap<CtcCommon, EmployeeCtcDetail>();
+            CreateMap<EmployeeCtcDetail, CtcCommon>();
+
+            CreateMap<CtcCommon, EmployeeCtc>();
+            CreateMap<EmployeeCtc, CtcCommon>();
+            //CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+
+            CreateMap<LeavesTypeRequestDto, LeavesType>();
+            CreateMap<LeavesType, LeavesTypeRequestDto>();
+
+            CreateMap<LeavesPolicyRequestDto, LeavesPolicy>();
+            CreateMap<LeavesPolicy, LeavesPolicyRequestDto>();
+
+
+            CreateMap<EmployeeAllowedLeavesRequestDto, EmployeeAllowedLeaves>();
+            CreateMap<EmployeeAllowedLeaves, EmployeeAllowedLeavesRequestDto>();
+
+            CreateMap<EmployeeLeavesTakenRequestDto, EmployeeLeavesTaken>();
+            CreateMap<EmployeeLeavesTaken, EmployeeLeavesTakenRequestDto>();
+
+            CreateMap<ReimbursementsHeadRequestDto, ReimbursementsHead>();
+            CreateMap<ReimbursementsHead, ReimbursementsHeadRequestDto>();
+
+            CreateMap<EmployeeReimbursementRequestDto, EmployeeReimbursement>();
+            CreateMap<EmployeeReimbursement, EmployeeReimbursementRequestDto>();
+
+            CreateMap<PerquisitesHeadRequestDto, PerquisitesHead>();
+            CreateMap<PerquisitesHead, PerquisitesHeadRequestDto>();
+
+            CreateMap<EmployeePerquisiteRequestDto, EmployeePerquisite>();
+            CreateMap<EmployeePerquisite, EmployeePerquisiteRequestDto>();
+
             CreateMap<EmployeeContactDetailDto, EmployeeContactDetail>();
             CreateMap<EmployeeContactDetail, EmployeeContactDetailDto>();
 
@@ -145,6 +183,21 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeVpfDetailDto, EmployeeVpfDetail>();
             CreateMap<EmployeeVpfDetail, EmployeeVpfDetailDto>();
 
+
+            CreateMap<ItHouseRentRequestDto, ItHouseRent>();
+            CreateMap<ItHouseRent, ItHouseRentRequestDto>();
+
+            CreateMap<ItHomeLoanRepaymentRequestDto, ItHomeLoanRepayment>();
+            CreateMap<ItHomeLoanRepayment, ItHomeLoanRepaymentRequestDto>();
+
+            CreateMap<ItRentalIncomeRequestDto, ItRentalIncome>();
+            CreateMap<ItRentalIncome, ItRentalIncomeRequestDto>();
+
+            CreateMap<EmployeeGratuityDto, EmployeeGratuity>();
+            CreateMap<EmployeeGratuity, EmployeeGratuityDto>();
+
+            CreateMap<EmployeeEsiDetailRequestDto, EmployeeEsiDetail>();
+            CreateMap<EmployeeEsiDetail, EmployeeEsiDetailRequestDto>();
         }
     }
 }

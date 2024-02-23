@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -23,6 +24,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal EmployerMaxGratuityAmount { get; set; }
         public Guid EmployeeId { get; set; }
         public Guid GratuituRuleId { get; set; }
+        public int Status { get; set; }
 
     }
 }

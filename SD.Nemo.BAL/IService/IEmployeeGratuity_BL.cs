@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeGratuityDto> EmployeeGratuityList();
 
-        Task<EmployeeGratuityDto> EmployeeGratuityById(Guid guidCompanyId);
+        Task<EmployeeGratuityDto> EmployeeGratuityById(Guid guidEmployeeGratuityId);
 
         Task<EmployeeGratuityResponse> EmployeeGratuityUpdate(EmployeeGratuityDto UserForEmployeeGratuity);
 

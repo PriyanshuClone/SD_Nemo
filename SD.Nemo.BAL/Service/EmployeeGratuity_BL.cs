@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
@@ -11,8 +12,9 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class EmployeeGratuity_BL
+    public class EmployeeGratuity_BL : IEmployeeGratuity_BL
     {
+
         private readonly IEmployeeGratuity_DL _EmployeeGratuity_DL;
         private readonly IMapper _mapper;
 
@@ -23,14 +25,14 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
-        public async Task<EmployeeGratuityResponse> CreateCompany(EmployeeGratuityDto obj_EmployeeGratuityDto)
+        public async Task<EmployeeGratuityResponse> CreateEmployeeGratuity(EmployeeGratuityDto obj_EmployeeGratuityDto)
         {
             var employeeGratuity = _mapper.Map<EmployeeGratuity>(obj_EmployeeGratuityDto);
-            var result = await _EmployeeGratuity_DL.CreateCompany(employeeGratuity);
+            var result = await _EmployeeGratuity_DL.CreateEmployeeGratuity(employeeGratuity);
             EmployeeGratuityResponse employeeGratuityResponse = new EmployeeGratuityResponse();
             if (result != null)
             {
-                employeeGratuityResponse.IsSuccessfulEmployeeGratuity = true;
+                employeeGratuityResponse.IsSuccessfuEmployeeGratuity = true;
             }
             else
             {
@@ -40,45 +42,41 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<CompanyRequestDto> CompanyList()
+        public List<EmployeeGratuityDto> EmployeeGratuityList()
         {
-            List<Company> Companyfromdb = _companyService_DL.CompanyList();
-            List<CompanyRequestDto> companyRequestDtos = _mapper.Map<List<CompanyRequestDto>>(Companyfromdb);
-            return companyRequestDtos;
+            List<EmployeeGratuity> EmployeeGratuityfromdb = _EmployeeGratuity_DL.EmployeeGratuityList();
+            List<EmployeeGratuityDto> employeeGratuityDtos = _mapper.Map<List<EmployeeGratuityDto>>(EmployeeGratuityfromdb);
+            return employeeGratuityDtos;
         }
 
-        public async Task<CompanyRequestDto> CompanyById(Guid guidCompanyId)
+        public async Task<EmployeeGratuityDto> EmployeeGratuityById(Guid guidEmployeeGratuityId)
         {
-            var companyrequest = await _companyService_DL.CompanyById(guidCompanyId);
-            CompanyRequestDto companyRequestDto = _mapper.Map<CompanyRequestDto>(companyrequest);
-            return companyRequestDto;
+            var EmployeeGratuity = await _EmployeeGratuity_DL.EmployeeGratuityById(guidEmployeeGratuityId);
+            EmployeeGratuityDto employeeGratuityDto = _mapper.Map<EmployeeGratuityDto>(EmployeeGratuity);
+            return employeeGratuityDto;
         }
 
-        public async Task<CompanyResponseDto> CompanyUpdate(CompanyRequestDto companyRequestDto)
+        public async Task<EmployeeGratuityResponse> EmployeeGratuityUpdate(EmployeeGratuityDto employeeGratuityDto)
         {
-            //_companyService_DL.CompanyUpdate = EntityState.Modified;
-            Company company = _mapper.Map<Company>(companyRequestDto);
+            EmployeeGratuity employeeGratuity = _mapper.Map<EmployeeGratuity>(employeeGratuityDto);
 
-            var result = await _companyService_DL.CompanyUpdate(company);
-            CompanyResponseDto companyResponseDto = new CompanyResponseDto();
+            var result = await _EmployeeGratuity_DL.EmployeeGratuityUpdate(employeeGratuity);
+            EmployeeGratuityResponse employeeGratuityResponse = new EmployeeGratuityResponse();
             if (result != null)
             {
-                companyResponseDto.IsSuccessfulCompanyCreate = true;
+                employeeGratuityResponse.IsSuccessfuEmployeeGratuity = true;
             }
             else
             {
-                companyResponseDto.Errors = new List<string>();
+                employeeGratuityResponse.Errors = new List<string>();
             }
-            return companyResponseDto;
+            return employeeGratuityResponse;
         }
 
-        public async Task<bool> DeleteCompany(Guid guidCompanyId)
+        public async Task<bool> DeleteEmployeeGratuity(Guid guidEmployeeGratuityId)
         {
-            var CompanyToDelet = await _companyService_DL.DeleteCompany(guidCompanyId);
-            return CompanyToDelet != null;
-
-            //   _companyservice_DL.Remove(CompanyToDelet);
-            //await _companyService_DL.SaveChangesAsync();
+            var EmployeeGratuityToDelet = await _EmployeeGratuity_DL.DeleteEmployeeGratuity(guidEmployeeGratuityId);
+            return EmployeeGratuityToDelet != null;
         }
     }
 }

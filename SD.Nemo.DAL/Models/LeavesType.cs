@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
@@ -13,9 +14,10 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-        public Guid GuidLeavesTypeId { get; set; }
-        public string TLeaveTypeName { get; set; } = null!;
-        public string TLeaveDisplayname { get; set; } = null!;
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public Guid LeavesTypeId { get; set; }
+        public string LeaveTypeName { get; set; } = null!;
+        public string LeaveDisplayname { get; set; } = null!;
 
         //public virtual ICollection<TblLeavesPolicy> TblLeavesPolicies { get; set; }
     }
