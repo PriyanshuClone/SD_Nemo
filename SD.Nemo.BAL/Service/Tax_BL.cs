@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD_Nemo_API.Data;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class Tax_BL
+    public class Tax_BL : ITax_BL
     {
 
         private readonly ITax_DL _Tax_DL;
