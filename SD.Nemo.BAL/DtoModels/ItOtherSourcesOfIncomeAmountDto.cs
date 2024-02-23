@@ -11,13 +11,11 @@ namespace SD.Nemo.BAL.DtoModels
     public class ItOtherSourcesOfIncomeAmountDto
     {
         public Guid Id { get; set; }
-        //public Guid ItOtherSourcesOfIncomeAmountId { get; set; }
         public Guid UtilityFinancialYearId { get; set; }
         public Guid EmployeeId { get; set; }
         public Guid ItOtherSourcesOfIncomeHeadId { get; set; }
-      
-        public decimal DOtheSourcesOfIncomeDeclaredAmount { get; set; }
-        public decimal? DOtheSourcesOfIncomeActualAmount { get; set; }
+        public decimal OtheSourcesOfIncomeDeclaredAmount { get; set; }
+        public decimal OtheSourcesOfIncomeActualAmount { get; set; }
 
     }
 }

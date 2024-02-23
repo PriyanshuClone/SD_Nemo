@@ -40,7 +40,9 @@ namespace SD_Nemo_API.Data
         [Required]
         public string? EmployeeCode { get; set; }
         //public Guid? GuidUserId { get; set; }
-        public int DesignationId { get; set; }
+        public Guid DesignationId { get; set; }
+        [ForeignKey(nameof(DesignationId))]
+        public Designation Designation { get; set; }
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }
@@ -58,10 +60,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch CompanyBranch { get; set; }
 
-
-        //public int NDepartmentId { get; set; }
         //public Guid? GuidContactId { get; set; }
-        //public Guid? GuidCompanyBranchId { get; set; }
 
 
         //public virtual Company GuidCompany { get; set; } = null!;

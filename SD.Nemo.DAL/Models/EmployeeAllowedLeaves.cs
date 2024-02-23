@@ -1,4 +1,4 @@
-﻿//using SD.Nemo.DAL.Migrations;
+﻿using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeAllowedLeaves
+    public partial class EmployeeAllowedLeaves : BaseClass
     {
         //public TblEmployeeAllowedLeave()
         //{
@@ -15,8 +15,9 @@ namespace SD_Nemo_API.Data
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("EmployeeAllowedLeavesId")]
 
-        public Guid EmployeeAllowedLeavesId { get; set; }
+        public Guid Id { get; set; }
         public Guid LeavesPolicyId { get; set; }
 
         [ForeignKey(nameof(LeavesPolicyId))]

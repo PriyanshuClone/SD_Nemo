@@ -48,7 +48,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeletePerquisitesHead(Guid GuidPerquisitesHeadId)
         {
-            var PerquisitesHead = await _SD_NemoDbContext.PerquisitesHeads.FirstOrDefaultAsync(x => x.GuidPerquisitesHeadId == GuidPerquisitesHeadId);
+            var PerquisitesHead = await _SD_NemoDbContext.PerquisitesHeads.FirstOrDefaultAsync(x => x.Id == GuidPerquisitesHeadId);
             var result = _SD_NemoDbContext.PerquisitesHeads.Remove(PerquisitesHead);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -86,7 +86,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeePerquisite(Guid GuidPerquisitesCalculationId)
         {
-            var employeePerquisite = await _SD_NemoDbContext.EmployeePerquisites.FirstOrDefaultAsync(x => x.GuidPerquisitesCalculationId == GuidPerquisitesCalculationId);
+            var employeePerquisite = await _SD_NemoDbContext.EmployeePerquisites.FirstOrDefaultAsync(x => x.Id == GuidPerquisitesCalculationId);
             var result = _SD_NemoDbContext.EmployeePerquisites.Remove(employeePerquisite);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

@@ -12,7 +12,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid Id { get; set; }
         public string? EmployeeCode { get; set; }
         public string CompanyName { get; set; }
-        public int DesignationId { get; set; }
+        public Guid DesignationId { get; set; }
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }

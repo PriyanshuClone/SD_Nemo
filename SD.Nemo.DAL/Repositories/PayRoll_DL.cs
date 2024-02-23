@@ -257,7 +257,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailsId)
         {
-            var EmployeeEsiDetailDelete = await _SD_NemoDbContext.EmployeeEsiDetails.FirstOrDefaultAsync(x => x.GuidEmployeeEsiDetailId == GuidEmployeeEsiDetailsId);
+            var EmployeeEsiDetailDelete = await _SD_NemoDbContext.EmployeeEsiDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeEsiDetailsId);
             var result = _SD_NemoDbContext.EmployeeEsiDetails.Remove(EmployeeEsiDetailDelete);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -376,7 +376,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeAllowedLeaves(Guid employeeAllowedLeavesId)
         {
-            var EmployeeAllowedLeaves = await _SD_NemoDbContext.EmployeeAllowedLeaves.FirstOrDefaultAsync(x => x.EmployeeAllowedLeavesId == employeeAllowedLeavesId);
+            var EmployeeAllowedLeaves = await _SD_NemoDbContext.EmployeeAllowedLeaves.FirstOrDefaultAsync(x => x.Id == employeeAllowedLeavesId);
             var result = _SD_NemoDbContext.EmployeeAllowedLeaves.Remove(EmployeeAllowedLeaves);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -415,7 +415,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId)
         {
-            var EmployeeLeavesTaken = await _SD_NemoDbContext.EmployeeLeavesTakens.FirstOrDefaultAsync(x => x.EmployeeLeavesTakenId == employeeLeavesTakenId);
+            var EmployeeLeavesTaken = await _SD_NemoDbContext.EmployeeLeavesTakens.FirstOrDefaultAsync(x => x.Id == employeeLeavesTakenId);
             var result = _SD_NemoDbContext.EmployeeLeavesTakens.Remove(EmployeeLeavesTaken);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

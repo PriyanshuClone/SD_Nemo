@@ -10,13 +10,13 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class ItRentalIncomeRequestDto
     {
-        public Guid GuidItRentalIncomeId { get; set; }
-        public Guid GuidUtilityFinancialYearId { get; set; }
+        public Guid Id { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
         public Guid EmployeeId { get; set; }
-        public Guid GuidItHomeLoanRepaymentId { get; set; }
-        public string TAddress { get; set; } = null!;
+        public Guid ItHomeLoanRepaymentId { get; set; }
+        public string Address { get; set; } = null!;
         public string AnnualRentRecd { get; set; } = null!;
-        public decimal? DMunicipalTaxesPaid { get; set; }
-        public decimal? DStandardDeductionRate { get; set; }
+        public decimal MunicipalTaxesPaid { get; set; }
+        public decimal StandardDeductionRate { get; set; }
     }
 }

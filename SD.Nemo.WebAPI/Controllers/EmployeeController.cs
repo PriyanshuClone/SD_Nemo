@@ -5,7 +5,7 @@ using SD.Nemo.BAL.IService;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
-    [Authorize]
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class EmployeeController : ControllerBase

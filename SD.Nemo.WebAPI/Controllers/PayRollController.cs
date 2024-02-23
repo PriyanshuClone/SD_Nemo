@@ -364,9 +364,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("EmployeeEsiDetailsById")]
 
-        public async Task<ActionResult<EmployeeEsiDetailRequestDto>> EmployeeEsiDetailsById(Guid GuidEmployeeId)
+        public async Task<ActionResult<EmployeeEsiDetailRequestDto>> EmployeeEsiDetailsById(Guid EmployeeId)
         {
-            var employeeEsiDetailRequestDto = await _PayRoll_BL.EmployeeEsiDetailsById(GuidEmployeeId);
+            var employeeEsiDetailRequestDto = await _PayRoll_BL.EmployeeEsiDetailsById(EmployeeId);
             if (employeeEsiDetailRequestDto == null)
             {
                 return NotFound("invalid Id");
@@ -384,9 +384,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteEmployeeEsiDetail")]
-        public async Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeId)
+        public async Task<bool> DeleteEmployeeEsiDetail(Guid EmployeeEsiDetailsId)
         {
-            var employeeEsiDetailToDelete = await _PayRoll_BL.DeleteEmployeeEsiDetail(GuidEmployeeId);
+            var employeeEsiDetailToDelete = await _PayRoll_BL.DeleteEmployeeEsiDetail(EmployeeEsiDetailsId);
 
             return employeeEsiDetailToDelete;
         }

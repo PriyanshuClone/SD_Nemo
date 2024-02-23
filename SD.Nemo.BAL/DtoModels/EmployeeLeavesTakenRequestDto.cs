@@ -10,9 +10,9 @@ namespace SD.Nemo.BAL.DtoModels
     public class EmployeeLeavesTakenRequestDto
     {
         [Key]
-        public Guid EmployeeLeavesTakenId { get; set; }
+        public Guid Id { get; set; }
         public Guid EmployeeAllowedLeavesId { get; set; }
         public int NoOfLeavesTaken { get; set; }
-        public DateTime DateOfLeave { get; set; }
+        public string DateOfLeave { get; set; }
     }
 }

@@ -11,13 +11,14 @@ namespace SD_Nemo_API.Data
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid EmployeeLeavesTakenId { get; set; }
+        [Column("EmployeeLeavesTakenId")]
+        public Guid Id { get; set; }
         public Guid EmployeeAllowedLeavesId { get; set; }
 
         [ForeignKey(nameof(EmployeeAllowedLeavesId))]
         public EmployeeAllowedLeaves EmployeeAllowedLeaves { get; set; }
         public int NoOfLeavesTaken { get; set; }
-        public DateTime DateOfLeave { get; set; }
+        public string DateOfLeave { get; set; }
 
         //public virtual EmployeeAllowedLeaf GuidEmployeeAllowedLeaves { get; set; } = null!;
     }

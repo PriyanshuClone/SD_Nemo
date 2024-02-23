@@ -47,7 +47,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteReimbursementsHead(Guid GuidReimbursementsHeadId)
         {
-            var ReimbursementsHead = await _SD_NemoDbContext.ReimbursementsHeads.FirstOrDefaultAsync(x => x.GuidReimbursementsHeadId == GuidReimbursementsHeadId);
+            var ReimbursementsHead = await _SD_NemoDbContext.ReimbursementsHeads.FirstOrDefaultAsync(x => x.Id == GuidReimbursementsHeadId);
             var result = _SD_NemoDbContext.ReimbursementsHeads.Remove(ReimbursementsHead);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -82,7 +82,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeReimbursement(Guid GuidEmployeeReimbursementsId)
         {
-            var employeeReimbursements = await _SD_NemoDbContext.EmployeeReimbursements.FirstOrDefaultAsync(x => x.GuidEmployeeReimbursementsId == GuidEmployeeReimbursementsId);
+            var employeeReimbursements = await _SD_NemoDbContext.EmployeeReimbursements.FirstOrDefaultAsync(x => x.Id == GuidEmployeeReimbursementsId);
             var result = _SD_NemoDbContext.EmployeeReimbursements.Remove(employeeReimbursements);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
