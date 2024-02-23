@@ -24,12 +24,12 @@ namespace SD.Nemo.DAL.Models
         public decimal EmployerMaxGratuityAmount { get; set; }
         public int yearsServed { get; set; }
         public int monthsServed { get; set; }
-        public decimal gratuityAmount { get; set; }
+        //public decimal gratuityAmount { get; set; }
         public bool OverrideMaxGratutityAmount { get; set; }
         public int Status { get; set; }
 
 
-        public decimal EmployerMaxGratuityAmount { get; set; }
+        //public decimal EmployerMaxGratuityAmount { get; set; }
         public Guid EmployeeId { get; set; }
 
         [ForeignKey(nameof(EmployeeId))]

@@ -59,13 +59,13 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        Task<PayHeadDeduction> CreatePayHeadDeduction(PayHeadDeduction payHeadDeduction);
-        List<PayHeadDeduction> PayHeadDeductionList();
-        Task<PayHeadDeduction> PayHeadDeductionById(Guid guidPayHeadDeductionId);
+        //Task<PayHeadDeduction> CreatePayHeadDeduction(PayHeadDeduction payHeadDeduction);
+        //List<PayHeadDeduction> PayHeadDeductionList();
+        //Task<PayHeadDeduction> PayHeadDeductionById(Guid guidPayHeadDeductionId);
 
-        Task<PayHeadDeduction> PayHeadDeductionUpdate(PayHeadDeduction payHeadDeduction);
+        //Task<PayHeadDeduction> PayHeadDeductionUpdate(PayHeadDeduction payHeadDeduction);
 
-        Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId);
+        //Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId);
 
         // EmployeeEsiDetail
 

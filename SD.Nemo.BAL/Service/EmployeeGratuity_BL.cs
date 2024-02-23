@@ -32,7 +32,7 @@ namespace SD.Nemo.BAL.Service
             EmployeeGratuityResponse employeeGratuityResponse = new EmployeeGratuityResponse();
             if (result != null)
             {
-                employeeGratuityResponse.IsSuccessfuEmployeeGratuity = true;
+                employeeGratuityResponse.IsSuccessfulEmployeeGratuity = true;
             }
             else
             {
@@ -64,7 +64,7 @@ namespace SD.Nemo.BAL.Service
             EmployeeGratuityResponse employeeGratuityResponse = new EmployeeGratuityResponse();
             if (result != null)
             {
-                employeeGratuityResponse.IsSuccessfuEmployeeGratuity = true;
+                employeeGratuityResponse.IsSuccessfulEmployeeGratuity = true;
             }
             else
             {

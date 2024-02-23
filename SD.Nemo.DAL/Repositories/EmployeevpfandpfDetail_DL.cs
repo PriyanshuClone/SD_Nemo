@@ -28,7 +28,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeVpfDetail> EmployeeVpfDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeVpfDetails.Include(E => E.).Include(Cb => Cb.CompanyBranch).ToList();
+            return result.EmployeeVpfDetails.ToList();
         }
 
         public async Task<EmployeeVpfDetail> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId)
