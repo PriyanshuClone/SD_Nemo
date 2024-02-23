@@ -1,5 +1,7 @@
-﻿using SD.Nemo.DAL.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -22,6 +24,46 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.AddAsync(employeeNominee);
             _SD_NemoDbContext.SaveChanges();
             return employeeNominee;
+        }
+
+      
+       /// EmployeeNominee...............x...................x.......................x.....................x........................x..................x
+      
+
+        public async Task<EmployeeNominee> CreateEmployeeNominee(EmployeeNominee employeeNominee)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeNominee);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeNominee;
+        }
+
+        public List<EmployeeNominee> EmployeeNomineeList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeNominees.ToList();
+        }
+
+        public async Task<EmployeeNominee> EmployeeNomineeById(Guid guidEmployeeNomineeById)
+        {
+
+            var EemployeeNominee = await _SD_NemoDbContext.EmployeeNominees.FindAsync(guidEmployeeNomineeById);
+
+            return EemployeeNominee;
+
+        }
+        public async Task<EmployeeNominee> EmployeeNomineeUpdate(EmployeeNominee employeeNominee)
+        {
+            _SD_NemoDbContext.Entry(employeeNominee).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return employeeNominee;
+        }
+
+        public async Task<bool> DeleteemployeeNominee(Guid guidEmployeeNomineeById)
+        {
+            var employeeNomineeToDelet = await _SD_NemoDbContext.EmployeeNominees.FirstOrDefaultAsync(x => x.EmployeeNomineeId == guidEmployeeNomineeById);
+            var result = _SD_NemoDbContext.EmployeeNominees.Remove(employeeNomineeToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
         }
 
 
