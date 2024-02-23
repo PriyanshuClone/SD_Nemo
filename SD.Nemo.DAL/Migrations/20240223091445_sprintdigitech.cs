@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace SD.Nemo.DAL.Migrations
 {
-    public partial class merged : Migration
+    public partial class sprintdigitech : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -144,7 +144,7 @@ namespace SD.Nemo.DAL.Migrations
                 columns: table => new
                 {
                     ItInvestmentSectionsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TInvestmentSectionName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    InvestmentSectionName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -276,14 +276,14 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidPerquisitesHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TPerquisitesHeadName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TPerquisitesDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    NStatus = table.Column<int>(type: "int", nullable: false),
-                    DtRecordUpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DtRecordInsertedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    GuidRecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidRecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    PerquisitesHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PerquisitesHeadName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PerquisitesDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    RecordUpdatedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordInsertedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -291,7 +291,7 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_PerquisitesHeads", x => x.GuidPerquisitesHeadId);
+                    table.PrimaryKey("PK_PerquisitesHeads", x => x.PerquisitesHeadId);
                 });
 
             migrationBuilder.CreateTable(
@@ -299,15 +299,15 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidReimbursementsHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TReimbursementHeadName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TReimbursementDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DMaximumReimbursableAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    NStatus = table.Column<int>(type: "int", nullable: false),
-                    DtRecordInsertedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    GuidRecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DtRecordUpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    GuidRecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ReimbursementsHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ReimbursementHeadName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReimbursementDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    MaximumReimbursableAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    RecordInsertedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RecordUpdatedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -315,7 +315,7 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ReimbursementsHeads", x => x.GuidReimbursementsHeadId);
+                    table.PrimaryKey("PK_ReimbursementsHeads", x => x.ReimbursementsHeadId);
                 });
 
             migrationBuilder.CreateTable(
@@ -382,7 +382,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "Companies",
                         principalColumn: "CompanyId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -456,7 +456,7 @@ namespace SD.Nemo.DAL.Migrations
                 {
                     ItInvestmentOptionsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ItInvestmentSectionsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TInvestmentName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    InvestmentName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -497,6 +497,29 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "LeavesTypes",
                         principalColumn: "LeavesTypeId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "BonusRules",
+                schema: "dbo",
+                columns: table => new
+                {
+                    BonusRuleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    BonusRuleLimit = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    BonusRate = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PayHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BonusRules", x => x.BonusRuleId);
+                    table.ForeignKey(
+                        name: "FK_BonusRules_PayHeads_PayHeadId",
+                        column: x => x.PayHeadId,
+                        principalSchema: "dbo",
+                        principalTable: "PayHeads",
+                        principalColumn: "PayHeadId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -710,7 +733,7 @@ namespace SD.Nemo.DAL.Migrations
                 {
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DesignationId = table.Column<int>(type: "int", nullable: false),
+                    DesignationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeFirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     EmployeeMiddleName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EmployeeLastName = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -738,7 +761,14 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_EmployeeBasicDetailes_Designations_DesignationId",
+                        column: x => x.DesignationId,
+                        principalSchema: "dbo",
+                        principalTable: "Designations",
+                        principalColumn: "DesignationId",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -778,7 +808,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -815,7 +845,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -836,7 +866,7 @@ namespace SD.Nemo.DAL.Migrations
                     IncludeEdliInCtcCompanyValue = table.Column<bool>(type: "bit", nullable: false),
                     IncludePfAdminChargesInCtcCompanyValue = table.Column<bool>(type: "bit", nullable: false),
                     OverridePfEmployeeLevel = table.Column<bool>(type: "bit", nullable: false),
-                    PfsalaryLimit = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    PfsalaryLimit = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -859,7 +889,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyBranches",
                         principalColumn: "CompanyBranchId",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -896,7 +926,11 @@ namespace SD.Nemo.DAL.Migrations
                 {
                     EmployeeAllowedLeavesId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     LeavesPolicyId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1084,11 +1118,11 @@ namespace SD.Nemo.DAL.Migrations
                 name: "EmployeeEsiDetails",
                 columns: table => new
                 {
-                    GuidEmployeeEsiDetailId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidEmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidPayHeadDeductionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DtEmployeeEsiEffectiveDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    BIncludeEsiEmployerContributionInCtcOverruleCompanyValue = table.Column<bool>(type: "bit", nullable: false),
+                    EmployeeEsiDetailId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PayHeadDeductionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    EmployeeEsiEffectiveDate = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IncludeEsiEmployerContributionInCtcOverruleCompanyValue = table.Column<bool>(type: "bit", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1096,17 +1130,17 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EmployeeEsiDetails", x => x.GuidEmployeeEsiDetailId);
+                    table.PrimaryKey("PK_EmployeeEsiDetails", x => x.EmployeeEsiDetailId);
                     table.ForeignKey(
-                        name: "FK_EmployeeEsiDetails_EmployeeBasicDetailes_GuidEmployeeId",
-                        column: x => x.GuidEmployeeId,
+                        name: "FK_EmployeeEsiDetails_EmployeeBasicDetailes_EmployeeId",
+                        column: x => x.EmployeeId,
                         principalSchema: "dbo",
                         principalTable: "EmployeeBasicDetailes",
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_EmployeeEsiDetails_PayHeadDeductions_GuidPayHeadDeductionId",
-                        column: x => x.GuidPayHeadDeductionId,
+                        name: "FK_EmployeeEsiDetails_PayHeadDeductions_PayHeadDeductionId",
+                        column: x => x.PayHeadDeductionId,
                         principalSchema: "dbo",
                         principalTable: "PayHeadDeductions",
                         principalColumn: "PayHeadDeductionId",
@@ -1137,6 +1171,45 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "EmployeeBasicDetailes",
                         principalColumn: "EmployeeId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EmployeeGratuities",
+                schema: "dbo",
+                columns: table => new
+                {
+                    EmployeeGratuityId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    gratuityLimit = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    gratuityAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    EmployerMaxGratuityAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    yearsServed = table.Column<int>(type: "int", nullable: false),
+                    monthsServed = table.Column<int>(type: "int", nullable: false),
+                    OverrideMaxGratutityAmount = table.Column<bool>(type: "bit", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    GratuituRuleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EmployeeGratuities", x => x.EmployeeGratuityId);
+                    table.ForeignKey(
+                        name: "FK_EmployeeGratuities_EmployeeBasicDetailes_EmployeeId",
+                        column: x => x.EmployeeId,
+                        principalSchema: "dbo",
+                        principalTable: "EmployeeBasicDetailes",
+                        principalColumn: "EmployeeId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_EmployeeGratuities_GratuityRules_GratuituRuleId",
+                        column: x => x.GratuituRuleId,
+                        principalSchema: "dbo",
+                        principalTable: "GratuityRules",
+                        principalColumn: "GratuituRuleId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1236,17 +1309,17 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidPerquisitesCalculationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidPerquisitesHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    EmployeePerquisiteId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PerquisitesHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DValueOfPerquisitesAsPerRule = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    DAmountRecoveredFromEmployee = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    DAmountChargableToTax = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    NStatus = table.Column<int>(type: "int", nullable: false),
-                    DtRecordInsertedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    GuidRecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DtRecordUpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    GuidRecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ValueOfPerquisitesAsPerRule = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    AmountRecoveredFromEmployee = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    AmountChargableToTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    RecordInsertedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RecordUpdatedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1254,7 +1327,7 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EmployeePerquisites", x => x.GuidPerquisitesCalculationId);
+                    table.PrimaryKey("PK_EmployeePerquisites", x => x.EmployeePerquisiteId);
                     table.ForeignKey(
                         name: "FK_EmployeePerquisites_EmployeeBasicDetailes_EmployeeId",
                         column: x => x.EmployeeId,
@@ -1263,11 +1336,11 @@ namespace SD.Nemo.DAL.Migrations
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_EmployeePerquisites_PerquisitesHeads_GuidPerquisitesHeadId",
-                        column: x => x.GuidPerquisitesHeadId,
+                        name: "FK_EmployeePerquisites_PerquisitesHeads_PerquisitesHeadId",
+                        column: x => x.PerquisitesHeadId,
                         principalSchema: "dbo",
                         principalTable: "PerquisitesHeads",
-                        principalColumn: "GuidPerquisitesHeadId",
+                        principalColumn: "PerquisitesHeadId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1345,21 +1418,21 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidEmployeeReimbursementsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidReimbursementsHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    EmployeeReimbursementId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ReimbursementsHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DReimbursementAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    NStatus = table.Column<int>(type: "int", nullable: false),
-                    DtRecordInsertedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    GuidRecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DtRecordUpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    GuidRecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    TBillNo = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    TProofImage = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    ReimbursementAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    RecordInsertedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordInsertedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RecordUpdatedOn = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RecordUpdatedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    BillNo = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ProofImage = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_EmployeeReimbursements", x => x.GuidEmployeeReimbursementsId);
+                    table.PrimaryKey("PK_EmployeeReimbursements", x => x.EmployeeReimbursementId);
                     table.ForeignKey(
                         name: "FK_EmployeeReimbursements_EmployeeBasicDetailes_EmployeeId",
                         column: x => x.EmployeeId,
@@ -1368,11 +1441,11 @@ namespace SD.Nemo.DAL.Migrations
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_EmployeeReimbursements_ReimbursementsHeads_GuidReimbursementsHeadId",
-                        column: x => x.GuidReimbursementsHeadId,
+                        name: "FK_EmployeeReimbursements_ReimbursementsHeads_ReimbursementsHeadId",
+                        column: x => x.ReimbursementsHeadId,
                         principalSchema: "dbo",
                         principalTable: "ReimbursementsHeads",
-                        principalColumn: "GuidReimbursementsHeadId",
+                        principalColumn: "ReimbursementsHeadId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1446,16 +1519,16 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidItHomeLoanRepaymentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidUtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ItHomeLoanRepaymentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DDeclaredPrincipalPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    DActualPrincipalPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    DDeclaredInterestPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    DActualInterestPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    TLenderName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TLenderPan = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    BIsPropertySelfOccupied = table.Column<bool>(type: "bit", nullable: false),
+                    DeclaredPrincipalPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ActualPrincipalPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DeclaredInterestPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ActualInterestPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    LenderName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    LenderPan = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsPropertySelfOccupied = table.Column<bool>(type: "bit", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1463,13 +1536,20 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ItHomeLoanRepayments", x => x.GuidItHomeLoanRepaymentId);
+                    table.PrimaryKey("PK_ItHomeLoanRepayments", x => x.ItHomeLoanRepaymentId);
                     table.ForeignKey(
                         name: "FK_ItHomeLoanRepayments_EmployeeBasicDetailes_EmployeeId",
                         column: x => x.EmployeeId,
                         principalSchema: "dbo",
                         principalTable: "EmployeeBasicDetailes",
                         principalColumn: "EmployeeId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ItHomeLoanRepayments_UtilityFinancialYears_UtilityFinancialYearId",
+                        column: x => x.UtilityFinancialYearId,
+                        principalSchema: "dbo",
+                        principalTable: "UtilityFinancialYears",
+                        principalColumn: "UtilityFinancialYearId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -1478,17 +1558,17 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidItHouseRentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidUtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ItHouseRentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DtRentalPeriodFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    DRentalPeriodTo = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DDeclaredRentPerMonth = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    DActualRentPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    TAddress = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TLandlordName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TLandlordPan = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    BMetroOrNonMetroCity = table.Column<bool>(type: "bit", nullable: false),
+                    RentalPeriodFrom = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RentalPeriodTo = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DeclaredRentPerMonth = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ActualRentPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    LandlordName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    LandlordPan = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    MetroOrNonMetroCity = table.Column<bool>(type: "bit", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1496,7 +1576,7 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ItHouseRents", x => x.GuidItHouseRentId);
+                    table.PrimaryKey("PK_ItHouseRents", x => x.ItHouseRentId);
                     table.ForeignKey(
                         name: "FK_ItHouseRents_EmployeeBasicDetailes_EmployeeId",
                         column: x => x.EmployeeId,
@@ -1516,9 +1596,9 @@ namespace SD.Nemo.DAL.Migrations
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     ItInvestmentOptionsId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     DeclaredInvestmentAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ActualInvestmentAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    ActualInvestmentAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     DeclaredEligibleForDeduction = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ActualEligibleForDeduction = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    ActualEligibleForDeduction = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1558,8 +1638,8 @@ namespace SD.Nemo.DAL.Migrations
                     UtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ItOtherSourcesOfIncomeHeadId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DOtheSourcesOfIncomeDeclaredAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    DOtheSourcesOfIncomeActualAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    OtheSourcesOfIncomeDeclaredAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    OtheSourcesOfIncomeActualAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1666,7 +1746,7 @@ namespace SD.Nemo.DAL.Migrations
                     EmployeeLeavesTakenId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeAllowedLeavesId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     NoOfLeavesTaken = table.Column<int>(type: "int", nullable: false),
-                    DateOfLeave = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DateOfLeave = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1772,7 +1852,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "EmployeeFamilyDetailes",
                         principalColumn: "EmployeeFamilyId",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_EmployeeNominees_EmployeeNomineeTypes_EmployeeNomineeTypeId",
                         column: x => x.EmployeeNomineeTypeId,
@@ -1822,14 +1902,14 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 columns: table => new
                 {
-                    GuidItRentalIncomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidUtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ItRentalIncomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UtilityFinancialYearId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    GuidItHomeLoanRepaymentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TAddress = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ItHomeLoanRepaymentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     AnnualRentRecd = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DMunicipalTaxesPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    DStandardDeductionRate = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    MunicipalTaxesPaid = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    StandardDeductionRate = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -1837,7 +1917,7 @@ namespace SD.Nemo.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ItRentalIncomes", x => x.GuidItRentalIncomeId);
+                    table.PrimaryKey("PK_ItRentalIncomes", x => x.ItRentalIncomeId);
                     table.ForeignKey(
                         name: "FK_ItRentalIncomes_EmployeeBasicDetailes_EmployeeId",
                         column: x => x.EmployeeId,
@@ -1846,13 +1926,26 @@ namespace SD.Nemo.DAL.Migrations
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ItRentalIncomes_ItHomeLoanRepayments_GuidItHomeLoanRepaymentId",
-                        column: x => x.GuidItHomeLoanRepaymentId,
+                        name: "FK_ItRentalIncomes_ItHomeLoanRepayments_ItHomeLoanRepaymentId",
+                        column: x => x.ItHomeLoanRepaymentId,
                         principalSchema: "dbo",
                         principalTable: "ItHomeLoanRepayments",
-                        principalColumn: "GuidItHomeLoanRepaymentId",
-                        onDelete: ReferentialAction.NoAction);
+                        principalColumn: "ItHomeLoanRepaymentId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ItRentalIncomes_UtilityFinancialYears_UtilityFinancialYearId",
+                        column: x => x.UtilityFinancialYearId,
+                        principalSchema: "dbo",
+                        principalTable: "UtilityFinancialYears",
+                        principalColumn: "UtilityFinancialYearId",
+                        onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BonusRules_PayHeadId",
+                schema: "dbo",
+                table: "BonusRules",
+                column: "PayHeadId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CompanyBranchContactDetailes_CompanyBranchId",
@@ -1921,6 +2014,12 @@ namespace SD.Nemo.DAL.Migrations
                 column: "CompanyId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_EmployeeBasicDetailes_DesignationId",
+                schema: "dbo",
+                table: "EmployeeBasicDetailes",
+                column: "DesignationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_EmployeeClaims_UserId",
                 table: "EmployeeClaims",
                 column: "UserId");
@@ -1956,14 +2055,14 @@ namespace SD.Nemo.DAL.Migrations
                 column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmployeeEsiDetails_GuidEmployeeId",
+                name: "IX_EmployeeEsiDetails_EmployeeId",
                 table: "EmployeeEsiDetails",
-                column: "GuidEmployeeId");
+                column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmployeeEsiDetails_GuidPayHeadDeductionId",
+                name: "IX_EmployeeEsiDetails_PayHeadDeductionId",
                 table: "EmployeeEsiDetails",
-                column: "GuidPayHeadDeductionId");
+                column: "PayHeadDeductionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmployeeFamilyContactDetailes_EmployeeFamilyId",
@@ -1976,6 +2075,18 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 table: "EmployeeFamilyDetailes",
                 column: "EmployeeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EmployeeGratuities_EmployeeId",
+                schema: "dbo",
+                table: "EmployeeGratuities",
+                column: "EmployeeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EmployeeGratuities_GratuituRuleId",
+                schema: "dbo",
+                table: "EmployeeGratuities",
+                column: "GratuituRuleId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmployeeIdentificationProofs_EmployeeId",
@@ -2049,10 +2160,10 @@ namespace SD.Nemo.DAL.Migrations
                 column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmployeePerquisites_GuidPerquisitesHeadId",
+                name: "IX_EmployeePerquisites_PerquisitesHeadId",
                 schema: "dbo",
                 table: "EmployeePerquisites",
-                column: "GuidPerquisitesHeadId");
+                column: "PerquisitesHeadId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmployeePersonalDetails_EmployeeId",
@@ -2079,10 +2190,10 @@ namespace SD.Nemo.DAL.Migrations
                 column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_EmployeeReimbursements_GuidReimbursementsHeadId",
+                name: "IX_EmployeeReimbursements_ReimbursementsHeadId",
                 schema: "dbo",
                 table: "EmployeeReimbursements",
-                column: "GuidReimbursementsHeadId");
+                column: "ReimbursementsHeadId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_EmployeeRoles_RoleId",
@@ -2144,6 +2255,12 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 table: "ItHomeLoanRepayments",
                 column: "EmployeeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItHomeLoanRepayments_UtilityFinancialYearId",
+                schema: "dbo",
+                table: "ItHomeLoanRepayments",
+                column: "UtilityFinancialYearId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ItHouseRents_EmployeeId",
@@ -2212,10 +2329,16 @@ namespace SD.Nemo.DAL.Migrations
                 column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ItRentalIncomes_GuidItHomeLoanRepaymentId",
+                name: "IX_ItRentalIncomes_ItHomeLoanRepaymentId",
                 schema: "dbo",
                 table: "ItRentalIncomes",
-                column: "GuidItHomeLoanRepaymentId");
+                column: "ItHomeLoanRepaymentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItRentalIncomes_UtilityFinancialYearId",
+                schema: "dbo",
+                table: "ItRentalIncomes",
+                column: "UtilityFinancialYearId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_LabourWelfares_CompanyBranchId",
@@ -2291,6 +2414,10 @@ namespace SD.Nemo.DAL.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "BonusRules",
+                schema: "dbo");
+
+            migrationBuilder.DropTable(
                 name: "CompanyBranchContactDetailes",
                 schema: "dbo");
 
@@ -2304,10 +2431,6 @@ namespace SD.Nemo.DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "Departments",
-                schema: "dbo");
-
-            migrationBuilder.DropTable(
-                name: "Designations",
                 schema: "dbo");
 
             migrationBuilder.DropTable(
@@ -2338,6 +2461,10 @@ namespace SD.Nemo.DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "EmployeeFamilyContactDetailes",
+                schema: "dbo");
+
+            migrationBuilder.DropTable(
+                name: "EmployeeGratuities",
                 schema: "dbo");
 
             migrationBuilder.DropTable(
@@ -2395,10 +2522,6 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "GratuityRules",
-                schema: "dbo");
-
-            migrationBuilder.DropTable(
                 name: "ItHouseRents",
                 schema: "dbo");
 
@@ -2442,6 +2565,10 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo");
 
             migrationBuilder.DropTable(
+                name: "GratuityRules",
+                schema: "dbo");
+
+            migrationBuilder.DropTable(
                 name: "EmployeeAllowedLeaves",
                 schema: "dbo");
 
@@ -2482,15 +2609,7 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo");
 
             migrationBuilder.DropTable(
-                name: "UtilityFinancialYears",
-                schema: "dbo");
-
-            migrationBuilder.DropTable(
                 name: "ItHomeLoanRepayments",
-                schema: "dbo");
-
-            migrationBuilder.DropTable(
-                name: "PayHeads",
                 schema: "dbo");
 
             migrationBuilder.DropTable(
@@ -2503,6 +2622,10 @@ namespace SD.Nemo.DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "Roles",
+                schema: "dbo");
+
+            migrationBuilder.DropTable(
+                name: "PayHeads",
                 schema: "dbo");
 
             migrationBuilder.DropTable(
@@ -2522,11 +2645,19 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo");
 
             migrationBuilder.DropTable(
+                name: "UtilityFinancialYears",
+                schema: "dbo");
+
+            migrationBuilder.DropTable(
                 name: "LeavesTypes",
                 schema: "dbo");
 
             migrationBuilder.DropTable(
                 name: "CompanyBranches",
+                schema: "dbo");
+
+            migrationBuilder.DropTable(
+                name: "Designations",
                 schema: "dbo");
 
             migrationBuilder.DropTable(
