@@ -9,6 +9,15 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IEmployeeService_DL
     {
+       //Employee common..............x....................x.....................x.................x......................................x.......................x.............x
+        Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail);
+
+        Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail);
+
+
+        //Employee..................x...................x.................x...........................x.............................x.....................x......................x
+
+
         Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail);
 
         List<EmployeeBasicDetail> EmployeeBasicDetailList();

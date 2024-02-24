@@ -60,7 +60,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteemployeeNominee(Guid guidEmployeeNomineeById)
         {
-            var employeeNomineeToDelet = await _SD_NemoDbContext.EmployeeNominees.FirstOrDefaultAsync(x => x.Id == guidEmployeeNomineeById);
+            var employeeNomineeToDelet = await _SD_NemoDbContext.EmployeeNominees.FirstOrDefaultAsync(x => x.EmployeeNomineeId == guidEmployeeNomineeById);
             var result = _SD_NemoDbContext.EmployeeNominees.Remove(employeeNomineeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

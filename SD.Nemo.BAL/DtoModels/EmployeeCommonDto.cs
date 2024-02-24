@@ -1,0 +1,44 @@
+﻿using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class EmployeeCommonDto
+    {
+
+
+        //EmployeeBaisc.....................x...............................x.............................x...........................x............................x................x
+
+        public Guid EmployeeId { get; set; }
+        public Guid CompanyId { get; set; }
+        public Guid CompanyBranchId { get; set; }
+        public string? EmployeeCode { get; set; }
+       
+        public Guid DesignationId { get; set; }
+       
+        public string EmployeeFirstName { get; set; } = null!;
+        public string? EmployeeMiddleName { get; set; }
+        public string? EmployeeLastName { get; set; }
+        public int Status { get; set; }
+
+        //EmployePersonal Detail.....................x..................x..................x.................x......................x..................x...........................x
+
+        public Guid EmployeePersonalDetailsId { get; set; }
+
+        //public Guid EmployeeId { get; set; }
+        public string? EmployeeDob { get; set; }
+        public string GenderId { get; set; }
+        public string? MaritalStatus { get; set; }
+        //public int Status { get; set; }
+        public string EmployeeNationality { get; set; } = null!;
+        public string? EmployeeBloodGroup { get; set; }
+        public string? EmployeePhoto { get; set; }
+
+    }
+}

@@ -75,9 +75,14 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<ICompanyBranchService_BL, CompanyBranchService_BL>();
 
             builder.Services.AddTransient<ICompanyBranchService_DL, CompanyBranchService_DL>();
+
+
+            builder.Services.AddTransient<IEmployeeCommon_BL, EmployeeCommon_BL>();
+
             builder.Services.AddTransient<IEmployeeService_BL, EmployeeService_BL>();
 
             builder.Services.AddTransient<IEmployeeService_DL, EmployeeService_DL>();
+
 
             builder.Services.AddTransient<IAddressDetail_BL, AddressDetail_BL>();
 
