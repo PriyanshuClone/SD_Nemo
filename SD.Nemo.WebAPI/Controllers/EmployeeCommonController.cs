@@ -1,0 +1,39 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class EmployeeCommonController : ControllerBase
+    {
+
+        private readonly IEmployeeCommon_BL _EmployeeCommon_BL;
+        public EmployeeCommonController(IEmployeeCommon_BL EmployeeCommon_BL)
+        {
+            _EmployeeCommon_BL = EmployeeCommon_BL;
+        }
+
+        [HttpPost("CreateEmployeeCommon")]
+        public async Task<IActionResult> CreateEmployeeCommon([FromBody] EmployeeCommonDto obj_EmployeeCommonDto)
+        {
+            if (obj_EmployeeCommonDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _EmployeeCommon_BL.CreateEmployeeCommon(obj_EmployeeCommonDto);
+
+
+            if (!result.IsSuccessfulEmployeeCommon)
+            {
+
+                return BadRequest(new EmployeeCommonResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+    }
+}

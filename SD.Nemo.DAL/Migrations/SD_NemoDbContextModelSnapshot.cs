@@ -637,7 +637,7 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBasicDetail", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeId");
@@ -682,7 +682,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeId");
 
                     b.HasIndex("CompanyBranchId");
 
@@ -1237,10 +1237,9 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeNominee", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeNomineeId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("EmployeeNomineeId");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -1268,7 +1267,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("NomineePercentOfShare")
                         .HasColumnType("decimal(18,2)");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeNomineeId");
 
                     b.HasIndex("EmployeeFamilyId");
 
@@ -1281,10 +1280,9 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeNomineeType", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeNomineeTypeId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("EmployeeNomineeTypeId");
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -1304,14 +1302,14 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeNomineeTypeId");
 
                     b.ToTable("EmployeeNomineeTypes", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeePersonalDetail", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeePersonalDetailsId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeePersonalDetailsId");
@@ -1356,7 +1354,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeePersonalDetailsId");
 
                     b.HasIndex("EmployeeId");
 

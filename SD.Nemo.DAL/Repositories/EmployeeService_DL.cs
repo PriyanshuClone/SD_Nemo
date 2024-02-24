@@ -21,6 +21,28 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //Employee common..............x....................x.....................x.................x......................................x.......................x.............x
+        public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return tblEmployeeBasicDetail;
+        }
+        //EmployeePersonal common..............x....................x.....................x.................x......................................x.......................x.............x
+
+        public async Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tblEmployeePersonalDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return tblEmployeePersonalDetail;
+        }
+
+
+        //Employee..................x...................x.................x...........................x.............................x.....................x......................x
+
+
+
+
         public async Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail)
         {
             var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
@@ -37,7 +59,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
 
-            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
            
             return employee;
 
@@ -52,7 +74,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
         {
-            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeId);
+            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
             var result = _SD_NemoDbContext.EmployeeBasicDetails.Remove(EmployeeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -354,7 +376,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeePersonalDetail(Guid Id)
         {
-            var EmployeePersonalToDelet = await _SD_NemoDbContext.EmployeePersonalDetails.FirstOrDefaultAsync(x => x.Id == Id);
+            var EmployeePersonalToDelet = await _SD_NemoDbContext.EmployeePersonalDetails.FirstOrDefaultAsync(x => x.EmployeePersonalDetailsId == Id);
             var result = _SD_NemoDbContext.EmployeePersonalDetails.Remove(EmployeePersonalToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

@@ -36,7 +36,7 @@ namespace SD_Nemo_API.Data
         [Key]
          [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeId")]
-        public Guid Id { get; set; }
+        public Guid EmployeeId { get; set; }
         [Required]
         public string? EmployeeCode { get; set; }
         //public Guid? GuidUserId { get; set; }

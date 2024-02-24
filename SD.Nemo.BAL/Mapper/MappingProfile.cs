@@ -21,6 +21,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBasicDetailRequestDto, EmployeeBasicDetail>();
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
 
+            CreateMap<EmployeeCommonDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeCommonDto, EmployeePersonalDetail>();
+
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
 
             CreateMap<AddressDetailRequestDto, AddressDetail>();
@@ -131,8 +134,14 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<CompanyTaxDeductorDto, CompanyTaxDeductor>();
             CreateMap<CompanyTaxDeductor, CompanyTaxDeductorDto>();
 
-            CreateMap<EmployeeNomineeCommonDto, EmployeeNominee>();
             CreateMap<EmployeeNomineeCommonDto, EmployeeNomineeType>();
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNominee>();
+
+            CreateMap<EmployeeNomineeTypeDto, EmployeeNomineeType>();
+            CreateMap<EmployeeNomineeType, EmployeeNomineeTypeDto>();
+
+            CreateMap<EmployeeNomineeDto, EmployeeNominee>();
+            CreateMap<EmployeeNominee, EmployeeNomineeDto>();
 
             CreateMap<EsiruleDto, Esirule>();
             CreateMap<Esirule, EsiruleDto>();

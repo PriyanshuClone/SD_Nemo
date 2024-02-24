@@ -1,0 +1,54 @@
+﻿using AutoMapper;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.Service
+{
+    public class EmployeeCommon_BL : IEmployeeCommon_BL
+    {
+
+        private readonly IEmployeeService_DL _EmployeeService_DL;
+        //private readonly IPayHeadTemplate_DL _PayHeadTemplate_DL;
+        //private readonly IPayHeadTemplateDetail_DL _PayHeadTemplateDetail_DL;
+        private readonly IMapper _mapper;
+
+
+        public EmployeeCommon_BL(IEmployeeService_DL EmployeeService_DL, IMapper mapper)
+        {
+            _EmployeeService_DL = EmployeeService_DL;
+            _mapper = mapper;
+           
+        }
+
+        public async Task<EmployeeCommonResponse> CreateEmployeeCommon(EmployeeCommonDto obj_EmployeeCommonDto)
+        {
+            var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
+            var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
+
+
+            var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
+            var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
+
+
+            EmployeeCommonResponse employeeCommonResponse = new EmployeeCommonResponse();
+            if (results != null || result != null )
+            {
+                employeeCommonResponse.IsSuccessfulEmployeeCommon = true;
+            }
+            else
+            {
+                employeeCommonResponse.Errors = new List<string>();
+            }
+            return employeeCommonResponse;
+
+        }
+    }
+}
