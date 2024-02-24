@@ -9,7 +9,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeBasicDetailFieldResponseDto
     {
-        public Guid Id { get; set; }
+        public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string CompanyName { get; set; }
         public Guid DesignationId { get; set; }

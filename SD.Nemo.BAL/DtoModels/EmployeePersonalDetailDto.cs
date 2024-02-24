@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class EmployeePersonalDetailDto
     {
 
-        public Guid Id { get; set; }
+        public Guid EmployeePersonalDetailsId { get; set; }
 
         public Guid EmployeeId { get; set; }
 
