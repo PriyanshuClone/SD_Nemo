@@ -59,7 +59,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeBasicDetailUpdate")]
         public async Task<ActionResult> EmployeeBasicDetailUpdate([FromBody] EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto)
         {
-            if (employeeBasicDetailRequestDto.Id == null || employeeBasicDetailRequestDto.CompanyId == null || !ModelState.IsValid)
+            if (employeeBasicDetailRequestDto.EmployeeId == null || employeeBasicDetailRequestDto.CompanyId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -489,7 +489,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeePersonalDetailUpdate")]
         public async Task<ActionResult> EmployeePersonalDetailUpdate([FromBody] EmployeePersonalDetailDto employeePersonalDetailDto)
         {
-            if (employeePersonalDetailDto.Id == null || !ModelState.IsValid || employeePersonalDetailDto.EmployeeId == null)
+            if (employeePersonalDetailDto.EmployeePersonalDetailsId == null || !ModelState.IsValid || employeePersonalDetailDto.EmployeeId == null)
             {
                 return BadRequest();
             }
