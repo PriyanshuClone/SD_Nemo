@@ -70,11 +70,11 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<EmployeeNomineeDto> EmployeeNomineeList()
+        public List<EmployeeNomineeFIeldResponseDto> EmployeeNomineeList()
         {
             List<EmployeeNominee> employeeNominee = _EmployeeNominee_DL.EmployeeNomineeList();
-            List<EmployeeNomineeDto> employeeNomineeDtos = _mapper.Map<List<EmployeeNomineeDto>>(employeeNominee);
-            return employeeNomineeDtos;
+            List<EmployeeNomineeFIeldResponseDto> employeeNomineeFIeldResponseDtos = _mapper.Map<List<EmployeeNomineeFIeldResponseDto>>(employeeNominee);
+            return employeeNomineeFIeldResponseDtos;
         }
 
         public async Task<EmployeeNomineeDto> EmployeeNomineeById(Guid guidEmployeeNomineeById)

@@ -142,6 +142,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeNomineeDto, EmployeeNominee>();
             CreateMap<EmployeeNominee, EmployeeNomineeDto>();
+            CreateMap<EmployeeNominee, EmployeeNomineeFIeldResponseDto>();
+
 
             CreateMap<EsiruleDto, Esirule>();
             CreateMap<Esirule, EsiruleDto>();

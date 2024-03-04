@@ -40,7 +40,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeNominee> EmployeeNomineeList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeNominees.ToList();
+            return result.EmployeeNominees.Include(C => C.EmployeeFamilyDetail).Include(Cb => Cb.EmployeeNomineeType).ToList();
         }
 
         public async Task<EmployeeNominee> EmployeeNomineeById(Guid guidEmployeeNomineeById)

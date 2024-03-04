@@ -15,7 +15,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeNomineeResponse> CreateEmployeeNominee(EmployeeNomineeDto UserForEmployeeNominee);
 
-        List<EmployeeNomineeDto> EmployeeNomineeList();
+        List<EmployeeNomineeFIeldResponseDto> EmployeeNomineeList();
 
         Task<EmployeeNomineeDto> EmployeeNomineeById(Guid guidEmployeeNomineeById);
 
