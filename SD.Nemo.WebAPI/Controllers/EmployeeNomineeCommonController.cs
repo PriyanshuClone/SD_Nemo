@@ -55,7 +55,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeNomineeList")]
-        public List<EmployeeNomineeDto> EmployeeNomineeList()
+        public List<EmployeeNomineeFIeldResponseDto> EmployeeNomineeList()
         {
             return _EmployeeNomineeCommon_BL.EmployeeNomineeList();
         }
