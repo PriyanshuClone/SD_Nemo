@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid EmployeePfDetailsId { get; set; }
         public Guid EmployeeId { get; set; }
-        public Guid PayHeadDeductionId { get; set; }
+        //public Guid PayHeadDeductionId { get; set; }
         public bool EmployeePfApplicable { get; set; }
         public DateTime? EmployeePfEffectiveDate { get; set; }
         public bool? IncludeEdliInCtcOverruleCompanyValue { get; set; }

@@ -14,6 +14,9 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeVpfDetailDto> EmployeeVpfDetailList();
 
+        List<EmployeeVpfDetailDto> EmployeeVpfDetailListbyEmployeeId(Guid EmployeeId);
+
+
         Task<EmployeeVpfDetailDto> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId);
 
         Task<EmployeeVpfDetailResponse> EmployeeVpfDetailUpdate(EmployeeVpfDetailDto UserForEmployeeVpfDetail);
@@ -27,6 +30,8 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeePfDetailResponse> CreateEmployeePfDetail(EmployeePfDetailDto UserForEmployeePfDetail);
 
         List<EmployeePfDetailDto> EmployeePfDetailList();
+
+        List<EmployeePfDetailDto> EmployeePfDetailListbyEmployeeId(Guid EmployeeId);
 
         Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeePfDetailId);
 

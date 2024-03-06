@@ -48,6 +48,15 @@ namespace SD.Nemo.BAL.Service
             return itPreviousEmploymentFieldResponses;
         }
 
+
+        public List<ItPreviousEmploymentDto> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
+        {
+            List<ItPreviousEmployment> ItPreviousEmploymentFromdb = _ItPreviousEmployment_DL.ItPreviousEmploymentListByEmployeeId(EmployeeId);
+            List<ItPreviousEmploymentDto> itPreviousEmploymentDtos = _mapper.Map<List<ItPreviousEmploymentDto>>(ItPreviousEmploymentFromdb);
+            return itPreviousEmploymentDtos;
+        }
+
+
         public async Task<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentById(Guid guidItPreviousEmployment)
         {
             var itPreviousEmploymentDtorequest = await _ItPreviousEmployment_DL.ItPreviousEmploymentById(guidItPreviousEmployment);

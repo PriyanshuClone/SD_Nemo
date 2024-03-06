@@ -40,6 +40,14 @@ namespace SD.Nemo.WebAPI.Controllers
             return _ItPreviousEmployment_BL.ItPreviousEmploymentList();
         }
 
+
+        [HttpGet("ItPreviousEmploymentListByEmployeeId")]
+        public List<ItPreviousEmploymentDto> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
+        {
+            return _ItPreviousEmployment_BL.ItPreviousEmploymentListByEmployeeId(EmployeeId);
+        }
+
+
         [HttpGet("ItPreviousEmploymentById")]
 
         public async Task<ActionResult<ItPreviousEmploymentFieldResponse>> ItPreviousEmploymentById(Guid guidItPreviousEmployment)

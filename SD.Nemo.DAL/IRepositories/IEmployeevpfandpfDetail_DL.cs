@@ -11,6 +11,10 @@ namespace SD.Nemo.DAL.IRepositories
     {
         Task<EmployeeVpfDetail> CreateEmployeeVpfDetail(EmployeeVpfDetail employeeVpfDetail);
         List<EmployeeVpfDetail> EmployeeVpfDetailList();
+
+        List<EmployeeVpfDetail> EmployeeVpfDetailListbyEmployeeId(Guid EmployeeId);
+
+
         Task<EmployeeVpfDetail> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId);
 
         Task<EmployeeVpfDetail> EmployeeVpfDetailUpdate(EmployeeVpfDetail employeeVpfDetail);
@@ -25,6 +29,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeePfDetail> CreateEmployeePfDetail(EmployeePfDetail employeePfDetail);
         List<EmployeePfDetail> EmployeePfDetailList();
         Task<EmployeePfDetail> EmployeePfDetailById(Guid guidEmployeePfDetailId);
+
+        List<EmployeePfDetail> EmployeePfDetailListbyEmployeeId(Guid EmployeeId);
+
 
         Task<EmployeePfDetail> EmployeePfDetailUpdate(EmployeePfDetail employeePfDetail);
 
