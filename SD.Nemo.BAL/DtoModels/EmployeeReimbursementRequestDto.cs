@@ -16,10 +16,10 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeId { get; set; }
         public decimal ReimbursementAmount { get; set; }
         public int Status { get; set; }
-        public string RecordInsertedOn { get; set; }
-        public Guid RecordInsertedBy { get; set; }
-        public string RecordUpdatedOn { get; set; }
-        public Guid RecordUpdatedBy { get; set; }
+        //public string RecordInsertedOn { get; set; }
+        //public Guid RecordInsertedBy { get; set; }
+        //public string RecordUpdatedOn { get; set; }
+        //public Guid RecordUpdatedBy { get; set; }
         public string BillNo { get; set; }
         public string ProofImage { get; set; }
 

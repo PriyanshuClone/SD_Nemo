@@ -12,9 +12,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string PerquisitesHeadName { get; set; } = null!;
         public string PerquisitesDisplayName { get; set; }
         public int Status { get; set; }
-        public string RecordUpdatedOn { get; set; }
-        public string RecordInsertedOn { get; set; }
-        public Guid RecordInsertedBy { get; set; }
-        public Guid RecordUpdatedBy { get; set; }
+        //public string RecordUpdatedOn { get; set; }
+        //public string RecordInsertedOn { get; set; }
+        //public Guid RecordInsertedBy { get; set; }
+        //public Guid RecordUpdatedBy { get; set; }
     }
 }

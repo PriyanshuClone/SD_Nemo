@@ -1428,20 +1428,6 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("RecordInsertedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordInsertedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("RecordUpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordUpdatedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("ReimbursementAmount")
                         .HasColumnType("decimal(18,2)");
 
@@ -2384,20 +2370,6 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("RecordInsertedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordInsertedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("RecordUpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordUpdatedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -2599,20 +2571,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("RecordInsertedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordInsertedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("RecordUpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordUpdatedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("ReimbursementDisplayName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2698,20 +2656,6 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid>("PerquisitesHeadId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("RecordInsertedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordInsertedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid?>("RecordUpdatedBy")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("RecordUpdatedOn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
