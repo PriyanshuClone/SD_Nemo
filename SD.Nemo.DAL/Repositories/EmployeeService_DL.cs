@@ -430,6 +430,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<EmployeeIdentificationProof> EmployeeIdentificationDetailUpdate(EmployeeIdentificationProof employeeIdentificationProof)
         {
+            employeeIdentificationProof.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(employeeIdentificationProof.EmployeeIdentificationNo);
             _SD_NemoDbContext.Entry(employeeIdentificationProof).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
 
