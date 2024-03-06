@@ -65,6 +65,10 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddSingleton(mapper);
 
+            builder.Services.AddTransient<IRoles_BL, Roles_BL>();
+
+            builder.Services.AddTransient<IRoles_DL, Roles_DL>();
+
             builder.Services.AddTransient<IAccountService_BL, AccountService_BL>();
 
             builder.Services.AddTransient<IAccountService_DL, AccountService_DL>();

@@ -1,0 +1,69 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Repositories
+{
+    public class Roles_DL : IRoles_DL
+    {
+        private readonly UserManager<TblEmployee> _userManager;
+        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly RoleManager<IdentityRole> _roleManager;
+
+        public Roles_DL(UserManager<TblEmployee> userManager, SD_NemoDbContext SD_NemoDbContext,
+            RoleManager<IdentityRole> roleManager)
+        {
+            _userManager = userManager;
+            _SD_NemoDbContext = SD_NemoDbContext;
+            _roleManager = roleManager;
+        }
+
+        public async Task<IdentityRole> CreateRole(IdentityRole role)
+        {
+            // avoid duplicate role
+            if (!_roleManager.RoleExistsAsync(role.Name).GetAwaiter().GetResult())
+            {
+                _roleManager.CreateAsync(new IdentityRole(role.Name)).GetAwaiter().GetResult();
+            }
+            return role;
+        }
+
+        public List<IdentityRole> RoleList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.Roles.ToList();
+        }
+
+        public async Task<IdentityRole> RoleById(string RoleById)
+        {
+            var result = await _SD_NemoDbContext.Roles.FindAsync(RoleById);
+            return result;
+        }
+
+        public async Task<IdentityRole> RoleUpdate(IdentityRole role)
+        {
+            _SD_NemoDbContext.Entry(role).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return role;
+        }
+
+        public async Task<bool> DeleteRole(string RoleById)
+        {
+            var Role = await _SD_NemoDbContext.Roles.FirstOrDefaultAsync(x => x.Id == RoleById);
+            var result = _SD_NemoDbContext.Roles.Remove(Role);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+    }
+}

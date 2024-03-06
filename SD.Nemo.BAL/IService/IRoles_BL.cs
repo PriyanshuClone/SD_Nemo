@@ -1,0 +1,22 @@
+﻿using SD.Nemo.BAL.DtoModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.IService
+{
+    public interface IRoles_BL
+    {
+        Task<RolesResponseDto> CreateRole(RolesRequestDto role);
+
+        List<RolesRequestDto> RoleList();
+
+        Task<RolesRequestDto> RoleById(string roleId);
+
+        Task<RolesResponseDto> RoleUpdate(RolesRequestDto role);
+
+        Task<bool> DeleteRole(string roleId);
+    }
+}

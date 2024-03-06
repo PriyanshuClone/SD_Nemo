@@ -52,11 +52,7 @@ namespace SD.Nemo.DAL.Repositories
 
                return  true;
             }
-
-
-
             return false;
         }
-
     }
 }
