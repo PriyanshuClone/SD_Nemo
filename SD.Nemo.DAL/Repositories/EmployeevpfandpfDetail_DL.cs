@@ -31,6 +31,15 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeeVpfDetails.ToList();
         }
 
+
+        public List<EmployeeVpfDetail> EmployeeVpfDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            var employeeVpfDetail = _SD_NemoDbContext.EmployeeVpfDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeeVpfDetail;
+        }
+
+
+
         public async Task<EmployeeVpfDetail> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId)
         {
 
@@ -73,6 +82,14 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.EmployeePfDetails.ToList();
         }
+
+
+        public List<EmployeePfDetail> EmployeePfDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            var employeePfDetail = _SD_NemoDbContext.EmployeePfDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeePfDetail;
+        }
+
 
         public async Task<EmployeePfDetail> EmployeePfDetailById(Guid guidEmployeePfDetailId)
         {

@@ -17,7 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         //[ForeignKey(nameof(EmployeeId))]
         //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-        public Guid PayHeadDeductionId { get; set; }
+        //public Guid PayHeadDeductionId { get; set; }
         //[ForeignKey(nameof(PayHeadDeductionId))]
         //public PayHeadDeduction PayHeadDeduction { get; set; }
         public string EmployeeVpfEffectiveDate { get; set; }

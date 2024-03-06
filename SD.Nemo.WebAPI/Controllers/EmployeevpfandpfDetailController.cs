@@ -41,6 +41,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return _EmployeevpfandpfDetail_BL.EmployeeVpfDetailList();
         }
 
+
+
+        [HttpGet("EmployeeVpfDetailListbyEmployeeId")]
+        public List<EmployeeVpfDetailDto> EmployeeVpfDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            return _EmployeevpfandpfDetail_BL.EmployeeVpfDetailListbyEmployeeId(EmployeeId);
+        }
+
+
+
         [HttpGet("EmployeeVpfDetailById")]
 
         public async Task<ActionResult<EmployeeVpfDetailDto>> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId)
@@ -107,6 +117,17 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             return _EmployeevpfandpfDetail_BL.EmployeePfDetailList();
         }
+
+
+
+        [HttpGet("EmployeePfDetailListbyEmployeeId")]
+        public List<EmployeeContactDetailsFamilyDto> EmployeePfDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            return _EmployeevpfandpfDetail_BL.EmployeePfDetailListbyEmployeeId(EmployeeId);
+        }
+
+
+
 
         [HttpGet("EmployeePfDetailById")]
 

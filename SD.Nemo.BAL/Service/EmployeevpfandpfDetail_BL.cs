@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -47,6 +48,15 @@ namespace SD.Nemo.BAL.Service
             List<EmployeeVpfDetailDto> employeeVpfDetailDtos = _mapper.Map<List<EmployeeVpfDetailDto>>(EmployeeVpfDetailfromdb);
             return employeeVpfDetailDtos;
         }
+
+
+        public List<EmployeeVpfDetailDto> EmployeeVpfDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeeVpfDetail> EmployeeVpfDetailFromdb = _EmployeevpfandpfDetail_DL.EmployeeVpfDetailListbyEmployeeId(EmployeeId);
+            List<EmployeeVpfDetailDto> employeeVpfDetailDtos = _mapper.Map<List<EmployeeVpfDetailDto>>(EmployeeVpfDetailFromdb);
+            return employeeVpfDetailDtos;
+        }
+
 
         public async Task<EmployeeVpfDetailDto> EmployeeVpfDetailById(Guid guidEmployeeVpfDetailId)
         {
@@ -107,6 +117,15 @@ namespace SD.Nemo.BAL.Service
             List<EmployeePfDetailDto> employeePfDetailDtos = _mapper.Map<List<EmployeePfDetailDto>>(EmployeePfDetailfromdb);
             return employeePfDetailDtos;
         }
+
+
+        public List<EmployeePfDetailDto> EmployeePfDetailListbyEmployeeId(Guid EmployeeId)
+        {
+            List<EmployeePfDetail> EmployeePfDetailFromdb = _EmployeevpfandpfDetail_DL.EmployeePfDetailListbyEmployeeId(EmployeeId);
+            List<EmployeePfDetailDto> employeePfDetailDtos = _mapper.Map<List<EmployeePfDetailDto>>(EmployeePfDetailFromdb);
+            return employeePfDetailDtos;
+        }
+
 
         public async Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeeVpfDetailId)
         {

@@ -16,5 +16,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<ItPreviousEmployment> ItPreviousEmploymentUpdate(ItPreviousEmployment itPreviousEmployment);
 
         Task<bool> DeleteItPreviousEmployment(Guid guidItPreviousEmployment);
+
+        List<ItPreviousEmployment> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId);
+
+
     }
 }
