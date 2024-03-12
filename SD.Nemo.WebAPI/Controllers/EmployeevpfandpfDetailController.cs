@@ -121,7 +121,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeePfDetailListbyEmployeeId")]
-        public List<EmployeeContactDetailsFamilyDto> EmployeePfDetailListbyEmployeeId(Guid EmployeeId)
+        public List<EmployeePfDetailDto> EmployeePfDetailListbyEmployeeId(Guid EmployeeId)
         {
             return _EmployeevpfandpfDetail_BL.EmployeePfDetailListbyEmployeeId(EmployeeId);
         }
