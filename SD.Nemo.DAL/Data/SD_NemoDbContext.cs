@@ -25,6 +25,10 @@ namespace SD.Nemo.DAL.Data
         public DbSet<IdentityUserLogin<string>> EmployeeLogins { get; set; }
         public DbSet<IdentityUserClaim<string>> EmployeeClaims { get; set; }
         public DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
+
+        public DbSet<CompanyGroup> CompanyGroups { get; set; }
+
+
         public DbSet<Company> Companies{ get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
         public DbSet<AddressDetail> AddressDetails { get; set; }
@@ -70,6 +74,12 @@ namespace SD.Nemo.DAL.Data
         public DbSet<GratuityRule> GratuityRules { get; set; }
         public DbSet<EmployeeGratuity> EmployeeGratuities { get; set; }
         public DbSet<BonusRule> BonusRules { get; set; }
+        public DbSet<LocationType> LocationTypes { get; set; }
+        public DbSet<Location> Locations { get; set; }
+
+
+
+
 
 
 
@@ -105,6 +115,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<IdentityUserLogin<string>>().ToTable("EmployeeLogins");
             builder.Entity<IdentityUserClaim<string>>().ToTable("EmployeeClaims");
             builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
+
+            builder.Entity<CompanyGroup>().ToTable("CompanyGroups", "dbo");
 
             builder.Entity<Company>().ToTable("Companies", "dbo");
             builder.Entity<CompanyBranch>().ToTable("CompanyBranches", "dbo");
@@ -164,6 +176,12 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<GratuityRule>().ToTable("GratuityRules", "dbo");
             builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", "dbo");
             builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
+            builder.Entity<LocationType>().ToTable("LocationTypes", "dbo");
+            builder.Entity<Location>().ToTable("Locations", "dbo");
+
+
+            //builder.Entity<MasterLocation>().ToTable("MasterLocations", "dbo");
+
 
 
 

@@ -72,6 +72,12 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IAccountService_BL, AccountService_BL>();
 
             builder.Services.AddTransient<IAccountService_DL, AccountService_DL>();
+
+            builder.Services.AddTransient<ICompanyGroup_BL, CompanyGroup_BL>();
+
+            builder.Services.AddTransient<ICompanyGroup_DL, CompanyGroup_DL>();
+
+
             builder.Services.AddTransient<ICompanyService_BL, CompanyService_BL>();
 
             builder.Services.AddTransient<ICompanyService_DL, CompanyService_DL>();
@@ -177,18 +183,26 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddTransient<IEmployeevpfandpfDetail_DL, EmployeevpfandpfDetail_DL>();
 
-builder.Services.AddTransient<ITax_BL, Tax_BL>();
+            builder.Services.AddTransient<ITax_BL, Tax_BL>();
 
-builder.Services.AddTransient<ITax_DL, Tax_DL>();
+            builder.Services.AddTransient<ITax_DL, Tax_DL>();
 
 
 
-builder.Services.AddTransient<IUserResolverService, UserResolverService>();
+            builder.Services.AddTransient<IUserResolverService, UserResolverService>();
 
             builder.Services.AddTransient<IJwtUtils, JwtUtils>();
             builder.Services.AddTransient<IEmployeeGratuity_BL, EmployeeGratuity_BL>();
 
             builder.Services.AddTransient<IEmployeeGratuity_DL, EmployeeGratuity_DL>();
+
+            builder.Services.AddTransient<ILocationType_BL, LocationType_BL>();
+
+            builder.Services.AddTransient<ILocationType_DL, LocationType_DL>();
+
+            builder.Services.AddTransient<ILocation_BL, Location_BL>();
+
+            builder.Services.AddTransient<ILocation_DL, Location_DL>();
 
 
 

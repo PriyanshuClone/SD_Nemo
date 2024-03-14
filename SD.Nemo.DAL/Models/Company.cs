@@ -16,6 +16,12 @@ namespace SD_Nemo_API.Data
         [Required]
         //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
         public string CompanyName { get; set; }
+
+        public Guid CompanyGroupId { get; set; }
+
+        [ForeignKey(nameof(CompanyGroupId))]
+        public CompanyGroup CompanyGroup { get; set; }
+
         public string Industry { get; set; }
         public string DateFormat { get; set; }
         public int Status { get; set; }
