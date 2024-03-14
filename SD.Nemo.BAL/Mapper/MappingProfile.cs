@@ -15,6 +15,10 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<RolesRequestDto, IdentityRole>();
             CreateMap<IdentityRole, RolesRequestDto>();
+
+            CreateMap<CompanyGroupDto, CompanyGroup>();
+            CreateMap<CompanyGroup, CompanyGroupDto>();
+
             CreateMap<CompanyRequestDto, Company>();
             CreateMap<Company, CompanyRequestDto>();
             CreateMap<CompanyBrachRequestDto, CompanyBranch>();
@@ -213,6 +217,12 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeEsiDetailRequestDto, EmployeeEsiDetail>();
             CreateMap<EmployeeEsiDetail, EmployeeEsiDetailRequestDto>();
+
+            CreateMap<LocationTypeDto, LocationType>();
+            CreateMap<LocationType, LocationTypeDto>();
+
+            CreateMap<LocationDto, Location>();
+            CreateMap<Location, LocationDto>();
         }
     }
 }
