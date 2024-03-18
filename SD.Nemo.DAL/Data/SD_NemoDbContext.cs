@@ -76,6 +76,11 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BonusRule> BonusRules { get; set; }
         public DbSet<LocationType> LocationTypes { get; set; }
         public DbSet<Location> Locations { get; set; }
+        public DbSet<MinimumWagesCategory> MinimumWagesCategories { get; set; }
+
+        public DbSet<MinimumWages> MinimumWages { get; set; }
+
+
 
 
 
@@ -178,6 +183,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
             builder.Entity<LocationType>().ToTable("LocationTypes", "dbo");
             builder.Entity<Location>().ToTable("Locations", "dbo");
+            builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", "dbo");
+            builder.Entity<MinimumWages>().ToTable("MinimumWages", "dbo");
+
+
 
 
             //builder.Entity<MasterLocation>().ToTable("MasterLocations", "dbo");

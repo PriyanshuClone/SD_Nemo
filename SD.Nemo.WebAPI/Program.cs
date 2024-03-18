@@ -204,6 +204,10 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddTransient<ILocation_DL, Location_DL>();
 
+            builder.Services.AddTransient<IMinimumWages_BL, MinimumWages_BL>();
+
+            builder.Services.AddTransient<IMinimumWages_DL, MinimumWages_DL>();
+
 
 
 

@@ -14,8 +14,12 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required]
         public string CompanyName { get; set; }
+        public string CompanyCode { get; set; }
+
         public string Industry { get; set; }
         public string DateFormat { get; set; }
+        public Guid CompanyGroupId { get; set; }
+
         public int Status { get; set; }
         public string DateFieldSeperator { get; set; }
         //public virtual ICollection<CompanyBrachRequestDto> CompanyBranchsDto { get; set; } = new List<CompanyBrachRequestDto>();
