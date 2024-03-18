@@ -18,6 +18,8 @@ namespace SD_Nemo_API.Data
 
         [Required]
         public string CompanyBranchName { get; set; }
+        public string BranchCurrency { get; set; }
+
         public int Status { get; set; }
         public Guid CompanyId { get; set; }
 

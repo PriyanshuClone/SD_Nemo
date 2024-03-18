@@ -223,6 +223,18 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<LocationDto, Location>();
             CreateMap<Location, LocationDto>();
+
+            CreateMap<MinimumWagesCategoryDto, MinimumWagesCategory>();
+            CreateMap<MinimumWagesCategory, MinimumWagesCategoryDto>();
+
+
+            CreateMap<MinimumWagesDto, MinimumWages>();
+            CreateMap<MinimumWages, MinimumWagesDto>();
+
+
+
+
+
         }
     }
 }

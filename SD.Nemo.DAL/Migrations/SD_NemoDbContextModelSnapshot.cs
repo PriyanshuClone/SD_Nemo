@@ -162,6 +162,10 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("CompanyId");
 
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("CompanyGroupId")
                         .HasColumnType("uniqueidentifier");
 
@@ -214,6 +218,10 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid?>("AddressId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BranchCurrency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompanyBranchName")
                         .IsRequired()
@@ -2969,6 +2977,53 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("GratuityRules", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MinimumWagesId");
+
+                    b.Property<string>("EffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("LocationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MinWages")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocationId");
+
+                    b.ToTable("MinimumWages", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWagesCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MinimumWagesCategoryId");
+
+                    b.Property<string>("MinimumWagesCategoryName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MinimumWagesCategories", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblEmployee", b =>
                 {
                     b.Property<string>("Id")
@@ -3779,6 +3834,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Location");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
