@@ -45,5 +45,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("LocationByList")]
+        public List<LocationDto> LocationByList(Guid LocationTypeId)
+        {
+            return _Location_BL.LocationByList(LocationTypeId);
+        }
+
+
+
+
     }
 }

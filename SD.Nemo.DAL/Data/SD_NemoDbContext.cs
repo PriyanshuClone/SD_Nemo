@@ -79,6 +79,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<MinimumWagesCategory> MinimumWagesCategories { get; set; }
 
         public DbSet<MinimumWages> MinimumWages { get; set; }
+        public DbSet<Currency> Currencies { get; set; }
+
 
 
 
@@ -185,6 +187,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Location>().ToTable("Locations", "dbo");
             builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", "dbo");
             builder.Entity<MinimumWages>().ToTable("MinimumWages", "dbo");
+            builder.Entity<Currency>().ToTable("Currencies", "dbo");
+
 
 
 

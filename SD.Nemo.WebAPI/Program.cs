@@ -208,6 +208,10 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddTransient<IMinimumWages_DL, MinimumWages_DL>();
 
+            builder.Services.AddTransient<ICurrency_BL, Currency_BL>();
+
+            builder.Services.AddTransient<ICurrency_DL, Currency_DL>();
+
 
 
 

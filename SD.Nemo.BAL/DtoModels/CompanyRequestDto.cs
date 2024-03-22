@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required]
         public string CompanyName { get; set; }
-        public string CompanyCode { get; set; }
+        public int CompanyCode { get; set; }
 
         public string Industry { get; set; }
         public string DateFormat { get; set; }
