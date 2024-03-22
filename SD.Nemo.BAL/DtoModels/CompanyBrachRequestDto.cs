@@ -16,7 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required]
         public string CompanyBranchName { get; set; }
-        public string BranchCurrency { get; set; }
+        public string CurrencyName { get; set; }
 
         public int Status { get; set; }
         public Guid? CompanyId { get; set; }

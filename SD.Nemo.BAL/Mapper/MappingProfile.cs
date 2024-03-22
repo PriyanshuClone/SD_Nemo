@@ -231,6 +231,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<MinimumWagesDto, MinimumWages>();
             CreateMap<MinimumWages, MinimumWagesDto>();
 
+            CreateMap<CurrencyDto, Currency>();
+            CreateMap<Currency, CurrencyDto>();
+
 
 
 

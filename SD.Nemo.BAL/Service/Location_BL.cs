@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -54,6 +55,15 @@ namespace SD.Nemo.BAL.Service
             List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(Locationfromdb);
             return locationDtos;
         }
+
+
+        public List<LocationDto> LocationByList(Guid LocationTypeId)
+        {
+            List<Location> LocationFromdb = _Location_DL.LocationByList(LocationTypeId);
+            List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
+            return locationDtos;
+        }
+
 
     }
 }

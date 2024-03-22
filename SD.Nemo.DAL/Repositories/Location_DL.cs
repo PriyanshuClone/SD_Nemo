@@ -1,5 +1,7 @@
-﻿using SD.Nemo.DAL.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -36,6 +38,30 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.Locations.ToList();
         }
+
+       
+
+
+        //public List<Location> LocationByList(LocationTypeId)
+        //{
+        //    //var result = _SD_NemoDbContext;
+        //    var result = _SD_NemoDbContext.Locations.Where(p => p.LocationTypeId == LocationTypeId).ToList();
+
+        //    //return result.Locations.ToList();
+        //    return result;
+
+        //}
+
+
+
+        public List<Location> LocationByList(Guid LocationTypeId)
+        {
+            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == LocationTypeId).ToList();
+            return result;
+        }
+
+
+
 
     }
 }

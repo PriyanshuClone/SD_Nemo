@@ -14,6 +14,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required]
         public string CompanyGroupName { get; set; }
+        public float RoundedOff { get; set; }
+
 
         public int Status { get; set; }
 
