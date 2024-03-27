@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -190,43 +191,43 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //public async Task<PayHeadDeduction> CreatePayHeadDeduction(PayHeadDeduction payHeadDeduction)
-        //{
-        //    var result = await _SD_NemoDbContext.AddAsync(payHeadDeduction);
-        //    _SD_NemoDbContext.SaveChanges();
-        //    return payHeadDeduction;
-        //}
+        public async Task<PayHeadGroup> CreatePayHeadGroup(PayHeadGroup payHeadGroup)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadGroup);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadGroup;
+        }
 
-        //public List<PayHeadDeduction> PayHeadDeductionList()
-        //{
-        //    var result = _SD_NemoDbContext;
-        //    return result.PayHeadDeductions.ToList();
-        //}
+        public List<PayHeadGroup> PayHeadGroupList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PayHeadGroups.ToList();
+        }
 
-        //public async Task<PayHeadDeduction> PayHeadDeductionById(Guid guidEmployeeMonthlyPayId)
-        //{
+        public async Task<PayHeadGroup> PayHeadGroupById(Guid guidPayHeadGroupById)
+        {
 
-        //    var payheadDeduction = await _SD_NemoDbContext.PayHeadDeductions.FindAsync(guidEmployeeMonthlyPayId);
+            var payheadDeduction = await _SD_NemoDbContext.PayHeadGroups.FindAsync(guidPayHeadGroupById);
 
-        //    return payheadDeduction;
+            return payheadDeduction;
 
-        //}
-        //public async Task<PayHeadDeduction> PayHeadDeductionUpdate(PayHeadDeduction payHeadDeduction)
-        //{
-        //    _SD_NemoDbContext.Entry(payHeadDeduction).State = EntityState.Modified;
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //    return payHeadDeduction;
-        //}
+        }
+        public async Task<PayHeadGroup> PayHeadGroupUpdate(PayHeadGroup payHeadGroup)
+        {
+            _SD_NemoDbContext.Entry(payHeadGroup).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return payHeadGroup;
+        }
 
-        //public async Task<bool> DeletePayHeadDeduction(Guid guidEmployeeMonthlyPayId)
-        //{
-        //    var payHeadDeductionToDelet = await _SD_NemoDbContext.PayHeadDeductions.FirstOrDefaultAsync(x => x.Id == guidEmployeeMonthlyPayId);
-        //    var result = _SD_NemoDbContext.PayHeadDeductions.Remove(payHeadDeductionToDelet);
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //    return true;
-        //}
+        public async Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById)
+        {
+            var payHeadGroupToDelet = await _SD_NemoDbContext.PayHeadGroups.FirstOrDefaultAsync(x => x.Id == guidPayHeadGroupById);
+            var result = _SD_NemoDbContext.PayHeadGroups.Remove(payHeadGroupToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
-       // EmployeeEsiDetails
+        // EmployeeEsiDetails...............x..........................x.....................x..........................x........................x........................x...............x
 
         public async Task<EmployeeEsiDetail> CreateEmployeeEsiDetail(EmployeeEsiDetail employeeEsiDetail)
         {

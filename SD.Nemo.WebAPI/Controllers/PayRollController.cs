@@ -271,71 +271,71 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        ///PayHeadDeduction..................x...................x...................x......................x......................x
+        ///PayHeadGroupDto..................x...................x...................x......................x......................x
 
 
 
 
 
-        //[HttpPost("CreatePayHeadDeduction")]
-        //public async Task<IActionResult> CreatePayHeadDeduction([FromBody] PayHeadDeductionDto obj_PayHeadDeductionDtoo)
-        //{
-        //    if (obj_PayHeadDeductionDtoo == null || !ModelState.IsValid)
-        //        return BadRequest();
-        //    var result = await _PayRoll_BL.CreatePayHeadDeduction(obj_PayHeadDeductionDtoo);
+        [HttpPost("CreatePayHeadGroup")]
+        public async Task<IActionResult> CreatePayHeadGroup([FromBody] PayHeadGroupDto obj_PayHeadGroupDto)
+        {
+            if (obj_PayHeadGroupDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _PayRoll_BL.CreatePayHeadGroup(obj_PayHeadGroupDto);
 
 
-        //    if (!result.IsSuccessfulPayHeadDeduction)
-        //    {
+            if (!result.IsSuccessfulPayHeadGroup)
+            {
 
-        //        return BadRequest(new PayHeadDeductionResponse { Errors = result.Errors });
-        //    }
+                return BadRequest(new PayHeadGroupResponse { Errors = result.Errors });
+            }
 
-        //    return StatusCode(200);
+            return StatusCode(200);
 
-        //}
+        }
 
-        //[HttpGet("PayHeadDeductionList")]
-        //public List<PayHeadDeductionDto> PayHeadDeductionList()
-        //{
-        //    return _PayRoll_BL.PayHeadDeductionList();
-        //}
+        [HttpGet("PayHeadGroupList")]
+        public List<PayHeadGroupDto> PayHeadGroupList()
+        {
+            return _PayRoll_BL.PayHeadGroupList();
+        }
 
-        //[HttpGet("PayHeadDeductionById")]
+        [HttpGet("PayHeadGroupById")]
 
-        //public async Task<ActionResult<PayHeadDeductionDto>> PayHeadDeductionById(Guid guidPayHeadDeductionId)
-        //{
-        //    var payHeadDeductionDto = await _PayRoll_BL.PayHeadDeductionById(guidPayHeadDeductionId);
-        //    if (payHeadDeductionDto == null)
-        //    {
-        //        return NotFound("invalid Id");
-        //    }
-        //    return (payHeadDeductionDto);
-        //}
-
-
-        //[HttpPut("PayHeadDeductionUpdate")]
-        //public async Task<ActionResult> PayHeadDeductionUpdate([FromBody] PayHeadDeductionDto payHeadDeductionDto)
-        //{
-        //    if (payHeadDeductionDto.Id == null || !ModelState.IsValid)
-        //    {
-        //        return BadRequest();
-        //    }
-        //    await _PayRoll_BL.PayHeadDeductionUpdate(payHeadDeductionDto);
-        //    return NoContent();
-        //}
+        public async Task<ActionResult<PayHeadGroupDto>> PayHeadGroupById(Guid guidPayHeadGroupById)
+        {
+            var PayHeadGroupDto = await _PayRoll_BL.PayHeadGroupById(guidPayHeadGroupById);
+            if (PayHeadGroupDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (PayHeadGroupDto);
+        }
 
 
-        //[HttpDelete("DeletePayHeadDeduction")]
-        //public async Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId)
-        //{
-        //    var PayHeadDeductionToDelet = await _PayRoll_BL.DeletePayHeadDeduction(guidPayHeadDeductionId);
+        [HttpPut("PayHeadGroupUpdate")]
+        public async Task<ActionResult> PayHeadGroupUpdate([FromBody] PayHeadGroupDto payHeadGroupDto)
+        {
+            if (payHeadGroupDto.Id == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _PayRoll_BL.PayHeadGroupUpdate(payHeadGroupDto);
+            return NoContent();
+        }
 
-        //    return PayHeadDeductionToDelet;
 
-        //}
+        [HttpDelete("DeletePayHeadGroup")]
+        public async Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById)
+        {
+            var DeletePayHeadGroup = await _PayRoll_BL.DeletePayHeadGroup(guidPayHeadGroupById);
 
-        // EmployeeEsiDetail
+            return DeletePayHeadGroup;
+
+        }
+
+        // EmployeeEsiDetail.......................x......................x.........................x..........................x....................................x.................................x................................x
 
         [HttpPost("CreateEmployeeEsiDetail")]
         public async Task<IActionResult> CreateEmployeeEsiDetail([FromBody] EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto)
