@@ -3048,6 +3048,32 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("MinimumWagesCategories", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PayHeadGroupId");
+
+                    b.Property<string>("EffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PayHeadGroupName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RoundedOff")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PayHeadGroups", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblEmployee", b =>
                 {
                     b.Property<string>("Id")
