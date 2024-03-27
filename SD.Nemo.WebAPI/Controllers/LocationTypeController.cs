@@ -72,7 +72,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteLocationType")]
-        public async Task<bool> DeleteLocationType(Guid guidLocationTypeId)
+        public async Task<bool> DeleteLocationType(int guidLocationTypeId)
         {
             var LocationTypeToDelet = await _LocationType_BL.DeleteLocationType(guidLocationTypeId);
 

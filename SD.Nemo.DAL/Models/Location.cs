@@ -24,7 +24,7 @@ namespace SD_Nemo_API.Data
         public Guid? ParentLocationId { get; set; }
         public string LocationName { get; set; } = null!;
         public string? PinCode { get; set; }
-        public Guid LocationTypeId { get; set; }
+        public int LocationTypeId { get; set; }
 
         [ForeignKey(nameof(LocationTypeId))]
         public LocationType LocationType { get; set; }

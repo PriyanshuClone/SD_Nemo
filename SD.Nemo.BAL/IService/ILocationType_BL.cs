@@ -18,7 +18,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<LocationTypeResponse> LocationTypeUpdate(LocationTypeDto UserForLocationType);
 
-        Task<bool> DeleteLocationType(Guid guidLocationTypeId);
+        Task<bool> DeleteLocationType(int guidLocationTypeId);
 
 
     }

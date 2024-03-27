@@ -15,6 +15,6 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<LocationType> LocationTypeUpdate(LocationType locationType);
 
-        Task<bool> DeleteLocationType(Guid guidLocationTypeId);
+        Task<bool> DeleteLocationType(int guidLocationTypeId);
     }
 }

@@ -16,7 +16,7 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("LocationTypeId")]
-        public Guid Id { get; set; }
+        public int Id { get; set; }
         //public Guid LocationTypeId { get; set; }
         public string LocationTypeName { get; set; } = null!;
       

@@ -39,24 +39,30 @@ namespace SD.Nemo.DAL.Repositories
             return result.Locations.ToList();
         }
 
-       
 
-
-        //public List<Location> LocationByList(LocationTypeId)
-        //{
-        //    //var result = _SD_NemoDbContext;
-        //    var result = _SD_NemoDbContext.Locations.Where(p => p.LocationTypeId == LocationTypeId).ToList();
-
-        //    //return result.Locations.ToList();
-        //    return result;
-
-        //}
-
-
-
-        public List<Location> LocationByList(Guid LocationTypeId)
+        public List<Location> LocationByList(int LocationTypeId)
         {
             var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == LocationTypeId).ToList();
+            return result;
+        }
+
+        public List<Location> GetAllCountry()
+        {
+            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == 1).ToList();
+            return result;
+        }
+
+
+        public List<Location> GetAllStateOfCountry(Guid ParrentLocationId)
+        {
+            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == 2 && x.ParentLocationId == ParrentLocationId).ToList();
+            return result;
+        }
+
+
+        public List<Location> GetAllCityOfCountry(Guid ParrentLocationId)
+        {
+            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == 3 && x.ParentLocationId == ParrentLocationId).ToList();
             return result;
         }
 
