@@ -162,9 +162,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("CompanyId");
 
-                    b.Property<string>("CompanyCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("CompanyCode")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("CompanyGroupId")
                         .HasColumnType("uniqueidentifier");
@@ -219,10 +218,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid?>("AddressId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("BranchCurrency")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("CompanyBranchName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -236,6 +231,10 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrencyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -2210,8 +2209,8 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("LocationTypeId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("LocationTypeId")
+                        .HasColumnType("int");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -2238,10 +2237,12 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.LocationType", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
+                        .HasColumnType("int")
                         .HasColumnName("LocationTypeId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -2868,6 +2869,29 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("CompanyGroups", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Currency", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CurrencyId");
+
+                    b.Property<string>("CurrencyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CurrencySymbol")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Currencies", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>

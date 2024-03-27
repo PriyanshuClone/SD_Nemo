@@ -80,7 +80,7 @@ namespace SD.Nemo.BAL.Service
             return locationTypeResponse;
         }
 
-        public async Task<bool> DeleteLocationType(Guid guidLocationTypeId)
+        public async Task<bool> DeleteLocationType(int guidLocationTypeId)
         {
             var LocationTypeDtoToDelet = await _LocationType_DL.DeleteLocationType(guidLocationTypeId);
             return LocationTypeDtoToDelet != null;

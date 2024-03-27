@@ -54,7 +54,7 @@ namespace SD.Nemo.DAL.Repositories
             return locationType;
         }
 
-        public async Task<bool> DeleteLocationType(Guid guidLocationTypeId)
+        public async Task<bool> DeleteLocationType(int guidLocationTypeId)
         {
             var LocationTypeToDelet = await _SD_NemoDbContext.LocationTypes.FirstOrDefaultAsync(x => x.Id == guidLocationTypeId);
             var result = _SD_NemoDbContext.LocationTypes.Remove(LocationTypeToDelet);

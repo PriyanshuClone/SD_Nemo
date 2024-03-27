@@ -57,12 +57,38 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<LocationDto> LocationByList(Guid LocationTypeId)
+        public List<LocationDto> LocationByList(int LocationTypeId)
         {
             List<Location> LocationFromdb = _Location_DL.LocationByList(LocationTypeId);
             List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
             return locationDtos;
         }
+
+        public List<LocationDto> GetAllCountry()
+        {
+            List<Location> LocationFromdb = _Location_DL.GetAllCountry();
+            List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
+            return locationDtos;
+        }
+
+
+        public List<LocationDto> GetAllStateOfCountry(Guid ParrentLocationId)
+        {
+            List<Location> LocationFromdb = _Location_DL.GetAllStateOfCountry(ParrentLocationId);
+            List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
+            return locationDtos;
+        }
+
+
+        public List<LocationDto> GetAllCityOfCountry(Guid ParrentLocationId)
+        {
+            List<Location> LocationFromdb = _Location_DL.GetAllCityOfCountry(ParrentLocationId);
+            List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
+            return locationDtos;
+        }
+
+
+
 
 
     }

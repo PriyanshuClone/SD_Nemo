@@ -8,7 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class LocationTypeDto
     {
-        public Guid Id { get; set; }
+        public int Id { get; set; }
         //public Guid LocationTypeId { get; set; }
         public string LocationTypeName { get; set; } = null!;
 

@@ -14,7 +14,14 @@ namespace SD.Nemo.BAL.IService
         List<LocationDto> LocationList();
 
 
-        List<LocationDto> LocationByList(Guid LocationTypeId);
+        List<LocationDto> LocationByList(int LocationTypeId);
+        List<LocationDto> GetAllCountry();
+
+        List<LocationDto> GetAllStateOfCountry(Guid ParrentLocationId);
+
+        List<LocationDto> GetAllCityOfCountry(Guid ParrentLocationId);
+
+
 
     }
 }
