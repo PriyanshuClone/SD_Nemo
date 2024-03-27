@@ -1,0 +1,28 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
+namespace SD.Nemo.DAL.Models
+{
+    public class PayHeadGroup
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("PayHeadGroupId")]
+        public Guid Id { get; set; }
+
+        [Required]
+        //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
+        public string PayHeadGroupName { get; set; }
+
+        public Decimal RoundedOff  { get; set; }
+
+        public string EffectiveDate { get; set; }
+        public int Status { get; set; }
+    }
+}

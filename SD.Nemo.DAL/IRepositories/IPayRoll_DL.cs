@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,19 +56,19 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        ///// PayHeadDeduction.......................x...................x...............x...........x
+        ///// PayHeadGroup.......................x...................x...............x...........x
 
 
 
-        //Task<PayHeadDeduction> CreatePayHeadDeduction(PayHeadDeduction payHeadDeduction);
-        //List<PayHeadDeduction> PayHeadDeductionList();
-        //Task<PayHeadDeduction> PayHeadDeductionById(Guid guidPayHeadDeductionId);
+        Task<PayHeadGroup> CreatePayHeadGroup(PayHeadGroup payHeadGroup);
+        List<PayHeadGroup> PayHeadGroupList();
+        Task<PayHeadGroup> PayHeadGroupById(Guid guidPayHeadGroupById);
 
-        //Task<PayHeadDeduction> PayHeadDeductionUpdate(PayHeadDeduction payHeadDeduction);
+        Task<PayHeadGroup> PayHeadGroupUpdate(PayHeadGroup payHeadGroup);
 
-        //Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId);
+        Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
 
-        // EmployeeEsiDetail
+        // EmployeeEsiDetail..............x.....................x.............................x..........................x...............................x.....................x
 
         Task<EmployeeEsiDetail> CreateEmployeeEsiDetail(EmployeeEsiDetail employeeEsiDetail);
 

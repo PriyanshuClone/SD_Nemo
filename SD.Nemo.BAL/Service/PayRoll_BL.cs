@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -267,66 +268,66 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        //PayHeadDeduction...............................x....................x.....................x....................x
+        //PayHeadGroupDto...............................x....................x.....................x....................x
 
 
 
-        //public async Task<PayHeadDeductionResponse> CreatePayHeadDeduction(PayHeadDeductionDto obj_PayHeadDeductionDto)
-        //{
-        //    var payHeadDeduction = _mapper.Map<PayHeadDeduction>(obj_PayHeadDeductionDto);
-        //    var result = await _PayRoll_DL.CreatePayHeadDeduction(payHeadDeduction);
-        //    PayHeadDeductionResponse payHeadDeductionResponse = new PayHeadDeductionResponse();
-        //    if (result != null)
-        //    {
-        //        payHeadDeductionResponse.IsSuccessfulPayHeadDeduction = true;
-        //    }
-        //    else
-        //    {
-        //        payHeadDeductionResponse.Errors = new List<string>();
-        //    }
-        //    return payHeadDeductionResponse;
+        public async Task<PayHeadGroupResponse> CreatePayHeadGroup(PayHeadGroupDto obj_PayHeadGroupDto)
+        {
+            var payHeadGroup = _mapper.Map<PayHeadGroup>(obj_PayHeadGroupDto);
+            var result = await _PayRoll_DL.CreatePayHeadGroup(payHeadGroup);
+            PayHeadGroupResponse payHeadGroupResponse = new PayHeadGroupResponse();
+            if (result != null)
+            {
+                payHeadGroupResponse.IsSuccessfulPayHeadGroup = true;
+            }
+            else
+            {
+                payHeadGroupResponse.Errors = new List<string>();
+            }
+            return payHeadGroupResponse;
 
-        //}
+        }
 
-        //public List<PayHeadDeductionDto> PayHeadDeductionList()
-        //{
-        //    List<PayHeadDeduction> payHeadDeductionfromdb = _PayRoll_DL.PayHeadDeductionList();
-        //    List<PayHeadDeductionDto> payHeadDeductionDtos = _mapper.Map<List<PayHeadDeductionDto>>(payHeadDeductionfromdb);
-        //    return payHeadDeductionDtos;
-        //}
+        public List<PayHeadGroupDto> PayHeadGroupList()
+        {
+            List<PayHeadGroup> PayHeadGroupfromdb = _PayRoll_DL.PayHeadGroupList();
+            List<PayHeadGroupDto> payHeadGroupDtos = _mapper.Map<List<PayHeadGroupDto>>(PayHeadGroupfromdb);
+            return payHeadGroupDtos;
+        }
 
-        //public async Task<PayHeadDeductionDto> PayHeadDeductionById(Guid guidPayHeadDeductionId)
-        //{
-        //    var PayHeadDeductionrequest = await _PayRoll_DL.PayHeadDeductionById(guidPayHeadDeductionId);
-        //    PayHeadDeductionDto payHeadDeductionDto = _mapper.Map<PayHeadDeductionDto>(PayHeadDeductionrequest);
-        //    return payHeadDeductionDto;
-        //}
+        public async Task<PayHeadGroupDto> PayHeadGroupById(Guid guidPayHeadGroupById)
+        {
+            var payHeadGroupDto = await _PayRoll_DL.PayHeadGroupById(guidPayHeadGroupById);
+            PayHeadGroupDto payHeadGroupDto1 = _mapper.Map<PayHeadGroupDto>(payHeadGroupDto);
+            return payHeadGroupDto1;
+        }
 
-        //public async Task<PayHeadDeductionResponse> PayHeadDeductionUpdate(PayHeadDeductionDto payHeadDeductionDto)
-        //{
-        //    PayHeadDeduction payHeadDeduction = _mapper.Map<PayHeadDeduction>(payHeadDeductionDto);
+        public async Task<PayHeadGroupResponse> PayHeadGroupUpdate(PayHeadGroupDto payHeadGroupDto)
+        {
+            PayHeadGroup payHeadGroup = _mapper.Map<PayHeadGroup>(payHeadGroupDto);
 
-        //    var result = await _PayRoll_DL.PayHeadDeductionUpdate(payHeadDeduction);
-        //    PayHeadDeductionResponse payHeadDeductionResponse = new PayHeadDeductionResponse();
-        //    if (result != null)
-        //    {
-        //        payHeadDeductionResponse.IsSuccessfulPayHeadDeduction = true;
-        //    }
-        //    else
-        //    {
-        //        payHeadDeductionResponse.Errors = new List<string>();
-        //    }
-        //    return payHeadDeductionResponse;
-        //}
+            var result = await _PayRoll_DL.PayHeadGroupUpdate(payHeadGroup);
+            PayHeadGroupResponse payHeadGroupResponse = new PayHeadGroupResponse();
+            if (result != null)
+            {
+                payHeadGroupResponse.IsSuccessfulPayHeadGroup = true;
+            }
+            else
+            {
+                payHeadGroupResponse.Errors = new List<string>();
+            }
+            return payHeadGroupResponse;
+        }
 
-        //public async Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId)
-        //{
-        //    var payHeadDeductionToDelet = await _PayRoll_DL.DeletePayHeadDeduction(guidPayHeadDeductionId);
-        //    return payHeadDeductionToDelet != null;
+        public async Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById)
+        {
+            var PayHeadGroupDtoToDelet = await _PayRoll_DL.DeletePayHeadGroup(guidPayHeadGroupById);
+            return PayHeadGroupDtoToDelet != null;
 
-        //}
+        }
 
-        //EmployeeEsiDetail
+        //EmployeeEsiDetail.................x.........................x.......................x........................x........................x...............................x................x
 
         public async Task<EmployeeEsiDetailResponseDto> CreateEmployeeEsiDetail(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail)
         {

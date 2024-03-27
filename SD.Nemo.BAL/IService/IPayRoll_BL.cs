@@ -134,18 +134,18 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        ///// PayHeadDeduction..............x.......................x......................x..........x
+        /// PayHeadGroupDto..............x.......................x......................x..........x
 
 
-        //Task<PayHeadDeductionResponse> CreatePayHeadDeduction(PayHeadDeductionDto UserForPayHeadDeductionDto);
+        Task<PayHeadGroupResponse> CreatePayHeadGroup(PayHeadGroupDto UserForPayHeadGroupDto);
 
-        //List<PayHeadDeductionDto> PayHeadDeductionList();
+        List<PayHeadGroupDto> PayHeadGroupList();
 
-        //Task<PayHeadDeductionDto> PayHeadDeductionById(Guid guidPayHeadDeductionId);
+        Task<PayHeadGroupDto> PayHeadGroupById(Guid guidPayHeadGroupById);
 
-        //Task<PayHeadDeductionResponse> PayHeadDeductionUpdate(PayHeadDeductionDto UserForPayHeadDeductionDto);
+        Task<PayHeadGroupResponse> PayHeadGroupUpdate(PayHeadGroupDto UserForPayHeadGroupDto);
 
-        //Task<bool> DeletePayHeadDeduction(Guid guidPayHeadDeductionId);
+        Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
 
 
     }

@@ -57,7 +57,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Esirule> Esirules { get; set; }
         public DbSet<Pfrule> Pfrules { get; set; }
         public DbSet<Department> Departments { get; set; }
-        //public DbSet<PayHeadDeduction> PayHeadDeductions { get; set; }
         public DbSet<Loan> Loans { get; set; }
         public DbSet<EmployeeLoanPayment> EmployeeLoanPayments { get; set; }
         public DbSet<EmployeeLoanRecovery> EmployeeLoanRecoveries { get; set; }
@@ -80,6 +79,8 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<MinimumWages> MinimumWages { get; set; }
         public DbSet<Currency> Currencies { get; set; }
+        public DbSet<PayHeadGroup> PayHeadGroups { get; set; }
+
 
 
 
@@ -153,7 +154,6 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Esirule>().ToTable("Esirules", "dbo");
             builder.Entity<Pfrule>().ToTable("Pfrules", "dbo");
             builder.Entity<Department>().ToTable("Departments", "dbo");
-            //builder.Entity<PayHeadDeduction>().ToTable("PayHeadDeductions", "dbo");
             builder.Entity<Loan>().ToTable("Loans", "dbo");
             builder.Entity<EmployeeLoanPayment>().ToTable("EmployeeLoanPayments", "dbo");
             builder.Entity<EmployeeLoanRecovery>().ToTable("EmployeeLoanRecoveries", "dbo");
@@ -188,6 +188,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", "dbo");
             builder.Entity<MinimumWages>().ToTable("MinimumWages", "dbo");
             builder.Entity<Currency>().ToTable("Currencies", "dbo");
+            builder.Entity<PayHeadGroup>().ToTable("PayHeadGroups", "dbo");
+
 
 
 
