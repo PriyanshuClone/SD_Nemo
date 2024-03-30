@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid Id { get; set; }
  
-        public Guid? ParentLocationId { get; set; }
+        public Guid? ParentLocationId { get; set; } = null;
         public string LocationName { get; set; } = null!;
         public string? PinCode { get; set; }
         public int LocationTypeId { get; set; }

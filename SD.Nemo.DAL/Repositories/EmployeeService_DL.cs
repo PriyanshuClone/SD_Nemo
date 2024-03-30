@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -351,9 +352,14 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeePersonalDetails.ToList();
         }
 
-        public List<EmployeePersonalDetail> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId)
+        public List<EmployeePersonalDetail> EmployeePersonalDetailFieldDtoListbyEmployeeId(Guid EmployeeId)
         {
-            var employeePersonalDetail = _SD_NemoDbContext.EmployeePersonalDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            //var employeePersonalDetail = _SD_NemoDbContext.EmployeePersonalDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var employeePersonalDetail = _SD_NemoDbContext.EmployeePersonalDetails.Include(E => E.EmployeeBasicDetail).Where(x => x.EmployeeId == EmployeeId).ToList();
+            //return result.Esirules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).ToList();
+
+            //var esiruledto = await _SD_NemoDbContext.Esirules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidEsiruleById);
+
             return employeePersonalDetail;
         }
 

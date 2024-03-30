@@ -32,6 +32,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeCommonDto, EmployeeBasicDetail>();
             CreateMap<EmployeeCommonDto, EmployeePersonalDetail>();
 
+
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
 
             CreateMap<AddressDetailRequestDto, AddressDetail>();
@@ -99,6 +100,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeePersonalDetailDto, EmployeePersonalDetail>();
             CreateMap<EmployeePersonalDetail, EmployeePersonalDetailDto>();
+            CreateMap<EmployeePersonalDetail, EmployeePersonalDetailFieldDto>();
+
 
 
             CreateMap<EmployeeIdentificationProofDto, EmployeeIdentificationProof>();
@@ -233,6 +236,12 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<CurrencyDto, Currency>();
             CreateMap<Currency, CurrencyDto>();
+
+            CreateMap<PayHeadGroupDto, PayHeadGroup>();
+            CreateMap<PayHeadGroup, PayHeadGroupDto>();
+
+            CreateMap<PayHeadGroupMappingDto, PayHeadGroupMapping>();
+            CreateMap<PayHeadGroupMapping, PayHeadGroupMappingDto>();
 
 
 

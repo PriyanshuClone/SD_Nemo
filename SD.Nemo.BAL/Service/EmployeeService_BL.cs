@@ -464,11 +464,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<EmployeePersonalDetailDto> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId)
+        public List<EmployeePersonalDetailFieldDto> EmployeePersonalDetailFieldDtoListbyEmployeeId(Guid EmployeeId)
         {
-            List<EmployeePersonalDetail> EmployeePersonalDetailFromdb = _employeeService_DL.EmployeePersonalDetailListbyEmployeeId(EmployeeId);
-            List<EmployeePersonalDetailDto> employeePersonalDetailDtos = _mapper.Map<List<EmployeePersonalDetailDto>>(EmployeePersonalDetailFromdb);
-            return employeePersonalDetailDtos;
+            List<EmployeePersonalDetail> EmployeePersonalDetailFromdb = _employeeService_DL.EmployeePersonalDetailFieldDtoListbyEmployeeId(EmployeeId);
+            List<EmployeePersonalDetailFieldDto> employeePersonalDetailFieldDtos = _mapper.Map<List<EmployeePersonalDetailFieldDto>>(EmployeePersonalDetailFromdb);
+            return employeePersonalDetailFieldDtos;
         }
 
 
