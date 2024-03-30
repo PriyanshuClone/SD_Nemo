@@ -147,58 +147,58 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<PayHeadTemplateDetailResponseDto> CreatePayHeadTemplateDetail(PayHeadTemplateDetailDto obj_PayHeadTemplateDetailDto)
+        public async Task<PayHeadGroupMappingResponse> CreatePayHeadGroupMappingDto(PayHeadGroupMappingDto obj_payHeadGroupMapping)
         {
-            var payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(obj_PayHeadTemplateDetailDto);
-            var result = await _PayRoll_DL.CreatePayHeadTemplateDetail(payHeadTemplateDetail);
-            PayHeadTemplateDetailResponseDto payHeadTemplateDetailResponseDto = new PayHeadTemplateDetailResponseDto();
+            var payHeadGroupMapping = _mapper.Map<PayHeadGroupMapping>(obj_payHeadGroupMapping);
+            var result = await _PayRoll_DL.CreatePayHeadGroupMappingDto(payHeadGroupMapping);
+            PayHeadGroupMappingResponse payHeadGroupMapping1 = new PayHeadGroupMappingResponse();
             if (result != null)
             {
-                payHeadTemplateDetailResponseDto.IsSuccessPayHeadTemplateDetail = true;
+                payHeadGroupMapping1.IsSuccessfulPayHeadGroupMapping = true;
             }
             else
             {
-                payHeadTemplateDetailResponseDto.Errors = new List<string>();
+                payHeadGroupMapping1.Errors = new List<string>();
             }
-            return payHeadTemplateDetailResponseDto;
+            return payHeadGroupMapping1;
 
         }
 
-        public List<PayHeadTemplateDetailDto> PayHeadTemplateDetailList()
+        public List<PayHeadGroupMappingDto> PayHeadGroupMappingList()
         {
-            List<PayHeadTemplateDetail> PayHeadDetailfromdb = _PayRoll_DL.PayHeadTemplateDetailList();
-            List<PayHeadTemplateDetailDto> payHeadTemplateDetailDtos = _mapper.Map<List<PayHeadTemplateDetailDto>>(PayHeadDetailfromdb);
-            return payHeadTemplateDetailDtos;
+            List<PayHeadGroupMapping> PayHeadGroupMappingfromdb = _PayRoll_DL.PayHeadGroupMappingList();
+            List<PayHeadGroupMappingDto> payHeadGroupMappingDtos = _mapper.Map<List<PayHeadGroupMappingDto>>(PayHeadGroupMappingfromdb);
+            return payHeadGroupMappingDtos;
         }
 
-        public async Task<PayHeadTemplateDetailDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        public async Task<PayHeadGroupMappingDto> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
         {
-            var payheadTemplateDetailrequest = await _PayRoll_DL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
-            PayHeadTemplateDetailDto payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetailDto>(payheadTemplateDetailrequest);
-            return payHeadTemplateDetail;
+            var payHeadGroupMappingDto = await _PayRoll_DL.payHeadGroupMappingDtoById(guidpayHeadGroupMappingBylId);
+            PayHeadGroupMappingDto payHeadGroupMapping = _mapper.Map<PayHeadGroupMappingDto>(payHeadGroupMappingDto);
+            return payHeadGroupMapping;
         }
 
-        public async Task<PayHeadTemplateDetailResponseDto> PayHeadTemplateDetailUpdate(PayHeadTemplateDetailDto payHeadTemplateDetailDto)
+        public async Task<PayHeadGroupMappingResponse> PayHeadGroupMappingDtoUpdate(PayHeadGroupMappingDto payHeadGroupMapping)
         {
-            PayHeadTemplateDetail payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(payHeadTemplateDetailDto);
+            PayHeadGroupMapping payHeadGroupMapping1 = _mapper.Map<PayHeadGroupMapping>(payHeadGroupMapping);
 
-            var result = await _PayRoll_DL.PayHeadTemplateDetailUpdate(payHeadTemplateDetail);
-            PayHeadTemplateDetailResponseDto payheadTemplateDetailResponseDto = new PayHeadTemplateDetailResponseDto();
+            var result = await _PayRoll_DL.PayHeadGroupMappingDtoUpdate(payHeadGroupMapping1);
+            PayHeadGroupMappingResponse payHeadGroupMapping2 = new PayHeadGroupMappingResponse();
             if (result != null)
             {
-                payheadTemplateDetailResponseDto.IsSuccessPayHeadTemplateDetail = true;
+                payHeadGroupMapping2.IsSuccessfulPayHeadGroupMapping = true;
             }
             else
             {
-                payheadTemplateDetailResponseDto.Errors = new List<string>();
+                payHeadGroupMapping2.Errors = new List<string>();
             }
-            return payheadTemplateDetailResponseDto;
+            return payHeadGroupMapping2;
         }
 
-        public async Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId)
+        public async Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId)
         {
-            var PayHeadTemplateDetailToDelet = await _PayRoll_DL.DeletePayHeadTemplateDetail(guidPayHeadTemplateDetailId);
-            return PayHeadTemplateDetailToDelet != null;
+            var payHeadGroupMappingToDelet = await _PayRoll_DL.DeletepayHeadGroupMapping(guidpayHeadGroupMappingBylId);
+            return payHeadGroupMappingToDelet != null;
 
         }
 

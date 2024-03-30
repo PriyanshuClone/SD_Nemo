@@ -100,38 +100,38 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetail(PayHeadTemplateDetail payHeadTemplateDetail)
+        public async Task<PayHeadGroupMapping> CreatePayHeadGroupMappingDto(PayHeadGroupMapping payHeadGroupMapping)
         {
-            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetail);
+            var result = await _SD_NemoDbContext.AddAsync(payHeadGroupMapping);
             _SD_NemoDbContext.SaveChanges();
-            return payHeadTemplateDetail;
+            return payHeadGroupMapping;
         }
 
-        public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()
+        public List<PayHeadGroupMapping> PayHeadGroupMappingList()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadTemplateDetails.ToList();
+            return result.PayHeadGroupMappings.ToList();
         }
 
-        public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        public async Task<PayHeadGroupMapping> payHeadGroupMappingDtoById(Guid guidPayHeadTemplateDetailId)
         {
 
-            var PayHeadTemplateDetail = await _SD_NemoDbContext.PayHeadTemplateDetails.FindAsync(guidPayHeadTemplateDetailId);
+            var payHeadGroupMapping = await _SD_NemoDbContext.PayHeadGroupMappings.FindAsync(guidPayHeadTemplateDetailId);
 
-            return PayHeadTemplateDetail;
+            return payHeadGroupMapping;
 
         }
-        public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
+        public async Task<PayHeadGroupMapping> PayHeadGroupMappingDtoUpdate(PayHeadGroupMapping payHeadGroupMapping)
         {
-            _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
+            _SD_NemoDbContext.Entry(payHeadGroupMapping).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
-            return payHeadTemplateDetail;
+            return payHeadGroupMapping;
         }
 
-        public async Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId)
+        public async Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId)
         {
-            var payheadTemplateDetailToDelet = await _SD_NemoDbContext.PayHeadTemplateDetails.FirstOrDefaultAsync(x => x.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
-            var result = _SD_NemoDbContext.PayHeadTemplateDetails.Remove(payheadTemplateDetailToDelet);
+            var payHeadGroupMappingToDelet = await _SD_NemoDbContext.PayHeadGroupMappings.FirstOrDefaultAsync(x => x.Id == guidpayHeadGroupMappingBylId);
+            var result = _SD_NemoDbContext.PayHeadGroupMappings.Remove(payHeadGroupMappingToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }

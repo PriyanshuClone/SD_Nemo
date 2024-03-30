@@ -138,67 +138,67 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        //    ///PayHeadTemplateDetail.................x........................x....................x..........x
+        //    ///PayHeadGroupMappingDto.................x........................x....................x..........x
 
 
 
 
 
-        [HttpPost("CreatePayHeadTemplateDetail")]
-        public async Task<IActionResult> CreatePayHeadTemplateDetail([FromBody] PayHeadTemplateDetailDto obj_PayHeadTemplateDetailDto)
+        [HttpPost("CreatePayHeadGroupMappingDto")]
+        public async Task<IActionResult> CreatePayHeadGroupMappingDto([FromBody] PayHeadGroupMappingDto obj_PayHeadGroupMappingDto)
         {
-            if (obj_PayHeadTemplateDetailDto == null || !ModelState.IsValid)
+            if (obj_PayHeadGroupMappingDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _PayRoll_BL.CreatePayHeadTemplateDetail(obj_PayHeadTemplateDetailDto);
+            var result = await _PayRoll_BL.CreatePayHeadGroupMappingDto(obj_PayHeadGroupMappingDto);
 
 
-            if (!result.IsSuccessPayHeadTemplateDetail)
+            if (!result.IsSuccessfulPayHeadGroupMapping)
             {
 
-                return BadRequest(new PayHeadTemplateDetailResponseDto { Errors = result.Errors });
+                return BadRequest(new PayHeadGroupMappingResponse { Errors = result.Errors });
             }
 
             return StatusCode(200);
 
         }
 
-        [HttpGet("PayHeadTemplateDetailList")]
-        public List<PayHeadTemplateDetailDto> PayHeadTemplateDetailList()
+        [HttpGet("PayHeadGroupMappingList")]
+        public List<PayHeadGroupMappingDto> PayHeadGroupMappingList()
         {
-            return _PayRoll_BL.PayHeadTemplateDetailList();
+            return _PayRoll_BL.PayHeadGroupMappingList();
         }
 
-        [HttpGet("PayHeadTemplateDetailById")]
+        [HttpGet("payHeadGroupMappingDtoById")]
 
-        public async Task<ActionResult<PayHeadTemplateDetailDto>> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        public async Task<ActionResult<PayHeadGroupMappingDto>> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
         {
-            var payheadTemplateDetailDto = await _PayRoll_BL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
-            if (payheadTemplateDetailDto == null)
+            var payHeadGroupMappingDto = await _PayRoll_BL.payHeadGroupMappingDtoById(guidpayHeadGroupMappingBylId);
+            if (payHeadGroupMappingDto == null)
             {
                 return NotFound("invalid Id");
             }
-            return (payheadTemplateDetailDto);
+            return (payHeadGroupMappingDto);
         }
 
 
-        [HttpPut("PayHeadTemplateDetailUpdate")]
-        public async Task<ActionResult> PayHeadTemplateDetailUpdate([FromBody] PayHeadTemplateDetailDto payHeadTemplateDetail)
+        [HttpPut("PayHeadGroupMappingDtoUpdate")]
+        public async Task<ActionResult> PayHeadGroupMappingDtoUpdate([FromBody] PayHeadGroupMappingDto payHeadGroupMapping)
         {
-            if (payHeadTemplateDetail.PayHeadTemplateDetailsId == null || !ModelState.IsValid)
+            if (payHeadGroupMapping.Id == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
-            await _PayRoll_BL.PayHeadTemplateDetailUpdate(payHeadTemplateDetail);
+            await _PayRoll_BL.PayHeadGroupMappingDtoUpdate(payHeadGroupMapping);
             return NoContent();
         }
 
 
-        [HttpDelete("DeletePayHeadTemplateDetail")]
-        public async Task<bool> DeletePayHeadTemplateDetail(Guid guidPayHeadTemplateDetailId)
+        [HttpDelete("DeletepayHeadGroupMapping")]
+        public async Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId)
         {
-            var PayHeadTemplateToDelet = await _PayRoll_BL.DeletePayHeadTemplateDetail(guidPayHeadTemplateDetailId);
+            var payHeadGroupMapping = await _PayRoll_BL.DeletepayHeadGroupMapping(guidpayHeadGroupMappingBylId);
 
-            return PayHeadTemplateToDelet;
+            return payHeadGroupMapping;
 
         }
 

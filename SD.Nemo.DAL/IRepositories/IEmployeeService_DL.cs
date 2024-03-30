@@ -127,7 +127,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeePersonalDetail> EmployeePersonalDetailUpdate(EmployeePersonalDetail employeePersonalDetail);
 
         Task<bool> DeleteEmployeePersonalDetail(Guid Id);
-        List<EmployeePersonalDetail> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId);
+        List<EmployeePersonalDetail> EmployeePersonalDetailFieldDtoListbyEmployeeId(Guid EmployeeId);
 
 
 

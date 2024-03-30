@@ -80,6 +80,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<MinimumWages> MinimumWages { get; set; }
         public DbSet<Currency> Currencies { get; set; }
         public DbSet<PayHeadGroup> PayHeadGroups { get; set; }
+        public DbSet<PayHeadGroupMapping> PayHeadGroupMappings { get; set; }
+
 
 
 
@@ -189,6 +191,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<MinimumWages>().ToTable("MinimumWages", "dbo");
             builder.Entity<Currency>().ToTable("Currencies", "dbo");
             builder.Entity<PayHeadGroup>().ToTable("PayHeadGroups", "dbo");
+            builder.Entity<PayHeadGroupMapping>().ToTable("PayHeadGroupMappings", "dbo");
+
 
 
 

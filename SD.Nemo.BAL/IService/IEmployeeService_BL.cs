@@ -112,7 +112,7 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeePersonalDetailResponseDto> EmployeePersonalDetailUpdate(EmployeePersonalDetailDto UserForEmployeePersonalDetail);
 
         Task<bool> DeleteEmployeePersonalDetail(Guid Id);
-        List<EmployeePersonalDetailDto> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId);
+        List<EmployeePersonalDetailFieldDto> EmployeePersonalDetailFieldDtoListbyEmployeeId(Guid EmployeeId);
 
 
 

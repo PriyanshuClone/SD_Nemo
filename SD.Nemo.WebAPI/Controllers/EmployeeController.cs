@@ -466,10 +466,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("EmployeePersonalDetailListbyEmployeeId")]
-        public List<EmployeePersonalDetailDto> EmployeePersonalDetailListbyEmployeeId(Guid EmployeeId)
+        [HttpGet("EmployeePersonalDetailFieldDtoListbyEmployeeId")]
+        public List<EmployeePersonalDetailFieldDto> EmployeePersonalDetailFieldDtoListbyEmployeeId(Guid EmployeeId)
         {
-            return _employeeService_BL.EmployeePersonalDetailListbyEmployeeId(EmployeeId);
+            return _employeeService_BL.EmployeePersonalDetailFieldDtoListbyEmployeeId(EmployeeId);
         }
 
 

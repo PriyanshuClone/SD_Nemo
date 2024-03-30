@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -26,18 +27,21 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EsiruleResponseDto> CreateEsirule(EsiruleDto obj_EsiruleDto)
         {
-            var esirule = _mapper.Map<Esirule>(obj_EsiruleDto);
-            var result = await _Esirule_DL.CreateEsirule(esirule);
-            EsiruleResponseDto esiruleResponseDto = new EsiruleResponseDto();
+            var esiruleDto = _mapper.Map<Esirule>(obj_EsiruleDto);
+
+            var result = await _Esirule_DL.CreateEsirule(esiruleDto);
+
+            EsiruleResponseDto esiruleResponse = new EsiruleResponseDto();
+
             if (result != null)
             {
-                esiruleResponseDto.IsSuccessfulEsirule = true;
+                esiruleResponse.IsSuccessfulEsirule = true;
             }
             else
             {
-                esiruleResponseDto.Errors = new List<string>();
+                esiruleResponse.Errors = new List<string>();
             }
-            return esiruleResponseDto;
+            return esiruleResponse;
         }
 
         public List<EsiruleFildeResponseDto> EsiruleList()
