@@ -130,7 +130,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId)
         {
-            var payHeadGroupMappingToDelet = await _SD_NemoDbContext.PayHeadGroupMappings.FirstOrDefaultAsync(x => x.Id == guidpayHeadGroupMappingBylId);
+            var payHeadGroupMappingToDelet = await _SD_NemoDbContext.PayHeadGroupMappings.FirstOrDefaultAsync(x => x.PayHeadGroupMappingId == guidpayHeadGroupMappingBylId);
             var result = _SD_NemoDbContext.PayHeadGroupMappings.Remove(payHeadGroupMappingToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -221,7 +221,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById)
         {
-            var payHeadGroupToDelet = await _SD_NemoDbContext.PayHeadGroups.FirstOrDefaultAsync(x => x.Id == guidPayHeadGroupById);
+            var payHeadGroupToDelet = await _SD_NemoDbContext.PayHeadGroups.FirstOrDefaultAsync(x => x.PayHeadGroupId == guidPayHeadGroupById);
             var result = _SD_NemoDbContext.PayHeadGroups.Remove(payHeadGroupToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
