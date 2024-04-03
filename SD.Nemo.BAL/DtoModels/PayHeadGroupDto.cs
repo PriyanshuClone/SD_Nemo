@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class PayHeadGroupDto
     {
 
-        public Guid Id { get; set; }
+        public Guid PayHeadGroupId { get; set; }
 
         public string PayHeadGroupName { get; set; }
 

@@ -34,6 +34,29 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        ///payheadgroupcomman..................x...................................x..........................................x.....................................x
+
+
+
+        [HttpPost("CreatePayheadGroupComman")]
+        public async Task<IActionResult> CreatePayheadGroupComman([FromBody] PayHeadGroupCommanDto obj_PayHeadGroupCommanDto)
+        {
+            if (obj_PayHeadGroupCommanDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _PayRollNew_BL.CreatePayheadGroupComman(obj_PayHeadGroupCommanDto);
+
+
+            if (!result.IsSuccessfulPayHeadGroup)
+            {
+
+                return BadRequest(new PayHeadGroupResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
 
     }
 }

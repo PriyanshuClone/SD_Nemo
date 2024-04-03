@@ -12,6 +12,11 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadResponseDto> CreatePayRollComman(PayHeadCommonDto UserForPayRoll);
 
+        ///payheadgroupcomman..................x...................................x..........................................x.....................................x
+
+        Task<PayHeadGroupResponse> CreatePayheadGroupComman(PayHeadGroupCommanDto UserForPayHeadGroupCommanDto);
+
+
 
     }
 }

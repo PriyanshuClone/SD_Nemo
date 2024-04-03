@@ -30,7 +30,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        ///// PayHeadTemplateDetail.......................x...................x...............x...........x
+        ///// CreatePayHeadGroupMappingDto.......................x...................x...............x...........x
 
         Task<PayHeadGroupMapping> CreatePayHeadGroupMappingDto(PayHeadGroupMapping payHeadTemplateDetail);
         List<PayHeadGroupMapping> PayHeadGroupMappingList();
@@ -39,6 +39,22 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHeadGroupMapping> PayHeadGroupMappingDtoUpdate(PayHeadGroupMapping payHeadTemplateDetail);
 
         Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId);
+
+
+        ///// PayHeadGroup.......................x...................x...............x...........x
+
+
+
+        Task<PayHeadGroup> CreatePayHeadGroup(PayHeadGroup payHeadGroup);
+        List<PayHeadGroup> PayHeadGroupList();
+        Task<PayHeadGroup> PayHeadGroupById(Guid guidPayHeadGroupById);
+
+        Task<PayHeadGroup> PayHeadGroupUpdate(PayHeadGroup payHeadGroup);
+
+        Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
+
+
+
 
 
 
@@ -56,17 +72,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        ///// PayHeadGroup.......................x...................x...............x...........x
-
-
-
-        Task<PayHeadGroup> CreatePayHeadGroup(PayHeadGroup payHeadGroup);
-        List<PayHeadGroup> PayHeadGroupList();
-        Task<PayHeadGroup> PayHeadGroupById(Guid guidPayHeadGroupById);
-
-        Task<PayHeadGroup> PayHeadGroupUpdate(PayHeadGroup payHeadGroup);
-
-        Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
+        
 
         // EmployeeEsiDetail..............x.....................x.............................x..........................x...............................x.....................x
 
