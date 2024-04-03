@@ -10,23 +10,26 @@ namespace SD_Nemo_API.Data
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        //[Column("PayHeadTemplateDetailsId")]
-        public Guid PayHeadTemplateDetailsId { get; set; }
+        [Column("PayHeadTemplateDetailsId")]
+
+        public Guid Id { get; set; }
+
         public Guid PayHeadTemplateId { get; set; }
 
         [ForeignKey(nameof(PayHeadTemplateId))]
-        public PayHeadTemplate PayHeadTemplate { get; set; }
+
         public Guid PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]
-        public PayHead PayHead { get; set; }
+        public Guid PayHeadIdToCalculatePercentOn { get; set; }
+
+        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; }
+        public decimal PayHeadValue { get; set; }
+        public Guid CustomFormulaId { get; set; }
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
         //public DateTime? DtRecordUpdatedOn { get; set; }
         //public Guid? GuidRecordUpdatedBy { get; set; }
-
-        //public virtual TblPayHead GuidPayHead { get; set; } = null!;
-        //public virtual PayHeadTemplate GuidPayHeadTemplate { get; set; } = null!;
     }
 }

@@ -8,13 +8,6 @@ namespace SD_Nemo_API.Data
 {
     public partial class PayHead : BaseClass
     {
-        //public TblPayHead()
-        //{
-        //    InverseGuidPayHeadIdToCalculatePercentOnNavigation = new HashSet<TblPayHead>();
-        //    TblEmployeeCtcDetails = new HashSet<TblEmployeeCtcDetail>();
-        //    TblPayHeadTemplateDetails = new HashSet<TblPayHeadTemplateDetail>();
-        //}
-
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         //[Column("PayHeadId")]
@@ -34,10 +27,5 @@ namespace SD_Nemo_API.Data
         //public Guid GuidRecordInsertedBy { get; set; }
         //public DateTime? DtRecordUpdatedOn { get; set; }
         //public Guid? GuidRecordUpdatedBy { get; set; }
-
-        //public virtual TblPayHead? GuidPayHeadIdToCalculatePercentOnNavigation { get; set; }
-        //public virtual ICollection<TblPayHead> InverseGuidPayHeadIdToCalculatePercentOnNavigation { get; set; }
-        //public virtual ICollection<TblEmployeeCtcDetail> TblEmployeeCtcDetails { get; set; }
-        //public virtual ICollection<TblPayHeadTemplateDetail> TblPayHeadTemplateDetails { get; set; }
     }
 }

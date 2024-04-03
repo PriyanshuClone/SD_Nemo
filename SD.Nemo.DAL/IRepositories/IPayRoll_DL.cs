@@ -30,7 +30,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        ///// PayHeadTemplateDetail.......................x...................x...............x...........x
+        //PayHeadGroupMapping.......................x...................x...............x...........x
 
         Task<PayHeadGroupMapping> CreatePayHeadGroupMappingDto(PayHeadGroupMapping payHeadTemplateDetail);
         List<PayHeadGroupMapping> PayHeadGroupMappingList();

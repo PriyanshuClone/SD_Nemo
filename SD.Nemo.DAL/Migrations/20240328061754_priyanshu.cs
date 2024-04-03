@@ -9,85 +9,85 @@ namespace SD.Nemo.DAL.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedBy",
-                schema: "dbo",
-                table: "ReimbursementsHeads");
+            //    migrationBuilder.DropColumn(
+            //        name: "RecordInsertedBy",
+            //        schema: "dbo",
+            //        table: "ReimbursementsHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedOn",
-                schema: "dbo",
-                table: "ReimbursementsHeads");
+            //    migrationBuilder.DropColumn(
+            //        name: "RecordInsertedOn",
+            //        schema: "dbo",
+            //        table: "ReimbursementsHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedBy",
-                schema: "dbo",
-                table: "ReimbursementsHeads");
+            //    migrationBuilder.DropColumn(
+            //        name: "RecordUpdatedBy",
+            //        schema: "dbo",
+            //        table: "ReimbursementsHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedOn",
-                schema: "dbo",
-                table: "ReimbursementsHeads");
+            //    migrationBuilder.DropColumn(
+            //        name: "RecordUpdatedOn",
+            //        schema: "dbo",
+            //        table: "ReimbursementsHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedBy",
-                schema: "dbo",
-                table: "PerquisitesHeads");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordInsertedBy",
+            //    schema: "dbo",
+            //    table: "PerquisitesHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedOn",
-                schema: "dbo",
-                table: "PerquisitesHeads");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordInsertedOn",
+            //    schema: "dbo",
+            //    table: "PerquisitesHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedBy",
-                schema: "dbo",
-                table: "PerquisitesHeads");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordUpdatedBy",
+            //    schema: "dbo",
+            //    table: "PerquisitesHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedOn",
-                schema: "dbo",
-                table: "PerquisitesHeads");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordUpdatedOn",
+            //    schema: "dbo",
+            //    table: "PerquisitesHeads");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedBy",
-                schema: "dbo",
-                table: "EmployeeReimbursements");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordInsertedBy",
+            //    schema: "dbo",
+            //    table: "EmployeeReimbursements");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedOn",
-                schema: "dbo",
-                table: "EmployeeReimbursements");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordInsertedOn",
+            //    schema: "dbo",
+            //    table: "EmployeeReimbursements");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedBy",
-                schema: "dbo",
-                table: "EmployeeReimbursements");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordUpdatedBy",
+            //    schema: "dbo",
+            //    table: "EmployeeReimbursements");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedOn",
-                schema: "dbo",
-                table: "EmployeeReimbursements");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordUpdatedOn",
+            //    schema: "dbo",
+            //    table: "EmployeeReimbursements");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedBy",
-                schema: "dbo",
-                table: "EmployeePerquisites");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordInsertedBy",
+            //    schema: "dbo",
+            //    table: "EmployeePerquisites");
 
-            migrationBuilder.DropColumn(
-                name: "RecordInsertedOn",
-                schema: "dbo",
-                table: "EmployeePerquisites");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordInsertedOn",
+            //    schema: "dbo",
+            //    table: "EmployeePerquisites");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedBy",
-                schema: "dbo",
-                table: "EmployeePerquisites");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordUpdatedBy",
+            //    schema: "dbo",
+            //    table: "EmployeePerquisites");
 
-            migrationBuilder.DropColumn(
-                name: "RecordUpdatedOn",
-                schema: "dbo",
-                table: "EmployeePerquisites");
+            //migrationBuilder.DropColumn(
+            //    name: "RecordUpdatedOn",
+            //    schema: "dbo",
+            //    table: "EmployeePerquisites");
 
             migrationBuilder.AddColumn<string>(
                 name: "CurrencyName",
@@ -264,15 +264,15 @@ namespace SD.Nemo.DAL.Migrations
                 table: "MinimumWages",
                 column: "LocationId");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Companies_CompanyGroups_CompanyGroupId",
-                schema: "dbo",
-                table: "Companies",
-                column: "CompanyGroupId",
-                principalSchema: "dbo",
-                principalTable: "CompanyGroups",
-                principalColumn: "CompanyGroupId",
-                onDelete: ReferentialAction.Cascade);
+            //migrationBuilder.AddForeignKey(
+            //    name: "FK_Companies_CompanyGroups_CompanyGroupId",
+            //    schema: "dbo",
+            //    table: "Companies",
+            //    column: "CompanyGroupId",
+            //    principalSchema: "dbo",
+            //    principalTable: "CompanyGroups",
+            //    principalColumn: "CompanyGroupId",
+            //    onDelete: ReferentialAction.Cascade);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
