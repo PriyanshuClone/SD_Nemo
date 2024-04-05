@@ -14,7 +14,7 @@ namespace SD.Nemo.DAL.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadGroupMappingId")]
-        public Guid Id { get; set; }
+        public Guid PayHeadGroupMappingId { get; set; }
 
         [Required]
        

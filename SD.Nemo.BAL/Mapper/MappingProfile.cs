@@ -241,6 +241,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<PayHeadGroupMappingDto, PayHeadGroupMapping>();
             CreateMap<PayHeadGroupMapping, PayHeadGroupMappingDto>();
+            CreateMap<PayHeadGroupCommanDto, PayHeadGroup>();
+            CreateMap<PayHeadGroupCommanDto, PayHeadGroupMapping>();
 
 
 
