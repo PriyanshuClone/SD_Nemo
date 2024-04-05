@@ -16,9 +16,6 @@ namespace SD.Nemo.BAL.Service
     public class PayRollNew_BL : IPayRollNew_BL
     {
 
-        private readonly IPayHead_DL _PayHead_DL;
-        private readonly IPayHeadTemplate_DL _PayHeadTemplate_DL;
-        private readonly IPayHeadTemplateDetail_DL _PayHeadTemplateDetail_DL;
         private readonly IPayHeadGroup_DL _PayHeadGroup_DL;
         private readonly IPayHeadGroupMapping_DL _PayHeadGroupMapping_DL;
         private readonly IMapper _mapper;
