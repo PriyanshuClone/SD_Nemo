@@ -17,6 +17,7 @@ namespace SD.Nemo.BAL.Service
     {
 
         private readonly IPayHead_DL _PayHead_DL;
+        
         private readonly IPayHeadTemplate_DL _PayHeadTemplate_DL;
         private readonly IPayHeadTemplateDetail_DL _PayHeadTemplateDetail_DL;
         private readonly IPayHeadGroup_DL _PayHeadGroup_DL;

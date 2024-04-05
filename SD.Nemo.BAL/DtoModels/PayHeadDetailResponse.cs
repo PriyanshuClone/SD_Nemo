@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.DtoModels
 {
-    public class PayHeadDeductionResponse
+    public class PayHeadDetailResponse
     {
-        public bool IsSuccessfulPayHeadDeduction { get; set; }
+        public bool IsSuccessfulPayHeadDetail { get; set; }
         public IEnumerable<string>? Errors { get; set; }
 
     }

@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class PayHeadDeduction : BaseClass
+    public partial class PayHeadDetail : BaseClass
     {
         //public TblPayHeadDeduction()
         //{
@@ -19,10 +19,22 @@ namespace SD_Nemo_API.Data
         [Key]
         
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Column("PayHeadDeductionId")]
-        public Guid Id { get; set; }
-        public string PayHeadDeductionName { get; set; } = null!;
-        public string? PayHeadDeductionDisplayName { get; set; }
+        [Column("PayHeadDetailId")]
+        public Guid PayHeadDetailId { get; set; }
+        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
+        public string PayHeadValue { get; set; } = null!;
+        public Guid? GuidPayHeadIdToCalculatePercentOn { get; set; }
+        public Guid PayHeadId { get; set; }
+
+        [ForeignKey(nameof(PayHeadId))]
+        public PayHead PayHead { get; set; }
+
+        public Guid CustomFormulaId { get; set; }
+
+        [ForeignKey(nameof(CustomFormulaId))]
+        public CustomFormula CustomFormula { get; set; }
+        public int Status { get; set; }
+
 
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
         //public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }
