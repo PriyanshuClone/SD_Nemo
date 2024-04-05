@@ -58,7 +58,7 @@ namespace SD.Nemo.DAL.Repositories
         /// Payheadtemplate................x................................x.......................x
 
 
-        public async Task<PayHeadTemplate> CreatePayHeadTemplate(PayHeadTemplate payHeadTemplate)
+        public async Task<PayHeadTemplate> CreatePayHeadTemplateCommon(PayHeadTemplate payHeadTemplate)
         {
             var result = await _SD_NemoDbContext.AddAsync(payHeadTemplate);
             _SD_NemoDbContext.SaveChanges();
@@ -97,8 +97,21 @@ namespace SD.Nemo.DAL.Repositories
 
         /////PayHeadTemplateDetail...................x............................x......................x........................x
 
+        public async Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetailCommon(PayHeadTemplateDetail payHeadTemplateDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadTemplateDetail;
+        }
+
+        public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PayHeadTemplateDetails.ToList();
+        }
 
 
+        // PayHeadGroupMapping
 
         public async Task<PayHeadGroupMapping> CreatePayHeadGroupMappingDto(PayHeadGroupMapping payHeadGroupMapping)
         {
@@ -307,7 +320,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeCtcDetail> CreateEmployeeCtcDetail(EmployeeCtcDetail employeeCtcDetail)
         {
-            EmployeeCtcDetail data = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.CtcDetailsId == employeeCtcDetail.CtcDetailsId);
+            EmployeeCtcDetail data = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == employeeCtcDetail.EmployeeCtcDetailId);
             var result = await _SD_NemoDbContext.AddAsync(data);
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeCtcDetail;
@@ -324,7 +337,7 @@ namespace SD.Nemo.DAL.Repositories
             //var result = (from ctc in _SD_NemoDbContext.EmployeeCtcDetails
             //              join ctcdetail in _SD_NemoDbContext.EmployeeCtcs on ctc.EmployeeCtcId equals ctcdetail.EmployeeCtcId
             //              select ctc).ToList;
-            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.CtcDetailsId == GuidEmployeeId);
+            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == GuidEmployeeId);
 
             return result;
         }

@@ -10,6 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid PayHeadTemplateId { get; set; }
         public string PayHeadTemplateName { get; set; } = null!;
+        public string PayHeadTemplateDescription { get; set; }
         public int Status { get; set; }
 
 

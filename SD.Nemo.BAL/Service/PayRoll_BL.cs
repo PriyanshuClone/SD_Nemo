@@ -84,23 +84,29 @@ namespace SD.Nemo.BAL.Service
         ///// payheadtemplate...............x........................x.............x........x..
 
 
-
-        public async Task<PayHeadTemplateResponseDto> CreatePayHeadTemplate(PayHeadTemplateDto obj_PayHeadTemplateDto)
+        public async Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadCommonDto obj_PayHeadCommanDto)
         {
-            var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadTemplateDto);
-            var result = await _PayRoll_DL.CreatePayHeadTemplate(payHeadTemplate);
-            PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
-            if (result != null)
+            var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto);
+            var payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(obj_PayHeadCommanDto);
+
+
+            var resultsPayHeadTemplate = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplate);
+            var resultesPayHeadTemplateDetail = await _PayRoll_DL.CreatePayHeadTemplateDetailCommon(payHeadTemplateDetail);
+
+
+            PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
+            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetail != null)
             {
-                payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
+                payHeadResponse.IsSuccessfulPayHead = true;
             }
             else
             {
-                payHeadTemplateResponse.Errors = new List<string>();
+                payHeadResponse.Errors = new List<string>();
             }
-            return payHeadTemplateResponse;
+            return payHeadResponse;
 
         }
+
 
         public List<PayHeadTemplateDto> PayHeadTemplateList()
         {
@@ -143,7 +149,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        /////PayHeadTemplateDetail...............................x....................x.....................x....................x
+        /////PayHeadGroupMapping...............................x....................x.....................x....................x
 
 
 

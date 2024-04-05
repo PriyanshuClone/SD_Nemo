@@ -12,10 +12,10 @@ namespace SD.Nemo.BAL.DtoModels
     public class EmployeeCtcDetailRequestDto
     {
         [Key]
-        public Guid CtcDetailsId { get; set; }
+        public Guid EmployeeCtcDetailId { get; set; }
         public Guid EmployeeCtcId { get; set; }
         public Guid PayHeadId { get; set; }
-        public decimal PayHeadAmount { get; set; }
+        public decimal Value { get; set; }
         public int Status { get; set; }
     }
 }

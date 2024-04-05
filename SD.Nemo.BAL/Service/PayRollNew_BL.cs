@@ -15,46 +15,18 @@ namespace SD.Nemo.BAL.Service
 {
     public class PayRollNew_BL : IPayRollNew_BL
     {
-        private readonly IPayHeadTemplate_DL _PayHeadTemplate_DL;
-        private readonly IPayHeadTemplateDetail_DL _PayHeadTemplateDetail_DL;
         private readonly IPayHeadGroup_DL _PayHeadGroup_DL;
         private readonly IPayHeadGroupMapping_DL _PayHeadGroupMapping_DL;
         private readonly IMapper _mapper;
 
-
-        public PayRollNew_BL(IMapper mapper, IPayHead_DL PayHead_DL, IPayHeadTemplate_DL PayHeadTemplate_DL, IPayHeadTemplateDetail_DL PayHeadTemplateDetail_DL, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL )
-        public PayRollNew_BL(IMapper mapper, IPayHeadTemplate_DL PayHeadTemplate_DL, IPayHeadTemplateDetail_DL PayHeadTemplateDetail_DL)
+        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL)
         {
             _mapper = mapper;
-            _PayHeadTemplate_DL = PayHeadTemplate_DL;
-            _PayHeadTemplateDetail_DL = PayHeadTemplateDetail_DL;
             _PayHeadGroup_DL = PayHeadGroup_DL;
             _PayHeadGroupMapping_DL = PayHeadGroupMapping_DL;
         }
 
-        public async Task<PayHeadResponseDto> CreatePayRollComman(PayHeadCommonDto obj_PayHeadCommanDto)
-        {
-            var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto);
-            var payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(obj_PayHeadCommanDto);
-
-
-            var resultsPayHeadTemplate = await _PayHeadTemplate_DL.CreatePayRollComman(payHeadTemplate);
-            payHeadTemplateDetail.PayHeadTemplateId= resultsPayHeadTemplate.PayHeadTemplateId;
-            var resultesPayHeadTemplateDetail = await _PayHeadTemplateDetail_DL.CreatePayRollComman(payHeadTemplateDetail);
-
-
-            PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
-            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetail != null)
-            {
-                payHeadResponse.IsSuccessfulPayHead = true;
-            }
-            else
-            {
-                payHeadResponse.Errors = new List<string>();
-            }
-            return payHeadResponse;
-
-        }
+        
 
 
 

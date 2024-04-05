@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -79,18 +80,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpPost("CreatePayHeadTemplate")]
-        public async Task<IActionResult> CreatePayHeadTemplate([FromBody] PayHeadTemplateDto obj_PayHeadTemplateDto)
+        [HttpPost("CreatePayHeadTemplateCommon")]
+        public async Task<IActionResult> CreatePayHeadTemplateCommon([FromBody] PayHeadCommonDto obj_PayHeadCommanDto)
         {
-            if (obj_PayHeadTemplateDto == null || !ModelState.IsValid)
+            if (obj_PayHeadCommanDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _PayRoll_BL.CreatePayHeadTemplate(obj_PayHeadTemplateDto);
+            var result = await _PayRoll_BL.CreatePayHeadTemplateCommon(obj_PayHeadCommanDto);
 
 
-            if (!result.IsSuccessPayHeadTemplate)
+            if (!result.IsSuccessfulPayHead)
             {
 
-                return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
+                return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
             }
 
             return StatusCode(200);
@@ -138,7 +139,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        //    ///PayHeadGroupMappingDto.................x........................x....................x..........x
+        //    ///PayHeadGroupMapping.................x........................x....................x..........x
 
 
 

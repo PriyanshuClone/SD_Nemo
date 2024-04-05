@@ -21,7 +21,6 @@ namespace SD.Nemo.BAL.DtoModels
         //PayheadGroupMapping...............x........................x.........................x..........................x...............................x........................x
 
         public Guid PayHeadGroupMappingId { get; set; }
-        //public Guid PayHeadGroupId { get; set; }
 
         public Guid CompanyBranchId { get; set; }
        

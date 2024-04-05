@@ -264,15 +264,15 @@ namespace SD.Nemo.DAL.Migrations
                 table: "MinimumWages",
                 column: "LocationId");
 
-            //migrationBuilder.AddForeignKey(
-            //    name: "FK_Companies_CompanyGroups_CompanyGroupId",
-            //    schema: "dbo",
-            //    table: "Companies",
-            //    column: "CompanyGroupId",
-            //    principalSchema: "dbo",
-            //    principalTable: "CompanyGroups",
-            //    principalColumn: "CompanyGroupId",
-            //    onDelete: ReferentialAction.Cascade);
+            migrationBuilder.AddForeignKey(
+                name: "FK_Companies_CompanyGroups_CompanyGroupId",
+                schema: "dbo",
+                table: "Companies",
+                column: "CompanyGroupId",
+                principalSchema: "dbo",
+                principalTable: "CompanyGroups",
+                principalColumn: "CompanyGroupId",
+                onDelete: ReferentialAction.Cascade);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

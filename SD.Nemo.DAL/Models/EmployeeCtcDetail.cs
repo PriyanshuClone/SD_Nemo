@@ -12,13 +12,13 @@ namespace SD_Nemo_API.Data
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid CtcDetailsId { get; set; }
+        public Guid EmployeeCtcDetailId { get; set; }
         public Guid EmployeeCtcId { get; set; }
 
         [ForeignKey(nameof(EmployeeCtcId))]
         public EmployeeCtc EmployeeCtc { get; set; }
         public Guid PayHeadId { get; set; }
-        public decimal PayHeadAmount { get; set; }
+        public decimal Value { get; set; }
         public int Status { get; set; }
         //    public DateTime DtRecordInsertedOn { get; set; }
         //    public Guid GuidRecordInsertedBy { get; set; }

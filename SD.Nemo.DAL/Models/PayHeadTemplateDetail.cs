@@ -10,9 +10,9 @@ namespace SD_Nemo_API.Data
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Column("PayHeadTemplateDetailsId")]
+        //[Column("PayHeadTemplateDetailsId")]
 
-        public Guid Id { get; set; }
+        public Guid PayHeadTemplateDetailsId { get; set; }
 
         public Guid PayHeadTemplateId { get; set; }
 

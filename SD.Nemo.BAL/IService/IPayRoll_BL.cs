@@ -44,10 +44,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId);
 
-        // CtcCommon
-
-        //Task<CtcCommonResponseDto> CreateEmployeeCtcCommon(CtcCommon UserForEmployeeCtcDetail);
-
         // EmployeeAllowedLeaves
 
         Task<EmployeeAllowedLeavesResponseDto> CreateEmployeeAllowedLeaves(EmployeeAllowedLeavesRequestDto employeeAllowedLeaves);
@@ -88,7 +84,7 @@ namespace SD.Nemo.BAL.IService
         ///// payheadtemplate.................x.................x................x..........x
 
 
-        Task<PayHeadTemplateResponseDto> CreatePayHeadTemplate(PayHeadTemplateDto UserForPayHeadTemplate);
+        Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadCommonDto UserForPayRoll);
 
         List<PayHeadTemplateDto> PayHeadTemplateList();
 
@@ -100,7 +96,8 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        ///// PayHeadTemplateDetail..............x.......................x......................x..........x
+        ///// PayHeadGroupMapping..............x.......................x......................x..........x
+        
 
 
         Task<PayHeadGroupMappingResponse> CreatePayHeadGroupMappingDto(PayHeadGroupMappingDto UserForPayHeadGroupMapping);
