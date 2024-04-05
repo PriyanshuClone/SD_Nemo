@@ -72,7 +72,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId);
 
-        // PayHead
+        // PayHead.......................x............................x.............................x............................x..................................x
         Task<PayHeadResponseDto> CreatePayHead(PayHeadDto UserForPayHead);
 
         List<PayHeadDto> PayHeadList();
@@ -82,6 +82,17 @@ namespace SD.Nemo.BAL.IService
         Task<PayHeadResponseDto> PayHeadUpdate(PayHeadDto UserForPayHead);
 
         Task<bool> DeletePayHead(Guid guidPayHeadId);
+
+        // PayHeadDetailDto.....................x................................x.........................x................................x......................................x
+        Task<PayHeadDetailResponse> CreatePayHeadDetail(PayHeadDetailDto UserForPayHeadDetailDto);
+
+        List<PayHeadDetailDto> PayHeadDetailList();
+
+        Task<PayHeadDetailDto> PayHeadDetailById(Guid guidPayHeadDetailId);
+
+        Task<PayHeadDetailResponse> PayHeadDetailUpdate(PayHeadDetailDto UserForPayHeadDetailDto);
+
+        Task<bool> DeletePayHeadDetail(Guid guidPayHeadDetailId);
 
 
 
@@ -105,7 +116,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadGroupMappingResponse> CreatePayHeadGroupMappingDto(PayHeadGroupMappingDto UserForPayHeadGroupMapping);
 
-        List<PayHeadGroupMappingDto> PayHeadGroupMappingList();
+        List<PayHeadGroupCommanFieldResponseDto> PayHeadGroupMappingList();
 
         Task<PayHeadGroupMappingDto> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId);
 

@@ -55,6 +55,48 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        ///payheaaddetail......................x.......................x....................x.............................x...............................x...........x
+
+
+        public async Task<PayHeadDetail> CreatePayHeadDetail(PayHeadDetail payHeadDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadDetail;
+        }
+
+        public List<PayHeadDetail> PayHeadDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PayHeadDetails.ToList();
+        }
+
+        public async Task<PayHeadDetail> PayHeadDetailById(Guid guidPayHeadDetailId)
+        {
+
+            var PayHeadDetail = await _SD_NemoDbContext.PayHeadDetails.FindAsync(guidPayHeadDetailId);
+
+            return PayHeadDetail;
+
+        }
+        public async Task<PayHeadDetail> PayHeadDetailUpdate(PayHeadDetail payHeadDetail)
+        {
+            _SD_NemoDbContext.Entry(payHeadDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return payHeadDetail;
+        }
+
+        public async Task<bool> DeletePayHeadDetail(Guid guidPayHeadDetailId)
+        {
+            var payHeadDetailToDelet = await _SD_NemoDbContext.PayHeads.FirstOrDefaultAsync(x => x.PayHeadId == guidPayHeadDetailId);
+            var result = _SD_NemoDbContext.PayHeads.Remove(payHeadDetailToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
         /// Payheadtemplate................x................................x.......................x
 
 
@@ -95,7 +137,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        /////PayHeadTemplateDetail...................x............................x......................x........................x
+        /////PayHeadGroupMapping...................x............................x......................x........................x
 
 
 
@@ -110,7 +152,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadGroupMapping> PayHeadGroupMappingList()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadGroupMappings.ToList();
+            return result.PayHeadGroupMappings.Include(C => C.PayHeadGroup).Include(Cb => Cb.companyBranch).ToList(); 
         }
 
         public async Task<PayHeadGroupMapping> payHeadGroupMappingDtoById(Guid guidPayHeadTemplateDetailId)
