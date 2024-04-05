@@ -75,6 +75,75 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        ///payheaddetail...............................x...........................................x.........................................x............................................x.......................................x
+
+
+
+
+        [HttpPost("CreatePayHeadDetail")]
+        public async Task<IActionResult> CreatePayHeadDetail([FromBody] PayHeadDetailDto obj_PayHeadDetailDto)
+        {
+            if (obj_PayHeadDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _PayRoll_BL.CreatePayHeadDetail(obj_PayHeadDetailDto);
+
+
+            if (!result.IsSuccessfulPayHeadDetail)
+            {
+
+                return BadRequest(new PayHeadDetailResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("PayHeadDetailList")]
+        public List<PayHeadDetailDto> PayHeadDetailList()
+        {
+            return _PayRoll_BL.PayHeadDetailList();
+        }
+
+        [HttpGet("PayHeadDetailById")]
+
+        public async Task<ActionResult<PayHeadDetailDto>> PayHeadDetailById(Guid guidPayHeadDetailId)
+        {
+            var payheadDetailDto = await _PayRoll_BL.PayHeadDetailById(guidPayHeadDetailId);
+            if (payheadDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (payheadDetailDto);
+        }
+
+
+        [HttpPut("PayHeadDetailUpdate")]
+        public async Task<ActionResult> PayHeadDetailUpdate([FromBody] PayHeadDetailDto payHeadDetailDto)
+        {
+            if (payHeadDetailDto.PayHeadDetailId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _PayRoll_BL.PayHeadDetailUpdate(payHeadDetailDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeletePayHeadDetail")]
+        public async Task<bool> DeletePayHeadDetail(Guid guidPayHeadDetailId)
+        {
+            var DeletePayHeadDetailToDelet = await _PayRoll_BL.DeletePayHeadDetail(guidPayHeadDetailId);
+
+            return DeletePayHeadDetailToDelet;
+
+        }
+
+
+
+
+
+
         /// PayHeadTemplate........................x..............x............x............x....
 
 
@@ -164,7 +233,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("PayHeadGroupMappingList")]
-        public List<PayHeadGroupMappingDto> PayHeadGroupMappingList()
+        public List<PayHeadGroupCommanFieldResponseDto> PayHeadGroupMappingList()
         {
             return _PayRoll_BL.PayHeadGroupMappingList();
         }
