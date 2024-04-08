@@ -10,6 +10,11 @@ namespace SD.Nemo.BAL.IService
     public interface IPayRollNew_BL
     {
 
+        ///payheadandDetail............................x..........................x.............................x....................................x.......................x
+
+        Task<PayHeadResponseDto> CreatePayHeadAndDetailCommon(PayHeadCommonDto UserForPayHeadCommonDto);
+
+
         ///payheadgroupcomman..................x...................................x..........................................x.....................................x
 
         Task<PayHeadGroupResponse> CreatePayheadGroupComman(PayHeadGroupCommanDto UserForPayHeadGroupCommanDto);
