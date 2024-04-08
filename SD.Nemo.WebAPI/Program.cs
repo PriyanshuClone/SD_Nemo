@@ -134,6 +134,8 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IPayRoll_DL, PayRoll_DL>();
 
             builder.Services.AddTransient<IPayRollNew_BL, PayRollNew_BL>();
+            builder.Services.AddTransient<IPayHead_DL, PayHead_DL>();
+            builder.Services.AddTransient<IPayHeadDetail_DL, PayHeadDetail_DL>();
 
             builder.Services.AddTransient<IPayHeadGroup_DL, PayHeadGroup_DL>();
             builder.Services.AddTransient<IPayHeadGroupMapping_DL, PayHeadGroupMapping_DL>();

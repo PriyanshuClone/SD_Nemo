@@ -32,7 +32,7 @@ namespace SD.Nemo.BAL.DtoModels
         public int Status { get; set; }
 
 
-        // payheadtemplate......................x.....................x......................x
+        // PayHeadDetailId......................x.....................x......................x
 
         public Guid PayHeadDetailId { get; set; }
         public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
