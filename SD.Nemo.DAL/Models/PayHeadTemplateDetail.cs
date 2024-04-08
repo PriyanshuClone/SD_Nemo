@@ -17,10 +17,13 @@ namespace SD_Nemo_API.Data
         public Guid PayHeadTemplateId { get; set; }
 
         [ForeignKey(nameof(PayHeadTemplateId))]
+        public PayHeadTemplate PayHeadTemplate { get; set; }
 
         public Guid PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]
+        public PayHead PayHead { get; set; }
+
         public Guid PayHeadIdToCalculatePercentOn { get; set; }
 
         public string PayHeadCalculationBasedOnFixedOrPercent { get; set; }

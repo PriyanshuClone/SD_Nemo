@@ -173,6 +173,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _PayRoll_BL.PayHeadTemplateList();
         }
 
+        [HttpGet("PayHeadTemplateListCommon")]
+        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon()
+        {
+            return _PayRoll_BL.PayHeadTemplateListCommon();
+        }
+
         [HttpGet("PayHeadTemplateById")]
 
         public async Task<ActionResult<PayHeadTemplateDto>> PayHeadTemplateById(Guid guidPayHeadTemplateId)

@@ -2366,6 +2366,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("CustomFormulaId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("GuidPayHeadIdToCalculatePercentOn")
                         .HasColumnType("uniqueidentifier");
 
@@ -2391,6 +2394,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("PayHeadDetailId");
+
+                    b.HasIndex("CustomFormulaId");
 
                     b.HasIndex("PayHeadId");
 
@@ -2476,6 +2481,10 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("PayHeadTemplateDetailsId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.HasIndex("PayHeadTemplateId");
 
                     b.ToTable("PayHeadTemplateDetails", "dbo");
                 });
@@ -3864,6 +3873,36 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("LocationType");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.PayHead", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.PayHeadGroup", "PayHeadGroup")
+                        .WithMany()
+                        .HasForeignKey("PayHeadGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PayHeadGroup");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.PayHeadDetail", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.CustomFormula", "CustomFormula")
+                        .WithMany()
+                        .HasForeignKey("CustomFormulaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CustomFormula");
+
+                    b.Navigation("PayHead");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplateDetail", b =>

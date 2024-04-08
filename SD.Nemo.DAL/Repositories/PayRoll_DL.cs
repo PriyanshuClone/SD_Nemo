@@ -152,6 +152,12 @@ namespace SD.Nemo.DAL.Repositories
             return result.PayHeadTemplateDetails.ToList();
         }
 
+        public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PayHeadTemplateDetails.Include(P => P.PayHeadTemplateId).ToList();
+        }
+
 
         // PayHeadGroupMapping
 

@@ -99,6 +99,8 @@ namespace SD.Nemo.BAL.IService
 
         List<PayHeadTemplateDto> PayHeadTemplateList();
 
+        List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon();
+
         Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
         Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateDto UserForPayHeadTemplate);
