@@ -82,7 +82,7 @@ namespace SD.Nemo.BAL.IService
         // PayHeadDetailDto.....................x................................x.........................x................................x......................................x
         Task<PayHeadDetailResponse> CreatePayHeadDetail(PayHeadDetailDto UserForPayHeadDetailDto);
 
-        List<PayHeadDetailDto> PayHeadDetailList();
+        List<PayHeadFieldResponseList> PayHeadDetailList();
 
         Task<PayHeadDetailDto> PayHeadDetailById(Guid guidPayHeadDetailId);
 
