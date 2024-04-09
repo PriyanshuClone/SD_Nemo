@@ -68,7 +68,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadDetail> PayHeadDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadDetails.ToList();
+            return result.PayHeadDetails.Include(P => P.PayHead).ToList();
         }
 
         public async Task<PayHeadDetail> PayHeadDetailById(Guid guidPayHeadDetailId)

@@ -100,11 +100,11 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<PayHeadDetailDto> PayHeadDetailList()
+        public List<PayHeadFieldResponseList> PayHeadDetailList()
         {
             List<PayHeadDetail> PayHeadfromdb = _PayRoll_DL.PayHeadDetailList();
-            List<PayHeadDetailDto> payHeadDetailDtos = _mapper.Map<List<PayHeadDetailDto>>(PayHeadfromdb);
-            return payHeadDetailDtos;
+            List<PayHeadFieldResponseList> payHeadFieldResponseLists = _mapper.Map<List<PayHeadFieldResponseList>>(PayHeadfromdb);
+            return payHeadFieldResponseLists;
         }
 
         public async Task<PayHeadDetailDto> PayHeadDetailById(Guid guidPayHeadDetailId)

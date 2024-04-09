@@ -214,7 +214,9 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddTransient<ICurrency_DL, Currency_DL>();
 
+            builder.Services.AddTransient<ICustomFormula_BL, CustomFormula_BL>();
 
+            builder.Services.AddTransient<ICustomFormula_DL, CustomFormula_DL>();
 
 
 
