@@ -48,11 +48,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
 
             CreateMap<CtcCommon, EmployeeCtcDetail>();
-            CreateMap<EmployeeCtcDetail, CtcCommon>();
+            //CreateMap<EmployeeCtcDetail, CtcCommon>();
 
             CreateMap<CtcCommon, EmployeeCtc>();
-            CreateMap<EmployeeCtc, CtcCommon>();
-            //CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+            //CreateMap<EmployeeCtc, CtcCommon>();
+         
 
             CreateMap<LeavesTypeRequestDto, LeavesType>();
             CreateMap<LeavesType, LeavesTypeRequestDto>();
@@ -131,11 +131,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
 
 
-            CreateMap<PayHeadCommonDto, PayHeadTemplate>();
-            CreateMap<PayHeadTemplate, PayHeadCommonDto>();
+            CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
 
-            CreateMap<PayHeadCommonDto, PayHeadTemplateDetail>();
-            CreateMap<PayHeadTemplateDetail, PayHeadCommonDto>();
+            CreateMap<PayHeadTemplateCommonDto, PayHeadTemplateDetail>();
 
             CreateMap<UtilityFinancialYearDto, UtilityFinancialYear>();
             CreateMap<UtilityFinancialYear, UtilityFinancialYearDto>();

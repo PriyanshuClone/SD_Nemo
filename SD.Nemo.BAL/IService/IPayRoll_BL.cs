@@ -38,7 +38,7 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeCtcDetailRequestDto> EmployeeCtcDetailList();
 
-        Task<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailById(Guid GuidEmployeeId);
+        Task<EmployeeCtcDetailRequestDto> EmployeeCtcDetailById(Guid GuidEmployeeId);
 
         Task<EmployeeCtcDetailResponseDto> EmployeeCtcDetailUpdate(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail);
 
@@ -95,7 +95,7 @@ namespace SD.Nemo.BAL.IService
         ///// payheadtemplate.................x.................x................x..........x
 
 
-        Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadCommonDto UserForPayRoll);
+        Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto UserForPayRoll);
 
         List<PayHeadTemplateDto> PayHeadTemplateList();
 

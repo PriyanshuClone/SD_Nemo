@@ -150,11 +150,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPost("CreatePayHeadTemplateCommon")]
-        public async Task<IActionResult> CreatePayHeadTemplateCommon([FromBody] PayHeadCommonDto obj_PayHeadCommanDto)
+        public async Task<IActionResult> CreatePayHeadTemplateCommon([FromBody] PayHeadTemplateCommonDto obj_PayHeadTemplateCommanDto)
         {
-            if (obj_PayHeadCommanDto == null || !ModelState.IsValid)
+            if (obj_PayHeadTemplateCommanDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _PayRoll_BL.CreatePayHeadTemplateCommon(obj_PayHeadCommanDto);
+            var result = await _PayRoll_BL.CreatePayHeadTemplateCommon(obj_PayHeadTemplateCommanDto);
 
 
             if (!result.IsSuccessfulPayHead)
@@ -552,7 +552,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeCtcDetailById")]
-        public async Task<ActionResult<EmployeeCtcDetailFeildResponseDto>> EmployeeCtcDetailById(Guid GuidEmployeeId)
+        public async Task<ActionResult<EmployeeCtcDetailRequestDto>> EmployeeCtcDetailById(Guid GuidEmployeeId)
         {
             var employeeCtcDetailRequestDto = await _PayRoll_BL.EmployeeCtcDetailById(GuidEmployeeId);
             if (employeeCtcDetailRequestDto == null)

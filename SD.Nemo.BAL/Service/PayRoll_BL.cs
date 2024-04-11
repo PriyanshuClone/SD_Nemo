@@ -144,7 +144,7 @@ namespace SD.Nemo.BAL.Service
         ///// payheadtemplate...............x........................x.............x........x..
 
 
-        public async Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadCommonDto obj_PayHeadCommanDto)
+        public async Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto);
             var payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(obj_PayHeadCommanDto);
@@ -536,11 +536,11 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcDetailRequestDto;
         }
 
-        public async Task<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailById(Guid GuidEmployeeId)
+        public async Task<EmployeeCtcDetailRequestDto> EmployeeCtcDetailById(Guid GuidEmployeeId)
         {
             var employeerequest = await _PayRoll_DL.EmployeeCtcDetailById(GuidEmployeeId);
-            EmployeeCtcDetailFeildResponseDto employeeCtcDetailFeildResponseDto = _mapper.Map<EmployeeCtcDetailFeildResponseDto>(employeerequest);
-            return employeeCtcDetailFeildResponseDto;
+            EmployeeCtcDetailRequestDto employeeCtcDetailRequestDto = _mapper.Map<EmployeeCtcDetailRequestDto>(employeerequest);
+            return employeeCtcDetailRequestDto;
         }
 
         public async Task<EmployeeCtcDetailResponseDto> EmployeeCtcDetailUpdate(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail)

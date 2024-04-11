@@ -368,8 +368,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeCtcDetail> CreateEmployeeCtcDetail(EmployeeCtcDetail employeeCtcDetail)
         {
-            EmployeeCtcDetail data = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == employeeCtcDetail.EmployeeCtcDetailId);
-            var result = await _SD_NemoDbContext.AddAsync(data);
+            //EmployeeCtcDetail data = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == employeeCtcDetail.EmployeeCtcDetailId);
+            var result = await _SD_NemoDbContext.AddAsync(employeeCtcDetail);
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeCtcDetail;
         }
