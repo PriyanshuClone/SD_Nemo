@@ -18,7 +18,10 @@ namespace SD_Nemo_API.Data
 
         [Required]
         public string CompanyBranchName { get; set; }
-        public string CurrencyName { get; set; }
+        public Guid CurrencyId { get; set; }
+
+        [ForeignKey(nameof(CurrencyId))]
+        public Currency Currency { get; set; }
 
         public int Status { get; set; }
         public Guid CompanyId { get; set; }

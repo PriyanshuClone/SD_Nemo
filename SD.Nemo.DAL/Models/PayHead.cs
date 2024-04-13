@@ -10,12 +10,14 @@ namespace SD_Nemo_API.Data
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        //[Column("PayHeadId")]
+        [Column("PayHeadId")]
         public Guid PayHeadId { get; set; }
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
-        public string PayHeadType { get; set; } = null!;
         public string PayHeadFrequency { get; set; } = null!;
+
+
+        public string PayHeadType { get; set; } = null!;
         public string? EligibilityMaxSalaryLimit { get; set; }
         public string? EligibilityMinSalaryLimit { get; set; }
         public string? MinSalaryAmt { get; set; }

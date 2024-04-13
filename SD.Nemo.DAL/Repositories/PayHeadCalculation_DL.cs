@@ -1,0 +1,27 @@
+﻿using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Repositories
+{
+    public class PayHeadCalculation_DL : IPayHeadCalculation_DL
+    {
+      private readonly SD_NemoDbContext _SD_NemoDbContext;
+        public PayHeadCalculation_DL(SD_NemoDbContext SD_NemoDbContext)
+        {
+            _SD_NemoDbContext = SD_NemoDbContext;
+        }
+        public async Task<PayHeadCalculation> CreatePayHeadAndDetailCommon(PayHeadCalculation payHeadCalculation)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadCalculation);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadCalculation;
+        }
+    }
+}

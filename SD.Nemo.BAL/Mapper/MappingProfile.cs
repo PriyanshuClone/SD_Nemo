@@ -116,6 +116,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<PayHeadCommonDto, PayHead>();
             CreateMap<PayHeadCommonDto, PayHeadDetail>();
+            CreateMap<PayHeadCommonDto, PayHeadCalculation>();
+
 
             CreateMap<PayHeadDto, PayHead>();
             CreateMap<PayHead, PayHeadDto>();
