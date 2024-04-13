@@ -21,19 +21,19 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadDetailId")]
         public Guid PayHeadDetailId { get; set; }
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
-        public Guid? GuidPayHeadIdToCalculatePercentOn { get; set; }
+        //public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
+        //public string PayHeadValue { get; set; } = null!;
+        //public Guid? GuidPayHeadIdToCalculatePercentOn { get; set; }
         public Guid PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]
         public PayHead PayHead { get; set; }
 
-        public Guid CustomFormulaId { get; set; }
+        //public Guid CustomFormulaId { get; set; }
 
-        [ForeignKey(nameof(CustomFormulaId))]
-        public CustomFormula CustomFormula { get; set; }
-        public int Status { get; set; }
+        //[ForeignKey(nameof(CustomFormulaId))]
+        //public CustomFormula CustomFormula { get; set; }
+        //public int Status { get; set; }
 
 
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }

@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
-    public class CustomFormula_DL: ICustomFormula_DL
+    public class CustomFormula_DL : ICustomFormula_DL
     {
 
 
@@ -44,7 +44,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var CustomFormuladto = await _SD_NemoDbContext.CustomFormulas.FindAsync(guidCustomFormulaId);
-          
+
             return CustomFormuladto;
 
         }

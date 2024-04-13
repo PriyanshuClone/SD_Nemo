@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -35,14 +36,32 @@ namespace SD.Nemo.BAL.DtoModels
         // PayHeadDetailId......................x.....................x......................x
 
         public Guid PayHeadDetailId { get; set; }
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
-        public Guid CustomFormulaId { get; set; }
-        public Guid? GuidPayHeadIdToCalculatePercentOn { get; set; }
         //public Guid PayHeadId { get; set; }
         //public int Status { get; set; }
 
-        //...........x..........................x...................................x.......................................x.....................x.....................x.....x
+        //PayHeadCalculationId...........x..........................x...................................x.......................................x.....................x.....................x.....x
+
+
+        public Guid PayHeadCalculationId { get; set; }
+        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
+        public string PayHeadValue { get; set; } = null!;
+        public Guid CustomFormulaId { get; set; }
+
+
+        //public Guid PayHeadId { get; set; }
+
+        //[ForeignKey(nameof(PayHeadId))]
+        //public PayHead PayHead { get; set; }
+
+        //public Guid PayHeadDetailId { get; set; }
+
+        //[ForeignKey(nameof(PayHeadDetailId))]
+        //public PayHeadDetail PayHeadDetail { get; set; }
+
+
+        //[ForeignKey(nameof(CustomFormulaId))]
+        //public CustomFormula CustomFormula { get; set; }
+        //public int Status { get; set; }
 
 
 
@@ -52,11 +71,7 @@ namespace SD.Nemo.BAL.DtoModels
 
 
 
-
-
-
-        // payheadtemplate detail...................x...................x..................x
-        //  public Guid PayHeadTemplateDetailsId { get; set; }
+        
 
 
     }

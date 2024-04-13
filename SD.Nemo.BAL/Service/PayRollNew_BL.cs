@@ -22,14 +22,16 @@ namespace SD.Nemo.BAL.Service
         private readonly IMapper _mapper;
         private readonly IPayHead_DL _PayHead_DL;
         private readonly IPayHeadDetail_DL _PayHeadDetail_DL;
+        private readonly IPayHeadCalculation_DL _PayHeadCalculation_DL;
 
-        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL, IPayHead_DL payHead_DL, IPayHeadDetail_DL payHeadDetail_DL)
+        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL, IPayHead_DL payHead_DL, IPayHeadDetail_DL payHeadDetail_DL, IPayHeadCalculation_DL payHeadCalculation_DL)
         {
             _mapper = mapper;
             _PayHeadGroup_DL = PayHeadGroup_DL;
             _PayHeadGroupMapping_DL = PayHeadGroupMapping_DL;
             _PayHead_DL = payHead_DL;
             _PayHeadDetail_DL = payHeadDetail_DL;
+            _PayHeadCalculation_DL = payHeadCalculation_DL;
         }
 
 
@@ -40,15 +42,21 @@ namespace SD.Nemo.BAL.Service
         {
             var payHead = _mapper.Map<PayHead>(obj_PayHeadCommonDto);
             var payHeadDetail = _mapper.Map<PayHeadDetail>(obj_PayHeadCommonDto);
+            var payHeadCalculation = _mapper.Map<PayHeadCalculation>(obj_PayHeadCommonDto);
+
 
 
             var resultpayHead = await _PayHead_DL.CreatePayHeadAndDetailCommon(payHead);
             payHeadDetail.PayHeadId = resultpayHead.PayHeadId;
             var resultspayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadAndDetailCommon(payHeadDetail);
+            payHeadCalculation.PayHeadId = resultpayHead.PayHeadId;
+            payHeadCalculation.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
+            var resultspayHeadCalCulation = await _PayHeadCalculation_DL.CreatePayHeadAndDetailCommon(payHeadCalculation);
+
 
 
             PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto();
-            if (resultpayHead != null || resultspayHeadDetail != null)
+            if (resultpayHead != null || resultspayHeadDetail != null || resultspayHeadCalCulation != null)
             {
                 payHeadResponseDto.IsSuccessfulPayHead = true;
             }
