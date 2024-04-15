@@ -22,6 +22,7 @@ namespace SD.Nemo.BAL.Service
             _CompanyBranchService_DL = CompanyBranchService_DL;
             _mapper = mapper;
         }
+
         /// <summary>
         /// this is creat branch
         /// </summary>
@@ -54,11 +55,11 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<CompanyBrachRequestDto> CompanyBranchListByCompanyGuid(Guid CompanyId)
+        public List<CompanyBrachFildResponseDto> CompanyBranchListByCompanyGuid(Guid CompanyId)
         {
             List<CompanyBranch> CompanyBranchFromdb = _CompanyBranchService_DL.CompanyBranchListByCompanyGuid(CompanyId);
-            List<CompanyBrachRequestDto> companyBrachRequestDto = _mapper.Map<List<CompanyBrachRequestDto>>(CompanyBranchFromdb);
-            return companyBrachRequestDto;
+            List<CompanyBrachFildResponseDto> companyBrachFildResponseDtos = _mapper.Map<List<CompanyBrachFildResponseDto>>(CompanyBranchFromdb);
+            return companyBrachFildResponseDtos;
         }
 
 

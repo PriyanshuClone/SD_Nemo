@@ -23,6 +23,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<Company, CompanyRequestDto>();
             CreateMap<CompanyBrachRequestDto, CompanyBranch>();
             CreateMap<CompanyBranch, CompanyBrachRequestDto>();
+            CreateMap<CompanyBranch, CompanyBrachFildResponseDto>();
+
+
+
             CreateMap<CompanyBranchContactRequestDetailDto, CompanyBranchContactDetail>();
             CreateMap<CompanyBranchContactDetail, CompanyBranchContactRequestDetailDto>();
 

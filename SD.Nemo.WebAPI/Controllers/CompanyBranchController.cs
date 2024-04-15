@@ -49,7 +49,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("CompanyBranchListByCompanyGuid")]
-        public List<CompanyBrachRequestDto> CompanyBranchListByCompanyGuid(Guid CompanyId)
+        public List<CompanyBrachFildResponseDto> CompanyBranchListByCompanyGuid(Guid CompanyId)
         {
             return _CompanyBranchService_BL.CompanyBranchListByCompanyGuid(CompanyId);
         }
