@@ -24,7 +24,7 @@ namespace SD.Nemo.BAL.IService
         Task<CompanyBranchResponseDto> CompanyBranchUpdate(CompanyBrachRequestDto UserForCompanyBranch);
 
         Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId);
-        List<CompanyBrachRequestDto> CompanyBranchListByCompanyGuid(Guid CompanyId);
+        List<CompanyBrachFildResponseDto> CompanyBranchListByCompanyGuid(Guid CompanyId);
 
 
 
