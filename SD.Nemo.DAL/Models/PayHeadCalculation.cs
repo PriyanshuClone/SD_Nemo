@@ -16,7 +16,7 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadCalculationId")]
         public Guid PayHeadCalculationId { get; set; }
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
+        public string CalculationType { get; set; } = null!;
         public string PayHeadValue { get; set; } = null!;
 
 
