@@ -20,7 +20,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(PayHeadTemplateId))]
         public PayHeadTemplate PayHeadTemplate { get; set; }
         public Guid EmployeeId { get; set; }
-
+           
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public DateTime EffectiveDate { get; set; }

@@ -3116,12 +3116,12 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("PayHeadCalculationId");
 
-                    b.Property<Guid>("CustomFormulaId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("PayHeadCalculationBasedOnFixedOrPercent")
+                    b.Property<string>("CalculationType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CustomFormulaId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PayHeadDetailId")
                         .HasColumnType("uniqueidentifier");
