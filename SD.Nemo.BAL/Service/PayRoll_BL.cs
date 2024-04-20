@@ -138,6 +138,15 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        //PayheadCalCulation.....................x.................x..............................x.......................x.............................x
+        
+
+        public List<PayHeadFieldResponseList> PayHeadCalculationList()
+        {
+           List<PayHeadCalculation> PayHeadfromdb = _PayRoll_DL.PayHeadCalculationList();
+           List<PayHeadFieldResponseList> payHeadFieldResponseLists = _mapper.Map<List<PayHeadFieldResponseList>>(PayHeadfromdb);
+           return payHeadFieldResponseLists;
+        }
 
 
 

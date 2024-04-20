@@ -57,9 +57,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<LocationDto> LocationByList(int LocationTypeId)
+        public List<LocationDto> LocationListByTypeId(int LocationTypeId)
         {
-            List<Location> LocationFromdb = _Location_DL.LocationByList(LocationTypeId);
+            List<Location> LocationFromdb = _Location_DL.LocationListByTypeId(LocationTypeId);
             List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
             return locationDtos;
         }

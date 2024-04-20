@@ -90,6 +90,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeletePayHeadDetail(Guid guidPayHeadDetailId);
 
+        /// <summary>
+        ///payheadCalCutaion.........................x................................x.......................................x....................................x
+
+        List<PayHeadFieldResponseList> PayHeadCalculationList();
 
 
         ///// payheadtemplate.................x.................x................x..........x
