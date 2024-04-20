@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
@@ -25,6 +26,12 @@ namespace SD.Nemo.DAL.Repositories
             return payHead;
         }
 
+        public async Task<PayHead> PayHeadCommanUpdate(PayHead payHead)
+        {
+            _SD_NemoDbContext.Entry(payHead).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return payHead;
+        }
 
 
     }

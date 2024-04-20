@@ -14,6 +14,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadResponseDto> CreatePayHeadAndDetailCommon(PayHeadCommonDto UserForPayHeadCommonDto);
 
+        ///payheadcommanupdate..............................x......................................x...................................x...........................................x
+
+        Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto UserForPayHeadCommonDto);
+
 
         ///payheadgroupcomman..................x...................................x..........................................x.....................................x
 

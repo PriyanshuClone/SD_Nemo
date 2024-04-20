@@ -164,7 +164,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadTemplateDetails.Include(P => P.PayHeadTemplateId).ToList();
+            return result.PayHeadTemplateDetails.Include(P => P.PayHeadTemplate).ToList();
         }
 
 

@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Data;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -33,6 +36,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return StatusCode(200);
 
+        }
+        //payheadCommanUpdate......................x...........................................x....................................x.....................................x..x
+
+
+
+        [HttpPut("PayHeadCommanUpdate")]
+        public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
+        {
+            if (payHeadCommonDto.PayHeadId == null && payHeadCommonDto.PayHeadDetailId == null && payHeadCommonDto.PayHeadCalculationId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
+            return NoContent();
         }
 
 
