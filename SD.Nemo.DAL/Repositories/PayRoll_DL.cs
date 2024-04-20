@@ -94,6 +94,15 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+        //payheadcalcuation..............x........................x.......................x..................................x.............................x
+
+        
+
+        public List<PayHeadCalculation> PayHeadCalculationList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PayHeadCalculations.Include(D => D.PayHeadDetail).Include(C => C.CustomFormula).Include(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).ToList();
+        }
 
 
 

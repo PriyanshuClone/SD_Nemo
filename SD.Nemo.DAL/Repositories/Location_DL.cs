@@ -40,7 +40,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public List<Location> LocationByList(int LocationTypeId)
+        public List<Location> LocationListByTypeId(int LocationTypeId)
         {
             var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == LocationTypeId).ToList();
             return result;

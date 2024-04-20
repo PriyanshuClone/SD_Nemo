@@ -138,9 +138,14 @@ namespace SD.Nemo.WebAPI.Controllers
             return DeletePayHeadDetailToDelet;
 
         }
+        ////payheadCalculation.................x..................................x..................................x................................x...................x
 
 
-
+        [HttpGet("PayHeadCalculationList")]
+        public List<PayHeadFieldResponseList> PayHeadCalculationList()
+        {
+            return _PayRoll_BL.PayHeadCalculationList();
+        }
 
 
 

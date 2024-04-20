@@ -12,7 +12,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Location> CreateLocation(Location location);
         List<Location> LocationList();
 
-        List<Location> LocationByList(int LocationTypeId);
+        List<Location> LocationListByTypeId(int LocationTypeId);
         List<Location> GetAllCountry();
         List<Location> GetAllStateOfCountry(Guid ParrentLocationId);
         List<Location> GetAllCityOfCountry(Guid ParrentLocationId);

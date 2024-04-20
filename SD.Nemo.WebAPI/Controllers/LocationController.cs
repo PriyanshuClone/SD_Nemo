@@ -45,10 +45,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("LocationByList")]
-        public List<LocationDto> LocationByList(int LocationTypeId)
+        [HttpGet("LocationListByTypeId")]
+        public List<LocationDto> LocationListByTypeId(int LocationTypeId)
         {
-            return _Location_BL.LocationByList(LocationTypeId);
+            return _Location_BL.LocationListByTypeId(LocationTypeId);
         }
 
         [HttpGet("GetAllCountry")]
