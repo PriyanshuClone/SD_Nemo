@@ -12,6 +12,8 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IPayHeadCalculation_DL
     {
         Task<PayHeadCalculation> CreatePayHeadAndDetailCommon(PayHeadCalculation payHeadCalculation);
+        Task<PayHeadCalculation> PayHeadCommanUpdate(PayHeadCalculation payHeadCalculation);
+
 
     }
 }
