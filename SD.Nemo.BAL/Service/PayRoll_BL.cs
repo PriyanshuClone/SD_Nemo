@@ -160,6 +160,7 @@ namespace SD.Nemo.BAL.Service
 
 
             var resultsPayHeadTemplate = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplate);
+            payHeadTemplateDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
             var resultesPayHeadTemplateDetail = await _PayRoll_DL.CreatePayHeadTemplateDetailCommon(payHeadTemplateDetail);
 
 
