@@ -2448,10 +2448,10 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("PayHeadId")
+                    b.Property<Guid>("PayHeadCalculationId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PayHeadIdToCalculatePercentOn")
+                    b.Property<Guid>("PayHeadId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PayHeadTemplateId")
@@ -2466,6 +2466,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("PayHeadTemplateDetailsId");
 
                     b.HasIndex("CustomFormulaId");
+
+                    b.HasIndex("PayHeadCalculationId");
 
                     b.HasIndex("PayHeadId");
 
@@ -3936,6 +3938,12 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD.Nemo.DAL.Models.PayHeadCalculation", "PayHeadCalculation")
+                        .WithMany()
+                        .HasForeignKey("PayHeadCalculationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
                         .WithMany()
                         .HasForeignKey("PayHeadId")
@@ -3951,6 +3959,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CustomFormula");
 
                     b.Navigation("PayHead");
+
+                    b.Navigation("PayHeadCalculation");
 
                     b.Navigation("PayHeadTemplate");
                 });
