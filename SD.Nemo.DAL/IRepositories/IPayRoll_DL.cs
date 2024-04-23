@@ -50,6 +50,8 @@ namespace SD.Nemo.DAL.IRepositories
         List<PayHeadTemplateDetail> PayHeadTemplateDetailList();
 
         List<PayHeadTemplateDetail> PayHeadTemplateListCommon();
+        Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail);
+
 
         ///// PayHeadGroupMappingDto.......................x...................x...............x...........x
 

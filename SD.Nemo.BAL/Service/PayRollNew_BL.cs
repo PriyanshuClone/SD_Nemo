@@ -103,6 +103,16 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<PayHeadFieldResponseList> PayHeadCommanByCalculationId(Guid guidPayHeadCalCulationId)
+        {
+            var payheadrequest = await _PayHeadCalculation_DL.PayHeadCommanByCalculationId(guidPayHeadCalCulationId);
+            PayHeadFieldResponseList payHeadFieldResponse = _mapper.Map<PayHeadFieldResponseList>(payheadrequest);
+            return payHeadFieldResponse;
+        }
+
+
+
+
         ///payheadgroupcomman..................x...................................x..........................................x.....................................x
 
 
