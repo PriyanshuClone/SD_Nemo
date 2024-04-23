@@ -146,7 +146,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        /////PayHeadGroupMapping...................x............................x......................x........................x
+        /////CreatePayHeadTemplateDetailCommon..................x............................x......................x........................x
 
         public async Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetailCommon(PayHeadTemplateDetail payHeadTemplateDetail)
         {
@@ -167,6 +167,12 @@ namespace SD.Nemo.DAL.Repositories
             return result.PayHeadTemplateDetails.Include(P => P.PayHeadTemplate).ToList();
         }
 
+        public async Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
+        {
+            _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return payHeadTemplateDetail;
+        }
 
         // PayHeadGroupMapping
 

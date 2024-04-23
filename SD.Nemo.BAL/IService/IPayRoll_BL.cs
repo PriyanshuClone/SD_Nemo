@@ -107,7 +107,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
-        Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateDto UserForPayHeadTemplate);
+        Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto UserForPayHeadTemplate);
 
         Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
 

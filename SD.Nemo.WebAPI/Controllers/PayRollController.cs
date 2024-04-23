@@ -198,13 +198,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("PayHeadTemplateUpdate")]
-        public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateDto payHeadTemplateDto)
+        public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
-            if (payHeadTemplateDto.PayHeadTemplateId == null || !ModelState.IsValid)
+            if (payHeadTemplateCommon.PayHeadTemplateId == null && payHeadTemplateCommon.PayHeadTemplateDetailsId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
-            await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateDto);
+            await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateCommon);
             return NoContent();
         }
 
