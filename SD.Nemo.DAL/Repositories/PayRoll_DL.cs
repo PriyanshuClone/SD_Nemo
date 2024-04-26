@@ -167,6 +167,15 @@ namespace SD.Nemo.DAL.Repositories
             return result.PayHeadTemplateDetails.Include(P => P.PayHeadTemplate).ToList();
         }
 
+        public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        {
+
+            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(P => P.PayHeadTemplate).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
+
+            return PayHeadTemplateDetaildto;
+
+        }
+
         public async Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
         {
             _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
