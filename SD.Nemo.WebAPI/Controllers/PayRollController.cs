@@ -196,6 +196,20 @@ namespace SD.Nemo.WebAPI.Controllers
             return (payheadTemplateDto);
         }
 
+        [HttpGet("PayHeadTemplateDetailById")]
+
+        public async Task<ActionResult<PayHeadTemplateFeildResponseDto>> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        {
+            var payheadTemplateDetailDto = await _PayRoll_BL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
+            if (payheadTemplateDetailDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (payheadTemplateDetailDto);
+        }
+
+
+
 
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)

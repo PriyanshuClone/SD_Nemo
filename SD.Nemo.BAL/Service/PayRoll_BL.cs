@@ -199,6 +199,13 @@ namespace SD.Nemo.BAL.Service
             return payHeadTemplateDto;
         }
 
+        
+        public async Task<PayHeadTemplateFeildResponseDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        {
+            var payheadDetailrequest = await _PayRoll_DL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
+            PayHeadTemplateFeildResponseDto payHeadTemplateFeild = _mapper.Map<PayHeadTemplateFeildResponseDto>(payheadDetailrequest);
+            return payHeadTemplateFeild;
+        }
         public async Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
             //PayHeadTemplate payHeadTemplate = _mapper.Map<PayHeadTemplate>(payHeadTemplateCommon);

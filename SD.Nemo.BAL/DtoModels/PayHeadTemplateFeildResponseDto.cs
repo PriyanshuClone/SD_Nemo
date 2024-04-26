@@ -18,7 +18,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal PayHeadValue { get; set; }
         public Guid CustomFormulaId { get; set; }
 
-        public Guid PayHeadIdToCalculatePercentOn { get; set; }
+        public Guid PayHeadCalculationId { get; set; }
         public int Status { get; set; }
 
         public Guid PayHeadTemplateId { get; set; }
