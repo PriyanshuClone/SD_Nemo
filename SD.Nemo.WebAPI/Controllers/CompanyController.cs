@@ -4,9 +4,11 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using AutoMapper;
 using SD.Nemo.BAL;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class CompanyController : ControllerBase
