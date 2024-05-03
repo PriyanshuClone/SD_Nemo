@@ -2,6 +2,7 @@ namespace WebApi.Authorization;
 
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using SD.Nemo.BAL;
 using SD.Nemo.DAL.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -15,11 +16,11 @@ public interface IJwtUtils
 
 public class JwtUtils : IJwtUtils
 {
-    //private readonly AppSettings _appSettings;
+    private readonly JwtOptions _jwtOptions;
 
-    public JwtUtils() //IOptions<AppSettings> appSettings
+    public JwtUtils(IOptions<JwtOptions> jwtOptions) //IOptions<AppSettings> appSettings
     {
-        // _appSettings = appSettings.Value;
+        _jwtOptions = jwtOptions.Value;
     }
 
     //public string GenerateToken(TblEmployee user)
@@ -41,7 +42,7 @@ public class JwtUtils : IJwtUtils
     private string GenerateToken(TblEmployee employee)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes("SprintDigitechSecretKey");
+        var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
         var claims = new List<Claim>()
             {
                 new Claim(JwtRegisteredClaimNames.Email , employee.Email),
@@ -51,8 +52,8 @@ public class JwtUtils : IJwtUtils
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
-            Audience = "Sprint-digitech-client",
-            Issuer = "microsoft-identity",
+            Audience = _jwtOptions.Audience,
+            Issuer = _jwtOptions.Issuer,
             Subject = new ClaimsIdentity(claims),
             Expires = DateTime.UtcNow.AddDays(1),
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
@@ -69,15 +70,15 @@ public class JwtUtils : IJwtUtils
             return null;
 
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes("this is my custom Secret key for authentication");
+        var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
         try
         {
             tokenHandler.ValidateToken(token, new TokenValidationParameters
             {
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(key),
-                ValidateIssuer = false,
-                ValidateAudience = false,
+                ValidateIssuer = true,
+                ValidateAudience = true,
                 // set clockskew to zero so tokens expire exactly at token expiration time (instead of 5 minutes later)
                 ClockSkew = TimeSpan.Zero
             }, out SecurityToken validatedToken);

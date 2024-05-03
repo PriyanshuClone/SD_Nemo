@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -15,11 +16,11 @@ namespace SD.Nemo.BAL.Service
         private readonly IAccountService_DL _accountService_DL;
         private readonly IMapper _mapper;
         private readonly JwtOptions _jwtOptions;
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, JwtOptions jwtOptions) 
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IOptions<JwtOptions> jwtOptions) 
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
-            _jwtOptions = jwtOptions;
+            _jwtOptions = jwtOptions.Value;
         }
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
         {
@@ -69,7 +70,7 @@ namespace SD.Nemo.BAL.Service
         private string GenerateToken(TblEmployee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes("this is my custom Secret key for authentication");
+            var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
             var claims = new List<Claim>()
             {
                 new Claim(JwtRegisteredClaimNames.Email , employee.Email),
@@ -79,10 +80,10 @@ namespace SD.Nemo.BAL.Service
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-               // Audience = "Sprint-digitech-client",
-               // Issuer = "microsoft-identity",
+                 Audience = _jwtOptions.Audience,
+                 Issuer = _jwtOptions.Issuer,
                  Subject = new ClaimsIdentity(claims),
-               // Expires = DateTime.UtcNow.AddDays(1),
+                 Expires = DateTime.UtcNow.AddDays(1),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
                                                                   SecurityAlgorithms.HmacSha256)
             };
