@@ -535,6 +535,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("AbsentDays")
                         .HasColumnType("int");
 
+                    b.Property<int>("ArrearDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("AttendanceMonth")
                         .HasColumnType("nvarchar(max)");
 
@@ -565,6 +568,12 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("PresentDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Statu")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalDaysPayable")
                         .HasColumnType("int");
 
                     b.Property<int>("WeekOffDays")
