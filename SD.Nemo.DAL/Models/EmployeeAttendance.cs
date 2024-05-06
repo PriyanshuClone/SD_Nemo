@@ -23,5 +23,8 @@ namespace SD_Nemo_API.Data
         public int WeekOffDays { get; set; }
         public int CompOffDays { get; set; }
         public int? LeavesAvailed { get; set; }
+        public int ArrearDays { get; set; }
+        public int TotalDaysPayable { get; set; }
+        public int Statu {  get; set; }
     }
 }
