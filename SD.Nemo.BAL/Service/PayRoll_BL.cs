@@ -156,16 +156,20 @@ namespace SD.Nemo.BAL.Service
         public async Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto);
-            var payHeadTemplateDetail = _mapper.Map<PayHeadTemplateDetail>(obj_PayHeadCommanDto);
+            var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(obj_PayHeadCommanDto);
 
 
             var resultsPayHeadTemplate = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplate);
-            payHeadTemplateDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-            var resultesPayHeadTemplateDetail = await _PayRoll_DL.CreatePayHeadTemplateDetailCommon(payHeadTemplateDetail);
+            
+            foreach(var data in payHeadTemplateDetailList)
+            {
+                data.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+            }
+            var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateDetailCommon(payHeadTemplateDetailList);
 
 
             PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
-            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetail != null)
+            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null)
             {
                 payHeadResponse.IsSuccessfulPayHead = true;
             }
