@@ -148,11 +148,11 @@ namespace SD.Nemo.DAL.Repositories
 
         /////CreatePayHeadTemplateDetailCommon..................x............................x......................x........................x
 
-        public async Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetailCommon(PayHeadTemplateDetail payHeadTemplateDetail)
+        public async Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList)
         {
-            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetail);
+            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetailList);
             _SD_NemoDbContext.SaveChanges();
-            return payHeadTemplateDetail;
+            return payHeadTemplateDetailList;
         }
 
         public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()

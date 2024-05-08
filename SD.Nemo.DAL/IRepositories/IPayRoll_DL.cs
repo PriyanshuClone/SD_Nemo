@@ -46,7 +46,7 @@ namespace SD.Nemo.DAL.IRepositories
         // PayHeadTemplateDetails
 
         
-        Task<PayHeadTemplateDetail> CreatePayHeadTemplateDetailCommon(PayHeadTemplateDetail payHeadTemplateDetail);
+        Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList);
 
         List<PayHeadTemplateDetail> PayHeadTemplateDetailList();
 
