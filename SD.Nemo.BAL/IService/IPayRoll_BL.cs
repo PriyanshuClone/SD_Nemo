@@ -24,7 +24,7 @@ namespace SD.Nemo.BAL.IService
         // EmployeeCtc
         Task<EmployeeCtcResponseDto> CreateEmployeeCtc(EmployeeCtcRequestDto UserForEmployeeCtc);
 
-        List<EmployeeCtcRequestDto> EmployeeCtcList();
+        List<EmployeeCtcFieldResponse> EmployeeCtcList();
 
         Task<EmployeeCtcRequestDto> EmployeeCtcById(Guid GuidEmployeeId);
 

@@ -509,7 +509,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeCtcList")]
-        public List<EmployeeCtcRequestDto> EmployeeCtcList()
+        public List<EmployeeCtcFieldResponse> EmployeeCtcList()
         {
             return _PayRoll_BL.EmployeeCtcList();
         }

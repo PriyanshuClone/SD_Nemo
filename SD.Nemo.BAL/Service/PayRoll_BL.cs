@@ -501,11 +501,11 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcResponseDto;
         }
 
-        public List<EmployeeCtcRequestDto> EmployeeCtcList()
+        public List<EmployeeCtcFieldResponse> EmployeeCtcList()
         {
             List<EmployeeCtc> Employeefromdb = _PayRoll_DL.EmployeeCtcList();
-            List<EmployeeCtcRequestDto> employeeCtcRequestDto = _mapper.Map<List<EmployeeCtcRequestDto>>(Employeefromdb);
-            return employeeCtcRequestDto;
+            List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
+            return employeeCtcFieldResponses;
         }
 
         public async Task<EmployeeCtcRequestDto> EmployeeCtcById(Guid GuidEmployeeId)

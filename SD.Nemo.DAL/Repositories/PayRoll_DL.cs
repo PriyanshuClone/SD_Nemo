@@ -367,7 +367,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeCtc> EmployeeCtcList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeCtcs.ToList();
+            return result.EmployeeCtcs.Include(E => E.EmployeeBasicDetail).Include(P => P.PayHeadTemplate).ToList(); 
         }
 
         public async Task<EmployeeCtc> EmployeeCtcById(Guid GuidEmployeeCtcId)
