@@ -154,9 +154,9 @@ namespace SD.Nemo.DAL.Repositories
             foreach(var Data in payHeadTemplateDetailList )
             {
                 var result = await _SD_NemoDbContext.AddAsync(Data);
-
+                _SD_NemoDbContext.SaveChanges();
             }
-            _SD_NemoDbContext.SaveChanges();
+         
             return payHeadTemplateDetailList;
         }
 
