@@ -3,6 +3,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -484,6 +485,35 @@ namespace SD.Nemo.BAL.Service
         }
 
         //EmployeeCtc
+        
+
+        public async Task<EmployeeCtcResponseDto> CreateCommanEmployeeCtc(EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
+        {
+            var employeeCtc = _mapper.Map<EmployeeCtc>(obj_EmployeeCtcCommanDto);
+            var employeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(obj_EmployeeCtcCommanDto);
+
+
+            var resultemployeeCtc = await _PayRoll_DL.CreateCommanEmployeeCtc(employeeCtc);
+            //employeeCtcDetail.EmployeeCtcId = resultemployeeCtc.EmployeeCtcId;
+            var resultsemployeeCtcDetail = await _PayRoll_DL.CreateCommanEmployeeCtc(employeeCtcDetail);
+
+
+            EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto();
+            if (resultemployeeCtc != null || resultsemployeeCtcDetail != null)
+            { 
+                employeeCtcResponseDto.IsSuccessfulEmployeeCtc = true;
+            }
+            else
+            {
+                employeeCtcResponseDto.Errors = new List<string>();
+            }
+            return employeeCtcResponseDto;
+
+        }
+
+
+
+
 
         public async Task<EmployeeCtcResponseDto> CreateEmployeeCtc(EmployeeCtcRequestDto UserForEmployeeCtc)
         {
