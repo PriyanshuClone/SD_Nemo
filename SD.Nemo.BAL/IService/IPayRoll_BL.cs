@@ -22,6 +22,9 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailId);
 
         // EmployeeCtc
+        
+        Task<EmployeeCtcResponseDto> CreateCommanEmployeeCtc(EmployeeCtcCommanDto UserForEmployeeCtcComman);
+
         Task<EmployeeCtcResponseDto> CreateEmployeeCtc(EmployeeCtcRequestDto UserForEmployeeCtc);
 
         List<EmployeeCtcFieldResponse> EmployeeCtcList();

@@ -98,9 +98,10 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
-        
+
 
         // EmployeeEsiDetail..............x.....................x.............................x..........................x...............................x.....................x
+
 
         Task<EmployeeEsiDetail> CreateEmployeeEsiDetail(EmployeeEsiDetail employeeEsiDetail);
 
@@ -114,6 +115,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         //EmployeeCtc
+        
+         Task<EmployeeCtc> CreateCommanEmployeeCtc(EmployeeCtc employeeCtc);
+
         Task<EmployeeCtc> CreateEmployeeCtc(EmployeeCtc employeeCtc);
 
         List<EmployeeCtc> EmployeeCtcList();
@@ -126,6 +130,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         // EmployeeCtcDetail
+        Task<EmployeeCtcDetail> CreateCommanEmployeeCtc(EmployeeCtcDetail employeeCtcDetail);
 
         Task<EmployeeCtcDetail> CreateEmployeeCtcDetail(EmployeeCtcDetail employeeCtcDetail);
 
