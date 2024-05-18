@@ -905,6 +905,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeCtcId");
 
+                    b.HasIndex("PayHeadId");
+
                     b.ToTable("EmployeeCtcDetails", "dbo");
                 });
 
@@ -3523,7 +3525,15 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("EmployeeCtc");
+
+                    b.Navigation("PayHead");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeEducationDetail", b =>

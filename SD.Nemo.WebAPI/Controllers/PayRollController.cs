@@ -489,14 +489,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
         // EmployeeCtc
 
-        [HttpPost("CreateCommanEmployeeCtc")]
-        public async Task<IActionResult> CreateCommanEmployeeCtc([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
+        [HttpPost("CreateEmployeeCtcComman")]
+        public async Task<IActionResult> CreateEmployeeCtcComman([FromBody] EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
-            if (employeeCtcCommanDto == null || !ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _PayRoll_BL.CreateCommanEmployeeCtc(employeeCtcCommanDto);
+            if (obj_EmployeeCtcCommanDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _PayRoll_BL.CreateEmployeeCtcComman(obj_EmployeeCtcCommanDto);
+
 
             if (!result.IsSuccessfulEmployeeCtc)
             {
@@ -505,6 +504,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
             return StatusCode(200);
+
         }
 
         [HttpPost("CreateEmployeeCtc")]

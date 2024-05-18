@@ -18,6 +18,8 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(EmployeeCtcId))]
         public EmployeeCtc EmployeeCtc { get; set; }
         public Guid PayHeadId { get; set; }
+        [ForeignKey(nameof(PayHeadId))]
+        public PayHead PayHead { get; set; }
         public decimal Value { get; set; }
         public int Status { get; set; }
         //    public DateTime DtRecordInsertedOn { get; set; }
