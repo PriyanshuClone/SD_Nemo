@@ -23,7 +23,7 @@ namespace SD.Nemo.BAL.IService
 
         // EmployeeCtc
         
-        Task<EmployeeCtcResponseDto> CreateCommanEmployeeCtc(EmployeeCtcCommanDto UserForEmployeeCtcComman);
+        Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto UserForEmployeeCtcComman);
 
         Task<EmployeeCtcResponseDto> CreateEmployeeCtc(EmployeeCtcRequestDto UserForEmployeeCtc);
 

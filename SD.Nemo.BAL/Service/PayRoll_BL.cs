@@ -485,22 +485,26 @@ namespace SD.Nemo.BAL.Service
         }
 
         //EmployeeCtc
+
         
-
-        public async Task<EmployeeCtcResponseDto> CreateCommanEmployeeCtc(EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
+        public async Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
-            var employeeCtc = _mapper.Map<EmployeeCtc>(obj_EmployeeCtcCommanDto);
-            var employeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(obj_EmployeeCtcCommanDto);
+            var employeeCtc = _mapper.Map<EmployeeCtc>(obj_EmployeeCtcCommanDto.employeeCtcRequestDto);
+            var employeeCtcDetailList = _mapper.Map<List<EmployeeCtcDetail>>(obj_EmployeeCtcCommanDto.employeeCtcDetailRequestDtos);
 
 
-            var resultemployeeCtc = await _PayRoll_DL.CreateCommanEmployeeCtc(employeeCtc);
-            //employeeCtcDetail.EmployeeCtcId = resultemployeeCtc.EmployeeCtcId;
-            var resultsemployeeCtcDetail = await _PayRoll_DL.CreateCommanEmployeeCtc(employeeCtcDetail);
+            var resultsEmployeeCtc = await _PayRoll_DL.CreateEmployeeCtcComman(employeeCtc);
+
+            foreach (var data in employeeCtcDetailList)
+            {
+                data.EmployeeCtcId = resultsEmployeeCtc.EmployeeCtcId;
+            }
+            var resultesEmployeeCtcDetailList = await _PayRoll_DL.CreateEmployeeCtcComman(employeeCtcDetailList);
 
 
             EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto();
-            if (resultemployeeCtc != null || resultsemployeeCtcDetail != null)
-            { 
+            if (resultsEmployeeCtc != null || resultesEmployeeCtcDetailList != null)
+            {
                 employeeCtcResponseDto.IsSuccessfulEmployeeCtc = true;
             }
             else

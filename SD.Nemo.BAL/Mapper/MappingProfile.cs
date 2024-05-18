@@ -49,7 +49,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
             CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>();
             CreateMap<EmployeeCtcCommanDto, EmployeeCtc>();
-            CreateMap<EmployeeCtcCommanDto, EmployeeCtcDetail>();
+            CreateMap<EmployeeCtcCommanDto, List<EmployeeCtcDetail>>();
 
 
 

@@ -360,7 +360,7 @@ namespace SD.Nemo.DAL.Repositories
         // EmployeeCtc
         
 
-        public async Task<EmployeeCtc> CreateCommanEmployeeCtc(EmployeeCtc employeeCtc)
+        public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
         {
             var result = await _SD_NemoDbContext.AddAsync(employeeCtc);
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -404,13 +404,17 @@ namespace SD.Nemo.DAL.Repositories
         }
 
         // EmployeeCtcDetail
-
-        public async Task<EmployeeCtcDetail> CreateCommanEmployeeCtc(EmployeeCtcDetail employeeCtcDetail)
+        
+        public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
-            //EmployeeCtcDetail data = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == employeeCtcDetail.EmployeeCtcDetailId);
-            var result = await _SD_NemoDbContext.AddAsync(employeeCtcDetail);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return employeeCtcDetail;
+            //var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetailList);
+            foreach (var Data in employeeCtcDetails)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return employeeCtcDetails;
         }
 
         public async Task<EmployeeCtcDetail> CreateEmployeeCtcDetail(EmployeeCtcDetail employeeCtcDetail)
