@@ -41,9 +41,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return PayHeaddto;
 
-            //var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
-
-            //return employee;
+           
 
         }
 

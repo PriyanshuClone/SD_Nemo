@@ -73,12 +73,10 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto payHeadCommonDto)
         {
-            //PayHead payHead = _mapper.Map<PayHead>(payHeadDto);
             PayHead payHead = _mapper.Map<PayHead>(payHeadCommonDto);
             PayHeadDetail payHeadDetail = _mapper.Map<PayHeadDetail>(payHeadCommonDto);
             PayHeadCalculation payHeadCalculation = _mapper.Map<PayHeadCalculation>(payHeadCommonDto);
 
-            //var result = await _PayRoll_DL.PayHeadCommanUpdate(payHead);
             var resultpayHead = await _PayHead_DL.PayHeadCommanUpdate(payHead);
             payHeadDetail.PayHeadId = resultpayHead.PayHeadId;
             var resultspayHeadDetail = await _PayHeadDetail_DL.PayHeadCommanUpdate(payHeadDetail);
