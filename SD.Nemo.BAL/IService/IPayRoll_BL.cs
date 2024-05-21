@@ -102,7 +102,7 @@ namespace SD.Nemo.BAL.IService
         ///// payheadtemplate.................x.................x................x..........x
 
 
-        Task<PayHeadResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto UserForPayRoll);
+        Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto UserForPayHeadTemplateCommonDto);
 
         List<PayHeadTemplateDto> PayHeadTemplateList();
 

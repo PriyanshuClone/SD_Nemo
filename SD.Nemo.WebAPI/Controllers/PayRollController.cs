@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using System;
+using System.Collections.Immutable;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -162,10 +164,10 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _PayRoll_BL.CreatePayHeadTemplateCommon(obj_PayHeadTemplateCommanDto);
 
 
-            if (!result.IsSuccessfulPayHead)
+            if (!result.IsSuccessPayHeadTemplate)
             {
 
-                return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
+                return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
             }
 
             return StatusCode(200);
@@ -211,15 +213,26 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
+
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
-            if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null  || !ModelState.IsValid)
+
+            foreach (var data in payHeadTemplateCommon.payHeadTemplateDetailsDto)
             {
-                return BadRequest();
+                //guid Id  = data.PayHeadTemplateDetailsId;
+                var Id = data.PayHeadTemplateDetailsId;
+
+
+                if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && Id == null || !ModelState.IsValid)
+                {
+                    return BadRequest();
+                }
             }
             await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateCommon);
             return NoContent();
+
         }
 
 

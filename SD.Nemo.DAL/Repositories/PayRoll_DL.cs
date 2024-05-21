@@ -181,14 +181,20 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-        public async Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
+        public async Task<List<PayHeadTemplateDetail>> PayHeadTemplateUpdate(List<PayHeadTemplateDetail> payHeadTemplateDetail)
         {
-            _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
+            foreach (var Data in payHeadTemplateDetail)
+            {
+
+                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
             return payHeadTemplateDetail;
+
+
         }
 
-        // PayHeadGroupMapping
+        // PayHeadGroupMapping............................x.......................................x.................................x...............................x...................................x
 
         public async Task<PayHeadGroupMapping> CreatePayHeadGroupMappingDto(PayHeadGroupMapping payHeadGroupMapping)
         {
