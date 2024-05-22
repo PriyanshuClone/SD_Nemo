@@ -124,7 +124,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeCtc> EmployeeCtcById(Guid GuidEmployeeCtcId);
 
-        Task<EmployeeCtc> EmployeeCtcUpdate(EmployeeCtc employeeCtc);
+        Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
 
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);
 
@@ -136,9 +136,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<EmployeeCtcDetail> EmployeeCtcDetailList();
 
-        Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid GuidEmployeeId);
+        Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid EmployeeCtcDetailById);
 
-        Task<EmployeeCtcDetail> EmployeeCtcDetailUpdate(EmployeeCtcDetail employeeCtcDetail);
+        Task<List<EmployeeCtcDetail>> EmployeeCtcUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
         Task<bool> DeleteEmployeeCtcDetail(Guid EmployeeId);
 

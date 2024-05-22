@@ -555,13 +555,23 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcRequestDto;
         }
 
-        public async Task<EmployeeCtcResponseDto> EmployeeCtcUpdate(EmployeeCtcRequestDto UserForEmployee)
-        {
-            EmployeeCtc tblEmployeeCtc = _mapper.Map<EmployeeCtc>(UserForEmployee);
 
-            var result = await _PayRoll_DL.EmployeeCtcUpdate(tblEmployeeCtc);
+        public async Task<EmployeeCtcResponseDto> EmployeeCtcUpdateComman(EmployeeCtcCommanDto employeeCtcCommanDto)
+        {
+            var employeeCtc = _mapper.Map<EmployeeCtc>(employeeCtcCommanDto.employeeCtcRequestDto);
+            var employeeCtcDetailList = _mapper.Map<List<EmployeeCtcDetail>>(employeeCtcCommanDto.employeeCtcDetailRequestDtos);
+
+            var resultsemployeeCtc = await _PayRoll_DL.EmployeeCtcUpdateComman(employeeCtc);
+            foreach (var data in employeeCtcDetailList)
+            {
+                data.EmployeeCtcId = resultsemployeeCtc.EmployeeCtcId;
+            }
+
+            var resultesEmployeeCtcUpdateCommanlList = await _PayRoll_DL.EmployeeCtcUpdateComman(employeeCtcDetailList);
+
+
             EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto();
-            if (result != null)
+            if (resultsemployeeCtc != null || resultesEmployeeCtcUpdateCommanlList != null)
             {
                 employeeCtcResponseDto.IsSuccessfulEmployeeCtc = true;
             }
@@ -571,6 +581,9 @@ namespace SD.Nemo.BAL.Service
             }
             return employeeCtcResponseDto;
         }
+
+
+
 
         public async Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeId)
         {
@@ -597,36 +610,21 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcDetailResponseDto;
         }
 
-        public List<EmployeeCtcDetailRequestDto> EmployeeCtcDetailList()
+        public List<EmployeeCtcFieldResponse> EmployeeCtcDetailList()
         {
             List<EmployeeCtcDetail> Employeefromdb = _PayRoll_DL.EmployeeCtcDetailList();
-            List<EmployeeCtcDetailRequestDto> employeeCtcDetailRequestDto = _mapper.Map<List<EmployeeCtcDetailRequestDto>>(Employeefromdb);
-            return employeeCtcDetailRequestDto;
+            List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
+            return employeeCtcFieldResponses;
         }
 
-        public async Task<EmployeeCtcDetailRequestDto> EmployeeCtcDetailById(Guid GuidEmployeeId)
+        public async Task<EmployeeCtcFieldResponse> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
         {
-            var employeerequest = await _PayRoll_DL.EmployeeCtcDetailById(GuidEmployeeId);
-            EmployeeCtcDetailRequestDto employeeCtcDetailRequestDto = _mapper.Map<EmployeeCtcDetailRequestDto>(employeerequest);
-            return employeeCtcDetailRequestDto;
+            var employeerequest = await _PayRoll_DL.EmployeeCtcDetailById(EmployeeCtcDetailById);
+            EmployeeCtcFieldResponse employeeCtcFieldResponse = _mapper.Map<EmployeeCtcFieldResponse>(employeerequest);
+            return employeeCtcFieldResponse;
         }
 
-        public async Task<EmployeeCtcDetailResponseDto> EmployeeCtcDetailUpdate(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail)
-        {
-            EmployeeCtcDetail tblEmployeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(UserForEmployeeCtcDetail);
-
-            var result = await _PayRoll_DL.EmployeeCtcDetailUpdate(tblEmployeeCtcDetail);
-            EmployeeCtcDetailResponseDto employeeCtcDetailResponseDto = new EmployeeCtcDetailResponseDto();
-            if (result != null)
-            {
-                employeeCtcDetailResponseDto.IsSuccessfulEmployeeCtcDetail = true;
-            }
-            else
-            {
-                employeeCtcDetailResponseDto.Errors = new List<string>();
-            }
-            return employeeCtcDetailResponseDto;
-        }
+       
 
 
         public async Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId)
@@ -635,68 +633,7 @@ namespace SD.Nemo.BAL.Service
             return EmployeeToDelete != null;
         }
 
-        //CtcCommon
-
-        //public async Task<CtcCommonResponseDto> CreateEmployeeCtcCommon(CtcCommon UserForEmployeeCtcDetail)
-        //{
-
-        //    var employeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(UserForEmployeeCtcDetail);
-        //    var employeeCtc = _mapper.Map<EmployeeCtc>(UserForEmployeeCtcDetail);
-
-        //    //var tblEmployeeCtcDetail1 = "CtcDetailsId:" + UserForEmployeeCtcDetail.CtcDetailsId + "EmployeeCtcId:" + UserForEmployeeCtcDetail.EmployeeCtcId + "PayHeadId:" + UserForEmployeeCtcDetail.PayHeadId + "PayHeadAmount:" + UserForEmployeeCtcDetail.PayHeadAmount + "Status:" + UserForEmployeeCtcDetail.Status;
-        //    //CtcCommonResponseDto tblEmployeeCtcDetail2 = "EmployeeCtcId:" + UserForEmployeeCtcDetail.EmployeeCtcId + "PayHeadTemplateId:" + UserForEmployeeCtcDetail.PayHeadTemplateId + "EmployeeId:" + UserForEmployeeCtcDetail.EmployeeId + "EffectiveDate:" + UserForEmployeeCtcDetail.EffectiveDate + "CtcAmount:" + UserForEmployeeCtcDetail.CtcAmount + "Status:" + UserForEmployeeCtcDetail.Status;
-        //    var result1 = await _payroll_DL.CreateEmployeeCtcDetail(employeeCtcDetail);
-        //    var result2 = await _payroll_DL.CreateEmployeeCtc(employeeCtc);
-        //    CtcCommonResponseDto ctcCommonResponseDto = new CtcCommonResponseDto();
-        //    if (result1 != null || result2 != null)
-        //    {
-
-        //        ctcCommonResponseDto.IsSuccessfulEmployeeCtcDetail = true;
-
-        //    }
-        //    else
-        //    {
-        //        ctcCommonResponseDto.Errors = new List<string>();
-        //    }
-        //    return ctcCommonResponseDto;
-        //}
-
-        //public List<EmployeeCtcDetailRequestDto> EmployeeCtcDetailList()
-        //{
-        //    List<EmployeeCtcDetail> Employeefromdb = _payroll_DL.EmployeeCtcDetailList();
-        //    List<EmployeeCtcDetailRequestDto> employeeCtcDetailRequestDto = _mapper.Map<List<EmployeeCtcDetailRequestDto>>(Employeefromdb);
-        //    return employeeCtcDetailRequestDto;
-        //}
-
-        //public async Task<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailById(Guid GuidEmployeeId)
-        //{
-        //    var employeerequest = await _payroll_DL.EmployeeCtcDetailById(GuidEmployeeId);
-        //    EmployeeCtcDetailFeildResponseDto employeeCtcDetailFeildResponseDto = _mapper.Map<EmployeeCtcDetailFeildResponseDto>(employeerequest);
-        //    return employeeCtcDetailFeildResponseDto;
-        //}
-
-        //public async Task<EmployeeCtcDetailResponseDto> EmployeeCtcDetailUpdate(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail)
-        //{
-        //    EmployeeCtcDetail tblEmployeeCtcDetail = _mapper.Map<EmployeeCtcDetail>(UserForEmployeeCtcDetail);
-
-        //    var result = await _payroll_DL.EmployeeCtcDetailUpdate(tblEmployeeCtcDetail);
-        //    EmployeeCtcDetailResponseDto employeeCtcDetailResponseDto = new EmployeeCtcDetailResponseDto();
-        //    if (result != null)
-        //    {
-        //        employeeCtcDetailResponseDto.IsSuccessfulEmployeeCtcDetail = true;
-        //    }
-        //    else
-        //    {
-        //        employeeCtcDetailResponseDto.Errors = new List<string>();
-        //    }
-        //    return employeeCtcDetailResponseDto;
-        //}
-
-        //public async Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId)
-        //{
-        //    var EmployeeToDelete = await _payroll_DL.DeleteEmployeeCtcDetail(GuidEmployeeId);
-        //    return EmployeeToDelete != null;
-        //}
+       
 
 
         // EmployeeAllowedLeaves

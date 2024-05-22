@@ -500,7 +500,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        // EmployeeCtc
+        // EmployeeCtc......................................x..............................................x..........................................x.....................................x.................x
 
         [HttpPost("CreateEmployeeCtcComman")]
         public async Task<IActionResult> CreateEmployeeCtcComman([FromBody] EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
@@ -556,13 +556,35 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeCtcRequestDto);
         }
 
-        [HttpPut("EmployeeCtcUpdate")]
-        public async Task<ActionResult> EmployeeCtcUpdate([FromBody] EmployeeCtcRequestDto employeeCtcRequestDto)
+        //[HttpPut("EmployeeCtcUpdate")]
+        //public async Task<ActionResult> EmployeeCtcUpdate([FromBody] EmployeeCtcRequestDto employeeCtcRequestDto)
+        //{
+
+        //    await _PayRoll_BL.EmployeeCtcUpdate(employeeCtcRequestDto);
+        //    return NoContent();
+        //}
+
+        [HttpPut("EmployeeCtcUpdateComman")]
+        public async Task<ActionResult> EmployeeCtcUpdateComman([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
         {
 
-            await _PayRoll_BL.EmployeeCtcUpdate(employeeCtcRequestDto);
+            foreach (var data in employeeCtcCommanDto.employeeCtcDetailRequestDtos)
+            {
+                var Id = data.EmployeeCtcDetailId;
+
+
+                if (employeeCtcCommanDto.employeeCtcRequestDto.EmployeeCtcId == null && Id == null || !ModelState.IsValid)
+                {
+                    return BadRequest();
+                }
+            }
+            await _PayRoll_BL.EmployeeCtcUpdateComman(employeeCtcCommanDto);
             return NoContent();
+
         }
+
+
+
 
 
         [HttpDelete("DeleteEmployeeCtc")]
@@ -594,31 +616,24 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeCtcDetailList")]
-        public List<EmployeeCtcDetailRequestDto> EmployeeCtcDetailList()
+        public List<EmployeeCtcFieldResponse> EmployeeCtcDetailList()
         {
             return _PayRoll_BL.EmployeeCtcDetailList();
         }
 
 
         [HttpGet("EmployeeCtcDetailById")]
-        public async Task<ActionResult<EmployeeCtcDetailRequestDto>> EmployeeCtcDetailById(Guid GuidEmployeeId)
+        public async Task<ActionResult<EmployeeCtcFieldResponse>> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
         {
-            var employeeCtcDetailRequestDto = await _PayRoll_BL.EmployeeCtcDetailById(GuidEmployeeId);
-            if (employeeCtcDetailRequestDto == null)
+            var employeeCtcFieldResponse = await _PayRoll_BL.EmployeeCtcDetailById(EmployeeCtcDetailById);
+            if (employeeCtcFieldResponse == null)
             {
                 return NotFound("invalid Id");
             }
-            return (employeeCtcDetailRequestDto);
+            return (employeeCtcFieldResponse);
         }
 
-        [HttpPut("EmployeeCtcDetailUpdate")]
-        public async Task<ActionResult> EmployeeCtcDetailUpdate([FromBody] EmployeeCtcDetailRequestDto employeeCtcDetailRequestDto)
-        {
-
-            await _PayRoll_BL.EmployeeCtcDetailUpdate(employeeCtcDetailRequestDto);
-            return NoContent();
-        }
-
+       
 
         [HttpDelete("DeleteEmployeeCtcDetail")]
         public async Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId)
