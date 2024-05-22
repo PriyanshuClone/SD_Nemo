@@ -31,7 +31,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcRequestDto> EmployeeCtcById(Guid GuidEmployeeId);
 
-        Task<EmployeeCtcResponseDto> EmployeeCtcUpdate(EmployeeCtcRequestDto UserForEmployeeCtc);
+        Task<EmployeeCtcResponseDto> EmployeeCtcUpdateComman(EmployeeCtcCommanDto UserForEmployeeCtcCommanDto);
 
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeId);
 
@@ -39,11 +39,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcDetailResponseDto> CreateEmployeeCtcDetail(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail);
 
-        List<EmployeeCtcDetailRequestDto> EmployeeCtcDetailList();
+        List<EmployeeCtcFieldResponse> EmployeeCtcDetailList();
 
-        Task<EmployeeCtcDetailRequestDto> EmployeeCtcDetailById(Guid GuidEmployeeId);
-
-        Task<EmployeeCtcDetailResponseDto> EmployeeCtcDetailUpdate(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail);
+        Task<EmployeeCtcFieldResponse> EmployeeCtcDetailById(Guid EmployeeCtcDetailById);
 
         Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId);
 

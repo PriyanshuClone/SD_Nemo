@@ -53,8 +53,9 @@ namespace SD.Nemo.BAL.Mapper
 
 
 
+
             CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
-            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+            CreateMap<EmployeeCtcDetail, EmployeeCtcFieldResponse>();
 
 
             CreateMap<CtcCommon, EmployeeCtcDetail>();

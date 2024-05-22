@@ -393,7 +393,7 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-        public async Task<EmployeeCtc> EmployeeCtcUpdate(EmployeeCtc employeeCtc)
+        public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
         {
             _SD_NemoDbContext.Entry(employeeCtc).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -413,7 +413,6 @@ namespace SD.Nemo.DAL.Repositories
         
         public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
-            //var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetailList);
             foreach (var Data in employeeCtcDetails)
             {
                 var result = await _SD_NemoDbContext.AddAsync(Data);
@@ -425,7 +424,6 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeCtcDetail> CreateEmployeeCtcDetail(EmployeeCtcDetail employeeCtcDetail)
         {
-            //EmployeeCtcDetail data = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == employeeCtcDetail.EmployeeCtcDetailId);
             var result = await _SD_NemoDbContext.AddAsync(employeeCtcDetail);
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeCtcDetail;
@@ -434,26 +432,32 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeCtcDetail> EmployeeCtcDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeCtcDetails.ToList();
+            return result.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(P => P.PayHeadTemplate).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail).ToList();
         }
 
-        public async Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid GuidEmployeeId)
+        public async Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
         {
-            //var result = (from ctc in _SD_NemoDbContext.EmployeeCtcDetails
-            //              join ctcdetail in _SD_NemoDbContext.EmployeeCtcs on ctc.EmployeeCtcId equals ctcdetail.EmployeeCtcId
-            //              select ctc).ToList;
-            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == GuidEmployeeId);
+           
+            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == EmployeeCtcDetailById);
 
             return result;
         }
 
-        public async Task<EmployeeCtcDetail> EmployeeCtcDetailUpdate(EmployeeCtcDetail employeeCtcDetail)
-        {
-            _SD_NemoDbContext.Entry(employeeCtcDetail).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
 
-            return employeeCtcDetail;
+        public async Task<List<EmployeeCtcDetail>> EmployeeCtcUpdateComman(List<EmployeeCtcDetail> employeeCtcDetails)
+        {
+            foreach (var Data in employeeCtcDetails)
+            {
+
+                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+            return employeeCtcDetails;
+
+
         }
+
+
 
         public async Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId)
         {
