@@ -23,8 +23,8 @@ namespace SD.Nemo.BAL.DtoModels
         //public CustomFormula CustomFormula { get; set; }
         public Guid PayHeadCalculationId { get; set; }
         public PayHeadCalculation PayHeadCalculation { get; set; }
-        //public Guid PayHeadId { get; set; }
-        //public PayHead PayHead { get; set; }
+        public Guid PayHeadId { get; set; }
+        public PayHead PayHead { get; set; }
 
     }
 }
