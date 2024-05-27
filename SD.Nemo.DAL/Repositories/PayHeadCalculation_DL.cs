@@ -18,20 +18,39 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
-        public async Task<PayHeadCalculation> CreatePayHeadAndDetailCommon(PayHeadCalculation payHeadCalculation)
+       
+
+        public async Task<List<PayHeadCalculation>> CreatePayHeadCommon(List<PayHeadCalculation> payHeadCalculationsList)
         {
-            var result = await _SD_NemoDbContext.AddAsync(payHeadCalculation);
-            _SD_NemoDbContext.SaveChanges();
-            return payHeadCalculation;
+            foreach (var Data in payHeadCalculationsList)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return payHeadCalculationsList;
+        }
+
+        public async Task<List<PayHeadCalculation>> PayHeadCommanUpdate(List<PayHeadCalculation> payHeadCalculations)
+        {
+            foreach (var Data in payHeadCalculations)
+            {
+
+                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+            return payHeadCalculations;
+
+
         }
 
 
-        public async Task<PayHeadCalculation> PayHeadCommanUpdate(PayHeadCalculation payHeadCalculation)
-        {
-            _SD_NemoDbContext.Entry(payHeadCalculation).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return payHeadCalculation;
-        }
+        //public async Task<PayHeadCalculation> PayHeadCommanUpdate(PayHeadCalculation payHeadCalculation)
+        //{
+        //    _SD_NemoDbContext.Entry(payHeadCalculation).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return payHeadCalculation;
+        //}
 
 
         public async Task<PayHeadCalculation> PayHeadCommanByCalculationId(Guid guidPayHeadCalCulationId)

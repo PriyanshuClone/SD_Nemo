@@ -17,17 +17,17 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("LoanId")]
-        public Guid Id { get; set; }
+        public Guid LoanId { get; set; }
         //public Guid LoanId { get; set; }
         public string? LoanName { get; set; }
         //[Precision(18, 2)]
         public decimal? PerquisitesRate { get; set; }
-        public int Status { get; set; }
-        //public DateTime DtRecordInsertedOn { get; set; }
-        //public Guid GuidRecordInsertedBy { get; set; }
-        //public DateTime? DtRecordUpdatedOn { get; set; }
-        //public Guid? GuidRecordUpdatedBy { get; set; }
+        public Guid PayHeadId { get; set; }
 
+        [ForeignKey(nameof(PayHeadId))]
+        public PayHead PayHead { get; set; }
+        public int Status { get; set; }
+        
         //public virtual ICollection<TblEmployeeLoanPayment> TblEmployeeLoanPayments { get; set; }
     }
 }

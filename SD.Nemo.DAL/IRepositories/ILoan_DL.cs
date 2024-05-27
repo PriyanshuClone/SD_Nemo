@@ -9,6 +9,10 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface ILoan_DL
     {
+        
+        Task<EmployeeLoanPayment> CreateLoanComman(EmployeeLoanPayment employeeLoanPayment);
+        Task<EmployeeLoanRecovery> CreateLoanComman(EmployeeLoanRecovery employeeLoanRecovery);
+
 
         Task<Loan> CreateLoan(Loan loan);
         List<Loan> LoanList();

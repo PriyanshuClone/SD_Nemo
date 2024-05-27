@@ -10,21 +10,23 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeLoanPaymentDto
     {
-
-        public Guid Id { get; set; }
-        public Guid EmployeeId { get; set; }
-
-        //[ForeignKey(nameof(EmployeeId))]
-        //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public Guid EmployeeLoanPaymentId { get; set; }
         public decimal LoanAmount { get; set; }
+        public decimal InstallmentAmount { get; set; }
+
         public int LoanTenure { get; set; }
         //[Precision(18, 2)]
-        public decimal? InstallmentAmount { get; set; }
+        public DateTime? DateofPayment { get; set; }
+        public DateTime? EMIStartdate { get; set; }
+        public DateTime? EMIEnddate { get; set; }
+        public decimal? Balance { get; set; }
+
+        public Guid EmployeeId { get; set; }
 
         public Guid LoanId { get; set; }
         //[Precision(18, 2)]
-        //[ForeignKey(nameof(LoanId))]
-        //public Loan Loan { get; set; }
+       
+        public int? Remarks { get; set; }
 
     }
 }

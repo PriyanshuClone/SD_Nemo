@@ -9,11 +9,13 @@ namespace SD.Nemo.BAL.IService
 {
     public interface ILoan_BL
     {
+        
+        Task<LoanResponse> CreateLoanComman(LoanCommanDto UserForLoanCommanDto);
         Task<LoanResponse> CreateLoan(LoanDto UserForLoanDto);
 
-        List<LoanDto> LoanList();
+        List<LoanFieldResponse> LoanList();
 
-        Task<LoanDto> LoanById(Guid guidLoanId);
+        Task<LoanFieldResponse> LoanById(Guid guidLoanId);
 
         Task<LoanResponse> LoanUpdate(LoanDto UserForLoanDto);
 
@@ -24,9 +26,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeLoanPaymentResponse> CreateEmployeeLoanPayment(EmployeeLoanPaymentDto UserForEmployeeLoanPayment);
 
-        List<EmployeeLoanPaymentDto> EmployeeLoanPaymentDtoList();
+        List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentDtoList();
 
-        Task<EmployeeLoanPaymentDto> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
+        Task<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
 
         Task<EmployeeLoanPaymentResponse> EmployeeLoanPaymentUpdate(EmployeeLoanPaymentDto UserForEmployeeLoanPayment);
 
@@ -38,9 +40,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeLoanRecoveryResponse> CreateEmployeeLoanRecovery(EmployeeLoanRecoveryDto UserForEmployeeLoanRecovery);
 
-        List<EmployeeLoanRecoveryDto> EmployeeLoanRecoveryDtoList();
+        List<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryDtoList();
 
-        Task<EmployeeLoanRecoveryDto> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId);
+        Task<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId);
 
         Task<EmployeeLoanRecoveryResponse> EmployeeLoanRecoveryUpdate(EmployeeLoanRecoveryDto UserForEmployeeLoanRecovery);
 

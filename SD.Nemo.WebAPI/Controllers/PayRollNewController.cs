@@ -20,12 +20,30 @@ namespace SD.Nemo.WebAPI.Controllers
 
         ///payheadcomman.........................x......................................x.....................................x........................................x....................x
 
-        [HttpPost("CreatePayHeadAndDetailCommon")]
-        public async Task<IActionResult> CreatePayHeadAndDetailCommon([FromBody] PayHeadCommonDto obj_PayHeadCommanDto)
+        //[HttpPost("CreatePayHeadAndDetailCommon")]
+        //public async Task<IActionResult> CreatePayHeadAndDetailCommon([FromBody] PayHeadCommonDto obj_PayHeadCommanDto)
+        //{
+        //    if (obj_PayHeadCommanDto == null || !ModelState.IsValid)
+        //        return BadRequest();
+        //    var result = await _PayRollNew_BL.CreatePayHeadAndDetailCommon(obj_PayHeadCommanDto);
+
+
+        //    if (!result.IsSuccessfulPayHead)
+        //    {
+
+        //        return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
+        //    }
+
+        //    return StatusCode(200);
+
+        //}
+
+        [HttpPost("CreatePayHeadCommon")]
+        public async Task<IActionResult> CreatePayHeadCommon([FromBody] PayHeadCommonDto obj_PayHeadCommonDto)
         {
-            if (obj_PayHeadCommanDto == null || !ModelState.IsValid)
+            if (obj_PayHeadCommonDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _PayRollNew_BL.CreatePayHeadAndDetailCommon(obj_PayHeadCommanDto);
+            var result = await _PayRollNew_BL.CreatePayHeadCommon(obj_PayHeadCommonDto);
 
 
             if (!result.IsSuccessfulPayHead)
@@ -37,20 +55,54 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
 
         }
-        //payheadCommanUpdate......................x...........................................x....................................x.....................................x..x
 
+
+
+
+
+
+
+        //payheadCommanUpdate......................x...........................................x....................................x.....................................x..x
 
 
         [HttpPut("PayHeadCommanUpdate")]
         public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
         {
-            if (payHeadCommonDto.PayHeadId == null && payHeadCommonDto.PayHeadDetailId == null && payHeadCommonDto.PayHeadCalculationId == null || !ModelState.IsValid)
+
+            foreach (var data in payHeadCommonDto.payHeadCalculationDtos)
             {
-                return BadRequest();
+                var Id = data.PayHeadCalculationId;
+
+
+                if (payHeadCommonDto.payHeadDto.PayHeadId == null && payHeadCommonDto.payHeadDetailDto.PayHeadDetailId == null && Id == null || !ModelState.IsValid)
+                {
+                    return BadRequest();
+                }
             }
             await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
             return NoContent();
+
         }
+
+
+
+
+
+
+
+
+
+
+        //[HttpPut("PayHeadCommanUpdate")]
+        //public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
+        //{
+        //    if (payHeadCommonDto.payHeadDto.PayHeadId == null && payHeadCommonDto.payHeadDetailDto.PayHeadDetailId == null  || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
+        //    return NoContent();
+        //}
 
 
 

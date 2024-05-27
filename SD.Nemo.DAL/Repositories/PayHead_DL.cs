@@ -19,7 +19,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
-        public async Task<PayHead> CreatePayHeadAndDetailCommon(PayHead payHead)
+        public async Task<PayHead> CreatePayHeadCommon(PayHead payHead)
         {
             var result = await _SD_NemoDbContext.AddAsync(payHead);
             _SD_NemoDbContext.SaveChanges();

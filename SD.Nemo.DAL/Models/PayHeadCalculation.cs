@@ -30,9 +30,9 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(PayHeadDetailId))]
         public PayHeadDetail PayHeadDetail { get; set; }
 
-        public Guid CustomFormulaId { get; set; }
+        public Guid? CustomFormulaId { get; set; }
 
-        [ForeignKey(nameof(CustomFormulaId))]
+        //[ForeignKey(nameof(CustomFormulaId))]
         public CustomFormula CustomFormula { get; set; }
 
         public int Status { get; set; }

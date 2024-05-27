@@ -16,6 +16,29 @@ namespace SD.Nemo.WebAPI.Controllers
             _Loan_BL = Loan_BL;
         }
 
+        [HttpPost("CreateLoanComman")]
+        public async Task<IActionResult> CreateLoanComman([FromBody] LoanCommanDto obj_LoanCommanDto)
+        {
+            if (obj_LoanCommanDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Loan_BL.CreateLoanComman(obj_LoanCommanDto);
+
+
+            if (!result.IsSuccessfulLoan)
+            {
+
+                return BadRequest(new LoanResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+
+
+
+
         [HttpPost("CreateLoan")]
         public async Task<IActionResult> CreateLoan([FromBody] LoanDto obj_LoanDto)
         {
@@ -35,14 +58,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("LoanList")]
-        public List<LoanDto> LoanList()
+        public List<LoanFieldResponse> LoanList()
         {
             return _Loan_BL.LoanList();
         }
 
         [HttpGet("LoanById")]
 
-        public async Task<ActionResult<LoanDto>> LoanById(Guid guidLoanId)
+        public async Task<ActionResult<LoanFieldResponse>> LoanById(Guid guidLoanId)
         {
             var loanById = await _Loan_BL.LoanById(guidLoanId);
             if (loanById == null)
@@ -56,7 +79,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("LoanUpdate")]
         public async Task<ActionResult> LoanUpdate([FromBody] LoanDto loanDto)
         {
-            if (loanDto.Id == null || !ModelState.IsValid)
+            if (loanDto.LoanId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -97,14 +120,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeLoanPaymentDtoList")]
-        public List<EmployeeLoanPaymentDto> EmployeeLoanPaymentDtoList()
+        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentDtoList()
         {
             return _Loan_BL.EmployeeLoanPaymentDtoList();
         }
 
         [HttpGet("EmployeeLoanPaymentById")]
 
-        public async Task<ActionResult<EmployeeLoanPaymentDto>> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
+        public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
         {
             var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoanPaymentById(guidEmployeeLoanPaymentId);
             if (EmployeeLoanPaymentById == null)
@@ -118,7 +141,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeLoanPaymentUpdate")]
         public async Task<ActionResult> EmployeeLoanPaymentUpdate([FromBody] EmployeeLoanPaymentDto employeeLoanPaymentDto)
         {
-            if (employeeLoanPaymentDto.Id == null || !ModelState.IsValid)
+            if (employeeLoanPaymentDto.EmployeeLoanPaymentId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -160,14 +183,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeLoanRecoveryDtoList")]
-        public List<EmployeeLoanRecoveryDto> EmployeeLoanRecoveryDtoList()
+        public List<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryDtoList()
         {
             return _Loan_BL.EmployeeLoanRecoveryDtoList();
         }
 
         [HttpGet("EmployeeLoanRecoveryById")]
 
-        public async Task<ActionResult<EmployeeLoanRecoveryDto>> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId)
+        public async Task<ActionResult<EmployeeLoanRecoveryFieldResponse>> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId)
         {
             var EmployeeLoanRecoverytById = await _Loan_BL.EmployeeLoanRecoveryById(guidEmployeeLoanRecoveryId);
             if (EmployeeLoanRecoverytById == null)
@@ -181,7 +204,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeLoanRecoveryUpdate")]
         public async Task<ActionResult> EmployeeLoanRecoveryUpdate([FromBody] EmployeeLoanRecoveryDto employeeLoanRecoveryDto)
         {
-            if (employeeLoanRecoveryDto.Id == null || !ModelState.IsValid)
+            if (employeeLoanRecoveryDto.EmployeeLoanRecoveryId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
