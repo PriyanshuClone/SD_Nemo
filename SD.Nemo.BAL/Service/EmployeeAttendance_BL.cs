@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -23,12 +24,18 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
-        public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceDto obj_employeeAttendanceDto)
+
+        public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
         {
-            var employeeAttendance = _mapper.Map<EmployeeAttendance>(obj_employeeAttendanceDto);
-            var result = await _EmployeeAttendance_DL.CreateEmployeeAttendance(employeeAttendance);
+            var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
+
+
+            var resultsemployeeAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(employeeAttendanceList);
+
+
+
             EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto();
-            if (result != null)
+            if (resultsemployeeAttendance != null )
             {
                 employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
             }
@@ -39,6 +46,9 @@ namespace SD.Nemo.BAL.Service
             return employeeAttendanceResponseDto;
 
         }
+
+
+
 
         public List<EmployeeAttendanceDto> EmployeeAttendanceList()
         {
@@ -54,13 +64,18 @@ namespace SD.Nemo.BAL.Service
             return employeeAttendanceDto;
         }
 
-        public async Task<EmployeeAttendanceResponseDto> EmployeeAttendanceUpdate(EmployeeAttendanceDto employeeAttendanceDto)
-        {
-            EmployeeAttendance employeeAttendance = _mapper.Map<EmployeeAttendance>(employeeAttendanceDto);
 
-            var result = await _EmployeeAttendance_DL.EmployeeAttendanceUpdate(employeeAttendance);
+        public async Task<EmployeeAttendanceResponseDto> EmployeeAttendanceUpdate(EmployeeAttendanceListDto employeeAttendanceListDto)
+        {
+            var employeeAttendanceDtosList = _mapper.Map<List<EmployeeAttendance>>(employeeAttendanceListDto.employeeAttendanceDtos);
+
+          
+
+            var resultesemployeeAttendanceDtosList = await _EmployeeAttendance_DL.EmployeeAttendanceUpdate(employeeAttendanceDtosList);
+
+
             EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto();
-            if (result != null)
+            if (resultesemployeeAttendanceDtosList != null )
             {
                 employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
             }
@@ -70,6 +85,11 @@ namespace SD.Nemo.BAL.Service
             }
             return employeeAttendanceResponseDto;
         }
+
+
+
+
+
 
         public async Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId)
         {
