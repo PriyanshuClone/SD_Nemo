@@ -1,0 +1,77 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class SalaryController : ControllerBase
+    {
+        private readonly ISalary_BL _Salary_BL;
+        public SalaryController(ISalary_BL Salary_BL)
+        {
+            _Salary_BL = Salary_BL;
+        }
+
+
+        [HttpPost("CreateSalary")]
+        public async Task<IActionResult> CreateSalary([FromBody] SalaryDto obj_SalaryDto)
+        {
+            if (obj_SalaryDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Salary_BL.CreateSalary(obj_SalaryDto);
+
+
+            if (!result.IsSuccessSalaryResponse)
+            {
+
+                return BadRequest(new SalaryResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("SalaryList")]
+        public List<SalaryFieldResponseDto> SalaryList()
+        {
+            return _Salary_BL.SalaryList();
+        }
+
+        [HttpGet("SalaryById")]
+
+        public async Task<ActionResult<SalaryFieldResponseDto>> SalaryById(Guid guidSalaryId)
+        {
+            var salaryById = await _Salary_BL.SalaryById(guidSalaryId);
+            if (salaryById == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (salaryById);
+        }
+
+
+        [HttpPut("SalaryUpdate")]
+        public async Task<ActionResult> SalaryUpdate([FromBody] SalaryDto salaryDto)
+        {
+            if (salaryDto.SalaryID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _Salary_BL.SalaryUpdate(salaryDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteSalary")]
+        public async Task<bool> DeleteSalary(Guid guidSalaryId)
+        {
+            var salaryToDelet = await _Salary_BL.DeleteSalary(guidSalaryId);
+
+            return salaryToDelet;
+
+        }
+    }
+}
