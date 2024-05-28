@@ -19,12 +19,19 @@ namespace SD.Nemo.DAL.Repositories
             {
                 _SD_NemoDbContext = SD_NemoDbContext;
             }
-            public async Task<EmployeeAttendance> CreateEmployeeAttendance(EmployeeAttendance employeeAttendance)
+
+        public async Task<List<EmployeeAttendance>> CreateEmployeeAttendance(List<EmployeeAttendance> employeeAttendances)
+        {
+            foreach (var Data in employeeAttendances)
             {
-                var result = await _SD_NemoDbContext.AddAsync(employeeAttendance);
+                var result = await _SD_NemoDbContext.AddAsync(Data);
                 _SD_NemoDbContext.SaveChanges();
-                return employeeAttendance;
             }
+
+            return employeeAttendances;
+        }
+
+       
 
             public List<EmployeeAttendance> EmployeeAttendanceList()
             {
@@ -40,13 +47,22 @@ namespace SD.Nemo.DAL.Repositories
                 return EmployeeAttendance;
 
             }
-            public async Task<EmployeeAttendance> EmployeeAttendanceUpdate(EmployeeAttendance employeeAttendance)
-            {
-                _SD_NemoDbContext.Entry(employeeAttendance).State = EntityState.Modified;
-                await _SD_NemoDbContext.SaveChangesAsync();
-                return employeeAttendance;
-            }
 
+
+        public async Task<List<EmployeeAttendance>> EmployeeAttendanceUpdate(List<EmployeeAttendance> employeeAttendances)
+        {
+            foreach (var Data in employeeAttendances)
+            {
+
+                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+            return employeeAttendances;
+
+
+        }
+
+      
             public async Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId)
             {
                 var CompanyToDelet = await _SD_NemoDbContext.EmployeeAttendances.FirstOrDefaultAsync(x => x.Id == guidEmployeeAttendanceId);

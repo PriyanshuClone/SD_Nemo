@@ -17,11 +17,11 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
             [HttpPost("CreateEmployeeAttendence")]
-            public async Task<IActionResult> CreateEmployeeAttendance([FromBody] EmployeeAttendanceDto employeeAttendanceDto)
+            public async Task<IActionResult> CreateEmployeeAttendance([FromBody] EmployeeAttendanceListDto employeeAttendanceListDto)
             {
-                if (employeeAttendanceDto == null || !ModelState.IsValid)
+                if (employeeAttendanceListDto == null || !ModelState.IsValid)
                     return BadRequest();
-                var result = await _EmployeeAttendance_BL.CreateEmployeeAttendance(employeeAttendanceDto);
+                var result = await _EmployeeAttendance_BL.CreateEmployeeAttendance(employeeAttendanceListDto);
 
 
                 if (!result.IsSuccessfulEmployeeAttendenceDetail)
@@ -53,16 +53,30 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
 
-            [HttpPut("EmployeeAttendanceUpdate")]
-            public async Task<ActionResult> EmployeeAttendanceUpdate([FromBody] EmployeeAttendanceDto employeeAttendanceDto)
+
+
+
+        [HttpPut("EmployeeAttendanceUpdate")]
+        public async Task<ActionResult> EmployeeAttendanceUpdate([FromBody] EmployeeAttendanceListDto employeeAttendanceListDto)
+        {
+
+            foreach (var data in employeeAttendanceListDto.employeeAttendanceDtos)
             {
-                if (employeeAttendanceDto.Id == null || !ModelState.IsValid)
+                var Id = data.Id;
+
+
+                if ( Id == null || !ModelState.IsValid)
                 {
                     return BadRequest();
                 }
-                await _EmployeeAttendance_BL.EmployeeAttendanceUpdate(employeeAttendanceDto);
-                return NoContent();
             }
+            await _EmployeeAttendance_BL.EmployeeAttendanceUpdate(employeeAttendanceListDto);
+            return NoContent();
+
+        }
+
+
+      
 
 
             [HttpDelete("DeleteEmployeeAttendance")]

@@ -10,13 +10,13 @@ namespace SD.Nemo.BAL.IService
     public interface IEmployeeAttendance_BL
     {
 
-        Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceDto UserForEmployeeattendance);
+        Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto UserForEmployeeattendance);
 
         List<EmployeeAttendanceDto> EmployeeAttendanceList();
 
         Task<EmployeeAttendanceDto> EmployeeAttendanceById(Guid guidEmployeeAttendanceId);
 
-        Task<EmployeeAttendanceResponseDto> EmployeeAttendanceUpdate(EmployeeAttendanceDto UserForEmployeeattendance);
+        Task<EmployeeAttendanceResponseDto> EmployeeAttendanceUpdate(EmployeeAttendanceListDto UserForEmployeeattendance);
 
         Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId);
 

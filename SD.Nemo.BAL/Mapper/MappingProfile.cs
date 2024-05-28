@@ -122,6 +122,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeStatutoryIdentityNo, EmployeeStatutoryIdentityNoDto>();
 
 
+            CreateMap<EmployeeAttendanceListDto, List<EmployeeAttendance>>();
             CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
 
