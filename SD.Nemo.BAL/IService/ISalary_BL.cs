@@ -1,0 +1,22 @@
+﻿using SD.Nemo.BAL.DtoModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.IService
+{
+    public interface ISalary_BL
+    {
+        Task<SalaryResponse> CreateSalary(SalaryDto UserForSalaryDto);
+
+        List<SalaryFieldResponseDto> SalaryList();
+
+        Task<SalaryFieldResponseDto> SalaryById(Guid guidSalaryId);
+
+        Task<SalaryResponse> SalaryUpdate(SalaryDto UserForSalaryDto);
+
+        Task<bool> DeleteSalary(Guid guidSalaryId);
+    }
+}

@@ -85,6 +85,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<PayHeadGroupMapping> PayHeadGroupMappings { get; set; }
         public DbSet<CustomFormula> CustomFormulas { get; set; }
         public DbSet<PayHeadCalculation> PayHeadCalculations { get; set; }
+        public DbSet<Salary> Salaries { get; set; }
+
 
 
 
@@ -203,6 +205,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<PayHeadGroupMapping>().ToTable("PayHeadGroupMappings", "dbo");
             builder.Entity<CustomFormula>().ToTable("CustomFormulas", "dbo");
             builder.Entity<PayHeadCalculation>().ToTable("PayHeadCalculations", "dbo");
+            builder.Entity<Salary>().ToTable("Salaries", "dbo");
+
 
 
 
