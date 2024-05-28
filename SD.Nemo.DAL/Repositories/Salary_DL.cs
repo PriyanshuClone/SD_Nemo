@@ -29,12 +29,12 @@ namespace SD.Nemo.DAL.Repositories
         public List<Salary> SalaryList()
         {
             var result = _SD_NemoDbContext;
-            return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea =>Ea.).ToList();
+            return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea =>Ea.EmployeeAttendance).ToList();
         }
         public async Task<Salary> SalaryById(Guid guidSalaryId)
         {
 
-            var Salarydto = await _SD_NemoDbContext.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea => Ea.).FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
+            var Salarydto = await _SD_NemoDbContext.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea => Ea.EmployeeAttendance).FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
 
             return Salarydto;
 
