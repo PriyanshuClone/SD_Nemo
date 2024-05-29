@@ -167,7 +167,6 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList)
         {
-            //var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetailList);
             foreach(var Data in payHeadTemplateDetailList )
             {
                 var result = await _SD_NemoDbContext.AddAsync(Data);
