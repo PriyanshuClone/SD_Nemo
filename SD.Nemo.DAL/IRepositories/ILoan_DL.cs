@@ -13,6 +13,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeLoanPayment> CreateLoanComman(EmployeeLoanPayment employeeLoanPayment);
         Task<EmployeeLoanRecovery> CreateLoanComman(EmployeeLoanRecovery employeeLoanRecovery);
 
+        Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment);
+        Task<EmployeeLoanRecovery> LoanUpdateComman(EmployeeLoanRecovery employeeLoanRecovery);
+
 
         Task<Loan> CreateLoan(Loan loan);
         List<Loan> LoanList();

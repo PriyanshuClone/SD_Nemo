@@ -220,6 +220,9 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<ICustomFormula_BL, CustomFormula_BL>();
 
             builder.Services.AddTransient<ICustomFormula_DL, CustomFormula_DL>();
+            builder.Services.AddTransient<ISalary_BL, Salary_BL>();
+
+            builder.Services.AddTransient<ISalary_DL, Salary_DL>();
 
 
 

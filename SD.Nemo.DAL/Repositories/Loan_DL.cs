@@ -32,6 +32,23 @@ namespace SD.Nemo.DAL.Repositories
             return loanRecovery;
         }
 
+        public async Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment)
+        {
+            _SD_NemoDbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return employeeLoanPayment;
+        }
+
+        public async Task<EmployeeLoanRecovery> LoanUpdateComman(EmployeeLoanRecovery employeeLoanRecovery)
+        {
+            _SD_NemoDbContext.Entry(employeeLoanRecovery).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return employeeLoanRecovery;
+        }
+
+
+
+        //Loan.........................................................x..............................................................x............................................................x
 
         public async Task<Loan> CreateLoan(Loan loan)
         {
