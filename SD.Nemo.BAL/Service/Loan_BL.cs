@@ -51,8 +51,10 @@ namespace SD.Nemo.BAL.Service
             var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(loanCommanDto);
             var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanCommanDto);
 
-
+            var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
+            employeeLoanPayment.Balance = amountRecovere;
             var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
+
             employeeLoanRecovery.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
             var resultemployeeLoanRecovery = await _Loan_DL.LoanUpdateComman(employeeLoanRecovery);
 
