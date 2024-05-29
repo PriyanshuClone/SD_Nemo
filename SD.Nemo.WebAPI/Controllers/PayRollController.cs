@@ -225,7 +225,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 var Id = data.PayHeadTemplateDetailsId;
 
 
-                if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && Id == null || !ModelState.IsValid)
+                if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && payHeadTemplateCommon.payHeadTemplateMapping.PayHeadTemplateMappingId == null && Id == null || !ModelState.IsValid)
                 {
                     return BadRequest();
                 }

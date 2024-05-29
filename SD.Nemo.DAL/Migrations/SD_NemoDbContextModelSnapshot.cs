@@ -2480,10 +2480,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("PayHeadCalculationId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PayHeadId")
+                    b.Property<Guid>("PayHeadTemplateId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PayHeadTemplateId")
+                    b.Property<Guid>("PayHeadTemplateMappingId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("PayHeadValue")
@@ -2498,9 +2498,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("PayHeadCalculationId");
 
-                    b.HasIndex("PayHeadId");
-
                     b.HasIndex("PayHeadTemplateId");
+
+                    b.HasIndex("PayHeadTemplateMappingId");
 
                     b.ToTable("PayHeadTemplateDetails", "dbo");
                 });
@@ -3227,6 +3227,23 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("PayHeadGroupId");
 
                     b.ToTable("PayHeadGroupMappings", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadTemplateMapping", b =>
+                {
+                    b.Property<Guid>("PayHeadTemplateMappingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PayHeadTemplateMappingId");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("PayHeadTemplateMappingId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.ToTable("PayHeadTemplateMappings", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>
@@ -4047,25 +4064,25 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
-                        .WithMany()
-                        .HasForeignKey("PayHeadId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("SD_Nemo_API.Data.PayHeadTemplate", "PayHeadTemplate")
                         .WithMany()
                         .HasForeignKey("PayHeadTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("CustomFormula");
+                    b.HasOne("SD.Nemo.DAL.Models.PayHeadTemplateMapping", "PayHeadTemplateMapping")
+                        .WithMany()
+                        .HasForeignKey("PayHeadTemplateMappingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("PayHead");
+                    b.Navigation("CustomFormula");
 
                     b.Navigation("PayHeadCalculation");
 
                     b.Navigation("PayHeadTemplate");
+
+                    b.Navigation("PayHeadTemplateMapping");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.Pfrule", b =>
@@ -4222,6 +4239,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHeadGroup");
 
                     b.Navigation("companyBranch");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadTemplateMapping", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PayHead");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>

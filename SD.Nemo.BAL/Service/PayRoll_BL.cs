@@ -157,20 +157,24 @@ namespace SD.Nemo.BAL.Service
         public async Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto.payHeadTemplateDto);
+            var payHeadTemplateMapping = _mapper.Map<PayHeadTemplateMapping>(obj_PayHeadCommanDto.payHeadTemplateMapping);
             var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(obj_PayHeadCommanDto.payHeadTemplateDetailsDto);
 
 
             var resultsPayHeadTemplate = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplate);
-            
-            foreach(var data in payHeadTemplateDetailList)
+            var resultsPayHeadTemplateMapping = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateMapping);
+
+
+            foreach (var data in payHeadTemplateDetailList)
             {
                 data.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+                data.PayHeadTemplateMappingId = resultsPayHeadTemplateMapping.PayHeadTemplateMappingId;
             }
             var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateDetailCommon(payHeadTemplateDetailList);
 
 
             PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
-            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null)
+            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null || resultsPayHeadTemplateMapping != null)
             {
                 payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
             }
@@ -218,19 +222,24 @@ namespace SD.Nemo.BAL.Service
         public async Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(payHeadTemplateCommon.payHeadTemplateDto);
+            var payHeadTemplateMappingDto = _mapper.Map<PayHeadTemplateMapping>(payHeadTemplateCommon.payHeadTemplateMapping);
             var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(payHeadTemplateCommon.payHeadTemplateDetailsDto);
 
+
             var resultsPayHeadTemplate = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplate);
+            var resultsPayHeadTemplateMappingDto = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingDto);
+
             foreach (var data in payHeadTemplateDetailList)
             {
                 data.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+                data.PayHeadTemplateMappingId = resultsPayHeadTemplateMappingDto.PayHeadTemplateMappingId;
             }
 
             var resultesPayHeadTemplateDetailList = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateDetailList);
 
 
             PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
-            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null)
+            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null || resultsPayHeadTemplateMappingDto != null)
             {
                 payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
             }
@@ -240,6 +249,7 @@ namespace SD.Nemo.BAL.Service
             }
             return payHeadTemplateResponse;
         }
+
 
         public async Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId)
         {

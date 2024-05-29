@@ -13,7 +13,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid PayHeadTemplateDetailsId { get; set; }
         public Guid PayHeadTemplateId { get; set; }
-        public Guid PayHeadId { get; set; }
+        public Guid PayHeadTemplateMappingId { get; set; }
         public Guid PayHeadCalculationId { get; set; }
 
         public string PayHeadCalculationBasedOnFixedOrPercent { get; set; }
