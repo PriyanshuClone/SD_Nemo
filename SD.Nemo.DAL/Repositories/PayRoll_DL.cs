@@ -144,6 +144,23 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+        /////CreatePayHeadTemplateMappingCommon..................x............................x......................x........................x
+
+        public async Task<PayHeadTemplateMapping> CreatePayHeadTemplateCommon(PayHeadTemplateMapping payHeadTemplateMapping)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateMapping);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadTemplateMapping;
+        }
+
+        public async Task<PayHeadTemplateMapping> PayHeadTemplateUpdate(PayHeadTemplateMapping payHeadTemplateMapping)
+        {
+            _SD_NemoDbContext.Entry(payHeadTemplateMapping).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return payHeadTemplateMapping;
+        }
+
+
 
 
         /////CreatePayHeadTemplateDetailCommon..................x............................x......................x........................x
@@ -169,7 +186,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadCalculation).Include(H => H.PayHead).Include(P => P.PayHeadTemplate).ToList();
+            return result.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadCalculation).Include(P => P.PayHeadTemplate).ToList();
         }
 
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)

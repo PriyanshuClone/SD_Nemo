@@ -147,11 +147,14 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
+            CreateMap<PayHeadTemplateMappingDto, PayHeadTemplateMapping>();
+
 
 
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateFeildResponseDto>();
 
             CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
+            CreateMap<PayHeadTemplateCommonDto, PayHeadTemplateMapping>();
             CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateDetail>>();
 
             CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();

@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using SD.Nemo.DAL.Migrations;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -19,10 +20,10 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(PayHeadTemplateId))]
         public PayHeadTemplate PayHeadTemplate { get; set; }
 
-        public Guid PayHeadId { get; set; }
+        public Guid PayHeadTemplateMappingId { get; set; }
 
-        [ForeignKey(nameof(PayHeadId))]
-        public PayHead PayHead { get; set; }
+        [ForeignKey(nameof(PayHeadTemplateMappingId))]
+        public PayHeadTemplateMapping PayHeadTemplateMapping { get; set; }
 
         //public Guid PayHeadIdToCalculatePercentOn { get; set; }
         public Guid PayHeadCalculationId { get; set; }
