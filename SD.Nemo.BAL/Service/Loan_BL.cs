@@ -29,12 +29,12 @@ namespace SD.Nemo.BAL.Service
             var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(obj_LoanCommanDto);
             var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(obj_LoanCommanDto);
 
-            var resultemployeeLoanRecovery = await _Loan_DL.CreateLoanComman(employeeLoanPayment);
-            employeeLoanRecovery.EmployeeLoanRecoveryId = resultemployeeLoanRecovery.EmployeeLoanPaymentId;
-            var resultloemployeeLoanPaymentan = await _Loan_DL.CreateLoanComman(employeeLoanRecovery);
+            var resultemployeeLoanPayment = await _Loan_DL.CreateLoanComman(employeeLoanPayment);
+            employeeLoanRecovery.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+            var resultloemployeeLoanRecovery = await _Loan_DL.CreateLoanComman(employeeLoanRecovery);
 
             LoanResponse loanResponse = new LoanResponse();
-            if (resultloemployeeLoanPaymentan != null || resultemployeeLoanRecovery != null)
+            if (resultemployeeLoanPayment != null || resultloemployeeLoanRecovery != null)
             {
                 loanResponse.IsSuccessfulLoan = true;
             }
@@ -46,9 +46,29 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task<LoanResponse> LoanUpdateComman(LoanCommanDto loanCommanDto)
+        {
+            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(loanCommanDto);
+            var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanCommanDto);
 
 
+            var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
+            employeeLoanRecovery.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+            var resultemployeeLoanRecovery = await _Loan_DL.LoanUpdateComman(employeeLoanRecovery);
 
+            LoanResponse loanResponse = new LoanResponse();
+            if (resultemployeeLoanPayment != null || resultemployeeLoanRecovery != null)
+            {
+                loanResponse.IsSuccessfulLoan = true;
+            }
+            else
+            {
+                loanResponse.Errors = new List<string>();
+            }
+            return loanResponse;
+        }
+
+         
 
 
 

@@ -11,6 +11,9 @@ namespace SD.Nemo.BAL.IService
     {
         
         Task<LoanResponse> CreateLoanComman(LoanCommanDto UserForLoanCommanDto);
+        
+       Task<LoanResponse> LoanUpdateComman(LoanCommanDto UserForLoanCommanDto);
+
         Task<LoanResponse> CreateLoan(LoanDto UserForLoanDto);
 
         List<LoanFieldResponse> LoanList();
