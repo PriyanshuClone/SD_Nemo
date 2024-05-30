@@ -26,10 +26,10 @@ namespace SD_Nemo_API.Data
         public PayHeadTemplateMapping PayHeadTemplateMapping { get; set; }
 
         //public Guid PayHeadIdToCalculatePercentOn { get; set; }
-        public Guid PayHeadCalculationId { get; set; }
+        public Guid PayHeadId { get; set; }
 
-        [ForeignKey(nameof(PayHeadCalculationId))]
-        public PayHeadCalculation PayHeadCalculation { get; set; }
+        [ForeignKey(nameof(PayHeadId))]
+        public PayHead PayHead { get; set; }
 
         public string PayHeadCalculationBasedOnFixedOrPercent { get; set; }
         public decimal PayHeadValue { get; set; }

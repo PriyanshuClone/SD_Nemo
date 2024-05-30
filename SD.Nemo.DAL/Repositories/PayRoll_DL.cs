@@ -185,13 +185,13 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadCalculation).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).ThenInclude(H => H.PayHead).ToList();
+            return result.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).Include(H => H.PayHead).ToList();
         }
 
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
         {
 
-            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadCalculation).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).ThenInclude(H => H.PayHead).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
+            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).Include(H => H.PayHead).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
 
             return PayHeadTemplateDetaildto;
 
