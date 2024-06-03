@@ -144,13 +144,13 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeLoanRecovery> EmployeeLoanRecoveryDtoList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeLoanRecoveries.Include(E => E.EmployeeLoanPayment).ToList();
+            return result.EmployeeLoanRecoveries.Include(E => E.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail).ToList();
         }
 
         public async Task<EmployeeLoanRecovery> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId)
         {
 
-            var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanRecoveries.Include(C => C.EmployeeLoanPayment).FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == guidEmployeeLoanRecoveryId);
+            var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanRecoveries.Include(C => C.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail).FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == guidEmployeeLoanRecoveryId);
 
             return employeeLoanPayment;
 
