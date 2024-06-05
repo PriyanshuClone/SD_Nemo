@@ -126,7 +126,7 @@ namespace SD.Nemo.BAL.Service
 
             foreach (var data in payHeadCalculationLList)
             {
-                data.PayHeadId = resultpayHead.PayHeadId;
+                //data.PayHeadId = resultpayHead.PayHeadId;
                 data.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
             }
 
