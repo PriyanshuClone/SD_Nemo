@@ -3157,7 +3157,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("PayHeadDetailId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PayHeadId")
+                    b.Property<Guid?>("PayHeadId")
+                        .IsRequired()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PayHeadValue")

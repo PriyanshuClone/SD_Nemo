@@ -20,7 +20,7 @@ namespace SD.Nemo.DAL.Models
         public string PayHeadValue { get; set; } = null!;
 
 
-        public Guid PayHeadId { get; set; }
+        public Guid? PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]
         public PayHead PayHead { get; set; }
