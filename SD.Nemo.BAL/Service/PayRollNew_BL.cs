@@ -83,7 +83,7 @@ namespace SD.Nemo.BAL.Service
 
             foreach (var data in payHeadCalculationLList)
             {
-                data.PayHeadId = resultspayHead.PayHeadId;
+                //data.PayHeadId = resultspayHead.PayHeadId;
                 data.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
             }
             var resultespayHeadCalculationList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationLList.ToList());
