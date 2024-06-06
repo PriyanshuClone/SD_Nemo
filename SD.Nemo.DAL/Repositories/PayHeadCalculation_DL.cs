@@ -56,7 +56,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<PayHeadCalculation> PayHeadCommanByCalculationId(Guid guidPayHeadCalCulationId)
         {
 
-            var PayHeaddto = await _SD_NemoDbContext.PayHeadCalculations.Include(D => D.PayHeadDetail).Include(C => C.CustomFormula).Include(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).FirstOrDefaultAsync(x => x.PayHeadCalculationId == guidPayHeadCalCulationId);
+            var PayHeaddto = await _SD_NemoDbContext.PayHeadCalculations.Include(D => D.PayHeadDetail).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).Include(Ph => Ph.PayHead).Include(C => C.CustomFormula).FirstOrDefaultAsync(x => x.PayHeadCalculationId == guidPayHeadCalCulationId);
 
             return PayHeaddto;
 
