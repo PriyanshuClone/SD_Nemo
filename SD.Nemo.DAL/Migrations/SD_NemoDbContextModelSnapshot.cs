@@ -3158,7 +3158,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("PayHeadId")
-                        .IsRequired()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PayHeadValue")
@@ -4212,9 +4211,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
                         .WithMany()
-                        .HasForeignKey("PayHeadId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PayHeadId");
 
                     b.Navigation("CustomFormula");
 
