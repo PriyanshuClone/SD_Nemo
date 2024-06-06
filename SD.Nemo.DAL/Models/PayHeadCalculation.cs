@@ -22,7 +22,7 @@ namespace SD.Nemo.DAL.Models
 
         public Guid? PayHeadId { get; set; }
 
-        [ForeignKey(nameof(PayHeadId))]
+        //[ForeignKey(nameof(PayHeadId))]
         public PayHead PayHead { get; set; }
 
         public Guid PayHeadDetailId { get; set; }
