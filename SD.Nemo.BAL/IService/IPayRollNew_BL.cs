@@ -17,7 +17,7 @@ namespace SD.Nemo.BAL.IService
         ///payheadcommanupdate..............................x......................................x...................................x...........................................x
 
         Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto UserForPayHeadCommonDto);
-        Task<PayHeadFieldResponseList> PayHeadCommanByCalculationId(Guid guidPayHeadCalCulationId);
+        List<PayHeadFieldResponseList> PayHeadCommanByDetailId(Guid guidPayHeadDetailId);
 
 
 

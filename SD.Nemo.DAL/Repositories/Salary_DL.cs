@@ -2,6 +2,7 @@
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +19,15 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
+        public List<EmployeeBasicDetail> EmployeeDetails(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
+                .Include(bd => bd.EmployeeBankDetails)
+                .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
+                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loans).ToList();
+        }
 
         public async Task<Salary> CreateSalary(Salary salary)
         {

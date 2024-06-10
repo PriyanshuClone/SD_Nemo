@@ -3,6 +3,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +24,12 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
+        public List<EmployeeDetailsRequestDto> EmployeeDetails(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        {
+            List<EmployeeBasicDetail> EmployeeDetailsfromdb = _Salary_DL.EmployeeDetails(guidEmployeeId, EmployeeCode, AttendanceMonth);
+            List<EmployeeDetailsRequestDto> EmployeeDetailsResponseDtos = _mapper.Map<List<EmployeeDetailsRequestDto>>(EmployeeDetailsfromdb);
+            return EmployeeDetailsResponseDtos;
+        }
 
         public async Task<SalaryResponse> CreateSalary(SalaryDto obj_SalaryDto)
         {

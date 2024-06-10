@@ -862,7 +862,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("EmployeeCtcId");
 
-                    b.HasIndex("EmployeeId");
+                    b.HasIndex("EmployeeId")
+                        .IsUnique();
 
                     b.HasIndex("PayHeadTemplateId");
 
@@ -1168,6 +1169,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("LoanTenure")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("LoansLoanId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1183,6 +1187,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.HasIndex("LoanId");
+
+                    b.HasIndex("LoansLoanId");
 
                     b.ToTable("EmployeeLoanPayments", "dbo");
                 });
@@ -3522,7 +3528,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeAttendance", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeAttendances")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3533,7 +3539,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBankDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeBankDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3599,8 +3605,8 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtc", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
-                        .HasForeignKey("EmployeeId")
+                        .WithOne("EmployeeCtcs")
+                        .HasForeignKey("SD_Nemo_API.Data.EmployeeCtc", "EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -3618,7 +3624,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtcDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeCtc", "EmployeeCtc")
-                        .WithMany()
+                        .WithMany("EmployeeCtcDetails")
                         .HasForeignKey("EmployeeCtcId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3690,7 +3696,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanPayment", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeLoanPayments")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3701,9 +3707,17 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.Loan", "Loans")
+                        .WithMany()
+                        .HasForeignKey("LoansLoanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("EmployeeBasicDetail");
 
                     b.Navigation("Loan");
+
+                    b.Navigation("Loans");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanRecovery", b =>
@@ -4302,6 +4316,23 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
                     b.Navigation("CompanyBranchContactDetails");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBasicDetail", b =>
+                {
+                    b.Navigation("EmployeeAttendances");
+
+                    b.Navigation("EmployeeBankDetails");
+
+                    b.Navigation("EmployeeCtcs")
+                        .IsRequired();
+
+                    b.Navigation("EmployeeLoanPayments");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtc", b =>
+                {
+                    b.Navigation("EmployeeCtcDetails");
                 });
 #pragma warning restore 612, 618
         }

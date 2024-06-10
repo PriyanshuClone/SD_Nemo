@@ -9,6 +9,9 @@ namespace SD.Nemo.BAL.IService
 {
     public interface ISalary_BL
     {
+
+        List<EmployeeDetailsRequestDto> EmployeeDetails(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth);
+
         Task<SalaryResponse> CreateSalary(SalaryDto UserForSalaryDto);
 
         List<SalaryFieldResponseDto> SalaryList();

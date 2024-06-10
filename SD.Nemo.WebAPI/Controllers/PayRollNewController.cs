@@ -106,17 +106,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpGet("PayHeadCommanByCalculationId")]
+        [HttpGet("PayHeadCommanByDetailId")]
 
-        public async Task<ActionResult<PayHeadFieldResponseList>> PayHeadCommanByCalculationId(Guid guidPayHeadCalCulationId)
+        public List<PayHeadFieldResponseList> PayHeadCommanByDetailId(Guid guidPayHeadDetailId)
 
         {
-            var payheadCaCulationDto = await _PayRollNew_BL.PayHeadCommanByCalculationId(guidPayHeadCalCulationId);
-            if (payheadCaCulationDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (payheadCaCulationDto);
+            return _PayRollNew_BL.PayHeadCommanByDetailId(guidPayHeadDetailId);
+            //if (payheadCaCulationDto == null)
+            //{
+            //    return NotFound("invalid Id");
+            //}
+            //return (payheadCaCulationDto);
         }
 
 

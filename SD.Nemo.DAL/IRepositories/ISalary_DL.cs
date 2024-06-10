@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,7 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface ISalary_DL
     {
+        List<EmployeeBasicDetail> EmployeeDetails(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth);
         Task<Salary> CreateSalary (Salary loan);
         List<Salary> SalaryList();
         Task<Salary> SalaryById(Guid guidSalaryId);

@@ -26,13 +26,13 @@ namespace SD_Nemo_API.Data
         public DateTime EffectiveDate { get; set; }
         public decimal? CtcAmount { get; set; }
         public int Status { get; set; }
-    //    public DateTime DtRecordInsertedOn { get; set; }
-    //    public Guid GuidRecordInsertedBy { get; set; }
-    //    public DateTime? DtRecordUpdatedOn { get; set; }
-    //    public Guid? GuidRecordUpdatedBy { get; set; }
+        //    public DateTime DtRecordInsertedOn { get; set; }
+        //    public Guid GuidRecordInsertedBy { get; set; }
+        //    public DateTime? DtRecordUpdatedOn { get; set; }
+        //    public Guid? GuidRecordUpdatedBy { get; set; }
 
-    //    public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
-    //    public virtual PayHeadTemplate? GuidPayHeadTemplate { get; set; }
-    //    public virtual ICollection<EmployeeCtcDetail> TblEmployeeCtcDetails { get; set; }
+        //    public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
+        //    public virtual PayHeadTemplate? GuidPayHeadTemplate { get; set; }
+        public virtual ICollection<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
     }
 }

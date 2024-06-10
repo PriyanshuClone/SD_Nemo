@@ -69,13 +69,14 @@ namespace SD_Nemo_API.Data
         //public virtual TblDepartment NDepartment { get; set; } = null!;
         //public virtual ICollection<TblCompanyTaxDeductor> TblCompanyTaxDeductors { get; set; }
         //public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }
-        //public virtual ICollection<TblEmployeeBankDetail> TblEmployeeBankDetails { get; set; }
-        //public virtual ICollection<TblEmployeeCtc> TblEmployeeCtcs { get; set; }
+        public virtual ICollection<EmployeeBankDetail> EmployeeBankDetails { get; set; }
+        public virtual ICollection<EmployeeAttendance> EmployeeAttendances { get; set; }
+        public virtual EmployeeCtc EmployeeCtcs { get; set; }
         //public virtual ICollection<TblEmployeeEducationDetail> TblEmployeeEducationDetails { get; set; }
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
         //public virtual ICollection<TblEmployeeFamilyDetail> TblEmployeeFamilyDetails { get; set; }
         //public virtual ICollection<TblEmployeeIdentificationProof> TblEmployeeIdentificationProofs { get; set; }
-        //public virtual ICollection<TblEmployeeLoanPayment> TblEmployeeLoanPayments { get; set; }
+        public virtual ICollection<EmployeeLoanPayment> EmployeeLoanPayments { get; set; }
         //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }
         //public virtual ICollection<TblEmployeePerquisite> TblEmployeePerquisites { get; set; }
         //public virtual ICollection<TblEmployeePfDetail> TblEmployeePfDetails { get; set; }

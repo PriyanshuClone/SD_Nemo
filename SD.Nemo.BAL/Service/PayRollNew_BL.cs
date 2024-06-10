@@ -185,10 +185,10 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<PayHeadFieldResponseList> PayHeadCommanByCalculationId(Guid guidPayHeadCalCulationId)
+        public List<PayHeadFieldResponseList> PayHeadCommanByDetailId(Guid guidPayHeadDetailId)
         {
-            var payheadrequest = await _PayHeadCalculation_DL.PayHeadCommanByCalculationId(guidPayHeadCalCulationId);
-            PayHeadFieldResponseList payHeadFieldResponse = _mapper.Map<PayHeadFieldResponseList>(payheadrequest);
+            List<PayHeadCalculation> payheadrequest = _PayHeadCalculation_DL.PayHeadCommanByDetailId(guidPayHeadDetailId);
+            List<PayHeadFieldResponseList> payHeadFieldResponse = _mapper.Map<List<PayHeadFieldResponseList>>(payheadrequest);
             return payHeadFieldResponse;
         }
 
