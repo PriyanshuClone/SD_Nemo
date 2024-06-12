@@ -157,18 +157,20 @@ namespace SD.Nemo.BAL.Service
         public async Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto.payHeadTemplateDto);
-            var payHeadTemplateMapping = _mapper.Map<PayHeadTemplateMapping>(obj_PayHeadCommanDto.payHeadTemplateMapping);
+            var payHeadTemplateMappingList = _mapper.Map<List<PayHeadTemplateMapping>>(obj_PayHeadCommanDto.payHeadTemplateMapping);
             var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(obj_PayHeadCommanDto.payHeadTemplateDetailsDto);
 
 
             var resultsPayHeadTemplate = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplate);
-            var resultsPayHeadTemplateMapping = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateMapping);
+
+
+            var resultsPayHeadTemplateMapping = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateMappingList);
 
 
             foreach (var data in payHeadTemplateDetailList)
             {
                 data.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                data.PayHeadTemplateMappingId = resultsPayHeadTemplateMapping.PayHeadTemplateMappingId;
+                //data.PayHeadTemplateMappingId = resultsPayHeadTemplateMapping.PayHeadTemplateMappingId;
             }
             var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateDetailCommon(payHeadTemplateDetailList);
 
@@ -222,24 +224,24 @@ namespace SD.Nemo.BAL.Service
         public async Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(payHeadTemplateCommon.payHeadTemplateDto);
-            var payHeadTemplateMappingDto = _mapper.Map<PayHeadTemplateMapping>(payHeadTemplateCommon.payHeadTemplateMapping);
+            var payHeadTemplateMappingDtoList = _mapper.Map<List<PayHeadTemplateMapping>>(payHeadTemplateCommon.payHeadTemplateMapping);
             var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(payHeadTemplateCommon.payHeadTemplateDetailsDto);
 
 
             var resultsPayHeadTemplate = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplate);
-            var resultsPayHeadTemplateMappingDto = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingDto);
+            var resultsPayHeadTemplateMappingDtoList = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingDtoList);
 
             foreach (var data in payHeadTemplateDetailList)
             {
                 data.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                data.PayHeadTemplateMappingId = resultsPayHeadTemplateMappingDto.PayHeadTemplateMappingId;
+                //data.PayHeadTemplateMappingId = resultsPayHeadTemplateMappingDto.PayHeadTemplateMappingId;
             }
 
             var resultesPayHeadTemplateDetailList = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateDetailList);
 
 
             PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
-            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null || resultsPayHeadTemplateMappingDto != null)
+            if (resultsPayHeadTemplate != null || resultesPayHeadTemplateDetailList != null || resultsPayHeadTemplateMappingDtoList != null)
             {
                 payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
             }

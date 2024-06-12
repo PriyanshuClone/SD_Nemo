@@ -218,16 +218,20 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
-
-            foreach (var data in payHeadTemplateCommon.payHeadTemplateDetailsDto)
+            foreach (var dataa in payHeadTemplateCommon.payHeadTemplateMapping)
             {
-                //guid Id  = data.PayHeadTemplateDetailsId;
-                var Id = data.PayHeadTemplateDetailsId;
+                var PayHeadTemplateMappingId = dataa.PayHeadTemplateMappingId;
 
 
-                if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && payHeadTemplateCommon.payHeadTemplateMapping.PayHeadTemplateMappingId == null && Id == null || !ModelState.IsValid)
+                foreach (var data in payHeadTemplateCommon.payHeadTemplateDetailsDto)
                 {
-                    return BadRequest();
+                    var Id = data.PayHeadTemplateDetailsId;
+
+
+                    if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && Id == null && PayHeadTemplateMappingId == null || !ModelState.IsValid)
+                    {
+                        return BadRequest();
+                    }
                 }
             }
             await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateCommon);

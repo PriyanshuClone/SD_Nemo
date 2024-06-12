@@ -1169,9 +1169,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("LoanTenure")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("LoansLoanId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1187,8 +1184,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.HasIndex("LoanId");
-
-                    b.HasIndex("LoansLoanId");
 
                     b.ToTable("EmployeeLoanPayments", "dbo");
                 });
@@ -3707,17 +3702,9 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SD_Nemo_API.Data.Loan", "Loans")
-                        .WithMany()
-                        .HasForeignKey("LoansLoanId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("EmployeeBasicDetail");
 
                     b.Navigation("Loan");
-
-                    b.Navigation("Loans");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanRecovery", b =>

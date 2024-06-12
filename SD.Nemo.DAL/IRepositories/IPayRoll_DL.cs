@@ -44,8 +44,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
 
         // PayHeadTemplateMapping
-        Task<PayHeadTemplateMapping> CreatePayHeadTemplateCommon(PayHeadTemplateMapping payHeadTemplateMapping);
-        Task<PayHeadTemplateMapping> PayHeadTemplateUpdate(PayHeadTemplateMapping payHeadTemplateMapping);
+        Task<List<PayHeadTemplateMapping>> CreatePayHeadTemplateCommon(List<PayHeadTemplateMapping> payHeadTemplateMappings);
+
+        Task<List<PayHeadTemplateMapping>> PayHeadTemplateUpdate(List<PayHeadTemplateMapping> payHeadTemplateMappings);
 
         // PayHeadTemplateDetails
         Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList);
