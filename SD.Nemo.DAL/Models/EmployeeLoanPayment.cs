@@ -38,11 +38,11 @@ namespace SD_Nemo_API.Data
         public Guid LoanId { get; set; }
         //[Precision(18, 2)]
         [ForeignKey(nameof(LoanId))]
-        public  Loan Loan { get; set; }
+        public Loan Loan { get; set; }
 
         public int? Remarks { get; set; }
 
-        public virtual Loan Loans { get; set; }
+        //public virtual Loan Loans { get; set; }
         //public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }
     }

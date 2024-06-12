@@ -26,7 +26,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(bd => bd.EmployeeBankDetails)
                 .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
                 .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
-                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loans).ToList();
+                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan).ToList();
         }
 
         public async Task<Salary> CreateSalary(Salary salary)
