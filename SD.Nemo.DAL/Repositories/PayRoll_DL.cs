@@ -193,8 +193,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
         {
-            var result = _SD_NemoDbContext;
-            return result.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).Include(H => H.PayHead).ToList();
+            //var result = _SD_NemoDbContext;
+            return _SD_NemoDbContext.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).Include(H => H.PayHead).ToList();
         }
 
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
