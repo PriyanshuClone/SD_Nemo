@@ -129,6 +129,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadGroupMappingResponse> PayHeadGroupMappingDtoUpdate(PayHeadGroupMappingDto UserForPayHeadGroupMapping);
 
+
         Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId);
 
 
@@ -161,7 +162,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadGroupDto> PayHeadGroupById(Guid guidPayHeadGroupById);
 
-        Task<PayHeadGroupResponse> PayHeadGroupUpdate(PayHeadGroupDto UserForPayHeadGroupDto);
+        Task<PayHeadGroupResponse> PayHeadGroupUpdate(PayHeadGroupCommanDto UserForPayHeadGroupDto);
 
         Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
 

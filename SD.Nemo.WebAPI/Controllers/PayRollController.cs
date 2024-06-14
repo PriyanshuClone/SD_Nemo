@@ -427,13 +427,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("PayHeadGroupUpdate")]
-        public async Task<ActionResult> PayHeadGroupUpdate([FromBody] PayHeadGroupDto payHeadGroupDto)
+        public async Task<ActionResult> PayHeadGroupUpdate([FromBody] PayHeadGroupCommanDto payHeadGroupComman)
         {
-            if (payHeadGroupDto.PayHeadGroupId == null || !ModelState.IsValid)
+            if (payHeadGroupComman.PayHeadGroupId == null || payHeadGroupComman.PayHeadGroupMappingId == null||!ModelState.IsValid)
             {
                 return BadRequest();
             }
-            await _PayRoll_BL.PayHeadGroupUpdate(payHeadGroupDto);
+            await _PayRoll_BL.PayHeadGroupUpdate(payHeadGroupComman);
             return NoContent();
         }
 
