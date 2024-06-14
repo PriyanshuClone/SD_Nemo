@@ -291,11 +291,11 @@ namespace SD.Nemo.BAL.Service
             return payHeadGroupCommanFieldResponseDtos;
         }
 
-        public async Task<PayHeadGroupMappingDto> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
+        public async Task<PayHeadGroupCommanFieldResponseDto> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
         {
             var payHeadGroupMappingDto = await _PayRoll_DL.payHeadGroupMappingDtoById(guidpayHeadGroupMappingBylId);
-            PayHeadGroupMappingDto payHeadGroupMapping = _mapper.Map<PayHeadGroupMappingDto>(payHeadGroupMappingDto);
-            return payHeadGroupMapping;
+            PayHeadGroupCommanFieldResponseDto payHeadGroupComman = _mapper.Map<PayHeadGroupCommanFieldResponseDto>(payHeadGroupMappingDto);
+            return payHeadGroupComman;
         }
 
         public async Task<PayHeadGroupMappingResponse> PayHeadGroupMappingDtoUpdate(PayHeadGroupMappingDto payHeadGroupMapping)
