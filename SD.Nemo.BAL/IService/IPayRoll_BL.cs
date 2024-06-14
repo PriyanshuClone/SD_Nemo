@@ -125,7 +125,7 @@ namespace SD.Nemo.BAL.IService
 
         List<PayHeadGroupCommanFieldResponseDto> PayHeadGroupMappingList();
 
-        Task<PayHeadGroupMappingDto> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId);
+        Task<PayHeadGroupCommanFieldResponseDto> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId);
 
         Task<PayHeadGroupMappingResponse> PayHeadGroupMappingDtoUpdate(PayHeadGroupMappingDto UserForPayHeadGroupMapping);
 

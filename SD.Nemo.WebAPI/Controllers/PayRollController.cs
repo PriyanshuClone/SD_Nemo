@@ -282,7 +282,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("payHeadGroupMappingDtoById")]
 
-        public async Task<ActionResult<PayHeadGroupMappingDto>> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
+        public async Task<ActionResult<PayHeadGroupCommanFieldResponseDto>> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
         {
             var payHeadGroupMappingDto = await _PayRoll_BL.payHeadGroupMappingDtoById(guidpayHeadGroupMappingBylId);
             if (payHeadGroupMappingDto == null)

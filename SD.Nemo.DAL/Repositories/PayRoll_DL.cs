@@ -234,10 +234,10 @@ namespace SD.Nemo.DAL.Repositories
             return result.PayHeadGroupMappings.Include(C => C.PayHeadGroup).Include(Cb => Cb.companyBranch).ToList(); 
         }
 
-        public async Task<PayHeadGroupMapping> payHeadGroupMappingDtoById(Guid guidPayHeadTemplateDetailId)
+        public async Task<PayHeadGroupMapping> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
         {
 
-            var payHeadGroupMapping = await _SD_NemoDbContext.PayHeadGroupMappings.FindAsync(guidPayHeadTemplateDetailId);
+            var payHeadGroupMapping = await _SD_NemoDbContext.PayHeadGroupMappings.Include(C => C.companyBranch).Include(P => P.PayHeadGroup).FirstOrDefaultAsync(x => x.PayHeadGroupMappingId == guidpayHeadGroupMappingBylId);
 
             return payHeadGroupMapping;
 
@@ -306,7 +306,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        /////PayHeadDeduction...................x............................x......................x........................x
+        /////PayHeadGroup...................x............................x......................x........................x
 
 
 
