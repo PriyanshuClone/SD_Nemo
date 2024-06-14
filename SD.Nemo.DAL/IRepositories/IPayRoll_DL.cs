@@ -66,6 +66,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHeadGroupMapping> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId);
 
         Task<PayHeadGroupMapping> PayHeadGroupMappingDtoUpdate(PayHeadGroupMapping payHeadTemplateDetail);
+        Task<PayHeadGroupMapping> PayHeadGroupUpdate(PayHeadGroupMapping payHeadTemplateDetail);
+
 
         Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId);
 

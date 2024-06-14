@@ -249,6 +249,13 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadGroupMapping;
         }
 
+        public async Task<PayHeadGroupMapping> PayHeadGroupUpdate(PayHeadGroupMapping payHeadGroupMapping)
+        {
+            _SD_NemoDbContext.Entry(payHeadGroupMapping).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return payHeadGroupMapping;
+        }
+
         public async Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId)
         {
             var payHeadGroupMappingToDelet = await _SD_NemoDbContext.PayHeadGroupMappings.FirstOrDefaultAsync(x => x.PayHeadGroupMappingId == guidpayHeadGroupMappingBylId);

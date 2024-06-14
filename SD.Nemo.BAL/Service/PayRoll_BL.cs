@@ -315,6 +315,8 @@ namespace SD.Nemo.BAL.Service
             return payHeadGroupMapping2;
         }
 
+
+
         public async Task<bool> DeletepayHeadGroupMapping(Guid guidpayHeadGroupMappingBylId)
         {
             var payHeadGroupMappingToDelet = await _PayRoll_DL.DeletepayHeadGroupMapping(guidpayHeadGroupMappingBylId);
@@ -423,13 +425,17 @@ namespace SD.Nemo.BAL.Service
             return payHeadGroupDto1;
         }
 
-        public async Task<PayHeadGroupResponse> PayHeadGroupUpdate(PayHeadGroupDto payHeadGroupDto)
+        public async Task<PayHeadGroupResponse> PayHeadGroupUpdate(PayHeadGroupCommanDto payHeadGroupComman)
         {
-            PayHeadGroup payHeadGroup = _mapper.Map<PayHeadGroup>(payHeadGroupDto);
+            var payHeadGroup = _mapper.Map<PayHeadGroup>(payHeadGroupComman);
+            var payheadMapping = _mapper.Map<PayHeadGroupMapping>(payHeadGroupComman);
 
-            var result = await _PayRoll_DL.PayHeadGroupUpdate(payHeadGroup);
+
+            var payHeadGroupresult = await _PayRoll_DL.PayHeadGroupUpdate(payHeadGroup);
+            var payheadMappingresult = await _PayRoll_DL.PayHeadGroupUpdate(payheadMapping);
+
             PayHeadGroupResponse payHeadGroupResponse = new PayHeadGroupResponse();
-            if (result != null)
+            if (payHeadGroupresult != null || payheadMappingresult != null)
             {
                 payHeadGroupResponse.IsSuccessfulPayHeadGroup = true;
             }
