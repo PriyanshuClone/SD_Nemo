@@ -105,12 +105,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
-
-
-
         ///payheadcommanuodate...................x.........................................x...........................................x.................................x
 
 
@@ -144,12 +138,6 @@ namespace SD.Nemo.BAL.Service
             }
             return payHeadResponseDto;
         }
-
-
-
-
-
-
 
 
 
