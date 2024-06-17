@@ -218,14 +218,15 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
-            foreach (var dataa in payHeadTemplateCommon.payHeadTemplateMapping)
+            foreach (var data in payHeadTemplateCommon.payHeadTemplateMapping)
             {
-                var PayHeadTemplateMappingId = dataa.PayHeadTemplateMappingId;
+                var PayHeadTemplateMappingId = data.PayHeadTemplateMappingId;
+                var payheadtemplatedetail = data.payHeadTemplateDetailsDto;
 
 
-                foreach (var data in payHeadTemplateCommon.payHeadTemplateDetailsDto)
+                foreach (var PayheadDetailId in payheadtemplatedetail)
                 {
-                    var Id = data.PayHeadTemplateDetailsId;
+                    var Id = PayheadDetailId.PayHeadTemplateDetailsId;
 
 
                     if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && Id == null && PayHeadTemplateMappingId == null || !ModelState.IsValid)
