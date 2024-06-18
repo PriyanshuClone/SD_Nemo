@@ -174,7 +174,7 @@ namespace SD.Nemo.DAL.Repositories
 
         /////CreatePayHeadTemplateDetailCommon..................x............................x......................x........................x
 
-        public async Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList)
+        public async Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList)
         {
             foreach(var Data in payHeadTemplateDetailList )
             {
