@@ -200,7 +200,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
         {
 
-            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(C => C.CustomFormula).Include(P => P.PayHeadTemplate).Include(Pm =>Pm.PayHeadTemplateMapping).Include(H => H.PayHead).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
+            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(P => P.PayHeadTemplate).Include(C => C.CustomFormula).Include(Pm =>Pm.PayHeadTemplateMapping).Include(H => H.PayHead).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
 
             return PayHeadTemplateDetaildto;
 
