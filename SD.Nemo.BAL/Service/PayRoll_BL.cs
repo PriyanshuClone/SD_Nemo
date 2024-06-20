@@ -259,6 +259,42 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
+        //public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        //{
+        //    var PayheadTemplatefromdb = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
+
+
+        //    List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(PayheadTemplatefromdb);
+
+        //    foreach (var Dto in payHeadTemplateCommanResponseDtos)
+        //    {
+        //        var payheadtemplateMappingList = Dto.PayHeadTemplateMappingFiledResponseDtos;
+
+        //        foreach (var data in payheadtemplateMappingList)
+        //        {
+        //            var payheadtemplatedetail = data.payheadTemplateDetailListResponseDtos;
+
+        //            //payheadtemplatedetailList = payheadtemplatedetail;
+        //        }
+
+        //    }
+
+        //    return payHeadTemplateCommanResponseDtos;
+        //}
+
+
+        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        {
+            List<PayHeadTemplateDetail> payheadTemplaterequest = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            List<PayHeadTemplateFeildResponseDto> payHeadTemplateFeildResponseDtos = _mapper.Map<List<PayHeadTemplateFeildResponseDto>>(payheadTemplaterequest);
+            return payHeadTemplateFeildResponseDtos;
+        }
+
+
+
+
+
+
         public List<PayHeadTemplateDto> PayHeadTemplateList()
         {
             List<PayHeadTemplate> PayHeadfromdb = _PayRoll_DL.PayHeadTemplateList();

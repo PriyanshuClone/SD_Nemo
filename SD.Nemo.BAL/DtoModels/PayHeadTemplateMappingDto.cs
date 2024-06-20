@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid PayHeadTemplateMappingId { get; set; }
 
         public Guid PayHeadId { get; set; }
+        public Guid PayHeadTemplateId { get; set; }
+
 
         public IEnumerable<PayHeadTemplateDetailDto> payHeadTemplateDetailsDto { get; set; }
 

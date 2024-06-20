@@ -3240,9 +3240,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("PayHeadId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("PayHeadTemplateId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("PayHeadTemplateMappingId");
 
                     b.HasIndex("PayHeadId");
+
+                    b.HasIndex("PayHeadTemplateId");
 
                     b.ToTable("PayHeadTemplateMappings", "dbo");
                 });
@@ -4248,7 +4253,15 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.PayHeadTemplate", "payHeadTemplate")
+                        .WithMany()
+                        .HasForeignKey("PayHeadTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("PayHead");
+
+                    b.Navigation("payHeadTemplate");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>
