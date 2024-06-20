@@ -19,5 +19,11 @@ namespace SD_Nemo_API.Data
         //public Guid GuidRecordInsertedBy { get; set; }
         //public DateTime? DtRecordUpdatedOn { get; set; }
         //public Guid? GuidRecordUpdatedBy { get; set; }
+
+
+        //public virtual ICollection<PayHeadTemplateMapping> PayHeadTemplateMappings { get; set; }
+        //public virtual ICollection<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
+
+
     }
 }

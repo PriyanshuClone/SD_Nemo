@@ -174,17 +174,37 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("PayHeadTemplateList")]
-        public List<PayHeadTemplateDto> PayHeadTemplateList()
+        //[HttpGet("PayHeadTemplateCommanById")]
+        //public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        //{
+        //    return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
+        //}
+
+        [HttpGet("PayHeadTemplateCommanById")]
+
+        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+
         {
-            return _PayRoll_BL.PayHeadTemplateList();
+            return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
+           
         }
+
+
+
+
 
         [HttpGet("PayHeadTemplateListCommon")]
         public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon()
         {
             return _PayRoll_BL.PayHeadTemplateListCommon();
         }
+
+        [HttpGet("PayHeadTemplateList")]
+        public List<PayHeadTemplateDto> PayHeadTemplateList()
+        {
+            return _PayRoll_BL.PayHeadTemplateList();
+        }
+
 
         [HttpGet("PayHeadTemplateById")]
 
@@ -209,9 +229,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (payheadTemplateDetailDto);
         }
-
-
-
 
 
 

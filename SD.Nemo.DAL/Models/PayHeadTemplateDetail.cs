@@ -43,5 +43,10 @@ namespace SD_Nemo_API.Data
         //public Guid GuidRecordInsertedBy { get; set; }
         //public DateTime? DtRecordUpdatedOn { get; set; }
         //public Guid? GuidRecordUpdatedBy { get; set; }
+
+
+       
+
+
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
@@ -184,6 +185,24 @@ namespace SD.Nemo.DAL.Repositories
          
             return payHeadTemplateDetailList;
         }
+
+        //public List<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        //{
+        //    return _SD_NemoDbContext.PayHeadTemplates.Where(X => X.PayHeadTemplateId == PayHeadTemplateId).Include(M => M.PayHeadTemplateMappings).ThenInclude(Pd => Pd.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ToList();
+
+        //        //.Include(P => P.PayHeadTemplateDetails).ThenInclude(M => M.PayHeadTemplateMapping).ThenInclude(H => H.PayHead).ToList();
+
+
+        //}
+
+        public List<PayHeadTemplateDetail> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        {
+            return _SD_NemoDbContext.PayHeadTemplateDetails.Where(x => x.PayHeadTemplateId == PayHeadTemplateId).Include(Ph => Ph.PayHead).Include(M => M.PayHeadTemplateMapping).ThenInclude(P => P.payHeadTemplate).Include(C => C.CustomFormula).ToList();
+
+
+        }
+
+
 
         public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()
         {
