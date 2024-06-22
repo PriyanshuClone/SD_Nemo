@@ -197,7 +197,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<PayHeadTemplateDetail> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-            return _SD_NemoDbContext.PayHeadTemplateDetails.Where(x => x.PayHeadTemplateDetailsId == PayHeadTemplateId).Include(Ph => Ph.PayHead).Include(M => M.PayHeadTemplateMapping).ThenInclude(Pm => Pm.PayHead).Include(C => C.CustomFormula).ToList();
+            return _SD_NemoDbContext.PayHeadTemplateDetails.Where(x => x.PayHeadTemplateId == PayHeadTemplateId).Include(T => T.PayHeadTemplate).Include(Ph => Ph.PayHead).Include(M => M.PayHeadTemplateMapping).ThenInclude(Pm => Pm.PayHead).Include(C => C.CustomFormula).ToList();
 
 
         }
@@ -212,7 +212,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
         {
             //var result = _SD_NemoDbContext;
-            return _SD_NemoDbContext.PayHeadTemplateDetails.Include(H => H.PayHead).Include(C => C.CustomFormula).Include(Pm => Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).ToList();
+            return _SD_NemoDbContext.PayHeadTemplateDetails.Include(T => T.PayHeadTemplate).Include(H => H.PayHead).Include(C => C.CustomFormula).Include(Pm => Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).ToList();
         }
 
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
