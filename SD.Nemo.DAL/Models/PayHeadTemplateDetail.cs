@@ -15,10 +15,10 @@ namespace SD_Nemo_API.Data
 
         public Guid PayHeadTemplateDetailsId { get; set; }
 
-        public Guid PayHeadTemplateId { get; set; }
+        //public Guid PayHeadTemplateId { get; set; }
 
-        [ForeignKey(nameof(PayHeadTemplateId))]
-        public PayHeadTemplate PayHeadTemplate { get; set; }
+        //[ForeignKey(nameof(PayHeadTemplateId))]
+        //public PayHeadTemplate PayHeadTemplate { get; set; }
 
         public Guid PayHeadTemplateMappingId { get; set; }
 

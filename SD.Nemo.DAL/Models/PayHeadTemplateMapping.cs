@@ -28,7 +28,7 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(PayHeadTemplateId))]
         public PayHeadTemplate payHeadTemplate { get; set; }
 
-        //public virtual ICollection<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
+        public virtual ICollection<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
 
     }
 }

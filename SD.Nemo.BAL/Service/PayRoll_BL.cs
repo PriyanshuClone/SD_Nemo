@@ -174,7 +174,7 @@ namespace SD.Nemo.BAL.Service
 
                 foreach (var DataPayHeadDetail in payHeadTemplateDetailList)
                 {
-                    DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+                    //DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
                     if (resultMapping != null)
                     {
                         DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
@@ -350,7 +350,7 @@ namespace SD.Nemo.BAL.Service
 
                 foreach (var DataPayHeadDetail in payHeadTemplateDetailList)
                 {
-                    DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+                    //DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
                     if (resultMapping != null)
                     {
                         DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
