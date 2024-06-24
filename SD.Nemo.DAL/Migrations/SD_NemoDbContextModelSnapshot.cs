@@ -2464,7 +2464,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("CustomFormulaId")
+                    b.Property<Guid?>("CustomFormulaId")
+                        .IsRequired()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ModifiedBy")
@@ -4077,7 +4078,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD.Nemo.DAL.Models.PayHeadTemplateMapping", "PayHeadTemplateMapping")
-                        .WithMany("PayHeadTemplateDetails")
+                        .WithMany()
                         .HasForeignKey("PayHeadTemplateMappingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4254,7 +4255,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.PayHeadTemplate", "payHeadTemplate")
-                        .WithMany("PayHeadTemplateMappings")
+                        .WithMany()
                         .HasForeignKey("PayHeadTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4333,16 +4334,6 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtc", b =>
                 {
                     b.Navigation("EmployeeCtcDetails");
-                });
-
-            modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
-                {
-                    b.Navigation("PayHeadTemplateMappings");
-                });
-
-            modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadTemplateMapping", b =>
-                {
-                    b.Navigation("PayHeadTemplateDetails");
                 });
 #pragma warning restore 612, 618
         }
