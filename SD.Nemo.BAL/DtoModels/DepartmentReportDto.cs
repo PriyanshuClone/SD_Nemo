@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class DepartmentReportDto
+    {
+        public Guid Id { get; set; }
+        public string DepartmentName { get; set; } = null!;
+        public int DepartmentCode { get; set; }
+    }
+}

@@ -125,7 +125,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeContactDetail(Guid GuidEmployeeContactDetailsId)
         {
-            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeContactDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsId);
+            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeContactDetails.FirstOrDefaultAsync(x => x.EmployeeContactDetailsId == GuidEmployeeContactDetailsId);
             var result = _SD_NemoDbContext.EmployeeContactDetails.Remove(EmployeeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -326,7 +326,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeEducationDetail(Guid Id)
         {
-            var EmployeeEduactionToDelet = await _SD_NemoDbContext.EmployeeEducationDetails.FirstOrDefaultAsync(x => x.Id == Id);
+            var EmployeeEduactionToDelet = await _SD_NemoDbContext.EmployeeEducationDetails.FirstOrDefaultAsync(x => x.EmployeeEducationDetailsId == Id);
             var result = _SD_NemoDbContext.EmployeeEducationDetails.Remove(EmployeeEduactionToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -445,7 +445,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeIdentificationDetail(Guid Id)
         {
-            var EmployeeIdentificationToDelet = await _SD_NemoDbContext.EmployeeIdentificationProofs.FirstOrDefaultAsync(x => x.Id == Id);
+            var EmployeeIdentificationToDelet = await _SD_NemoDbContext.EmployeeIdentificationProofs.FirstOrDefaultAsync(x => x.EmployeeIdentificationProofId == Id);
             var result = _SD_NemoDbContext.EmployeeIdentificationProofs.Remove(EmployeeIdentificationToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

@@ -162,9 +162,14 @@ namespace SD.Nemo.DAL.Repositories
         {
             foreach (var Data in payHeadTemplateMappings)
             {
-
+                //if (Data.PayHeadTemplateMappingId )
+                //{
+                //    var result = await _SD_NemoDbContext.AddAsync(Data);
+                //    _SD_NemoDbContext.SaveChanges();
+                //}
                 _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
                 await _SD_NemoDbContext.SaveChangesAsync();
+                
             }
             return payHeadTemplateMappings;
 
@@ -231,10 +236,13 @@ namespace SD.Nemo.DAL.Repositories
 
                 _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
                 await _SD_NemoDbContext.SaveChangesAsync();
+
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
             }
             return payHeadTemplateDetail;
 
-
+           
         }
 
         // PayHeadGroupMapping............................x.......................................x.................................x...............................x...................................x

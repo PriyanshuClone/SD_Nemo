@@ -224,7 +224,9 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddTransient<ISalary_DL, Salary_DL>();
 
+            builder.Services.AddTransient<IReport_BL, Report_BL>();
 
+            builder.Services.AddTransient<IReport_DL, Report_DL>();
 
 
 

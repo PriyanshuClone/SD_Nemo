@@ -72,11 +72,13 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeBankDetail> EmployeeBankDetails { get; set; }
         public virtual ICollection<EmployeeAttendance> EmployeeAttendances { get; set; }
         public virtual EmployeeCtc EmployeeCtcs { get; set; }
-        //public virtual ICollection<TblEmployeeEducationDetail> TblEmployeeEducationDetails { get; set; }
+        public virtual ICollection<EmployeeEducationDetail> EmployeeEducationDetails { get; set; }
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
-        //public virtual ICollection<TblEmployeeFamilyDetail> TblEmployeeFamilyDetails { get; set; }
-        //public virtual ICollection<TblEmployeeIdentificationProof> TblEmployeeIdentificationProofs { get; set; }
+        public virtual ICollection<EmployeeFamilyDetail> EmployeeFamilyDetails { get; set; }
+        public virtual ICollection<EmployeeIdentificationProof> EmployeeIdentificationProofs { get; set; }
         public virtual ICollection<EmployeeLoanPayment> EmployeeLoanPayments { get; set; }
+        public virtual ICollection<EmployeeContactDetail> EmployeeContactDetails { get; set; }
+
         //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }
         //public virtual ICollection<TblEmployeePerquisite> TblEmployeePerquisites { get; set; }
         //public virtual ICollection<TblEmployeePfDetail> TblEmployeePfDetails { get; set; }
