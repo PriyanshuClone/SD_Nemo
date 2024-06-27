@@ -1,0 +1,21 @@
+﻿using SD.Nemo.BAL.DtoModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.IService
+{
+    public interface IReport_BL
+    {
+        List<DepartmentReportDto> DepartmentReportList();
+        List<DesignationReportDto> DesignationReportList();
+        List<EmployeeReportDto> EmployeeReportList();
+        List<EmployeeBasicDetailReportDto> TableReportList();
+
+
+
+
+    }
+}

@@ -295,7 +295,14 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadGroupCommanDto, PayHeadGroupMapping>();
 
 
+            CreateMap<DepartmentReportDto, Department>();
+            CreateMap<Department, DepartmentReportDto>();
 
+            CreateMap<DesignationReportDto, Designation>();
+            CreateMap<Designation, DesignationReportDto>();
+
+            CreateMap<EmployeeReportDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeBasicDetail, DesignationReportDto>();
 
 
         }

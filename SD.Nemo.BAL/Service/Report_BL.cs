@@ -1,0 +1,63 @@
+﻿using AutoMapper;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.Service
+{
+    public class Report_BL :IReport_BL
+    {
+
+        private readonly IReport_DL _Report_DL;
+        private readonly IMapper _mapper;
+
+
+        public Report_BL(IReport_DL Report_DL, IMapper mapper)
+        {
+            _Report_DL = Report_DL;
+            _mapper = mapper;
+        }
+
+
+
+
+        public List<DepartmentReportDto> DepartmentReportList()
+        {
+            List<Department> Departmentfromdb = _Report_DL.DepartmentReportList();
+            List<DepartmentReportDto> departmentReportDtos = _mapper.Map<List<DepartmentReportDto>>(Departmentfromdb);
+            return departmentReportDtos;
+        }
+
+        public List<DesignationReportDto> DesignationReportList()
+        {
+            List<Designation> Designationfromdb = _Report_DL.DesignationReportList();
+            List<DesignationReportDto> designationReportDtos = _mapper.Map<List<DesignationReportDto>>(Designationfromdb);
+            return designationReportDtos;
+        }
+
+        public List<EmployeeReportDto> EmployeeReportList()
+        {
+            List<EmployeeBasicDetail> Designationfromdb = _Report_DL.EmployeeReportList();
+            List<EmployeeReportDto> employeeReportDtos = _mapper.Map<List<EmployeeReportDto>>(Designationfromdb);
+            return employeeReportDtos;
+        }
+
+
+       
+
+        public List<EmployeeBasicDetailReportDto> TableReportList()
+        {
+            List<EmployeeBasicDetail> EmployeeBasicDetailsfromdb = _Report_DL.TableReportList();
+            List<EmployeeBasicDetailReportDto> employeeBasicDetailReportDtos = _mapper.Map<List<EmployeeBasicDetailReportDto>>(EmployeeBasicDetailsfromdb);
+            return employeeBasicDetailReportDtos;
+        }
+
+    }
+}
