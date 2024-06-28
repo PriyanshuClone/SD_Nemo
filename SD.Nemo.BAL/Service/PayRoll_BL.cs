@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
@@ -199,19 +200,8 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+        //x........................x.........................x..............................................x........................................x.........................................x
+        
 
         //public async Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         //{
@@ -282,52 +272,8 @@ namespace SD.Nemo.BAL.Service
         //    return payHeadTemplateCommanResponseDtos;
         //}
 
-
-        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
-        {
-            List<PayHeadTemplateDetail> payheadTemplaterequest = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
-            List<PayHeadTemplateFeildResponseDto> payHeadTemplateFeildResponseDtos = _mapper.Map<List<PayHeadTemplateFeildResponseDto>>(payheadTemplaterequest);
-            return payHeadTemplateFeildResponseDtos;
-        }
-
-
-
-
-
-
-        public List<PayHeadTemplateDto> PayHeadTemplateList()
-        {
-            List<PayHeadTemplate> PayHeadfromdb = _PayRoll_DL.PayHeadTemplateList();
-            List<PayHeadTemplateDto> payHeadTemplateDtos = _mapper.Map<List<PayHeadTemplateDto>>(PayHeadfromdb);
-            return payHeadTemplateDtos;
-        }
-
-        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon()
-        {
-            List<PayHeadTemplateDetail> PayHeadTemplateDetailfromdb = _PayRoll_DL.PayHeadTemplateListCommon();
-            List<PayHeadTemplateFeildResponseDto> payHeadTemplateFeildResponseDtos = _mapper.Map<List<PayHeadTemplateFeildResponseDto>>(PayHeadTemplateDetailfromdb);
-            return payHeadTemplateFeildResponseDtos;
-        }
-
-        public async Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId)
-        {
-            var payheadrequest = await _PayRoll_DL.PayHeadTemplateById(guidPayHeadTemplateId);
-            PayHeadTemplateDto payHeadTemplateDto = _mapper.Map<PayHeadTemplateDto>(payheadrequest);
-            return payHeadTemplateDto;
-        }
-
-        
-        public async Task<PayHeadTemplateFeildResponseDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
-        {
-            var payheadDetailrequest = await _PayRoll_DL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
-            PayHeadTemplateFeildResponseDto payHeadTemplateFeild = _mapper.Map<PayHeadTemplateFeildResponseDto>(payheadDetailrequest);
-            return payHeadTemplateFeild;
-        }
-
-
-
-
-
+        //..............x.....................x....................................x................................x.......................................x............................x
+       
 
 
 
@@ -339,11 +285,34 @@ namespace SD.Nemo.BAL.Service
             var resultsPayHeadTemplate = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplate);
             var resultsPayHeadTemplateMappings = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingList);
 
+          //  var PayheadtemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+
+
+            // get data to use payheadtemplatelist Api with pass condition 
+          //  List<PayHeadTemplate> PayHeadfromdb = _PayRoll_DL.PayHeadTemplateList(PayheadtemplateId);
+
+
             foreach (var data in obj_PayHeadCommanDto.payHeadTemplateMapping)
             {
                 var payHeadTemplateDetail = data.payHeadTemplateDetailsDto;
                 var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(payHeadTemplateDetail);
 
+                //case 1 if payheadfromdb Templatemapping exist in data 
+
+                //foreach (var datatemplatemapping in PayHeadfromdb)
+                //{
+                //    var payheadtemplatemapping = datatemplatemapping.PayHeadTemplateMappings;
+
+                //    foreach (var DataMapping in payheadtemplatemapping)
+                //    {
+                //        var PayheadtemplateMappingId = DataMapping.PayHeadTemplateMappingId;
+
+                //        if (data.PayHeadTemplateMappingId != PayheadtemplateMappingId)
+                //        {
+
+                //        }
+                //    }
+                //}
 
                 var resultMapping = resultsPayHeadTemplateMappings
                     .FirstOrDefault(x => x.PayHeadTemplateMappingId == data.PayHeadTemplateMappingId);
@@ -411,16 +380,62 @@ namespace SD.Nemo.BAL.Service
         //    return payHeadTemplateResponse;
         //}
 
+        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
+        {
+            List<PayHeadTemplate> PayHeadfromdb = _PayRoll_DL.PayHeadTemplateList(PayheadtemplateId);
+
+            List<PayHeadTemplateDto> payHeadTemplateDtos = _mapper.Map<List<PayHeadTemplateDto>>(PayHeadfromdb);
+            return payHeadTemplateDtos;
+        }
+
+
+
+
+
+
+
+        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        {
+            List<PayHeadTemplateDetail> payheadTemplaterequest = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            List<PayHeadTemplateFeildResponseDto> payHeadTemplateFeildResponseDtos = _mapper.Map<List<PayHeadTemplateFeildResponseDto>>(payheadTemplaterequest);
+            return payHeadTemplateFeildResponseDtos;
+        }
+
+
+
+        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon()
+        {
+            List<PayHeadTemplateDetail> PayHeadTemplateDetailfromdb = _PayRoll_DL.PayHeadTemplateListCommon();
+            List<PayHeadTemplateFeildResponseDto> payHeadTemplateFeildResponseDtos = _mapper.Map<List<PayHeadTemplateFeildResponseDto>>(PayHeadTemplateDetailfromdb);
+            return payHeadTemplateFeildResponseDtos;
+        }
+
+        public async Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId)
+        {
+            var payheadrequest = await _PayRoll_DL.PayHeadTemplateById(guidPayHeadTemplateId);
+            PayHeadTemplateDto payHeadTemplateDto = _mapper.Map<PayHeadTemplateDto>(payheadrequest);
+            return payHeadTemplateDto;
+        }
+
+
+        public async Task<PayHeadTemplateFeildResponseDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
+        {
+            var payheadDetailrequest = await _PayRoll_DL.PayHeadTemplateDetailById(guidPayHeadTemplateDetailId);
+            PayHeadTemplateFeildResponseDto payHeadTemplateFeild = _mapper.Map<PayHeadTemplateFeildResponseDto>(payheadDetailrequest);
+            return payHeadTemplateFeild;
+        }
+
+
+
 
         public async Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId)
         {
             var PayHeadTemplateToDelet = await _PayRoll_DL.DeletePayHeadTemplate(guidPayHeadTemplateId);
             return PayHeadTemplateToDelet != null;
-
         }
 
 
-
+       
 
         /////PayHeadGroupMapping...............................x....................x.....................x....................x
 

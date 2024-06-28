@@ -13,6 +13,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using System.Text;
+using System.Text.Json.Serialization;
 using WebApi.Authorization;
 
 namespace SD.Nemo.WebAPI
@@ -232,9 +233,16 @@ namespace SD.Nemo.WebAPI
 
 
 
+
+
+
             builder.Services.AddSingleton<JwtOptions>();
 
             builder.Services.AddControllers();
+
+
+            builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
+
 
             //IHttpContextAccessor register
             builder.Services.AddHttpContextAccessor();

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Immutable;
 
@@ -200,9 +201,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("PayHeadTemplateList")]
-        public List<PayHeadTemplateDto> PayHeadTemplateList()
+        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
         {
-            return _PayRoll_BL.PayHeadTemplateList();
+            return _PayRoll_BL.PayHeadTemplateList(PayheadtemplateId);
         }
 
 

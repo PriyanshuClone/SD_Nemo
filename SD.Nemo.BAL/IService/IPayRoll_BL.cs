@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -105,7 +106,7 @@ namespace SD.Nemo.BAL.IService
         List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
 
-        List<PayHeadTemplateDto> PayHeadTemplateList();
+        List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId);
 
         List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon();
 
