@@ -241,7 +241,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddControllers();
 
 
-            builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
+           // builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
 
 
             //IHttpContextAccessor register

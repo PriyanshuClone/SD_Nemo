@@ -37,11 +37,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //[HttpGet("TableReportList")]
+        //public List<EmployeeBasicDetailReportDto> TableReportList()
+        //{
+        //    return _Report_BL.TableReportList();
+        //}
+
+
         [HttpGet("TableReportList")]
-        public List<EmployeeBasicDetailReportDto> TableReportList()
+        public List<TableNameDto> TableReportList()
         {
             return _Report_BL.TableReportList();
         }
+
 
 
 

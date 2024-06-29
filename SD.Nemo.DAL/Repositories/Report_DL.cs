@@ -38,22 +38,56 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-       
 
 
-        public List<EmployeeBasicDetail> TableReportList()
+
+        //public List<EmployeeBasicDetail> TableReportList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeBasicDetails
+        //        .Include(bd => bd.EmployeeBankDetails)
+        //        .Include(C => C.EmployeeContactDetails)
+        //        .Include(E => E.EmployeeEducationDetails)
+        //        .Include(I => I.EmployeeIdentificationProofs)
+        //          .Include(F => F.EmployeeFamilyDetails).ToList();
+        //}     
+
+
+        //public List<string> GetTableNames()
+        //{
+        //    var tableNames = _SD_NemoDbContext.Database.SqlQuery<string>("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_CATALOG = SD_Nemo_DB ").ToList();
+        //    return tableNames;
+        //}
+
+
+
+        //public List<EmployeeBasicDetail> TableReportList(string tableName)
+        //{
+        //    // Use reflection to get the table dynamically based on the table name
+        //    var result = _SD_NemoDbContext;
+        //    var entityType = result.Model.GetEntityTypes().FirstOrDefault(t => t.GetTableName() == tableName);
+
+        //    if (entityType == null)
+        //    {
+        //        throw new ArgumentException($"Table '{tableName}' does not exist in the database.");
+        //    }
+
+        //    var query = result.Set(entityType.ClrType).AsQueryable();
+
+        //    return query.Cast<EmployeeBasicDetail>().ToList();
+        //}
+
+
+
+
+
+        public List<string> TableReportList()
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails
-                .Include(bd => bd.EmployeeBankDetails)
-                .Include(C => C.EmployeeContactDetails)
-                .Include(E => E.EmployeeEducationDetails)
-                .Include(I => I.EmployeeIdentificationProofs)
-                  .Include(F => F.EmployeeFamilyDetails).ToList();
-        }     
-
-
-
+            var tableNames = _SD_NemoDbContext.Model.GetEntityTypes()
+                .Select(t => t.GetTableName())
+                .ToList();
+            return tableNames;
+        }
 
     }
 }

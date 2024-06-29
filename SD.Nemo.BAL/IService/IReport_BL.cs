@@ -12,8 +12,9 @@ namespace SD.Nemo.BAL.IService
         List<DepartmentReportDto> DepartmentReportList();
         List<DesignationReportDto> DesignationReportList();
         List<EmployeeReportDto> EmployeeReportList();
-        List<EmployeeBasicDetailReportDto> TableReportList();
+       // List<EmployeeBasicDetailReportDto> TableReportList();
 
+        List<TableNameDto> TableReportList();
 
 
 

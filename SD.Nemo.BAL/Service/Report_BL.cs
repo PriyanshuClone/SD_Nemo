@@ -50,14 +50,32 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-       
 
-        public List<EmployeeBasicDetailReportDto> TableReportList()
+
+        //public List<EmployeeBasicDetailReportDto> TableReportList()
+        //{
+        //    List<EmployeeBasicDetail> EmployeeBasicDetailsfromdb = _Report_DL.TableReportList();
+        //    List<EmployeeBasicDetailReportDto> employeeBasicDetailReportDtos = _mapper.Map<List<EmployeeBasicDetailReportDto>>(EmployeeBasicDetailsfromdb);
+        //    return employeeBasicDetailReportDtos;
+        //}
+
+        //public List<TableNameDto> GetTableNames()
+        //{
+        //    List<string> tableNamesFromDb = _Report_DL.GetTableNames();
+        //    List<TableNameDto> tableNamesDto = tableNamesFromDb.Select(t => new TableNameDto { Payhead = t }).ToList();
+        //    return tableNamesDto;
+        //}
+
+
+
+        public List<TableNameDto> TableReportList()
         {
-            List<EmployeeBasicDetail> EmployeeBasicDetailsfromdb = _Report_DL.TableReportList();
-            List<EmployeeBasicDetailReportDto> employeeBasicDetailReportDtos = _mapper.Map<List<EmployeeBasicDetailReportDto>>(EmployeeBasicDetailsfromdb);
-            return employeeBasicDetailReportDtos;
+            List<string> tableNamesFromDb = _Report_DL.TableReportList();
+            List<TableNameDto> tableNameDtos = tableNamesFromDb.Select(name => new TableNameDto { TableName = name }).ToList();
+            return tableNameDtos;
         }
+
+
 
     }
 }

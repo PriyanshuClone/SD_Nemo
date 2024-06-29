@@ -717,7 +717,7 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeContactDetail", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeContactDetailsId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeContactDetailsId");
@@ -765,7 +765,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("WorkPhoneNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeContactDetailsId");
 
                     b.HasIndex("AddressId");
 
@@ -913,7 +913,7 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeEducationDetail", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeEducationDetailsId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeEducationDetailsId");
@@ -959,7 +959,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeEducationDetailsId");
 
                     b.HasIndex("EmployeeId");
 
@@ -1047,7 +1047,7 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeIdentificationProof", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeIdentificationProofId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeIdentificationProofId");
@@ -1083,7 +1083,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeIdentificationProofId");
 
                     b.HasIndex("EmployeeId");
 
@@ -2479,7 +2479,8 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("PayHeadId")
+                    b.Property<Guid?>("PayHeadId")
+                        .IsRequired()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PayHeadTemplateId")
@@ -2488,8 +2489,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("PayHeadTemplateMappingId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("PayHeadValue")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<string>("PayHeadValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -3582,7 +3584,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("AddressId");
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeContactDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3644,7 +3646,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeEducationDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeEducationDetails")
                         .HasForeignKey("EmployeeId");
 
                     b.Navigation("EmployeeBasicDetail");
@@ -3664,7 +3666,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeFamilyDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -3675,7 +3677,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeIdentificationProof", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeIdentificationProofs")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4325,8 +4327,16 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeBankDetails");
 
+                    b.Navigation("EmployeeContactDetails");
+
                     b.Navigation("EmployeeCtcs")
                         .IsRequired();
+
+                    b.Navigation("EmployeeEducationDetails");
+
+                    b.Navigation("EmployeeFamilyDetails");
+
+                    b.Navigation("EmployeeIdentificationProofs");
 
                     b.Navigation("EmployeeLoanPayments");
                 });

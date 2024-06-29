@@ -223,7 +223,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
         {
             //var result = _SD_NemoDbContext;
-            return _SD_NemoDbContext.PayHeadTemplateDetails.Include(T => T.PayHeadTemplate).Include(H => H.PayHead).Include(C => C.CustomFormula).Include(Pm => Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).ToList();
+            return _SD_NemoDbContext.PayHeadTemplateDetails.Include(T => T.PayHeadTemplate).Include(H => H.PayHead).ThenInclude(G => G.PayHeadGroup).Include(C => C.CustomFormula).Include(Pm => Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).ToList();
         }
 
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
