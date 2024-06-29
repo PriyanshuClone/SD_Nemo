@@ -12,7 +12,7 @@ namespace SD.Nemo.DAL.IRepositories
         List<Department> DepartmentReportList();
         List<Designation> DesignationReportList();
         List<EmployeeBasicDetail> EmployeeReportList();
-        List<EmployeeBasicDetail> TableReportList();
+        List<string> TableReportList();
 
 
     }
