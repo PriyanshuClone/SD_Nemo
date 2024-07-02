@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string PayHeadTemplateDescription { get; set; }
         public int Status { get; set; }
 
+        //public ICollection<PayHeadTemplateMappingFiledResponseDto> PayHeadTemplateMappingFiledResponseDtos { get; set; }
+
 
 
     }

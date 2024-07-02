@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -117,10 +118,28 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadTemplate;
         }
 
+
+        public List<PayHeadTemplateDetail> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        {
+            return _SD_NemoDbContext.PayHeadTemplateDetails.Where(x => x.PayHeadTemplateId == PayHeadTemplateId).Include(T => T.PayHeadTemplate).Include(Ph => Ph.PayHead).Include(M => M.PayHeadTemplateMapping).ThenInclude(Pm => Pm.PayHead).Include(C => C.CustomFormula).ToList();
+
+
+        }
+
+        public List<PayHeadTemplate> PayHeadTemplateListCommon()
+        {
+            var result = _SD_NemoDbContext.PayHeadTemplates
+                .Include(T => T.PayHeadTemplateMappings)
+                .ThenInclude(H => H.PayHeadTemplateDetails)
+                .ToList();
+
+            return result;
+        }
+
+
         public List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId)
         {
-            //var result = _SD_NemoDbContext;
-            //return result.PayHeadTemplates.ToList();
+           
             var result = _SD_NemoDbContext;
             return result.PayHeadTemplates.Where(X => X.PayHeadTemplateId == PayheadtemplateId).ToList();
             //  .Include(M => M.PayHeadTemplateMappings)
@@ -151,7 +170,7 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
-        /////CreatePayHeadTemplateMappingCommon..................x............................x......................x........................x
+        //PayHeadTemplateMappingCommon..................x............................x......................x........................x
 
         public async Task<List<PayHeadTemplateMapping>> CreatePayHeadTemplateCommon(List<PayHeadTemplateMapping> payHeadTemplateMappings)
         {
@@ -168,11 +187,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             foreach (var Data in payHeadTemplateMappings)
             {
-                //if (Data.PayHeadTemplateMappingId )
-                //{
-                //    var result = await _SD_NemoDbContext.AddAsync(Data);
-                //    _SD_NemoDbContext.SaveChanges();
-                //}
+               
                 _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
                 await _SD_NemoDbContext.SaveChangesAsync();
                 
@@ -182,9 +197,30 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+        public List<PayHeadTemplateMapping> PayHeadTemplateMappingList(Guid PayheadtemplateId)
+        {
+
+            var result = _SD_NemoDbContext;
+            return result.PayHeadTemplateMappings.Where(X => X.PayHeadTemplateId == PayheadtemplateId).ToList();
+            //  .Include(D => D.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ToList();
 
 
-        /////CreatePayHeadTemplateDetailCommon..................x............................x......................x........................x
+        }
+
+
+
+        public async Task<bool> DeletePayHeadTemplateMapping(Guid guidPayHeadTemplateMappingId)
+        {
+            var payheadTemplateMappingToDelet = await _SD_NemoDbContext.PayHeadTemplateMappings.FirstOrDefaultAsync(x => x.PayHeadTemplateMappingId == guidPayHeadTemplateMappingId);
+            var result = _SD_NemoDbContext.PayHeadTemplateMappings.Remove(payheadTemplateMappingToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+        /////PayHeadTemplateDetailCommon..................x............................x......................x........................x
 
         public async Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList)
         {
@@ -197,34 +233,31 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadTemplateDetailList;
         }
 
-        //public List<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+  
+
+       
+
+        //public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()
         //{
-        //    return _SD_NemoDbContext.PayHeadTemplates.Where(X => X.PayHeadTemplateId == PayHeadTemplateId).Include(M => M.PayHeadTemplateMappings).ThenInclude(Pd => Pd.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ToList();
-
-        //        //.Include(P => P.PayHeadTemplateDetails).ThenInclude(M => M.PayHeadTemplateMapping).ThenInclude(H => H.PayHead).ToList();
-
-
+        //    //var result = _SD_NemoDbContext;
+        //    return _SD_NemoDbContext.PayHeadTemplateDetails.ToList();
         //}
-
-        public List<PayHeadTemplateDetail> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
-        {
-            return _SD_NemoDbContext.PayHeadTemplateDetails.Where(x => x.PayHeadTemplateId == PayHeadTemplateId).Include(T => T.PayHeadTemplate).Include(Ph => Ph.PayHead).Include(M => M.PayHeadTemplateMapping).ThenInclude(Pm => Pm.PayHead).Include(C => C.CustomFormula).ToList();
-
-
-        }
 
 
         public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()
         {
-            var result = _SD_NemoDbContext;
-            return result.PayHeadTemplateDetails.ToList();
+            var result = _SD_NemoDbContext.PayHeadTemplateDetails
+                .Include(t => t.PayHeadTemplate)
+                .Include(h => h.PayHead).ThenInclude(G => G.PayHeadGroup)
+                .Include(pm => pm.PayHeadTemplateMapping).ThenInclude(P => P.PayHead)
+                .Include(C => C.CustomFormula)
+
+                // .Where(x => (x.PayHeadTemplateId != null || x.PayHeadId != null || x.PayHeadTemplateMappingId != null))
+                .ToList();
+
+            return result;
         }
 
-        public List<PayHeadTemplateDetail> PayHeadTemplateListCommon()
-        {
-            //var result = _SD_NemoDbContext;
-            return _SD_NemoDbContext.PayHeadTemplateDetails.Include(T => T.PayHeadTemplate).Include(H => H.PayHead).ThenInclude(G => G.PayHeadGroup).Include(C => C.CustomFormula).Include(Pm => Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).ToList();
-        }
 
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
         {
@@ -243,8 +276,7 @@ namespace SD.Nemo.DAL.Repositories
                 _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
                 await _SD_NemoDbContext.SaveChangesAsync();
 
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
+               
             }
             return payHeadTemplateDetail;
 

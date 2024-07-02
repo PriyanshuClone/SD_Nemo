@@ -30,9 +30,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(PayHeadId))]
         public PayHead PayHead { get; set; }
 
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
-        //public Guid CustomFormulaId { get; set; }
+       
         public Guid? CustomFormulaId { get; set; }
 
         [ForeignKey(nameof(CustomFormulaId))]
