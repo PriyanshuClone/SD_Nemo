@@ -175,11 +175,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        //[HttpGet("PayHeadTemplateCommanById")]
-        //public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
-        //{
-        //    return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
-        //}
+        
 
         [HttpGet("PayHeadTemplateCommanById")]
 
@@ -191,14 +187,13 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-
         [HttpGet("PayHeadTemplateListCommon")]
-        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon()
+        public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon()
         {
             return _PayRoll_BL.PayHeadTemplateListCommon();
         }
+
+       
 
         [HttpGet("PayHeadTemplateList")]
         public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
@@ -218,6 +213,15 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (payheadTemplateDto);
         }
+
+
+
+        [HttpGet("PayHeadTemplateDetailList")]
+        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateDetailList()
+        {
+            return _PayRoll_BL.PayHeadTemplateDetailList();
+        }
+
 
         [HttpGet("PayHeadTemplateDetailById")]
 
@@ -257,6 +261,24 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
 
         }
+
+        [HttpGet("PayHeadTemplateMappingList")]
+        public List<PayHeadTemplateMappingListDto> PayHeadTemplateMappingList(Guid PayheadtemplateId)
+        {
+            return _PayRoll_BL.PayHeadTemplateMappingList(PayheadtemplateId);
+        }
+
+
+        [HttpDelete("DeletePayHeadTemplateMapping")]
+        public async Task<bool> DeletePayHeadTemplateMapping(Guid guidPayHeadTemplatemappingId)
+        {
+            var PayHeadTemplatemappingToDelet = await _PayRoll_BL.DeletePayHeadTemplateMapping(guidPayHeadTemplatemappingId);
+
+            return PayHeadTemplatemappingToDelet;
+
+        }
+
+
 
 
         [HttpDelete("DeletePayHeadTemplate")]

@@ -105,17 +105,23 @@ namespace SD.Nemo.BAL.IService
 
         List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
+        List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon();
 
         List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId);
 
-        List<PayHeadTemplateFeildResponseDto> PayHeadTemplateListCommon();
-
         Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
-        
+        List<PayHeadTemplateFeildResponseDto> PayHeadTemplateDetailList();
+
         Task<PayHeadTemplateFeildResponseDto> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId);
 
         Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto UserForPayHeadTemplate);
+
+        List<PayHeadTemplateMappingListDto> PayHeadTemplateMappingList(Guid PayheadtemplateId);
+
+        Task<bool> DeletePayHeadTemplateMapping(Guid guidPayHeadTemplatemappingId);
+
+
 
         Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
 

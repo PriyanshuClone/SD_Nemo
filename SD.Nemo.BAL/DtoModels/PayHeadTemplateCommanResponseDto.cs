@@ -18,9 +18,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         /// Payheadtemplate mapping..............x.......................x
 
-        ////PayheadTemplateDetail Dto........................x..........................x.............................x..........................x
 
-        public IEnumerable<PayHeadTemplateMappingFiledResponseDto> PayHeadTemplateMappingFiledResponseDtos { get; set; }
+        public ICollection<PayHeadTemplateMappingFiledResponseDto> PayHeadTemplateMappingFiledResponseDtos { get; set; }
 
 
 

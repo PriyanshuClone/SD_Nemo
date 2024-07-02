@@ -12,7 +12,6 @@ namespace SD.Nemo.BAL.DtoModels
     public class PayHeadTemplateFeildResponseDto
     {
        
-
         public Guid PayHeadTemplateDetailsId { get; set; }
 
         public Guid PayHeadTemplateId { get; set; }
@@ -23,16 +22,21 @@ namespace SD.Nemo.BAL.DtoModels
 
         public PayHeadTemplateMapping PayHeadTemplateMapping { get; set; }
 
-        public Guid PayHeadId { get; set; }
+        public Guid? PayHeadId { get; set; }
 
         public PayHead PayHead { get; set; }
 
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; }
-        public decimal PayHeadValue { get; set; }
-        public Guid CustomFormulaId { get; set; }
+       
+        public Guid? CustomFormulaId { get; set; }
 
         public CustomFormula CustomFormula { get; set; }
         public int Status { get; set; }
+
+
+
+
+
+
 
     }
 }
