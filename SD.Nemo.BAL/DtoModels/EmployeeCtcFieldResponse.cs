@@ -11,16 +11,15 @@ namespace SD.Nemo.BAL.DtoModels
     public  class EmployeeCtcFieldResponse
     {
        
+      
         public Guid EmployeeCtcDetailId { get; set; }
-       
-        public decimal Value { get; set; }
+        public Guid EmployeeCtcId { get; set; }
+
+        public EmployeeCtc EmployeeCtc { get; set; }
         public Guid PayHeadId { get; set; }
         public PayHead PayHead { get; set; }
-        public Guid EmployeeCtcId { get; set; }
-        public EmployeeCtc EmployeeCtc { get; set; }
+        public decimal Value { get; set; }
         public int Status { get; set; }
-
-
 
 
 

@@ -33,6 +33,6 @@ namespace SD_Nemo_API.Data
 
         //    public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //    public virtual PayHeadTemplate? GuidPayHeadTemplate { get; set; }
-        public virtual ICollection<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
+       // public virtual ICollection<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
     }
 }
