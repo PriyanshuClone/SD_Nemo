@@ -25,7 +25,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
                 .Include(bd => bd.EmployeeBankDetails)
                 .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
-                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+               // .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
                 .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan).ToList();
         }
 
