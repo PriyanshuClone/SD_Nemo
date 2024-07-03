@@ -130,7 +130,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext.PayHeadTemplates
                 .Include(T => T.PayHeadTemplateMappings)
-                .ThenInclude(H => H.PayHeadTemplateDetails)
+                .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
                 .ToList();
 
             return result;
