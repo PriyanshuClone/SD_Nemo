@@ -535,7 +535,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
         {
            
-            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(C => C.EmployeeCtc).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == EmployeeCtcDetailById);
+            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(P => P.PayHeadTemplate).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == EmployeeCtcDetailById);
 
             return result;
         }
