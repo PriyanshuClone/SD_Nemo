@@ -129,7 +129,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadTemplate> PayHeadTemplateListCommon()
         {
             var result = _SD_NemoDbContext.PayHeadTemplates
-                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead)
+                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
                 .Include(T => T.PayHeadTemplateMappings)
                 .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
                 .ToList();
@@ -530,7 +530,8 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeCtc> EmployeeCtcCommanList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeCtcs.Include(P => P.EmployeeBasicDetail).Include(E => E.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).ThenInclude(Td=>Td.PayHeadTemplateDetails).ThenInclude(Pd => Pd.PayHead)
+            return result.EmployeeCtcs.Include(P => P.EmployeeBasicDetail)
+                .Include(E => E.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).ThenInclude(Pd => Pd.PayHead)
                 .Include(D => D.EmployeeCtcDetails).ThenInclude(H =>H.PayHead)
                .ToList();
         }
@@ -540,7 +541,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var result = await _SD_NemoDbContext.EmployeeCtcs.Include(P => P.EmployeeBasicDetail)
                 .Include(D => D.EmployeeCtcDetails).ThenInclude(H => H.PayHead)
-                .Include(E => E.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).ThenInclude(Td => Td.PayHeadTemplateDetails).ThenInclude(Pd => Pd.PayHead)
+                .Include(E => E.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).ThenInclude(Pd => Pd.PayHead)
                 .FirstOrDefaultAsync(x => x.EmployeeCtcId == EmployeeCtcById);
 
 
