@@ -527,18 +527,23 @@ namespace SD.Nemo.DAL.Repositories
             return employeeCtcDetail;
         }
 
-        public List<EmployeeCtcDetail> EmployeeCtcDetailList()
+        public List<EmployeeCtc> EmployeeCtcCommanList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail)
-                .Include(C => C.EmployeeCtc).ThenInclude(T => T.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings)
+            return result.EmployeeCtcs.Include(P => P.EmployeeBasicDetail).Include(E => E.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).ThenInclude(Td=>Td.PayHeadTemplateDetails).ThenInclude(Pd => Pd.PayHead)
+                .Include(D => D.EmployeeCtcDetails).ThenInclude(H =>H.PayHead)
                .ToList();
         }
 
-        public async Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
+        public async Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById)
         {
-           
-            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(P => P.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == EmployeeCtcDetailById);
+
+            var result = await _SD_NemoDbContext.EmployeeCtcs.Include(P => P.EmployeeBasicDetail)
+                .Include(D => D.EmployeeCtcDetails).ThenInclude(H => H.PayHead)
+                .Include(E => E.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).ThenInclude(Td => Td.PayHeadTemplateDetails).ThenInclude(Pd => Pd.PayHead)
+                .FirstOrDefaultAsync(x => x.EmployeeCtcId == EmployeeCtcById);
+
+
 
             return result;
         }

@@ -38,6 +38,8 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
+            CreateMap<EmployeeBasicDetail, EmployeeDetailsRequestDto>();
+
 
             CreateMap<AddressDetailRequestDto, AddressDetail>();
             CreateMap<AddressDetail, AddressDetailRequestDto>();
@@ -46,24 +48,22 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
 
             CreateMap<EmployeeCtcRequestDto, EmployeeCtc>();
+            CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
             CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
-            CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>();
+
             CreateMap<EmployeeCtcCommanDto, EmployeeCtc>();
             CreateMap<EmployeeCtcCommanDto, List<EmployeeCtcDetail>>();
 
 
-            CreateMap<EmployeeBasicDetail, EmployeeDetailsRequestDto>();
+            CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>().ForMember(H => H.EmployeeCtcDetailFeildResponseDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailFeildResponseDto>();
 
 
-            CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
-            CreateMap<EmployeeCtcDetail, EmployeeCtcFieldResponse>();
 
 
             CreateMap<CtcCommon, EmployeeCtcDetail>();
-            //CreateMap<EmployeeCtcDetail, CtcCommon>();
 
             CreateMap<CtcCommon, EmployeeCtc>();
-            //CreateMap<EmployeeCtc, CtcCommon>();
          
 
             CreateMap<LeavesTypeRequestDto, LeavesType>();

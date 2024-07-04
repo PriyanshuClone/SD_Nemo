@@ -40,9 +40,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcDetailResponseDto> CreateEmployeeCtcDetail(EmployeeCtcDetailRequestDto UserForEmployeeCtcDetail);
 
-        List<EmployeeCtcFieldResponse> EmployeeCtcDetailList();
+        List<EmployeeCtcFieldResponse> EmployeeCtcCommanList();
 
-        Task<EmployeeCtcFieldResponse> EmployeeCtcDetailById(Guid EmployeeCtcDetailById);
+        Task<EmployeeCtcFieldResponse> EmployeeCtcCommanById(Guid EmployeeCtcById);
 
         Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId);
 

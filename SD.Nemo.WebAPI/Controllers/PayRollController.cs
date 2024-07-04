@@ -565,6 +565,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [HttpGet("EmployeeCtcCommanList")]
+        public List<EmployeeCtcFieldResponse> EmployeeCtcCommanList()
+        {
+            return _PayRoll_BL.EmployeeCtcCommanList();
+        }
+
+
+        [HttpGet("EmployeeCtcCommanById")]
+        public async Task<ActionResult<EmployeeCtcFieldResponse>> EmployeeCtcCommanById(Guid EmployeeCtcById)
+        {
+            var employeeCtcFieldResponse = await _PayRoll_BL.EmployeeCtcCommanById(EmployeeCtcById);
+            if (employeeCtcFieldResponse == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeeCtcFieldResponse);
+        }
+
         [HttpPost("CreateEmployeeCtc")]
         public async Task<IActionResult> CreateEmployeeCtc([FromBody] EmployeeCtcRequestDto employeeCtcRequestDto)
         {
@@ -601,13 +619,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeCtcRequestDto);
         }
 
-        //[HttpPut("EmployeeCtcUpdate")]
-        //public async Task<ActionResult> EmployeeCtcUpdate([FromBody] EmployeeCtcRequestDto employeeCtcRequestDto)
-        //{
-
-        //    await _PayRoll_BL.EmployeeCtcUpdate(employeeCtcRequestDto);
-        //    return NoContent();
-        //}
+       
 
         [HttpPut("EmployeeCtcUpdateComman")]
         public async Task<ActionResult> EmployeeCtcUpdateComman([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
@@ -660,23 +672,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
-        [HttpGet("EmployeeCtcDetailList")]
-        public List<EmployeeCtcFieldResponse> EmployeeCtcDetailList()
-        {
-            return _PayRoll_BL.EmployeeCtcDetailList();
-        }
-
-
-        [HttpGet("EmployeeCtcDetailById")]
-        public async Task<ActionResult<EmployeeCtcFieldResponse>> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
-        {
-            var employeeCtcFieldResponse = await _PayRoll_BL.EmployeeCtcDetailById(EmployeeCtcDetailById);
-            if (employeeCtcFieldResponse == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeCtcFieldResponse);
-        }
+      
 
        
 
