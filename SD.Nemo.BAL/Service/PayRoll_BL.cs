@@ -391,11 +391,11 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<PayHeadTemplateFeildResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-            List<PayHeadTemplateDetail> payheadTemplaterequest = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
-            List<PayHeadTemplateFeildResponseDto> payHeadTemplateFeildResponseDtos = _mapper.Map<List<PayHeadTemplateFeildResponseDto>>(payheadTemplaterequest);
-            return payHeadTemplateFeildResponseDtos;
+            List<PayHeadTemplate> payheadTemplaterequest = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(payheadTemplaterequest);
+            return payHeadTemplateCommanResponseDtos;
         }
 
 
