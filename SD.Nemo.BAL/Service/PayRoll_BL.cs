@@ -819,16 +819,16 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcDetailResponseDto;
         }
 
-        public List<EmployeeCtcFieldResponse> EmployeeCtcDetailList()
+        public List<EmployeeCtcFieldResponse> EmployeeCtcCommanList()
         {
-            List<EmployeeCtcDetail> Employeefromdb = _PayRoll_DL.EmployeeCtcDetailList();
+            List<EmployeeCtc> Employeefromdb = _PayRoll_DL.EmployeeCtcCommanList();
             List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
             return employeeCtcFieldResponses;
         }
 
-        public async Task<EmployeeCtcFieldResponse> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
+        public async Task<EmployeeCtcFieldResponse> EmployeeCtcCommanById(Guid EmployeeCtcById)
         {
-            var employeerequest = await _PayRoll_DL.EmployeeCtcDetailById(EmployeeCtcDetailById);
+            var employeerequest = await _PayRoll_DL.EmployeeCtcCommanById(EmployeeCtcById);
             EmployeeCtcFieldResponse employeeCtcFieldResponse = _mapper.Map<EmployeeCtcFieldResponse>(employeerequest);
             return employeeCtcFieldResponse;
         }
