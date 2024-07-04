@@ -119,9 +119,13 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public List<PayHeadTemplateDetail> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        public List<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-            return _SD_NemoDbContext.PayHeadTemplateDetails.Where(x => x.PayHeadTemplateId == PayHeadTemplateId).Include(T => T.PayHeadTemplate).Include(Ph => Ph.PayHead).Include(M => M.PayHeadTemplateMapping).ThenInclude(Pm => Pm.PayHead).Include(C => C.CustomFormula).ToList();
+            return _SD_NemoDbContext.PayHeadTemplates.Where(x => x.PayHeadTemplateId == PayHeadTemplateId)
+                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
+                .Include(T => T.PayHeadTemplateMappings)
+                .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
+                .ToList();
 
 
         }
