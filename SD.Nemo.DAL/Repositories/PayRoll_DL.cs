@@ -213,6 +213,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<bool> DeletePayHeadTemplateMapping(Guid guidPayHeadTemplateMappingId)
         {
             var payheadTemplateMappingToDelet = await _SD_NemoDbContext.PayHeadTemplateMappings.FirstOrDefaultAsync(x => x.PayHeadTemplateMappingId == guidPayHeadTemplateMappingId);
+            
             var result = _SD_NemoDbContext.PayHeadTemplateMappings.Remove(payheadTemplateMappingToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -529,13 +530,15 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeCtcDetail> EmployeeCtcDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(P => P.PayHeadTemplate).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail).ToList();
+            return result.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail)
+                .Include(C => C.EmployeeCtc).ThenInclude(T => T.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings)
+               .ToList();
         }
 
         public async Task<EmployeeCtcDetail> EmployeeCtcDetailById(Guid EmployeeCtcDetailById)
         {
            
-            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(P => P.PayHeadTemplate).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == EmployeeCtcDetailById);
+            var result = await _SD_NemoDbContext.EmployeeCtcDetails.Include(P => P.PayHead).Include(E => E.EmployeeCtc).ThenInclude(P => P.PayHeadTemplate).ThenInclude(M => M.PayHeadTemplateMappings).Include(E => E.EmployeeCtc).ThenInclude(Ec => Ec.EmployeeBasicDetail).FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == EmployeeCtcDetailById);
 
             return result;
         }
