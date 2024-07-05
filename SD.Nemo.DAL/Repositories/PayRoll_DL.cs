@@ -188,15 +188,19 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadTemplateMappings;
         }
 
-        public async Task<List<PayHeadTemplateMapping>> PayHeadTemplateUpdate(List<PayHeadTemplateMapping> payHeadTemplateMappings)
+        public async Task<PayHeadTemplateMapping> CreatePayHeadTemplateonUpdate(PayHeadTemplateMapping payHeadTemplateMappings)
         {
-            foreach (var Data in payHeadTemplateMappings)
-            {
-               
-                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
-                await _SD_NemoDbContext.SaveChangesAsync();
-                
-            }
+            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateMappings);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadTemplateMappings;
+        }
+
+
+        public async Task<PayHeadTemplateMapping> PayHeadTemplateUpdate(PayHeadTemplateMapping payHeadTemplateMappings)
+        {
+       
+          _SD_NemoDbContext.Entry(payHeadTemplateMappings).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
             return payHeadTemplateMappings;
 
 
@@ -239,9 +243,14 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadTemplateDetailList;
         }
 
-  
+        public async Task<PayHeadTemplateDetail> CreatePayHeadTemplateonUpdate(PayHeadTemplateDetail payHeadTemplateDetailList)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadTemplateDetailList);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadTemplateDetailList;
+        }
 
-       
+
 
         //public List<PayHeadTemplateDetail> PayHeadTemplateDetailList()
         //{
@@ -274,19 +283,13 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-        public async Task<List<PayHeadTemplateDetail>> PayHeadTemplateUpdate(List<PayHeadTemplateDetail> payHeadTemplateDetail)
+        public async Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
         {
-            foreach (var Data in payHeadTemplateDetail)
-            {
-
-                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
-                await _SD_NemoDbContext.SaveChangesAsync();
-
-               
-            }
+            _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
             return payHeadTemplateDetail;
 
-           
+
         }
 
         // PayHeadGroupMapping............................x.......................................x.................................x...............................x...................................x
