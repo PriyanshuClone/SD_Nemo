@@ -30,33 +30,31 @@ namespace SD.Nemo.DAL.Repositories
 
             return payHeadCalculationsList;
         }
-
-        public async Task<List<PayHeadCalculation>> PayHeadCommanUpdate(List<PayHeadCalculation> payHeadCalculations)
+        public async Task<PayHeadCalculation> CreatePayHeadOnUpdate(PayHeadCalculation payHeadCalculationsList)
         {
-            foreach (var Data in payHeadCalculations)
-            {
+                var result = await _SD_NemoDbContext.AddAsync(payHeadCalculationsList);
+                _SD_NemoDbContext.SaveChanges();
 
-                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                return payHeadCalculationsList;
+        }
+
+        public async Task<PayHeadCalculation> PayHeadCommanUpdate(PayHeadCalculation payHeadCalculations)
+        {
+
+                _SD_NemoDbContext.Entry(payHeadCalculations).State = EntityState.Modified;
                 await _SD_NemoDbContext.SaveChangesAsync();
-            }
-            return payHeadCalculations;
+                return payHeadCalculations;
 
 
         }
 
 
-        //public async Task<PayHeadCalculation> PayHeadCommanUpdate(PayHeadCalculation payHeadCalculation)
-        //{
-        //    _SD_NemoDbContext.Entry(payHeadCalculation).State = EntityState.Modified;
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //    return payHeadCalculation;
-        //}
-
+     
 
         public List<PayHeadCalculation> PayHeadCommanByDetailId(Guid guidPayHeadDetailId)
         {
 
-            return _SD_NemoDbContext.PayHeadCalculations.Where(x => x.PayHeadDetailId == guidPayHeadDetailId).Include(D => D.PayHeadDetail).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).Include(Ph => Ph.PayHead).Include(C => C.CustomFormula).ToList();
+            return _SD_NemoDbContext.PayHeadCalculations.Where(x => x.PayHeadDetailId == guidPayHeadDetailId).Include(D => D.PayHeadDetail).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).Include(Ph => Ph.PayHead).ToList();
 
            
 

@@ -48,26 +48,49 @@ namespace SD.Nemo.WebAPI.Controllers
         //payheadCommanUpdate......................x...........................................x....................................x.....................................x..x
 
 
+        //[HttpPut("PayHeadCommanUpdate")]
+        //public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
+        //{
+
+        //  //  foreach (var data in payHeadCommonDto)
+        //  //  {
+        //   //     var Id = data.PayHeadCalculationId;
+
+
+        //        if (payHeadCommonDto.payHeadDto.PayHeadId == null  || !ModelState.IsValid)
+        //        {
+        //            return BadRequest();
+        //        }
+        //    }
+        //    await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
+        //    return NoContent();
+
+        //}
+
         [HttpPut("PayHeadCommanUpdate")]
         public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
         {
-
-            foreach (var data in payHeadCommonDto.payHeadCalculationDtos)
+            foreach (var data in payHeadCommonDto.payHeadDetailDto)
             {
-                var Id = data.PayHeadCalculationId;
+                var PayHeadDetailId = data.PayHeadDetailId;
+                var payheadcalculation = data.payHeadCalculationDtos;
 
 
-                if (payHeadCommonDto.payHeadDto.PayHeadId == null && payHeadCommonDto.payHeadDetailDto.PayHeadDetailId == null && Id == null || !ModelState.IsValid)
+                foreach (var PayheadCalculationId in payheadcalculation)
                 {
-                    return BadRequest();
+                    var Id = PayheadCalculationId.PayHeadCalculationId;
+
+
+                    if (payHeadCommonDto.payHeadDto.PayHeadId == null && Id == null && PayHeadDetailId == null || !ModelState.IsValid)
+                    {
+                        return BadRequest();
+                    }
                 }
             }
             await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
             return NoContent();
 
         }
-
-
 
 
 

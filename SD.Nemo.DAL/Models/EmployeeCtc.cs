@@ -20,7 +20,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(PayHeadTemplateId))]
         public PayHeadTemplate PayHeadTemplate { get; set; }
         public Guid EmployeeId { get; set; }
-           
+
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public DateTime EffectiveDate { get; set; }
@@ -33,6 +33,8 @@ namespace SD_Nemo_API.Data
 
         //    public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //    public virtual PayHeadTemplate? GuidPayHeadTemplate { get; set; }
-        public virtual ICollection<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
+
+
+       public virtual ICollection<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
     }
 }
