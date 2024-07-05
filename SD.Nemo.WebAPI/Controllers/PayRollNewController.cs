@@ -20,24 +20,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         ///payheadcomman.........................x......................................x.....................................x........................................x....................x
 
-        //[HttpPost("CreatePayHeadAndDetailCommon")]
-        //public async Task<IActionResult> CreatePayHeadAndDetailCommon([FromBody] PayHeadCommonDto obj_PayHeadCommanDto)
-        //{
-        //    if (obj_PayHeadCommanDto == null || !ModelState.IsValid)
-        //        return BadRequest();
-        //    var result = await _PayRollNew_BL.CreatePayHeadAndDetailCommon(obj_PayHeadCommanDto);
-
-
-        //    if (!result.IsSuccessfulPayHead)
-        //    {
-
-        //        return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
-        //    }
-
-        //    return StatusCode(200);
-
-        //}
-
+      
         [HttpPost("CreatePayHeadCommon")]
         public async Task<IActionResult> CreatePayHeadCommon([FromBody] PayHeadCommonDto obj_PayHeadCommonDto)
         {
