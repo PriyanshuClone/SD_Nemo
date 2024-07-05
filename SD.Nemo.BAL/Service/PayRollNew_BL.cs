@@ -68,67 +68,37 @@ namespace SD.Nemo.BAL.Service
 
         //}
 
-        public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommonDto)
+        //new create payhead Comman Code .............................x...................................x....................................x........................................x
+        public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommanDto)
         {
-            var payHead = _mapper.Map<PayHead>(obj_PayHeadCommonDto.payHeadDto);
-            var payHeadDetail = _mapper.Map<PayHeadDetail>(obj_PayHeadCommonDto.payHeadDetailDto);
-            var payHeadCalculationLList = _mapper.Map<IEnumerable<PayHeadCalculation>>(obj_PayHeadCommonDto.payHeadCalculationDtos);
+            var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto.payHeadDto);
+            var payHeadDetailList = _mapper.Map<List<PayHeadDetail>>(obj_PayHeadCommanDto.payHeadDetailDto);
 
+            var resultsPayHead = await _PayHead_DL.CreatePayHeadCommon(payHead);
+            var resultsPayHeaddetail = await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadDetailList);
 
-
-            var resultspayHead = await _PayHead_DL.CreatePayHeadCommon(payHead);
-            payHeadDetail.PayHeadId = resultspayHead.PayHeadId;
-            var resultspayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadDetail);
-
-
-            foreach (var data in payHeadCalculationLList)
+            foreach (var data in obj_PayHeadCommanDto.payHeadDetailDto)
             {
-                //data.PayHeadId = resultspayHead.PayHeadId;
-                data.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
+                var payHeadCalculation = data.payHeadCalculationDtos;
+                var payHeadCalculationList = _mapper.Map<List<PayHeadCalculation>>(payHeadCalculation);
+
+
+                var resultDetail = resultsPayHeaddetail
+                    .FirstOrDefault(x => x.PayHeadDetailId == data.PayHeadDetailId);
+
+                foreach (var DataPayHeadCalculation in payHeadCalculationList)
+                {
+                    if (resultDetail != null)
+                    {
+                        DataPayHeadCalculation.PayHeadDetailId = resultDetail.PayHeadDetailId;
+                    }
+                }
+
+                var resultesPayHeadCalculationList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationList);
             }
-            var resultespayHeadCalculationList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationLList.ToList());
-
-
-            PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
-            if (resultspayHead != null || resultspayHeadDetail != null || resultespayHeadCalculationList != null)
-            {
-                payHeadResponse.IsSuccessfulPayHead = true;
-            }
-            else
-            {
-                payHeadResponse.Errors = new List<string>();
-            }
-            return payHeadResponse;
-
-        }
-
-
-
-
-        ///payheadcommanuodate...................x.........................................x...........................................x.................................x
-
-
-        public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto payHeadCommonDto)
-        {
-            var payHead = _mapper.Map<PayHead>(payHeadCommonDto.payHeadDto);
-            var payHeadDetail = _mapper.Map<PayHeadDetail>(payHeadCommonDto.payHeadDetailDto);
-            var payHeadCalculationLList = _mapper.Map<IEnumerable<PayHeadCalculation>>(payHeadCommonDto.payHeadCalculationDtos);
-
-            var resultpayHead = await _PayHead_DL.PayHeadCommanUpdate(payHead);
-            payHeadDetail.PayHeadId = resultpayHead.PayHeadId;
-            var resultspayHeadDetail = await _PayHeadDetail_DL.PayHeadCommanUpdate(payHeadDetail);
-
-            foreach (var data in payHeadCalculationLList)
-            {
-                //data.PayHeadId = resultpayHead.PayHeadId;
-                data.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
-            }
-
-            var resultespayHeadCalculationLList = await _PayHeadCalculation_DL.PayHeadCommanUpdate(payHeadCalculationLList.ToList());
-
 
             PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto();
-            if (resultpayHead != null || resultspayHeadDetail != null || resultespayHeadCalculationLList != null)
+            if (resultsPayHead != null)
             {
                 payHeadResponseDto.IsSuccessfulPayHead = true;
             }
@@ -138,6 +108,174 @@ namespace SD.Nemo.BAL.Service
             }
             return payHeadResponseDto;
         }
+
+
+
+        //new create payhead Comman Code end .............................x...................................x....................................x........................................x
+
+
+        //public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommonDto)
+        //{
+        //    var payHead = _mapper.Map<PayHead>(obj_PayHeadCommonDto.payHeadDto);
+        //    var payHeadDetail = _mapper.Map<PayHeadDetail>(obj_PayHeadCommonDto.payHeadDetailDto);
+        //    var payHeadCalculationLList = _mapper.Map<IEnumerable<PayHeadCalculation>>(obj_PayHeadCommonDto.payHeadCalculationDtos);
+
+
+
+        //    var resultspayHead = await _PayHead_DL.CreatePayHeadCommon(payHead);
+        //    payHeadDetail.PayHeadId = resultspayHead.PayHeadId;
+        //    var resultspayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadDetail);
+
+
+        //    foreach (var data in payHeadCalculationLList)
+        //    {
+        //        //data.PayHeadId = resultspayHead.PayHeadId;
+        //        data.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
+        //    }
+        //    var resultespayHeadCalculationList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationLList.ToList());
+
+
+        //    PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
+        //    if (resultspayHead != null || resultspayHeadDetail != null || resultespayHeadCalculationList != null)
+        //    {
+        //        payHeadResponse.IsSuccessfulPayHead = true;
+        //    }
+        //    else
+        //    {
+        //        payHeadResponse.Errors = new List<string>();
+        //    }
+        //    return payHeadResponse;
+
+        //}
+
+
+
+
+        ///payheadcommanuodate...................x.........................................x...........................................x.................................x
+
+        //new code ...................................................x..........................................................................x
+
+        public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto obj_PayHeadCommanDto)
+        {
+            var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto.payHeadDto);
+            var resultsPayHead = await _PayHead_DL.PayHeadCommanUpdate(payHead);
+
+            var PayheadId = resultsPayHead.PayHeadId;
+
+            // Get existing detail  from the database
+            List<PayHeadDetail> PayHeadDetailfromdb = _PayHeadDetail_DL.PayHeadDetailList(PayheadId);
+
+            foreach (var dataDetail in obj_PayHeadCommanDto.payHeadDetailDto)
+            {
+                var payHeadDetailList = _mapper.Map<PayHeadDetail>(dataDetail);
+                List<Guid> result = PayHeadDetailfromdb.Select(x => x.PayHeadDetailId).ToList();
+                Guid IDFORmatch = dataDetail.PayHeadDetailId;
+
+                if (dataDetail.PayHeadDetailId == Guid.Empty || !result.Contains(IDFORmatch))
+                {
+                    // Insert new detail
+                    dataDetail.PayHeadId = PayheadId;
+                    var resultsPayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadDetailList);
+
+
+
+                    // Insert calculation
+                    foreach (var DataPayHeadCalculation in dataDetail.payHeadCalculationDtos)
+                    {
+                        var payHeadCalculationList = _mapper.Map<PayHeadCalculation>(DataPayHeadCalculation);
+
+                        
+                        DataPayHeadCalculation.PayHeadDetailId = resultsPayHeadDetail.PayHeadDetailId;
+                       
+
+                        await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
+                    }
+                }
+                else
+                {
+                    // Update existing Detail
+                    var existingMapping = PayHeadDetailfromdb.FirstOrDefault(x => x.PayHeadDetailId == dataDetail.PayHeadDetailId);
+                    if (existingMapping != null)
+                    {
+
+                        dataDetail.PayHeadId = PayheadId;
+
+                        _mapper.Map(dataDetail, existingMapping); // Map changes to the existing entity
+                        await _PayHeadDetail_DL.PayHeadCommanUpdate(existingMapping);
+
+
+                        // Update or insert calculation
+                        foreach (var DataPayHeadCalculation in dataDetail.payHeadCalculationDtos)
+                        {
+                            var payHeadCalculationList = _mapper.Map<PayHeadCalculation>(DataPayHeadCalculation);
+
+                           
+                            DataPayHeadCalculation.PayHeadDetailId = existingMapping.PayHeadDetailId;
+                          
+                            if (DataPayHeadCalculation.PayHeadCalculationId == Guid.Empty)
+                            {
+                                await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
+                            }
+                            else
+                            {
+                                await _PayHeadCalculation_DL.PayHeadCommanUpdate(payHeadCalculationList);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Delete detail and calculation not present in the request
+            foreach (var PayHeadDetailData in PayHeadDetailfromdb)
+            {
+                if (!obj_PayHeadCommanDto.payHeadDetailDto.Any(m => m.PayHeadDetailId == PayHeadDetailData.PayHeadDetailId))
+                {
+                    await _PayHeadDetail_DL.DeletePayHeadDetail(PayHeadDetailData.PayHeadDetailId);
+                }
+            }
+
+            PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto
+            {
+                IsSuccessfulPayHead = resultsPayHead != null,
+                Errors = resultsPayHead == null ? new List<string>() : null
+            };
+
+            return payHeadResponseDto;
+        }
+
+
+        //new code end ...................................................x..........................................................................x
+
+        //public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto payHeadCommonDto)
+        //{
+        //    var payHead = _mapper.Map<PayHead>(payHeadCommonDto.payHeadDto);
+        //    var payHeadDetail = _mapper.Map<PayHeadDetail>(payHeadCommonDto.payHeadDetailDto);
+        //    var payHeadCalculationLList = _mapper.Map<IEnumerable<PayHeadCalculation>>(payHeadCommonDto);
+
+        //    var resultpayHead = await _PayHead_DL.PayHeadCommanUpdate(payHead);
+        //    payHeadDetail.PayHeadId = resultpayHead.PayHeadId;
+        //    var resultspayHeadDetail = await _PayHeadDetail_DL.PayHeadCommanUpdate(payHeadDetail);
+
+        //    foreach (var data in payHeadCalculationLList)
+        //    {
+        //        //data.PayHeadId = resultpayHead.PayHeadId;
+        //        data.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
+        //    }
+
+        //    var resultespayHeadCalculationLList = await _PayHeadCalculation_DL.PayHeadCommanUpdate(payHeadCalculationLList.ToList());
+
+
+        //    PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto();
+        //    if (resultpayHead != null || resultspayHeadDetail != null || resultespayHeadCalculationLList != null)
+        //    {
+        //        payHeadResponseDto.IsSuccessfulPayHead = true;
+        //    }
+        //    else
+        //    {
+        //        payHeadResponseDto.Errors = new List<string>();
+        //    }
+        //    return payHeadResponseDto;
+        //}
 
 
 

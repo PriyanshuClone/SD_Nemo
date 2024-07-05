@@ -10,8 +10,15 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IPayHeadDetail_DL
     {
-        Task<PayHeadDetail> CreatePayHeadCommon(PayHeadDetail payHeadDetail);
+        Task<List<PayHeadDetail>> CreatePayHeadCommon(List<PayHeadDetail> payHeadDetail);
+        Task<PayHeadDetail> CreatePayHeadOnUpdate(PayHeadDetail payHeadDetail);
+
         Task<PayHeadDetail> PayHeadCommanUpdate(PayHeadDetail payHeadDetail);
+
+        List<PayHeadDetail> PayHeadDetailList(Guid PayheadId);
+        Task<bool> DeletePayHeadDetail(Guid PayHeadDetailId);
+
+
 
 
     }

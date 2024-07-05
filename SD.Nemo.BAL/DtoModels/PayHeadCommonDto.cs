@@ -15,13 +15,12 @@ namespace SD.Nemo.BAL.DtoModels
 
         // PayHeadDetailId......................x.....................x......................x
 
-        public PayHeadDetailDto payHeadDetailDto { get; set; }
+        public IEnumerable<PayHeadDetailDto> payHeadDetailDto { get; set; }
 
 
-        //PayHeadCalculationId...........x..........................x...................................x.......................................x.....................x.....................x.....x
 
 
-        public IEnumerable<PayHeadCalculationDto> payHeadCalculationDtos { get; set; }
+        
 
 
 

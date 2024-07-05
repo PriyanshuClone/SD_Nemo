@@ -16,8 +16,7 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadCalculationId")]
         public Guid PayHeadCalculationId { get; set; }
-        public string CalculationType { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
+       
 
 
         public Guid? PayHeadId { get; set; }
@@ -29,11 +28,6 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(PayHeadDetailId))]
         public PayHeadDetail PayHeadDetail { get; set; }
-
-        public Guid? CustomFormulaId { get; set; }
-
-        //[ForeignKey(nameof(CustomFormulaId))]
-        public CustomFormula CustomFormula { get; set; }
 
         public int Status { get; set; }
     }

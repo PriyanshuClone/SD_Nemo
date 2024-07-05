@@ -21,11 +21,26 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
-        public async Task<PayHeadDetail> CreatePayHeadCommon(PayHeadDetail payHeadDetail)
+       
+
+
+        
+        public async Task<List<PayHeadDetail>> CreatePayHeadCommon(List<PayHeadDetail> payHeadDetails)
         {
-            var result = await _SD_NemoDbContext.AddAsync(payHeadDetail);
-            _SD_NemoDbContext.SaveChanges();
-            return payHeadDetail;
+            foreach (var Data in payHeadDetails)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return payHeadDetails;
+        }
+
+        public async Task<PayHeadDetail> CreatePayHeadOnUpdate(PayHeadDetail payHeadDetails)
+        {
+                var result = await _SD_NemoDbContext.AddAsync(payHeadDetails);
+                _SD_NemoDbContext.SaveChanges();
+                return payHeadDetails;
         }
 
 
@@ -35,6 +50,32 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return payHeadDetail;
         }
+
+
+        public List<PayHeadDetail> PayHeadDetailList(Guid PayheadId)
+        {
+
+            var result = _SD_NemoDbContext;
+            return result.PayHeadDetails.Where(X => X.PayHeadId == PayheadId).ToList();
+
+
+        }
+
+
+
+        public async Task<bool> DeletePayHeadDetail(Guid PayHeaddetailId)
+        {
+            var payheaddetailToDelet = await _SD_NemoDbContext.PayHeadDetails.FirstOrDefaultAsync(x => x.PayHeadDetailId == PayHeaddetailId);
+
+            var result = _SD_NemoDbContext.PayHeadDetails.Remove(payheaddetailToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+
 
     }
 }
