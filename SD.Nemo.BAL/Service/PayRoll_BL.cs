@@ -199,96 +199,74 @@ namespace SD.Nemo.BAL.Service
         }
 
         //new  update api start here ..............x.....................x....................................x................................x.......................................x............................x
-
-
+        //extend code..........................x..........................x...............................x...................................x...............................x
         public async Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto.payHeadTemplateDto);
             var resultsPayHeadTemplate = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplate);
 
-
             var PayheadtemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+
             // Get existing mappings and details from the database
             List<PayHeadTemplateMapping> PayHeadMappingfromdb = _PayRoll_DL.PayHeadTemplateMappingList(PayheadtemplateId);
 
-
             foreach (var dataMapping in obj_PayHeadCommanDto.payHeadTemplateMapping)
             {
-                var payHeadTemplateMappingList = _mapper.Map<List<PayHeadTemplateMapping>>(dataMapping);
-                List<Guid> result = PayHeadMappingfromdb.Select(X => X.PayHeadTemplateMappingId).ToList();
+                var payHeadTemplateMappingList = _mapper.Map<PayHeadTemplateMapping>(dataMapping);
+                List<Guid> result = PayHeadMappingfromdb.Select(x => x.PayHeadTemplateMappingId).ToList();
                 Guid IDFORmatch = dataMapping.PayHeadTemplateMappingId;
+
                 if (dataMapping.PayHeadTemplateMappingId == Guid.Empty || !result.Contains(IDFORmatch))
                 {
                     // Insert new mapping
-
                     dataMapping.PayHeadTemplateId = PayheadtemplateId;
+                    var resultsPayHeadTemplateMappings = await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateMappingList);
 
-                    var resultsPayHeadTemplateMappings = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateMappingList);
-
-                    var resultMapping = resultsPayHeadTemplateMappings
-                      .FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
+                   // var resultMapping = resultsPayHeadTemplateMappings.FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
 
 
-                    //insrt detail
+                    // Insert detail
                     foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
                     {
-                        var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(DataPayHeadDetail);
+                        var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
 
                         DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                        if (resultMapping != null)
-                        {
-                            DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
-                        }
+                      //  if (resultMapping != null)
+                       // {
+                            DataPayHeadDetail.PayHeadTemplateMappingId = resultsPayHeadTemplateMappings.PayHeadTemplateMappingId;
+                       // }
 
-                        var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateDetailList);
-
+                        await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateDetailList);
                     }
-
-
                 }
-
                 else
                 {
-
                     // Update existing mapping
                     dataMapping.PayHeadTemplateId = PayheadtemplateId;
-
                     var resultsPayHeadTemplateMappings = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingList);
 
-
-                    var resultMapping = resultsPayHeadTemplateMappings
-                       .FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
-
+                  //  var resultMapping = resultsPayHeadTemplateMappings.FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
 
                     // Update or insert details
-
                     foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
                     {
-                        var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(DataPayHeadDetail);
+                        var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
+
+                        DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+                       // if (resultMapping != null)
+                       // {
+                            DataPayHeadDetail.PayHeadTemplateMappingId = resultsPayHeadTemplateMappings.PayHeadTemplateMappingId;
+                       // }
 
                         if (DataPayHeadDetail.PayHeadTemplateDetailsId == Guid.Empty)
                         {
-                            DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                            if (resultMapping != null)
-                            {
-                                DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
-                            }
-                            var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateDetailList);
-
+                            await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateDetailList);
                         }
                         else
                         {
-                            DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                            if (resultMapping != null)
-                            {
-                                DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
-                            }
-                            var resultesPayHeadTemplateDetailList = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateDetailList);
-
+                            await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateDetailList);
                         }
-
                     }
-
                 }
             }
 
@@ -301,18 +279,129 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
+            PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto
+            {
+                IsSuccessPayHeadTemplate = resultsPayHeadTemplate != null,
+                Errors = resultsPayHeadTemplate == null ? new List<string>() : null
+            };
 
-            PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
-            if (resultsPayHeadTemplate != null)
-            {
-                payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
-            }
-            else
-            {
-                payHeadTemplateResponse.Errors = new List<string>();
-            }
             return payHeadTemplateResponse;
         }
+
+        //end code ..................................x.....................x.........................................x......................................................x
+
+        //public async Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
+        //{
+        //    var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto.payHeadTemplateDto);
+        //    var resultsPayHeadTemplate = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplate);
+
+
+        //    var PayheadtemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+        //    // Get existing mappings and details from the database
+        //    List<PayHeadTemplateMapping> PayHeadMappingfromdb = _PayRoll_DL.PayHeadTemplateMappingList(PayheadtemplateId);
+
+
+        //    foreach (var dataMapping in obj_PayHeadCommanDto.payHeadTemplateMapping)
+        //    {
+        //        var payHeadTemplateMappingList = _mapper.Map<PayHeadTemplateMapping>(dataMapping);
+        //        List<Guid> result = PayHeadMappingfromdb.Select(X => X.PayHeadTemplateMappingId).ToList();
+        //        Guid IDFORmatch = dataMapping.PayHeadTemplateMappingId;
+        //        if (dataMapping.PayHeadTemplateMappingId == Guid.Empty || !result.Contains(IDFORmatch))
+        //        {
+        //            // Insert new mapping
+
+        //            dataMapping.PayHeadTemplateId = PayheadtemplateId;
+
+        //            var resultsPayHeadTemplateMappings = await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateMappingList);
+
+        //            var resultMapping = resultsPayHeadTemplateMappings
+        //              .FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
+
+
+        //            //insrt detail
+        //            foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
+        //            {
+        //                var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
+
+        //                DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+        //                if (resultMapping != null)
+        //                {
+        //                    DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
+        //                }
+
+        //                var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateDetailList);
+
+        //            }
+
+
+        //        }
+
+        //        else
+        //        {
+
+        //            // Update existing mapping
+        //            dataMapping.PayHeadTemplateId = PayheadtemplateId;
+
+        //            var resultsPayHeadTemplateMappings = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingList);
+
+
+        //            var resultMapping = resultsPayHeadTemplateMappings
+        //               .FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
+
+
+        //            // Update or insert details
+
+        //            foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
+        //            {
+        //                var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
+
+        //                if (DataPayHeadDetail.PayHeadTemplateDetailsId == Guid.Empty)
+        //                {
+        //                    DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+        //                    if (resultMapping != null)
+        //                    {
+        //                        DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
+        //                    }
+        //                    var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateDetailList);
+
+        //                }
+        //                else
+        //                {
+        //                    DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
+        //                    if (resultMapping != null)
+        //                    {
+        //                        DataPayHeadDetail.PayHeadTemplateMappingId = resultMapping.PayHeadTemplateMappingId;
+        //                    }
+        //                    var resultesPayHeadTemplateDetailList = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateDetailList);
+
+        //                }
+
+        //            }
+
+        //        }
+        //    }
+
+        //    // Delete mappings and details not present in the request
+        //    foreach (var PayHeadMappingData in PayHeadMappingfromdb)
+        //    {
+        //        if (!obj_PayHeadCommanDto.payHeadTemplateMapping.Any(m => m.PayHeadTemplateMappingId == PayHeadMappingData.PayHeadTemplateMappingId))
+        //        {
+        //            await _PayRoll_DL.DeletePayHeadTemplateMapping(PayHeadMappingData.PayHeadTemplateMappingId);
+        //        }
+        //    }
+
+
+        //    PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
+        //    if (resultsPayHeadTemplate != null)
+        //    {
+        //        payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
+        //    }
+        //    else
+        //    {
+        //        payHeadTemplateResponse.Errors = new List<string>();
+        //    }
+        //    return payHeadTemplateResponse;
+        //}
 
 
 
@@ -369,13 +458,13 @@ namespace SD.Nemo.BAL.Service
         //mapping Api ..........................x......................x.......................x........................x.....................................x
 
 
-        public List<PayHeadTemplateMappingListDto> PayHeadTemplateMappingList(Guid PayheadtemplateId)
+        public List<PayHeadTemplateMappingDto> PayHeadTemplateMappingList(Guid PayheadtemplateId)
         {
             List<PayHeadTemplateMapping> PayHeadMappingfromdb = _PayRoll_DL.PayHeadTemplateMappingList(PayheadtemplateId);
 
 
-            List<PayHeadTemplateMappingListDto> payHeadTemplateMappingListDtos = _mapper.Map<List<PayHeadTemplateMappingListDto>>(PayHeadMappingfromdb);
-            return payHeadTemplateMappingListDtos;
+            List<PayHeadTemplateMappingDto> payHeadTemplateMappingDtos = _mapper.Map<List<PayHeadTemplateMappingDto>>(PayHeadMappingfromdb);
+            return payHeadTemplateMappingDtos;
         }
 
 

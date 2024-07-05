@@ -263,7 +263,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("PayHeadTemplateMappingList")]
-        public List<PayHeadTemplateMappingListDto> PayHeadTemplateMappingList(Guid PayheadtemplateId)
+        public List<PayHeadTemplateMappingDto> PayHeadTemplateMappingList(Guid PayheadtemplateId)
         {
             return _PayRoll_BL.PayHeadTemplateMappingList(PayheadtemplateId);
         }

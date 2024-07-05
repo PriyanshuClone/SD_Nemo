@@ -146,8 +146,26 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplateDto, PayHeadTemplate>();
             CreateMap<PayHeadTemplate, PayHeadTemplateDto>();
 
-            
 
+            CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>().ForMember(H => H.PayHeadTemplateMappingFiledResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateMappings));
+            CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>().ForMember(A => A.payheadTemplateDetailListResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateDetails));
+            CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
+
+
+            CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
+            CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateMapping>>();
+            CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateDetail>>();
+
+            //template testing
+            CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
+            CreateMap<PayHeadTemplateMappingDto, PayHeadTemplateMapping>();
+            CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
+
+
+            CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingDto>().ForMember(H => H.payHeadTemplateDetailsDto, M => M.MapFrom(S => S.PayHeadTemplateDetails));
+            CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
+
+            //testing end
 
             CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
@@ -156,28 +174,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingDto>();
 
 
-
-            //CreateMap<PayHeadTemplateDetail, PayHeadTemplateFeildResponseDto>();
-
-            CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
-            CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateMapping>>();
-            CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateDetail>>();
-
-
-
-
-
-
-            //  CreateMap<PayHeadTemplate, PayHeadTemplateDto>().ForMember(H => H.payHeadTemplateMappingDtos, M => M.MapFrom(S => S.PayHeadTemplateMappings));
-            // CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingDto>().ForMember(A => A.payHeadTemplateDetailDtos, M => M.MapFrom(S => S.PayHeadTemplateDetails));
-            //  CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
-
-           // PayHeadTemplateCommanResponseDto
-
-              CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>().ForMember(H => H.PayHeadTemplateMappingFiledResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateMappings));
-            CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>().ForMember(A => A.payheadTemplateDetailListResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateDetails));
-            CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
-
+             
 
             CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();
             CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
