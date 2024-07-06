@@ -11,33 +11,32 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PayHeadFieldResponseList
     {
-        public Guid PayHeadCalculationId { get; set; }
-        public string CalculationType { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
-        public Guid? PayHeadId { get; set; }
-        public PayHead PayHead { get; set; }
-        public Guid PayHeadDetailId { get; set; }
-        public PayHeadDetail PayHeadDetail { get; set; }
-        public Guid? CustomFormulaId { get; set; }
-        public CustomFormula CustomFormula { get; set; }
+        public Guid PayHeadId { get; set; }
+        public string PayHeadName { get; set; } = null!;
+        public string? PayHeadDisplayName { get; set; }
+        public string PayHeadFrequency { get; set; } = null!;
+
+
+        public string PayHeadType { get; set; } = null!;
+        public string? EligibilityMaxSalaryLimit { get; set; }
+        public string? EligibilityMinSalaryLimit { get; set; }
+        public string? MinSalaryAmt { get; set; }
+        public string? MaxSalaryAmt { get; set; }
+        public string? PayHeadMaxAmount { get; set; }
+        public string? IsIncludeInCTC { get; set; }
+        public string? IsOverrideAtCompanyLevel { get; set; }
+        public string PayHeadMaxSalaryAmountAsPerCompany { get; set; } = null!;
+
+        public string? IsOverrideAtEmployeeLevel { get; set; }
+        public string? PayHeadMaxSalaryAmountEmployee { get; set; }
+
+        public Guid PayHeadGroupId { get; set; }
+
+        [ForeignKey(nameof(PayHeadGroupId))]
+        public PayHeadGroup PayHeadGroup { get; set; }
         public int Status { get; set; }
 
+        public ICollection<PayHeadDetailFieldDto> payHeadDetailFieldDtos { get; set; }
 
-
-
-
-        //public Guid PayHeadCalculationId { get; set; }
-        //public string CalculationType { get; set; } = null!;
-        //public string PayHeadValue { get; set; } = null!;
-
-        //public Guid CustomFormulaId { get; set; }
-        //public CustomFormula CustomFormula { get; set; }
-        //public Guid PayHeadDetailId { get; set; }
-        //public PayHeadDetail PayHeadDetail { get; set; }
-        //public Guid PayHeadId { get; set; }
-        //public PayHead PayHead { get; set; }
-
-
-        //public int Status { get; set; }
     }
 }

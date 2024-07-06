@@ -100,13 +100,15 @@ namespace SD.Nemo.DAL.Repositories
 
         
 
-        public List<PayHeadCalculation> PayHeadCalculationList()
+        public List<PayHead> PayHeadCommanList()
         {
             //var result = _SD_NemoDbContext;
-            return _SD_NemoDbContext.PayHeadCalculations.Include(D => D.PayHeadDetail).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).Include(Ph => Ph.PayHead).ToList();
+            return _SD_NemoDbContext.PayHeads
+                .Include(G => G.PayHeadGroup)
+                .Include(D => D.PayHeadDetails).ThenInclude(P => P.PayHeadCalculations).ThenInclude(G => G.PayHead).ThenInclude(Ph => Ph.PayHeadGroup).ToList();
         }
 
-
+        
 
         /// Payheadtemplate................x................................x.......................x
 

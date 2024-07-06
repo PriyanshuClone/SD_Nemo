@@ -34,5 +34,22 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+
+        public List<PayHead> PayHeadCommanById(Guid guidPayHeadId)
+        {
+
+            return _SD_NemoDbContext.PayHeads.Where(x => x.PayHeadId == guidPayHeadId)
+                .Include (G => G.PayHeadGroup)
+                .Include(D => D.PayHeadDetails).ThenInclude(P => P.PayHeadCalculations).ThenInclude(G => G.PayHead).ThenInclude(Ph => Ph.PayHeadGroup).ToList();
+
+
+
+        }
+
+
+
+
     }
 }

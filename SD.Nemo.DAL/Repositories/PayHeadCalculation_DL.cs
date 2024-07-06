@@ -51,14 +51,7 @@ namespace SD.Nemo.DAL.Repositories
 
      
 
-        public List<PayHeadCalculation> PayHeadCommanByDetailId(Guid guidPayHeadDetailId)
-        {
-
-            return _SD_NemoDbContext.PayHeadCalculations.Where(x => x.PayHeadDetailId == guidPayHeadDetailId).Include(D => D.PayHeadDetail).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup).Include(Ph => Ph.PayHead).ToList();
-
-           
-
-        }
+       
 
     }
 }
