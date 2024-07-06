@@ -48,24 +48,7 @@ namespace SD.Nemo.WebAPI.Controllers
         //payheadCommanUpdate......................x...........................................x....................................x.....................................x..x
 
 
-        //[HttpPut("PayHeadCommanUpdate")]
-        //public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
-        //{
-
-        //  //  foreach (var data in payHeadCommonDto)
-        //  //  {
-        //   //     var Id = data.PayHeadCalculationId;
-
-
-        //        if (payHeadCommonDto.payHeadDto.PayHeadId == null  || !ModelState.IsValid)
-        //        {
-        //            return BadRequest();
-        //        }
-        //    }
-        //    await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
-        //    return NoContent();
-
-        //}
+      
 
         [HttpPut("PayHeadCommanUpdate")]
         public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
@@ -96,33 +79,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpGet("PayHeadCommanById")]
 
-
-
-        //[HttpPut("PayHeadCommanUpdate")]
-        //public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
-        //{
-        //    if (payHeadCommonDto.payHeadDto.PayHeadId == null && payHeadCommonDto.payHeadDetailDto.PayHeadDetailId == null  || !ModelState.IsValid)
-        //    {
-        //        return BadRequest();
-        //    }
-        //    await _PayRollNew_BL.PayHeadCommanUpdate(payHeadCommonDto);
-        //    return NoContent();
-        //}
-
-
-
-        [HttpGet("PayHeadCommanByDetailId")]
-
-        public List<PayHeadFieldResponseList> PayHeadCommanByDetailId(Guid guidPayHeadDetailId)
+        public List<PayHeadFieldResponseList> PayHeadCommanById(Guid guidPayHeadId)
 
         {
-            return _PayRollNew_BL.PayHeadCommanByDetailId(guidPayHeadDetailId);
-            //if (payheadCaCulationDto == null)
-            //{
-            //    return NotFound("invalid Id");
-            //}
-            //return (payheadCaCulationDto);
+            return _PayRollNew_BL.PayHeadCommanById(guidPayHeadId);
+           
         }
 
 

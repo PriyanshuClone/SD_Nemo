@@ -144,10 +144,10 @@ namespace SD.Nemo.WebAPI.Controllers
         ////payheadCalculation.................x..................................x..................................x................................x...................x
 
 
-        [HttpGet("PayHeadCalculationList")]
-        public List<PayHeadFieldResponseList> PayHeadCalculationList()
+        [HttpGet("PayHeadCommanList")]
+        public List<PayHeadFieldResponseList> PayHeadCommanList()
         {
-            return _PayRoll_BL.PayHeadCalculationList();
+            return _PayRoll_BL.PayHeadCommanList();
         }
 
 

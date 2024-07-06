@@ -36,7 +36,8 @@ namespace SD_Nemo_API.Data
         public PayHeadGroup PayHeadGroup { get; set; }
         public int Status { get; set; }
 
+        public virtual ICollection<PayHeadDetail> PayHeadDetails { get; set; }
 
-       
+
     }
 }

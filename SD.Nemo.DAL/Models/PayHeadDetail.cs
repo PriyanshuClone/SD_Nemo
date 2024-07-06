@@ -40,6 +40,9 @@ namespace SD_Nemo_API.Data
         //public int Status { get; set; }
 
 
+        public virtual ICollection<PayHeadCalculation> PayHeadCalculations { get; set; }
+
+
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
         //public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }
         //public virtual ICollection<TblEmployeePfDetail> TblEmployeePfDetails { get; set; }
