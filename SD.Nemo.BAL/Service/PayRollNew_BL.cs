@@ -35,38 +35,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        ///CreatePayHeadAndDetailCommon..................x...................................x..........................................x.....................................x
 
 
-        //public async Task<PayHeadResponseDto> CreatePayHeadAndDetailCommon(PayHeadCommonDto obj_PayHeadCommonDto)
-        //{
-        //    var payHead = _mapper.Map<PayHead>(obj_PayHeadCommonDto);
-        //    var payHeadDetail = _mapper.Map<PayHeadDetail>(obj_PayHeadCommonDto);
-        //    var payHeadCalculation = _mapper.Map<PayHeadCalculation>(obj_PayHeadCommonDto);
-
-
-
-        //    var resultpayHead = await _PayHead_DL.CreatePayHeadAndDetailCommon(payHead);
-        //    payHeadDetail.PayHeadId = resultpayHead.PayHeadId;
-        //    var resultspayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadAndDetailCommon(payHeadDetail);
-        //    payHeadCalculation.PayHeadId = obj_PayHeadCommonDto.PayHeadCalculationId;
-        //    payHeadCalculation.PayHeadDetailId = resultspayHeadDetail.PayHeadDetailId;
-        //    var resultspayHeadCalCulation = await _PayHeadCalculation_DL.CreatePayHeadAndDetailCommon(payHeadCalculation);
-
-
-
-        //    PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto();
-        //    if (resultpayHead != null || resultspayHeadDetail != null || resultspayHeadCalCulation != null)
-        //    {
-        //        payHeadResponseDto.IsSuccessfulPayHead = true;
-        //    }
-        //    else
-        //    {
-        //        payHeadResponseDto.Errors = new List<string>();
-        //    }
-        //    return payHeadResponseDto;
-
-        //}
+      
 
         //new create payhead Comman Code .............................x...................................x....................................x........................................x
         public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommanDto)
