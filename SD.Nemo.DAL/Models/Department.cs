@@ -18,7 +18,7 @@ namespace SD_Nemo_API.Data
         [Column("DepartmentId")]
         public Guid Id { get; set; }
         public string DepartmentName { get; set; } = null!;
-        public int DepartmentCode { get; set; }
+        public string DepartmentCode { get; set; }
         public string? Description { get; set; }
         public int Status { get; set; }
         //public DateTime RecordInsertedOn { get; set; }

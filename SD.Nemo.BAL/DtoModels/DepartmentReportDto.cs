@@ -10,6 +10,6 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid Id { get; set; }
         public string DepartmentName { get; set; } = null!;
-        public int DepartmentCode { get; set; }
+        public string DepartmentCode { get; set; }
     }
 }
