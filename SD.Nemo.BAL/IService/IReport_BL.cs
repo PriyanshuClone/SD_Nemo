@@ -15,8 +15,10 @@ namespace SD.Nemo.BAL.IService
        // List<EmployeeBasicDetailReportDto> TableReportList();
 
         List<TableNameDto> TableReportList();
+      
 
 
+        Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
 
     }
 }

@@ -37,17 +37,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //[HttpGet("TableReportList")]
-        //public List<EmployeeBasicDetailReportDto> TableReportList()
-        //{
-        //    return _Report_BL.TableReportList();
-        //}
+       
 
 
         [HttpGet("TableReportList")]
         public List<TableNameDto> TableReportList()
         {
             return _Report_BL.TableReportList();
+        }
+
+
+       
+
+        [HttpGet]
+        [Route("GetAllTableColumns")]
+        public async Task<IActionResult> GetAllTableColumns()
+        {
+            var columns = await _Report_BL.GetAllTableColumnsAsync();
+            return Ok(columns);
         }
 
 

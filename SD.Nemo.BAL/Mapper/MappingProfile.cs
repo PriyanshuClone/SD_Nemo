@@ -39,6 +39,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
             CreateMap<EmployeeBasicDetail, EmployeeDetailsRequestDto>();
+            CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
+
 
 
             CreateMap<AddressDetailRequestDto, AddressDetail>();
@@ -319,7 +321,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<DesignationReportDto, Designation>();
             CreateMap<Designation, DesignationReportDto>();
 
-            CreateMap<EmployeeReportDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeBasicDetail, EmployeeReportDto>();
             CreateMap<EmployeeBasicDetail, DesignationReportDto>();
 
 
