@@ -15,5 +15,10 @@ namespace SD.Nemo.DAL.IRepositories
         List<string> TableReportList();
 
 
+       
+
+        Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
+
+
     }
 }
