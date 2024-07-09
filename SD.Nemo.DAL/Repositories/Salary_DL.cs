@@ -23,10 +23,11 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
+                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
                 .Include(bd => bd.EmployeeBankDetails)
                 .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
-                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
-                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan).ToList();
+                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan)
+                .ToList();
         }
 
         public async Task<Salary> CreateSalary(Salary salary)

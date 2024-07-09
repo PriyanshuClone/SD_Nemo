@@ -23,10 +23,14 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid EmployeeId { get; set; }
 
-        public Guid LoanId { get; set; }
+        
         //[Precision(18, 2)]
        
         public int? Remarks { get; set; }
+
+        public Guid LoanId { get; set; }
+
+        public Loan Loan { get; set; }
 
     }
 }

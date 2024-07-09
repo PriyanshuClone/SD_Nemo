@@ -863,8 +863,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("EmployeeCtcId");
 
-                    b.HasIndex("EmployeeId")
-                        .IsUnique();
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("PayHeadTemplateId");
 
@@ -3604,8 +3603,8 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtc", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithOne("EmployeeCtcs")
-                        .HasForeignKey("SD_Nemo_API.Data.EmployeeCtc", "EmployeeId")
+                        .WithMany("EmployeeCtcs")
+                        .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -4319,8 +4318,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeContactDetails");
 
-                    b.Navigation("EmployeeCtcs")
-                        .IsRequired();
+                    b.Navigation("EmployeeCtcs");
 
                     b.Navigation("EmployeeEducationDetails");
 

@@ -71,7 +71,7 @@ namespace SD_Nemo_API.Data
         //public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }
         public virtual ICollection<EmployeeBankDetail> EmployeeBankDetails { get; set; }
         public virtual ICollection<EmployeeAttendance> EmployeeAttendances { get; set; }
-        public virtual EmployeeCtc EmployeeCtcs { get; set; }
+        public virtual ICollection<EmployeeCtc> EmployeeCtcs { get; set; }
         public virtual ICollection<EmployeeEducationDetail> EmployeeEducationDetails { get; set; }
         //public virtual ICollection<TblEmployeeEsiDetail> TblEmployeeEsiDetails { get; set; }
         public virtual ICollection<EmployeeFamilyDetail> EmployeeFamilyDetails { get; set; }
