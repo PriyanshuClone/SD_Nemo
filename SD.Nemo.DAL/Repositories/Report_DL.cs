@@ -53,34 +53,6 @@ namespace SD.Nemo.DAL.Repositories
         //}     
 
 
-        //public List<string> GetTableNames()
-        //{
-        //    var tableNames = _SD_NemoDbContext.Database.SqlQuery<string>("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE' AND TABLE_CATALOG = SD_Nemo_DB ").ToList();
-        //    return tableNames;
-        //}
-
-
-
-        //public List<EmployeeBasicDetail> TableReportList(string tableName)
-        //{
-        //    // Use reflection to get the table dynamically based on the table name
-        //    var result = _SD_NemoDbContext;
-        //    var entityType = result.Model.GetEntityTypes().FirstOrDefault(t => t.GetTableName() == tableName);
-
-        //    if (entityType == null)
-        //    {
-        //        throw new ArgumentException($"Table '{tableName}' does not exist in the database.");
-        //    }
-
-        //    var query = result.Set(entityType.ClrType).AsQueryable();
-
-        //    return query.Cast<EmployeeBasicDetail>().ToList();
-        //}
-
-
-
-
-
         public List<string> TableReportList()
         {
             var tableNames = _SD_NemoDbContext.Model.GetEntityTypes()
@@ -89,5 +61,44 @@ namespace SD.Nemo.DAL.Repositories
             return tableNames;
         }
 
+
+
+       
+
+       
+
+
+        public async Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync()
+        {
+            var columnData = new Dictionary<string, List<string>>();
+            var tables = _SD_NemoDbContext.Model.GetEntityTypes()
+                             .Select(t => t.GetTableName())
+                             .Distinct()
+                             .ToList();
+
+            using (var connection = _SD_NemoDbContext.Database.GetDbConnection())
+            {
+                await connection.OpenAsync();
+
+                foreach (var table in tables)
+                {
+                    var command = connection.CreateCommand();
+                    command.CommandText = $"SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '{table}'";
+
+                    var columns = new List<string>();
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            columns.Add(reader.GetString(0));
+                        }
+                    }
+
+                    columnData.Add(table, columns);
+                }
+            }
+
+            return columnData;
+        }
     }
 }
