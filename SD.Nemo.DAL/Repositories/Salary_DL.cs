@@ -23,10 +23,10 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
-                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails).ThenInclude(P => P.PayHead)
+                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(bd => bd.EmployeeBankDetails)
                 .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
-                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan)
+                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .ToList();
         }
 
