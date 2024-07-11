@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.DtoModels
 {
-    public class EmployeeDetailsRequestDto
+    public class SalaryEmployeeDetailsFieldDto
     {
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
@@ -26,7 +26,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         // Employee Ctc
 
-        public ICollection<EmployeeCtcRequestDtoForSalary> EmployeeCtcRequestDtoForSalarys { get; set; }
+        public ICollection<SalaryEmployeeCtcFieldDto> SalaryEmployeeCtcFieldDtos { get; set; }
 
         // Employee Bank Details
 
@@ -38,8 +38,8 @@ namespace SD.Nemo.BAL.DtoModels
         public ICollection<EmployeeAttendanceDto> EmployeeAttendanceDtos { get; set; }
 
         //EmployeeLoanPayment
-
-        public ICollection<EmployeeLoanPaymentDto> EmployeeLoanPaymentDtos { get; set; }
+        
+        public ICollection<SalaryLoanPaymentFieldDto> SalaryLoanPaymentFieldDtos { get; set; }
 
     }
 }

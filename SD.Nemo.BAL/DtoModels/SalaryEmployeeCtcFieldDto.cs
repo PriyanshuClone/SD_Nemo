@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.DtoModels
 {
-    public class EmployeeCtcRequestDtoForSalary
+    public class SalaryEmployeeCtcFieldDto
     {
 
         [Key]
@@ -17,7 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime EffectiveDate { get; set; }
         public decimal? CtcAmount { get; set; }
         public int Status { get; set; }
+        public ICollection<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailFeildResponseDtos { get; set; }
 
-        public ICollection<EmployeeCtcDetailRequestDto> EmployeeCtcDetailRequestDtos { get; set; }
     }
 }

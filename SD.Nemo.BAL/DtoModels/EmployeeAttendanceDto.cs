@@ -16,8 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid Id { get; set; }
 
         public Guid EmployeeId { get; set; }
-        //[ForeignKey(nameof(EmployeeId))]
-        //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+       
         public string? AttendanceMonth { get; set; }
         public int PresentDays { get; set; }
         public int AbsentDays { get; set; }
