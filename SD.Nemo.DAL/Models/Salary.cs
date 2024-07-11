@@ -31,7 +31,12 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeAttendanceId))]
         public EmployeeAttendance EmployeeAttendance { get; set; }
 
-       
+        public virtual ICollection<SalaryDetail> SalaryDetails { get; set; }
+        public virtual ICollection<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
+
+
+
+
 
 
     }

@@ -3,6 +3,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -62,10 +63,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-      
-
-
-
 
         public List<SalaryFieldResponseDto> SalaryList()
         {
@@ -83,11 +80,21 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<SalaryResponse> SalaryUpdate(SalaryDto salaryDto)
         {
-            Salary salary = _mapper.Map<Salary>(salaryDto);
+            var salary = _mapper.Map<Salary>(salaryDto);
+          
 
-            var result = await _Salary_DL.SalaryUpdate(salary);
+            var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDto.SalaryDetailDtos);
+            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryDto.SalaryLoanRecoveryDtos);
+
+
+
+            var resultsalary = await _Salary_DL.SalaryUpdate(salary);
+            var resultSalaryDetail = await _Salary_DL.SalaryUpdate(salaryDetailList);
+
+            var resultSalaryLoanRecovery = await _Salary_DL.SalaryUpdate(salaryLoanRecoveryList);
+         
             SalaryResponse salaryResponse = new SalaryResponse();
-            if (result != null)
+            if (resultsalary != null && resultSalaryDetail != null && resultSalaryLoanRecovery != null)
             {
                 salaryResponse.IsSuccessSalaryResponse = true;
             }
