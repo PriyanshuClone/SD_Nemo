@@ -37,15 +37,46 @@ namespace SD.Nemo.DAL.Repositories
             return salary;
         }
 
+
+        public async Task<List<SalaryDetail>> CreateSalary(List<SalaryDetail> salaryDetails)
+        {
+            foreach (var Data in salaryDetails)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return salaryDetails;
+        }
+
+
+        public async Task<List<SalaryLoanRecovery>> CreateSalary(List<SalaryLoanRecovery> salaryLoanRecoveries)
+        {
+            foreach (var Data in salaryLoanRecoveries)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return salaryLoanRecoveries;
+        }
+
+
+
+
+
+
         public List<Salary> SalaryList()
         {
             var result = _SD_NemoDbContext;
-            return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea =>Ea.EmployeeAttendance).ToList();
+            return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(Ea => Ea.EmployeeAttendance).ToList();
+
+           // return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea =>Ea.EmployeeAttendance).ToList();
         }
         public async Task<Salary> SalaryById(Guid guidSalaryId)
         {
 
-            var Salarydto = await _SD_NemoDbContext.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea => Ea.EmployeeAttendance).FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
+            var Salarydto = await _SD_NemoDbContext.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(Ea => Ea.EmployeeAttendance).FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
 
             return Salarydto;
 

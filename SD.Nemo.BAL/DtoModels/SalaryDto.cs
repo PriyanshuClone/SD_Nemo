@@ -14,19 +14,18 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid SalaryID { get; set; }
 
         public Guid? EmployeeId { get; set; }
-
+    
+        [Required]
         public string Month { get; set; }
-
         public Guid BranchId { get; set; }
-
         public Guid EmployeeAttendanceId { get; set; }
 
-        public Guid PayHeadId { get; set; }
 
-        public Guid EmployeeCtcDetailId { get; set; }
+        public IEnumerable<SalaryDetailDto> SalaryDetailDtos { get; set; }
 
-        public Guid EmployeeLoanRecoveryId { get; set; }
 
-        public decimal Amount { get; set; }
+        public IEnumerable<SalaryLoanRecoveryDto> SalaryLoanRecoveryDtos { get; set; }
+
+
     }
 }

@@ -30,7 +30,6 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid LoanId { get; set; }
 
-        public Loan Loan { get; set; }
 
     }
 }
