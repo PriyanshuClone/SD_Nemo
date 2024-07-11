@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 
@@ -61,9 +62,15 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("SalaryUpdate")]
         public async Task<ActionResult> SalaryUpdate([FromBody] SalaryDto salaryDto)
         {
-            if (salaryDto.SalaryID == null || !ModelState.IsValid)
+            foreach (var Salarydetail in salaryDto.SalaryDetailDtos )
             {
-                return BadRequest();
+                foreach (var SalaryLoanRecover in salaryDto.SalaryLoanRecoveryDtos)
+                {
+                    if (salaryDto.SalaryID == null && Salarydetail.SalaryDetailId == null && SalaryLoanRecover.SalaryLoanRecoveryId == null || !ModelState.IsValid)
+                    {
+                        return BadRequest();
+                    }
+                }
             }
             await _Salary_BL.SalaryUpdate(salaryDto);
             return NoContent();

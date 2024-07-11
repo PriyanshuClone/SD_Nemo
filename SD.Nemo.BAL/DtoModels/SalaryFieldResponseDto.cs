@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,9 +14,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid SalaryID { get; set; }
         public string Month { get; set; }
 
-        public decimal Amount { get; set; }
-
         public Guid? EmployeeId { get; set; }
+      
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
 
@@ -25,14 +25,10 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeAttendanceId { get; set; }
         public EmployeeAttendance EmployeeAttendance { get; set; }
 
-        public Guid PayHeadId { get; set; }
-        public PayHead PayHead { get; set; }
+        public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }
+        public ICollection<SalaryLoanRecoveryFieldDto> SalaryLoanRecoveryFieldDtos { get; set; }
 
-        public Guid EmployeeCtcDetailId { get; set; }
-        public EmployeeCtcDetail EmployeeCtcDetail { get; set; }
 
-        public Guid EmployeeLoanRecoveryId { get; set; }
-        public EmployeeLoanRecovery EmployeeLoanRecovery { get; set; }
 
 
     }

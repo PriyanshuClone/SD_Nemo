@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
@@ -66,17 +67,37 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+       
+
+
+
         public List<Salary> SalaryList()
         {
-            var result = _SD_NemoDbContext;
-            return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(Ea => Ea.EmployeeAttendance).ToList();
+            return _SD_NemoDbContext.Salaries
 
-           // return result.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(P => P.PayHead).Include(Ec => Ec.EmployeeCtcDetail).Include(El => El.EmployeeLoanRecovery).Include(Ea =>Ea.EmployeeAttendance).ToList();
+                 .Include(A => A.EmployeeAttendance)
+                .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+
+                .ToList();
         }
+
+
+
         public async Task<Salary> SalaryById(Guid guidSalaryId)
         {
 
-            var Salarydto = await _SD_NemoDbContext.Salaries.Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency).Include(Ea => Ea.EmployeeAttendance).FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
+            var Salarydto = await _SD_NemoDbContext.Salaries
+
+                 .Include(A => A.EmployeeAttendance)
+                .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+
+                .FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
 
             return Salarydto;
 
@@ -87,6 +108,31 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return salary;
         }
+
+        public async Task<List<SalaryDetail>> SalaryUpdate(List<SalaryDetail> salaryDetails)
+        {
+            foreach (var Data in salaryDetails)
+            {
+                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+
+            return salaryDetails;
+        }
+
+
+        public async Task<List<SalaryLoanRecovery>> SalaryUpdate(List<SalaryLoanRecovery> salaryLoanRecoveries)
+        {
+            foreach (var Data in salaryLoanRecoveries)
+            {
+                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+
+            return salaryLoanRecoveries;
+        }
+
+
 
         public async Task<bool> DeleteSalary(Guid guidSalaryId)
         {
