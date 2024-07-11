@@ -34,9 +34,22 @@ namespace SD.Nemo.BAL.Service
         public async Task<SalaryResponse> CreateSalary(SalaryDto obj_SalaryDto)
         {
             var salary = _mapper.Map<Salary>(obj_SalaryDto);
-            var result = await _Salary_DL.CreateSalary(salary);
+          
+            var salaryDetailList = _mapper.Map<List<SalaryDetail>>(obj_SalaryDto.SalaryDetailDtos);
+            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(obj_SalaryDto.SalaryLoanRecoveryDtos);
+
+
+            var resultsalary = await _Salary_DL.CreateSalary(salary);
+
+            var resultSalaryDetail = await _Salary_DL.CreateSalary(salaryDetailList);
+
+            var resultSalaryLoanRecovery = await _Salary_DL.CreateSalary(salaryLoanRecoveryList);
+
+
+             
+
             SalaryResponse salaryResponse = new SalaryResponse();
-            if (result != null)
+            if (resultsalary != null && resultSalaryDetail != null && resultSalaryLoanRecovery != null)
             {
                 salaryResponse.IsSuccessSalaryResponse = true;
             }
@@ -47,6 +60,12 @@ namespace SD.Nemo.BAL.Service
             return salaryResponse;
 
         }
+
+
+      
+
+
+
 
         public List<SalaryFieldResponseDto> SalaryList()
         {

@@ -31,19 +31,7 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeAttendanceId))]
         public EmployeeAttendance EmployeeAttendance { get; set; }
 
-        public Guid PayHeadId { get; set; }
-        [ForeignKey(nameof(PayHeadId))]
-        public PayHead PayHead { get; set; }
-
-        public Guid EmployeeCtcDetailId { get; set; }
-        [ForeignKey(nameof(EmployeeCtcDetailId))]
-        public EmployeeCtcDetail EmployeeCtcDetail { get; set; }
-
-        public Guid EmployeeLoanRecoveryId { get; set; }
-        [ForeignKey(nameof(EmployeeLoanRecoveryId))]
-        public EmployeeLoanRecovery EmployeeLoanRecovery { get; set; }
-
-        public decimal Amount { get; set; }
+       
 
 
     }
