@@ -20,7 +20,7 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
-        public List<EmployeeBasicDetail> EmployeeDetails(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        public List<EmployeeBasicDetail> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)

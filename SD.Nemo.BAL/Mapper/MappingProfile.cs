@@ -38,7 +38,7 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
-            CreateMap<EmployeeBasicDetail, EmployeeDetailsRequestDto>();
+            CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>();
             CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
 
 
@@ -328,18 +328,18 @@ namespace SD.Nemo.BAL.Mapper
 
             
 
-            CreateMap<EmployeeBasicDetail, EmployeeDetailsRequestDto>().ForMember(H => H.EmployeeCtcRequestDtoForSalarys, M => M.MapFrom(S => S.EmployeeCtcs))
+            CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>().ForMember(H => H.SalaryEmployeeCtcFieldDtos, M => M.MapFrom(S => S.EmployeeCtcs))
                 .ForMember(H => H.EmployeeBankDetailDtos, M => M.MapFrom(S => S.EmployeeBankDetails))
                 .ForMember(H => H.EmployeeAttendanceDtos, M => M.MapFrom(S => S.EmployeeAttendances))
-                .ForMember(H => H.EmployeeLoanPaymentDtos, M => M.MapFrom(S => S.EmployeeLoanPayments));
+                .ForMember(H => H.SalaryLoanPaymentFieldDtos, M => M.MapFrom(S => S.EmployeeLoanPayments));
 
-            CreateMap<EmployeeCtc, EmployeeCtcRequestDtoForSalary>().ForMember(A => A.EmployeeCtcDetailRequestDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
+            CreateMap<EmployeeCtc, SalaryEmployeeCtcFieldDto>().ForMember(A => A.EmployeeCtcDetailFeildResponseDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
 
-            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailFeildResponseDto>();
 
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
-            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
+            CreateMap<EmployeeLoanPayment, SalaryLoanPaymentFieldDto>();
 
             //CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>().ForMember(A => A.Loan, M => M.MapFrom(S => S.Loan));
 

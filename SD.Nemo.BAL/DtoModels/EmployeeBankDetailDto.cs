@@ -13,9 +13,6 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid Id { get; set; }
         public Guid EmployeeId { get; set; }
-
-        //[ForeignKey(nameof(EmployeeId))]
-        //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string AccountNumber { get; set; }
         public string Ifsccode { get; set; } = null!;
         public string? MicrCode { get; set; }
