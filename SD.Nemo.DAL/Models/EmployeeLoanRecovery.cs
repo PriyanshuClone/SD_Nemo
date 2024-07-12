@@ -12,16 +12,17 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeLoanRecoveryId")]
         public Guid EmployeeLoanRecoveryId { get; set; }
-        public Guid EmployeeLoanPayementId { get; set; }
-
-        [ForeignKey(nameof(EmployeeLoanPayementId))]
-        public EmployeeLoanPayment EmployeeLoanPayment { get; set; }
+       
       
-        public DateTime DueDate { get; set; }
-
         public string DateOfReceipt { get; set; }
-        public decimal? InstallmentAmountDue { get; set; }
         public decimal AmountRecovered { get; set; }
+
+
+        public Guid EmployeeLoanDueId { get; set; }
+
+        [ForeignKey(nameof(EmployeeLoanDueId))]
+        public EmployeeLoanDue EmployeeLoanDue { get; set; }
+
 
         //public virtual TblEmployeeLoanPayment GuidEmployeeLoanPayement { get; set; } = null!;
         //public virtual TblPayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;

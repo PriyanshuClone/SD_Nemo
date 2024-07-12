@@ -89,6 +89,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<PayHeadTemplateMapping> PayHeadTemplateMappings { get; set; }
         public DbSet<SalaryDetail> SalaryDetails { get; set; }
         public DbSet<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
+        public DbSet<EmployeeLoanDue> EmployeeLoanDues { get; set; }
+
 
 
 
@@ -215,6 +217,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<PayHeadTemplateMapping>().ToTable("PayHeadTemplateMappings", "dbo");
             builder.Entity<SalaryDetail>().ToTable("SalaryDetails", "dbo");
             builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", "dbo");
+            builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", "dbo");
+
 
 
 
