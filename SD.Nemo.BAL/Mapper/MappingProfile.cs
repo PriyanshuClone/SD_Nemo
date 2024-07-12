@@ -227,6 +227,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<LoanCommanDto, EmployeeLoanPayment>();
             CreateMap<LoanCommanDto, EmployeeLoanDue>();
+            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
+
 
             CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
             CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();

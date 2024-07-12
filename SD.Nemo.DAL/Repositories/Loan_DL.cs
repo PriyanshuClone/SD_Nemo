@@ -130,6 +130,31 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //EmployeeLoanDue..................x...........................x............................x................................x.............................x
+
+        public List<EmployeeLoanDue> EmployeeLoanDueList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeLoanDues
+                  .Include(E => E.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
+                 .Include(C => C.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+
+                .ToList();
+        }
+
+        public async Task<EmployeeLoanDue> EmployeeLoanDueById(Guid guidEmployeeLoanDueId)
+        {
+
+            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanDues
+                 .Include(C => C.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
+                  .Include(C => C.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+
+                .FirstOrDefaultAsync(x => x.EmployeeLoanDueId == guidEmployeeLoanDueId);
+
+            return employeeLoanDue;
+
+        }
+
 
         ////EmployeeLoanRecoveryDto,.........................x...............x.....................x............................x.......x
 
@@ -162,6 +187,8 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanPayment;
 
         }
+
+
         public async Task<EmployeeLoanRecovery> EmployeeLoanRecoveryUpdate(EmployeeLoanRecovery employeeLoanRecovery)
         {
             _SD_NemoDbContext.Entry(employeeLoanRecovery).State = EntityState.Modified;
