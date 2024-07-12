@@ -29,5 +29,9 @@ namespace SD.Nemo.BAL.DtoModels
         public Loan Loan { get; set; }
 
         public int? Remarks { get; set; }
+
+        //EmployeeLoanDue
+
+        public ICollection<EmployeeLoanDueFieldDto> EmployeeLoanDueFieldDtos { get; set; }
     }
 }

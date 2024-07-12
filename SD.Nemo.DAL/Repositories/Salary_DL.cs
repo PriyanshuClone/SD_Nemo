@@ -27,7 +27,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(bd => bd.EmployeeBankDetails)
                 .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
-                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.Loan).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpl => lpl.Loan).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.EmployeeLoanDues)
                 .ToList();
         }
 

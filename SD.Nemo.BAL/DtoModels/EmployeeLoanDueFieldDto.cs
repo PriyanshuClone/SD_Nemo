@@ -17,7 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid EmployeeLoanPayementId { get; set; }
 
-        public EmployeeLoanPayment EmployeeLoanPayment { get; set; }
+        //public EmployeeLoanPayment EmployeeLoanPayment { get; set; }
 
 
     }

@@ -44,6 +44,7 @@ namespace SD_Nemo_API.Data
 
         //public virtual Loan Loans { get; set; }
         //public virtual TblEmployeeBasicDetail GuidEmployee { get; set; } = null!;
-        //public virtual ICollection<TblEmployeeLoanRecovery> TblEmployeeLoanRecoveries { get; set; }
+        public virtual ICollection<EmployeeLoanDue> EmployeeLoanDues { get; set; }
+
     }
 }
