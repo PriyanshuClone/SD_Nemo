@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,10 +12,10 @@ namespace SD.Nemo.DAL.IRepositories
     {
         
         Task<EmployeeLoanPayment> CreateLoanComman(EmployeeLoanPayment employeeLoanPayment);
-        Task<EmployeeLoanRecovery> CreateLoanComman(EmployeeLoanRecovery employeeLoanRecovery);
+        Task<EmployeeLoanDue> CreateLoanComman(EmployeeLoanDue employeeLoanDue);
 
         Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment);
-        Task<EmployeeLoanRecovery> LoanUpdateComman(EmployeeLoanRecovery employeeLoanRecovery);
+        Task<EmployeeLoanDue> LoanUpdateComman(EmployeeLoanDue employeeLoanDue);
 
 
         Task<Loan> CreateLoan(Loan loan);

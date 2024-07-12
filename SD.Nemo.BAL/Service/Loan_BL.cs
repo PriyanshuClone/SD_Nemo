@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -27,14 +28,15 @@ namespace SD.Nemo.BAL.Service
         public async Task<LoanResponse> CreateLoanComman(LoanCommanDto obj_LoanCommanDto)
         {
             var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(obj_LoanCommanDto);
-            var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(obj_LoanCommanDto);
+            var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(obj_LoanCommanDto);
 
             var resultemployeeLoanPayment = await _Loan_DL.CreateLoanComman(employeeLoanPayment);
-            employeeLoanRecovery.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
-            var resultloemployeeLoanRecovery = await _Loan_DL.CreateLoanComman(employeeLoanRecovery);
+
+            employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+            var resultloemployeeLoanDue = await _Loan_DL.CreateLoanComman(employeeLoanDue);
 
             LoanResponse loanResponse = new LoanResponse();
-            if (resultemployeeLoanPayment != null || resultloemployeeLoanRecovery != null)
+            if (resultemployeeLoanPayment != null || resultloemployeeLoanDue != null)
             {
                 loanResponse.IsSuccessfulLoan = true;
             }
@@ -49,17 +51,17 @@ namespace SD.Nemo.BAL.Service
         public async Task<LoanResponse> LoanUpdateComman(LoanCommanDto loanCommanDto)
         {
             var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(loanCommanDto);
-            var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanCommanDto);
+            var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(loanCommanDto);
 
-            var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
-            employeeLoanPayment.Balance = amountRecovere;
+           // var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
+           // employeeLoanPayment.Balance = amountRecovere;
             var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
 
-            employeeLoanRecovery.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
-            var resultemployeeLoanRecovery = await _Loan_DL.LoanUpdateComman(employeeLoanRecovery);
+            employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+            var resultemployeeLoanDue = await _Loan_DL.LoanUpdateComman(employeeLoanDue);
 
             LoanResponse loanResponse = new LoanResponse();
-            if (resultemployeeLoanPayment != null || resultemployeeLoanRecovery != null)
+            if (resultemployeeLoanPayment != null || resultemployeeLoanDue != null)
             {
                 loanResponse.IsSuccessfulLoan = true;
             }

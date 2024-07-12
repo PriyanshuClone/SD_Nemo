@@ -38,7 +38,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("LoanUpdateComman")]
         public async Task<ActionResult> LoanUpdateComman([FromBody] LoanCommanDto loanCommanDto)
         {
-            if (loanCommanDto.EmployeeLoanPaymentId == null || loanCommanDto.EmployeeLoanRecoveryId == null || !ModelState.IsValid)
+            if (loanCommanDto.EmployeeLoanPaymentId == null || loanCommanDto.EmployeeLoanDueId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
