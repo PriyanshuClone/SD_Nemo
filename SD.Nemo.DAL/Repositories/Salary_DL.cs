@@ -75,7 +75,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<Salary> SalaryList()
         {
             return _SD_NemoDbContext.Salaries
-
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                  .Include(A => A.EmployeeAttendance)
                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
@@ -91,7 +91,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var Salarydto = await _SD_NemoDbContext.Salaries
-
+                    .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                  .Include(A => A.EmployeeAttendance)
                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
