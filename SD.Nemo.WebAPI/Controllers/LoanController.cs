@@ -176,21 +176,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeLoanDueList")]
-        public List<EmployeeLoanDueFieldDto> EmployeeLoanDueList()
+        public List<SalaryLoanPaymentFieldDto> EmployeeLoanDueList()
         {
             return _Loan_BL.EmployeeLoanDueList();
         }
 
         [HttpGet("EmployeeLoanDueById")]
 
-        public async Task<ActionResult<EmployeeLoanDueFieldDto>> EmployeeLoanDueById(Guid guidEmployeeLoanDueId)
+        public async Task<ActionResult<SalaryLoanPaymentFieldDto>> EmployeeLoanDueById(Guid guidEmployeeLoanDueId)
         {
-            var EmployeeLoanDueById = await _Loan_BL.EmployeeLoanDueById(guidEmployeeLoanDueId);
-            if (EmployeeLoanDueById == null)
+            var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoanDueById(guidEmployeeLoanDueId);
+            if (EmployeeLoanPaymentById == null)
             {
                 return NotFound("invalid Id");
             }
-            return (EmployeeLoanDueById);
+            return (EmployeeLoanPaymentById);
         }
 
 

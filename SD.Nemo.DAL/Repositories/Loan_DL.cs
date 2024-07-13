@@ -132,24 +132,24 @@ namespace SD.Nemo.DAL.Repositories
 
         //EmployeeLoanDue..................x...........................x............................x................................x.............................x
 
-        public List<EmployeeLoanDue> EmployeeLoanDueList()
+        public List<EmployeeLoanPayment> EmployeeLoanDueList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeLoanDues
-                  .Include(E => E.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
-                 .Include(C => C.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+            return result.EmployeeLoanPayments
+                  .Include(E => E.EmployeeLoanDues)
+                 .Include(L => L.Loan)
 
                 .ToList();
         }
 
-        public async Task<EmployeeLoanDue> EmployeeLoanDueById(Guid guidEmployeeLoanDueId)
+        public async Task<EmployeeLoanPayment> EmployeeLoanDueById(Guid guidEmployeeLoanPaymnetId)
         {
 
-            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanDues
-                 .Include(C => C.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
-                  .Include(C => C.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+                .Include(E => E.EmployeeLoanDues)
+                 .Include(L => L.Loan)
 
-                .FirstOrDefaultAsync(x => x.EmployeeLoanDueId == guidEmployeeLoanDueId);
+                .FirstOrDefaultAsync(x => x.EmployeeLoanPaymentId == guidEmployeeLoanPaymnetId);
 
             return employeeLoanDue;
 

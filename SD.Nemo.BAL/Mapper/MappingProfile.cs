@@ -341,7 +341,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
-            CreateMap<EmployeeLoanPayment, SalaryLoanPaymentFieldDto>();
+            CreateMap<EmployeeLoanPayment, SalaryLoanPaymentFieldDto>().ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
+            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
 
             //CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>().ForMember(A => A.Loan, M => M.MapFrom(S => S.Loan));
 
