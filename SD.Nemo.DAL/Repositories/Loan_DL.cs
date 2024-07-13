@@ -100,20 +100,21 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanPayment;
         }
 
-        public List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeLoanPayments.Include(E => E.EmployeeBasicDetail).Include(L => L.Loan).ToList();
-        }
+        //public List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeLoanPayments.Include(E => E.EmployeeBasicDetail).Include(L => L.Loan).ToList();
+        //}
 
-        public async Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
-        {
+        //public async Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
+        //{
 
-            var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanPayments.Include(C => C.EmployeeBasicDetail).Include(E => E.Loan).FirstOrDefaultAsync(x => x.EmployeeLoanPaymentId == guidEmployeeLoanPaymentId);
+        //    var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanPayments.Include(C => C.EmployeeBasicDetail).Include(E => E.Loan).FirstOrDefaultAsync(x => x.EmployeeLoanPaymentId == guidEmployeeLoanPaymentId);
 
-            return employeeLoanPayment;
+        //    return employeeLoanPayment;
 
-        }
+      //  }
+
         public async Task<EmployeeLoanPayment> EmployeeLoanPaymentUpdate(EmployeeLoanPayment  employeeLoanPayment)
         {
             _SD_NemoDbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
@@ -132,7 +133,7 @@ namespace SD.Nemo.DAL.Repositories
 
         //EmployeeLoanDue..................x...........................x............................x................................x.............................x
 
-        public List<EmployeeLoanPayment> EmployeeLoanDueList()
+        public List<EmployeeLoanPayment> EmployeeLoanPaymnetList()
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeLoanPayments
@@ -142,7 +143,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-        public async Task<EmployeeLoanPayment> EmployeeLoanDueById(Guid guidEmployeeLoanPaymnetId)
+        public async Task<EmployeeLoanPayment> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId)
         {
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments

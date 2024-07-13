@@ -132,23 +132,23 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("EmployeeLoanPaymentDtoList")]
-        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentDtoList()
-        {
-            return _Loan_BL.EmployeeLoanPaymentDtoList();
-        }
+        //[HttpGet("EmployeeLoanPaymentDtoList")]
+        //public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentDtoList()
+        //{
+        //    return _Loan_BL.EmployeeLoanPaymentDtoList();
+        //}
 
-        [HttpGet("EmployeeLoanPaymentById")]
+        //[HttpGet("EmployeeLoanPaymentById")]
 
-        public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
-        {
-            var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoanPaymentById(guidEmployeeLoanPaymentId);
-            if (EmployeeLoanPaymentById == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (EmployeeLoanPaymentById);
-        }
+        //public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
+        //{
+        //    var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoanPaymentById(guidEmployeeLoanPaymentId);
+        //    if (EmployeeLoanPaymentById == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (EmployeeLoanPaymentById);
+        //}
 
 
         [HttpPut("EmployeeLoanPaymentUpdate")]
@@ -175,17 +175,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpGet("EmployeeLoanDueList")]
-        public List<SalaryLoanPaymentFieldDto> EmployeeLoanDueList()
+        [HttpGet("EmployeeLoanPaymentList")]
+        public List<SalaryLoanPaymentFieldDto> EmployeeLoanPaymnetList()
         {
-            return _Loan_BL.EmployeeLoanDueList();
+            return _Loan_BL.EmployeeLoanPaymnetList();
         }
 
-        [HttpGet("EmployeeLoanDueById")]
+        [HttpGet("EmployeeLoanPaymentByID")]
 
-        public async Task<ActionResult<SalaryLoanPaymentFieldDto>> EmployeeLoanDueById(Guid guidEmployeeLoanDueId)
+        public async Task<ActionResult<SalaryLoanPaymentFieldDto>> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId)
         {
-            var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoanDueById(guidEmployeeLoanDueId);
+            var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoanPaymentByID(guidEmployeeLoanPaymentId);
             if (EmployeeLoanPaymentById == null)
             {
                 return NotFound("invalid Id");
