@@ -39,9 +39,9 @@ namespace SD.Nemo.BAL.IService
         //EmployeeloanDue................x....................x.....................x...........................x...........................x
 
 
-        List<EmployeeLoanDueFieldDto> EmployeeLoanDueList();
+        List<SalaryLoanPaymentFieldDto> EmployeeLoanDueList();
 
-        Task<EmployeeLoanDueFieldDto> EmployeeLoanDueById(Guid guidEmployeeLoanDueId);
+        Task<SalaryLoanPaymentFieldDto> EmployeeLoanDueById(Guid guidEmployeeLoanDueId);
 
         ////EmployeeLoanRecoveryDto..............x..................x....................x..................x...........x
 

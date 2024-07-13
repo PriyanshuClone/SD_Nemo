@@ -196,18 +196,18 @@ namespace SD.Nemo.BAL.Service
 
         //EmployeeLoanDue..............x.........................x.............................x..............................x...........................x
 
-        public List<EmployeeLoanDueFieldDto> EmployeeLoanDueList()
+        public List<SalaryLoanPaymentFieldDto> EmployeeLoanDueList()
         {
-            List<EmployeeLoanDue> EemployeeLoanRecoveryfromdb = _Loan_DL.EmployeeLoanDueList();
-            List<EmployeeLoanDueFieldDto> employeeLoanDueFieldDtos = _mapper.Map<List<EmployeeLoanDueFieldDto>>(EemployeeLoanRecoveryfromdb);
-            return employeeLoanDueFieldDtos;
+            List<EmployeeLoanPayment> EemployeeLoanRecoveryfromdb = _Loan_DL.EmployeeLoanDueList();
+            List<SalaryLoanPaymentFieldDto> salaryLoanPaymentFieldDtos = _mapper.Map<List<SalaryLoanPaymentFieldDto>>(EemployeeLoanRecoveryfromdb);
+            return salaryLoanPaymentFieldDtos;
         }
 
-        public async Task<EmployeeLoanDueFieldDto> EmployeeLoanDueById(Guid guidEmployeeLoanDueId)
+        public async Task<SalaryLoanPaymentFieldDto> EmployeeLoanDueById(Guid guidEmployeeLoanPaymnetId)
         {
-            var employeeLoanDueDtosrequest = await _Loan_DL.EmployeeLoanDueById(guidEmployeeLoanDueId);
-            EmployeeLoanDueFieldDto employeeLoanDueField = _mapper.Map<EmployeeLoanDueFieldDto>(employeeLoanDueDtosrequest);
-            return employeeLoanDueField;
+            var employeeLoanDueDtosrequest = await _Loan_DL.EmployeeLoanDueById(guidEmployeeLoanPaymnetId);
+            SalaryLoanPaymentFieldDto salaryLoanPaymentField = _mapper.Map<SalaryLoanPaymentFieldDto>(employeeLoanDueDtosrequest);
+            return salaryLoanPaymentField;
         }
 
 
