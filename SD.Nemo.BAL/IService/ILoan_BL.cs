@@ -29,9 +29,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeLoanPaymentResponse> CreateEmployeeLoanPayment(EmployeeLoanPaymentDto UserForEmployeeLoanPayment);
 
-        List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentDtoList();
+        //List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentDtoList();
 
-        Task<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
+        //Task<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
 
         Task<EmployeeLoanPaymentResponse> EmployeeLoanPaymentUpdate(EmployeeLoanPaymentDto UserForEmployeeLoanPayment);
 
@@ -39,9 +39,9 @@ namespace SD.Nemo.BAL.IService
         //EmployeeloanDue................x....................x.....................x...........................x...........................x
 
 
-        List<SalaryLoanPaymentFieldDto> EmployeeLoanDueList();
+        List<SalaryLoanPaymentFieldDto> EmployeeLoanPaymnetList();
 
-        Task<SalaryLoanPaymentFieldDto> EmployeeLoanDueById(Guid guidEmployeeLoanDueId);
+        Task<SalaryLoanPaymentFieldDto> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId);
 
         ////EmployeeLoanRecoveryDto..............x..................x....................x..................x...........x
 

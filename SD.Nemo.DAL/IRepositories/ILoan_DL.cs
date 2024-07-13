@@ -32,8 +32,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeLoanPayment> CreateEmployeeLoanPayment(EmployeeLoanPayment employeeLoanPayment);
-        List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList();
-        Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
+        //List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList();
+        //Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
 
         Task<EmployeeLoanPayment> EmployeeLoanPaymentUpdate(EmployeeLoanPayment employeeLoanPayment);
 
@@ -42,8 +42,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //EmployeeLaonDue...................x............................x.............................x..................................x
 
-        List<EmployeeLoanPayment> EmployeeLoanDueList();
-        Task<EmployeeLoanPayment> EmployeeLoanDueById(Guid guidEmployeeLoanPaymnetId);
+        List<EmployeeLoanPayment> EmployeeLoanPaymnetList();
+        Task<EmployeeLoanPayment> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId);
 
         ////EmployeeLoanRecoveryDto.................x................x.........................x............................x.........x
 
