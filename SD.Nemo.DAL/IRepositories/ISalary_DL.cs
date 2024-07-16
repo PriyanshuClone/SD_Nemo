@@ -20,6 +20,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Salary> SalaryById(Guid guidSalaryId);
 
         Task<Salary> SalaryUpdate(Salary loan);
+        Task<EmployeeAttendance> SalaryEmployeeAttendanceUpdate(EmployeeAttendance employeeAttendance);
+
         Task<List<SalaryDetail>> SalaryUpdate(List<SalaryDetail> salaryDetails);
         Task<List<SalaryLoanRecovery>> SalaryUpdate(List<SalaryLoanRecovery> salaryLoanRecoveries);
 

@@ -78,16 +78,23 @@ namespace SD.Nemo.BAL.Service
             return salaryFieldResponseDto;
         }
 
-        public async Task<SalaryResponse> SalaryUpdate(SalaryDto salaryDto)
+        public async Task<SalaryResponse> SalaryUpdate(SalaryUpdateDto salaryUpdateDto)
         {
-            var salary = _mapper.Map<Salary>(salaryDto);
-          
+            var salary = _mapper.Map<Salary>(salaryUpdateDto);
+            var guidSalaryId = salary.SalaryID;
+            var salaryDetail = await _Salary_DL.SalaryById(guidSalaryId);
+            if (salaryDetail.EmployeeAttendanceId == salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId)
+            {
+                var employeeAttendanceUpdate = _mapper.Map<EmployeeAttendance>(salaryUpdateDto.EmployeeAttendanceDto);
 
-            var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDto.SalaryDetailDtos);
-            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryDto.SalaryLoanRecoveryDtos);
+                var employeeAttendanceUpdateResult = await _Salary_DL.SalaryEmployeeAttendanceUpdate(employeeAttendanceUpdate);
 
+            }
 
+            var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryUpdateDto.SalaryDetailDtos);
+            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryUpdateDto.SalaryLoanRecoveryDtos);
 
+            salary.EmployeeAttendanceId = salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId;
             var resultsalary = await _Salary_DL.SalaryUpdate(salary);
             var resultSalaryDetail = await _Salary_DL.SalaryUpdate(salaryDetailList);
 

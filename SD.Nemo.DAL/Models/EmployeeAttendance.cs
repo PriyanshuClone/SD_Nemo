@@ -11,7 +11,7 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeAttendanceId")]
-        public Guid Id { get; set; }
+        public Guid EmployeeAttendanceId { get; set; }
 
         public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
