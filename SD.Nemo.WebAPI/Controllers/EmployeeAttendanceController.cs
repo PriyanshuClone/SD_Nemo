@@ -62,7 +62,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             foreach (var data in employeeAttendanceListDto.employeeAttendanceDtos)
             {
-                var Id = data.Id;
+                var Id = data.EmployeeAttendanceId;
 
 
                 if ( Id == null || !ModelState.IsValid)

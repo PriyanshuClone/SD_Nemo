@@ -528,7 +528,7 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeAttendance", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<Guid>("EmployeeAttendanceId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeAttendanceId");
@@ -580,7 +580,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("WeekOffDays")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("EmployeeAttendanceId");
 
                     b.HasIndex("EmployeeId");
 

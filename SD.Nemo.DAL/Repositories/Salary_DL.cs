@@ -105,6 +105,21 @@ namespace SD.Nemo.DAL.Repositories
             return salary;
         }
 
+        public async Task<EmployeeAttendance> SalaryEmployeeAttendanceUpdate(EmployeeAttendance employeeAttendance)
+        {
+            var existingEmployeeAttendance = _SD_NemoDbContext.EmployeeAttendances.Local
+           .FirstOrDefault(ea => ea.EmployeeAttendanceId == employeeAttendance.EmployeeAttendanceId);
+
+            if (existingEmployeeAttendance != null)
+            {
+                _SD_NemoDbContext.Entry(existingEmployeeAttendance).State = EntityState.Detached;
+            }
+            //
+            _SD_NemoDbContext.Entry(employeeAttendance).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return employeeAttendance;
+        }
+
         public async Task<List<SalaryDetail>> SalaryUpdate(List<SalaryDetail> salaryDetails)
         {
             foreach (var Data in salaryDetails)

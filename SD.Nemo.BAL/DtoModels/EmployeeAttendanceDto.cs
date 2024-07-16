@@ -13,7 +13,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         [Key]
 
-        public Guid Id { get; set; }
+        public Guid EmployeeAttendanceId { get; set; }
 
         public Guid EmployeeId { get; set; }
        

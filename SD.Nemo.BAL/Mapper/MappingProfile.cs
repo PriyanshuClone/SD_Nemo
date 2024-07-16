@@ -352,7 +352,8 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<SalaryDto, Salary>();
-           
+            CreateMap<SalaryUpdateDto, Salary>();
+
             CreateMap<SalaryDetailDto, SalaryDetail>();
             CreateMap<SalaryLoanRecoveryDto, SalaryLoanRecovery>();
 
