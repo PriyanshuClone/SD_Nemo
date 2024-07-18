@@ -35,14 +35,14 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
             [HttpGet("EmployeeAttendanceList")]
-            public List<EmployeeAttendanceDto> EmployeeAttendanceList()
+            public List<EmployeeAttendanceFieldDto> EmployeeAttendanceList()
             {
                 return _EmployeeAttendance_BL.EmployeeAttendanceList();
             }
 
             [HttpGet("EmployeeAttendanceById")]
 
-            public async Task<ActionResult<EmployeeAttendanceDto>> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
+            public async Task<ActionResult<EmployeeAttendanceFieldDto>> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
             {
                 var employeeAttendance = await _EmployeeAttendance_BL.EmployeeAttendanceById(guidEmployeeAttendanceId);
                 if (employeeAttendance == null)

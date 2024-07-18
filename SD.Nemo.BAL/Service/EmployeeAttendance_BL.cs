@@ -50,18 +50,18 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<EmployeeAttendanceDto> EmployeeAttendanceList()
+        public List<EmployeeAttendanceFieldDto> EmployeeAttendanceList()
         {
             List<EmployeeAttendance> Employeefromdb = _EmployeeAttendance_DL.EmployeeAttendanceList();
-            List<EmployeeAttendanceDto> employeeAttendanceDtos = _mapper.Map<List<EmployeeAttendanceDto>>(Employeefromdb);
-            return employeeAttendanceDtos;
+            List<EmployeeAttendanceFieldDto> employeeAttendanceFieldDtos = _mapper.Map<List<EmployeeAttendanceFieldDto>>(Employeefromdb);
+            return employeeAttendanceFieldDtos;
         }
 
-        public async Task<EmployeeAttendanceDto> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
+        public async Task<EmployeeAttendanceFieldDto> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
         {
             var Employeerequest = await _EmployeeAttendance_DL.EmployeeAttendanceById(guidEmployeeAttendanceId);
-            EmployeeAttendanceDto employeeAttendanceDto = _mapper.Map<EmployeeAttendanceDto>(Employeerequest);
-            return employeeAttendanceDto;
+            EmployeeAttendanceFieldDto employeeAttendanceFieldDto = _mapper.Map<EmployeeAttendanceFieldDto>(Employeerequest);
+            return employeeAttendanceFieldDto;
         }
 
 

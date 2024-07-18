@@ -12,9 +12,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto UserForEmployeeattendance);
 
-        List<EmployeeAttendanceDto> EmployeeAttendanceList();
+        List<EmployeeAttendanceFieldDto> EmployeeAttendanceList();
 
-        Task<EmployeeAttendanceDto> EmployeeAttendanceById(Guid guidEmployeeAttendanceId);
+        Task<EmployeeAttendanceFieldDto> EmployeeAttendanceById(Guid guidEmployeeAttendanceId);
 
         Task<EmployeeAttendanceResponseDto> EmployeeAttendanceUpdate(EmployeeAttendanceListDto UserForEmployeeattendance);
 

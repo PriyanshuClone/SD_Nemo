@@ -38,6 +38,7 @@ namespace SD.Nemo.DAL.Repositories
                 var result = _SD_NemoDbContext;
                 return result.EmployeeAttendances
                 .Include(Eb => Eb.EmployeeBasicDetail)
+               
                 .ToList();
             }
 
@@ -45,7 +46,6 @@ namespace SD.Nemo.DAL.Repositories
             {
 
                 var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.Include(Eb => Eb.EmployeeBasicDetail)
-               // .FindAsync(guidEmployeeAttendanceId)
                  .FirstOrDefaultAsync(x => x.EmployeeAttendanceId == guidEmployeeAttendanceId); ;
                
                 return EmployeeAttendance;
