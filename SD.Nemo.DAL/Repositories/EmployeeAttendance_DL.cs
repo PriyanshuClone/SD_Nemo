@@ -38,7 +38,6 @@ namespace SD.Nemo.DAL.Repositories
                 var result = _SD_NemoDbContext;
                 return result.EmployeeAttendances
                 .Include(Eb => Eb.EmployeeBasicDetail)
-               
                 .ToList();
             }
 

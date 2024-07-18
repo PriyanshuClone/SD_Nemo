@@ -10,9 +10,9 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeBasicDetailRequestDto
     {
+        // this table also used in Employeattandece List and ByID Api
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
-        //public Guid? GuidUserId { get; set; }
         public Guid DesignationId { get; set; }
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
@@ -23,8 +23,6 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid CompanyBranchId { get; set; }
 
 
-        //[ForeignKey(nameof(CompanyId))]
-        //public Company Company { get; set; }
 
 
     }
