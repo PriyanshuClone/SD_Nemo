@@ -23,8 +23,9 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? Balance { get; set; }
 
         public Guid EmployeeId { get; set; }
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
-       
+
         public Guid LoanId { get; set; }
         public Loan Loan { get; set; }
 

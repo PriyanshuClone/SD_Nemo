@@ -137,6 +137,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeLoanPayments
+                  .Include(Eb => Eb.EmployeeBasicDetail)
                   .Include(E => E.EmployeeLoanDues)
                  .Include(L => L.Loan)
 
@@ -147,6 +148,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+                 .Include(Eb => Eb.EmployeeBasicDetail)
                 .Include(E => E.EmployeeLoanDues)
                  .Include(L => L.Loan)
 
