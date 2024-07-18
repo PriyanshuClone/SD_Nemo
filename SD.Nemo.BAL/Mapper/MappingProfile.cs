@@ -128,7 +128,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeAttendanceListDto, List<EmployeeAttendance>>();
             CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
-            CreateMap<EmployeeAttendance, EmployeeAttendanceFieldDto>();
+            CreateMap<EmployeeAttendance, EmployeeAttendanceFieldDto>().ForMember(H => H.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail));
+            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
+
 
             CreateMap<PayHeadCommonDto, PayHead>();
             CreateMap<PayHeadCommonDto, PayHeadDetail>();
