@@ -36,13 +36,17 @@ namespace SD.Nemo.DAL.Repositories
             public List<EmployeeAttendance> EmployeeAttendanceList()
             {
                 var result = _SD_NemoDbContext;
-                return result.EmployeeAttendances.ToList();
+                return result.EmployeeAttendances
+                .Include(Eb => Eb.EmployeeBasicDetail)
+                .ToList();
             }
 
             public async Task<EmployeeAttendance> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
             {
 
-                var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.FindAsync(guidEmployeeAttendanceId);
+                var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.Include(Eb => Eb.EmployeeBasicDetail)
+               // .FindAsync(guidEmployeeAttendanceId)
+                 .FirstOrDefaultAsync(x => x.EmployeeAttendanceId == guidEmployeeAttendanceId); ;
                
                 return EmployeeAttendance;
 

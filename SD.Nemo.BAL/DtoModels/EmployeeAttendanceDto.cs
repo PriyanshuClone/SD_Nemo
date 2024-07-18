@@ -16,6 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeAttendanceId { get; set; }
 
         public Guid EmployeeId { get; set; }
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
        
         public string? AttendanceMonth { get; set; }
         public int PresentDays { get; set; }
