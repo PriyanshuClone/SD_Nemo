@@ -50,9 +50,9 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<EmployeeAttendanceFieldDto> EmployeeAttendanceList()
+        public List<EmployeeAttendanceFieldDto> EmployeeAttendanceListByMonth(string Month)
         {
-            List<EmployeeAttendance> Employeefromdb = _EmployeeAttendance_DL.EmployeeAttendanceList();
+            List<EmployeeAttendance> Employeefromdb = _EmployeeAttendance_DL.EmployeeAttendanceListByMonth(Month);
             List<EmployeeAttendanceFieldDto> employeeAttendanceFieldDtos = _mapper.Map<List<EmployeeAttendanceFieldDto>>(Employeefromdb);
             return employeeAttendanceFieldDtos;
         }
@@ -98,6 +98,26 @@ namespace SD.Nemo.BAL.Service
 
         
         }
+
+
+        
+
+        public async Task<Dictionary<string, List<EmployeeAttendanceFieldDto>>> GetMonthlyEmployeeAttendanceAsync()
+        {
+            var monthlyAttendance = await _EmployeeAttendance_DL.GetMonthlyEmployeeAttendanceAsync();
+
+            var result = new Dictionary<string, List<EmployeeAttendanceFieldDto>>();
+            foreach (var month in monthlyAttendance)
+            {
+                var dtoList = month.Value.Select(a => _mapper.Map<EmployeeAttendanceFieldDto>(a)).ToList();
+                result.Add(month.Key, dtoList);
+            }
+
+            return result;
+        }
+
+
+
 
     }
 }

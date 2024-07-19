@@ -34,10 +34,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
             }
 
-            [HttpGet("EmployeeAttendanceList")]
-            public List<EmployeeAttendanceFieldDto> EmployeeAttendanceList()
+            [HttpGet("EmployeeAttendanceListByMonth")]
+            public List<EmployeeAttendanceFieldDto> EmployeeAttendanceListByMonth(string Month)
             {
-                return _EmployeeAttendance_BL.EmployeeAttendanceList();
+                return _EmployeeAttendance_BL.EmployeeAttendanceListByMonth(Month);
             }
 
             [HttpGet("EmployeeAttendanceById")]
@@ -89,8 +89,14 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
 
+        [HttpGet]
+        [Route("GetMonthlyEmployeeAttendance")]
+        public async Task<IActionResult> GetMonthlyEmployeeAttendance()
+        {
+            var attendanceData = await _EmployeeAttendance_BL.GetMonthlyEmployeeAttendanceAsync();
+            return Ok(attendanceData);
+        }
 
-        
     }
 }
 
