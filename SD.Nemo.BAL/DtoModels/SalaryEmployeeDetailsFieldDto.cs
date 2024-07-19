@@ -30,7 +30,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         // Employee Bank Details
 
-        public ICollection<EmployeeBankDetailDto> EmployeeBankDetailDtos { get; set; }
+        public ICollection<SalaryEmployeeBankDetailDto> SalaryEmployeeBankDetailDtos { get; set; }
 
 
         //Employee Attendance

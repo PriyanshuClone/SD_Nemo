@@ -49,6 +49,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
 
+            //CreateMap<SalaryEmployeeBankDetailDto, EmployeeBankDetail>();
+            //CreateMap<EmployeeBankDetail, SalaryEmployeeBankDetailDto>();
+
             CreateMap<EmployeeCtcRequestDto, EmployeeCtc>();
             CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
             CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
@@ -334,7 +337,7 @@ namespace SD.Nemo.BAL.Mapper
             
 
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>().ForMember(H => H.SalaryEmployeeCtcFieldDtos, M => M.MapFrom(S => S.EmployeeCtcs))
-                .ForMember(H => H.EmployeeBankDetailDtos, M => M.MapFrom(S => S.EmployeeBankDetails))
+                .ForMember(H => H.SalaryEmployeeBankDetailDtos, M => M.MapFrom(S => S.EmployeeBankDetails))
                 .ForMember(H => H.EmployeeAttendanceDtos, M => M.MapFrom(S => S.EmployeeAttendances))
                 .ForMember(H => H.SalaryLoanPaymentFieldDtos, M => M.MapFrom(S => S.EmployeeLoanPayments));
 
@@ -346,7 +349,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
 
-            CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
+            CreateMap<EmployeeBankDetail, SalaryEmployeeBankDetailDto>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
             CreateMap<EmployeeLoanPayment, SalaryLoanPaymentFieldDto>().ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
             CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();

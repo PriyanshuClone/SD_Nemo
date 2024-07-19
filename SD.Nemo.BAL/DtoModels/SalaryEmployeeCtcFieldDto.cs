@@ -9,14 +9,6 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class SalaryEmployeeCtcFieldDto
     {
-
-        [Key]
-        public Guid EmployeeCtcId { get; set; }
-        public Guid? PayHeadTemplateId { get; set; }
-        public Guid EmployeeId { get; set; }
-        public DateTime EffectiveDate { get; set; }
-        public decimal? CtcAmount { get; set; }
-        public int Status { get; set; }
         public ICollection<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailFeildResponseDtos { get; set; }
 
     }

@@ -14,16 +14,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         public decimal LoanAmount { get; set; }
         public decimal InstallmentAmount { get; set; }
-
-        public int LoanTenure { get; set; }
-        //[Precision(18, 2)]
-        public DateTime? DateofPayment { get; set; }
         public DateTime? EMIStartdate { get; set; }
         public DateTime? EMIEnddate { get; set; }
         public decimal? Balance { get; set; }
-
-        public Guid EmployeeId { get; set; }
-        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
 
         public Guid LoanId { get; set; }
