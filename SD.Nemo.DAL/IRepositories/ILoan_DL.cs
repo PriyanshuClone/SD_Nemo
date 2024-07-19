@@ -32,8 +32,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeLoanPayment> CreateEmployeeLoanPayment(EmployeeLoanPayment employeeLoanPayment);
-        //List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList();
-        //Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId);
+      
 
         Task<EmployeeLoanPayment> EmployeeLoanPaymentUpdate(EmployeeLoanPayment employeeLoanPayment);
 

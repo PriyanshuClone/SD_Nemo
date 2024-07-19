@@ -100,20 +100,7 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanPayment;
         }
 
-        //public List<EmployeeLoanPayment> EmployeeLoanPaymentDtoList()
-        //{
-        //    var result = _SD_NemoDbContext;
-        //    return result.EmployeeLoanPayments.Include(E => E.EmployeeBasicDetail).Include(L => L.Loan).ToList();
-        //}
-
-        //public async Task<EmployeeLoanPayment> EmployeeLoanPaymentById(Guid guidEmployeeLoanPaymentId)
-        //{
-
-        //    var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanPayments.Include(C => C.EmployeeBasicDetail).Include(E => E.Loan).FirstOrDefaultAsync(x => x.EmployeeLoanPaymentId == guidEmployeeLoanPaymentId);
-
-        //    return employeeLoanPayment;
-
-      //  }
+       
 
         public async Task<EmployeeLoanPayment> EmployeeLoanPaymentUpdate(EmployeeLoanPayment  employeeLoanPayment)
         {
