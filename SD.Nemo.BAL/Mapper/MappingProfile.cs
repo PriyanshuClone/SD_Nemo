@@ -225,7 +225,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<Pfrule, PfruleDto>();
             CreateMap<Pfrule, PfruleFieldResponseDto>();
 
-
+            //loan map...............x......................x......................x............................x
             CreateMap<LoanDto, Loan>();
             CreateMap<Loan, LoanDto>();
             CreateMap<Loan, LoanFieldResponse>();
@@ -239,12 +239,17 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
             CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
             CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>();
+            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail))
+            .ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
+            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
+            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
+
 
 
             CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryFieldResponse>();
-
+            //loan map end............x..............x......................x
 
             CreateMap<DepartmentDto, Department>();
             CreateMap<Department, DepartmentDto>();
@@ -351,8 +356,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeBankDetail, SalaryEmployeeBankDetailDto>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
-            CreateMap<EmployeeLoanPayment, SalaryLoanPaymentFieldDto>().ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
-            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
+           
 
             //CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>().ForMember(A => A.Loan, M => M.MapFrom(S => S.Loan));
 
