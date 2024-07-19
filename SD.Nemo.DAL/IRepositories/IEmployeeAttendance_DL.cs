@@ -10,11 +10,16 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IEmployeeAttendance_DL
     {
         Task<List<EmployeeAttendance>> CreateEmployeeAttendance(List<EmployeeAttendance> employeeAttendances);
-        List<EmployeeAttendance> EmployeeAttendanceList();
+        List<EmployeeAttendance> EmployeeAttendanceListByMonth(string Month);
         Task<EmployeeAttendance> EmployeeAttendanceById(Guid guidEmployeeAttendanceId);
 
         Task<List<EmployeeAttendance>> EmployeeAttendanceUpdate(List<EmployeeAttendance> employeeAttendances);
 
         Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId);
+
+        //  Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync();
+        Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync();
+
+
     }
 }

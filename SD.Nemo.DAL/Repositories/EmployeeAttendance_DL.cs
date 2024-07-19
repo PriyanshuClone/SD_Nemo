@@ -33,10 +33,10 @@ namespace SD.Nemo.DAL.Repositories
 
        
 
-            public List<EmployeeAttendance> EmployeeAttendanceList()
+            public List<EmployeeAttendance> EmployeeAttendanceListByMonth(string Month)
             {
                 var result = _SD_NemoDbContext;
-                return result.EmployeeAttendances
+                return result.EmployeeAttendances.Where(X => X.AttendanceMonth == Month)
                 .Include(Eb => Eb.EmployeeBasicDetail)
                 .ToList();
             }
@@ -73,7 +73,23 @@ namespace SD.Nemo.DAL.Repositories
                 await _SD_NemoDbContext.SaveChangesAsync();
                 return true;
             }
-        
+
+
+
+
+        public async Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync()
+        {
+            var attendanceData = await _SD_NemoDbContext.EmployeeAttendances.Include(e => e.EmployeeBasicDetail).ToListAsync();
+            var groupedByMonth = attendanceData
+                .GroupBy(a => a.AttendanceMonth)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            return groupedByMonth;
+        }
+
+
+
+
     }
 
 }
