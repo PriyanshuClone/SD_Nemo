@@ -91,7 +91,7 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
 
@@ -108,7 +108,7 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
 
