@@ -26,7 +26,7 @@ namespace SD.Nemo.WebAPI
             var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
 
             builder.Services.AddDbContext<SD_NemoDbContext>(options =>
-                options.UseSqlServer(connectionString));
+                options.UseSqlServer(connectionString, t => t.CommandTimeout(180)));
 
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
