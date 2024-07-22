@@ -20,17 +20,36 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
-        public List<EmployeeBasicDetail> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        public async Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
-                .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .Where(x => x.EmployeeId == guidEmployeeId || x.EmployeeCode == EmployeeCode)
+                .Include(ctc => ctc.EmployeeCtcs)
+                    .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+                    .ThenInclude(p => p.PayHead)
+                    .ThenInclude(g => g.PayHeadGroup)
                 .Include(bd => bd.EmployeeBankDetails)
                 .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
-                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpl => lpl.Loan).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.EmployeeLoanDues)
-                .ToList();
+                .Include(lp => lp.EmployeeLoanPayments)
+                    .ThenInclude(lpl => lpl.Loan)
+                    .ThenInclude(p => p.PayHead)
+                    .ThenInclude(g => g.PayHeadGroup)
+                .Include(lp => lp.EmployeeLoanPayments)
+                    .ThenInclude(lpD => lpD.EmployeeLoanDues).AsNoTracking()
+                .ToListAsync();
         }
+
+        //public List<EmployeeBasicDetail> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
+        //        .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+        //        .Include(bd => bd.EmployeeBankDetails)
+        //        .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
+        //        .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpl => lpl.Loan).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+        //        .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.EmployeeLoanDues)
+        //        .ToList();
+        //}
 
         public async Task<Salary> CreateSalary(Salary salary)
         {

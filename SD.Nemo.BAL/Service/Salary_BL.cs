@@ -25,12 +25,19 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
-        public List<SalaryEmployeeDetailsFieldDto> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
         {
-            List<EmployeeBasicDetail> EmployeeDetailsfromdb = _Salary_DL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth);
-            List<SalaryEmployeeDetailsFieldDto> salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(EmployeeDetailsfromdb);
+            var employeeDetailsFromDb = await _Salary_DL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth);
+            var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(employeeDetailsFromDb);
             return salaryEmployeeDetailsFieldDtos;
         }
+
+        //public List<SalaryEmployeeDetailsFieldDto> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        //{
+        //    List<EmployeeBasicDetail> EmployeeDetailsfromdb = _Salary_DL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth);
+        //    List<SalaryEmployeeDetailsFieldDto> salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(EmployeeDetailsfromdb);
+        //    return salaryEmployeeDetailsFieldDtos;
+        //}
 
         public async Task<SalaryResponse> CreateSalary(SalaryDto obj_SalaryDto)
         {
