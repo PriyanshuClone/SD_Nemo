@@ -77,14 +77,18 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-       
-
-
-
         public async Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync()
         {
             return await _Report_DL.GetAllTableColumnsAsync();
         }
+
+
+        public async Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames)
+        {
+            return await _Report_DL.GetParticularTableColumns(tableNames);
+        }
+
+
+
     }
 }

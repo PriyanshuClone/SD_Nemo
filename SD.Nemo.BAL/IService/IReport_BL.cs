@@ -19,6 +19,8 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
+        Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames);
+
 
     }
 }

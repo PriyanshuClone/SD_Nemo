@@ -63,10 +63,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-       
-
-       
-
 
         public async Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync()
         {
@@ -100,5 +96,56 @@ namespace SD.Nemo.DAL.Repositories
 
             return columnData;
         }
+
+
+
+
+
+
+
+        public async Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames)
+        {
+            var columnData = new Dictionary<string, List<string>>();
+
+            using (var connection = _SD_NemoDbContext.Database.GetDbConnection())
+            {
+                await connection.OpenAsync();
+
+                foreach (var table in tableNames)
+                {
+                    var command = connection.CreateCommand();
+                    command.CommandText = $"SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '{table}'";
+
+                    var columns = new List<string>();
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            columns.Add(reader.GetString(0));
+                        }
+                    }
+
+                    columnData.Add(table, columns);
+                }
+            }
+
+            return columnData;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }
