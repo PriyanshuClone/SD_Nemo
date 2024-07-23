@@ -162,8 +162,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("CompanyId");
 
-                    b.Property<int>("CompanyCode")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("CompanyGroupId")
                         .HasColumnType("uniqueidentifier");
