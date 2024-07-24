@@ -422,7 +422,7 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "CompanyGroups",
                         principalColumn: "CompanyGroupId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -768,14 +768,14 @@ namespace SD.Nemo.DAL.Migrations
                         principalSchema: "dbo",
                         principalTable: "Companies",
                         principalColumn: "CompanyId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_CompanyBranches_Currencies_CurrencyId",
                         column: x => x.CurrencyId,
                         principalSchema: "dbo",
                         principalTable: "Currencies",
                         principalColumn: "CurrencyId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
