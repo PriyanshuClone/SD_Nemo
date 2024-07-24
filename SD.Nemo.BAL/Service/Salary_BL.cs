@@ -32,12 +32,7 @@ namespace SD.Nemo.BAL.Service
             return salaryEmployeeDetailsFieldDtos;
         }
 
-        //public List<SalaryEmployeeDetailsFieldDto> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
-        //{
-        //    List<EmployeeBasicDetail> EmployeeDetailsfromdb = _Salary_DL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth);
-        //    List<SalaryEmployeeDetailsFieldDto> salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(EmployeeDetailsfromdb);
-        //    return salaryEmployeeDetailsFieldDtos;
-        //}
+       
 
         public async Task<SalaryResponse> CreateSalary(SalaryDto obj_SalaryDto)
         {

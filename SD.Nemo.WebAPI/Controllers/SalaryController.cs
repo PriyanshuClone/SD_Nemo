@@ -25,11 +25,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //[HttpGet("SalaryEmployeeDetailList")]
-        //public List<SalaryEmployeeDetailsFieldDto> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
-        //{
-        //    return _Salary_BL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth);
-        //}
+       
 
         [HttpPost("CreateSalary")]
         public async Task<IActionResult> CreateSalary([FromBody] SalaryDto obj_SalaryDto)
