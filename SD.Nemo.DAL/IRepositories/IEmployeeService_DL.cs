@@ -24,7 +24,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId);
 
-        Task<EmployeeBasicDetail> EmployeeBasicDetailUpdate(EmployeeBasicDetail TblEmployeeBasicDetail);
+        Task<EmployeeBasicDetail> EmployeeBasicDetailUpdate(EmployeeBasicDetail tblEmployeeBasicDetail);
+
+        Task<EmployeePersonalDetail> EmployeeBasicDetailUpdate(EmployeePersonalDetail tblEmployeePersonalDetail);
 
         Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId);
 

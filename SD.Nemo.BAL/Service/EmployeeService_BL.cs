@@ -57,11 +57,14 @@ namespace SD.Nemo.BAL.Service
             return employeeBasicDetailFieldResponseDto;
         }
 
-        public async Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeBasicDetailRequestDto employeeBasicDetailRequestDto)
+        public async Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeCommonDto employeeBasicDetailRequestDto)
         {
             EmployeeBasicDetail tblEmployeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(employeeBasicDetailRequestDto);
+            var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(employeeBasicDetailRequestDto);
 
             var result = await _employeeService_DL.EmployeeBasicDetailUpdate(tblEmployeeBasicDetail);
+            employeePersonalDetail.EmployeeId = result.EmployeeId;
+            var results = await _employeeService_DL.EmployeeBasicDetailUpdate(employeePersonalDetail);
             EmployeeBasicDetailResponseDto employeeBasicDetailResponseDto = new EmployeeBasicDetailResponseDto();
             if (result != null)
             {

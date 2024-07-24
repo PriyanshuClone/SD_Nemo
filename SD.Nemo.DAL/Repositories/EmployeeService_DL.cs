@@ -73,6 +73,14 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeBasicDetail;
         }
 
+        public async Task<EmployeePersonalDetail> EmployeeBasicDetailUpdate(EmployeePersonalDetail tblEmployeeBasicDetail)
+        {
+            _SD_NemoDbContext.Entry(tblEmployeeBasicDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return tblEmployeeBasicDetail;
+        }
+
         public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
         {
             var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
