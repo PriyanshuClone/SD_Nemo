@@ -57,6 +57,13 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(columns);
         }
 
+        [HttpPost]
+        [Route("GetParticularTableColumns")]
+        public async Task<IActionResult> GetParticularTableColumns([FromBody] List<string> tableNames)
+        {
+            var columns = await _Report_BL.GetParticularTableColumns(tableNames);
+            return Ok(columns);
+        }
 
 
 

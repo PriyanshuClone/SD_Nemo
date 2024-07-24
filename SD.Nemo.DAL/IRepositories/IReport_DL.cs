@@ -14,10 +14,10 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeeBasicDetail> EmployeeReportList();
         List<string> TableReportList();
 
-
-       
-
         Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
+
+        Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames);
+
 
 
     }

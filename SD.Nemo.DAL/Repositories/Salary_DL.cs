@@ -39,17 +39,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
-        //public List<EmployeeBasicDetail> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
-        //{
-        //    var result = _SD_NemoDbContext;
-        //    return result.EmployeeBasicDetails.Where(X => X.EmployeeId == guidEmployeeId || X.EmployeeCode == EmployeeCode)
-        //        .Include(ctc => ctc.EmployeeCtcs).ThenInclude(ctcD => ctcD.EmployeeCtcDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-        //        .Include(bd => bd.EmployeeBankDetails)
-        //        .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
-        //        .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpl => lpl.Loan).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-        //        .Include(lp => lp.EmployeeLoanPayments).ThenInclude(lpD => lpD.EmployeeLoanDues)
-        //        .ToList();
-        //}
+       
 
         public async Task<Salary> CreateSalary(Salary salary)
         {
@@ -91,7 +81,7 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
 
@@ -108,7 +98,7 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
 
