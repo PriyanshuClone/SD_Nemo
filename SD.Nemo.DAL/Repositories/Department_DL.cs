@@ -48,7 +48,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteDepartment(Guid guidDepartmentById)
         {
-            var DepartmentToDelet = await _SD_NemoDbContext.Departments.FirstOrDefaultAsync(x => x.Id == guidDepartmentById);
+            var DepartmentToDelet = await _SD_NemoDbContext.Departments.FirstOrDefaultAsync(x => x.DepartmentId == guidDepartmentById);
             var result = _SD_NemoDbContext.Departments.Remove(DepartmentToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

@@ -46,6 +46,9 @@ namespace SD_Nemo_API.Data
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }
+        public Guid DepartmentId { get; set; }
+        [ForeignKey(nameof(DepartmentId))]
+        public Department Department { get; set; }
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }

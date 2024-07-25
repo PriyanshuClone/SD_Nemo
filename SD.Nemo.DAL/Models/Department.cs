@@ -16,7 +16,7 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("DepartmentId")]
-        public Guid Id { get; set; }
+        public Guid DepartmentId { get; set; }
         public string DepartmentName { get; set; } = null!;
         public string DepartmentCode { get; set; }
         public string? Description { get; set; }
