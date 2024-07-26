@@ -49,11 +49,7 @@ namespace SD_Nemo_API.Data
         public Guid DepartmentId { get; set; }
         [ForeignKey(nameof(DepartmentId))]
         public Department Department { get; set; }
-        public int Status { get; set; }
-        //public DateTime DtRecordInsertedOn { get; set; }
-        //public Guid GuidRecordInsertedBy { get; set; }
-        //public DateTime? DtRecordUpdatedOn { get; set; }
-        //public Guid? GuidRecordUpdatedBy { get; set; }
+        
         public Guid CompanyId { get; set; }
 
         [ForeignKey(nameof(CompanyId))]
@@ -62,6 +58,14 @@ namespace SD_Nemo_API.Data
 
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch CompanyBranch { get; set; }
+
+        public int Status { get; set; }
+
+
+        //public DateTime DtRecordInsertedOn { get; set; }
+        //public Guid GuidRecordInsertedBy { get; set; }
+        //public DateTime? DtRecordUpdatedOn { get; set; }
+        //public Guid? GuidRecordUpdatedBy { get; set; }
 
         //public Guid? GuidContactId { get; set; }
 
