@@ -56,7 +56,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("DepartmentUpdate")]
         public async Task<ActionResult> DepartmentUpdate([FromBody] DepartmentDto departmentDto)
         {
-            if (departmentDto.Id == null || !ModelState.IsValid)
+            if (departmentDto.DepartmentId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
