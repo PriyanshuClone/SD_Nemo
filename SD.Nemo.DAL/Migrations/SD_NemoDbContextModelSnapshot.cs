@@ -3084,6 +3084,166 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeLoanDues", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeReport", b =>
+                {
+                    b.Property<string>("AccountHolderName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AccountType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Bank")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BranchAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BranchName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CancelledCheque")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeBloodGroup")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeBoardOrUniversity")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeCertificateImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("EmployeeCgpasecured")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("EmployeeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeDob")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeFirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeIdentificationNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeIdentificationProofImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeIdentificationType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeLastName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeMarksheetImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeMiddleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeNationality")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EmployeeNomineeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeNomineeTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("EmployeePercentageSecured")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("EmployeePhoto")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeQualification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmployeeYearOfPassing")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ExtensionNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ifsccode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MaritalStatus")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MemberName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MemberRelation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MicrCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("NomineePercentOfShare")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PaymentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PersonalEmailId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondaryMobileNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WorkEmailId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WorkPhoneNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToView("EmployeeReport", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
                 {
                     b.Property<Guid>("Id")

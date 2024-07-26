@@ -40,6 +40,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>();
             CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
+            CreateMap<EmployeeReport, EmployeeDataReportDto>();
 
 
 

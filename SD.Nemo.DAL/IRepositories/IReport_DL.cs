@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +18,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
 
         Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames);
+
+        Task<IEnumerable<EmployeeReport>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds);
+
 
 
 

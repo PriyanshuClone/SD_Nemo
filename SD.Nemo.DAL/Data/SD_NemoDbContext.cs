@@ -7,6 +7,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
+using System.Reflection.Emit;
 
 namespace SD.Nemo.DAL.Data
 {
@@ -94,6 +95,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
+        public DbSet<EmployeeReport> EmployeeReports { get; set; } // This will be mapped to the view
 
 
 
@@ -223,6 +225,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
+            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");
 
 
 

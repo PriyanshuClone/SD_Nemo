@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -86,6 +87,14 @@ namespace SD.Nemo.BAL.Service
         public async Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames)
         {
             return await _Report_DL.GetParticularTableColumns(tableNames);
+        }
+
+
+
+        public async Task<IEnumerable<EmployeeDataReportDto>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds)
+        {
+            var employeeReports = await _Report_DL.EmployeeAllDataReport(employeeIds, departmentIds, designationIds);
+            return _mapper.Map<IEnumerable<EmployeeDataReportDto>>(employeeReports);
         }
 
 
