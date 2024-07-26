@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -65,6 +66,14 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(columns);
         }
 
+
+
+        [HttpGet("EmployeeAllDataReport")]
+        public async Task<ActionResult<IEnumerable<EmployeeDataReportDto>>> EmployeeAllDataReport([FromQuery] List<Guid> employeeIds, [FromQuery] List<Guid> departmentIds, [FromQuery] List<Guid> designationIds)
+        {
+            var employeeReport = await _Report_BL.EmployeeAllDataReport(employeeIds, departmentIds, designationIds);
+            return Ok(employeeReport);
+        }
 
 
     }

@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +21,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
         Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames);
+
+
+        Task<IEnumerable<EmployeeDataReportDto>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds);
+
 
 
     }

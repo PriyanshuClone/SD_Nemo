@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -136,7 +137,14 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
+        public async Task<IEnumerable<EmployeeReport>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds)
+        {
+            return await _SD_NemoDbContext.EmployeeReports
+                .Where(e => employeeIds.Contains(e.EmployeeId)
+                            && departmentIds.Contains(e.DepartmentId)
+                            && designationIds.Contains(e.DesignationId))
+                .ToListAsync();
+        }
 
 
 
