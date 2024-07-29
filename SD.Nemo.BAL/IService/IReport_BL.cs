@@ -27,5 +27,9 @@ namespace SD.Nemo.BAL.IService
 
 
 
+
+        List<SalaryReportFieldDto> SalaryReportList();
+
+
     }
 }

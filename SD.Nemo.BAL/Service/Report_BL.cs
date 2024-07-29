@@ -99,5 +99,17 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+
+        public List<SalaryReportFieldDto> SalaryReportList()
+        {
+            List<Salary> Salaryfromdb = _Report_DL.SalaryReportList();
+            List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
+            return salaryFieldResponseDtos;
+        }
+
+
+
+
     }
 }

@@ -76,5 +76,13 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [HttpGet("SalaryReportList")]
+        public List<SalaryReportFieldDto> SalaryReportList()
+        {
+            return _Report_BL.SalaryReportList();
+        }
+
+
     }
 }

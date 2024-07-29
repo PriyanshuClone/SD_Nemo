@@ -22,6 +22,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<IEnumerable<EmployeeReport>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds);
 
 
+        List<Salary> SalaryReportList();
 
 
     }

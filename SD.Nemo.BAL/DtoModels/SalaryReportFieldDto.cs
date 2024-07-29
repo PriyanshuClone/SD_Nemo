@@ -1,0 +1,31 @@
+﻿using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class SalaryReportFieldDto
+    {
+        public Guid SalaryID { get; set; }
+        public string Month { get; set; }
+
+        public Guid? EmployeeId { get; set; }
+
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+
+
+        public Guid BranchId { get; set; }
+        public CompanyBranch CompanyBranch { get; set; }
+
+        public Guid EmployeeAttendanceId { get; set; }
+        public EmployeeAttendance EmployeeAttendance { get; set; }
+        public Guid EmployeeBankDetailId { get; set; }
+        public EmployeeBankDetail EmployeeBankDetail { get; set; }
+
+
+        public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }
+    }
+}
