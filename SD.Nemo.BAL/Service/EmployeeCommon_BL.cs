@@ -51,5 +51,17 @@ namespace SD.Nemo.BAL.Service
             return employeeCommonResponse;
 
         }
+
+
+
+
+        public List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList()
+        {
+            List<EmployeePersonalDetail> EmployeePersonalfromdb = _EmployeeService_DL.EmployeeBasicDetailAndPersonalList();
+            List<EmployeePersonalDetailFieldDto> employeePersonalDetailFieldDtos = _mapper.Map<List<EmployeePersonalDetailFieldDto>>(EmployeePersonalfromdb);
+            return employeePersonalDetailFieldDtos;
+        }
+
+
     }
 }
