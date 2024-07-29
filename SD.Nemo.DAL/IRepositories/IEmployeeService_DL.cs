@@ -14,6 +14,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail);
 
+        List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList();
+
 
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 

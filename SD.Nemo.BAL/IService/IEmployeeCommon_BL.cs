@@ -11,6 +11,8 @@ namespace SD.Nemo.BAL.IService
     {
 
         Task<EmployeeCommonResponse> CreateEmployeeCommon(EmployeeCommonDto UserForEmployeeCommon);
+        List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList();
+
 
 
     }

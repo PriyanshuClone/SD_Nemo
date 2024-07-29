@@ -35,5 +35,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [HttpGet("EmployeeBasicDetailAndPersonalList")]
+        public List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList()
+        {
+            return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
+        }
+
+
+
     }
 }
