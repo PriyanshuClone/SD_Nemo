@@ -47,6 +47,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeePersonalDetails.Include(E => E.EmployeeBasicDetail).ThenInclude(D=> D.Designation)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
+                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Company)
                 .ToList();
         }
 
