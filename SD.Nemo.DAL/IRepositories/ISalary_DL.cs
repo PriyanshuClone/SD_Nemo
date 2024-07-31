@@ -28,5 +28,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<bool> DeleteSalary(Guid guidSalaryId);
+
+
+        List<Salary> SalaryWithEmployeeFamilyList();
+
     }
 }
