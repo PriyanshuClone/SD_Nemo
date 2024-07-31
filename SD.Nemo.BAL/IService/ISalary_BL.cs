@@ -22,5 +22,13 @@ namespace SD.Nemo.BAL.IService
         Task<SalaryResponse> SalaryUpdate(SalaryUpdateDto UserForSalaryupdateDto);
 
         Task<bool> DeleteSalary(Guid guidSalaryId);
+
+
+
+        
+         List<SalaryFieldResponseDto> SalaryWithEmployeeFamilyList();
+
+
+
     }
 }

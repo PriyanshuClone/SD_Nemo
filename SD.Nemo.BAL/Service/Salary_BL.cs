@@ -121,5 +121,18 @@ namespace SD.Nemo.BAL.Service
 
 
         }
+
+
+
+
+        public List<SalaryFieldResponseDto> SalaryWithEmployeeFamilyList()
+        {
+            List<Salary> Salaryfromdb = _Salary_DL.SalaryWithEmployeeFamilyList();
+            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+            return salaryFieldResponseDtos;
+        }
+
+
+
     }
 }

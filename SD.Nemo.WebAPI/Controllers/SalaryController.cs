@@ -91,5 +91,15 @@ namespace SD.Nemo.WebAPI.Controllers
             return salaryToDelet;
 
         }
+
+
+        [HttpGet("SalaryWithEmployeeFamilyList")]
+        public List<SalaryFieldResponseDto> SalaryWithEmployeeFamilyList()
+        {
+            return _Salary_BL.SalaryWithEmployeeFamilyList();
+        }
+
+
+
     }
 }
