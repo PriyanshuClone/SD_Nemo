@@ -74,7 +74,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
 
-            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).Include(Ds => Ds.Designation).Include(D => D.Department)
+                .FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
            
             return employee;
 
