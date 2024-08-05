@@ -165,7 +165,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<Salary> SalaryWithEmployeeFamilyList()
+        public List<Salary> SalaryPaySlipList()
         {
             return _SD_NemoDbContext.Salaries
                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)

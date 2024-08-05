@@ -125,9 +125,9 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<SalaryFieldResponseDto> SalaryWithEmployeeFamilyList()
+        public List<SalaryFieldResponseDto> SalaryPaySlipList()
         {
-            List<Salary> Salaryfromdb = _Salary_DL.SalaryWithEmployeeFamilyList();
+            List<Salary> Salaryfromdb = _Salary_DL.SalaryPaySlipList();
             List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
             return salaryFieldResponseDtos;
         }

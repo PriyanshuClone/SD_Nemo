@@ -93,10 +93,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("SalaryWithEmployeeFamilyList")]
-        public List<SalaryFieldResponseDto> SalaryWithEmployeeFamilyList()
+        [HttpGet("SalaryPaySlipList")]
+        public List<SalaryFieldResponseDto> SalaryPaySlipList()
         {
-            return _Salary_BL.SalaryWithEmployeeFamilyList();
+            return _Salary_BL.SalaryPaySlipList();
         }
 
 
