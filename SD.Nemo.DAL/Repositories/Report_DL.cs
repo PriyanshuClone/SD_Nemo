@@ -154,13 +154,16 @@ namespace SD.Nemo.DAL.Repositories
         public List<Salary> SalaryReportList()
         {
             return _SD_NemoDbContext.Salaries
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-              //    .Include(B => B.EmployeeBankDetail)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(Ds => Ds.Designation)
+                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(C => C.Company)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+                 //.Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
-              //   .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-               // .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+                 .Include(C => C.CompanyBranch)
+                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                // .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
 
                 .ToList();
         }
