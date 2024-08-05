@@ -26,7 +26,7 @@ namespace SD.Nemo.BAL.IService
 
 
         
-         List<SalaryFieldResponseDto> SalaryWithEmployeeFamilyList();
+         List<SalaryFieldResponseDto> SalaryPaySlipList();
 
 
 
