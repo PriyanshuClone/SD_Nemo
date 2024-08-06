@@ -25,5 +25,7 @@ namespace SD.Nemo.DAL.IRepositories
         List<Salary> SalaryReportList();
 
 
+        List<EmployeeContactDetail> EmployeeContactdetailReport();
+
     }
 }
