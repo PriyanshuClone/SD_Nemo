@@ -29,6 +29,7 @@ namespace SD.Nemo.BAL.IService
          List<SalaryFieldResponseDto> SalaryPaySlipList();
 
 
+        Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
 
     }
 }
