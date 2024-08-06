@@ -183,6 +183,29 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
+        {
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .Where(x => x.CompanyBranchId == BranchID || x.DepartmentId == DepartmetId || x.DesignationId == DesignationID)
+                .Include(ctc => ctc.EmployeeCtcs)
+                    .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+                    .ThenInclude(p => p.PayHead)
+                    .ThenInclude(g => g.PayHeadGroup)
+                .Include(bd => bd.EmployeeBankDetails)
+                .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
+                .Include(lp => lp.EmployeeLoanPayments)
+                    .ThenInclude(lpl => lpl.Loan)
+                    .ThenInclude(p => p.PayHead)
+                    .ThenInclude(g => g.PayHeadGroup)
+                .Include(lp => lp.EmployeeLoanPayments)
+                    .ThenInclude(lpD => lpD.EmployeeLoanDues).AsNoTracking()
+                .ToListAsync();
+        }
+
+
+
+
+
 
 
     }
