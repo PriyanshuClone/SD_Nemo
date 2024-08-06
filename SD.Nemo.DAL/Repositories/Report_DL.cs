@@ -170,5 +170,13 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public List<EmployeeContactDetail> EmployeeContactdetailReport()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeContactDetails.Include(E => E.EmployeeBasicDetail)
+                .ToList();
+        }
+
+
     }
 }
