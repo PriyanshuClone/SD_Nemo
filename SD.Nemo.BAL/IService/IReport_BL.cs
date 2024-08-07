@@ -30,7 +30,7 @@ namespace SD.Nemo.BAL.IService
 
         List<SalaryReportFieldDto> SalaryReportList();
 
-        List<EmployeeContactDetailDto> EmployeeContactdetailReport();
+        List<EmployeeContactDetailReportDto> EmployeeContactdetailReport();
 
 
     }
