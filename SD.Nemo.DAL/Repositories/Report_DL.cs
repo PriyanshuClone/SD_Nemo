@@ -177,6 +177,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D =>D.Department)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+
 
                 .ToList();
         }
@@ -185,7 +187,25 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeEducationDetails
-               
+                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+
+                .ToList();
+        }
+
+        public List<EmployeeNominee>EmployeeNomnieDetailReport()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeNominees
+                .Include(Nt => Nt.EmployeeNomineeType)
+                .Include(F =>F.EmployeeFamilyDetail)
+                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+
                 .ToList();
         }
 
