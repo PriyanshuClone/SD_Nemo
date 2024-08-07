@@ -124,5 +124,14 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+        public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
+        {
+            List<EmployeeNominee> Emplpoyeefromdb = _Report_DL.EmployeeNomnieDetailReport();
+            List<EmployeeNomineeReportDto> employeeNomineeReportDtos = _mapper.Map<List<EmployeeNomineeReportDto>>(Emplpoyeefromdb);
+            return employeeNomineeReportDtos;
+        }
+
+
     }
 }

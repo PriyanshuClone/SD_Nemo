@@ -380,6 +380,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeContactDetail, EmployeeContactDetailReportDto>();
             CreateMap<EmployeeEducationDetail, EmployeeEducationDetailReportDto>();
+            CreateMap<EmployeeNominee, EmployeeNomineeReportDto>();
+
 
 
 
