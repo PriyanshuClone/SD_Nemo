@@ -26,6 +26,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         List<EmployeeContactDetail> EmployeeContactdetailReport();
+        List<EmployeeEducationDetail> EmployeeEducationDetailReport();
+
 
     }
 }

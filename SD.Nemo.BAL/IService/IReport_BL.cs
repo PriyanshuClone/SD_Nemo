@@ -31,6 +31,8 @@ namespace SD.Nemo.BAL.IService
         List<SalaryReportFieldDto> SalaryReportList();
 
         List<EmployeeContactDetailReportDto> EmployeeContactdetailReport();
+        List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport();
+
 
 
     }

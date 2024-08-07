@@ -90,6 +90,11 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Report_BL.EmployeeContactdetailReport();
         }
 
+        [HttpGet("EmployeeEducationDetailReport")]
+        public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+        {
+            return _Report_BL.EmployeeEducationDetailReport();
+        }
 
     }
 }
