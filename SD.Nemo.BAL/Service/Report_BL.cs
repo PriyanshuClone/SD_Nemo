@@ -109,11 +109,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<EmployeeContactDetailDto> EmployeeContactdetailReport()
+        public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
         {
             List<EmployeeContactDetail> Emplpoyeefromdb = _Report_DL.EmployeeContactdetailReport();
-            List<EmployeeContactDetailDto> departmentReportDtos = _mapper.Map<List<EmployeeContactDetailDto>>(Emplpoyeefromdb);
-            return departmentReportDtos;
+            List<EmployeeContactDetailReportDto> employeeContactDetailReportDtos = _mapper.Map<List<EmployeeContactDetailReportDto>>(Emplpoyeefromdb);
+            return employeeContactDetailReportDtos;
         }
 
 
