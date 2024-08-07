@@ -105,5 +105,12 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("EmployeeFamilyDetailReport")]
+        public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
+        {
+            return _Report_BL.EmployeeFamilyDetailReport();
+        }
+
+
     }
 }

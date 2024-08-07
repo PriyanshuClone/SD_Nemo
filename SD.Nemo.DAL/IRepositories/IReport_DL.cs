@@ -30,6 +30,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<EmployeeNominee> EmployeeNomnieDetailReport();
 
+        List<EmployeeContactDetailsFamily> EmployeeFamilyDetailReport();
+
+
 
 
     }

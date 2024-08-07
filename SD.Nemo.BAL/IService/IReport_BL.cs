@@ -33,6 +33,8 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeContactDetailReportDto> EmployeeContactdetailReport();
         List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport();
         List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport();
+        List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
+
 
 
 

@@ -210,5 +210,21 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public List<EmployeeContactDetailsFamily> EmployeeFamilyDetailReport()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeFamilyContactDetails
+                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
+                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.Company)
+
+              
+                .ToList();
+        }
+
+
+
     }
 }
