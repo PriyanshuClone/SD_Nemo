@@ -200,7 +200,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.EmployeeNominees
                 .Include(Nt => Nt.EmployeeNomineeType)
-                .Include(F =>F.EmployeeFamilyDetail)
+                .Include(F =>F.EmployeeFamilyDetail).ThenInclude(Fd => Fd.EmployeeContactDetailsFamilies)
                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
@@ -211,14 +211,15 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeContactDetailsFamily> EmployeeFamilyDetailReport()
+        public List<EmployeeFamilyDetail> EmployeeFamilyDetailReport()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeFamilyContactDetails
-                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
-                  .Include(F => F.EmployeeFamilyDetail).ThenInclude(F => F.EmployeeBasicDetail).ThenInclude(D => D.Company)
+            return result.EmployeeFamilyDetails
+                  .Include(Fd =>Fd.EmployeeContactDetailsFamilies)
+                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
+                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Company)
 
               
                 .ToList();
