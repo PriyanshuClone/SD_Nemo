@@ -36,6 +36,8 @@ namespace SD_Nemo_API.Data
 
         //public virtual TblEmployeeBasicDetail? GuidEmployee { get; set; }
         //public virtual ICollection<TblEmployeeContactDetailsFamily> TblEmployeeContactDetailsFamilies { get; set; }
+        public virtual ICollection<EmployeeContactDetailsFamily> EmployeeContactDetailsFamilies { get; set; }
+
         //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }
     }
 }
