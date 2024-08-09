@@ -3294,6 +3294,45 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("GratuityRules", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MenuMaster", b =>
+                {
+                    b.Property<Guid>("MenuID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MenuID");
+
+                    b.Property<string>("MenuDisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MenuHeader")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MenuName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MenuSubheader")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MenuType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("MenuID");
+
+                    b.ToTable("MenuMasters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3445,6 +3484,33 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("PayHeadTemplateId");
 
                     b.ToTable("PayHeadTemplateMappings", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.RoleMaster", b =>
+                {
+                    b.Property<Guid>("RoleID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("RoleID");
+
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RoleDisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RoleName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("RoleID");
+
+                    b.ToTable("RoleMasters", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>
@@ -3864,7 +3930,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeContactDetailsFamily", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeFamilyDetail", "EmployeeFamilyDetail")
-                        .WithMany()
+                        .WithMany("EmployeeContactDetailsFamilies")
                         .HasForeignKey("EmployeeFamilyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4645,6 +4711,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtc", b =>
                 {
                     b.Navigation("EmployeeCtcDetails");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
+                {
+                    b.Navigation("EmployeeContactDetailsFamilies");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanPayment", b =>

@@ -20,8 +20,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public int Status { get; set; }
-       
-        public  EmployeeContactDetailsFamily EmployeeContactDetailsFamilies { get; set; }
+
+        public ICollection<EmployeeContactDetailsFamilyDto> EmployeeContactDetailsFamilyDtos { get; set; }
 
 
 
