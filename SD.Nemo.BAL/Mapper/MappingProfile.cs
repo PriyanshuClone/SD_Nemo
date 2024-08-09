@@ -381,7 +381,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeContactDetail, EmployeeContactDetailReportDto>();
             CreateMap<EmployeeEducationDetail, EmployeeEducationDetailReportDto>();
             CreateMap<EmployeeNominee, EmployeeNomineeReportDto>();
-            CreateMap<EmployeeFamilyDetail, EmployeeFamilyContactDetailReportDto>();
+
+            CreateMap<EmployeeFamilyDetail, EmployeeFamilyContactDetailReportDto>().ForMember(H => H.EmployeeContactDetailsFamilyDtos, M => M.MapFrom(S => S.EmployeeContactDetailsFamilies));
+            CreateMap<EmployeeContactDetailsFamily, EmployeeContactDetailsFamilyDto>(); 
 
 
 

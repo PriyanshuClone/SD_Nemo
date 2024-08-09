@@ -91,6 +91,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<SalaryDetail> SalaryDetails { get; set; }
         public DbSet<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
         public DbSet<EmployeeLoanDue> EmployeeLoanDues { get; set; }
+        public DbSet<MenuMaster> MenuMasters { get; set; }
+        public DbSet<RoleMaster> RoleMasters { get; set; }
+
 
 
 
@@ -220,12 +223,16 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<SalaryDetail>().ToTable("SalaryDetails", "dbo");
             builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", "dbo");
             builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", "dbo");
+            builder.Entity<MenuMaster>().ToTable("MenuMasters", "dbo");
+            builder.Entity<RoleMaster>().ToTable("RoleMasters", "dbo");
 
 
 
 
 
-            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");
+
+
+            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
 
 
 
