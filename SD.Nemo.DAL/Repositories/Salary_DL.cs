@@ -226,16 +226,16 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<SalaryLoanRecovery>> CreateBulkSalary(List<SalaryLoanRecovery> salaryLoanRecoveries)
-        {
-            foreach (var Data in salaryLoanRecoveries)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+        //public async Task<List<SalaryLoanRecovery>> CreateBulkSalary(List<SalaryLoanRecovery> salaryLoanRecoveries)
+        //{
+        //    foreach (var Data in salaryLoanRecoveries)
+        //    {
+        //        var result = await _SD_NemoDbContext.AddAsync(Data);
+        //        _SD_NemoDbContext.SaveChanges();
+        //    }
 
-            return salaryLoanRecoveries;
-        }
+        //    return salaryLoanRecoveries;
+        //}
 
 
 

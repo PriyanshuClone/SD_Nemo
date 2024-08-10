@@ -146,21 +146,21 @@ namespace SD.Nemo.BAL.Service
         public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
         {
             
-            var salary = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.salaryDtos);
+            var salary = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
             var resultsalary = await _Salary_DL.CreateBulkSalary(salary);
 
 
-            foreach (var data in obj_SalaryBulkDto.salaryDtos)
+            foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
             {
                 var salaryDetailDtos = data.SalaryDetailDtos;
-                var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
+               // var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
 
                 var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDetailDtos);
-                var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryLoanRecoveryDtos);
+                //var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryLoanRecoveryDtos);
 
 
                 var resultSalaryDetail = await _Salary_DL.CreateBulkSalary(salaryDetailList);
-                var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalary(salaryLoanRecoveryList);
+                //var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalary(salaryLoanRecoveryList);
 
 
 

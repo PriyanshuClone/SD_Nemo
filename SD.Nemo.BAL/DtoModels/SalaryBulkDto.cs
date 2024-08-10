@@ -8,7 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class SalaryBulkDto
     {
-        public IEnumerable<SalaryDto> salaryDtos { get; set; }
+        public IEnumerable<SalarySecondDto> SalarySecondDtos { get; set; }
 
     }
 }

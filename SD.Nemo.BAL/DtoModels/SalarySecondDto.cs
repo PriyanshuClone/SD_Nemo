@@ -1,0 +1,26 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class SalarySecondDto
+    {
+        public Guid SalaryID { get; set; }
+
+        public Guid? EmployeeId { get; set; }
+
+        [Required]
+        public string Month { get; set; }
+        public Guid BranchId { get; set; }
+        public Guid EmployeeAttendanceId { get; set; }
+        public Guid EmployeeBankDetailId { get; set; }
+
+
+
+        public IEnumerable<SalaryDetailDto> SalaryDetailDtos { get; set; }
+    }
+}
