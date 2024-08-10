@@ -65,5 +65,52 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+
+
+        //..........................x......................................................x........................................x
+
+
+
+        public async Task<RoleMaster> CreateRoleMaster(RoleMaster roleMaster)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(roleMaster);
+            _SD_NemoDbContext.SaveChanges();
+            return roleMaster;
+        }
+
+        public List<RoleMaster> RoleMasterList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.RoleMasters.ToList();
+        }
+
+        public async Task<RoleMaster> RoleMasterById(Guid RoleMasterById)
+        {
+
+            var result = await _SD_NemoDbContext.RoleMasters.FirstOrDefaultAsync(x => x.RoleID == RoleMasterById);
+
+            return result;
+
+        }
+        public async Task<RoleMaster> RoleMasterUpdate(RoleMaster roleMaster)
+        {
+            _SD_NemoDbContext.Entry(roleMaster).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return roleMaster;
+        }
+
+        public async Task<bool> DeleteRoleMaster(Guid RoleMasterById)
+        {
+            var RoleToDelet = await _SD_NemoDbContext.RoleMasters.FirstOrDefaultAsync(x => x.RoleID == RoleMasterById);
+            var result = _SD_NemoDbContext.RoleMasters.Remove(RoleToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+
+
     }
 }

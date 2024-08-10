@@ -172,6 +172,89 @@ namespace SD.Nemo.WebAPI.Controllers
         //        }
         //        return Ok(userRole);
         //    }
+
+
+        //RoleMaster........................x.............................x..............................x...........................x................................x
+
+
+
+        [HttpPost("CreateRoleMaster")]
+        public async Task<IActionResult> CreateRoleMaster([FromBody] RoleMasterDto roleMasterDto)
+        {
+            if (roleMasterDto == null || !ModelState.IsValid)
+                return BadRequest(ModelState);
+            var result = await _roles_BL.CreateRoleMaster(roleMasterDto);
+
+
+            if (!result.IsSuccessfulRoleMaster)
+            {
+
+                return BadRequest(new RoleMasterResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+        [HttpGet("RoleMasterList")]
+        public List<RoleMasterDto> RoleMasterList()
+        {
+            return _roles_BL.RoleMasterList();
+        }
+
+        [HttpGet("RoleMasterById")]
+
+        public async Task<ActionResult<RoleMasterDto>> RoleMasterById(Guid RoleMasterByID)
+        {
+            var Role = await _roles_BL.RoleMasterById(RoleMasterByID);
+            if (Role == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Role);
+        }
+
+
+        [HttpPut("RoleMasterUpdate")]
+        public async Task<ActionResult> RoleMasterUpdate([FromBody] RoleMasterDto roleMasterDto)
+        {
+            if (roleMasterDto.RoleID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _roles_BL.RoleMasterUpdate(roleMasterDto);
+            return NoContent();
+        }
+
+
+
+        [HttpDelete("DeleteRoleMaster")]
+        public async Task<bool> DeleteRoleMaster(Guid RoleMasterByID)
+        {
+            var RoleToDelete = await _roles_BL.DeleteRoleMaster(RoleMasterByID);
+
+            return RoleToDelete;
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }
 

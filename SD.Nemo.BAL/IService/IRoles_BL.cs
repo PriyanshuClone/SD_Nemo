@@ -18,5 +18,20 @@ namespace SD.Nemo.BAL.IService
         Task<RolesResponseDto> RoleUpdate(RolesRequestDto role);
 
         Task<bool> DeleteRole(string roleId);
+
+        //.....................x..........................x....................................x
+
+        Task<RoleMasterResponseDto> CreateRoleMaster(RoleMasterDto UserForRoleDto);
+
+        List<RoleMasterDto> RoleMasterList();
+
+        Task<RoleMasterDto> RoleMasterById(Guid RoleMasterByID);
+
+        Task<RoleMasterResponseDto> RoleMasterUpdate(RoleMasterDto UserForRoleDto);
+
+        Task<bool> DeleteRoleMaster(Guid RoleMasterByID);
+
+
+
     }
 }
