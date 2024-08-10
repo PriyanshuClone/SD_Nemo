@@ -112,6 +112,27 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpPost("CreateBulkSalary")]
+        public async Task<IActionResult> CreateBulkSalary([FromBody] SalaryBulkDto obj_SalaryBulkDto)
+        {
+            if (obj_SalaryBulkDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Salary_BL.CreateBulkSalary(obj_SalaryBulkDto);
+
+
+            if (!result.IsSuccessSalaryResponse)
+            {
+
+                return BadRequest(new SalaryResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+
+
 
 
     }
