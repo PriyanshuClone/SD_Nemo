@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -75,5 +76,96 @@ namespace SD.Nemo.BAL.Service
             var RoleToDelete = await _roles_DL.DeleteRole(roleId);
             return RoleToDelete != null;
         }
+
+
+
+        //...................x....................................x............................................x
+
+
+
+        public async Task<RoleMasterResponseDto> CreateRoleMaster(RoleMasterDto roleMasterDto)
+        {
+            var Role = _mapper.Map<RoleMaster>(roleMasterDto);
+            var result = await _roles_DL.CreateRoleMaster(Role);
+            RoleMasterResponseDto roleMasterResponseDto = new RoleMasterResponseDto();
+            if (result != null)
+            {
+                roleMasterResponseDto.IsSuccessfulRoleMaster = true;
+            }
+            else
+            {
+                roleMasterResponseDto.Errors = new List<string>();
+            }
+            return roleMasterResponseDto;
+        }
+
+        public List<RoleMasterDto> RoleMasterList()
+        {
+            List<RoleMaster> Rolefromdb = _roles_DL.RoleMasterList();
+            List<RoleMasterDto> roleMasterDtos = _mapper.Map<List<RoleMasterDto>>(Rolefromdb);
+            return roleMasterDtos;
+        }
+
+        public async Task<RoleMasterDto> RoleMasterById(Guid RoleMasterByID)
+        {
+            var Rolerequest = await _roles_DL.RoleMasterById(RoleMasterByID);
+            RoleMasterDto roleMasterDto = _mapper.Map<RoleMasterDto>(Rolerequest);
+            return roleMasterDto;
+        }
+
+        public async Task<RoleMasterResponseDto> RoleMasterUpdate(RoleMasterDto menuMasterDto)
+        {
+            RoleMaster roleMaster = _mapper.Map<RoleMaster>(menuMasterDto);
+
+            var result = await _roles_DL.RoleMasterUpdate(roleMaster);
+            RoleMasterResponseDto roleMasterResponseDto = new RoleMasterResponseDto();
+            if (result != null)
+            {
+                roleMasterResponseDto.IsSuccessfulRoleMaster = true;
+            }
+            else
+            {
+                roleMasterResponseDto.Errors = new List<string>();
+            }
+            return roleMasterResponseDto;
+        }
+
+        public async Task<bool> DeleteRoleMaster(Guid RoleMasterByID)
+        {
+            var RoleToDelete = await _roles_DL.DeleteRoleMaster(RoleMasterByID);
+            return RoleToDelete != null;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }

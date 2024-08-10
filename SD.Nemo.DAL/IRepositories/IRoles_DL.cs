@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,5 +19,22 @@ namespace SD.Nemo.DAL.IRepositories
         Task<IdentityRole> RoleUpdate(IdentityRole role);
 
         Task<bool> DeleteRole(string RoleById);
+
+        //.............................x........................x.........................x..................x
+
+        Task<RoleMaster> CreateRoleMaster(RoleMaster roleMaster);
+
+        List<RoleMaster> RoleMasterList();
+
+        Task<RoleMaster> RoleMasterById(Guid RoleMasterById);
+
+        Task<RoleMaster> RoleMasterUpdate(RoleMaster roleMaster);
+
+        Task<bool> DeleteRoleMaster(Guid RoleMasterById);
+
+
+
+
+
     }
 }
