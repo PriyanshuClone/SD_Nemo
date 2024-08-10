@@ -31,5 +31,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
 
+
+        Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto UserForSalaryBulkDto);
+
+
     }
 }
