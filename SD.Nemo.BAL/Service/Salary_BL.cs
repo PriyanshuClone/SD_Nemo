@@ -185,6 +185,57 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<SalaryResponse> SalaryBulkUpdate(SalaryBulkUpdateDto salaryBulkUpdateDto)
+        {
+            var salaryResponse = new SalaryResponse
+            {
+                Errors = new List<string>(),
+                IsSuccessSalaryResponse = true // Default to true, set to false if any errors occur
+            };
+
+            foreach (var salaryUpdateDto in salaryBulkUpdateDto.SalaryUpdateDtos)
+            {
+                var salary = _mapper.Map<Salary>(salaryUpdateDto);
+                var guidSalaryId = salary.SalaryID;
+                var salaryDetail = await _Salary_DL.SalaryById(guidSalaryId);
+
+                if (salaryDetail.EmployeeAttendanceId == salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId)
+                {
+                    var employeeAttendanceUpdate = _mapper.Map<EmployeeAttendance>(salaryUpdateDto.EmployeeAttendanceDto);
+                    var employeeAttendanceUpdateResult = await _Salary_DL.SalaryEmployeeAttendanceUpdate(employeeAttendanceUpdate);
+
+                    if (employeeAttendanceUpdateResult == null)
+                    {
+                        salaryResponse.Errors = salaryResponse.Errors.Append($"Failed to update Employee Attendance for Salary ID: {guidSalaryId}").ToList();
+                        salaryResponse.IsSuccessSalaryResponse = false;
+                        continue;
+                    }
+                }
+
+                var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryUpdateDto.SalaryDetailDtos);
+                var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryUpdateDto.SalaryLoanRecoveryDtos);
+
+                salary.EmployeeAttendanceId = salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId;
+                var resultsalary = await _Salary_DL.SalaryUpdate(salary);
+                var resultSalaryDetail = await _Salary_DL.SalaryUpdate(salaryDetailList);
+                var resultSalaryLoanRecovery = await _Salary_DL.SalaryUpdate(salaryLoanRecoveryList);
+
+                if (resultsalary == null || resultSalaryDetail == null || resultSalaryLoanRecovery == null)
+                {
+                    salaryResponse.Errors = salaryResponse.Errors.Append($"Failed to update Salary, Salary Details, or Loan Recovery for Salary ID: {guidSalaryId}").ToList();
+                    salaryResponse.IsSuccessSalaryResponse = false;
+                }
+            }
+
+            return salaryResponse;
+        }
+
+
+
+
+
+
+
 
 
 

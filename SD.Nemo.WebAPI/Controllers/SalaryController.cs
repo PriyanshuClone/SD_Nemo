@@ -132,6 +132,32 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpPut("SalaryBulkUpdate")]
+        public async Task<ActionResult> SalaryBulkUpdate([FromBody] SalaryBulkUpdateDto salaryBulkUpdateDto)
+        {
+
+            foreach (var Salary in salaryBulkUpdateDto.SalaryUpdateDtos)
+            {
+                foreach (var Salarydetail in Salary.SalaryDetailDtos)
+                {
+                    foreach (var SalaryLoanRecover in Salary.SalaryLoanRecoveryDtos)
+                    {
+
+                        if (Salary.SalaryID == null && Salarydetail.SalaryDetailId == null && SalaryLoanRecover.SalaryLoanRecoveryId == null && Salary.EmployeeAttendanceDto.EmployeeAttendanceId == null || !ModelState.IsValid)
+                        {
+                            return BadRequest();
+                        }
+
+                    }
+                }
+            }
+            await _Salary_BL.SalaryBulkUpdate(salaryBulkUpdateDto);
+            return NoContent();
+        }
+
+
+
+
 
 
 

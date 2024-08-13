@@ -34,6 +34,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto UserForSalaryBulkDto);
 
+        Task<SalaryResponse> SalaryBulkUpdate(SalaryBulkUpdateDto UserForSalaryBulkUpdateDto);
+
+
 
     }
 }
