@@ -102,12 +102,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //[HttpGet("SalaryBulkList")]
+        //public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId , Guid DesignationID , string AttendanceMonth)
+        //{
+        //    return await _Salary_BL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth);
+        //}
+
+
+
         [HttpGet("SalaryBulkList")]
-        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId , Guid DesignationID , string AttendanceMonth)
+        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth)
         {
             return await _Salary_BL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth);
         }
-
 
 
 
