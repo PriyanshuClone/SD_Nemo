@@ -183,24 +183,81 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
+        //public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
+        //{
+        //    return await _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Where(x => x.CompanyBranchId == BranchID || x.DepartmentId == DepartmetId || x.DesignationId == DesignationID)
+        //        .Include(ctc => ctc.EmployeeCtcs)
+        //            .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+        //            .ThenInclude(p => p.PayHead)
+        //            .ThenInclude(g => g.PayHeadGroup)
+        //        .Include(bd => bd.EmployeeBankDetails)
+        //        .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
+        //        .Include(lp => lp.EmployeeLoanPayments)
+        //            .ThenInclude(lpl => lpl.Loan)
+        //            .ThenInclude(p => p.PayHead)
+        //            .ThenInclude(g => g.PayHeadGroup)
+        //        .Include(lp => lp.EmployeeLoanPayments)
+        //            .ThenInclude(lpD => lpD.EmployeeLoanDues).AsNoTracking()
+        //        .ToListAsync();
+        //}
+
+
+
+        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth)
         {
-            return await _SD_NemoDbContext.EmployeeBasicDetails
-                .Where(x => x.CompanyBranchId == BranchID || x.DepartmentId == DepartmetId || x.DesignationId == DesignationID)
+            // Start with the base query
+            var query = _SD_NemoDbContext.EmployeeBasicDetails.AsQueryable();
+
+            // Apply filters based on the presence of the parameters
+            if (BranchID.HasValue)
+            {
+                query = query.Where(x => x.CompanyBranchId == BranchID.Value);
+            }
+
+            if (DepartmetId.HasValue)
+            {
+                query = query.Where(x => x.DepartmentId == DepartmetId.Value);
+            }
+
+            if (DesignationID.HasValue)
+            {
+                query = query.Where(x => x.DesignationId == DesignationID.Value);
+            }
+
+            if (!string.IsNullOrEmpty(AttendanceMonth))
+            {
+                query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth));
+            }
+
+            // Apply the necessary includes
+            query = query
                 .Include(ctc => ctc.EmployeeCtcs)
                     .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
                     .ThenInclude(p => p.PayHead)
                     .ThenInclude(g => g.PayHeadGroup)
                 .Include(bd => bd.EmployeeBankDetails)
-                .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
                 .Include(lp => lp.EmployeeLoanPayments)
                     .ThenInclude(lpl => lpl.Loan)
                     .ThenInclude(p => p.PayHead)
                     .ThenInclude(g => g.PayHeadGroup)
                 .Include(lp => lp.EmployeeLoanPayments)
-                    .ThenInclude(lpD => lpD.EmployeeLoanDues).AsNoTracking()
-                .ToListAsync();
+                    .ThenInclude(lpD => lpD.EmployeeLoanDues)
+                .AsNoTracking();
+
+            // Return the result as a list
+            return await query.ToListAsync();
         }
+
+
+
+
+
+
+
+
+
+
 
 
         public async Task<List<Salary>> CreateBulkSalary(List<Salary> salary)

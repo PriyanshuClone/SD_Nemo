@@ -33,7 +33,12 @@ namespace SD.Nemo.DAL.IRepositories
         List<Salary> SalaryPaySlipList();
 
 
-        Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
+        // Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
+
+
+        Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth);
+
+
 
 
         Task<List<Salary>> CreateBulkSalary(List<Salary> salaries);
