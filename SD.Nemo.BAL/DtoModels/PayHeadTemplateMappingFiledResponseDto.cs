@@ -10,17 +10,19 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PayHeadTemplateMappingFiledResponseDto
     {
+       
         public Guid PayHeadTemplateMappingId { get; set; }
         public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
         public string PayHeadValue { get; set; } = null!;
-
         public Guid PayHeadId { get; set; }
         public PayHead PayHead { get; set; }
 
-
         public Guid PayHeadTemplateId { get; set; }
 
-        public ICollection<PayheadTemplateDetailListResponseDto> payheadTemplateDetailListResponseDtos { get; set; }
+        public List<PayheadTemplateDetailListResponseDto> PayheadTemplateDetailListResponseDtos { get; set; }
+
+        //public ICollection<PayheadTemplateDetailListResponseDto> payheadTemplateDetailListResponseDtos { get; set; }
+
 
     }
 }

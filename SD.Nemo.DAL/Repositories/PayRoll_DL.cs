@@ -132,16 +132,37 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+
+
+        
+
         public List<PayHeadTemplate> PayHeadTemplateListCommon()
         {
             var result = _SD_NemoDbContext.PayHeadTemplates
-                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
-                .Include(T => T.PayHeadTemplateMappings)
-                .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
+                .Include(t => t.PayHeadTemplateMappings)
+                    .ThenInclude(pmt => pmt.PayHead)
+                        .ThenInclude(ph => ph.PayHeadGroup)
+                .Include(t => t.PayHeadTemplateMappings)
+                    .ThenInclude(ptd => ptd.PayHeadTemplateDetails)
+                        .ThenInclude(ph => ph.PayHead)
+                            .ThenInclude(pg => pg.PayHeadGroup)
                 .ToList();
 
-            return result;
+            var groupedResult = result
+                .SelectMany(t => t.PayHeadTemplateMappings)
+                .GroupBy(pmt => pmt.PayHead.PayHeadGroup.PayHeadGroupName)
+                .Select(g => new
+                {
+                    PayHeadGroupName = g.Key,
+                    PayHeadTemplates = g.ToList()
+                })
+                .ToList();
+
+            // Optionally, map the groupedResult to DTO here if needed
+            return result; // or return groupedResult based on your requirement
         }
+
+
 
 
         public List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId)

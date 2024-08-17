@@ -11,15 +11,14 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PayheadTemplateDetailListResponseDto
     {
+      
         public Guid PayHeadTemplateDetailsId { get; set; }
         public Guid PayHeadTemplateId { get; set; }
         public Guid PayHeadTemplateMappingId { get; set; }
         public Guid? PayHeadId { get; set; }
         public PayHead PayHead { get; set; }
 
-
         public Guid? CustomFormulaId { get; set; }
-
         public int Status { get; set; }
     }
 }

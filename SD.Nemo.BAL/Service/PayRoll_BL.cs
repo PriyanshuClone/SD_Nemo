@@ -506,6 +506,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
         public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
         {
             List<PayHeadTemplate> PayHeadfromdb = _PayRoll_DL.PayHeadTemplateList(PayheadtemplateId);
