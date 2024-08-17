@@ -139,11 +139,33 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadCommonDto, PayHead>();
             CreateMap<PayHeadCommonDto, PayHeadDetail>();
             CreateMap<PayHeadCommonDto, List<PayHeadCalculation>>();
+            //----------------------
 
 
-            CreateMap<PayHead, PayHeadFieldResponseList>().ForMember(H => H.payHeadDetailFieldDtos, M => M.MapFrom(S => S.PayHeadDetails));
-            CreateMap<PayHeadDetail, PayHeadDetailFieldDto>().ForMember(A => A.PayHeadCalculationFieldDtos, M => M.MapFrom(S => S.PayHeadCalculations));
+            CreateMap<PayHead, PayHeadFieldResponseList>()
+            .ForMember(dest => dest.payHeadDetailFieldDtos, opt => opt.MapFrom(src => src.PayHeadDetails));
+
+            // Mapping PayHeadDetail to PayHeadDetailFieldDto
+            CreateMap<PayHeadDetail, PayHeadDetailFieldDto>()
+                .ForMember(dest => dest.PayHeadCalculationFieldDtos, opt => opt.MapFrom(src => src.PayHeadCalculations));
+
+            // Mapping PayHeadCalculation to PayHeadCalculationFieldDto
             CreateMap<PayHeadCalculation, PayHeadCalculationFieldDto>();
+
+            // Mapping PayHead to PayHeadGroupResponseDto
+            CreateMap<PayHead, PayHeadFieldByGroupDto>()
+                .ForMember(dest => dest.PayHeadGroupName, opt => opt.MapFrom(src => src.PayHeadGroup.PayHeadGroupName))
+                .ForMember(dest => dest.PayHeadFieldResponseLists, opt => opt.MapFrom(src => src.PayHeadDetails));
+
+
+
+
+
+            //-------------------------
+
+            //CreateMap<PayHead, PayHeadFieldResponseList>().ForMember(H => H.payHeadDetailFieldDtos, M => M.MapFrom(S => S.PayHeadDetails));
+            //CreateMap<PayHeadDetail, PayHeadDetailFieldDto>().ForMember(A => A.PayHeadCalculationFieldDtos, M => M.MapFrom(S => S.PayHeadCalculations));
+            //CreateMap<PayHeadCalculation, PayHeadCalculationFieldDto>();
 
             CreateMap<PayHeadDto, PayHead>();
             CreateMap<PayHead, PayHeadDto>();
@@ -161,44 +183,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplate, PayHeadTemplateDto>();
             //----------------------
 
-            //CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>()
-            //.ForMember(dest => dest.PayHeadTemplateCommanResponseByGroupDtos, opt => opt.MapFrom(src => src.PayHeadTemplateMappings));
-
-            //// Mapping to group by PayHeadGroupName
-            //CreateMap<PayHeadTemplateMapping, PayHeadTemplateCommanResponseByGroupDto>()
-            //    .ForMember(dest => dest.PayHeadGroupName, opt => opt.MapFrom(src => src.PayHead.PayHeadGroup.PayHeadGroupName))
-            //    .ForMember(dest => dest.PayHeadTemplateMappingFiledResponseDtos, opt => opt.MapFrom(src => new List<PayHeadTemplateMappingFiledResponseDto> { Mapper.Map<PayHeadTemplateMappingFiledResponseDto>(src) }));
-
-
-
-            //// Mapping from PayHeadTemplateMapping to PayHeadTemplateMappingFiledResponseDto
-            //CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>()
-            //    .ForMember(dest => dest.PayheadTemplateDetailListResponseDtos, opt => opt.MapFrom(src => src.PayHeadTemplateDetails));
-
-            //// Mapping for PayheadTemplateDetailListResponseDto
-            //CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
-
-            // CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>()
-            //.ForMember(dest => dest.PayHeadTemplateCommanResponseByGroupDtos, opt => opt.MapFrom(src => src.PayHeadTemplateMappings
-            //    .GroupBy(mapping => mapping.PayHead.PayHeadGroup.PayHeadGroupName)
-            //    .Select(group => new PayHeadTemplateCommanResponseByGroupDto
-            //    {
-            //        PayHeadGroupName = group.Key,
-            //        PayHeadTemplateMappingFiledResponseDtos = group.ToList()
-            //    }).ToList()));
-
-            // // Mapping from PayHeadTemplateMapping to PayHeadTemplateMappingFiledResponseDto
-            // CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>()
-            //     .ForMember(dest => dest.PayheadTemplateDetailListResponseDtos, opt => opt.MapFrom(src => src.PayHeadTemplateDetails));
-
-            // // Mapping from PayHeadTemplateDetail to PayheadTemplateDetailListResponseDto
-            // CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
-
-            // // Mapping from PayHead to PayHead (if needed)
-            // CreateMap<PayHead, PayHead>();
-
-
-
+          
             CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>()
            .ForMember(dest => dest.PayHeadTemplateCommanResponseByGroupDtos,
                       opt => opt.MapFrom(src => src.PayHeadTemplateMappings

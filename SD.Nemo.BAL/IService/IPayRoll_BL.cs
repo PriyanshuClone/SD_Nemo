@@ -95,7 +95,7 @@ namespace SD.Nemo.BAL.IService
         /// <summary>
         ///payheadCalCutaion.........................x................................x.......................................x....................................x
 
-        List<PayHeadFieldResponseList> PayHeadCommanList();
+        List<PayHeadFieldByGroupDto> PayHeadCommanList();
 
 
         ///// payheadtemplate.................x.................x................x..........x
