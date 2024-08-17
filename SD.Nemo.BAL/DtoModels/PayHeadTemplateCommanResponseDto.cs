@@ -11,17 +11,19 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PayHeadTemplateCommanResponseDto
     {
+       
         public Guid PayHeadTemplateId { get; set; }
         public string PayHeadTemplateName { get; set; } = null!;
         public string PayHeadTemplateDescription { get; set; }
         public int Status { get; set; }
-
-        /// Payheadtemplate mapping..............x.......................x
-
-
-        public ICollection<PayHeadTemplateMappingFiledResponseDto> PayHeadTemplateMappingFiledResponseDtos { get; set; }
+      
+        public List<PayHeadTemplateCommanResponseByGroupDto> PayHeadTemplateCommanResponseByGroupDtos { get; set; }
 
 
+        ///// Payheadtemplate mapping..............x.......................x
+
+
+        //public ICollection<PayHeadTemplateMappingFiledResponseDto> PayHeadTemplateMappingFiledResponseDtos { get; set; }
 
 
     }
