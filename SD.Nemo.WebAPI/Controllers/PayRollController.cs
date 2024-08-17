@@ -145,7 +145,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadCommanList")]
-        public List<PayHeadFieldResponseList> PayHeadCommanList()
+        public List<PayHeadFieldByGroupDto> PayHeadCommanList()
         {
             return _PayRoll_BL.PayHeadCommanList();
         }

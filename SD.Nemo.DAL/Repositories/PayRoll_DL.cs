@@ -98,17 +98,54 @@ namespace SD.Nemo.DAL.Repositories
 
         //payheadcalcuation..............x........................x.......................x..................................x.............................x
 
-        
+
+
+        //public List<PayHead> PayHeadCommanList()
+        //{
+        //    //var result = _SD_NemoDbContext;
+        //    return _SD_NemoDbContext.PayHeads
+        //        .Include(G => G.PayHeadGroup)
+        //        .Include(D => D.PayHeadDetails).ThenInclude(P => P.PayHeadCalculations).ThenInclude(G => G.PayHead).ThenInclude(Ph => Ph.PayHeadGroup).ToList();
+        //}
+
+        //public List<IGrouping<string, PayHead>> PayHeadCommanList()
+        //{
+        //    return _SD_NemoDbContext.PayHeads
+        //        .Include(G => G.PayHeadGroup)
+        //        .Include(D => D.PayHeadDetails)
+        //            .ThenInclude(P => P.PayHeadCalculations)
+        //            .ThenInclude(G => G.PayHead)
+        //            .ThenInclude(Ph => Ph.PayHeadGroup)
+        //        .ToList()
+        //        .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
+        //        .ToList();
+        //}
+
+
 
         public List<PayHead> PayHeadCommanList()
         {
-            //var result = _SD_NemoDbContext;
-            return _SD_NemoDbContext.PayHeads
-                .Include(G => G.PayHeadGroup)
-                .Include(D => D.PayHeadDetails).ThenInclude(P => P.PayHeadCalculations).ThenInclude(G => G.PayHead).ThenInclude(Ph => Ph.PayHeadGroup).ToList();
+            // Retrieve and group PayHead data by PayHeadGroupName
+            var result = _SD_NemoDbContext.PayHeads
+               .AsNoTracking()
+                .Include(ph => ph.PayHeadGroup)
+                .Include(ph => ph.PayHeadDetails)
+                    .ThenInclude(pd => pd.PayHeadCalculations).ThenInclude(A => A.PayHead).ThenInclude(h => h.PayHeadGroup)
+                .ToList();
+
+            // Grouping the data by PayHeadGroupName
+            var groupedData = result
+                .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
+                .SelectMany(group => group) // Flatten the grouped data back into a list of PayHead entities
+                .ToList();
+
+            return groupedData;
         }
 
-        
+
+
+
+
 
         /// Payheadtemplate................x................................x.......................x
 

@@ -144,18 +144,37 @@ namespace SD.Nemo.BAL.Service
         //PayheadCalCulation.....................x.................x..............................x.......................x.............................x
         
 
-        public List<PayHeadFieldResponseList> PayHeadCommanList()
+        //public List<PayHeadFieldByGroupDto> PayHeadCommanList()
+        //{
+        //   List<PayHead> PayHeadfromdb = _PayRoll_DL.PayHeadCommanList();
+        //   List<PayHeadFieldByGroupDto> payHeadFieldByGroupDtos = _mapper.Map<List<PayHeadFieldByGroupDto>>(PayHeadfromdb);
+        //   return payHeadFieldByGroupDtos;
+        //}
+
+
+        public List<PayHeadFieldByGroupDto> PayHeadCommanList()
         {
-           List<PayHead> PayHeadfromdb = _PayRoll_DL.PayHeadCommanList();
-           List<PayHeadFieldResponseList> payHeadFieldResponseLists = _mapper.Map<List<PayHeadFieldResponseList>>(PayHeadfromdb);
-           return payHeadFieldResponseLists;
+            // Retrieve the raw PayHead data from the repository
+            var payHeads = _PayRoll_DL.PayHeadCommanList();
+
+            // Group the data by PayHeadGroupName in the service layer
+            var groupedData = payHeads
+                .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
+                .Select(group => new PayHeadFieldByGroupDto
+                {
+                    PayHeadGroupName = group.Key,
+                    PayHeadFieldResponseLists = _mapper.Map<List<PayHeadFieldResponseList>>(group.ToList())
+                })
+                .ToList();
+
+            return groupedData;
         }
 
 
 
         ///// payheadtemplate...............x........................x.............x........x..
 
-       
+
 
         public async Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
