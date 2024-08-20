@@ -179,7 +179,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("PayHeadTemplateCommanById")]
 
-        public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        public List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
 
         {
             return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
