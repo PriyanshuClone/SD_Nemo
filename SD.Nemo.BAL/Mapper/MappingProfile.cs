@@ -226,9 +226,9 @@ namespace SD.Nemo.BAL.Mapper
 
             //------------------------
 
-            //CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>().ForMember(H => H.PayHeadTemplateMappingFiledResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateMappings));
-            //CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>().ForMember(A => A.payheadTemplateDetailListResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateDetails));
-            //CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
+            CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseByIdDto>().ForMember(H => H.PayHeadTemplateMappingFiledResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateMappings));
+            CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>().ForMember(A => A.PayheadTemplateDetailListResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateDetails));
+            CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
 
 
             CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();

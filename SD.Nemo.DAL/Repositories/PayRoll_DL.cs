@@ -108,18 +108,7 @@ namespace SD.Nemo.DAL.Repositories
         //        .Include(D => D.PayHeadDetails).ThenInclude(P => P.PayHeadCalculations).ThenInclude(G => G.PayHead).ThenInclude(Ph => Ph.PayHeadGroup).ToList();
         //}
 
-        //public List<IGrouping<string, PayHead>> PayHeadCommanList()
-        //{
-        //    return _SD_NemoDbContext.PayHeads
-        //        .Include(G => G.PayHeadGroup)
-        //        .Include(D => D.PayHeadDetails)
-        //            .ThenInclude(P => P.PayHeadCalculations)
-        //            .ThenInclude(G => G.PayHead)
-        //            .ThenInclude(Ph => Ph.PayHeadGroup)
-        //        .ToList()
-        //        .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
-        //        .ToList();
-        //}
+       
 
 
 
