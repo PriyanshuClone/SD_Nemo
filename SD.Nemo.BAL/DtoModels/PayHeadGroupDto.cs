@@ -18,6 +18,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public string EffectiveDate { get; set; }
         public int Status { get; set; }
+        public ICollection<PayHeadGroupCommanFieldResponseDto> PayHeadGroupCommanFieldResponses { get; set; }
 
 
 

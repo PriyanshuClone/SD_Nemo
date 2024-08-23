@@ -71,6 +71,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId);
 
         Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail);
+        //PayheadGroupComman..................x........................x.................................x
+
+        List<PayHeadGroup> PayHeadGroupCommanList();
+
+        Task<PayHeadGroup> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId);
 
 
         ///// PayHeadGroupMappingDto.......................x...................x...............x...........x

@@ -567,8 +567,23 @@ namespace SD.Nemo.BAL.Service
             return PayHeadTemplateToDelet != null;
         }
 
+        //PayheadGroupCommman..............x.........................x............................x....................x
 
-       
+        public List<PayHeadGroupDto> PayHeadGroupCommanList()
+        {
+            List<PayHeadGroup> PayHeadGroupfromdb = _PayRoll_DL.PayHeadGroupCommanList();
+            List<PayHeadGroupDto> payHeadGroupDtos = _mapper.Map<List<PayHeadGroupDto>>(PayHeadGroupfromdb);
+            return payHeadGroupDtos;
+        }
+
+
+        public async Task<PayHeadGroupDto> PayHeadGroupCommanListByID(Guid guidpayHeadGroupById)
+        {
+            var payHeadGroupDto = await _PayRoll_DL.PayHeadGroupCommanListByID(guidpayHeadGroupById);
+            PayHeadGroupDto payHeadGroupDto1 = _mapper.Map<PayHeadGroupDto>(payHeadGroupDto);
+            return payHeadGroupDto1;
+        }
+
 
         /////PayHeadGroupMapping...............................x....................x.....................x....................x
 
