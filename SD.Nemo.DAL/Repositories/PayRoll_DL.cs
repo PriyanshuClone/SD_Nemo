@@ -340,6 +340,25 @@ namespace SD.Nemo.DAL.Repositories
 
 
         }
+        //PayheadGroupComman....................x.........................................x.....................................x................x
+
+
+        public List<PayHeadGroup> PayHeadGroupCommanList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PayHeadGroups.Include(C => C.PayHeadGroupMappings).ThenInclude(Cb => Cb.companyBranch).ToList();
+        }
+
+        public async Task<PayHeadGroup> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId)
+        {
+
+            var payHeadGroup = await _SD_NemoDbContext.PayHeadGroups.Include(P => P.PayHeadGroupMappings).ThenInclude(C => C.companyBranch).FirstOrDefaultAsync(x => x.PayHeadGroupId == guidpayHeadGroupBylId);
+
+            return payHeadGroup;
+
+        }
+
+
 
         // PayHeadGroupMapping............................x.......................................x.................................x...............................x...................................x
 

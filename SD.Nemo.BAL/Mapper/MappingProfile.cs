@@ -163,9 +163,7 @@ namespace SD.Nemo.BAL.Mapper
 
             //-------------------------
 
-            //CreateMap<PayHead, PayHeadFieldResponseList>().ForMember(H => H.payHeadDetailFieldDtos, M => M.MapFrom(S => S.PayHeadDetails));
-            //CreateMap<PayHeadDetail, PayHeadDetailFieldDto>().ForMember(A => A.PayHeadCalculationFieldDtos, M => M.MapFrom(S => S.PayHeadCalculations));
-            //CreateMap<PayHeadCalculation, PayHeadCalculationFieldDto>();
+            
 
             CreateMap<PayHeadDto, PayHead>();
             CreateMap<PayHead, PayHeadDto>();
@@ -392,7 +390,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<PayHeadGroupCommanDto, PayHeadGroup>();
             CreateMap<PayHeadGroupCommanDto, PayHeadGroupMapping>();
-
+            CreateMap<PayHeadGroup, PayHeadGroupDto>().ForMember(A => A.PayHeadGroupCommanFieldResponses, M => M.MapFrom(S => S.PayHeadGroupMappings));
+            CreateMap<PayHeadGroupMapping, PayHeadGroupCommanFieldResponseDto>();
 
             CreateMap<DepartmentReportDto, Department>();
             CreateMap<Department, DepartmentReportDto>();

@@ -124,11 +124,13 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
+        //PayheadGroupComman..................x.....................x...............................x...................x
+        List<PayHeadGroupDto> PayHeadGroupCommanList();
 
-
+        Task<PayHeadGroupDto> PayHeadGroupCommanListByID(Guid guidpayHeadGroupById);
 
         ///// PayHeadGroupMapping..............x.......................x......................x..........x
-        
+
 
 
         Task<PayHeadGroupMappingResponse> CreatePayHeadGroupMappingDto(PayHeadGroupMappingDto UserForPayHeadGroupMapping);

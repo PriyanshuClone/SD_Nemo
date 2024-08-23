@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -24,5 +25,7 @@ namespace SD.Nemo.DAL.Models
 
         public string EffectiveDate { get; set; }
         public int Status { get; set; }
+        public virtual ICollection<PayHeadGroupMapping> PayHeadGroupMappings { get; set; }
+
     }
 }

@@ -289,6 +289,27 @@ namespace SD.Nemo.WebAPI.Controllers
             return PayHeadTemplateToDelet;
 
         }
+        //PayheadGroupComman...........................x.............................x.........................x..................x
+       
+        [HttpGet("PayHeadGroupCommanList")]
+        public List<PayHeadGroupDto> PayHeadGroupCommanList()
+        {
+            return _PayRoll_BL.PayHeadGroupCommanList();
+        }
+
+        [HttpGet("PayHeadGroupCommanListByID")]
+
+        public async Task<ActionResult<PayHeadGroupDto>> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId)
+        {
+            var payHeadGroupDto = await _PayRoll_BL.PayHeadGroupCommanListByID(guidpayHeadGroupBylId);
+            if (payHeadGroupDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (payHeadGroupDto);
+        }
+
+
 
 
         //    ///PayHeadGroupMapping.................x........................x....................x..........x
