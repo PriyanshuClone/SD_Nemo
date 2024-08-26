@@ -26,6 +26,10 @@ namespace SD_Nemo_API.Data
         public string? CompanyTanNo { get; set; }
         public string? CompanyTdsCircle { get; set; }
         public string? CompanyAoCode { get; set; }
+        public string? PfCalculation { get; set; }
+        public string? PfOverridableEmployee  { get; set; }
+
+
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }

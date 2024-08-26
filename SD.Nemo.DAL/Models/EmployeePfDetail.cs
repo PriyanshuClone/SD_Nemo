@@ -25,6 +25,11 @@ namespace SD_Nemo_API.Data
         public bool? IncludeEdliInCtcOverruleCompanyValue { get; set; }
         public bool? IncludePfAdminChargesInCtcOverruleCompanyValue { get; set; }
         public bool? IncludePfEmployerContributionInCtcOverruleCompanyValue { get; set; }
+        public string? PfCalculationOn { get; set; }
+        public string? PfOverridableEmployee  { get; set; }
+        public string? EmployerContributionCalculate  { get; set; }
+        public string? EmployeeContributionCalculate { get; set; }
+
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
