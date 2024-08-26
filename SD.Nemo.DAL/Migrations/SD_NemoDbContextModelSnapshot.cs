@@ -357,6 +357,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PfCalculation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PfOverridableEmployee")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -1416,6 +1422,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("EmployeeContributionCalculate")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1423,6 +1432,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("EmployeePfEffectiveDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployerContributionCalculate")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IncludeEdliInCtcOverruleCompanyValue")
@@ -1440,6 +1452,12 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PfCalculationOn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PfOverridableEmployee")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -4617,7 +4635,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD.Nemo.DAL.Models.PayHeadGroup", "PayHeadGroup")
-                        .WithMany()
+                        .WithMany("PayHeadGroupMappings")
                         .HasForeignKey("PayHeadGroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4777,6 +4795,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
                 {
                     b.Navigation("PayHeadTemplateMappings");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadGroup", b =>
+                {
+                    b.Navigation("PayHeadGroupMappings");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadTemplateMapping", b =>
