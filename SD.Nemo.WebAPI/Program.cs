@@ -228,6 +228,9 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IReport_BL, Report_BL>();
 
             builder.Services.AddTransient<IReport_DL, Report_DL>();
+            builder.Services.AddTransient<IMenu_BL, Menu_BL>();
+            builder.Services.AddTransient<IMenu_DL, Menu_DL>();
+
 
 
 
