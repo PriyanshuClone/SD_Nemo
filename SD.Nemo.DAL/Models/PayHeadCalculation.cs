@@ -30,5 +30,8 @@ namespace SD.Nemo.DAL.Models
         public PayHeadDetail PayHeadDetail { get; set; }
 
         public int Status { get; set; }
+
+        public virtual ICollection<PayHeadSlab> PayHeadSlabs { get; set; }
+
     }
 }

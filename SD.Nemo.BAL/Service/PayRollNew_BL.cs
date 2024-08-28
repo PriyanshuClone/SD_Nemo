@@ -59,10 +59,29 @@ namespace SD.Nemo.BAL.Service
 
                 foreach (var DataPayHeadCalculation in payHeadCalculationList)
                 {
+
                     if (resultDetail != null)
                     {
                         DataPayHeadCalculation.PayHeadDetailId = resultDetail.PayHeadDetailId;
                     }
+
+                    var matchingCalculationDto = payHeadCalculation.FirstOrDefault(dto => dto.PayHeadCalculationId == DataPayHeadCalculation.PayHeadCalculationId);
+                    if (matchingCalculationDto != null)
+                    {
+                        var payHeadSlabDtos = matchingCalculationDto.payHeadSlabDtos;
+                        // Map PayHeadSlabDto to PayHeadSlab entities
+                        var payHeadSlabList = _mapper.Map<List<PayHeadSlab>>(payHeadSlabDtos);
+
+                        foreach (var payHeadSlab in payHeadSlabList)
+                        {
+                            // Assign the correct PayHeadCalculationId to each PayHeadSlab entity
+                            payHeadSlab.PayHeadCalculationId = DataPayHeadCalculation.PayHeadCalculationId;
+                        }
+
+                        // Save PayHeadSlab entities to the database
+                        var resultesPayHeadSlabList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadSlabList);
+                    }
+
                 }
 
                 var resultesPayHeadCalculationList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationList);
@@ -79,6 +98,7 @@ namespace SD.Nemo.BAL.Service
             }
             return payHeadResponseDto;
         }
+
 
 
 

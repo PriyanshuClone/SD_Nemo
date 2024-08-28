@@ -15,8 +15,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHeadCalculation> CreatePayHeadOnUpdate(PayHeadCalculation payHeadCalculation);
 
         Task<PayHeadCalculation> PayHeadCommanUpdate(PayHeadCalculation payHeadCalculation);
-       
 
+        Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadCalculation);
 
 
     }
