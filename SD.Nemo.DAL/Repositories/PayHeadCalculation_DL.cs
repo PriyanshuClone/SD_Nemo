@@ -49,16 +49,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadSlabs)
-        {
-            foreach (var Data in payHeadSlabs)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
-
-            return payHeadSlabs;
-        }
+      
 
 
 

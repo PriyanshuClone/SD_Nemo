@@ -19,6 +19,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeletePayHeadDetail(Guid PayHeadDetailId);
 
 
+        //PayheadSlab
+
+        Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadCalculation);
+
 
 
     }

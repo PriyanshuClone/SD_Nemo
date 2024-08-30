@@ -16,19 +16,19 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadSlabId")]
         public Guid PayHeadSlabId { get; set; }
-        public Guid PayHeadId { get; set; }
-
-        [ForeignKey(nameof(PayHeadId))]
-        public PayHead PayHead { get; set; }
         public string SlabCalculationType { get; set; } = null!;
         public string StartRange { get; set; } = null!;
         public string EndRange { get; set; } = null!;
+        public string PayHeadSlabName { get; set; } = null!;
+        public string PayHeadSlabDisplayName { get; set; } = null!;
 
         public string SlabValue { get; set; } = null!;
-        public Guid PayHeadCalculationId { get; set; }
 
-        [ForeignKey(nameof(PayHeadCalculationId))]
-        public PayHeadCalculation PayHeadCalculation { get; set; }
+        public Guid PayHeadDetailId { get; set; }
+
+        [ForeignKey(nameof(PayHeadDetailId))]
+        public PayHeadDetail PayHeadDetail { get; set; }
+
 
     }
 }

@@ -16,6 +16,7 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadGroupId")]
         public Guid PayHeadGroupId { get; set; }
+        public int? SerialNumber { get; set; }
 
         [Required]
         //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]

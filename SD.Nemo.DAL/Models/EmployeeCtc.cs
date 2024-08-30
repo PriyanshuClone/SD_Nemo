@@ -15,6 +15,8 @@ namespace SD_Nemo_API.Data
 
         [Key]
         public Guid EmployeeCtcId { get; set; }
+        public int? SerialNumber { get; set; }
+
         public Guid? PayHeadTemplateId { get; set; }
 
         [ForeignKey(nameof(PayHeadTemplateId))]
