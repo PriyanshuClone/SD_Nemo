@@ -62,11 +62,14 @@ namespace SD.Nemo.WebAPI.Controllers
                 foreach (var PayheadCalculationId in payheadcalculation)
                 {
                     var Id = PayheadCalculationId.PayHeadCalculationId;
-
-
-                    if (payHeadCommonDto.payHeadDto.PayHeadId == null && Id == null && PayHeadDetailId == null || !ModelState.IsValid)
+                    foreach (var PayheadSalb in PayheadCalculationId.payHeadSlabDtos)
                     {
-                        return BadRequest();
+                        var PayheadSalbId = PayheadSalb.PayHeadSlabId;
+
+                        if (payHeadCommonDto.payHeadDto.PayHeadId == null && Id == null && PayHeadDetailId == null || PayheadSalbId == null || !ModelState.IsValid)
+                        {
+                            return BadRequest();
+                        }
                     }
                 }
             }
