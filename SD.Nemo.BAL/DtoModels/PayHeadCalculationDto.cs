@@ -12,9 +12,9 @@ namespace SD.Nemo.BAL.DtoModels
        
         public Guid? PayHeadId { get; set; }
         public Guid PayHeadDetailId { get; set; }
+        public Guid? PayHeadSlabId { get; set; }
         public int Status { get; set; }
 
-        public IEnumerable<PayHeadSlabDto> payHeadSlabDtos { get; set; }
 
 
     }

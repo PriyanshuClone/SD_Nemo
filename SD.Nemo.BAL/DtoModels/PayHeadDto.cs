@@ -11,6 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class PayHeadDto
     {
         public Guid PayHeadId { get; set; }
+        public int? SerialNumber { get; set; }
+
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
         public string PayHeadType { get; set; } = null!;

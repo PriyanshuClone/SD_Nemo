@@ -11,7 +11,10 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         //[Column("PayHeadTemplateId")]
+
         public Guid PayHeadTemplateId { get; set; }
+        public int? SerialNumber { get; set; }
+
         public string PayHeadTemplateName { get; set; } = null!;
         public string PayHeadTemplateDescription { get; set; }
         public int Status { get; set; }

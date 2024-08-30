@@ -21,9 +21,7 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadDetailId")]
         public Guid PayHeadDetailId { get; set; }
-        //public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
-        //public string PayHeadValue { get; set; } = null!;
-        //public Guid? GuidPayHeadIdToCalculatePercentOn { get; set; }
+       
         public Guid PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]
@@ -39,6 +37,7 @@ namespace SD_Nemo_API.Data
         //public CustomFormula CustomFormula { get; set; }
         //public int Status { get; set; }
 
+         public virtual ICollection<PayHeadSlab> PayHeadSlabs { get; set; }
 
         public virtual ICollection<PayHeadCalculation> PayHeadCalculations { get; set; }
 

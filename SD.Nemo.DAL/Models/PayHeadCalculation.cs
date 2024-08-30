@@ -29,9 +29,11 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(PayHeadDetailId))]
         public PayHeadDetail PayHeadDetail { get; set; }
 
+        public Guid? PayHeadSlabId { get; set; }
+
+        public PayHeadSlab PayHeadSlab { get; set; }
         public int Status { get; set; }
 
-        public virtual ICollection<PayHeadSlab> PayHeadSlabs { get; set; }
 
     }
 }

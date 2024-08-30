@@ -18,6 +18,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string CalculationType { get; set; } = null!;
         public string PayHeadValue { get; set; } = null!;
 
+        public IEnumerable<PayHeadSlabDto> payHeadSlabDtos { get; set; }
+
         public IEnumerable<PayHeadCalculationDto> payHeadCalculationDtos { get; set; }
 
     }
