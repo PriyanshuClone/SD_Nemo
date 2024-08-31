@@ -95,6 +95,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<RoleMaster> RoleMasters { get; set; }
         public DbSet<MenuRoleMapping> MenuRoleMappings { get; set; }
         public DbSet<PayHeadSlab> PayHeadSlabs { get; set; }
+        public DbSet<PayHeadSlabMapping> PayHeadSlabMappings { get; set; }
+
 
 
 
@@ -231,6 +233,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<RoleMaster>().ToTable("RoleMasters", "dbo");
             builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
+            builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");
+
 
 
 

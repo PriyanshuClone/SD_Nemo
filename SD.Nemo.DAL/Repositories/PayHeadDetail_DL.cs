@@ -74,7 +74,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //PayheadSlab
+        //PayheadSlab..........................x.........................x.....................x....................x....................x
 
         public async Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadSlabs)
         {
@@ -88,6 +88,82 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<PayHeadSlab> CreatePayHeadOnUpdate(PayHeadSlab payHeadSlab)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadSlab);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadSlab;
+        }
+
+
+        //public async Task<PayHeadSlab> PayHeadSlabUpdate(PayHeadSlab payHeadSlab)
+        //{
+        //    _SD_NemoDbContext.Entry(payHeadSlab).State = EntityState.Modified; // Mark entity as modified
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return payHeadSlab;
+        //}
+
+
+
+        public async Task PayHeadSlabUpdate(PayHeadSlab slabToUpdate)
+        {
+            var existingSlab = await _SD_NemoDbContext.PayHeadSlabs.FindAsync(slabToUpdate.PayHeadSlabId);
+
+            if (existingSlab != null)
+            {
+                // Update the existing entity with new values
+                _SD_NemoDbContext.Entry(existingSlab).CurrentValues.SetValues(slabToUpdate);
+            }
+            else
+            {
+                // If the slab is not found in the current context, add it
+                _SD_NemoDbContext.PayHeadSlabs.Update(slabToUpdate);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
+
+
+
+        public List<PayHeadSlab> GetSlabsByDetailId(Guid PayheadDetaillId)
+        {
+
+            var result = _SD_NemoDbContext;
+            return result.PayHeadSlabs.Where(X => X.PayHeadDetailId == PayheadDetaillId).ToList();
+
+
+        }
+
+
+
+        public async Task<bool> DeletePayHeadSlab(Guid PayHeadSlabId)
+        {
+            var payheadSlabToDelet = await _SD_NemoDbContext.PayHeadSlabs.FirstOrDefaultAsync(x => x.PayHeadSlabId == PayHeadSlabId);
+
+            var result = _SD_NemoDbContext.PayHeadSlabs.Remove(payheadSlabToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+        //PayheadSlabMapping.............x...................x...................x..................x....................x
+
+        public async Task<List<PayHeadSlabMapping>> CreatePayHeadCommon(List<PayHeadSlabMapping> payHeadSlabMappings)
+        {
+            foreach (var Data in payHeadSlabMappings)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return payHeadSlabMappings;
+        }
 
     }
 }
