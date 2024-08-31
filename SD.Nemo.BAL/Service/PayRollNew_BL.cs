@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
@@ -37,7 +39,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-      
+
 
         //new create payhead Comman Code .............................x...................................x....................................x........................................x
         //public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommanDto)
@@ -65,7 +67,7 @@ namespace SD.Nemo.BAL.Service
         //                DataPayHeadCalculation.PayHeadDetailId = resultDetail.PayHeadDetailId;
         //            }
 
-                    
+
         //        }
 
         //        var resultesPayHeadCalculationList = await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationList);
@@ -85,8 +87,72 @@ namespace SD.Nemo.BAL.Service
 
         //payheadSlab New Comman Code to Create  ...................x.......................x........................x....................x.......................x
 
+        //public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommanDto)
+        //{
+        //    var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto.payHeadDto);
+        //    var payHeadDetailList = _mapper.Map<List<PayHeadDetail>>(obj_PayHeadCommanDto.payHeadDetailDto);
+
+        //    // Create PayHead
+        //    var resultsPayHead = await _PayHead_DL.CreatePayHeadCommon(payHead);
+
+        //    // Create PayHeadDetails
+        //    var resultsPayHeaddetail = await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadDetailList);
+
+        //    foreach (var data in obj_PayHeadCommanDto.payHeadDetailDto)
+        //    {
+        //        var payHeadCalculation = data.payHeadCalculationDtos;
+        //        var payHeadCalculationList = _mapper.Map<List<PayHeadCalculation>>(payHeadCalculation);
+
+        //        // Map PayHeadDetailId for calculations
+        //        var resultDetail = resultsPayHeaddetail
+        //            .FirstOrDefault(x => x.PayHeadDetailId == data.PayHeadDetailId);
+
+        //        foreach (var DataPayHeadCalculation in payHeadCalculationList)
+        //        {
+        //            if (resultDetail != null)
+        //            {
+        //                DataPayHeadCalculation.PayHeadDetailId = resultDetail.PayHeadDetailId;
+        //            }
+        //        }
+
+        //        // Check if CalculationType is "Range"
+        //        if (data.CalculationType == "Range")
+        //        {
+        //            var payHeadSlabList = _mapper.Map<List<PayHeadSlab>>(data.payHeadSlabDtos);
+
+        //            foreach (var payHeadSlab in payHeadSlabList)
+        //            {
+        //                if (resultDetail != null)
+        //                {
+        //                    payHeadSlab.PayHeadDetailId = resultDetail.PayHeadDetailId;
+        //                }
+        //            }
+
+        //            // Save PayHeadSlabs
+        //            await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadSlabList);
+        //        }
+
+        //        // Save PayHeadCalculations
+        //        await _PayHeadCalculation_DL.CreatePayHeadCommon(payHeadCalculationList);
+        //    }
+
+        //    PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto();
+        //    if (resultsPayHead != null)
+        //    {
+        //        payHeadResponseDto.IsSuccessfulPayHead = true;
+        //    }
+        //    else
+        //    {
+        //        payHeadResponseDto.Errors = new List<string>();
+        //    }
+        //    return payHeadResponseDto;
+        //}
+
+        //new payheadSlabMapping Code ...................x.............................x................................x...............................x
+
         public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto obj_PayHeadCommanDto)
         {
+            // Map PayHead and PayHeadDetail DTOs to entities
             var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto.payHeadDto);
             var payHeadDetailList = _mapper.Map<List<PayHeadDetail>>(obj_PayHeadCommanDto.payHeadDetailDto);
 
@@ -113,10 +179,11 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
-                // Check if CalculationType is "Range"
+                // Handle PayHeadSlab and PayHeadSlabMapping based on CalculationType
                 if (data.CalculationType == "Range")
                 {
                     var payHeadSlabList = _mapper.Map<List<PayHeadSlab>>(data.payHeadSlabDtos);
+                    var payHeadSlabMappingList = new List<PayHeadSlabMapping>();
 
                     foreach (var payHeadSlab in payHeadSlabList)
                     {
@@ -124,10 +191,27 @@ namespace SD.Nemo.BAL.Service
                         {
                             payHeadSlab.PayHeadDetailId = resultDetail.PayHeadDetailId;
                         }
+
+                        // Create PayHeadSlabMapping if SlabCalculationType is "Range"
+                        if (payHeadSlab.SlabCalculationType == "Range")
+                        {
+                            foreach (var slabMappingDto in data.payHeadSlabDtos.SelectMany(dto => dto.PayHeadSlabMappingDtos))
+                            {
+                                var slabMappingEntity = _mapper.Map<PayHeadSlabMapping>(slabMappingDto);
+                                slabMappingEntity.PayHeadSlabId = payHeadSlab.PayHeadSlabId; // Assign the current PayHeadSlabId
+                                payHeadSlabMappingList.Add(slabMappingEntity);
+                            }
+                        }
                     }
 
                     // Save PayHeadSlabs
                     await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadSlabList);
+
+                    // Save PayHeadSlabMappings if any
+                    if (payHeadSlabMappingList.Any())
+                    {
+                        await _PayHeadDetail_DL.CreatePayHeadCommon(payHeadSlabMappingList);
+                    }
                 }
 
                 // Save PayHeadCalculations
@@ -188,19 +272,15 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        ///payheadcommanuodate...................x.........................................x...........................................x.................................x
-
-
-        //new code ...................................................x..........................................................................x
+        /// new slab payheadcommanuodate...................x.........................................x...........................................x.................................x
 
         public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto obj_PayHeadCommanDto)
         {
             var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto.payHeadDto);
             var resultsPayHead = await _PayHead_DL.PayHeadCommanUpdate(payHead);
-
             var PayheadId = resultsPayHead.PayHeadId;
 
-            // Get existing detail  from the database
+            // Get existing details from the database
             List<PayHeadDetail> PayHeadDetailfromdb = _PayHeadDetail_DL.PayHeadDetailList(PayheadId);
 
             foreach (var dataDetail in obj_PayHeadCommanDto.payHeadDetailDto)
@@ -215,72 +295,87 @@ namespace SD.Nemo.BAL.Service
                     dataDetail.PayHeadId = PayheadId;
                     var resultsPayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadDetailList);
 
-
-
                     // Insert calculation
                     foreach (var DataPayHeadCalculation in dataDetail.payHeadCalculationDtos)
                     {
                         var payHeadCalculationList = _mapper.Map<PayHeadCalculation>(DataPayHeadCalculation);
-
-                        
                         DataPayHeadCalculation.PayHeadDetailId = resultsPayHeadDetail.PayHeadDetailId;
+                        await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
+                    }
 
-
-                        var resultPayHeadCalculation = await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
-
-                        // Insert PayHeadSlabs
-                        //foreach (var payHeadSlabDto in DataPayHeadCalculation.payHeadSlabDtos)
-                        //{
-                        //    var payHeadSlab = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
-                        //    payHeadSlab.PayHeadCalculationId = resultPayHeadCalculation.PayHeadCalculationId;
-                        //    await _PayHeadSlab_DL.CreatePayHeadSlab(payHeadSlab);
-                        //}
-
+                    // Insert slabs
+                    foreach (var payHeadSlabDto in dataDetail.payHeadSlabDtos)
+                    {
+                        var payHeadSlabEntity = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
+                        payHeadSlabEntity.PayHeadDetailId = resultsPayHeadDetail.PayHeadDetailId;
+                        await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadSlabEntity);
                     }
                 }
                 else
                 {
                     // Update existing Detail
-                    var existingMapping = PayHeadDetailfromdb.FirstOrDefault(x => x.PayHeadDetailId == dataDetail.PayHeadDetailId);
-                    if (existingMapping != null)
+                    var existingDetail = PayHeadDetailfromdb.FirstOrDefault(x => x.PayHeadDetailId == dataDetail.PayHeadDetailId);
+                    if (existingDetail != null)
                     {
-
                         dataDetail.PayHeadId = PayheadId;
-
-                        _mapper.Map(dataDetail, existingMapping); // Map changes to the existing entity
-                        await _PayHeadDetail_DL.PayHeadCommanUpdate(existingMapping);
-
+                        _mapper.Map(dataDetail, existingDetail); // Map changes to the existing entity
+                        await _PayHeadDetail_DL.PayHeadCommanUpdate(existingDetail);
 
                         // Update or insert calculation
                         foreach (var DataPayHeadCalculation in dataDetail.payHeadCalculationDtos)
                         {
                             var payHeadCalculationList = _mapper.Map<PayHeadCalculation>(DataPayHeadCalculation);
+                            DataPayHeadCalculation.PayHeadDetailId = existingDetail.PayHeadDetailId;
 
-                           
-                            DataPayHeadCalculation.PayHeadDetailId = existingMapping.PayHeadDetailId;
-                          
                             if (DataPayHeadCalculation.PayHeadCalculationId == Guid.Empty)
                             {
-                                var resultPayHeadCalculation = await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
-
-                                //foreach (var payHeadSlabDto in DataPayHeadCalculation.payHeadSlabDtos)
-                                //{
-                                //    var payHeadSlab = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
-                                //    payHeadSlab.PayHeadCalculationId = resultPayHeadCalculation.PayHeadCalculationId;
-                                //    await _PayHeadSlab_DL.CreatePayHeadSlab(payHeadSlab);
-                                //}
-
+                                await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
                             }
                             else
                             {
                                 await _PayHeadCalculation_DL.PayHeadCommanUpdate(payHeadCalculationList);
                             }
                         }
+
+                        // Handle slabs update or creation
+                        var existingSlabs = _PayHeadDetail_DL.GetSlabsByDetailId(existingDetail.PayHeadDetailId)
+                            .ToList(); 
+
+                        foreach (var payHeadSlabDto in dataDetail.payHeadSlabDtos)
+                        {
+                            var payHeadSlabEntity = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
+                            payHeadSlabEntity.PayHeadDetailId = existingDetail.PayHeadDetailId;
+
+                            if (payHeadSlabDto.PayHeadSlabId == Guid.Empty || !existingSlabs.Any(s => s.PayHeadSlabId == payHeadSlabDto.PayHeadSlabId))
+                            {
+                                await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadSlabEntity);
+                            }
+                            else
+                            {
+                                var slabToUpdate = existingSlabs.FirstOrDefault(s => s.PayHeadSlabId == payHeadSlabDto.PayHeadSlabId);
+                                if (slabToUpdate != null)
+                                {
+                                    var SlabDataToUpdate = _mapper.Map(payHeadSlabEntity, slabToUpdate); // Map changes to existing slab
+                                    SlabDataToUpdate.PayHeadDetailId = existingDetail.PayHeadDetailId;
+
+                                    await _PayHeadDetail_DL.PayHeadSlabUpdate(SlabDataToUpdate);
+                                }
+                            }
+                        }
+
+                        // Delete slabs not present in the request
+                        foreach (var existingSlab in existingSlabs)
+                        {
+                            if (!dataDetail.payHeadSlabDtos.Any(s => s.PayHeadSlabId == existingSlab.PayHeadSlabId))
+                            {
+                                await _PayHeadDetail_DL.DeletePayHeadSlab(existingSlab.PayHeadSlabId);
+                            }
+                        }
                     }
                 }
             }
 
-            // Delete detail and calculation not present in the request
+            // Delete details and calculations not present in the request
             foreach (var PayHeadDetailData in PayHeadDetailfromdb)
             {
                 if (!obj_PayHeadCommanDto.payHeadDetailDto.Any(m => m.PayHeadDetailId == PayHeadDetailData.PayHeadDetailId))
@@ -299,9 +394,123 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+
+
+
+
+        //previous code ...................................................x..........................................................................x
+
+        //public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto obj_PayHeadCommanDto)
+        //{
+        //    var payHead = _mapper.Map<PayHead>(obj_PayHeadCommanDto.payHeadDto);
+        //    var resultsPayHead = await _PayHead_DL.PayHeadCommanUpdate(payHead);
+
+        //    var PayheadId = resultsPayHead.PayHeadId;
+
+        //    // Get existing detail  from the database
+        //    List<PayHeadDetail> PayHeadDetailfromdb = _PayHeadDetail_DL.PayHeadDetailList(PayheadId);
+
+        //    foreach (var dataDetail in obj_PayHeadCommanDto.payHeadDetailDto)
+        //    {
+        //        var payHeadDetailList = _mapper.Map<PayHeadDetail>(dataDetail);
+        //        List<Guid> result = PayHeadDetailfromdb.Select(x => x.PayHeadDetailId).ToList();
+        //        Guid IDFORmatch = dataDetail.PayHeadDetailId;
+
+        //        if (dataDetail.PayHeadDetailId == Guid.Empty || !result.Contains(IDFORmatch))
+        //        {
+        //            // Insert new detail
+        //            dataDetail.PayHeadId = PayheadId;
+        //            var resultsPayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadDetailList);
+
+
+
+        //            // Insert calculation
+        //            foreach (var DataPayHeadCalculation in dataDetail.payHeadCalculationDtos)
+        //            {
+        //                var payHeadCalculationList = _mapper.Map<PayHeadCalculation>(DataPayHeadCalculation);
+
+
+        //                DataPayHeadCalculation.PayHeadDetailId = resultsPayHeadDetail.PayHeadDetailId;
+
+
+        //                var resultPayHeadCalculation = await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
+
+        //                // Insert PayHeadSlabs
+        //                //foreach (var payHeadSlabDto in DataPayHeadCalculation.payHeadSlabDtos)
+        //                //{
+        //                //    var payHeadSlab = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
+        //                //    payHeadSlab.PayHeadCalculationId = resultPayHeadCalculation.PayHeadCalculationId;
+        //                //    await _PayHeadSlab_DL.CreatePayHeadSlab(payHeadSlab);
+        //                //}
+
+        //            }
+        //        }
+        //        else
+        //        {
+        //            // Update existing Detail
+        //            var existingMapping = PayHeadDetailfromdb.FirstOrDefault(x => x.PayHeadDetailId == dataDetail.PayHeadDetailId);
+        //            if (existingMapping != null)
+        //            {
+
+        //                dataDetail.PayHeadId = PayheadId;
+
+        //                _mapper.Map(dataDetail, existingMapping); // Map changes to the existing entity
+        //                await _PayHeadDetail_DL.PayHeadCommanUpdate(existingMapping);
+
+
+        //                // Update or insert calculation
+        //                foreach (var DataPayHeadCalculation in dataDetail.payHeadCalculationDtos)
+        //                {
+        //                    var payHeadCalculationList = _mapper.Map<PayHeadCalculation>(DataPayHeadCalculation);
+
+
+        //                    DataPayHeadCalculation.PayHeadDetailId = existingMapping.PayHeadDetailId;
+
+        //                    if (DataPayHeadCalculation.PayHeadCalculationId == Guid.Empty)
+        //                    {
+        //                        var resultPayHeadCalculation = await _PayHeadCalculation_DL.CreatePayHeadOnUpdate(payHeadCalculationList);
+
+        //                        //foreach (var payHeadSlabDto in DataPayHeadCalculation.payHeadSlabDtos)
+        //                        //{
+        //                        //    var payHeadSlab = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
+        //                        //    payHeadSlab.PayHeadCalculationId = resultPayHeadCalculation.PayHeadCalculationId;
+        //                        //    await _PayHeadSlab_DL.CreatePayHeadSlab(payHeadSlab);
+        //                        //}
+
+        //                    }
+        //                    else
+        //                    {
+        //                        await _PayHeadCalculation_DL.PayHeadCommanUpdate(payHeadCalculationList);
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+
+        //    // Delete detail and calculation not present in the request
+        //    foreach (var PayHeadDetailData in PayHeadDetailfromdb)
+        //    {
+        //        if (!obj_PayHeadCommanDto.payHeadDetailDto.Any(m => m.PayHeadDetailId == PayHeadDetailData.PayHeadDetailId))
+        //        {
+        //            await _PayHeadDetail_DL.DeletePayHeadDetail(PayHeadDetailData.PayHeadDetailId);
+        //        }
+        //    }
+
+        //    PayHeadResponseDto payHeadResponseDto = new PayHeadResponseDto
+        //    {
+        //        IsSuccessfulPayHead = resultsPayHead != null,
+        //        Errors = resultsPayHead == null ? new List<string>() : null
+        //    };
+
+        //    return payHeadResponseDto;
+        //}
+
+
         //new code end ...................................................x..........................................................................x
 
-       
+
 
 
 
