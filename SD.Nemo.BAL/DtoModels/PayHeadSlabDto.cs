@@ -20,7 +20,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public string? SlabValue { get; set; } = null!;
 
-        public Guid? PayHeadDetailId { get; set; }
+        public Guid PayHeadDetailId { get; set; }
 
         public IEnumerable<PayHeadSlabMappingDto> PayHeadSlabMappingDtos { get; set; }
 
