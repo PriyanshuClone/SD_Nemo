@@ -20,18 +20,18 @@ namespace SD.Nemo.DAL.Migrations
                     StartRange = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     EndRange = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     SlabValue = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PayHeadCalculationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                   // PayHeadCalculationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PayHeadSlabs", x => x.PayHeadSlabId);
-                    table.ForeignKey(
-                        name: "FK_PayHeadSlabs_PayHeadCalculations_PayHeadCalculationId",
-                        column: x => x.PayHeadCalculationId,
-                        principalSchema: "dbo",
-                        principalTable: "PayHeadCalculations",
-                        principalColumn: "PayHeadCalculationId",
-                        onDelete: ReferentialAction.NoAction);
+                    //table.ForeignKey(
+                    //    name: "FK_PayHeadSlabs_PayHeadCalculations_PayHeadCalculationId",
+                    //    column: x => x.PayHeadCalculationId,
+                    //    principalSchema: "dbo",
+                    //    principalTable: "PayHeadCalculations",
+                    //    principalColumn: "PayHeadCalculationId",
+                    //    onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_PayHeadSlabs_PayHeads_PayHeadId",
                         column: x => x.PayHeadId,
@@ -41,11 +41,11 @@ namespace SD.Nemo.DAL.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_PayHeadSlabs_PayHeadCalculationId",
-                schema: "dbo",
-                table: "PayHeadSlabs",
-                column: "PayHeadCalculationId");
+            //migrationBuilder.CreateIndex(
+            //    name: "IX_PayHeadSlabs_PayHeadCalculationId",
+            //    schema: "dbo",
+            //    table: "PayHeadSlabs",
+            //    column: "PayHeadCalculationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PayHeadSlabs_PayHeadId",

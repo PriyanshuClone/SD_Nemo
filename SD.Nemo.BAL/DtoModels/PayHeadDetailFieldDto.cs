@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string PayHeadValue { get; set; } = null!;
         public Guid PayHeadId { get; set; }
 
+        public ICollection<PayHeadSlabFieldDto> PayHeadSlabFieldDtos { get; set; }
+
         public ICollection<PayHeadCalculationFieldDto> PayHeadCalculationFieldDtos { get; set; }
 
     }

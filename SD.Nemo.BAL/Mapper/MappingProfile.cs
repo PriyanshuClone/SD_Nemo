@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 
@@ -156,7 +157,11 @@ namespace SD.Nemo.BAL.Mapper
 
             // Mapping PayHeadDetail to PayHeadDetailFieldDto
             CreateMap<PayHeadDetail, PayHeadDetailFieldDto>()
+                .ForMember(S => S.PayHeadSlabFieldDtos, opt => opt.MapFrom(S => S.PayHeadSlabs))
                 .ForMember(dest => dest.PayHeadCalculationFieldDtos, opt => opt.MapFrom(src => src.PayHeadCalculations));
+
+            CreateMap<PayHeadSlab, PayHeadSlabFieldDto>().ForMember(S => S.PayHeadSlabMappingFieldDtos, opt => opt.MapFrom(S => S.PayHeadSlabMappings));
+            CreateMap<PayHeadSlabMapping, PayHeadSlabMappingFieldDto>();
 
             // Mapping PayHeadCalculation to PayHeadCalculationFieldDto
             CreateMap<PayHeadCalculation, PayHeadCalculationFieldDto>();
