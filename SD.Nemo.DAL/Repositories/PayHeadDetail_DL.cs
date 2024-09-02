@@ -165,5 +165,63 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadSlabMappings;
         }
 
+        public async Task<PayHeadSlabMapping> CreatePayHeadOnUpdate(PayHeadSlabMapping payHeadSlabMapping)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadSlabMapping);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadSlabMapping;
+        }
+
+
+        //public async Task<PayHeadSlabMapping> PayHeadSlabMappingUpdate(PayHeadSlabMapping payHeadSlabMapping)
+        //{
+        //    _SD_NemoDbContext.Entry(payHeadSlabMapping).State = EntityState.Modified; // Mark entity as modified
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return payHeadSlabMapping;
+        //}
+
+        public async Task PayHeadSlabMappingUpdate(PayHeadSlabMapping slabMappingToUpdate)
+        {
+            var existingSlabmapping = await _SD_NemoDbContext.PayHeadSlabMappings.FindAsync(slabMappingToUpdate.PayHeadSlabMappingId);
+
+            if (existingSlabmapping != null)
+            {
+                // Update the existing entity with new values
+                _SD_NemoDbContext.Entry(existingSlabmapping).CurrentValues.SetValues(slabMappingToUpdate);
+            }
+            else
+            {
+                // If the slab mapping is not found in the current context, add it
+                _SD_NemoDbContext.PayHeadSlabMappings.Update(slabMappingToUpdate);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+        public List<PayHeadSlabMapping> GetSlabMappingsBySlabId(Guid PayHeadSlabId)
+        {
+
+            var result = _SD_NemoDbContext;
+            return result.PayHeadSlabMappings.Where(X => X.PayHeadSlabId == PayHeadSlabId).ToList();
+
+
+        }
+
+
+
+        public async Task<bool> DeletePayHeadSlabMapping(Guid PayHeadSlabMappingId)
+        {
+            var payheadSlabMappingToDelet = await _SD_NemoDbContext.PayHeadSlabMappings.FirstOrDefaultAsync(x => x.PayHeadSlabMappingId == PayHeadSlabMappingId);
+
+            var result = _SD_NemoDbContext.PayHeadSlabMappings.Remove(payheadSlabMappingToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+
     }
 }

@@ -34,6 +34,16 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<PayHeadSlabMapping>> CreatePayHeadCommon(List<PayHeadSlabMapping> payHeadSlabMappings);
 
+        Task<PayHeadSlabMapping> CreatePayHeadOnUpdate(PayHeadSlabMapping payHeadSlabMapping);
+        //Task<PayHeadSlabMapping> PayHeadSlabMappingUpdate(PayHeadSlabMapping payHeadSlabMapping);
+        Task PayHeadSlabMappingUpdate(PayHeadSlabMapping slabMappingToUpdate);
+
+
+        List<PayHeadSlabMapping> GetSlabMappingsBySlabId(Guid PayHeadSlabId);
+        Task<bool> DeletePayHeadSlabMapping(Guid PayHeadSlabMappingId);
+
+
+
 
 
 
