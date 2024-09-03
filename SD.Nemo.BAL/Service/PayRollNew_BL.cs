@@ -193,7 +193,7 @@ namespace SD.Nemo.BAL.Service
                         }
 
                         // Create PayHeadSlabMapping if SlabCalculationType is "Range"
-                        if (payHeadSlab.SlabCalculationType == "Range")
+                        if (payHeadSlab.SlabCalculationType == "Percent")
                         {
                             foreach (var slabMappingDto in data.payHeadSlabDtos.SelectMany(dto => dto.PayHeadSlabMappingDtos))
                             {
@@ -309,7 +309,7 @@ namespace SD.Nemo.BAL.Service
                             var resultslab =  await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadSlabEntity);
 
                             // Insert slab mappings if SlabCalculationType is "Range"
-                            if (payHeadSlabDto.SlabCalculationType == "Range")
+                            if (payHeadSlabDto.SlabCalculationType == "Percent")
                             {
                                 foreach (var slabMappingDto in payHeadSlabDto.PayHeadSlabMappingDtos)
                                 {
@@ -379,7 +379,7 @@ namespace SD.Nemo.BAL.Service
                                 {
 
                                     // Handle slab mappings update or creation only if SlabCalculationType is "Range"
-                                    if (payHeadSlabDto.SlabCalculationType == "Range")
+                                    if (payHeadSlabDto.SlabCalculationType == "Percent")
                                     {
                                         var existingMappings = _PayHeadDetail_DL.GetSlabMappingsBySlabId(slabToMappingUpdate.PayHeadSlabId).ToList();
                                         foreach (var slabMappingDto in payHeadSlabDto.PayHeadSlabMappingDtos)
