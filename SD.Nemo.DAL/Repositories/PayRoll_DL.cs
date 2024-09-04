@@ -118,7 +118,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext.PayHeads
                .AsNoTracking()
                 .Include(ph => ph.PayHeadGroup)
-                 .Include(ph => ph.PayHeadDetails).ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings)
+                 .Include(ph => ph.PayHeadDetails).ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
                 .Include(ph => ph.PayHeadDetails)
                     .ThenInclude(pd => pd.PayHeadCalculations).ThenInclude(A => A.PayHead).ThenInclude(h => h.PayHeadGroup)
                 .ToList();
