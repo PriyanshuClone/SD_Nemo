@@ -152,6 +152,8 @@ namespace SD.Nemo.DAL.Repositories
         {
             return _SD_NemoDbContext.PayHeadTemplates.Where(x => x.PayHeadTemplateId == PayHeadTemplateId)
                 .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
+                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd=>Pd.PayHeadDetails)
+                .ThenInclude(S=>S.PayHeadSlabs).ThenInclude(M=>M.PayHeadSlabMappings).ThenInclude(H=>H.PayHead)
                 .Include(T => T.PayHeadTemplateMappings)
                 .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
                 .ToList();
@@ -169,6 +171,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(t => t.PayHeadTemplateMappings)
                     .ThenInclude(pmt => pmt.PayHead)
                         .ThenInclude(ph => ph.PayHeadGroup)
+                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)
+                .ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
                 .Include(t => t.PayHeadTemplateMappings)
                     .ThenInclude(ptd => ptd.PayHeadTemplateDetails)
                         .ThenInclude(ph => ph.PayHead)
