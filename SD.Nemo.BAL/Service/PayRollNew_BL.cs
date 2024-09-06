@@ -195,7 +195,10 @@ namespace SD.Nemo.BAL.Service
                         // Create PayHeadSlabMapping if SlabCalculationType is "Range"
                         if (payHeadSlab.SlabCalculationType == "Percent")
                         {
-                            foreach (var slabMappingDto in data.payHeadSlabDtos.SelectMany(dto => dto.PayHeadSlabMappingDtos))
+                            foreach (var slabMappingDto in data.payHeadSlabDtos
+                                                       .Where(dto => dto.SlabCalculationType == "Percent")
+                                                       .SelectMany(dto => dto.PayHeadSlabMappingDtos))
+
                             {
                                 var slabMappingEntity = _mapper.Map<PayHeadSlabMapping>(slabMappingDto);
                                 slabMappingEntity.PayHeadSlabId = payHeadSlab.PayHeadSlabId; // Assign the current PayHeadSlabId
