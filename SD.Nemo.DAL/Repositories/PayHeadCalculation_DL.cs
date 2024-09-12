@@ -18,18 +18,29 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
-       
 
-        public async Task<List<PayHeadCalculation>> CreatePayHeadCommon(List<PayHeadCalculation> payHeadCalculationsList)
+
+        //public async Task<List<PayHeadCalculation>> CreatePayHeadCalculation(List<PayHeadCalculation> payHeadCalculationsList)
+        //{
+        //    foreach (var Data in payHeadCalculationsList)
+        //    {
+        //        var result = await _SD_NemoDbContext.AddAsync(Data);
+        //        _SD_NemoDbContext.SaveChanges();
+        //    }
+
+        //    return payHeadCalculationsList;
+        //}
+
+        public async Task<PayHeadCalculation> CreatePayHeadCalculation(PayHeadCalculation payHeadCalculationsList)
         {
-            foreach (var Data in payHeadCalculationsList)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+            var result = await _SD_NemoDbContext.AddAsync(payHeadCalculationsList);
+            _SD_NemoDbContext.SaveChanges();
 
             return payHeadCalculationsList;
         }
+
+
+
         public async Task<PayHeadCalculation> CreatePayHeadOnUpdate(PayHeadCalculation payHeadCalculationsList)
         {
                 var result = await _SD_NemoDbContext.AddAsync(payHeadCalculationsList);

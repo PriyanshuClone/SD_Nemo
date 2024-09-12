@@ -17,7 +17,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<SalaryLoanRecovery>> CreateSalary(List<SalaryLoanRecovery> salaryLoanRecoveries);
 
 
-        List<Salary> SalaryList();
+        //List<Salary> SalaryList();
+        Task<List<Salary>> SalaryList();
+
+
+
         Task<Salary> SalaryById(Guid guidSalaryId);
 
         Task<Salary> SalaryUpdate(Salary loan);
