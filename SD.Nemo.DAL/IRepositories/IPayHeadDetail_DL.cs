@@ -10,7 +10,9 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IPayHeadDetail_DL
     {
-        Task<List<PayHeadDetail>> CreatePayHeadCommon(List<PayHeadDetail> payHeadDetail);
+        // Task<List<PayHeadDetail>> CreatePayHeadCommon(List<PayHeadDetail> payHeadDetail);
+        Task<PayHeadDetail> CreatePayHeadDetail(PayHeadDetail payHeadDetail);
+
         Task<PayHeadDetail> CreatePayHeadOnUpdate(PayHeadDetail payHeadDetail);
 
         Task<PayHeadDetail> PayHeadCommanUpdate(PayHeadDetail payHeadDetail);
@@ -21,7 +23,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         //PayheadSlab..............x.................x.................x....................x.....................x
 
-        Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadSlabs);
+        //Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadSlabs);
+        Task<PayHeadSlab> CreatePayHeadSlab(PayHeadSlab payHeadSlab);
+
         Task<PayHeadSlab> CreatePayHeadOnUpdate(PayHeadSlab payHeadSlab);
         //Task<PayHeadSlab> PayHeadSlabUpdate(PayHeadSlab payHeadSlab);
         Task PayHeadSlabUpdate(PayHeadSlab slabToUpdate);
@@ -32,7 +36,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //PayheadSlabMapping..............x...............x..................x.................x......................x
 
-        Task<List<PayHeadSlabMapping>> CreatePayHeadCommon(List<PayHeadSlabMapping> payHeadSlabMappings);
+        //Task<List<PayHeadSlabMapping>> CreatePayHeadCommon(List<PayHeadSlabMapping> payHeadSlabMappings);
+        Task<PayHeadSlabMapping> CreatePayHeadSlabMapping(PayHeadSlabMapping payHeadSlabMapping);
 
         Task<PayHeadSlabMapping> CreatePayHeadOnUpdate(PayHeadSlabMapping payHeadSlabMapping);
         //Task<PayHeadSlabMapping> PayHeadSlabMappingUpdate(PayHeadSlabMapping payHeadSlabMapping);

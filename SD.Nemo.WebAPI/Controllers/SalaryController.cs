@@ -45,11 +45,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        //[HttpGet("SalaryList")]
+        //public List<SalaryFieldResponseDto> SalaryList()
+        //{
+        //    return _Salary_BL.SalaryList();
+        //}
         [HttpGet("SalaryList")]
-        public List<SalaryFieldResponseDto> SalaryList()
+        public async Task<List<SalaryFieldResponseDto>> SalaryList()
         {
-            return _Salary_BL.SalaryList();
+            return await _Salary_BL.SalaryList();
         }
+
+
+
+
 
         [HttpGet("SalaryById")]
 

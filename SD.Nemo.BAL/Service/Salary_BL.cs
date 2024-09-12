@@ -66,12 +66,22 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<SalaryFieldResponseDto> SalaryList()
+        //public List<SalaryFieldResponseDto> SalaryList()
+        //{
+        //    List<Salary> Salaryfromdb = _Salary_DL.SalaryList();
+        //    List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+        //    return salaryFieldResponseDtos;
+        //}
+
+        public async Task<List<SalaryFieldResponseDto>> SalaryList()
         {
-            List<Salary> Salaryfromdb = _Salary_DL.SalaryList();
-            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+            List<Salary> salaryFromDb = await _Salary_DL.SalaryList();
+            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(salaryFromDb);
             return salaryFieldResponseDtos;
         }
+
+
+
 
         public async Task<SalaryFieldResponseDto> SalaryById(Guid guidSalaryId)
         {

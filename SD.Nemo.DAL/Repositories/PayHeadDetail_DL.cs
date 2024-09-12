@@ -21,20 +21,27 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
-       
 
 
-        
-        public async Task<List<PayHeadDetail>> CreatePayHeadCommon(List<PayHeadDetail> payHeadDetails)
+
+
+        //public async Task<List<PayHeadDetail>> CreatePayHeadDetail(List<PayHeadDetail> payHeadDetails)
+        //{
+        //    foreach (var Data in payHeadDetails)
+        //    {
+        //        var result = await _SD_NemoDbContext.AddAsync(Data);
+        //        _SD_NemoDbContext.SaveChanges();
+        //    }
+
+        //    return payHeadDetails;
+        //}
+        public async Task<PayHeadDetail> CreatePayHeadDetail(PayHeadDetail payHeadDetails)
         {
-            foreach (var Data in payHeadDetails)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
-
+            var result = await _SD_NemoDbContext.AddAsync(payHeadDetails);
+            _SD_NemoDbContext.SaveChanges();
             return payHeadDetails;
         }
+
 
         public async Task<PayHeadDetail> CreatePayHeadOnUpdate(PayHeadDetail payHeadDetails)
         {
@@ -76,16 +83,24 @@ namespace SD.Nemo.DAL.Repositories
 
         //PayheadSlab..........................x.........................x.....................x....................x....................x
 
-        public async Task<List<PayHeadSlab>> CreatePayHeadCommon(List<PayHeadSlab> payHeadSlabs)
-        {
-            foreach (var Data in payHeadSlabs)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+        //public async Task<List<PayHeadSlab>> CreatePayHeadSlab(List<PayHeadSlab> payHeadSlabs)
+        //{
+        //    foreach (var Data in payHeadSlabs)
+        //    {
+        //        var result = await _SD_NemoDbContext.AddAsync(Data);
+        //        _SD_NemoDbContext.SaveChanges();
+        //    }
 
-            return payHeadSlabs;
+        //    return payHeadSlabs;
+        //}
+
+        public async Task<PayHeadSlab> CreatePayHeadSlab(PayHeadSlab payHeadSlab)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadSlab);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadSlab;
         }
+
 
 
         public async Task<PayHeadSlab> CreatePayHeadOnUpdate(PayHeadSlab payHeadSlab)
@@ -154,16 +169,24 @@ namespace SD.Nemo.DAL.Repositories
 
         //PayheadSlabMapping.............x...................x...................x..................x....................x
 
-        public async Task<List<PayHeadSlabMapping>> CreatePayHeadCommon(List<PayHeadSlabMapping> payHeadSlabMappings)
-        {
-            foreach (var Data in payHeadSlabMappings)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+        //public async Task<List<PayHeadSlabMapping>> CreatePayHeadCommon(List<PayHeadSlabMapping> payHeadSlabMappings)
+        //{
+        //    foreach (var Data in payHeadSlabMappings)
+        //    {
+        //        var result = await _SD_NemoDbContext.AddAsync(Data);
+        //        _SD_NemoDbContext.SaveChanges();
+        //    }
 
-            return payHeadSlabMappings;
+        //    return payHeadSlabMappings;
+        //}
+
+        public async Task<PayHeadSlabMapping> CreatePayHeadSlabMapping(PayHeadSlabMapping payHeadSlabMapping)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(payHeadSlabMapping);
+            _SD_NemoDbContext.SaveChanges();
+            return payHeadSlabMapping;
         }
+
 
         public async Task<PayHeadSlabMapping> CreatePayHeadOnUpdate(PayHeadSlabMapping payHeadSlabMapping)
         {
