@@ -186,7 +186,7 @@ namespace SD.Nemo.BAL.Service
 
 
                 var resultSalaryDetail = await _Salary_DL.CreateBulkSalary(salaryDetailList);
-                var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalary(salaryLoanRecoveryList);
+                var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
 
 
 
