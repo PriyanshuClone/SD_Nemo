@@ -303,7 +303,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<SalaryLoanRecovery>> CreateBulkSalary(List<SalaryLoanRecovery> salaryLoanRecoveries)
+        public async Task<List<SalaryLoanRecovery>> CreateBulkSalaryLoanRecovery(List<SalaryLoanRecovery> salaryLoanRecoveries)
         {
             foreach (var Data in salaryLoanRecoveries)
             {
