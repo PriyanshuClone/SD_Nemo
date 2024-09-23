@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public decimal LoanAmount { get; set; }
         public decimal InstallmentAmount { get; set; }
+        public decimal? InterestAmount { get; set; }
+        public string? DeductFromSalary { get; set; }
 
         public int LoanTenure { get; set; }
         //[Precision(18, 2)]

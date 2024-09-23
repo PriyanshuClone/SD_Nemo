@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
 
 
         public string DateOfReceipt { get; set; }
+        public string? ModeOfPayment { get; set; }
+
         public decimal AmountRecovered { get; set; }
 
 

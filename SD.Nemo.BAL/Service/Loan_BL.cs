@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
@@ -25,18 +26,25 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
         
-        public async Task<LoanResponse> CreateLoanComman(LoanCommanDto obj_LoanCommanDto)
+        public async Task<LoanResponse> CreateLoanComman(EmployeeLoanPaymentDto obj_EmployeeLoanPaymentDto)
         {
-            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(obj_LoanCommanDto);
-            var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(obj_LoanCommanDto);
+            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(obj_EmployeeLoanPaymentDto);
 
             var resultemployeeLoanPayment = await _Loan_DL.CreateLoanComman(employeeLoanPayment);
 
-            employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
-            var resultloemployeeLoanDue = await _Loan_DL.CreateLoanComman(employeeLoanDue);
+            foreach (var dueDto in obj_EmployeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
+            {
+                var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
+                employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+
+                var resultloemployeeLoanDue = await _Loan_DL.CreateLoanComman(employeeLoanDue);
+
+            }
+
+
 
             LoanResponse loanResponse = new LoanResponse();
-            if (resultemployeeLoanPayment != null || resultloemployeeLoanDue != null)
+            if (resultemployeeLoanPayment != null )
             {
                 loanResponse.IsSuccessfulLoan = true;
             }

@@ -14,6 +14,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeLoanRecoveryId { get; set; }
 
         public string DateOfReceipt { get; set; }
+        public string? ModeOfPayment { get; set; }
+
         public decimal AmountRecovered { get; set; }
 
 

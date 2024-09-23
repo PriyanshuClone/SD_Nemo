@@ -20,6 +20,11 @@ namespace SD_Nemo_API.Data
         public Guid LoanId { get; set; }
         //public Guid LoanId { get; set; }
         public string? LoanName { get; set; }
+
+        public string? InterestType { get; set; }
+
+        public decimal? InterestRate { get; set; }
+
         //[Precision(18, 2)]
         public decimal? PerquisitesRate { get; set; }
         public Guid PayHeadId { get; set; }

@@ -21,14 +21,18 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? EMIEnddate { get; set; }
         public decimal? Balance { get; set; }
 
-        public Guid EmployeeId { get; set; }
-
-        
-        //[Precision(18, 2)]
-       
+        public decimal? InterestAmount { get; set; }
+        public string? DeductFromSalary { get; set; }
         public int? Remarks { get; set; }
 
+        public Guid EmployeeId { get; set; }
+
+        //[Precision(18, 2)]
         public Guid LoanId { get; set; }
+
+
+        public IEnumerable<EmployeeLoanDueFieldDto> EmployeeLoanDueFieldDtos { get; set; }
+
 
 
     }

@@ -17,11 +17,11 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpPost("CreateLoanComman")]
-        public async Task<IActionResult> CreateLoanComman([FromBody] LoanCommanDto obj_LoanCommanDto)
+        public async Task<IActionResult> CreateLoanComman([FromBody] EmployeeLoanPaymentDto obj_EmployeeLoanPaymentDto)
         {
-            if (obj_LoanCommanDto == null || !ModelState.IsValid)
+            if (obj_EmployeeLoanPaymentDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _Loan_BL.CreateLoanComman(obj_LoanCommanDto);
+            var result = await _Loan_BL.CreateLoanComman(obj_EmployeeLoanPaymentDto);
 
 
             if (!result.IsSuccessfulLoan)
