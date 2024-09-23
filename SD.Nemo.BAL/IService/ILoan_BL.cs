@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.IService
     public interface ILoan_BL
     {
         
-        Task<LoanResponse> CreateLoanComman(LoanCommanDto UserForLoanCommanDto);
+        Task<LoanResponse> CreateLoanComman(EmployeeLoanPaymentDto UserForEmployeeLoanPaymentDto);
         
        Task<LoanResponse> LoanUpdateComman(LoanCommanDto UserForLoanCommanDto);
 

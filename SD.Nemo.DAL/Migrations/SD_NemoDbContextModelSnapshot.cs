@@ -1163,6 +1163,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("DateofPayment")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DeductFromSalary")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("EMIEnddate")
                         .HasColumnType("datetime2");
 
@@ -1173,6 +1176,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("InstallmentAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("InterestAmount")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("LoanAmount")
@@ -1210,7 +1216,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeLoanRecoveryId");
 
-                    b.Property<decimal>("AmountRecovered")
+                    b.Property<decimal?>("AmountRecovered")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("CreatedBy")
@@ -1221,11 +1227,13 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DateOfReceipt")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("EmployeeLoanDueId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModeOfPayment")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -2220,6 +2228,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("InterestRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("InterestType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("LoanName")
                         .HasColumnType("nvarchar(max)");
 
@@ -3088,8 +3102,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("DueDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("DueDate")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("EmployeeLoanPayementId")
                         .HasColumnType("uniqueidentifier");
@@ -4738,7 +4752,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("PayHeadId");
 
                     b.HasOne("SD.Nemo.DAL.Models.PayHeadSlab", "PayHeadSlab")
-                        .WithMany()
+                        .WithMany("PayHeadSlabMappings")
                         .HasForeignKey("PayHeadSlabId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4905,6 +4919,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadGroup", b =>
                 {
                     b.Navigation("PayHeadGroupMappings");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadSlab", b =>
+                {
+                    b.Navigation("PayHeadSlabMappings");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadTemplateMapping", b =>

@@ -22,6 +22,9 @@ namespace SD_Nemo_API.Data
         public Guid EmployeeLoanPaymentId { get; set; }
        
         public decimal LoanAmount { get; set; }
+        public decimal? InterestAmount { get; set; }
+        public string? DeductFromSalary { get; set; }
+
         public decimal InstallmentAmount { get; set; }
 
         public int LoanTenure { get; set; }
