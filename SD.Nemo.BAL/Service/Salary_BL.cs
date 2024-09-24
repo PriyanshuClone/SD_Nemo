@@ -169,41 +169,131 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
+        //{
+
+        //    var salary = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+        //    var resultsalary = await _Salary_DL.CreateBulkSalary(salary);
+
+
+        //    foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
+        //    {
+        //        var salaryDetailDtos = data.SalaryDetailDtos;
+        //        var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
+
+
+        //        var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDetailDtos);
+        //        var resultSalaryDetail = await _Salary_DL.CreateBulkSalary(salaryDetailList);
+
+
+
+        //            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryLoanRecoveryDtos);
+
+        //            var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
+
+
+
+        //    }
+
+        //    SalaryResponse salaryResponse = new SalaryResponse();
+        //    if (resultsalary != null )
+        //    {
+        //        salaryResponse.IsSuccessSalaryResponse = true;
+        //    }
+        //    else
+        //    {
+        //        salaryResponse.Errors = new List<string>();
+        //    }
+        //    return salaryResponse;
+
+        //}
+
+
+
         public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
         {
-            
-            var salary = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
-            var resultsalary = await _Salary_DL.CreateBulkSalary(salary);
+            // Mapping the salarySecondDtos to the Salary model
+            var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+            var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
 
+           
 
             foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
             {
+               
+                // Handling SalaryDetailDtos
                 var salaryDetailDtos = data.SalaryDetailDtos;
-                var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
-
-                var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDetailDtos);
-                var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryLoanRecoveryDtos);
-
-
-                var resultSalaryDetail = await _Salary_DL.CreateBulkSalary(salaryDetailList);
-                var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
+               if (salaryDetailDtos != null )
+               {
+                    var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDetailDtos);
+                    var resultSalaryDetail = await _Salary_DL.CreateBulkSalary(salaryDetailList); // Saving SalaryDetails
+               }
 
 
+                // Get existing details from the database
+                var EmployeeId = data.EmployeeId;
+                var LoanDetailfromdb = await _Salary_DL.LoanPaymentAndDueList(EmployeeId);
 
+                foreach (var dataloan in LoanDetailfromdb.EmployeeLoanDues)
+                {
+                    var balance = LoanDetailfromdb.Balance;
+
+                    var dueAmount = dataloan.InstallmentAmountDue;
+
+                   
+                    //if (salaryLoanRecoveryDtos != null )
+                    if (balance > 0 && dueAmount > 0)
+                    {
+                        // Handling SalaryLoanRecoveryDtos
+                        var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
+
+                        foreach (var loanRecoveryDto in salaryLoanRecoveryDtos)
+                        {
+                            // Mapping SalaryLoanRecoveryDto
+                           
+                            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(loanRecoveryDto);
+
+                            var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
+
+
+                            // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
+                            if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
+                            {
+                                var employeeLoanRecovery = _mapper.Map<List<EmployeeLoanRecovery>>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+                                var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
+                            }
+                        }
+                    }
+                }
             }
 
+            // Preparing the response
             SalaryResponse salaryResponse = new SalaryResponse();
-            if (resultsalary != null )
+            if (resultSalary != null)
             {
                 salaryResponse.IsSuccessSalaryResponse = true;
             }
             else
             {
-                salaryResponse.Errors = new List<string>();
+                salaryResponse.Errors = new List<string> { "Failed to save salary data" };
             }
-            return salaryResponse;
 
+            return salaryResponse;
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -15,6 +15,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid SalaryID { get; set; }
        
         public Guid EmployeeLoanRecoveryId { get; set; }
+        public EmployeeLoanRecoveryDto EmployeeLoanRecoveryDto { get; set; }
       
     }
 }

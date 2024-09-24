@@ -48,6 +48,13 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<Salary>> CreateBulkSalary(List<Salary> salaries);
         Task<List<SalaryDetail>> CreateBulkSalary(List<SalaryDetail> salaryDetails);
         Task<List<SalaryLoanRecovery>> CreateBulkSalaryLoanRecovery(List<SalaryLoanRecovery> salaryLoanRecoveries);
+        Task<List<EmployeeLoanRecovery>> CreateBulkEmployeeLoanRecovery(List<EmployeeLoanRecovery> employeeLoanRecoveries);
+
+
+        Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId);
+
+
+
 
     }
 }
