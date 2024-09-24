@@ -295,7 +295,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             foreach (var Data in salaryDetails)
             {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
+                var result = await _SD_NemoDbContext.AddAsync(salaryDetails);
                 _SD_NemoDbContext.SaveChanges();
             }
 
@@ -313,6 +313,38 @@ namespace SD.Nemo.DAL.Repositories
 
             return salaryLoanRecoveries;
         }
+
+
+        public async Task<List<EmployeeLoanRecovery>> CreateBulkEmployeeLoanRecovery(List<EmployeeLoanRecovery> employeeLoanRecoveries)
+        {
+            foreach (var Data in employeeLoanRecoveries)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return employeeLoanRecoveries;
+        }
+
+
+
+
+        public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID)
+        {
+
+            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+                 .Include(Eb => Eb.EmployeeBasicDetail)
+                .Include(E => E.EmployeeLoanDues)
+                 .Include(L => L.Loan)
+
+                .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
+
+            return employeeLoanDue;
+
+        }
+       
+
+
 
 
 
