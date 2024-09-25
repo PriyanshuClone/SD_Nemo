@@ -308,14 +308,18 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<Loan, LoanDto>();
             CreateMap<Loan, LoanFieldResponse>();
 
-
-            CreateMap<LoanCommanDto, EmployeeLoanPayment>();
-            CreateMap<LoanCommanDto, EmployeeLoanDue>();
-            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
-
-
             CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
             CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
+            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
+            CreateMap<EmployeeLoanDueFieldDto, EmployeeLoanDue>();
+
+
+
+            CreateMap<LoanCommanDto, EmployeeLoanPayment>();
+
+            CreateMap<LoanCommanDto, EmployeeLoanDue>();
+
+
             CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>();
             CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail))
             .ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
