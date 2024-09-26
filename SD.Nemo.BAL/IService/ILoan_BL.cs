@@ -12,7 +12,7 @@ namespace SD.Nemo.BAL.IService
         
         Task<LoanResponse> CreateLoanComman(EmployeeLoanPaymentDto UserForEmployeeLoanPaymentDto);
         
-       Task<LoanResponse> LoanUpdateComman(LoanCommanDto UserForLoanCommanDto);
+       Task<LoanResponse> LoanUpdateComman(EmployeeLoanPaymentDto UserForEmployeeLoanPaymentDto);
 
         Task<LoanResponse> CreateLoan(LoanDto UserForLoanDto);
 

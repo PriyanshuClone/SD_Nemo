@@ -56,20 +56,31 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public async Task<LoanResponse> LoanUpdateComman(LoanCommanDto loanCommanDto)
-        {
-            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(loanCommanDto);
-            var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(loanCommanDto);
 
-           // var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
-           // employeeLoanPayment.Balance = amountRecovere;
+
+
+        public async Task<LoanResponse> LoanUpdateComman(EmployeeLoanPaymentDto employeeLoanPaymentDto)
+        {
+            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(employeeLoanPaymentDto);
             var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
 
-            employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
-            var resultemployeeLoanDue = await _Loan_DL.LoanUpdateComman(employeeLoanDue);
+
+            foreach (var dueDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
+            {
+                var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
+
+                // var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
+                // employeeLoanPayment.Balance = amountRecovere;
+
+                employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+
+                var resultloemployeeLoanDue = await _Loan_DL.LoanUpdateComman(employeeLoanDue);
+
+            }
+
 
             LoanResponse loanResponse = new LoanResponse();
-            if (resultemployeeLoanPayment != null || resultemployeeLoanDue != null)
+            if (resultemployeeLoanPayment != null )
             {
                 loanResponse.IsSuccessfulLoan = true;
             }
