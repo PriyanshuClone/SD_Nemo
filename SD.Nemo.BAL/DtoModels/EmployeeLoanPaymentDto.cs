@@ -31,7 +31,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid LoanId { get; set; }
 
 
-        public IEnumerable<EmployeeLoanDueFieldDto> EmployeeLoanDueFieldDtos { get; set; }
+        public IEnumerable<EmployeeLoanDueDto> EmployeeLoanDueFieldDtos { get; set; }
 
 
 
