@@ -21,6 +21,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         //public EmployeeLoanPayment EmployeeLoanPayment { get; set; }
 
+        public IEnumerable<EmployeeLoanRecoveryDto> EmployeeLoanRecoveryDtos { get; set; }
+
+
 
     }
 }
