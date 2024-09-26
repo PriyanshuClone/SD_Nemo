@@ -35,17 +35,36 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[HttpPut("LoanUpdateComman")]
+        //public async Task<ActionResult> LoanUpdateComman([FromBody] LoanCommanDto loanCommanDto)
+        //{
+        //    if (loanCommanDto.EmployeeLoanPaymentId == null || loanCommanDto.EmployeeLoanDueId == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _Loan_BL.LoanUpdateComman(loanCommanDto);
+        //    return NoContent();
+        //}
+
+
         [HttpPut("LoanUpdateComman")]
-        public async Task<ActionResult> LoanUpdateComman([FromBody] LoanCommanDto loanCommanDto)
+        public async Task<ActionResult> LoanUpdateComman([FromBody] EmployeeLoanPaymentDto employeeLoanPaymentDto)
         {
-            if (loanCommanDto.EmployeeLoanPaymentId == null || loanCommanDto.EmployeeLoanDueId == null || !ModelState.IsValid)
+            foreach (var dataDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
             {
-                return BadRequest();
+                var EmployeeLoanDueId = dataDto.EmployeeLoanDueId;
+
+
+                if (employeeLoanPaymentDto.EmployeeLoanPaymentId == null && EmployeeLoanDueId == null || !ModelState.IsValid)
+                {
+                    return BadRequest();
+
+                }
+
             }
-            await _Loan_BL.LoanUpdateComman(loanCommanDto);
+            await _Loan_BL.LoanUpdateComman(employeeLoanPaymentDto);
             return NoContent();
         }
-
 
 
 
