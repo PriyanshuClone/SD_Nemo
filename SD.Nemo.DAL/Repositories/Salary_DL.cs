@@ -342,9 +342,43 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanDue;
 
         }
-       
 
+        //SalaryFreezing.............x.................x.................x.................................x...................................x....................................x
+        public async Task<SalaryFreezing> CreateSalaryFreezing(SalaryFreezing salaryFreezing)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(salaryFreezing);
+            _SD_NemoDbContext.SaveChanges();
+            return salaryFreezing;
+        }
 
+        public List<SalaryFreezing> SalaryFreezingList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.SalaryFreezings.ToList();
+        }
+
+        public async Task<SalaryFreezing> SalaryFreezingById(Guid guidSalaryFreezingId)
+        {
+
+            var Salarydto = await _SD_NemoDbContext.SalaryFreezings.FirstOrDefaultAsync(x => x.SalaryFreezingID == guidSalaryFreezingId);
+
+            return Salarydto;
+
+        }
+        public async Task<SalaryFreezing> SalaryFreezingUpdate(SalaryFreezing salaryFreezing)
+        {
+            _SD_NemoDbContext.Entry(salaryFreezing).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return salaryFreezing;
+        }
+
+        public async Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId)
+        {
+            var salaryToDelet = await _SD_NemoDbContext.SalaryFreezings.FirstOrDefaultAsync(x => x.SalaryFreezingID == guidSalaryFreezingId);
+            var result = _SD_NemoDbContext.SalaryFreezings.Remove(salaryToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
 
 
