@@ -15,7 +15,7 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeLoanDueId")]
         public Guid EmployeeLoanDueId { get; set; }
-        public string? DueDate { get; set; }
+        public DateTime? DueDate { get; set; }
         public decimal? InstallmentAmountDue { get; set; }
 
         public Guid EmployeeLoanPayementId { get; set; }

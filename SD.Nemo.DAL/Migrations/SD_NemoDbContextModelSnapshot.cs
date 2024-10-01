@@ -3102,8 +3102,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("DueDate")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid>("EmployeeLoanPayementId")
                         .HasColumnType("uniqueidentifier");
@@ -3736,6 +3736,50 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("SalaryDetails", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.SalaryFreezing", b =>
+                {
+                    b.Property<Guid>("SalaryFreezingID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SalaryFreezingID");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("FeozenStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("FreezeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PayRunDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SalaryMonth")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TotalCTC")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TotalCalculatedCTC")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TotalEmployees")
+                        .HasColumnType("int");
+
+                    b.HasKey("SalaryFreezingID");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("SalaryFreezings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.SalaryLoanRecovery", b =>
                 {
                     b.Property<Guid>("SalaryLoanRecoveryId")
@@ -4180,7 +4224,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeLoanRecovery", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.EmployeeLoanDue", "EmployeeLoanDue")
-                        .WithMany()
+                        .WithMany("EmployeeLoanRecoveries")
                         .HasForeignKey("EmployeeLoanDueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4841,6 +4885,25 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Salary");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.SalaryFreezing", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.SalaryLoanRecovery", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeLoanRecovery", "EmployeeLoanRecovery")
@@ -4914,6 +4977,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
                 {
                     b.Navigation("PayHeadTemplateMappings");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLoanDue", b =>
+                {
+                    b.Navigation("EmployeeLoanRecoveries");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadGroup", b =>

@@ -175,6 +175,71 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //SalaryFreezing....................x........................x.........................................x.........................x...........................x........................x
+
+        [HttpPost("CreateSalaryFreezing")]
+        public async Task<IActionResult> CreateSalaryFreezing([FromBody] SalaryFreezingDto obj_SalaryFreezingDto)
+        {
+            if (obj_SalaryFreezingDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Salary_BL.CreateSalaryFreezing(obj_SalaryFreezingDto);
+
+
+            if (!result.IsSuccessfulSalaryFreezing)
+            {
+
+                return BadRequest(new SalaryFreezingResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+        [HttpGet("SalaryFreezingList")]
+        public List<SalaryFreezingDto> SalaryFreezingList()
+        {
+            return _Salary_BL.SalaryFreezingList();
+        }
+
+
+        [HttpGet("SalaryFreezingById")]
+        public async Task<ActionResult<SalaryFreezingDto>> SalaryFreezingById(Guid guidSalaryFreezingId)
+        {
+            var salaryById = await _Salary_BL.SalaryFreezingById(guidSalaryFreezingId);
+            if (salaryById == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (salaryById);
+        }
+
+
+
+        [HttpPut("SalaryFreezingUpdate")]
+        public async Task<ActionResult> SalaryFreezingUpdate([FromBody] SalaryFreezingDto salaryFreezingDto)
+        {
+            if (salaryFreezingDto.SalaryFreezingID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _Salary_BL.SalaryFreezingUpdate(salaryFreezingDto);
+            return NoContent();
+        }
+
+
+
+        [HttpDelete("DeleteSalaryFreezing")]
+        public async Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId)
+        {
+            var salaryToDelet = await _Salary_BL.DeleteSalaryFreezing(guidSalaryFreezingId);
+
+            return salaryToDelet;
+
+        }
+
+
+
 
 
     }

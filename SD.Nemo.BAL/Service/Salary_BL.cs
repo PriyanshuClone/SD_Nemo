@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
@@ -239,10 +240,12 @@ namespace SD.Nemo.BAL.Service
                     var balance = LoanDetailfromdb.Balance;
 
                     var dueAmount = dataloan.InstallmentAmountDue;
+                    string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
+                    string SalaryMonth = data.Month;
 
-                   
+
                     //if (salaryLoanRecoveryDtos != null )
-                    if (balance > 0 && dueAmount > 0)
+                    if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth)
                     {
                         // Handling SalaryLoanRecoveryDtos
                         var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
@@ -280,20 +283,6 @@ namespace SD.Nemo.BAL.Service
 
             return salaryResponse;
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -348,6 +337,64 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+        //salaryFreezing.................x......................x...............................x............................x............................x............................x
+
+        public async Task<SalaryFreezingResponseDto> CreateSalaryFreezing(SalaryFreezingDto salaryFreezingDto)
+        {
+            var salaryFreezing = _mapper.Map<SalaryFreezing>(salaryFreezingDto);
+            var result = await _Salary_DL.CreateSalaryFreezing(salaryFreezing);
+            SalaryFreezingResponseDto salaryFreezingResponseDto = new SalaryFreezingResponseDto();
+            if (result != null)
+            {
+                salaryFreezingResponseDto.IsSuccessfulSalaryFreezing = true;
+            }
+            else
+            {
+                salaryFreezingResponseDto.Errors = new List<string>();
+            }
+            return salaryFreezingResponseDto;
+
+        }
+
+        public List<SalaryFreezingDto> SalaryFreezingList()
+        {
+            List<SalaryFreezing> Datafromdb = _Salary_DL.SalaryFreezingList();
+            List<SalaryFreezingDto> salaryFreezingDtos = _mapper.Map<List<SalaryFreezingDto>>(Datafromdb);
+            return salaryFreezingDtos;
+        }
+
+        public async Task<SalaryFreezingDto> SalaryFreezingById(Guid guidSalaryFreezingId)
+        {
+            var Datarequest = await _Salary_DL.SalaryFreezingById(guidSalaryFreezingId);
+            SalaryFreezingDto salaryFreezingDto = _mapper.Map<SalaryFreezingDto>(Datarequest);
+            return salaryFreezingDto;
+        }
+
+        public async Task<SalaryFreezingResponseDto> SalaryFreezingUpdate(SalaryFreezingDto salaryFreezingDto)
+        {
+            SalaryFreezing salaryFreezing = _mapper.Map<SalaryFreezing>(salaryFreezingDto);
+
+            var result = await _Salary_DL.SalaryFreezingUpdate(salaryFreezing);
+            SalaryFreezingResponseDto salaryFreezingResponseDto = new SalaryFreezingResponseDto();
+            if (result != null)
+            {
+                salaryFreezingResponseDto.IsSuccessfulSalaryFreezing = true;
+            }
+            else
+            {
+                salaryFreezingResponseDto.Errors = new List<string>();
+            }
+            return salaryFreezingResponseDto;
+        }
+
+        public async Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId)
+        {
+            var SalaryToDelet = await _Salary_DL.DeleteSalaryFreezing(guidSalaryFreezingId);
+            return SalaryToDelet != null;
+
+
+        }
 
 
 

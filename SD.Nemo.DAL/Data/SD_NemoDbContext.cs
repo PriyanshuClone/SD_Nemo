@@ -96,6 +96,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<MenuRoleMapping> MenuRoleMappings { get; set; }
         public DbSet<PayHeadSlab> PayHeadSlabs { get; set; }
         public DbSet<PayHeadSlabMapping> PayHeadSlabMappings { get; set; }
+        public DbSet<SalaryFreezing> SalaryFreezings { get; set; }
+
+
 
 
 
@@ -105,16 +108,6 @@ namespace SD.Nemo.DAL.Data
 
 
         public DbSet<EmployeeReport> EmployeeReports { get; set; } // This will be mapped to the view
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -234,6 +227,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
             builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");
+            builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", "dbo");
+
 
 
 
