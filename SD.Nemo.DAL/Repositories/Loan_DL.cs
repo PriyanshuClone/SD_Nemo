@@ -127,6 +127,7 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(Eb => Eb.EmployeeBasicDetail)
                   .Include(E => E.EmployeeLoanDues)
                  .Include(L => L.Loan)
+                 .ThenInclude(P => P.PayHead)
 
                 .ToList();
         }
