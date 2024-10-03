@@ -40,6 +40,9 @@ namespace SD.Nemo.DAL.Repositories
         }
 
        
+        //Salary APi ...............................x..............................................x..............................x...........................................x
+
+
 
         public async Task<Salary> CreateSalary(Salary salary)
         {
@@ -101,12 +104,6 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
                 .ToListAsync();
         }
-
-
-
-
-
-
 
 
 
@@ -183,7 +180,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
+        //SalaryPaySlip............................x..........................................x...............................................x......................................x
 
         public List<Salary> SalaryPaySlipList()
         {
@@ -201,6 +198,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //SalaryBulk API .........................x.................................x..................................x.......................................x
 
 
         //public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
@@ -268,13 +266,6 @@ namespace SD.Nemo.DAL.Repositories
             // Return the result as a list
             return await query.ToListAsync();
         }
-
-
-
-
-
-
-
 
 
 
