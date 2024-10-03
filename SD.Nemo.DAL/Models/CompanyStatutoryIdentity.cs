@@ -29,6 +29,9 @@ namespace SD_Nemo_API.Data
         public string? PfCalculation { get; set; }
         public string? PfOverridableEmployee  { get; set; }
 
+        public bool? isPfExpensesIncludeInCTC { get; set; }
+        public bool?   isPfExpensesOverridableAtEmployeeLevel { get; set; }
+
 
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }

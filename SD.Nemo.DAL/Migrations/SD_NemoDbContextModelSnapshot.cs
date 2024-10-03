@@ -366,6 +366,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("isPfExpensesIncludeInCTC")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("isPfExpensesOverridableAtEmployeeLevel")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyBranchId");
