@@ -18,9 +18,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         //List<Salary> SalaryList();
+        Task<Salary> SalaryByMonth(string Month);
+
         Task<List<Salary>> SalaryList();
-
-
 
         Task<Salary> SalaryById(Guid guidSalaryId);
 

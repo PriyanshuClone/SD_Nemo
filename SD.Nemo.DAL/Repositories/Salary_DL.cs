@@ -91,6 +91,24 @@ namespace SD.Nemo.DAL.Repositories
         //        .ToList();
         //}
 
+        public async Task<Salary> SalaryByMonth(string Month)
+        {
+
+            var Salarydto = await _SD_NemoDbContext.Salaries
+                    .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+                  .Include(B => B.EmployeeBankDetail)
+                 .Include(A => A.EmployeeAttendance)
+                .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+
+                .FirstOrDefaultAsync(x => x.Month == Month);
+
+            return Salarydto;
+
+        }
+
 
         public async Task<List<Salary>> SalaryList()
         {

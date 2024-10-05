@@ -74,6 +74,13 @@ namespace SD.Nemo.BAL.Service
         //    return salaryFieldResponseDtos;
         //}
 
+        public async Task<SalaryFieldResponseDto> SalaryByMonth(string Month)
+        {
+            var salaryrequestByMonth = await _Salary_DL.SalaryByMonth(Month);
+            SalaryFieldResponseDto salaryFieldResponseDto = _mapper.Map<SalaryFieldResponseDto>(salaryrequestByMonth);
+            return salaryFieldResponseDto;
+        }
+
         public async Task<List<SalaryFieldResponseDto>> SalaryList()
         {
             List<Salary> salaryFromDb = await _Salary_DL.SalaryList();
@@ -221,14 +228,16 @@ namespace SD.Nemo.BAL.Service
 
             foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
             {
-               
+
                 // Handling SalaryDetailDtos
-                var salaryDetailDtos = data.SalaryDetailDtos;
-               if (salaryDetailDtos != null )
-               {
-                    var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
-                    var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
-               }
+                foreach (var salaryDetailDtos in data.SalaryDetailDtos)
+                {
+                    if (salaryDetailDtos != null)
+                    {
+                        var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
+                        var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
+                    }
+                }
 
 
                 // Get existing details from the database

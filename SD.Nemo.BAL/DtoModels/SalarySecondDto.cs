@@ -21,7 +21,7 @@ namespace SD.Nemo.BAL.DtoModels
 
 
 
-        public SalaryDetailDto SalaryDetailDtos { get; set; }
+        public IEnumerable<SalaryDetailDto> SalaryDetailDtos { get; set; }
         public IEnumerable<SalaryLoanRecoveryDto> SalaryLoanRecoveryDtos { get; set; }
 
     }
