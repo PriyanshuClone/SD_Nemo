@@ -3117,6 +3117,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("InstallmentAmountDue")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("InterestAmountDue")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

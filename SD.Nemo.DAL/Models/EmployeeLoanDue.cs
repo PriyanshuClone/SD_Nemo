@@ -17,6 +17,8 @@ namespace SD.Nemo.DAL.Models
         public Guid EmployeeLoanDueId { get; set; }
         public DateTime? DueDate { get; set; }
         public decimal? InstallmentAmountDue { get; set; }
+        public decimal? InterestAmountDue { get; set; }
+
 
         public Guid EmployeeLoanPayementId { get; set; }
 
