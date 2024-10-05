@@ -226,8 +226,8 @@ namespace SD.Nemo.BAL.Service
                 var salaryDetailDtos = data.SalaryDetailDtos;
                if (salaryDetailDtos != null )
                {
-                    var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryDetailDtos);
-                    var resultSalaryDetail = await _Salary_DL.CreateBulkSalary(salaryDetailList); // Saving SalaryDetails
+                    var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
+                    var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
                }
 
 
@@ -254,17 +254,18 @@ namespace SD.Nemo.BAL.Service
                         {
                             // Mapping SalaryLoanRecoveryDto
                            
-                            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(loanRecoveryDto);
+                            var salaryLoanRecoveryList = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
 
+                            // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
+                           // if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
+                            //{
+                                var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+                                var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
+                          //  }
+                            salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
                             var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
 
 
-                            // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
-                            if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
-                            {
-                                var employeeLoanRecovery = _mapper.Map<List<EmployeeLoanRecovery>>(loanRecoveryDto.EmployeeLoanRecoveryDto);
-                                var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
-                            }
                         }
                     }
                 }
