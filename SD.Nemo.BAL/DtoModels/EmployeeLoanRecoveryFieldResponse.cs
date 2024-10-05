@@ -18,7 +18,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string? ModeOfPayment { get; set; }
 
         public decimal AmountRecovered { get; set; }
+        public string? InstrumentTransactionNo { get; set; }
+        public string? TransactionSource { get; set; }
 
+        public string? Remarks { get; set; }
 
         public Guid EmployeeLoanDueId { get; set; }
 

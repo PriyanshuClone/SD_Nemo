@@ -1238,6 +1238,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeLoanDueId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("InstrumentTransactionNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ModeOfPayment")
                         .HasColumnType("nvarchar(max)");
 
@@ -1247,6 +1250,12 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransactionSource")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EmployeeLoanRecoveryId");
 
