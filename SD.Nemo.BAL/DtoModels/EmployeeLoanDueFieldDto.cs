@@ -14,6 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeLoanDueId { get; set; }
 
         public string? DueDate { get; set; }
+        public decimal? InterestAmountDue { get; set; }
 
         public decimal? InstallmentAmountDue { get; set; }
 
