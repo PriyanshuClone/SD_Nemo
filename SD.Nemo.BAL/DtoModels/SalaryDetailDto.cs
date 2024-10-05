@@ -17,9 +17,10 @@ namespace SD.Nemo.BAL.DtoModels
        
 
         public Guid PayHeadId { get; set; }
-      
+       
 
         public Guid EmployeeCtcDetailId { get; set; }
        
+
     }
 }

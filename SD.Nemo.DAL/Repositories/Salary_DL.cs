@@ -282,37 +282,28 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<SalaryDetail>> CreateBulkSalary(List<SalaryDetail> salaryDetails)
+        public async Task<SalaryDetail> CreateSalaryDetail(SalaryDetail salaryDetails)
         {
-            foreach (var Data in salaryDetails)
-            {
                 var result = await _SD_NemoDbContext.AddAsync(salaryDetails);
                 _SD_NemoDbContext.SaveChanges();
-            }
 
             return salaryDetails;
         }
 
 
-        public async Task<List<SalaryLoanRecovery>> CreateBulkSalaryLoanRecovery(List<SalaryLoanRecovery> salaryLoanRecoveries)
+        public async Task<SalaryLoanRecovery> CreateBulkSalaryLoanRecovery(SalaryLoanRecovery salaryLoanRecoveries)
         {
-            foreach (var Data in salaryLoanRecoveries)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
+                var result = await _SD_NemoDbContext.AddAsync(salaryLoanRecoveries);
                 _SD_NemoDbContext.SaveChanges();
-            }
 
             return salaryLoanRecoveries;
         }
 
 
-        public async Task<List<EmployeeLoanRecovery>> CreateBulkEmployeeLoanRecovery(List<EmployeeLoanRecovery> employeeLoanRecoveries)
+        public async Task<EmployeeLoanRecovery> CreateBulkEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecoveries)
         {
-            foreach (var Data in employeeLoanRecoveries)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
+                var result = await _SD_NemoDbContext.AddAsync(employeeLoanRecoveries);
                 _SD_NemoDbContext.SaveChanges();
-            }
 
             return employeeLoanRecoveries;
         }
