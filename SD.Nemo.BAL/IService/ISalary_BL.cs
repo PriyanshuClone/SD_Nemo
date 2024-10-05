@@ -16,6 +16,8 @@ namespace SD.Nemo.BAL.IService
         Task<SalaryResponse> CreateSalary(SalaryDto UserForSalaryDto);
 
         //List<SalaryFieldResponseDto> SalaryList();
+        Task<SalaryFieldResponseDto> SalaryByMonth(string Month);
+
         Task<List<SalaryFieldResponseDto>> SalaryList();
 
 

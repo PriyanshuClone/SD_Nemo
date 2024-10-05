@@ -50,6 +50,21 @@ namespace SD.Nemo.WebAPI.Controllers
         //{
         //    return _Salary_BL.SalaryList();
         //}
+
+        [HttpGet("SalaryByMonth")]
+
+        public async Task<ActionResult<SalaryFieldResponseDto>> SalaryByMonth(string Month)
+        {
+            var salaryByMonth = await _Salary_BL.SalaryByMonth(Month);
+            if (salaryByMonth == null)
+            {
+                return NotFound("invalid Month");
+            }
+            return (salaryByMonth);
+        }
+
+
+
         [HttpGet("SalaryList")]
         public async Task<List<SalaryFieldResponseDto>> SalaryList()
         {
