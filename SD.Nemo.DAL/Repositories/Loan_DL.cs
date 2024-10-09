@@ -163,7 +163,8 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.EmployeeLoanRecoveries
                  .Include(C => C.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment)
-                //   .Include(E => E.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
+                 .ThenInclude(E => E.EmployeeBasicDetail)
+                 .Include(E => E.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment).ThenInclude(E => E.Loan)
                 .ToList();
         }
 
@@ -172,6 +173,8 @@ namespace SD.Nemo.DAL.Repositories
 
             var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanRecoveries
                 .Include(C => C.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment)
+                 .ThenInclude(E => E.EmployeeBasicDetail)
+                 .Include(E => E.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment).ThenInclude(E => E.Loan)
                 // .Include(C => C.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
                 .FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == guidEmployeeLoanRecoveryId);
 

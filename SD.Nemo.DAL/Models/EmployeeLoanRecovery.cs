@@ -19,12 +19,13 @@ namespace SD_Nemo_API.Data
 
         public decimal? AmountRecovered { get; set; }
 
-        public Guid EmployeeLoanDueId { get; set; }
 
         public string? InstrumentTransactionNo { get; set; }
         public string? TransactionSource { get; set; }
 
         public string? Remarks { get; set; }
+        public Guid EmployeeLoanDueId { get; set; }
+
 
         [ForeignKey(nameof(EmployeeLoanDueId))]
         public EmployeeLoanDue EmployeeLoanDue { get; set; }
