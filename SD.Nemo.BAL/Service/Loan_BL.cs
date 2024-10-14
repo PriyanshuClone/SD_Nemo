@@ -4,6 +4,7 @@ using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -63,11 +64,40 @@ namespace SD.Nemo.BAL.Service
         {
             var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(employeeLoanPaymentDto);
             var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
+            var EmployeeLoanPaymentId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
 
+            // Get existing details from the database
+            //List<EmployeeLoanDue> EmployeeDuefromdb = _Loan_DL.PayHeadDetailList(EmployeeLoanPaymentId);
 
             foreach (var dueDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
             {
-                var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
+            //    var payHeadDetailList = _mapper.Map<PayHeadDetail>(dataDetail);
+            //    List<Guid> result = PayHeadDetailfromdb.Select(x => x.PayHeadDetailId).ToList();
+            //    Guid IDFORmatch = dataDetail.PayHeadDetailId;
+
+            //    if (dataDetail.PayHeadDetailId == Guid.Empty || !result.Contains(IDFORmatch))
+            //    {
+            //        // Insert new detail
+            //        dataDetail.PayHeadId = PayheadId;
+            //        var resultsPayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadDetailList);
+
+            //        // Insert calculation
+
+            //    }
+            //    else
+            //    {
+            //        // Update existing Detail
+            //        var existingDetail = PayHeadDetailfromdb.FirstOrDefault(x => x.PayHeadDetailId == dataDetail.PayHeadDetailId);
+            //        if (existingDetail != null)
+            //        {
+            //            dataDetail.PayHeadId = PayheadId;
+            //            _mapper.Map(dataDetail, existingDetail); // Map changes to the existing entity
+            //            await _PayHeadDetail_DL.PayHeadCommanUpdate(existingDetail);
+            //        }
+            //    }
+
+
+                        var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
 
                 // var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
                 // employeeLoanPayment.Balance = amountRecovere;
@@ -78,6 +108,15 @@ namespace SD.Nemo.BAL.Service
 
             }
 
+
+
+            //foreach (var PayHeadDetailData in PayHeadDetailfromdb)
+            //{
+            //    if (!obj_PayHeadCommanDto.payHeadDetailDto.Any(m => m.PayHeadDetailId == PayHeadDetailData.PayHeadDetailId))
+            //    {
+            //        await _PayHeadDetail_DL.DeletePayHeadDetail(PayHeadDetailData.PayHeadDetailId);
+            //    }
+            //}
 
             LoanResponse loanResponse = new LoanResponse();
             if (resultemployeeLoanPayment != null )
