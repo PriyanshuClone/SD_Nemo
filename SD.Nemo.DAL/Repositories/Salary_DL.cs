@@ -354,13 +354,17 @@ namespace SD.Nemo.DAL.Repositories
         public List<SalaryFreezing> SalaryFreezingList()
         {
             var result = _SD_NemoDbContext;
-            return result.SalaryFreezings.ToList();
+            return result.SalaryFreezings
+                .Include(C => C.Company).Include(B => B.CompanyBranch)
+                .ToList();
         }
 
         public async Task<SalaryFreezing> SalaryFreezingById(Guid guidSalaryFreezingId)
         {
 
-            var Salarydto = await _SD_NemoDbContext.SalaryFreezings.FirstOrDefaultAsync(x => x.SalaryFreezingID == guidSalaryFreezingId);
+            var Salarydto = await _SD_NemoDbContext.SalaryFreezings
+                 .Include(C => C.Company).Include(B => B.CompanyBranch)
+                .FirstOrDefaultAsync(x => x.SalaryFreezingID == guidSalaryFreezingId);
 
             return Salarydto;
 
