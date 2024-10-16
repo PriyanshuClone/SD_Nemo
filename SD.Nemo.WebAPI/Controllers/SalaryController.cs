@@ -212,14 +212,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("SalaryFreezingList")]
-        public List<SalaryFreezingDto> SalaryFreezingList()
+        public List<SalaryFreezingFieldDto> SalaryFreezingList()
         {
             return _Salary_BL.SalaryFreezingList();
         }
 
 
         [HttpGet("SalaryFreezingById")]
-        public async Task<ActionResult<SalaryFreezingDto>> SalaryFreezingById(Guid guidSalaryFreezingId)
+        public async Task<ActionResult<SalaryFreezingFieldDto>> SalaryFreezingById(Guid guidSalaryFreezingId)
         {
             var salaryById = await _Salary_BL.SalaryFreezingById(guidSalaryFreezingId);
             if (salaryById == null)

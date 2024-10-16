@@ -474,9 +474,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<MenuMaster,MenuMasterDto>();
 
             CreateMap<SalaryFreezingDto, SalaryFreezing>();
-            CreateMap<SalaryFreezing, SalaryFreezingDto>();
-
-
+            CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();
 
         }
     }
