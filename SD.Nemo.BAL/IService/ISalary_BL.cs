@@ -50,9 +50,9 @@ namespace SD.Nemo.BAL.IService
         //SalaryFreezing...............x....................x..........................x......................x.........................x..........................x....................x
         Task<SalaryFreezingResponseDto> CreateSalaryFreezing(SalaryFreezingDto salaryFreezingDto);
 
-        List<SalaryFreezingDto> SalaryFreezingList();
+        List<SalaryFreezingFieldDto> SalaryFreezingList();
 
-        Task<SalaryFreezingDto> SalaryFreezingById(Guid guidSalaryFreezingId);
+        Task<SalaryFreezingFieldDto> SalaryFreezingById(Guid guidSalaryFreezingId);
 
         Task<SalaryFreezingResponseDto> SalaryFreezingUpdate(SalaryFreezingDto salaryFreezingDto);
 

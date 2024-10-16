@@ -367,18 +367,18 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<SalaryFreezingDto> SalaryFreezingList()
+        public List<SalaryFreezingFieldDto> SalaryFreezingList()
         {
             List<SalaryFreezing> Datafromdb = _Salary_DL.SalaryFreezingList();
-            List<SalaryFreezingDto> salaryFreezingDtos = _mapper.Map<List<SalaryFreezingDto>>(Datafromdb);
-            return salaryFreezingDtos;
+            List<SalaryFreezingFieldDto> salaryFreezingFieldDtos = _mapper.Map<List<SalaryFreezingFieldDto>>(Datafromdb);
+            return salaryFreezingFieldDtos;
         }
 
-        public async Task<SalaryFreezingDto> SalaryFreezingById(Guid guidSalaryFreezingId)
+        public async Task<SalaryFreezingFieldDto> SalaryFreezingById(Guid guidSalaryFreezingId)
         {
             var Datarequest = await _Salary_DL.SalaryFreezingById(guidSalaryFreezingId);
-            SalaryFreezingDto salaryFreezingDto = _mapper.Map<SalaryFreezingDto>(Datarequest);
-            return salaryFreezingDto;
+            SalaryFreezingFieldDto salaryFreezingFieldDto = _mapper.Map<SalaryFreezingFieldDto>(Datarequest);
+            return salaryFreezingFieldDto;
         }
 
         public async Task<SalaryFreezingResponseDto> SalaryFreezingUpdate(SalaryFreezingDto salaryFreezingDto)
