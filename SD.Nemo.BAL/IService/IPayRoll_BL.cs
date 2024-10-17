@@ -16,7 +16,7 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsList();
 
-        Task<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid GuidEmployeeEsiDetailId);
+        Task<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeID);
 
         Task<EmployeeEsiDetailResponseDto> EmployeeEsiDetailUpdate(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail);
 
