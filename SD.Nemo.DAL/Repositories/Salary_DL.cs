@@ -200,20 +200,37 @@ namespace SD.Nemo.DAL.Repositories
 
         //SalaryPaySlip............................x..........................................x...............................................x......................................x
 
+        //public List<Salary> SalaryPaySlipList()
+        //{
+        //    return _SD_NemoDbContext.Salaries
+
+        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //            .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeFamilyDetails)
+        //          .Include(B => B.EmployeeBankDetail)
+        //         .Include(A => A.EmployeeAttendance)
+        //        .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+        //        .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+        //        .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+        //        .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+        //        .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+
+        //        .ToList();
+        //}
+
         public List<Salary> SalaryPaySlipList()
         {
             return _SD_NemoDbContext.Salaries
+                 .AsNoTracking() // Apply AsNoTracking here
                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                    .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeFamilyDetails)
-                  .Include(B => B.EmployeeBankDetail)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeFamilyDetails)
+                 .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
-                .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
-                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
-
-                .ToList();
+                 .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+                 .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+                 .ToList();
         }
 
 
