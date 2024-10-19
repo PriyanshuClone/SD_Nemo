@@ -18,7 +18,7 @@ namespace SD.Nemo.BAL.DtoModels
 
 
         public Guid BranchId { get; set; }
-        public CompanyBranch CompanyBranch { get; set; }
+      //  public CompanyBranch CompanyBranch { get; set; }
 
         public Guid EmployeeAttendanceId { get; set; }
         public EmployeeAttendance EmployeeAttendance { get; set; }
@@ -27,5 +27,7 @@ namespace SD.Nemo.BAL.DtoModels
 
 
         public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }
+        public ICollection<SalaryLoanRecoveryFieldDto> SalaryLoanRecoveryFieldDtos { get; set; }
+
     }
 }
