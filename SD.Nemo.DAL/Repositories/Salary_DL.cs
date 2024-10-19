@@ -280,6 +280,8 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(g => g.PayHeadGroup)
                 .Include(lp => lp.EmployeeLoanPayments)
                     .ThenInclude(lpD => lpD.EmployeeLoanDues)
+                   .ThenInclude(lpD => lpD.EmployeeLoanRecoveries)
+
                 .AsNoTracking();
 
             // Return the result as a list
