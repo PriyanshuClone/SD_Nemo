@@ -458,7 +458,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<SalaryLoanRecovery, SalaryLoanRecoveryFieldDto>();
 
 
-            CreateMap<Salary, SalaryReportFieldDto>().ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails));
+            CreateMap<Salary, SalaryReportFieldDto>().ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails))
+                .ForMember(H => H.SalaryLoanRecoveryFieldDtos, M => M.MapFrom(S => S.SalaryLoanRecoveries));
             CreateMap<SalaryDetail, SalaryDetailFieldDto>();
 
 
