@@ -536,17 +536,26 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("EmployeeEsiDetailsById")]
+        //[HttpGet("EmployeeEsiDetailsById")]
 
-        public async Task<ActionResult<EmployeeEsiDetailRequestDto>> EmployeeEsiDetailsById(Guid EmployeeID)
+        //public async Task<ActionResult<EmployeeEsiDetailRequestDto>> EmployeeEsiDetailsById(Guid EmployeeID)
+        //{
+        //    var employeeEsiDetailRequestDto = await _PayRoll_BL.EmployeeEsiDetailsById(EmployeeID);
+        //    if (employeeEsiDetailRequestDto == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (employeeEsiDetailRequestDto);
+        //}
+
+
+        [HttpGet("EmployeeEsiDetailsById")]
+        public List<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeId)
         {
-            var employeeEsiDetailRequestDto = await _PayRoll_BL.EmployeeEsiDetailsById(EmployeeID);
-            if (employeeEsiDetailRequestDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeEsiDetailRequestDto);
+            return _PayRoll_BL.EmployeeEsiDetailsById(EmployeeId);
         }
+
+
 
         [HttpPut("EmployeeEsiDetailUpdate")]
         public async Task<ActionResult> EmployeeEsiDetailUpdate([FromBody] EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto)
