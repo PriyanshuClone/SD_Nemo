@@ -518,12 +518,18 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeeEsiDetails.ToList();
         }
 
-        public async Task<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid EmployeeID)
+        //public async Task<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid EmployeeID)
+        //{
+        //    var result = await _SD_NemoDbContext.EmployeeEsiDetails
+        //       .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
+        //      //  .FindAsync(EmployeeID);
+        //    return result;
+        //}
+
+        public List<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid EmployeeId)
         {
-            var result = await _SD_NemoDbContext.EmployeeEsiDetails
-               .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
-              //  .FindAsync(EmployeeID);
-            return result;
+            var employeeEsiDetail = _SD_NemoDbContext.EmployeeEsiDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return employeeEsiDetail;
         }
 
         public async Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail)

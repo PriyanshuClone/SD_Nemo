@@ -800,12 +800,19 @@ namespace SD.Nemo.BAL.Service
             return employeeEsiDetailRequestDto;
         }
 
-        public async Task<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeID)
+        //public async Task<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeID)
+        //{
+        //    var employeerequest = await _PayRoll_DL.EmployeeEsiDetailsById(EmployeeID);
+        //    EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto = _mapper.Map<EmployeeEsiDetailRequestDto>(employeerequest);
+        //    return employeeEsiDetailRequestDto;
+        //}
+        public List<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeId)
         {
-            var employeerequest = await _PayRoll_DL.EmployeeEsiDetailsById(EmployeeID);
-            EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto = _mapper.Map<EmployeeEsiDetailRequestDto>(employeerequest);
-            return employeeEsiDetailRequestDto;
+            List<EmployeeEsiDetail> employeerequest = _PayRoll_DL.EmployeeEsiDetailsById(EmployeeId);
+            List<EmployeeEsiDetailRequestDto> employeeEsiDetailRequestDtos = _mapper.Map<List<EmployeeEsiDetailRequestDto>>(employeerequest);
+            return employeeEsiDetailRequestDtos;
         }
+
 
         public async Task<EmployeeEsiDetailResponseDto> EmployeeEsiDetailUpdate(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail)
         {

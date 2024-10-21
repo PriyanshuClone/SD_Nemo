@@ -131,7 +131,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<EmployeeEsiDetail> EmployeeEsiDetailsList();
 
-        Task<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid GuidEmployeeEsiDetailsId);
+        List<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid EmployeeId);
+
+        //Task<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid GuidEmployeeEsiDetailsId);
 
         Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail);
 
