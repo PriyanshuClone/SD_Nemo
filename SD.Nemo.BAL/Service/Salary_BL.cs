@@ -243,38 +243,40 @@ namespace SD.Nemo.BAL.Service
                 // Get existing details from the database
                 var EmployeeId = data.EmployeeId;
                 var LoanDetailfromdb = await _Salary_DL.LoanPaymentAndDueList(EmployeeId);
-
-                foreach (var dataloan in LoanDetailfromdb.EmployeeLoanDues)
+                if (LoanDetailfromdb != null)
                 {
-                    var balance = LoanDetailfromdb.Balance;
-
-                    var dueAmount = dataloan.InstallmentAmountDue;
-                    string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
-                    string SalaryMonth = data.Month;
-
-
-                    //if (salaryLoanRecoveryDtos != null )
-                    if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth)
+                    foreach (var dataloan in LoanDetailfromdb.EmployeeLoanDues)
                     {
-                        // Handling SalaryLoanRecoveryDtos
-                        var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
+                        var balance = LoanDetailfromdb.Balance;
 
-                        foreach (var loanRecoveryDto in salaryLoanRecoveryDtos)
+                        var dueAmount = dataloan.InstallmentAmountDue;
+                        string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
+                        string SalaryMonth = data.Month;
+
+
+                        //if (salaryLoanRecoveryDtos != null )
+                        if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth)
                         {
-                            // Mapping SalaryLoanRecoveryDto
-                           
-                            var salaryLoanRecoveryList = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+                            // Handling SalaryLoanRecoveryDtos
+                            var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
 
-                            // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
-                           // if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
-                            //{
+                            foreach (var loanRecoveryDto in salaryLoanRecoveryDtos)
+                            {
+                                // Mapping SalaryLoanRecoveryDto
+
+                                var salaryLoanRecoveryList = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+
+                                // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
+                                // if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
+                                //{
                                 var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
                                 var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
-                          //  }
-                            salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
-                            var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
+                                                                                                                                        //  }
+                                salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
+                                var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
 
 
+                            }
                         }
                     }
                 }
