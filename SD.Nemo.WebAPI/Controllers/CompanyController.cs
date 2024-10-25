@@ -43,14 +43,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("CompanyList")]
-        public List<CompanyRequestDto> CompanyList()
+        public List<CompanyResponseFiledDto> CompanyList()
         {
             return _companyService_BL.CompanyList();
         }
 
         [HttpGet("CompanyById")]
 
-        public async Task<ActionResult<CompanyRequestDto>> CompanyById(Guid guidCompanyId)
+        public async Task<ActionResult<CompanyResponseFiledDto>> CompanyById(Guid guidCompanyId)
         {
             var companyRequestDto = await _companyService_BL.CompanyById(guidCompanyId);
             if (companyRequestDto == null)

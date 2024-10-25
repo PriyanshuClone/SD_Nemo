@@ -11,9 +11,9 @@ namespace SD.Nemo.BAL.IService
     {
         Task<CompanyResponseDto> CreateCompany(CompanyRequestDto UserForCompany);
 
-        List<CompanyRequestDto> CompanyList();
+        List<CompanyResponseFiledDto> CompanyList();
 
-        Task<CompanyRequestDto> CompanyById(Guid guidCompanyId);
+        Task<CompanyResponseFiledDto> CompanyById(Guid guidCompanyId);
 
         Task<CompanyResponseDto> CompanyUpdate(CompanyRequestDto UserForCompany);
 
