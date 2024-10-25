@@ -51,18 +51,18 @@ namespace SD.Nemo.BAL.Service
             return companyResponseDto;
         }
 
-        public List<CompanyRequestDto> CompanyList()
+        public List<CompanyResponseFiledDto> CompanyList()
         {
             List<Company> Companyfromdb = _companyService_DL.CompanyList();
-            List<CompanyRequestDto> companyRequestDtos = _mapper.Map<List<CompanyRequestDto>>(Companyfromdb);
-            return companyRequestDtos;
+            List<CompanyResponseFiledDto> companyResponseFiledDtos = _mapper.Map<List<CompanyResponseFiledDto>>(Companyfromdb);
+            return companyResponseFiledDtos;
         }
 
-        public async Task<CompanyRequestDto> CompanyById(Guid guidCompanyId)
+        public async Task<CompanyResponseFiledDto> CompanyById(Guid guidCompanyId)
         {
             var companyrequest = await _companyService_DL.CompanyById(guidCompanyId);
-            CompanyRequestDto companyRequestDto = _mapper.Map<CompanyRequestDto>(companyrequest);
-            return companyRequestDto;
+            CompanyResponseFiledDto companyResponseFiledDto = _mapper.Map<CompanyResponseFiledDto>(companyrequest);
+            return companyResponseFiledDto;
         }
 
         public async Task<CompanyResponseDto> CompanyUpdate(CompanyRequestDto companyRequestDto)
