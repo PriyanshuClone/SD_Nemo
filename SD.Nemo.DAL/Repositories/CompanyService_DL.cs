@@ -58,7 +58,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Company> CompanyById(Guid guidCompanyId)
         {
 
-            var companydto = await _SD_NemoDbContext.Companies.Include(C => C.CompanyGroup).FirstOrDefaultAsync(x => x.Id == guidCompanyId);
+            var companydto = await _SD_NemoDbContext.Companies.Include(C => C.CompanyGroup).FirstOrDefaultAsync(x => x.CompanyId == guidCompanyId);
 
             return companydto;
 
@@ -75,7 +75,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompany(Guid guidCompanyId)
         {
-            var CompanyToDelet = await _SD_NemoDbContext.Companies.FirstOrDefaultAsync(x => x.Id == guidCompanyId);
+            var CompanyToDelet = await _SD_NemoDbContext.Companies.FirstOrDefaultAsync(x => x.CompanyId == guidCompanyId);
             var result = _SD_NemoDbContext.Companies.Remove(CompanyToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

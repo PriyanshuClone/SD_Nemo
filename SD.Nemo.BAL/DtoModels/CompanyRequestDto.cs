@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class CompanyRequestDto
     {
-        public Guid Id { get; set; }
+        public Guid CompanyId { get; set; }
 
         [Required]
         public string CompanyName { get; set; }
