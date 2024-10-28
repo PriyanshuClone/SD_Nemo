@@ -113,6 +113,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryList()
         {
             return await _SD_NemoDbContext.Salaries
+                  .AsNoTracking() // Apply AsNoTracking here
                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                 .Include(B => B.EmployeeBankDetail)
                 .Include(A => A.EmployeeAttendance)
@@ -120,6 +121,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+
                 .ToListAsync();
         }
 
@@ -129,6 +132,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var Salarydto = await _SD_NemoDbContext.Salaries
+                       .AsNoTracking() // Apply AsNoTracking here
                     .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                   .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
@@ -136,6 +140,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
+
 
                 .FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
 
