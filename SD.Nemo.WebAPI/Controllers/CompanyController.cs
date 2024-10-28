@@ -52,12 +52,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
         public async Task<ActionResult<CompanyResponseFiledDto>> CompanyById(Guid guidCompanyId)
         {
-            var companyRequestDto = await _companyService_BL.CompanyById(guidCompanyId);
-            if (companyRequestDto == null)
+            var CompanyResponseFiledDto = await _companyService_BL.CompanyById(guidCompanyId);
+            if (CompanyResponseFiledDto == null)
             {
                 return NotFound("invalid Id");
             }
-            return (companyRequestDto);
+            return (CompanyResponseFiledDto);
         }
 
 

@@ -41,19 +41,30 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
+        //public async Task<Company> CompanyById(Guid guidCompanyId)
+        //{
+
+        //    var companydto = await _SD_NemoDbContext.Companies.Include(G => G.CompanyGroup)
+        //        .FirstOrDefaultAsync(x => x.Id == guidCompanyId);
+        //    // .FindAsync(guidCompanyId);
+        //    //if (companydto == null)
+        //    //{
+        //    //    return NotFound(companydto);
+        //    //}
+        //    return companydto;
+
+        //}
+
         public async Task<Company> CompanyById(Guid guidCompanyId)
         {
 
-            var companydto = await _SD_NemoDbContext.Companies.Include(G => G.CompanyGroup)
-                .FirstOrDefaultAsync(x => x.Id == guidCompanyId);
-            // .FindAsync(guidCompanyId);
-            //if (companydto == null)
-            //{
-            //    return NotFound(companydto);
-            //}
+            var companydto = await _SD_NemoDbContext.Companies.Include(C => C.CompanyGroup).FirstOrDefaultAsync(x => x.Id == guidCompanyId);
+
             return companydto;
 
         }
+
+
         public async Task<Company> CompanyUpdate(Company company)
         {
             _SD_NemoDbContext.Entry(company).State = EntityState.Modified;
