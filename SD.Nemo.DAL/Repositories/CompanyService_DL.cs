@@ -37,13 +37,16 @@ namespace SD.Nemo.DAL.Repositories
         public List<Company> CompanyList()
         {
             var result = _SD_NemoDbContext;
-            return result.Companies.ToList();
+            return result.Companies.Include(G => G.CompanyGroup)
+                .ToList();
         }
 
         public async Task<Company> CompanyById(Guid guidCompanyId)
         {
 
-            var companydto = await _SD_NemoDbContext.Companies.FindAsync(guidCompanyId);
+            var companydto = await _SD_NemoDbContext.Companies.Include(G => G.CompanyGroup)
+                .FirstOrDefaultAsync(x => x.Id == guidCompanyId);
+            // .FindAsync(guidCompanyId);
             //if (companydto == null)
             //{
             //    return NotFound(companydto);
