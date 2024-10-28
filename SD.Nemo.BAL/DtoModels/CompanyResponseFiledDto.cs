@@ -9,7 +9,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class CompanyResponseFiledDto
     {
-        public Guid Id { get; set; }
+        public Guid CompanyId { get; set; }
 
         public string CompanyName { get; set; }
         public string CompanyCode { get; set; }

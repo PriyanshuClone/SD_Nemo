@@ -11,7 +11,9 @@ namespace SD_Nemo_API.Data
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("CompanyId")]
-        public Guid Id { get; set; }
+        public Guid CompanyId { get; set; }
+        //public Guid Id { get; set; }
+
 
         [Required]
         //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
