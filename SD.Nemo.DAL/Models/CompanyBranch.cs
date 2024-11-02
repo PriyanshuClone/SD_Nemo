@@ -29,6 +29,8 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(CompanyId))]
         public Company Company { get; set; }
         public virtual ICollection<CompanyBranchContactDetail> CompanyBranchContactDetails { get; set; }
+        public virtual ICollection<CompanyStatutoryIdentity> CompanyStatutoryIdentities { get; set; }
+
 
         //public DateTime RecordInsertedOn { get; set; }
         //public Guid RecordInsertedBy { get; set; }

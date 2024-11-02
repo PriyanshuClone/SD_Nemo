@@ -34,6 +34,11 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
+        Task<List<Salary>> EpfReport(string? EstablishmentID, int? ContributionRate, string AttendanceMonth);
+
+
+
+
 
     }
 }
