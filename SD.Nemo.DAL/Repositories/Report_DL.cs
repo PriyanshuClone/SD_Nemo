@@ -231,5 +231,35 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+
+
+        
+
+
+        public async Task<List<Salary>> EpfReport(string? EstablishmentID, int? ContributionRate, string AttendanceMonth)
+        {
+            return await _SD_NemoDbContext.Salaries
+                .Where(x => x.Month == AttendanceMonth )
+                .Include(E => E.EmployeeBasicDetail)
+                   .ThenInclude(ctc => ctc.EmployeeCtcs)
+                    .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+                    .ThenInclude(p => p.PayHead)
+                    .ThenInclude(g => g.PayHeadGroup)
+                .Include(bd => bd.EmployeeBankDetail)
+                .Include(Cb => Cb.CompanyBranch).ThenInclude(Cb => Cb.CompanyStatutoryIdentities.Where(x => x.CompanyPfNo == EstablishmentID))
+                .Include(Sd => Sd.SalaryDetails)
+
+                    //.Include(lp => lp.EmployeeLoanPayments)
+                    //    .ThenInclude(lpl => lpl.Loan)
+                    //    .ThenInclude(p => p.PayHead)
+                    //    .ThenInclude(g => g.PayHeadGroup)
+                    //.Include(lp => lp.EmployeeLoanPayments)
+                    //    .ThenInclude(lpD => lpD.EmployeeLoanDues)
+                    .AsNoTracking()
+                .ToListAsync();
+        }
+
+
     }
 }
