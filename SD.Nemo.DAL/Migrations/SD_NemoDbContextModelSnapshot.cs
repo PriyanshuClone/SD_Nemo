@@ -3049,6 +3049,49 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("CustomFormulas", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
+                {
+                    b.Property<Guid>("EmployeeFamilyIdentificationProofId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeFamilyIdentificationProofId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeFamilyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeFamilyIdentificationNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeFamilyIdentificationProofImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeFamilyIdentificationType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("EmployeeFamilyIdentificationProofId");
+
+                    b.HasIndex("EmployeeFamilyId");
+
+                    b.ToTable("EmployeeFamilyIdentificationProofs", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4690,6 +4733,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeFamilyDetail", "EmployeeFamilyDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeFamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeFamilyDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>
