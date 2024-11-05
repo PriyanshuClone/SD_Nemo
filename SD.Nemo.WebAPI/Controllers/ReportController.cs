@@ -113,10 +113,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EpfReport")]
-        public async Task<List<SalaryEmployeeDetailsFieldDto>> EpfReport(string? EstablishmentID, int? ContributionRate, string AttendanceMonth)
+        public async Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth)
         {
-            return await _Report_BL.EpfReport(EstablishmentID, ContributionRate,  AttendanceMonth);
+            return await _Report_BL.EpfReport(EstablishmentID,  AttendanceMonth);
         }
 
+
+
+
+        //int? ContributionRate
+        //ContributionRate
     }
 }

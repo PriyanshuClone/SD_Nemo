@@ -143,13 +143,15 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<SalaryEmployeeDetailsFieldDto>> EpfReport(string? EstablishmentID, int? ContributionRate, string AttendanceMonth)
+        public async Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID,  string AttendanceMonth)
         {
-            var employeeDetailsFromDb = await _Report_DL.EpfReport(EstablishmentID, ContributionRate, AttendanceMonth);
-            var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(employeeDetailsFromDb);
+            var employeeDetailsFromDb = await _Report_DL.EpfReport(EstablishmentID,  AttendanceMonth);
+            var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryReportFieldDto>>(employeeDetailsFromDb);
             return salaryEmployeeDetailsFieldDtos;
         }
 
+        //int? ContributionRate,
+        //ContributionRate,
 
     }
 }

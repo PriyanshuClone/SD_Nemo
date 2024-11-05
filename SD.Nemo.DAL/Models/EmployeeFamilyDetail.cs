@@ -22,7 +22,7 @@ namespace SD_Nemo_API.Data
         [Required]
         public string MemberName { get; set; } = null!;
         public string MemberRelation { get; set; } = null!;
-        //public DateTime? DtMemberDob { get; set; }
+        public DateTime? MemberDob { get; set; }
         //public bool Nominee { get; set; }
         public Guid EmployeeId { get; set; }
 

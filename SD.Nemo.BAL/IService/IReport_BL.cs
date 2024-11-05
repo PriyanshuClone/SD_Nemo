@@ -36,10 +36,10 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
 
 
-        Task<List<SalaryEmployeeDetailsFieldDto>> EpfReport(string? EstablishmentID, int? ContributionRate, string AttendanceMonth);
+        Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID,  string AttendanceMonth);
 
 
-
+        //int? ContributionRate,
 
     }
 }
