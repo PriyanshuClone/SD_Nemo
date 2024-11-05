@@ -46,6 +46,10 @@ namespace SD_Nemo_API.Data
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }
+        public DateTime? DateOfJoining { get; set; }
+
+        public DateTime? DateOfExit { get; set; }
+
         public Guid DepartmentId { get; set; }
         [ForeignKey(nameof(DepartmentId))]
         public Department Department { get; set; }
