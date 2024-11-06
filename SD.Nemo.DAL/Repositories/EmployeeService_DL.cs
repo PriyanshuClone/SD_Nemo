@@ -529,6 +529,54 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //// Employe family Identification Detail.................x......x...........x..............x......x.........x..
+
+
+        public async Task<EmployeeFamilyIdentificationProof> CreateEmployeeFamilyIdentification(EmployeeFamilyIdentificationProof employeeFamilyIdentificationProof)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeFamilyIdentificationProof);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeFamilyIdentificationProof;
+        }
+
+        //public List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeFamilyContactDetails.ToList();
+        //}
+
+
+        //public List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
+        //{
+        //    var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyContactDetails.Where(x => x.EmployeeFamilyId == EmployeeFamilyId).ToList();
+        //    return employeeFamilyDetail;
+        //}
+
+
+        //public async Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        //{
+
+        //    var employeeFamily = await _SD_NemoDbContext.EmployeeFamilyContactDetails.FindAsync(GuidEmployeeContactDetailsFamilyId);
+
+        //    return employeeFamily;
+
+        //}
+        //public async Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily)
+        //{
+        //    _SD_NemoDbContext.Entry(tblEmployeeContactDetailsFamily).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+
+        //    return tblEmployeeContactDetailsFamily;
+        //}
+
+        //public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
+        //{
+        //    var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyContactDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsFamilyId);
+        //    var result = _SD_NemoDbContext.EmployeeFamilyContactDetails.Remove(EmployeeFamilyToDelet);
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return true;
+        //}
+
     }
 
 }

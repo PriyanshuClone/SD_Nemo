@@ -479,6 +479,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<SalaryFreezingDto, SalaryFreezing>();
             CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();
 
+
+
+            CreateMap<EmployeeFamilyIdentificationProofDto, EmployeeFamilyIdentificationProof>();
+
+
         }
     }
 }

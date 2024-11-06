@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -169,6 +170,22 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteEmployeeStatutoryIdentity(Guid Id);
         List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId);
+
+
+
+        //// Employe Family Identification Detail.................x......x...........x..............x......x.........x..
+
+
+        Task<EmployeeFamilyIdentificationProof> CreateEmployeeFamilyIdentification(EmployeeFamilyIdentificationProof employeeFamilyIdentificationProof);
+        //List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList();
+
+        //Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
+
+        //Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
+
+        //Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
+
+        //List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
 
     }
