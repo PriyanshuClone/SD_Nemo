@@ -676,28 +676,28 @@ namespace SD.Nemo.BAL.Service
             return employeeContactDetailsFamilyResponseDto;
         }
 
-        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList()
-        //{
-        //    List<EmployeeContactDetailsFamily> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyContactDetailList();
-        //    List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyfromdb);
-        //    return employeeContactDetailsFamilyDto;
-        //}
+        public List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdenficationList()
+        {
+            List<EmployeeFamilyIdentificationProof> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyIdenficationList();
+            List<EmployeeFamilyIdentificationProofDto> employeeFamilyIdentificationProofDtos = _mapper.Map<List<EmployeeFamilyIdentificationProofDto>>(EmployeeFamilyfromdb);
+            return employeeFamilyIdentificationProofDtos;
+        }
 
 
-        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
-        //{
-        //    List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailFromdb = _employeeService_DL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
-        //    List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyContactDetailFromdb);
-        //    return employeeContactDetailsFamilyDto;
-        //}
+        public List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId)
+        {
+            List<EmployeeFamilyIdentificationProof> EmployeeFamilyFromdb = _employeeService_DL.EmployeeFamilyIdentificationListbyEmployeeFamilyId(EmployeeFamilyId);
+            List<EmployeeFamilyIdentificationProofDto> employeeFamilyIdentificationProofDtos = _mapper.Map<List<EmployeeFamilyIdentificationProofDto>>(EmployeeFamilyFromdb);
+            return employeeFamilyIdentificationProofDtos;
+        }
 
 
-        //public async Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
-        //{
-        //    var employeeFamilyrequest = await _employeeService_DL.EmployeeFamilyContactDetailById(GuidEmployeeContactDetailsFamilyId);
-        //    EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto = _mapper.Map<EmployeeContactDetailsFamilyDto>(employeeFamilyrequest);
-        //    return employeeContactDetailsFamilyDto;
-        //}
+        public async Task<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId)
+        {
+            var employeeFamilyrequest = await _employeeService_DL.EmployeeFamilyIdentificationById(EmployeeFamilyIdentificationProofId);
+            EmployeeFamilyIdentificationProofDto employeeFamilyIdentificationProof = _mapper.Map<EmployeeFamilyIdentificationProofDto>(employeeFamilyrequest);
+            return employeeFamilyIdentificationProof;
+        }
 
 
         //public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)

@@ -482,6 +482,8 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<EmployeeFamilyIdentificationProofDto, EmployeeFamilyIdentificationProof>();
+            CreateMap<EmployeeFamilyIdentificationProof, EmployeeFamilyIdentificationProofDto>();
+
 
 
         }

@@ -676,31 +676,31 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        //[HttpGet("EmployeeFamilyContactDetailList")]
-        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList()
-        //{
-        //    return _employeeService_BL.EmployeeFamilyContactDetailList();
-        //}
+        [HttpGet("EmployeeFamilyIdenficationList")]
+        public List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdenficationList()
+        {
+            return _employeeService_BL.EmployeeFamilyIdenficationList();
+        }
 
 
-        //[HttpGet("EmployeeFamilyConatctDetailListbyEmployeeFamilyId")]
-        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
-        //{
-        //    return _employeeService_BL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
-        //}
+        [HttpGet("EmployeeFamilyIdentificationListbyEmployeeFamilyId")]
+        public List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId)
+        {
+            return _employeeService_BL.EmployeeFamilyIdentificationListbyEmployeeFamilyId(EmployeeFamilyId);
+        }
 
 
-        //[HttpGet("EmployeeFamilyContactDetailById")]
+        [HttpGet("EmployeeFamilyIdentificationById")]
 
-        //public async Task<ActionResult<EmployeeContactDetailsFamilyDto>> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
-        //{
-        //    var employeeContactDetailsFamilyDto = await _employeeService_BL.EmployeeFamilyContactDetailById(GuidEmployeeContactDetailsFamilyId);
-        //    if (employeeContactDetailsFamilyDto == null)
-        //    {
-        //        return NotFound("invalid Id");
-        //    }
-        //    return (employeeContactDetailsFamilyDto);
-        //}
+        public async Task<ActionResult<EmployeeFamilyIdentificationProofDto>> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId)
+        {
+            var employeeIdentificationFamilyDto = await _employeeService_BL.EmployeeFamilyIdentificationById(EmployeeFamilyIdentificationProofId);
+            if (employeeIdentificationFamilyDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (employeeIdentificationFamilyDto);
+        }
 
 
         //[HttpPut("EmployeeFamilyContactDetailUpdate")]

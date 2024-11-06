@@ -539,28 +539,28 @@ namespace SD.Nemo.DAL.Repositories
             return employeeFamilyIdentificationProof;
         }
 
-        //public List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList()
-        //{
-        //    var result = _SD_NemoDbContext;
-        //    return result.EmployeeFamilyContactDetails.ToList();
-        //}
+        public List<EmployeeFamilyIdentificationProof> EmployeeFamilyIdenficationList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeFamilyIdentificationProofs.ToList();
+        }
 
 
-        //public List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
-        //{
-        //    var employeeFamilyDetail = _SD_NemoDbContext.EmployeeFamilyContactDetails.Where(x => x.EmployeeFamilyId == EmployeeFamilyId).ToList();
-        //    return employeeFamilyDetail;
-        //}
+        public List<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId)
+        {
+            var employeeFamilyIdentificationDetail = _SD_NemoDbContext.EmployeeFamilyIdentificationProofs.Where(x => x.EmployeeFamilyId == EmployeeFamilyId).ToList();
+            return employeeFamilyIdentificationDetail;
+        }
 
 
-        //public async Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
-        //{
+        public async Task<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId)
+        {
 
-        //    var employeeFamily = await _SD_NemoDbContext.EmployeeFamilyContactDetails.FindAsync(GuidEmployeeContactDetailsFamilyId);
+            var employeeFamilyIdentification = await _SD_NemoDbContext.EmployeeFamilyIdentificationProofs.FindAsync(EmployeeFamilyIdentificationProofId);
 
-        //    return employeeFamily;
+            return employeeFamilyIdentification;
 
-        //}
+        }
         //public async Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily)
         //{
         //    _SD_NemoDbContext.Entry(tblEmployeeContactDetailsFamily).State = EntityState.Modified;

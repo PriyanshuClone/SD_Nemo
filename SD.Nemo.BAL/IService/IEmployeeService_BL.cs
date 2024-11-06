@@ -154,14 +154,14 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyIdentification(EmployeeFamilyIdentificationProofDto UserForEmployeeFamilyIdentificationProofDto);
 
-        //List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList();
+        List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdenficationList();
 
-        //Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId);
 
-        //Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto UserForEmployeeFamily);
+        // Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto UserForEmployeeFamily);
 
         //Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
-        //List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
+        List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
     }
 }
