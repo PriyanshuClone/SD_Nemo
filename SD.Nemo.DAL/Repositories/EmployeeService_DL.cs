@@ -561,21 +561,21 @@ namespace SD.Nemo.DAL.Repositories
             return employeeFamilyIdentification;
 
         }
-        //public async Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily)
-        //{
-        //    _SD_NemoDbContext.Entry(tblEmployeeContactDetailsFamily).State = EntityState.Modified;
-        //    await _SD_NemoDbContext.SaveChangesAsync();
+        public async Task<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationUpdate(EmployeeFamilyIdentificationProof tblEmployeeFamilyIdentificationProof)
+        {
+            _SD_NemoDbContext.Entry(tblEmployeeFamilyIdentificationProof).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
 
-        //    return tblEmployeeContactDetailsFamily;
-        //}
+            return tblEmployeeFamilyIdentificationProof;
+        }
 
-        //public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
-        //{
-        //    var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyContactDetails.FirstOrDefaultAsync(x => x.Id == GuidEmployeeContactDetailsFamilyId);
-        //    var result = _SD_NemoDbContext.EmployeeFamilyContactDetails.Remove(EmployeeFamilyToDelet);
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //    return true;
-        //}
+        public async Task<bool> DeleteEmployeeFamilyIdentification(Guid EmployeeFamilyIdentificationProofId)
+        {
+            var EmployeeFamilyToDelet = await _SD_NemoDbContext.EmployeeFamilyIdentificationProofs.FirstOrDefaultAsync(x => x.EmployeeFamilyIdentificationProofId == EmployeeFamilyIdentificationProofId);
+            var result = _SD_NemoDbContext.EmployeeFamilyIdentificationProofs.Remove(EmployeeFamilyToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
     }
 

@@ -700,28 +700,28 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
-        //{
-        //    EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily = _mapper.Map<EmployeeContactDetailsFamily>(employeeContactDetailsFamilyDto);
+        public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyIdentificationUpdate(EmployeeFamilyIdentificationProofDto employeeFamilyIdentificationProof)
+        {
+            EmployeeFamilyIdentificationProof tblEmployeeFamilyDb = _mapper.Map<EmployeeFamilyIdentificationProof>(employeeFamilyIdentificationProof);
 
-        //    var result = await _employeeService_DL.EmployeeFamilyContactDetailUpdate(tblEmployeeContactDetailsFamily);
-        //    EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
-        //    if (result != null)
-        //    {
-        //        employeeContactDetailsFamilyResponseDto.IsSuccessfulEmployeeFamilyContactDetail = true;
-        //    }
-        //    else
-        //    {
-        //        employeeContactDetailsFamilyResponseDto.Errors = new List<string>();
-        //    }
-        //    return employeeContactDetailsFamilyResponseDto;
-        //}
+            var result = await _employeeService_DL.EmployeeFamilyIdentificationUpdate(tblEmployeeFamilyDb);
+            EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailsFamilyResponseDto.IsSuccessfulEmployeeFamilyContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailsFamilyResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailsFamilyResponseDto;
+        }
 
-        //public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
-        //{
-        //    var EmployeeFamilyToDelet = await _employeeService_DL.DeleteEmployeeFamilyContactDetail(GuidEmployeeContactDetailsFamilyId);
-        //    return EmployeeFamilyToDelet != null;
-        //}
+        public async Task<bool> DeleteEmployeeFamilyIdentification(Guid EmployeeFamilyIdentificationProofId)
+        {
+            var EmployeeFamilyToDelet = await _employeeService_DL.DeleteEmployeeFamilyIdentification(EmployeeFamilyIdentificationProofId);
+            return EmployeeFamilyToDelet != null;
+        }
 
 
     }

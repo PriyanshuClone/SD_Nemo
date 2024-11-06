@@ -158,9 +158,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId);
 
-        // Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto UserForEmployeeFamily);
+         Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyIdentificationUpdate(EmployeeFamilyIdentificationProofDto UserForEmployeeFamilyIdentificationProofDto);
 
-        //Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<bool> DeleteEmployeeFamilyIdentification(Guid EmployeeFamilyIdentificationProofId);
         List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
     }

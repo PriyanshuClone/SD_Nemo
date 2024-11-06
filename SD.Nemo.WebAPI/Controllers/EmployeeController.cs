@@ -703,26 +703,26 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        //[HttpPut("EmployeeFamilyContactDetailUpdate")]
-        //public async Task<ActionResult> EmployeeFamilyContactDetailUpdate([FromBody] EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
-        //{
-        //    if (employeeContactDetailsFamilyDto.Id == null || !ModelState.IsValid || employeeContactDetailsFamilyDto.EmployeeFamilyId == null)
-        //    {
-        //        return BadRequest();
-        //    }
-        //    await _employeeService_BL.EmployeeFamilyContactDetailUpdate(employeeContactDetailsFamilyDto);
-        //    return NoContent();
-        //}
+        [HttpPut("EmployeeFamilyIdentificationUpdate")]
+        public async Task<ActionResult> EmployeeFamilyIdentificationUpdate([FromBody] EmployeeFamilyIdentificationProofDto employeeFamilyIdentificationProof)
+        {
+            if (employeeFamilyIdentificationProof.EmployeeFamilyIdentificationProofId == null || !ModelState.IsValid || employeeFamilyIdentificationProof.EmployeeFamilyId == null)
+            {
+                return BadRequest();
+            }
+            await _employeeService_BL.EmployeeFamilyIdentificationUpdate(employeeFamilyIdentificationProof);
+            return NoContent();
+        }
 
 
-        //[HttpDelete("DeleteEmployeeFamilyContactDetail")]
-        //public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
-        //{
-        //    var employeeFamilyDetailToDelet = await _employeeService_BL.DeleteEmployeeFamilyContactDetail(GuidEmployeeContactDetailsFamilyId);
+        [HttpDelete("DeleteEmployeeFamilyIdentification")]
+        public async Task<bool> DeleteEmployeeFamilyIdentification(Guid EmployeeFamilyIdentificationProofId)
+        {
+            var employeeFamilyDetailToDelet = await _employeeService_BL.DeleteEmployeeFamilyIdentification(EmployeeFamilyIdentificationProofId);
 
-        //    return employeeFamilyDetailToDelet;
+            return employeeFamilyDetailToDelet;
 
-        //}
+        }
 
     }
 

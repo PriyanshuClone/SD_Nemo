@@ -181,9 +181,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId);
 
-        //Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
+        Task<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationUpdate(EmployeeFamilyIdentificationProof employeeFamilyIdentificationProof);
 
-        //Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<bool> DeleteEmployeeFamilyIdentification(Guid EmployeeFamilyIdentificationProofId);
 
         List<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
