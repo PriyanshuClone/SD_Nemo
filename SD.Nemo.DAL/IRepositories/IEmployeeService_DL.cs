@@ -177,15 +177,15 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeFamilyIdentificationProof> CreateEmployeeFamilyIdentification(EmployeeFamilyIdentificationProof employeeFamilyIdentificationProof);
-        //List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList();
+        List<EmployeeFamilyIdentificationProof> EmployeeFamilyIdenficationList();
 
-        //Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
+        Task<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationById(Guid EmployeeFamilyIdentificationProofId);
 
         //Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
 
         //Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
 
-        //List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
+        List<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
 
     }
