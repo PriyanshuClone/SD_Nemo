@@ -655,6 +655,75 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        //EmployeeFamilyIdentificationAPis.............................x.................................................x..................................x..............................x
+
+        [HttpPost("CreateEmployeeFamilyIdentification")]
+        public async Task<IActionResult> CreateEmployeeFamilyIdentification([FromBody] EmployeeFamilyIdentificationProofDto obj_EmployeeFamilyIdentificationProofDto)
+        {
+            if (obj_EmployeeFamilyIdentificationProofDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _employeeService_BL.CreateEmployeeFamilyIdentification(obj_EmployeeFamilyIdentificationProofDto);
+
+
+            if (!result.IsSuccessfulEmployeeFamilyContactDetail)
+            {
+
+                return BadRequest(new EmployeeContactDetailsFamilyResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        //[HttpGet("EmployeeFamilyContactDetailList")]
+        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList()
+        //{
+        //    return _employeeService_BL.EmployeeFamilyContactDetailList();
+        //}
+
+
+        //[HttpGet("EmployeeFamilyConatctDetailListbyEmployeeFamilyId")]
+        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
+        //{
+        //    return _employeeService_BL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
+        //}
+
+
+        //[HttpGet("EmployeeFamilyContactDetailById")]
+
+        //public async Task<ActionResult<EmployeeContactDetailsFamilyDto>> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        //{
+        //    var employeeContactDetailsFamilyDto = await _employeeService_BL.EmployeeFamilyContactDetailById(GuidEmployeeContactDetailsFamilyId);
+        //    if (employeeContactDetailsFamilyDto == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (employeeContactDetailsFamilyDto);
+        //}
+
+
+        //[HttpPut("EmployeeFamilyContactDetailUpdate")]
+        //public async Task<ActionResult> EmployeeFamilyContactDetailUpdate([FromBody] EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
+        //{
+        //    if (employeeContactDetailsFamilyDto.Id == null || !ModelState.IsValid || employeeContactDetailsFamilyDto.EmployeeFamilyId == null)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _employeeService_BL.EmployeeFamilyContactDetailUpdate(employeeContactDetailsFamilyDto);
+        //    return NoContent();
+        //}
+
+
+        //[HttpDelete("DeleteEmployeeFamilyContactDetail")]
+        //public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
+        //{
+        //    var employeeFamilyDetailToDelet = await _employeeService_BL.DeleteEmployeeFamilyContactDetail(GuidEmployeeContactDetailsFamilyId);
+
+        //    return employeeFamilyDetailToDelet;
+
+        //}
+
     }
 
 }

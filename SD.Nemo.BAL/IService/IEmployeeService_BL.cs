@@ -149,5 +149,19 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeStatutoryIdentityNoDto> EmployeeStatutoryIdentityListbyEmployeeId(Guid EmployeeId);
 
 
+
+        //EmployeeFamilyIdentificationAPis......................x..............................................x..............................................x
+
+        Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyIdentification(EmployeeFamilyIdentificationProofDto UserForEmployeeFamilyIdentificationProofDto);
+
+        //List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList();
+
+        //Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
+
+        //Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto UserForEmployeeFamily);
+
+        //Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
+        //List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
+
     }
 }

@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -653,6 +654,74 @@ namespace SD.Nemo.BAL.Service
             return EmployeeStatutoryDetailToDelet != null;
         }
 
+
+
+
+        //// Employe Family  Identification   ...................x....................................x.................x......x...........x..............x......x.........x..
+
+
+        public async Task<EmployeeContactDetailsFamilyResponseDto> CreateEmployeeFamilyIdentification(EmployeeFamilyIdentificationProofDto obj_EmployeeFamilyIdentificationProofDto)
+        {
+            var employeeFamilyidentification = _mapper.Map<EmployeeFamilyIdentificationProof>(obj_EmployeeFamilyIdentificationProofDto);
+            var result = await _employeeService_DL.CreateEmployeeFamilyIdentification(employeeFamilyidentification);
+            EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailsFamilyResponseDto.IsSuccessfulEmployeeFamilyContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailsFamilyResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailsFamilyResponseDto;
+        }
+
+        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailList()
+        //{
+        //    List<EmployeeContactDetailsFamily> EmployeeFamilyfromdb = _employeeService_DL.EmployeeFamilyContactDetailList();
+        //    List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyfromdb);
+        //    return employeeContactDetailsFamilyDto;
+        //}
+
+
+        //public List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId)
+        //{
+        //    List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailFromdb = _employeeService_DL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
+        //    List<EmployeeContactDetailsFamilyDto> employeeContactDetailsFamilyDto = _mapper.Map<List<EmployeeContactDetailsFamilyDto>>(EmployeeFamilyContactDetailFromdb);
+        //    return employeeContactDetailsFamilyDto;
+        //}
+
+
+        //public async Task<EmployeeContactDetailsFamilyDto> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId)
+        //{
+        //    var employeeFamilyrequest = await _employeeService_DL.EmployeeFamilyContactDetailById(GuidEmployeeContactDetailsFamilyId);
+        //    EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto = _mapper.Map<EmployeeContactDetailsFamilyDto>(employeeFamilyrequest);
+        //    return employeeContactDetailsFamilyDto;
+        //}
+
+
+        //public async Task<EmployeeContactDetailsFamilyResponseDto> EmployeeFamilyContactDetailUpdate(EmployeeContactDetailsFamilyDto employeeContactDetailsFamilyDto)
+        //{
+        //    EmployeeContactDetailsFamily tblEmployeeContactDetailsFamily = _mapper.Map<EmployeeContactDetailsFamily>(employeeContactDetailsFamilyDto);
+
+        //    var result = await _employeeService_DL.EmployeeFamilyContactDetailUpdate(tblEmployeeContactDetailsFamily);
+        //    EmployeeContactDetailsFamilyResponseDto employeeContactDetailsFamilyResponseDto = new EmployeeContactDetailsFamilyResponseDto();
+        //    if (result != null)
+        //    {
+        //        employeeContactDetailsFamilyResponseDto.IsSuccessfulEmployeeFamilyContactDetail = true;
+        //    }
+        //    else
+        //    {
+        //        employeeContactDetailsFamilyResponseDto.Errors = new List<string>();
+        //    }
+        //    return employeeContactDetailsFamilyResponseDto;
+        //}
+
+        //public async Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId)
+        //{
+        //    var EmployeeFamilyToDelet = await _employeeService_DL.DeleteEmployeeFamilyContactDetail(GuidEmployeeContactDetailsFamilyId);
+        //    return EmployeeFamilyToDelet != null;
+        //}
 
 
     }
