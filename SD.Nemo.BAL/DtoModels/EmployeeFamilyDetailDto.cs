@@ -16,7 +16,8 @@ namespace SD.Nemo.BAL.DtoModels
         [Required]
         public string MemberName { get; set; } = null!;
         public string MemberRelation { get; set; } = null!;
-        
+        public DateTime? MemberDob { get; set; }
+
         public Guid EmployeeId { get; set; }
 
        

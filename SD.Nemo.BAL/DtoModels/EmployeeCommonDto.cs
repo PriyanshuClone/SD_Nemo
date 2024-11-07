@@ -27,6 +27,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }
+        public DateTime? DateOfJoining { get; set; }
+
+        public DateTime? DateOfExit { get; set; }
         public int Status { get; set; }
 
         //EmployePersonal Detail.....................x..................x..................x.................x......................x..................x...........................x
