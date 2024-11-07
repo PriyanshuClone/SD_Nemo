@@ -44,10 +44,13 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList()
         {
             var result = _SD_NemoDbContext;
+
             return result.EmployeePersonalDetails.Include(E => E.EmployeeBasicDetail).ThenInclude(D=> D.Designation)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
                    .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Company)
+                  .AsNoTracking()
+
                 .ToList();
         }
 
