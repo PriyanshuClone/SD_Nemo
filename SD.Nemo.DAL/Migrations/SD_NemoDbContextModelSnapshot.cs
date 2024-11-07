@@ -3685,6 +3685,55 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("PayHeadTemplateMappings", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PfPreviousEmployeeDetail", b =>
+                {
+                    b.Property<Guid>("PfPreviousEmployeeDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PfPreviousEmployeeDetailId");
+
+                    b.Property<string>("CompanyName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateOfExit")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateOfJoining")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("IsEPFapplicable")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UANnumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("PfPreviousEmployeeDetailId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("PfPreviousEmployeeDetails", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.RoleMaster", b =>
                 {
                     b.Property<Guid>("RoleID")
@@ -4904,6 +4953,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHead");
 
                     b.Navigation("payHeadTemplate");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PfPreviousEmployeeDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>
