@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeIdentificationProofDto
     {
-        public Guid Id { get; set; }
+        public Guid EmployeeIdentificationProofId { get; set; }
 
         public Guid EmployeeId { get; set; }
 
