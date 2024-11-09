@@ -724,6 +724,75 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+        //PfPreviousEmployeeDetail..................................x............................................x................................................x........................x
+
+        [HttpPost("CreatePfPreviousEmployeeDetail")]
+        public async Task<IActionResult> CreatePfPreviousEmployeeDetail([FromBody] PfPreviousEmployeeDetailDto obj_PfPreviousEmployeeDetailDto)
+        {
+            if (obj_PfPreviousEmployeeDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _employeeService_BL.CreatePfPreviousEmployeeDetail(obj_PfPreviousEmployeeDetailDto);
+
+
+            if (!result.IsSuccessfulItPreviousEmployment)
+            {
+
+                return BadRequest(new ItPreviousEmploymentResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("PfPreviousEmployeeDetailList")]
+        public List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailList()
+        {
+            return _employeeService_BL.PfPreviousEmployeeDetailList();
+        }
+
+
+        [HttpGet("PfPreviousEmployeeDetailListByEmployeeId")]
+        public List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId)
+        {
+            return _employeeService_BL.PfPreviousEmployeeDetailListByEmployeeId(EmployeeId);
+        }
+
+
+        [HttpGet("PfPreviousEmployeeDetailById")]
+
+        public async Task<ActionResult<PfPreviousEmployeeDetailDto>> PfPreviousEmployeeDetailById(Guid PfPreviousEmployeeDetailId)
+        {
+            var PFPreviousEmploymentFieldResponse = await _employeeService_BL.PfPreviousEmployeeDetailById(PfPreviousEmployeeDetailId);
+            if (PFPreviousEmploymentFieldResponse == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (PFPreviousEmploymentFieldResponse);
+        }
+
+
+        [HttpPut("PfPreviousEmployeeDetailUpdate")]
+        public async Task<ActionResult> PfPreviousEmployeeDetailUpdate([FromBody] PfPreviousEmployeeDetailDto pfPreviousEmployeeDetail)
+        {
+            if (pfPreviousEmployeeDetail.PfPreviousEmployeeDetailId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _employeeService_BL.PfPreviousEmployeeDetailUpdate(pfPreviousEmployeeDetail);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeletePfPreviousEmployeeDetail")]
+        public async Task<bool> DeletePfPreviousEmployeeDetail(Guid PfPreviousEmployeeDetailId)
+        {
+            var pfPreviousEmployeeDetailId = await _employeeService_BL.DeletePfPreviousEmployeeDetail(PfPreviousEmployeeDetailId);
+
+            return pfPreviousEmployeeDetailId;
+
+        }
+
     }
 
 }

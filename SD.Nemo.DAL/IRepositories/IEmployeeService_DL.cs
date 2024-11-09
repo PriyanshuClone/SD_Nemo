@@ -188,5 +188,22 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
 
+
+        //PfPreviousEmployeeDetail..........................x.....................................x.........................................x...........................................x
+
+
+        Task<PfPreviousEmployeeDetail> CreatePfPreviousEmployeeDetail(PfPreviousEmployeeDetail pfPreviousEmployeeDetail);
+        List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailList();
+
+        Task<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailById(Guid PfPreviousEmployeeDetailId);
+
+        Task<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailUpdate(PfPreviousEmployeeDetail pfPreviousEmployeeDetail);
+
+        Task<bool> DeletePfPreviousEmployeeDetail(Guid PfPreviousEmployeeDetailId);
+
+        List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId);
+
+
+
     }
 }

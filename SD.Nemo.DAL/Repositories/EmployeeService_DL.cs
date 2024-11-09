@@ -580,6 +580,64 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+
+
+        ///PfPreviousEmployeeDetail.............................................x.............................x..................................x..................................x
+
+
+        public async Task<PfPreviousEmployeeDetail> CreatePfPreviousEmployeeDetail(PfPreviousEmployeeDetail pfPreviousEmployeeDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(pfPreviousEmployeeDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return pfPreviousEmployeeDetail;
+        }
+
+        public List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.PfPreviousEmployeeDetails.ToList();
+        }
+
+
+        public List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId)
+        {
+            var PfpreiviousEmployeeDetail = _SD_NemoDbContext.PfPreviousEmployeeDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            return PfpreiviousEmployeeDetail;
+        }
+
+
+        public async Task<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailById(Guid PfPreviousEmployeeDetailId)
+        {
+
+            var pfpreiviousEmployeeDetail = await _SD_NemoDbContext.PfPreviousEmployeeDetails.FindAsync(PfPreviousEmployeeDetailId);
+
+            return pfpreiviousEmployeeDetail;
+
+        }
+        public async Task<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailUpdate(PfPreviousEmployeeDetail pfPreviousEmployeeDetail)
+        {
+            _SD_NemoDbContext.Entry(pfPreviousEmployeeDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return pfPreviousEmployeeDetail;
+        }
+
+        public async Task<bool> DeletePfPreviousEmployeeDetail(Guid PfPreviousEmployeeDetailId)
+        {
+            var EmployeePreviusDetailToDelet = await _SD_NemoDbContext.PfPreviousEmployeeDetails.FirstOrDefaultAsync(x => x.PfPreviousEmployeeDetailId == PfPreviousEmployeeDetailId);
+            var result = _SD_NemoDbContext.PfPreviousEmployeeDetails.Remove(EmployeePreviusDetailToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+
+
+
+
+
     }
 
 }

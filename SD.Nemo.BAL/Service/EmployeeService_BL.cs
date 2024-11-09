@@ -724,5 +724,77 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //PfPreviousEmployeeDetail........................x................................x......................................x.................................x.....................x
+
+
+        public async Task<ItPreviousEmploymentResponse> CreatePfPreviousEmployeeDetail(PfPreviousEmployeeDetailDto obj_PfPreviousEmployeeDetailDto)
+        {
+            var pfPreviousEmployeeDetail = _mapper.Map<PfPreviousEmployeeDetail>(obj_PfPreviousEmployeeDetailDto);
+            var result = await _employeeService_DL.CreatePfPreviousEmployeeDetail(pfPreviousEmployeeDetail);
+            ItPreviousEmploymentResponse itPreviousEmploymentResponse = new ItPreviousEmploymentResponse();
+            if (result != null)
+            {
+                itPreviousEmploymentResponse.IsSuccessfulItPreviousEmployment = true;
+            }
+            else
+            {
+                itPreviousEmploymentResponse.Errors = new List<string>();
+            }
+            return itPreviousEmploymentResponse;
+
+        }
+
+        public List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailList()
+        {
+            List<PfPreviousEmployeeDetail> pfPreviousEmployeeDetails1 = _employeeService_DL.PfPreviousEmployeeDetailList();
+            List<PfPreviousEmployeeDetailDto> pfPreviousEmployeeDetails = _mapper.Map<List<PfPreviousEmployeeDetailDto>>(pfPreviousEmployeeDetails1);
+            return pfPreviousEmployeeDetails;
+        }
+
+
+        public List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId)
+        {
+            List<PfPreviousEmployeeDetail> pfPreviousEmployeeDetails = _employeeService_DL.PfPreviousEmployeeDetailListByEmployeeId(EmployeeId);
+            List<PfPreviousEmployeeDetailDto> previousEmployeeDetailDtos = _mapper.Map<List<PfPreviousEmployeeDetailDto>>(pfPreviousEmployeeDetails);
+            return previousEmployeeDetailDtos;
+        }
+
+
+        public async Task<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailById(Guid PfPreviousEmployeeDetailId)
+        {
+            var PfEmployeePreviousDetail = await _employeeService_DL.PfPreviousEmployeeDetailById(PfPreviousEmployeeDetailId);
+            PfPreviousEmployeeDetailDto previousEmployeeDetailDto = _mapper.Map<PfPreviousEmployeeDetailDto>(PfEmployeePreviousDetail);
+            return previousEmployeeDetailDto;
+        }
+
+        public async Task<ItPreviousEmploymentResponse> PfPreviousEmployeeDetailUpdate(PfPreviousEmployeeDetailDto pfPreviousEmployeeDetail)
+        {
+            PfPreviousEmployeeDetail pfPreviousEmployee = _mapper.Map<PfPreviousEmployeeDetail>(pfPreviousEmployeeDetail);
+
+            var result = await _employeeService_DL.PfPreviousEmployeeDetailUpdate(pfPreviousEmployee);
+            ItPreviousEmploymentResponse itPreviousEmploymentResponse = new ItPreviousEmploymentResponse();
+            if (result != null)
+            {
+                itPreviousEmploymentResponse.IsSuccessfulItPreviousEmployment = true;
+            }
+            else
+            {
+                itPreviousEmploymentResponse.Errors = new List<string>();
+            }
+            return itPreviousEmploymentResponse;
+        }
+
+        public async Task<bool> DeletePfPreviousEmployeeDetail(Guid PfPreviousEmployeeDetailId)
+        {
+            var deletePreviousEmployment = await _employeeService_DL.DeletePfPreviousEmployeeDetail(PfPreviousEmployeeDetailId);
+            return deletePreviousEmployment != null;
+
+        }
+
+
+
+
+
+
     }
 }
