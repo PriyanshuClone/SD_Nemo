@@ -163,5 +163,29 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteEmployeeFamilyIdentification(Guid EmployeeFamilyIdentificationProofId);
         List<EmployeeFamilyIdentificationProofDto> EmployeeFamilyIdentificationListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
+
+        ///PfPreviousEmployeeDetail.................................x....................................x.........................................x........................................x
+
+
+        Task<ItPreviousEmploymentResponse> CreatePfPreviousEmployeeDetail(PfPreviousEmployeeDetailDto UserForPfPreviousEmployeeDetailDto);
+
+        List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailList();
+
+        Task<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailById(Guid PfPreviousEmployeeDetailId);
+
+        Task<ItPreviousEmploymentResponse> PfPreviousEmployeeDetailUpdate(PfPreviousEmployeeDetailDto UserForPfPreviousEmployeeDetailDto);
+
+        Task<bool> DeletePfPreviousEmployeeDetail(Guid PfPreviousEmployeeDetailId);
+
+        List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId);
+
+
+
+
+
+
+
+
+
     }
 }
