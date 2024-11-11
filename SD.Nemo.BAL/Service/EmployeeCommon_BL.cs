@@ -63,5 +63,32 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<EmployeeCommonResponse> PostEmployeeBulkInsertion(EmployeeCommonDto obj_EmployeeCommonDto)
+        {
+            var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
+            var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
+
+
+            var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
+            employeePersonalDetail.EmployeeId = results.EmployeeId;
+            var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
+
+
+            EmployeeCommonResponse employeeCommonResponse = new EmployeeCommonResponse();
+            if (results != null || result != null)
+            {
+                employeeCommonResponse.IsSuccessfulEmployeeCommon = true;
+            }
+            else
+            {
+                employeeCommonResponse.Errors = new List<string>();
+            }
+            return employeeCommonResponse;
+
+        }
+
+
+
+
     }
 }
