@@ -35,7 +35,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItPreviousEmployment> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
         {
-            var itPreviousEmployment = _SD_NemoDbContext.ItPreviousEmployments.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var itPreviousEmployment = _SD_NemoDbContext.ItPreviousEmployments.Include(U => U.UtilityFinancialYear).Where(x => x.EmployeeId == EmployeeId).ToList();
             return itPreviousEmployment;
         }
 
