@@ -546,17 +546,17 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeAttendanceId");
 
-                    b.Property<int>("AbsentDays")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("AbsentDays")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("ArrearDays")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("ArrearDays")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("AttendanceMonth")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("CompOffDays")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("CompOffDays")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -568,11 +568,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Holidays")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Holidays")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("LeavesAvailed")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("LeavesAvailed")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -581,17 +581,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PresentDays")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("PresentDays")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Statu")
                         .HasColumnType("int");
 
-                    b.Property<int>("TotalDaysPayable")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("TotalDaysPayable")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("WeekOffDays")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("WeekOffDays")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("EmployeeAttendanceId");
 
@@ -1028,7 +1028,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("EmployeeEsiDetails");
+                    b.ToTable("EmployeeEsiDetails", (string)null);
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
@@ -3444,6 +3444,28 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("MenuMasters", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MenuRoleMapping", b =>
+                {
+                    b.Property<Guid>("MenuRoleMappingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MenuRoleMappingId");
+
+                    b.Property<Guid>("MenuID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RoleID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("MenuRoleMappingId");
+
+                    b.HasIndex("MenuID");
+
+                    b.HasIndex("RoleID");
+
+                    b.ToTable("MenuRoleMappings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4818,6 +4840,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MenuRoleMapping", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.MenuMaster", "MenuMaster")
+                        .WithMany()
+                        .HasForeignKey("MenuID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.RoleMaster", "RoleMaster")
+                        .WithMany()
+                        .HasForeignKey("RoleID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MenuMaster");
+
+                    b.Navigation("RoleMaster");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
