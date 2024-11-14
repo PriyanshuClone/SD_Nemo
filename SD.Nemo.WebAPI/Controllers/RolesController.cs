@@ -248,65 +248,65 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpPost("CreateMenuRoleMapping")]
-        public async Task<IActionResult> CreateMenuRoleMapping([FromBody] MenuRoleMappingDto menuRoleMappingDto)
-        {
-            if (menuRoleMappingDto == null || !ModelState.IsValid)
-                return BadRequest(ModelState);
-            var result = await _roles_BL.CreateMenuRoleMapping(menuRoleMappingDto);
+        //[HttpPost("CreateMenuRoleMapping")]
+        //public async Task<IActionResult> CreateMenuRoleMapping([FromBody] MenuRoleMappingDto menuRoleMappingDto)
+        //{
+        //    if (menuRoleMappingDto == null || !ModelState.IsValid)
+        //        return BadRequest(ModelState);
+        //    var result = await _roles_BL.CreateMenuRoleMapping(menuRoleMappingDto);
 
 
-            if (!result.IsSuccessfulMenuMaster)
-            {
+        //    if (!result.IsSuccessfulMenuMaster)
+        //    {
 
-                return BadRequest(new MenuMasterResponseDto { Errors = result.Errors });
-            }
+        //        return BadRequest(new MenuMasterResponseDto { Errors = result.Errors });
+        //    }
 
-            return StatusCode(200);
+        //    return StatusCode(200);
 
-        }
-
-
-        [HttpGet("MenuMasterList")]
-        public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
-        {
-            return _roles_BL.MenuMasterRoleMappingList();
-        }
-
-        [HttpGet("MenuMasterById")]
-
-        public async Task<ActionResult<MenuRoleMappingDto>> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
-        {
-            var Menu = await _roles_BL.MenuMasterRoleMappingById(MenuRoleMappingId);
-            if (Menu == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (Menu);
-        }
+        //}
 
 
-        [HttpPut("MenuMasterUpdate")]
-        public async Task<ActionResult> MenuMasterRoleMappingUpdate([FromBody] MenuRoleMappingDto menuRoleMappingDto)
-        {
-            if (menuRoleMappingDto.MenuRoleMappingId == null || !ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            await _roles_BL.MenuMasterRoleMappingUpdate(menuRoleMappingDto);
-            return NoContent();
-        }
+        //[HttpGet("MenuMasterList")]
+        //public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
+        //{
+        //    return _roles_BL.MenuMasterRoleMappingList();
+        //}
+
+        //[HttpGet("MenuMasterById")]
+
+        //public async Task<ActionResult<MenuRoleMappingDto>> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
+        //{
+        //    var Menu = await _roles_BL.MenuMasterRoleMappingById(MenuRoleMappingId);
+        //    if (Menu == null)
+        //    {
+        //        return NotFound("invalid Id");
+        //    }
+        //    return (Menu);
+        //}
+
+
+        //[HttpPut("MenuMasterUpdate")]
+        //public async Task<ActionResult> MenuMasterRoleMappingUpdate([FromBody] MenuRoleMappingDto menuRoleMappingDto)
+        //{
+        //    if (menuRoleMappingDto.MenuRoleMappingId == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _roles_BL.MenuMasterRoleMappingUpdate(menuRoleMappingDto);
+        //    return NoContent();
+        //}
 
 
 
-        [HttpDelete("DeleteMenuMasterRoleMapping")]
-        public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
-        {
-            var MenuRoleToDelete = await _roles_BL.DeleteMenuMasterRoleMapping(MenuRoleMappingId);
+        //[HttpDelete("DeleteMenuMasterRoleMapping")]
+        //public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
+        //{
+        //    var MenuRoleToDelete = await _roles_BL.DeleteMenuMasterRoleMapping(MenuRoleMappingId);
 
-            return MenuRoleToDelete;
+        //    return MenuRoleToDelete;
 
-        }
+        //}
 
 
 
