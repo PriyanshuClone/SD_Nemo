@@ -5,9 +5,16 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace SD.Nemo.DAL.Migrations
 {
-    public partial class TableMenuRoleMapping : Migration
+    public partial class RemoveMenuRoleMapping : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "MenuRoleMappings",
+                schema: "dbo");
+        }
+
+        protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
                 name: "MenuRoleMappings",
@@ -48,13 +55,6 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 table: "MenuRoleMappings",
                 column: "RoleID");
-        }
-
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropTable(
-                name: "MenuRoleMappings",
-                schema: "dbo");
         }
     }
 }

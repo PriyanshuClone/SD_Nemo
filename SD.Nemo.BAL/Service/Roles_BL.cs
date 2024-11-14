@@ -142,58 +142,58 @@ namespace SD.Nemo.BAL.Service
 
         //MenuRoleMapping...........................x................................x..................................x...........................................x
 
-        public async Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto menuRoleMappingDto)
-        {
-            var MenuRolw = _mapper.Map<MenuRoleMapping>(menuRoleMappingDto);
-            var result = await _roles_DL.CreateMenuRoleMapping(MenuRolw);
-            MenuMasterResponseDto menuMasterResponseDto = new MenuMasterResponseDto();
-            if (result != null)
-            {
-                menuMasterResponseDto.IsSuccessfulMenuMaster = true;
-            }
-            else
-            {
-                menuMasterResponseDto.Errors = new List<string>();
-            }
-            return menuMasterResponseDto;
-        }
+        //public async Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto menuRoleMappingDto)
+        //{
+        //    var MenuRolw = _mapper.Map<MenuRoleMapping>(menuRoleMappingDto);
+        //    var result = await _roles_DL.CreateMenuRoleMapping(MenuRolw);
+        //    MenuMasterResponseDto menuMasterResponseDto = new MenuMasterResponseDto();
+        //    if (result != null)
+        //    {
+        //        menuMasterResponseDto.IsSuccessfulMenuMaster = true;
+        //    }
+        //    else
+        //    {
+        //        menuMasterResponseDto.Errors = new List<string>();
+        //    }
+        //    return menuMasterResponseDto;
+        //}
 
-        public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
-        {
-            List<MenuRoleMapping> menufromdb = _roles_DL.MenuMasterRoleMappingList();
-            List<MenuRoleMappingDto> menuRoleMasterDtos = _mapper.Map<List<MenuRoleMappingDto>>(menufromdb);
-            return menuRoleMasterDtos;
-        }
+        //public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
+        //{
+        //    List<MenuRoleMapping> menufromdb = _roles_DL.MenuMasterRoleMappingList();
+        //    List<MenuRoleMappingDto> menuRoleMasterDtos = _mapper.Map<List<MenuRoleMappingDto>>(menufromdb);
+        //    return menuRoleMasterDtos;
+        //}
 
-        public async Task<MenuRoleMappingDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
-        {
-            var MenuRolerequest = await _roles_DL.MenuMasterRoleMappingById(MenuRoleMappingId);
-            MenuRoleMappingDto menuRoleMasterDto = _mapper.Map<MenuRoleMappingDto>(MenuRolerequest);
-            return menuRoleMasterDto;
-        }
+        //public async Task<MenuRoleMappingDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
+        //{
+        //    var MenuRolerequest = await _roles_DL.MenuMasterRoleMappingById(MenuRoleMappingId);
+        //    MenuRoleMappingDto menuRoleMasterDto = _mapper.Map<MenuRoleMappingDto>(MenuRolerequest);
+        //    return menuRoleMasterDto;
+        //}
 
-        public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto menuRoleMappingDto)
-        {
-            MenuRoleMapping menuRoleMaster = _mapper.Map<MenuRoleMapping>(menuRoleMappingDto);
+        //public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto menuRoleMappingDto)
+        //{
+        //    MenuRoleMapping menuRoleMaster = _mapper.Map<MenuRoleMapping>(menuRoleMappingDto);
 
-            var result = await _roles_DL.MenuMasterRoleMappingUpdate(menuRoleMaster);
-            MenuMasterResponseDto menuMasterResponseDto = new MenuMasterResponseDto();
-            if (result != null)
-            {
-                menuMasterResponseDto.IsSuccessfulMenuMaster = true;
-            }
-            else
-            {
-                menuMasterResponseDto.Errors = new List<string>();
-            }
-            return menuMasterResponseDto;
-        }
+        //    var result = await _roles_DL.MenuMasterRoleMappingUpdate(menuRoleMaster);
+        //    MenuMasterResponseDto menuMasterResponseDto = new MenuMasterResponseDto();
+        //    if (result != null)
+        //    {
+        //        menuMasterResponseDto.IsSuccessfulMenuMaster = true;
+        //    }
+        //    else
+        //    {
+        //        menuMasterResponseDto.Errors = new List<string>();
+        //    }
+        //    return menuMasterResponseDto;
+        //}
 
-        public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
-        {
-            var MenuRoleToDelete = await _roles_DL.DeleteMenuMasterRoleMapping(MenuRoleMappingId);
-            return MenuRoleToDelete != null;
-        }
+        //public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
+        //{
+        //    var MenuRoleToDelete = await _roles_DL.DeleteMenuMasterRoleMapping(MenuRoleMappingId);
+        //    return MenuRoleToDelete != null;
+        //}
 
 
 
