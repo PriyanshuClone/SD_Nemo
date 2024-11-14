@@ -17,14 +17,14 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string? AttendanceMonth { get; set; }
-        public int PresentDays { get; set; }
-        public int AbsentDays { get; set; }
-        public int Holidays { get; set; }
-        public int WeekOffDays { get; set; }
-        public int CompOffDays { get; set; }
-        public int? LeavesAvailed { get; set; }
-        public int ArrearDays { get; set; }
-        public int TotalDaysPayable { get; set; }
+        public decimal? PresentDays { get; set; }
+        public decimal? AbsentDays { get; set; }
+        public decimal? Holidays { get; set; }
+        public decimal? WeekOffDays { get; set; }
+        public decimal? CompOffDays { get; set; }
+        public decimal? LeavesAvailed { get; set; }
+        public decimal? ArrearDays { get; set; }
+        public decimal? TotalDaysPayable { get; set; }
         public int Statu {  get; set; }
     }
 }
