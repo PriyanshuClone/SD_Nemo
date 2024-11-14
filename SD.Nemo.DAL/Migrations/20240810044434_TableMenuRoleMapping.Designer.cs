@@ -12,8 +12,8 @@ using SD.Nemo.DAL.Data;
 namespace SD.Nemo.DAL.Migrations
 {
     [DbContext(typeof(SD_NemoDbContext))]
-    [Migration("20240810044434_MenuRoleMapping")]
-    partial class MenuRoleMapping
+    [Migration("20240810044434_TableMenuRoleMapping")]
+    partial class TableMenuRoleMapping
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {

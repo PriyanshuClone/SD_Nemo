@@ -33,7 +33,17 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteRoleMaster(Guid RoleMasterById);
 
 
+        //MenuRoleMapping................x................................x..............................x..........................x
 
+        Task<MenuRoleMapping> CreateMenuRoleMapping(MenuRoleMapping menuRoleMapping);
+
+        List<MenuRoleMapping> MenuMasterRoleMappingList();
+
+        Task<MenuRoleMapping> MenuMasterRoleMappingById(Guid MenuRoleMappingId);
+
+        Task<MenuRoleMapping> MenuMasterRoleMappingUpdate(MenuRoleMapping menuRoleMapping);
+
+        Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId);
 
 
     }

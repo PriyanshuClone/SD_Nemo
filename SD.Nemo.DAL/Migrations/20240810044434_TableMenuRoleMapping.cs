@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace SD.Nemo.DAL.Migrations
 {
-    public partial class MenuRoleMapping : Migration
+    public partial class TableMenuRoleMapping : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {

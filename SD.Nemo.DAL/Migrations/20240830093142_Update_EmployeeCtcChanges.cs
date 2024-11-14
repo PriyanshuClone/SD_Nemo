@@ -18,7 +18,10 @@ namespace SD.Nemo.DAL.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-           
+            migrationBuilder.DropColumn(
+              name: "SerialNumber",
+              schema: "dbo",
+              table: "EmployeeCtcs");
         }
     }
 }

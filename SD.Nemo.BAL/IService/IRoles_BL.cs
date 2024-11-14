@@ -31,7 +31,16 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteRoleMaster(Guid RoleMasterByID);
 
+        ////MenuRoleMapping............x.................................x............................................x..............................................x
+        Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto UserForMenu);
 
+        List<MenuRoleMappingDto> MenuMasterRoleMappingList();
+
+        Task<MenuRoleMappingDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId);
+
+        Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto UserForMenuDto);
+
+        Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId);
 
     }
 }

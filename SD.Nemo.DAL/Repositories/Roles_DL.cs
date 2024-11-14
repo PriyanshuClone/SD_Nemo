@@ -108,7 +108,43 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        ////MenuRoleMapping..........................x.........................................x...................................................x............................x
 
+        public async Task<MenuRoleMapping> CreateMenuRoleMapping(MenuRoleMapping menuRoleMapping)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(menuRoleMapping);
+            _SD_NemoDbContext.SaveChanges();
+            return menuRoleMapping;
+        }
+
+        public List<MenuRoleMapping> MenuMasterRoleMappingList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.MenuRoleMappings.ToList();
+        }
+
+        public async Task<MenuRoleMapping> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
+        {
+
+            var result = await _SD_NemoDbContext.MenuRoleMappings.FirstOrDefaultAsync(x => x.MenuRoleMappingId == MenuRoleMappingId);
+
+            return result;
+
+        }
+        public async Task<MenuRoleMapping> MenuMasterRoleMappingUpdate(MenuRoleMapping menuRoleMapping)
+        {
+            _SD_NemoDbContext.Entry(menuRoleMapping).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return menuRoleMapping;
+        }
+
+        public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
+        {
+            var menuToDelet = await _SD_NemoDbContext.MenuRoleMappings.FirstOrDefaultAsync(x => x.MenuRoleMappingId == MenuRoleMappingId);
+            var result = _SD_NemoDbContext.MenuRoleMappings.Remove(menuToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
 
 
