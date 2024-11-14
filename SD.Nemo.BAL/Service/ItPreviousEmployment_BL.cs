@@ -49,11 +49,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<ItPreviousEmploymentDto> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
+        public List<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
         {
             List<ItPreviousEmployment> ItPreviousEmploymentFromdb = _ItPreviousEmployment_DL.ItPreviousEmploymentListByEmployeeId(EmployeeId);
-            List<ItPreviousEmploymentDto> itPreviousEmploymentDtos = _mapper.Map<List<ItPreviousEmploymentDto>>(ItPreviousEmploymentFromdb);
-            return itPreviousEmploymentDtos;
+            List<ItPreviousEmploymentFieldResponse> itPreviousEmploymentFieldResponses = _mapper.Map<List<ItPreviousEmploymentFieldResponse>>(ItPreviousEmploymentFromdb);
+            return itPreviousEmploymentFieldResponses;
         }
 
 

@@ -42,7 +42,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("ItPreviousEmploymentListByEmployeeId")]
-        public List<ItPreviousEmploymentDto> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
+        public List<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
         {
             return _ItPreviousEmployment_BL.ItPreviousEmploymentListByEmployeeId(EmployeeId);
         }

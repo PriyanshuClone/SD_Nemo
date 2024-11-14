@@ -19,7 +19,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteItPreviousEmployment(Guid guidItPreviousEmployment);
 
-        List<ItPreviousEmploymentDto> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId);
+        List<ItPreviousEmploymentFieldResponse> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId);
 
 
     }
