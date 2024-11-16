@@ -93,7 +93,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeLoanDue> EmployeeLoanDues { get; set; }
         public DbSet<MenuMaster> MenuMasters { get; set; }
         public DbSet<RoleMaster> RoleMasters { get; set; }
-       // public DbSet<MenuRoleMapping> MenuRoleMappings { get; set; }
+        public DbSet<MenuRoleMapping> MenuRoleMappings { get; set; }
         public DbSet<PayHeadSlab> PayHeadSlabs { get; set; }
         public DbSet<PayHeadSlabMapping> PayHeadSlabMappings { get; set; }
         public DbSet<SalaryFreezing> SalaryFreezings { get; set; }
@@ -228,7 +228,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", "dbo");
             builder.Entity<MenuMaster>().ToTable("MenuMasters", "dbo");
             builder.Entity<RoleMaster>().ToTable("RoleMasters", "dbo");
-           // builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
+            builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
             builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");
             builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", "dbo");
