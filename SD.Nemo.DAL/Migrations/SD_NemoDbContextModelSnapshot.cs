@@ -3444,6 +3444,28 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("MenuMasters", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MenuRoleMapping", b =>
+                {
+                    b.Property<Guid>("MenuRoleMappingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MenuRoleMappingId");
+
+                    b.Property<Guid>("MenuID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RoleID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("MenuRoleMappingId");
+
+                    b.HasIndex("MenuID");
+
+                    b.HasIndex("RoleID");
+
+                    b.ToTable("MenuRoleMappings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4818,6 +4840,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MenuRoleMapping", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.MenuMaster", "MenuMaster")
+                        .WithMany()
+                        .HasForeignKey("MenuID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.RoleMaster", "RoleMaster")
+                        .WithMany()
+                        .HasForeignKey("RoleID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MenuMaster");
+
+                    b.Navigation("RoleMaster");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
