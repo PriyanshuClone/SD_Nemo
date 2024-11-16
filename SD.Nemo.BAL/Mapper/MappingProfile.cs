@@ -148,6 +148,17 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadSlabMappingDto, PayHeadSlabMapping>();
 
 
+            CreateMap<EmployeeBasicDetail, Employeeform11DetailsDto>();
+            CreateMap<Employeeform11DetailsDto, EmployeeBasicDetail>();
+
+            CreateMap<EmployeeBasicDetail, Form3AReportDto>();
+            CreateMap<Form3AReportDto, EmployeeBasicDetail>();
+
+            CreateMap<AttendenceSource, AttendenceSourceDto>();
+            CreateMap<AttendenceSourceDto, AttendenceSource>();
+
+            CreateMap<EmployeeMovement, EmployeeMovementDto>();
+            CreateMap<EmployeeMovementDto, EmployeeMovement>();
 
 
 

@@ -2954,6 +2954,32 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AddressDetailes", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
+                {
+                    b.Property<Guid>("SourceID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("SourceID");
+
+                    b.ToTable("AttendenceSources", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3193,6 +3219,36 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeLoanPayementId");
 
                     b.ToTable("EmployeeLoanDues", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeMovement", b =>
+                {
+                    b.Property<Guid>("MovementID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MovementID");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("MovementTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MovementType")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<Guid>("SourceID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("MovementID");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("SourceID");
+
+                    b.ToTable("EmployeeMovements", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeReport", b =>
@@ -4829,6 +4885,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeLoanPayment");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeMovement", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.AttendenceSource", "AttendanceSource")
+                        .WithMany()
+                        .HasForeignKey("SourceID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AttendanceSource");
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>

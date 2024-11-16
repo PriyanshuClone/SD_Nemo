@@ -1,0 +1,135 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
+
+namespace SD.Nemo.WebAPI.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AttendenceSourceController : ControllerBase
+    {
+        private readonly IAttendenceSource_BL _attendenceSource_BL;
+
+        public AttendenceSourceController(IAttendenceSource_BL attendenceSource_BL)
+        {
+            _attendenceSource_BL = attendenceSource_BL;
+
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
+        {
+            if (attendenceDto == null)
+            {
+                return BadRequest("Attendance data is null.");
+            }
+
+            await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
+            return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
+        }
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
+        {
+            var attendences = await _attendenceSource_BL.GetAttendencesAsync();
+            return Ok(attendences);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<AttendenceSourceDto>> GetAttendenceById(Guid id)
+        {
+            var attendence = await _attendenceSource_BL.GetAttendenceByIdAsync(id);
+            if (attendence == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(attendence);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
+        {
+            if (id != attendenceDto.SourceID)
+            {
+                return BadRequest();
+            }
+
+            await _attendenceSource_BL.UpdateAttendenceAsync(id, attendenceDto);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAttendence(Guid id)
+        {
+            await _attendenceSource_BL.DeleteAttendenceAsync(id);
+            return NoContent();
+        }
+
+
+        ///////Employee movement Api controller 
+
+        [HttpPost("CreateMovement")]
+        public async Task<IActionResult> CreateMovementAsync([FromBody] EmployeeMovementDto movementDto)
+        {
+            if (movementDto == null)
+            {
+                return BadRequest("Movement data is required.");
+            }
+
+            try
+            {
+                await _attendenceSource_BL.CreateMovementAsync(movementDto);
+                return Ok("Movement created successfully.");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        [HttpGet("by-employee/{employeeId}")]
+        public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
+        {
+            if (employeeId == Guid.Empty)
+            {
+                return BadRequest("Invalid Employee ID.");
+            }
+
+            try
+            {
+                List<EmployeeMovementDto> movements = await _attendenceSource_BL.GetMovementsByEmployeeIdAsync(employeeId);
+                if (movements == null || movements.Count == 0)
+                {
+                    return NotFound("No movements found for this employee.");
+                }
+
+                return Ok(movements);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+
+
+        [HttpGet("GetAllMovements")]
+        public async Task<IActionResult> GetAllMovementsAsync()
+        {
+            try
+            {
+                List<EmployeeMovementDto> movements = await _attendenceSource_BL.GetAllMovementsAsync();
+                if (movements == null || movements.Count == 0)
+                {
+                    return NotFound("No movements found.");
+                }
+                return Ok(movements);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+    }
+}

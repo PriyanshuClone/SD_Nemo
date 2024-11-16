@@ -37,6 +37,8 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID,  string AttendanceMonth);
+        Task<List<Employeeform11DetailsDto>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
+        Task<Form3AReportDto> GetForm3AReportsdetailasync(Guid EmployeeId);
 
 
         //int? ContributionRate,
