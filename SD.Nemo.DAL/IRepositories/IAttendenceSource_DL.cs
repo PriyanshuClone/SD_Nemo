@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,5 +21,13 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovement>> GetAllMovementsAsync();
+
+        Task<List<EmployeeMovement>> EmployeeMovemenetRegister();
+
+
+        //Employee Daily Summary
+        Task<List<EmployeeMovement>>EmployeeDailySummary();
+
+
     }
 }

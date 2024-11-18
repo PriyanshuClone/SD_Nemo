@@ -2,6 +2,7 @@
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
-    public class AttendenceSource_DL:IAttendenceSource_DL
+    public class AttendenceSource_DL : IAttendenceSource_DL
     {
         private readonly SD_NemoDbContext _context;
 
@@ -63,7 +64,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _context.EmployeeMovements
                                  .Where(em => em.EmployeeId == employeeId)
-                                 .Include(em => em.EmployeeBasicDetail)
+                                 .Include(em => em.EmployeeBasicDetails)
                                  .ToListAsync();
         }
 
@@ -71,9 +72,30 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMovement>> GetAllMovementsAsync()
         {
             return await _context.EmployeeMovements
-                                        .Include(em => em.EmployeeBasicDetail)
-                                        .Include(em => em.AttendanceSource)
+                                        .Include(em => em.EmployeeBasicDetails)
+                                        .Include(em => em.AttendanceSources)
                                         .ToListAsync();
         }
+
+        //Employee movement Register
+        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
+        {
+            return await _context.EmployeeMovements
+                                       .Include(em => em.EmployeeBasicDetails)
+                                       .Include(em => em.AttendanceSources)
+                                       .ToListAsync();
+        }
+
+        //Employee Daily Summary
+        public  async Task<List<EmployeeMovement>> EmployeeDailySummary()
+        {
+            var Employee =await _context.EmployeeMovements
+                                       .Include(em => em.EmployeeBasicDetails)
+                                       .Include(em => em.AttendanceSources)
+                                       .ToListAsync();
+            return Employee;
+        }
+
+
     }
 }

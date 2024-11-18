@@ -20,5 +20,12 @@ namespace SD.Nemo.BAL.IService
         Task CreateMovementAsync(EmployeeMovementDto movement);
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovementDto>> GetAllMovementsAsync();
+
+
+        //EmployeeMovement Register
+        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister();
+
+        // Employee Daily Summary
+        Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();
     }
 }

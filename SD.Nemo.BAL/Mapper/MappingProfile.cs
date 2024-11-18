@@ -161,6 +161,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovementDto, EmployeeMovement>();
 
 
+            CreateMap<EmployeeMovement, EmployeeMovemenetRegisterDto>();
+            CreateMap<EmployeeMovemenetRegisterDto, EmployeeMovement>();
+
+             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
+             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
 
             //----------------------
 

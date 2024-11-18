@@ -20,5 +20,7 @@ namespace SD.Nemo.DAL.Models
         [Required]
         [MaxLength(100)]
         public string Location { get; set; }
+
+        public virtual ICollection<EmployeeMovement> EmployeeMovements { get; set; }
     }
 }

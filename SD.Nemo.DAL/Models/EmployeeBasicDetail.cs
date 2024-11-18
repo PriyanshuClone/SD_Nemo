@@ -91,7 +91,7 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeContactDetail> EmployeeContactDetails { get; set; }
         public virtual ICollection<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityNo { get; set; }
 
-
+        public virtual ICollection<EmployeeMovement> EmployeeMovements { get; set; }
         public virtual ICollection<EmployeePersonalDetail> EmployeePersonalDetails { get; set; }
 
         public virtual ICollection<Salary> Salaries { get; set; }

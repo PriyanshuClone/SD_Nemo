@@ -76,7 +76,6 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest("Movement data is required.");
             }
-
             try
             {
                 await _attendenceSource_BL.CreateMovementAsync(movementDto);
@@ -112,7 +111,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-
+        ///GEtAllMovement
 
         [HttpGet("GetAllMovements")]
         public async Task<IActionResult> GetAllMovementsAsync()
@@ -131,5 +130,50 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
+
+        //GetEmployeeRegisterMovements
+
+        [HttpGet("GetEmployeeRegisterMovements")]
+        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync()
+        {
+            try
+            {
+                List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister();
+                if (movements == null || movements.Count == 0)
+                {
+                    return NotFound("No movements found.");
+                }
+                return Ok(movements);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        //EmployeeDaily Summary
+        [HttpGet("GetEmployeeMovementSummary")]
+        public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary()
+        {
+            try
+            {
+                var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementSummary();
+
+                if (employeeMovements == null || !employeeMovements.Any())
+                {
+                    return NotFound("No employee movement records found.");
+                }
+
+                return Ok(employeeMovements);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
     }
+
+
+
+
 }

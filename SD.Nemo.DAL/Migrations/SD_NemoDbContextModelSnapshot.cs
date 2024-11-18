@@ -4448,7 +4448,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeePersonalDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeePersonalDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4489,7 +4489,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeStatutoryIdentityNo", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeStatutoryIdentityNo")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -4890,13 +4890,13 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeMovement", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeMovements")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SD.Nemo.DAL.Models.AttendenceSource", "AttendanceSource")
-                        .WithMany()
+                        .WithMany("EmployeeMovements")
                         .HasForeignKey("SourceID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5033,7 +5033,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.PfPreviousEmployeeDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("PfPreviousEmployeeDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5062,7 +5062,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("Salaries")
                         .HasForeignKey("EmployeeId");
 
                     b.Navigation("CompanyBranch");
@@ -5163,6 +5163,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeIdentificationProofs");
 
                     b.Navigation("EmployeeLoanPayments");
+
+                    b.Navigation("EmployeeMovements");
+
+                    b.Navigation("EmployeePersonalDetails");
+
+                    b.Navigation("EmployeeStatutoryIdentityNo");
+
+                    b.Navigation("PfPreviousEmployeeDetails");
+
+                    b.Navigation("Salaries");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeCtc", b =>
@@ -5195,6 +5205,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
                 {
                     b.Navigation("PayHeadTemplateMappings");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
+                {
+                    b.Navigation("EmployeeMovements");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLoanDue", b =>
