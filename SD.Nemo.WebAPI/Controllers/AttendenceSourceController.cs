@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -70,7 +71,7 @@ namespace SD.Nemo.WebAPI.Controllers
         ///////Employee movement Api controller 
 
         [HttpPost("CreateMovement")]
-        public async Task<IActionResult> CreateMovementAsync([FromBody] EmployeeMovementDto movementDto)
+        public async Task<IActionResult> CreateMovementAsyncs([FromBody] EmployeeMovementDto movementDto)
         {
             if (movementDto == null)
             {
@@ -86,6 +87,13 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
+
+
+
+
+
+
+
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)

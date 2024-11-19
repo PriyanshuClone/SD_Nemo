@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -66,11 +67,29 @@ namespace SD.Nemo.BAL.Service
 
 
         //Employeemovement BAL code ----
+        //public async Task CreateMovementAsyncx(EmployeeMovementDto movementDto)
+        //{
+        //    var movement = _mapper.Map<EmployeeMovement>(movementDto);
+        //    await _attendence.CreateMovementAsync(movement);
+        //}
+
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {
-            var movement = _mapper.Map<EmployeeMovement>(movementDto);
-            await _attendence.CreateMovementAsync(movement);
+            try
+            {
+                TimeZoneInfo indianZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+                DateTime movementTimeInIST = TimeZoneInfo.ConvertTimeFromUtc(movementDto.MovementTime, indianZone);
+                movementDto.MovementTime = movementTimeInIST;
+                var movement = _mapper.Map<EmployeeMovement>(movementDto);
+                await _attendence.CreateMovementAsync(movement);
+                Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
+            }
+            catch (Exception ex)
+            {                Console.WriteLine($"Error occurred: {ex.Message}");
+                throw new Exception("An error occurred while creating the movement.");
+            }
         }
+
 
 
         public async Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -87,7 +106,6 @@ namespace SD.Nemo.BAL.Service
 
 
         ////Employee movement Register
-
         public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister()
         {
             try
@@ -153,18 +171,18 @@ namespace SD.Nemo.BAL.Service
                         EmployeeName = $"{g.First().EmployeeBasicDetails?.EmployeeFirstName ?? "Not Provided"} " +
                                        $"{g.First().EmployeeBasicDetails?.EmployeeLastName ?? "Not Provided"}",
 
-                        FirstIn = g.Where(m => m.MovementType == "IN")
+                        FirstIn = g.Where(m => m.MovementType == "In")
                                    .OrderBy(m => m.MovementTime)
                                    .FirstOrDefault()?.MovementTime.ToString("hh:mm tt") ?? "Not Available",
 
-                        LastOut = g.Where(m => m.MovementType == "OUT")
+                        LastOut = g.Where(m => m.MovementType == "Out")
                                     .OrderByDescending(m => m.MovementTime)
                                     .FirstOrDefault()?.MovementTime.ToString("hh:mm tt") ?? "Not Available",
                         TotalHours = CalculateTotalHours(
-                            g.Where(m => m.MovementType == "IN")
+                            g.Where(m => m.MovementType == "In")
                              .OrderBy(m => m.MovementTime)
                              .FirstOrDefault()?.MovementTime,
-                            g.Where(m => m.MovementType == "OUT")
+                            g.Where(m => m.MovementType == "Out")
                              .OrderByDescending(m => m.MovementTime)
                              .FirstOrDefault()?.MovementTime
                         )
