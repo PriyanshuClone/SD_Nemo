@@ -89,12 +89,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-
-
-
-
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -179,9 +173,68 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
+
+
+        // Employee master
+
+        [HttpPost("CreateHolidayMaster")]
+        public async Task<ActionResult> AddHolidayMaster([FromBody] HolidayMasterDto masterDto)
+        {
+            if (masterDto == null)
+            {
+                return BadRequest("Attendance data is null.");
+            }
+            await _attendenceSource_BL.AddholidayMaster(masterDto);
+            return CreatedAtAction(nameof(GetAttendenceById), new { id = masterDto.HolidayId }, masterDto);
+        }
+
+        [HttpGet("GetAllHolidayMaster")]
+        public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster()
+        {
+            var master = await _attendenceSource_BL.GetAlHolidayMAsterAsync();
+            return Ok(master);
+        }
+
+        [HttpGet("(GetAllHolidayMasterbyid)")]
+        public async Task<ActionResult<HolidayMasterDto>> GetAllHolidayMasterbyid(Guid id)
+        {
+            var master = await _attendenceSource_BL.GetAllmasterbyid(id);
+            if (master == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(master);
+        }
+
+        [HttpPut("(UpdateHolidaymaster)")]
+        public async Task<IActionResult> UpdateHolidaymaster(Guid id, [FromBody] HolidayMasterDto masterdto)
+        {
+            if (id != masterdto.HolidayId)
+            {
+                return BadRequest();
+            }
+
+            await _attendenceSource_BL.UpdateHolidayMasterAsync(id, masterdto);
+            return NoContent();
+        }
+
+        [HttpDelete("DeleteHoliday")]
+        public async Task<IActionResult> DeleteHolidayMaster(Guid id)
+        {
+            await _attendenceSource_BL.DeleteholidayMaster(id);
+            return NoContent();
+        }
+
+
+
+
     }
 
+   
 
+
+    
 
 
 }

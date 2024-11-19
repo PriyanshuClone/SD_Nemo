@@ -105,7 +105,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        ////Employee movement Register
+        ////Employee movement Register----------------------------------
         public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister()
         {
             try
@@ -147,7 +147,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        //Employee Daily Summary
+        //Employee Daily Summary-----------------------------------------
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary()
         {
             try
@@ -206,8 +206,47 @@ namespace SD.Nemo.BAL.Service
             return "Not Available";
         }
 
+        // Holiday master---------------------------------------
 
-       
+        public async Task AddholidayMaster(HolidayMasterDto masterDto)
+        {
+            var Master = _mapper.Map<HolidayMaster>(masterDto);
+            await _attendence.AddholidayMaster(Master);
+        }
+
+        public async Task<HolidayMasterDto> GetAllmasterbyid(Guid id)
+        {
+            var attendence = await _attendence.GetAllmasterbyid(id);
+            if (attendence == null)
+            {
+                return null;
+            }
+            return _mapper.Map<HolidayMasterDto>(attendence);
+        }
+        public async Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync()
+        {
+            var Master = await _attendence.GetAlHolidayMAsterAsync();
+            var Masterdto = _mapper.Map<IEnumerable<HolidayMasterDto>>(Master);
+            return Masterdto;
+        }
+
+        public async Task UpdateHolidayMasterAsync(Guid id, HolidayMasterDto holidatmasterdto)
+        {
+            var Master = await _attendence.GetAllmasterbyid(id);
+            if (Master == null)
+            {
+                return;
+            }
+            _mapper.Map(holidatmasterdto, Master);
+
+            await _attendence.UpdateHolidayMasterAsync(Master);
+        }
+        public async Task DeleteholidayMaster(Guid id)
+        {
+            await _attendence.DeleteholidayMaster(id);
+        }
+
+
 
 
 

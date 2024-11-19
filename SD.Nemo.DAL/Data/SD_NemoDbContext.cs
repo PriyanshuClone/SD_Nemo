@@ -141,6 +141,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ItHomeLoanRepayment> ItHomeLoanRepayments { get; set; }
         public DbSet<ItRentalIncome> ItRentalIncomes { get; set; }
         public DbSet<EmployeeMovement> EmployeeMovements { get; set; }  
+        public DbSet<HolidayMaster>HolidayMasters { get; set; } 
 
 
 
@@ -149,6 +150,14 @@ namespace SD.Nemo.DAL.Data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+
+            builder.Entity<HolidayMaster>()
+           .Property(h => h.HolidayDate)
+           .HasConversion(
+               v => v.ToDateTime(TimeOnly.MinValue), 
+               v => DateOnly.FromDateTime(v)        
+           );
+
             base.OnModelCreating(builder);
             // Customize the ASP.NET Identity model and override the defaults if needed.
             // For example, you can rename the ASP.NET Identity table names and more.
@@ -263,8 +272,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-
+           
 
 
 

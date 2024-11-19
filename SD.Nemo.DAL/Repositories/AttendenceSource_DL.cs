@@ -68,7 +68,6 @@ namespace SD.Nemo.DAL.Repositories
                                  .ToListAsync();
         }
 
-
         public async Task<List<EmployeeMovement>> GetAllMovementsAsync()
         {
             return await _context.EmployeeMovements
@@ -95,6 +94,42 @@ namespace SD.Nemo.DAL.Repositories
                                        .ToListAsync();
             return Employee;
         }
+
+
+        //////// Holiday Master  
+        public async Task AddholidayMaster(HolidayMaster master)
+        {
+            await _context.HolidayMasters.AddAsync(master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<HolidayMaster> GetAllmasterbyid(Guid id)
+        {
+            return await _context.HolidayMasters.FindAsync(id);
+        }
+
+        public async Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync()
+        {
+            return await _context.HolidayMasters.ToListAsync();
+        }
+
+        public async Task UpdateHolidayMasterAsync(HolidayMaster master)
+        {
+            _context.HolidayMasters.Update(master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteholidayMaster(Guid id)
+        {
+            var master = await _context.HolidayMasters.FindAsync(id);
+            if (master != null)
+            {
+                _context.HolidayMasters.Remove(master);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+
 
 
     }

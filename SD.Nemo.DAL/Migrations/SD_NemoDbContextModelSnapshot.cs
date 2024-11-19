@@ -3461,6 +3461,30 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("GratuityRules", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
+                {
+                    b.Property<Guid>("HolidayId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("HolidayDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HolidayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("HolidayType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("HolidayId");
+
+                    b.ToTable("HolidayMasters");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.MenuMaster", b =>
                 {
                     b.Property<Guid>("MenuID")
@@ -4889,21 +4913,21 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeMovement", b =>
                 {
-                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
                         .WithMany("EmployeeMovements")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SD.Nemo.DAL.Models.AttendenceSource", "AttendanceSource")
+                    b.HasOne("SD.Nemo.DAL.Models.AttendenceSource", "AttendanceSources")
                         .WithMany("EmployeeMovements")
                         .HasForeignKey("SourceID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("AttendanceSource");
+                    b.Navigation("AttendanceSources");
 
-                    b.Navigation("EmployeeBasicDetail");
+                    b.Navigation("EmployeeBasicDetails");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>

@@ -27,5 +27,13 @@ namespace SD.Nemo.BAL.IService
 
         // Employee Daily Summary
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();
+
+
+        // holiday Master
+        Task AddholidayMaster(HolidayMasterDto masterDto);
+        Task<HolidayMasterDto> GetAllmasterbyid(Guid id);
+        Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();
+        Task UpdateHolidayMasterAsync(Guid id, HolidayMasterDto holidatmasterdto);
+        Task DeleteholidayMaster(Guid id);
     }
 }
