@@ -17,7 +17,7 @@ namespace SD.Nemo.DAL.Models
         [MaxLength(100)] 
         public string HolidayName { get; set; }
         [Required]
-        public DateOnly HolidayDate { get; set; }
+        public DateOnly Date { get; set; }
         [Required]
         [MaxLength(50)]
         public string HolidayType { get; set; }

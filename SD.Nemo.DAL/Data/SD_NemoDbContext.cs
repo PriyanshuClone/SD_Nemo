@@ -152,7 +152,7 @@ namespace SD.Nemo.DAL.Data
         {
 
             builder.Entity<HolidayMaster>()
-           .Property(h => h.HolidayDate)
+           .Property(h => h.Date)
            .HasConversion(
                v => v.ToDateTime(TimeOnly.MinValue), 
                v => DateOnly.FromDateTime(v)        
