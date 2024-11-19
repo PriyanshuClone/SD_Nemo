@@ -20,6 +20,8 @@ namespace SD.Nemo.DAL.Data
         }
 
 
+
+
         public DbSet<TblEmployee> Employees { get; set; }
         public DbSet<IdentityRole> Roles { get; set; }
         public DbSet<IdentityUserRole<string>> EmployeeRoles { get; set; }
@@ -29,6 +31,8 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<CompanyGroup> CompanyGroups { get; set; }
 
+
+        public DbSet<AttendenceSource> AttendenceSources { get; set; }
 
         public DbSet<Company> Companies{ get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
@@ -136,9 +140,24 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ItHouseRent> ItHouseRents { get; set; }
         public DbSet<ItHomeLoanRepayment> ItHomeLoanRepayments { get; set; }
         public DbSet<ItRentalIncome> ItRentalIncomes { get; set; }
+        public DbSet<EmployeeMovement> EmployeeMovements { get; set; }  
+        public DbSet<HolidayMaster>HolidayMasters { get; set; } 
+
+
+
+
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+
+            builder.Entity<HolidayMaster>()
+           .Property(h => h.Date)
+           .HasConversion(
+               v => v.ToDateTime(TimeOnly.MinValue), 
+               v => DateOnly.FromDateTime(v)        
+           );
+
             base.OnModelCreating(builder);
             // Customize the ASP.NET Identity model and override the defaults if needed.
             // For example, you can rename the ASP.NET Identity table names and more.
@@ -234,6 +253,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", "dbo");
             builder.Entity<EmployeeFamilyIdentificationProof>().ToTable("EmployeeFamilyIdentificationProofs", "dbo");
             builder.Entity<PfPreviousEmployeeDetail>().ToTable("PfPreviousEmployeeDetails", "dbo");
+            builder.Entity<AttendenceSource>().ToTable("AttendenceSources", "dbo");
+            builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", "dbo");
 
 
 
@@ -251,8 +272,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-
+           
 
 
 

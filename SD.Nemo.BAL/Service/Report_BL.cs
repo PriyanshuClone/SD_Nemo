@@ -150,6 +150,153 @@ namespace SD.Nemo.BAL.Service
             return salaryEmployeeDetailsFieldDtos;
         }
 
+        public async Task<List<Employeeform11DetailsDto>> GetForm11ReportsDetailsAsync(Guid branchId, string month)
+        {
+            var employees = await _Report_DL.GetForm11ReportsDetailsAsync(branchId, month);
+
+            if (employees == null || !employees.Any())
+            {
+                throw new Exception("No Records found");
+            }
+
+            var employeeDetailsDTO = new List<Employeeform11DetailsDto>();
+
+            foreach (var employee in employees)
+            {
+                var pfPreviousDetail = employee.PfPreviousEmployeeDetails?.FirstOrDefault();
+                var educationDetail = employee.EmployeeEducationDetails?.FirstOrDefault();
+
+                var dto = new Employeeform11DetailsDto
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}",
+                    FamilyDetails = employee.EmployeeFamilyDetails
+                        .Select(f => new FamilyMemberDTO
+                        {
+                            MemberName = f.MemberName,
+                            Relation = f.MemberRelation
+                        }).ToList(),
+                    DateOfJoining = employee.DateOfJoining ?? null,
+                    DateOfBirth = employee.EmployeePersonalDetails.FirstOrDefault()?.EmployeeDob ?? "N/A",
+                    Gender = employee.EmployeePersonalDetails.FirstOrDefault()?.GenderId ?? "Not Specified",
+                    MaritalStatus = employee.EmployeePersonalDetails.FirstOrDefault()?.MaritalStatus ?? "Not Specified",
+                    Email = employee.EmployeeContactDetails.FirstOrDefault()?.PersonalEmailId ?? "Not Provided",
+                    MobileNumber = employee.EmployeeContactDetails.FirstOrDefault()?.PrimaryMobileNo ?? "Not Provided",
+                    PanNumber = employee.EmployeeStatutoryIdentityNo.FirstOrDefault()?.EmployeePanno ?? "Not Provided",
+                    PFNumber = employee.EmployeeStatutoryIdentityNo.FirstOrDefault()?.EmployeePfno ?? "Not Provided",
+                    UANNumber = employee.EmployeeStatutoryIdentityNo.FirstOrDefault()?.EmployeeUanno ?? "Not Provided",
+                    BankAccountNumber = employee.EmployeeBankDetails.FirstOrDefault()?.AccountNumber ?? "Not Provided",
+                    IFSCCode = employee.EmployeeBankDetails.FirstOrDefault()?.Ifsccode ?? "Not Provided",
+                    BranchName = employee.CompanyBranch?.CompanyBranchName ?? "Branch Not Available",
+                    BranchId = branchId,
+                    Month = month,
+                    PfPreviousEmployeeDetailId = pfPreviousDetail?.PfPreviousEmployeeDetailId ?? Guid.Empty,
+                    CompanyName = pfPreviousDetail?.CompanyName ?? "Not Provided",
+                    PreviousEmployerUAN = pfPreviousDetail?.UANnumber ?? "Not Provided",
+                    PreviousEmployerJoiningDate = pfPreviousDetail?.DateOfJoining,
+                    PreviousEmployerExitDate = pfPreviousDetail?.DateOfExit,
+                    EPFApplicable = pfPreviousDetail?.IsEPFapplicable,
+                    EmployeeEducationDetailsId = educationDetail?.EmployeeEducationDetailsId ?? Guid.Empty,
+                    EmployeeQualification = educationDetail?.EmployeeQualification ?? "Not Provided",
+                    EmployeeYearOfPassing = educationDetail?.EmployeeYearOfPassing,
+                    EmployeeBoardOrUniversity = educationDetail?.EmployeeBoardOrUniversity ?? "Not Provided",
+                    EmployeePercentageSecured = educationDetail?.EmployeePercentageSecured ?? 0,
+                    EmployeeCgpasecured = educationDetail?.EmployeeCgpasecured ?? 0,
+                    EmployeeCertificateImage = educationDetail?.EmployeeCertificateImage ?? "No Image Available",
+                    EmployeeMarksheetImage = educationDetail?.EmployeeMarksheetImage ?? "No Image Available",
+
+                };
+
+                employeeDetailsDTO.Add(dto);
+            }
+
+            return employeeDetailsDTO;
+        }
+
+        public async Task<Form3AReportDto> GetForm3AReportsdetailasync(Guid EmployeeId)
+        {
+            var actionName = nameof(GetForm3AReportsdetailasync);
+
+            try
+            {
+                var employee = await _Report_DL.GetForm3AReportsdetailasync(EmployeeId);
+                if (employee == null)
+                {
+                    throw new Exception("No Record found");
+                }
+
+                var salary = employee.Salaries.FirstOrDefault();
+                var form3AReportDto = new Form3AReportDto
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}",
+                    PFNumber = employee.EmployeeStatutoryIdentityNo.FirstOrDefault()?.EmployeePfno ?? "Not Provided",
+                    UANNumber = employee.EmployeeStatutoryIdentityNo.FirstOrDefault()?.EmployeeUanno ?? "Not Provided",
+                    CompanyBranchName = employee.CompanyBranch?.CompanyBranchName ?? "Branch Not Available",
+                    CompanyBranchId = employee.CompanyBranchId,
+                    SalaryMonth = salary?.Month ?? "Not Available",
+                    TotalSalaryAmount = salary?.SalaryDetails.Sum(sd => sd.Amount) ?? 0,
+                };
+                form3AReportDto.FamilyDetails = new List<FamilyMembersDTO>();
+                foreach (var family in employee.EmployeeFamilyDetails)
+                {
+                    form3AReportDto.FamilyDetails.Add(new FamilyMembersDTO
+                    {
+                        MemberName = family.MemberName,
+                        Relation = family.MemberRelation
+                    });
+                }
+
+                form3AReportDto.SalaryDetails = new List<SalaryDetailDTO>();
+                if (salary != null)
+                {
+                    foreach (var sd in salary.SalaryDetails)
+                    {
+                        var salaryDetailDto = new SalaryDetailDTO
+                        {
+                            SalaryDetailId = sd.SalaryDetailId,
+                            Amount = sd.Amount,
+                            PayHeadId = sd.PayHeadId,
+                            PayHeadName = sd.PayHead.PayHeadName,
+                            PayHeadDisplayName = sd.PayHead.PayHeadDisplayName,
+                            PayHeadFrequency = sd.PayHead.PayHeadFrequency,
+                            PayHeadType = sd.PayHead.PayHeadType,
+                            EligibilityMaxSalaryLimit = sd.PayHead.EligibilityMaxSalaryLimit,
+                            EligibilityMinSalaryLimit = sd.PayHead.EligibilityMinSalaryLimit,
+                            MinSalaryAmt = sd.PayHead.MinSalaryAmt,
+                            MaxSalaryAmt = sd.PayHead.MaxSalaryAmt,
+                            PayHeadMaxAmount = sd.PayHead.PayHeadMaxAmount,
+                            IsIncludeInCTC = sd.PayHead.IsIncludeInCTC,
+                            IsOverrideAtCompanyLevel = sd.PayHead.IsOverrideAtCompanyLevel,
+                            PayHeadMaxSalaryAmountAsPerCompany = sd.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
+                            IsOverrideAtEmployeeLevel = sd.PayHead.IsOverrideAtEmployeeLevel,
+                            PayHeadMaxSalaryAmountEmployee = sd.PayHead.PayHeadMaxSalaryAmountEmployee,
+                            PayHeadDetails = new List<PayHeadDetailDTO>()
+                        };
+
+                        foreach (var phd in sd.PayHead.PayHeadDetails)
+                        {
+                            salaryDetailDto.PayHeadDetails.Add(new PayHeadDetailDTO
+                            {
+                                PayHeadDetailId = phd.PayHeadDetailId,
+                                CalculationType = phd.CalculationType,
+                                PayHeadValue = phd.PayHeadValue
+                            });
+                        }
+
+                        form3AReportDto.SalaryDetails.Add(salaryDetailDto);
+                    }
+                }
+                return form3AReportDto;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+
+
         //int? ContributionRate,
         //ContributionRate,
 

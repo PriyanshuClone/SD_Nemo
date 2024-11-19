@@ -231,12 +231,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
-
-        
-
-
         public async Task<List<Salary>> EpfReport(string? EstablishmentID,  string AttendanceMonth)
         {
             return await _SD_NemoDbContext.Salaries
@@ -251,6 +245,46 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(Sd => Sd.SalaryDetails)
                     .AsNoTracking()
                 .ToListAsync();
+        }
+
+
+
+        public async Task<List<EmployeeBasicDetail>> GetForm11ReportsDetailsAsync(Guid branchId, string month)
+        {
+            var form11EmployeeBasicDetails = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.EmployeeFamilyDetails)
+                .Include(e => e.EmployeePersonalDetails)
+                .Include(e => e.EmployeeContactDetails)
+                .Include(e => e.EmployeeStatutoryIdentityNo)
+                .Include(e => e.EmployeeBankDetails)
+                .Include(e => e.CompanyBranch)
+                .Include(e => e.Salaries)
+                .Include(e => e.EmployeeEducationDetails)
+                .Include(e => e.PfPreviousEmployeeDetails)
+                .Where(e => e.CompanyBranchId == branchId &&
+                            e.Salaries.Any(s => s.Month == month))
+                .ToListAsync();
+
+            return form11EmployeeBasicDetails;
+        }
+
+
+
+        public async Task<EmployeeBasicDetail> GetForm3AReportsdetailasync(Guid EmployeeId)
+        {
+            var form3Aemployeebasicdetail = await _SD_NemoDbContext.EmployeeBasicDetails
+              .Include(e => e.EmployeeFamilyDetails)
+            .Include(e => e.EmployeePersonalDetails)
+            .Include(e => e.EmployeeStatutoryIdentityNo)
+            .Include(e => e.EmployeeBankDetails)
+            .Include(e => e.EmployeeCtcs)
+            .Include(e => e.CompanyBranch)
+            .Include(e => e.Salaries)
+            .ThenInclude(s => s.SalaryDetails)
+            .ThenInclude(sd => sd.PayHead)
+            .ThenInclude(ph => ph.PayHeadDetails)
+            .FirstOrDefaultAsync(e => e.EmployeeId == EmployeeId);
+            return form3Aemployeebasicdetail;
         }
 
 

@@ -36,6 +36,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<Salary>> EpfReport(string? EstablishmentID,  string AttendanceMonth);
 
+        Task<List<EmployeeBasicDetail>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
+        Task<EmployeeBasicDetail> GetForm3AReportsdetailasync(Guid EmployeeId);
+
 
         //int? ContributionRate,
 

@@ -232,7 +232,10 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IMenu_DL, Menu_DL>();
 
 
+            builder.Services.AddTransient<IAttendenceSource_BL, AttendenceSource_BL>();
+            builder.Services.AddTransient<IAttendenceSource_DL, AttendenceSource_DL>();
 
+            
 
 
 

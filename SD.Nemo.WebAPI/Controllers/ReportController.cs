@@ -119,6 +119,38 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("GetForm11ReportDetails")]
+        public async Task<IActionResult> GetForm11ReportDetails(Guid branchId, string month)
+        {
+            try
+            {
+                var employeeDetails = await _Report_BL.GetForm11ReportsDetailsAsync(branchId, month);
+                return Ok(employeeDetails);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+        [HttpGet("GetForm3AReportsdetailasync")]
+        public async Task<IActionResult> GetForm3AReportsdetailasync(Guid EmployeeId)
+        {
+            var actionName = ControllerContext.ActionDescriptor.ActionName;
+            var httpMethod = HttpContext.Request.Method;
+            var fullUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}/api/{ControllerContext.ActionDescriptor.ControllerName}/{actionName}";
+            try
+            {
+                var employeeDetails = await _Report_BL.GetForm3AReportsdetailasync(EmployeeId);
+                return Ok(employeeDetails);
+            }
+            catch (Exception ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+        }
+
 
 
         //int? ContributionRate

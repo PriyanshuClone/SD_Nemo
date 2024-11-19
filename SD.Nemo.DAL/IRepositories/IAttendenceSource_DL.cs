@@ -1,0 +1,40 @@
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.IRepositories
+{
+    public interface IAttendenceSource_DL
+    {
+        Task AddAttendenceAsync(AttendenceSource attendence);
+        Task<IEnumerable<AttendenceSource>> GetAttendencesAsync();
+        Task<AttendenceSource> GetAttendenceByIdAsync(Guid id);
+        Task UpdateAttendenceAsync(AttendenceSource attendence);
+        Task DeleteAttendenceAsync(Guid id);
+
+        //EmployeeMovement DAl interface---
+        Task CreateMovementAsync(EmployeeMovement movement);
+
+        Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
+        Task<List<EmployeeMovement>> GetAllMovementsAsync();
+
+        Task<List<EmployeeMovement>> EmployeeMovemenetRegister();
+
+
+        //Employee Daily Summary
+        Task<List<EmployeeMovement>>EmployeeDailySummary();
+
+        //Holiday Master
+        Task AddholidayMaster(HolidayMaster master);
+        Task<HolidayMaster> GetAllmasterbyid(Guid id);
+        Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync();
+        Task UpdateHolidayMasterAsync(HolidayMaster master);
+        Task DeleteholidayMaster(Guid id);
+
+
+    }
+}

@@ -1,0 +1,26 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Models
+{
+    public class AttendenceSource
+    {
+        [Key]
+        public Guid SourceID { get; set; }
+        [Required]
+        [MaxLength(100)]
+        public string Name { get; set; }
+        [Required]
+        [MaxLength(50)]
+        public string Type { get; set; }
+        [Required]
+        [MaxLength(100)]
+        public string Location { get; set; }
+
+        public virtual ICollection<EmployeeMovement> EmployeeMovements { get; set; }
+    }
+}

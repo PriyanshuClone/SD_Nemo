@@ -1,0 +1,136 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Data;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Repositories
+{
+    public class AttendenceSource_DL : IAttendenceSource_DL
+    {
+        private readonly SD_NemoDbContext _context;
+
+        public AttendenceSource_DL(SD_NemoDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task AddAttendenceAsync(AttendenceSource attendence)
+        {
+            await _context.AttendenceSources.AddAsync(attendence);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAttendenceAsync(Guid id)
+        {
+            var attendence = await _context.AttendenceSources.FindAsync(id);
+            if (attendence != null)
+            {
+                _context.AttendenceSources.Remove(attendence);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<AttendenceSource> GetAttendenceByIdAsync(Guid id)
+        {
+            return await _context.AttendenceSources.FindAsync(id);
+        }
+
+        public async Task<IEnumerable<AttendenceSource>> GetAttendencesAsync()
+        {
+            return await _context.AttendenceSources.ToListAsync();
+        }
+
+        public async Task UpdateAttendenceAsync(AttendenceSource attendence)
+        {
+            _context.AttendenceSources.Update(attendence);
+            await _context.SaveChangesAsync();
+        }
+
+        ///EmployeeMovement DAL Code ---------
+
+        public async Task CreateMovementAsync(EmployeeMovement movement)
+        {
+            await _context.EmployeeMovements.AddAsync(movement);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _context.EmployeeMovements
+                                 .Where(em => em.EmployeeId == employeeId)
+                                 .Include(em => em.EmployeeBasicDetails)
+                                 .ToListAsync();
+        }
+
+        public async Task<List<EmployeeMovement>> GetAllMovementsAsync()
+        {
+            return await _context.EmployeeMovements
+                                        .Include(em => em.EmployeeBasicDetails)
+                                        .Include(em => em.AttendanceSources)
+                                        .ToListAsync();
+        }
+
+        //Employee movement Register
+        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
+        {
+            return await _context.EmployeeMovements
+                                       .Include(em => em.EmployeeBasicDetails)
+                                       .Include(em => em.AttendanceSources)
+                                       .ToListAsync();
+        }
+
+        //Employee Daily Summary
+        public  async Task<List<EmployeeMovement>> EmployeeDailySummary()
+        {
+            var Employee =await _context.EmployeeMovements
+                                       .Include(em => em.EmployeeBasicDetails)
+                                       .Include(em => em.AttendanceSources)
+                                       .ToListAsync();
+            return Employee;
+        }
+
+
+        //////// Holiday Master  
+        public async Task AddholidayMaster(HolidayMaster master)
+        {
+            await _context.HolidayMasters.AddAsync(master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<HolidayMaster> GetAllmasterbyid(Guid id)
+        {
+            return await _context.HolidayMasters.FindAsync(id);
+        }
+
+        public async Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync()
+        {
+            return await _context.HolidayMasters.ToListAsync();
+        }
+
+        public async Task UpdateHolidayMasterAsync(HolidayMaster master)
+        {
+            _context.HolidayMasters.Update(master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteholidayMaster(Guid id)
+        {
+            var master = await _context.HolidayMasters.FindAsync(id);
+            if (master != null)
+            {
+                _context.HolidayMasters.Remove(master);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+
+
+
+    }
+}
