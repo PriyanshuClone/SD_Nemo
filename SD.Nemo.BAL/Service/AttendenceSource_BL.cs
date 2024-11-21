@@ -8,6 +8,7 @@ using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -237,14 +238,42 @@ namespace SD.Nemo.BAL.Service
             {
                 return;
             }
+           
             _mapper.Map(holidatmasterdto, Master);
 
             await _attendence.UpdateHolidayMasterAsync(Master);
         }
+
+
         public async Task DeleteholidayMaster(Guid id)
         {
             await _attendence.DeleteholidayMaster(id);
         }
+
+        //RegularizationType master
+        public async Task AddRegularizationTypeMaster(RegularizationTypeMasterDto Requestdto)
+        {
+            var Master = _mapper.Map<RegularizationTypeMaster>(Requestdto);
+            await _attendence.AddRegularizationTypeMaster(Master);
+        }
+
+        public async Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster()
+        {
+            var movements = await _attendence.GetRegularizationTypeMaster();
+            return _mapper.Map<List<RegularizationTypeMasterDto>>(movements);
+        }
+
+
+
+
+        //AttendanceRegularizationRequests
+        public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto)
+        {
+            var Master = _mapper.Map<AttendanceRegularizationRequest>(Requestdto);
+            await _attendence.AddRegularizationRequest(Master);
+        }
+
+
 
 
 

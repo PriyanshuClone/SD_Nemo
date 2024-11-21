@@ -104,27 +104,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationProofs { get; set; }
         public DbSet<PfPreviousEmployeeDetail> PfPreviousEmployeeDetails { get; set; }
 
-
-
-
-
-
-
-
-
-
-
-
         public DbSet<EmployeeReport> EmployeeReports { get; set; } // This will be mapped to the view
-
-
-
-
-
-
-
-
-
 
         public DbSet<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
         public DbSet<EmployeeCtc> EmployeeCtcs { get; set; }
@@ -142,10 +122,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ItRentalIncome> ItRentalIncomes { get; set; }
         public DbSet<EmployeeMovement> EmployeeMovements { get; set; }  
         public DbSet<HolidayMaster>HolidayMasters { get; set; } 
-
-
-
-
+        public DbSet<AttendanceRegularizationRequest> AttendanceRegularizationRequests { get; set; }
+        public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }  
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -157,6 +135,15 @@ namespace SD.Nemo.DAL.Data
                v => v.ToDateTime(TimeOnly.MinValue), 
                v => DateOnly.FromDateTime(v)        
            );
+
+         //  builder.Entity<AttendanceRegularizationRequest>()
+         //.Property(h => h.DateOfRegularization)
+         //.HasConversion(
+         //    v => v.ToDateTime(TimeOnly.MinValue),
+         //    v => DateOnly.FromDateTime(v)
+         //);
+
+
 
             base.OnModelCreating(builder);
             // Customize the ASP.NET Identity model and override the defaults if needed.

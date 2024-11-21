@@ -35,6 +35,13 @@ namespace SD.Nemo.DAL.IRepositories
         Task UpdateHolidayMasterAsync(HolidayMaster master);
         Task DeleteholidayMaster(Guid id);
 
+        //Regularization Type Master
+        Task AddRegularizationTypeMaster(RegularizationTypeMaster master);
+        Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster();
+
+        //// Regularization attendence
+        Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
+
 
     }
 }

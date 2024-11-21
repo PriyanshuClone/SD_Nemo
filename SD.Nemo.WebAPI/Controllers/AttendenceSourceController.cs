@@ -80,7 +80,7 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 await _attendenceSource_BL.CreateMovementAsync(movementDto);
-                return Ok("Movement created successfully.");
+                return new JsonResult(new { Message = "Movement created successfully." });
             }
             catch (Exception ex)
             {
@@ -225,16 +225,54 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.DeleteholidayMaster(id);
             return NoContent();
         }
+        //RegularizationtypeMaster
+
+        [HttpPost("AddRegularizationTypeMaster")]
+        public async Task<IActionResult> AddRegularizationTypeMaster([FromBody] RegularizationTypeMasterDto requestDto)
+        {
+            if (requestDto == null)
+                return BadRequest("Invalid data.");
+
+            await _attendenceSource_BL.AddRegularizationTypeMaster(requestDto);
+            return Ok(requestDto);
+            
+        }
+
+       
+        [HttpGet("GetRegularizationTypeMaster")]
+        public async Task<IActionResult> GetRegularizationTypeMaster()
+        {
+            var regularizationTypes = await _attendenceSource_BL.GetRegularizationTypeMaster();
+
+            if (regularizationTypes == null || regularizationTypes.Count == 0)
+                return NotFound("No Regularization Type Masters found.");
+
+            return Ok(regularizationTypes);
+        }
 
 
+
+
+        //Attendence RegularizationRequest
+
+        [HttpPost("CreateAttendenceRegularizationRequest")]
+        public async Task<ActionResult> AddRegularizationRequest([FromBody] AttendanceRegularizationRequestsDto requestDto)
+        {
+            if (requestDto == null)
+            {
+                return BadRequest("Attendance data is null.");
+            }
+            await _attendenceSource_BL.AddRegularizationRequest(requestDto);
+            return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
+        }
 
 
     }
 
-   
 
 
-    
+
+
 
 
 }
