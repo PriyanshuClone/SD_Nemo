@@ -35,5 +35,13 @@ namespace SD.Nemo.BAL.IService
         Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();
         Task UpdateHolidayMasterAsync(Guid id, HolidayMasterDto holidatmasterdto);
         Task DeleteholidayMaster(Guid id);
+
+        //RegularizationTypeMaster
+        Task AddRegularizationTypeMaster(RegularizationTypeMasterDto Requestdto);
+        Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster();
+
+
+        /////AddRegularizationRequest
+        Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto);
     }
 }

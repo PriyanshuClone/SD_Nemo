@@ -12,9 +12,12 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
+using Serilog.Events;
+using Serilog;
 using System.Text;
 using System.Text.Json.Serialization;
 using WebApi.Authorization;
+using SD.Nemo.WebAPI.Centralization;
 
 namespace SD.Nemo.WebAPI
 {
@@ -61,6 +64,16 @@ namespace SD.Nemo.WebAPI
             {
                 mc.AddProfile(new MappingProfile());
             });
+
+            builder.Host.UseSerilog();
+            Log.Logger = new LoggerConfiguration()
+                 .MinimumLevel.Information()
+                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                 .Enrich.FromLogContext()
+                 .CreateLogger();
+            // Applying Serilog as the  logging providers for the application
+            
+
 
 
             IMapper mapper = mappingConfig.CreateMapper();
@@ -279,6 +292,7 @@ namespace SD.Nemo.WebAPI
             app.UseAuthentication();
 
             app.UseAuthorization();
+            app.UseMiddleware<RequestLoggingMiddleware>();
 
             // custom jwt auth middleware
             app.UseMiddleware<JwtMiddleware>();

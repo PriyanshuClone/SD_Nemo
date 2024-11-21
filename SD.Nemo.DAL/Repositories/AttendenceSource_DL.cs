@@ -129,8 +129,31 @@ namespace SD.Nemo.DAL.Repositories
             }
         }
 
+        //RegularizationType Master
+
+        public async Task AddRegularizationTypeMaster(RegularizationTypeMaster master)
+        {
+            await _context.RegularizationTypeMasters.AddAsync(master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster()
+        {
+            var master = await _context.RegularizationTypeMasters
+                                       .Include(em => em.EmployeeBasicDetails)                                     
+                                       .ToListAsync();
+            return master;  
+        }
 
 
+
+        //AttendanceRegularizationRequest
+
+        public async Task AddRegularizationRequest(AttendanceRegularizationRequest Request)
+        {
+            await _context.AttendanceRegularizationRequests.AddAsync(Request);
+            await _context.SaveChangesAsync();
+        }
 
     }
 }

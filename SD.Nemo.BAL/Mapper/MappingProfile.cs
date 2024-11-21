@@ -170,6 +170,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<HolidayMaster, HolidayMasterDto>();
             CreateMap<HolidayMasterDto, HolidayMaster>();
 
+            CreateMap<AttendanceRegularizationRequest, AttendanceRegularizationRequestsDto>();
+            CreateMap<AttendanceRegularizationRequestsDto, AttendanceRegularizationRequest>();
+
+            CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
+            CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
 
             //----------------------
 
