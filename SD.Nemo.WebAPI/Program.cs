@@ -12,8 +12,6 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
-
-using SD.Nemo.WebAPI.Logging_Centralization;
 using Serilog;
 using Serilog.Events;
 
@@ -307,7 +305,8 @@ namespace SD.Nemo.WebAPI
             app.UseMiddleware<RequestLoggingMiddleware>();
 
 
-            app.UseMiddleware<RequestLoggingMiddleware>(); // Serilog middleware
+            
+
             // custom jwt auth middleware
             app.UseMiddleware<JwtMiddleware>();
 
