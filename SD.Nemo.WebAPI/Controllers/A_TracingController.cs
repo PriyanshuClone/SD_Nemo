@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Serilog;
 using Serilog.Events;
+using Serilog;
+
 
 namespace SD.Nemo.WebAPI.Controllers
 {

@@ -26,7 +26,9 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="7.0.0" />
     <PackageReference Include="Portable.BouncyCastle" Version="1.9.0" />
-    <PackageReference Include="Serilog.AspNetCore" Version="6.0.0" />
+
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+
   </ItemGroup>
 
 </Project>

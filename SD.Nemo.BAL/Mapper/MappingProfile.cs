@@ -501,6 +501,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<MenuMasterDto, MenuMaster>();
             CreateMap<MenuMaster,MenuMasterDto>();
 
+            CreateMap<MenuRoleMappingDto, MenuRoleMapping>();
+            CreateMap<MenuRoleMapping, MenuRoleMappingDto>();
+
             CreateMap<RoleMasterDto, DAL.Models.RoleMaster>();
             CreateMap<DAL.Models.RoleMaster, RoleMasterDto>();
 
