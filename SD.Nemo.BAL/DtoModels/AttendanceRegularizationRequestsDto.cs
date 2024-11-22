@@ -12,6 +12,8 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid RegularizationRequestId { get; set; }
         public Guid EmployeeId { get; set; }
+        public Guid RegularizationTypeId { get; set; }
+
         public DateTime DateOfRegularization { get; set; }
   
         public string RegularizationTypeName { get; set; }
@@ -20,6 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string Time { get; set; }
 
         public string ReasonForRegularization { get; set; }
+        public int Status { get; set; }
 
     }
 }

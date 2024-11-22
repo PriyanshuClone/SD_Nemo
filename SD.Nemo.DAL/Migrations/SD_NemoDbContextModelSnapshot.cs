@@ -2974,9 +2974,15 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("RegularizationTypeId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("RegularizationTypeName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<string>("Time")
                         .IsRequired()
@@ -2985,6 +2991,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("RegularizationRequestId");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("RegularizationTypeId");
 
                     b.ToTable("AttendanceRegularizationRequests");
                 });
@@ -4930,7 +4938,15 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD.Nemo.DAL.Models.RegularizationTypeMaster", "RegularizationTypeMasters")
+                        .WithMany()
+                        .HasForeignKey("RegularizationTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("EmployeeBasicDetails");
+
+                    b.Navigation("RegularizationTypeMasters");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRule", b =>
