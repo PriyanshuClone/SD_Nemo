@@ -3885,6 +3885,27 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("RegularizationTypeMasters");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimburshmentMaster", b =>
+                {
+                    b.Property<Guid>("ReimburshmentMasterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ReimburshmentMasterId");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReimburshmentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReimburshmentMasterId");
+
+                    b.ToTable("ReimburshmentMasters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.RoleMaster", b =>
                 {
                     b.Property<Guid>("RoleID")
