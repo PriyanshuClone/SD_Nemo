@@ -39,6 +39,9 @@ namespace SD_Nemo_API.Data
         public Guid EmployeeId { get; set; }
         [Required]
         public string? EmployeeCode { get; set; }
+
+        public string? PayCode { get; set; }
+
         //public Guid? GuidUserId { get; set; }
         public Guid DesignationId { get; set; }
         [ForeignKey(nameof(DesignationId))]
