@@ -18,6 +18,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
         [HttpPost]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -29,6 +30,7 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
             return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
         }
+
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
@@ -116,22 +118,14 @@ namespace SD.Nemo.WebAPI.Controllers
         ///GEtAllMovement
 
         [HttpGet("GetAllMovements")]
-        public async Task<IActionResult> GetAllMovementsAsync()
+        
+        public async Task<ActionResult<IEnumerable<EmployeeMovementDto>>> GetAllMovementsAsync()
         {
-            try
-            {
-                List<EmployeeMovementDto> movements = await _attendenceSource_BL.GetAllMovementsAsync();
-                if (movements == null || movements.Count == 0)
-                {
-                    return NotFound("No movements found.");
-                }
-                return Ok(movements);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
+            var movements = await _attendenceSource_BL.GetAllMovementsAsync();
+            return Ok(movements);
         }
+
+
 
         //GetEmployeeRegisterMovements
 
@@ -173,7 +167,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
-
 
         // Employee master
 
@@ -225,8 +218,8 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.DeleteholidayMaster(id);
             return NoContent();
         }
-        //RegularizationtypeMaster
 
+        //RegularizationtypeMaster
         [HttpPost("AddRegularizationTypeMaster")]
         public async Task<IActionResult> AddRegularizationTypeMaster([FromBody] RegularizationTypeMasterDto requestDto)
         {
@@ -243,10 +236,6 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetRegularizationTypeMaster()
         {
             var regularizationTypes = await _attendenceSource_BL.GetRegularizationTypeMaster();
-
-            if (regularizationTypes == null || regularizationTypes.Count == 0)
-                return NotFound("No Regularization Type Masters found.");
-
             return Ok(regularizationTypes);
         }
 

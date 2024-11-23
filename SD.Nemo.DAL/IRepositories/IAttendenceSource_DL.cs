@@ -42,6 +42,7 @@ namespace SD.Nemo.DAL.IRepositories
         //// Regularization attendence
         Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
 
+        
 
     }
 }
