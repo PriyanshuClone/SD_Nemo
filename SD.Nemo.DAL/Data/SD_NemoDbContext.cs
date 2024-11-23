@@ -123,7 +123,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeMovement> EmployeeMovements { get; set; }  
         public DbSet<HolidayMaster>HolidayMasters { get; set; } 
         public DbSet<AttendanceRegularizationRequest> AttendanceRegularizationRequests { get; set; }
-        public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }  
+        public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }
+        public DbSet<ReimburshmentMaster> ReimburshmentMasters { get; set; }
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -242,6 +244,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<PfPreviousEmployeeDetail>().ToTable("PfPreviousEmployeeDetails", "dbo");
             builder.Entity<AttendenceSource>().ToTable("AttendenceSources", "dbo");
             builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", "dbo");
+            builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", "dbo");
+
 
 
 
