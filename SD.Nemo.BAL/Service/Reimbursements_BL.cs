@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -132,5 +133,62 @@ namespace SD.Nemo.BAL.Service
             var EmployeeReimbursementToDelete = await _reimbursements_DL.DeleteEmployeeReimbursement(GuidEmployeeReimbursementsId);
             return EmployeeReimbursementToDelete != null;
         }
+
+
+        //Reimburshment Master APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementMaster(ReimburshmentMasterDto UserForReimbursement)
+        {
+            var tblReimbursement = _mapper.Map<ReimburshmentMaster>(UserForReimbursement);
+            var result = await _reimbursements_DL.CreateReimbursementMaster(tblReimbursement);
+            EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
+            {
+                tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+            }
+            else
+            {
+                tblemployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblemployeeReimbursementResponseDto;
+        }
+
+        public List<ReimburshmentMasterDto> ReimbursementMasterList()
+        {
+            List<ReimburshmentMaster> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementMasterList();
+            List<ReimburshmentMasterDto> reimburshmentMasterDtos = _mapper.Map<List<ReimburshmentMasterDto>>(EmployeeReimbursementfromdb);
+            return reimburshmentMasterDtos;
+        }
+
+        public async Task<ReimburshmentMasterDto> ReimbursementMasterById(Guid GuidReimbursementsId)
+        {
+            var employeeReimbursement = await _reimbursements_DL.ReimbursementMasterById(GuidReimbursementsId);
+            ReimburshmentMasterDto reimburshmentMasterDto = _mapper.Map<ReimburshmentMasterDto>(employeeReimbursement);
+            return reimburshmentMasterDto;
+        }
+
+        public async Task<EmployeeReimbursementResponseDto> ReimbursementMasterUpdate(ReimburshmentMasterDto UserForReimbursement)
+        {
+            ReimburshmentMaster reimburshmentMaster = _mapper.Map<ReimburshmentMaster>(UserForReimbursement);
+
+            var result = await _reimbursements_DL.ReimbursementMasterUpdate(reimburshmentMaster);
+            EmployeeReimbursementResponseDto tblEmployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
+            {
+                tblEmployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+            }
+            else
+            {
+                tblEmployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblEmployeeReimbursementResponseDto;
+        }
+
+        public async Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId)
+        {
+            var ReimbursementToDelete = await _reimbursements_DL.DeleteReimbursementMaster(GuidReimbursementsId);
+            return ReimbursementToDelete != null;
+        }
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,5 +32,19 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeReimbursement> EmployeeReimbursementUpdate(EmployeeReimbursement employeeReimbursements);
 
         Task<bool> DeleteEmployeeReimbursement(Guid GuidEmployeeReimbursementsId);
+
+        //Reimburshment Master APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+
+        Task<ReimburshmentMaster> CreateReimbursementMaster(ReimburshmentMaster reimburshmentMaster);
+
+        List<ReimburshmentMaster> ReimbursementMasterList();
+
+        Task<ReimburshmentMaster> ReimbursementMasterById(Guid GuidReimbursementsId);
+
+        Task<ReimburshmentMaster> ReimbursementMasterUpdate(ReimburshmentMaster reimburshmentMaster);
+
+        Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId);
+
     }
 }

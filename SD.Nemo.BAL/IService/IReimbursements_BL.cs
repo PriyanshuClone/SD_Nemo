@@ -31,5 +31,20 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeReimbursementResponseDto> EmployeeReimbursementUpdate(EmployeeReimbursementRequestDto UserForEmployeeReimbursement);
 
         Task<bool> DeleteEmployeeReimbursement(Guid GuidEmployeeReimbursementsId);
+
+        //Reimburshment Master APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+
+        Task<EmployeeReimbursementResponseDto> CreateReimbursementMaster(ReimburshmentMasterDto reimburshmentMasterDto);
+
+        List<ReimburshmentMasterDto> ReimbursementMasterList();
+
+        Task<ReimburshmentMasterDto> ReimbursementMasterById(Guid GuidReimbursementsId);
+
+        Task<EmployeeReimbursementResponseDto> ReimbursementMasterUpdate(ReimburshmentMasterDto reimburshmentMasterDto);
+
+        Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId);
+
+
     }
 }
