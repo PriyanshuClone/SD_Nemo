@@ -125,6 +125,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<AttendanceRegularizationRequest> AttendanceRegularizationRequests { get; set; }
         public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }
         public DbSet<ReimburshmentMaster> ReimburshmentMasters { get; set; }
+        public DbSet<ReimburshmentLimits> ReimburshmentLimits { get; set; }
+
 
 
 
@@ -245,6 +247,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<AttendenceSource>().ToTable("AttendenceSources", "dbo");
             builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", "dbo");
             builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", "dbo");
+            builder.Entity<ReimburshmentLimits>().ToTable("ReimburshmentLimits", "dbo");
+
 
 
 
