@@ -119,5 +119,65 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return employeeReimbursementToDelete;
         }
+
+
+        //Reimburshment Master APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+
+
+
+        [HttpPost("CreateReimbursementMaster")]
+        public async Task<IActionResult> CreateReimbursementMaster([FromBody] ReimburshmentMasterDto reimburshmentMasterDto)
+        {
+            if (reimburshmentMasterDto == null || !ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var result = await _reimbursements_BL.CreateReimbursementMaster(reimburshmentMasterDto);
+
+            if (!result.IsSuccessfulTblEmployeeReimbursement)
+            {
+                return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+        }
+
+        [HttpGet("ReimbursementMasterList")]
+        public List<ReimburshmentMasterDto> ReimbursementMasterList()
+        {
+            return _reimbursements_BL.ReimbursementMasterList();
+        }
+
+
+        [HttpGet("ReimbursementMasterById")]
+        public async Task<ActionResult<ReimburshmentMasterDto>> ReimbursementMasterById(Guid GuidReimbursementsId)
+        {
+            var ReimbursementRequestDto = await _reimbursements_BL.ReimbursementMasterById(GuidReimbursementsId);
+            if (ReimbursementRequestDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (ReimbursementRequestDto);
+        }
+
+        [HttpPut("ReimbursementMasterUpdate")]
+        public async Task<ActionResult> ReimbursementMasterUpdate([FromBody] ReimburshmentMasterDto reimburshmentMasterDto)
+        {
+            await _reimbursements_BL.ReimbursementMasterUpdate(reimburshmentMasterDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteReimbursementMaster")]
+        public async Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId)
+        {
+            var ReimbursementToDelete = await _reimbursements_BL.DeleteReimbursementMaster(GuidReimbursementsId);
+
+            return ReimbursementToDelete;
+        }
+
+
+
     }
 }

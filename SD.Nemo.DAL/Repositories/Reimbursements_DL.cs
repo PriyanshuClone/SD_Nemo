@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
+
 //using SD.Nemo.DAL.Migrations;
 using SD_Nemo_API.Data;
 using System;
@@ -87,5 +89,45 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+        //Reimburshment Master APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+        public async Task<ReimburshmentMaster> CreateReimbursementMaster(ReimburshmentMaster reimburshmentMaster)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(reimburshmentMaster);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return reimburshmentMaster;
+        }
+
+        public List<ReimburshmentMaster> ReimbursementMasterList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimburshmentMasters.ToList();
+        }
+
+        public async Task<ReimburshmentMaster> ReimbursementMasterById(Guid GuidReimbursementsId)
+        {
+            var result = await _SD_NemoDbContext.ReimburshmentMasters.FindAsync(GuidReimbursementsId);
+            return result;
+        }
+
+        public async Task<ReimburshmentMaster> EmployeeReimbursementUpdate(ReimburshmentMaster reimburshmentMaster)
+        {
+            _SD_NemoDbContext.Entry(reimburshmentMaster).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return reimburshmentMaster;
+        }
+
+        public async Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId)
+        {
+            var ReimbursementsMaster = await _SD_NemoDbContext.ReimburshmentMasters.FirstOrDefaultAsync(x => x. == GuidReimbursementsId);
+            var result = _SD_NemoDbContext.ReimburshmentMasters.Remove(ReimbursementsMaster);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
     }
 }
