@@ -20,6 +20,8 @@ namespace SD.Nemo.DAL.Repositories
             _context = context;
         }
 
+
+        
         public async Task AddAttendenceAsync(AttendenceSource attendence)
         {
             await _context.AttendenceSources.AddAsync(attendence);
@@ -52,7 +54,7 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-        ///EmployeeMovement DAL Code ---------
+        //EmployeeMovement DAL Code ---------
 
         public async Task CreateMovementAsync(EmployeeMovement movement)
         {
@@ -154,6 +156,10 @@ namespace SD.Nemo.DAL.Repositories
             await _context.AttendanceRegularizationRequests.AddAsync(Request);
             await _context.SaveChangesAsync();
         }
+
+
+        
+
 
     }
 }

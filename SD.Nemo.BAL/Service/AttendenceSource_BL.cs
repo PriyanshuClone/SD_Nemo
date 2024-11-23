@@ -28,6 +28,7 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+
         public async Task AddAttendenceAsync(AttendenceSourceDto attendenceDto)
         {
             var attendence = _mapper.Map<AttendenceSource>(attendenceDto);
@@ -145,8 +146,6 @@ namespace SD.Nemo.BAL.Service
                 throw new Exception("An error occurred while retrieving employee movement data.", ex);
             }
         }
-
-
 
         //Employee Daily Summary-----------------------------------------
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary()

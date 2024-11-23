@@ -9,12 +9,13 @@ namespace SD.Nemo.BAL.IService
 {
     public interface IAttendenceSource_BL
     {
+
         Task AddAttendenceAsync(AttendenceSourceDto attendenceDto);
         Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync();
         Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
-
+      
 
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
@@ -43,5 +44,7 @@ namespace SD.Nemo.BAL.IService
 
         /////AddRegularizationRequest
         Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto);
+
+       
     }
 }
