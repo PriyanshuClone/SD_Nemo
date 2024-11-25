@@ -369,6 +369,14 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+
+
+
+
+
+
+
+
         //SalaryFreezing.............x.................x.................x.................................x...................................x....................................x
         public async Task<SalaryFreezing> CreateSalaryFreezing(SalaryFreezing salaryFreezing)
         {
