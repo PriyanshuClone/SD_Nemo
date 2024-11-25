@@ -272,6 +272,11 @@ namespace SD.Nemo.BAL.Service
                                 var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
                                 var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
                                                                                                                                         //  }
+                                                                                                                                        // return await _Salary_DL.UpdateColumnAsync(updateColumnDto.Id, updateColumnDto.NewValue);
+                                var NewValue = balance - employeeLoanRecovery.AmountRecovered;
+                                var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
+
+
                                 salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
                                 var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
 
