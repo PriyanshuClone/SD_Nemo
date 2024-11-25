@@ -137,7 +137,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
                  .Include(Eb => Eb.EmployeeBasicDetail)
-                .Include(E => E.EmployeeLoanDues)
+                .Include(E => E.EmployeeLoanDues).ThenInclude(L => L.EmployeeLoanRecoveries)
                  .Include(L => L.Loan)
 
                 .FirstOrDefaultAsync(x => x.EmployeeLoanPaymentId == guidEmployeeLoanPaymnetId);
