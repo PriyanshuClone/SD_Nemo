@@ -112,7 +112,7 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-        public async Task<ReimburshmentMaster> EmployeeReimbursementUpdate(ReimburshmentMaster reimburshmentMaster)
+        public async Task<ReimburshmentMaster> ReimbursementMasterUpdate(ReimburshmentMaster reimburshmentMaster)
         {
             _SD_NemoDbContext.Entry(reimburshmentMaster).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -122,7 +122,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId)
         {
-            var ReimbursementsMaster = await _SD_NemoDbContext.ReimburshmentMasters.FirstOrDefaultAsync(x => x. == GuidReimbursementsId);
+            var ReimbursementsMaster = await _SD_NemoDbContext.ReimburshmentMasters.FirstOrDefaultAsync(x => x.ReimburshmentMasterId == GuidReimbursementsId);
             var result = _SD_NemoDbContext.ReimburshmentMasters.Remove(ReimbursementsMaster);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
