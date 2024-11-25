@@ -53,6 +53,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId);
 
+        Task<bool> UpdateColumnLoanPayment(Guid id, decimal? newValue);
+
+
 
         //SalaryFreezing...................x.......................x.......................x.......................x.........................x
         Task<SalaryFreezing> CreateSalaryFreezing(SalaryFreezing salaryFreezing);
