@@ -7,10 +7,11 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class TblEmployee : IdentityUser
+    public class Employee : IdentityUser
     {
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
-        //public Guid guidEmployeeId { get; set; }
+
+        public virtual ICollection<EmployeeRole> EmployeeRoles { get; set; }
     }
 }

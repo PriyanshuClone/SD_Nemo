@@ -34,7 +34,7 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
-            builder.Services.AddIdentity<TblEmployee, IdentityRole>()
+            builder.Services.AddIdentity<Employee, IdentityRole>()
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
 

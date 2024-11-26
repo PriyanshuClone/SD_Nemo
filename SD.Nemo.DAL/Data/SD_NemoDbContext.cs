@@ -11,29 +11,21 @@ using System.Reflection.Emit;
 
 namespace SD.Nemo.DAL.Data
 {
-    public class SD_NemoDbContext : IdentityDbContext<TblEmployee>
+    public class SD_NemoDbContext : IdentityDbContext<Employee>
     {
         private string _currentUserEmail;
         public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, IUserResolverService? userService) :base(options)
         {
             _currentUserEmail = !string.IsNullOrEmpty(userService.GetUserEmail()) ? userService.GetUserEmail() : "Anonymous";
         }
-
-
-
-
-        public DbSet<TblEmployee> Employees { get; set; }
-        public DbSet<IdentityRole> Roles { get; set; }
-        public DbSet<IdentityUserRole<string>> EmployeeRoles { get; set; }
+        public DbSet<Employee> Employees { get; set; }
+        public new DbSet<Role> Roles { get; set; }
+        public DbSet<EmployeeRole> EmployeeRoles { get; set; }
         public DbSet<IdentityUserLogin<string>> EmployeeLogins { get; set; }
         public DbSet<IdentityUserClaim<string>> EmployeeClaims { get; set; }
-        public DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
-
+        public new DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<CompanyGroup> CompanyGroups { get; set; }
-
-
         public DbSet<AttendenceSource> AttendenceSources { get; set; }
-
         public DbSet<Company> Companies{ get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
         public DbSet<AddressDetail> AddressDetails { get; set; }
@@ -96,7 +88,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
         public DbSet<EmployeeLoanDue> EmployeeLoanDues { get; set; }
         public DbSet<MenuMaster> MenuMasters { get; set; }
-        public DbSet<RoleMaster> RoleMasters { get; set; }
+       // public DbSet<Role> RoleMasters { get; set; }
         public DbSet<MenuRoleMapping> MenuRoleMappings { get; set; }
         public DbSet<PayHeadSlab> PayHeadSlabs { get; set; }
         public DbSet<PayHeadSlabMapping> PayHeadSlabMappings { get; set; }
@@ -154,9 +146,9 @@ namespace SD.Nemo.DAL.Data
             // For example, you can rename the ASP.NET Identity table names and more.
             // Add your customizations after calling base.OnModelCreating(builder
             // 
-            builder.Entity<TblEmployee>().ToTable("Employees", "dbo");
-            builder.Entity<IdentityRole>().ToTable("Roles", "dbo");
-            builder.Entity<IdentityUserRole<string>>().ToTable("EmployeeRoles");
+            builder.Entity<Employee>().ToTable("Employees", "dbo");
+            builder.Entity<Role>().ToTable("Roles", "dbo");
+            builder.Entity<EmployeeRole>().ToTable("EmployeeRoles");
             builder.Entity<IdentityUserLogin<string>>().ToTable("EmployeeLogins");
             builder.Entity<IdentityUserClaim<string>>().ToTable("EmployeeClaims");
             builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
@@ -237,7 +229,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", "dbo");
             builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", "dbo");
             builder.Entity<MenuMaster>().ToTable("MenuMasters", "dbo");
-            builder.Entity<RoleMaster>().ToTable("RoleMasters", "dbo");
+            builder.Entity<Role>().ToTable("Role", "dbo");
             builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
             builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");

@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.Mapper
     {
         public MappingProfile()
         {
-            CreateMap<RegistrationRequestDto, TblEmployee>()
+            CreateMap<RegistrationRequestDto, Employee>()
                 .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
 
             CreateMap<RolesRequestDto, IdentityRole>();
@@ -504,8 +504,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<MenuRoleMappingDto, MenuRoleMapping>();
             CreateMap<MenuRoleMapping, MenuRoleMappingDto>();
 
-            CreateMap<RoleMasterDto, DAL.Models.RoleMaster>();
-            CreateMap<DAL.Models.RoleMaster, RoleMasterDto>();
+            CreateMap<RoleMasterDto, DAL.Models.Role>();
+            CreateMap<DAL.Models.Role, RoleMasterDto>();
 
             CreateMap<SalaryFreezingDto, SalaryFreezing>();
             CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();

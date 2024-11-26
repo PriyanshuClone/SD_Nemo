@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class RoleMaster
+    public class Role
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -21,5 +21,7 @@ namespace SD.Nemo.DAL.Models
         public string Remarks { get; set; } 
 
         public int Status { get; set; }
+
+        public virtual ICollection<EmployeeRole> EmployeeRoles { get; set; }
     }
 }
