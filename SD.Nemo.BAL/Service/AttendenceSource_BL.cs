@@ -31,8 +31,24 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddAttendenceAsync(AttendenceSourceDto attendenceDto)
         {
+            var isDuplicate = await IsNameDuplicateAsync(attendenceDto.Name);
+
+            if (isDuplicate)
+            {
+                throw new InvalidOperationException(" name already exists.");
+            }
+
             var attendence = _mapper.Map<AttendenceSource>(attendenceDto);
             await _attendence.AddAttendenceAsync(attendence);
+        }
+
+
+        //unique name code
+
+        public async Task<bool> IsNameDuplicateAsync(string name)
+        {
+            var existingAttendence = await _attendence.GetByNameAsync(name);
+            return existingAttendence != null; 
         }
 
         public async Task DeleteAttendenceAsync(Guid id)
@@ -272,9 +288,39 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddRegularizationRequest(Master);
         }
 
+        //AttendenceModuleSetup
+       
 
+        public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
+        {
+            if (dto == null)
+            {
+                throw new ArgumentException("Invalid input data.");
+            }
 
+            var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
+            setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+            {
+                WeeklyOffDay = day
+            }).ToList();
 
+            await _attendence.AddAttendanceSetupAsync(setup);
+        }
+
+        public async Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync()
+        {
+            
+            var setups = await _attendence.GetAllAttendanceSetupsAsync();
+
+            var dtoList = setups.Select(setup =>
+            {
+                var dto = _mapper.Map<AttendanceSetupDto>(setup);
+                dto.WeeklyOffDays = setup.Weeklyoffs.Select(w => w.WeeklyOffDay).ToList();
+                return dto;
+            }).ToList();
+
+            return dtoList;
+        }
 
 
 

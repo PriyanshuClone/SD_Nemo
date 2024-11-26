@@ -176,6 +176,13 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
             CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
 
+            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>();
+            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>();
+
+            CreateMap<Weeklyoff, AttendanceSetupDto>();
+            CreateMap<AttendanceSetupDto, Weeklyoff>();
+
+
             //----------------------
 
 

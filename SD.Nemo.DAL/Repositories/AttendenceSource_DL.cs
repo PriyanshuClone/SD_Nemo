@@ -28,6 +28,13 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<AttendenceSource> GetByNameAsync(string name)
+        {
+            var unique= await _context.AttendenceSources
+                .FirstOrDefaultAsync(a => a.Name == name);
+            return unique;
+        }
+
         public async Task DeleteAttendenceAsync(Guid id)
         {
             var attendence = await _context.AttendenceSources.FindAsync(id);
@@ -148,7 +155,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         //AttendanceRegularizationRequest
 
         public async Task AddRegularizationRequest(AttendanceRegularizationRequest Request)
@@ -157,8 +163,21 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        //AttendencemoduleSetup
 
-        
+        public async Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup)
+        {
+            await _context.AttendenceModuleSetups.AddAsync(setup);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
+        {
+            var setup= await _context.AttendenceModuleSetups
+                .Include(a => a.Weeklyoffs) 
+                .ToListAsync();
+            return setup;
+        }
 
 
     }
