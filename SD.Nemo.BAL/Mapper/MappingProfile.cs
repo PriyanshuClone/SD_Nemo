@@ -521,6 +521,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ReimburshmentMasterDto, ReimburshmentMaster>();
             CreateMap<ReimburshmentMaster, ReimburshmentMasterDto>();
 
+            CreateMap<ReimburshmentLimitsDto, ReimburshmentLimits>();
+            CreateMap<ReimburshmentLimits, ReimburshmentLimitsDto>();
+
 
 
         }

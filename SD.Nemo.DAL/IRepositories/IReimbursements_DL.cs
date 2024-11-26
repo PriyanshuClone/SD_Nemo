@@ -46,5 +46,18 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId);
 
+        //Reimburshment Limit APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+
+        Task<ReimburshmentLimits> CreateReimbursementLimit(ReimburshmentLimits reimburshment);
+
+        List<ReimburshmentLimits> ReimbursementLimitList();
+
+        Task<ReimburshmentLimits> ReimbursementLimitById(Guid GuidReimbursementsLimitId);
+
+        Task<ReimburshmentLimits> ReimbursementLimitUpdate(ReimburshmentLimits reimburshment);
+
+        Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId);
+
     }
 }
