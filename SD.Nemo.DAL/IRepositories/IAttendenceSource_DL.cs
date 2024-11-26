@@ -11,6 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IAttendenceSource_DL
     {
         Task AddAttendenceAsync(AttendenceSource attendence);
+        Task<AttendenceSource> GetByNameAsync(string name); //unique name 
         Task<IEnumerable<AttendenceSource>> GetAttendencesAsync();
         Task<AttendenceSource> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(AttendenceSource attendence);
@@ -42,7 +43,9 @@ namespace SD.Nemo.DAL.IRepositories
         //// Regularization attendence
         Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
 
-        
+        //AttendenceModuleSetup
+        Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
+        Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
 
     }
 }

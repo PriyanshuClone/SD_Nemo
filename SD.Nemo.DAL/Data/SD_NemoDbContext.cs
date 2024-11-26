@@ -127,7 +127,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ReimburshmentMaster> ReimburshmentMasters { get; set; }
         public DbSet<ReimburshmentLimits> ReimburshmentLimits { get; set; }
 
-
+        public DbSet<TblAttendenceModuleSetup> AttendenceModuleSetups { get; set; }
+        public DbSet<Weeklyoff> Weeklyoffs { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -248,6 +249,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", "dbo");
             builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", "dbo");
             builder.Entity<ReimburshmentLimits>().ToTable("ReimburshmentLimits", "dbo");
+            builder.Entity<TblAttendenceModuleSetup>().ToTable("AttendenceModuleSetups", "dbo");
+            builder.Entity<Weeklyoff>().ToTable("Weeklyoffs", "dbo");
+
+        
 
 
 
@@ -260,10 +265,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-
-
-            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
+        builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
 
 
 

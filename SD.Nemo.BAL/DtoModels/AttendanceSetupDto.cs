@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class AttendanceSetupDto
+    {
+        public string WorkWeekStart { get; set; }
+        public string WorkWeekEnd { get; set; }
+        public int FlexibleWeeklyOff { get; set; }
+        public List<string> WeeklyOffDays { get; set; }
+    }
+}

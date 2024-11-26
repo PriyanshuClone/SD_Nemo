@@ -11,6 +11,7 @@ namespace SD.Nemo.BAL.IService
     {
 
         Task AddAttendenceAsync(AttendenceSourceDto attendenceDto);
+        Task<bool> IsNameDuplicateAsync(string name);//unique name 
         Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync();
         Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
@@ -45,6 +46,10 @@ namespace SD.Nemo.BAL.IService
         /////AddRegularizationRequest
         Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto);
 
-       
+        //AttendenceModuleSetup
+        Task AddAttendanceSetupAsync(AttendanceSetupDto dto);
+        Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
+
+
     }
 }

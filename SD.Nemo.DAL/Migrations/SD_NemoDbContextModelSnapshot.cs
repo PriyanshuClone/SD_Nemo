@@ -4166,6 +4166,44 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("SalaryLoanRecoveries", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
+                {
+                    b.Property<int>("AttendenceModuleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttendenceModuleId"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FlexibleWeeklyOff")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WorkWeekEnd")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WorkWeekStart")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AttendenceModuleId");
+
+                    b.ToTable("AttendenceModuleSetups", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblEmployee", b =>
                 {
                     b.Property<string>("Id")
@@ -4235,6 +4273,28 @@ namespace SD.Nemo.DAL.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("Employees", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
+                {
+                    b.Property<int>("weeklyoffId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("weeklyoffId"), 1L, 1);
+
+                    b.Property<int>("AttendenceModuleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WeeklyOffDay")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("weeklyoffId");
+
+                    b.HasIndex("AttendenceModuleId");
+
+                    b.ToTable("Weeklyoffs", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -5363,6 +5423,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Salary");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", "AttendenceModuleSetups")
+                        .WithMany("Weeklyoffs")
+                        .HasForeignKey("AttendenceModuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AttendenceModuleSetups");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
                     b.Navigation("CompanyBranchContactDetails");
@@ -5461,6 +5532,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("SalaryDetails");
 
                     b.Navigation("SalaryLoanRecoveries");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
+                {
+                    b.Navigation("Weeklyoffs");
                 });
 #pragma warning restore 612, 618
         }
