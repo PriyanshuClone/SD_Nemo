@@ -26,7 +26,7 @@ namespace SD.Nemo.BAL.Service
         }
         public async Task<RolesResponseDto> CreateRole(RolesRequestDto role)
         {
-            var tblroles = _mapper.Map<IdentityRole>(role);
+            var tblroles = _mapper.Map<Role>(role);
             var result = await _roles_DL.CreateRole(tblroles);
             RolesResponseDto rolesResponseDto = new RolesResponseDto();
             if (result != null)
@@ -42,7 +42,7 @@ namespace SD.Nemo.BAL.Service
 
         public List<RolesRequestDto> RoleList()
         {
-            List<IdentityRole> Rolefromdb = _roles_DL.RoleList();
+            List<Role> Rolefromdb = _roles_DL.RoleList();
             List<RolesRequestDto> rolesRequestDto = _mapper.Map<List<RolesRequestDto>>(Rolefromdb);
             return rolesRequestDto;
         }
@@ -56,7 +56,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<RolesResponseDto> RoleUpdate(RolesRequestDto role)
         {
-            IdentityRole identityRole = _mapper.Map<IdentityRole>(role);
+            Role identityRole = _mapper.Map<Role>(role);
 
             var result = await _roles_DL.RoleUpdate(identityRole);
             RolesResponseDto rolesResponseDto = new RolesResponseDto();
@@ -85,7 +85,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<RoleMasterResponseDto> CreateRoleMaster(RoleMasterDto roleMasterDto)
         {
-            var Role = _mapper.Map<RoleMaster>(roleMasterDto);
+            var Role = _mapper.Map<Role>(roleMasterDto);
             var result = await _roles_DL.CreateRoleMaster(Role);
             RoleMasterResponseDto roleMasterResponseDto = new RoleMasterResponseDto();
             if (result != null)
@@ -101,7 +101,7 @@ namespace SD.Nemo.BAL.Service
 
         public List<RoleMasterDto> RoleMasterList()
         {
-            List<RoleMaster> Rolefromdb = _roles_DL.RoleMasterList();
+            List<Role> Rolefromdb = _roles_DL.RoleMasterList();
             List<RoleMasterDto> roleMasterDtos = _mapper.Map<List<RoleMasterDto>>(Rolefromdb);
             return roleMasterDtos;
         }
@@ -115,7 +115,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<RoleMasterResponseDto> RoleMasterUpdate(RoleMasterDto menuMasterDto)
         {
-            RoleMaster roleMaster = _mapper.Map<RoleMaster>(menuMasterDto);
+            Role roleMaster = _mapper.Map<Role>(menuMasterDto);
 
             var result = await _roles_DL.RoleMasterUpdate(roleMaster);
             RoleMasterResponseDto roleMasterResponseDto = new RoleMasterResponseDto();

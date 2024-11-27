@@ -18,11 +18,11 @@ namespace SD.Nemo.DAL.Models
         public Guid RoleId { get; set; }
 
         [ForeignKey(nameof(RoleId))]
-        public virtual RoleMaster RoleMaster { get; set; }
+        public virtual Role RoleMaster { get; set; }
 
         public Guid EmployeeId { get; set; }
 
         [ForeignKey(nameof(EmployeeId))]
-        public virtual TblEmployee Employee { get; set; }
+        public virtual Employee Employee { get; set; }
     }
 }

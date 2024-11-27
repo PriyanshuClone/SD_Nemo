@@ -23,6 +23,6 @@ namespace SD.Nemo.DAL.Models
         public Guid RoleID { get; set; }
 
         [ForeignKey(nameof(RoleID))]
-        public RoleMaster RoleMaster { get; set; }
+        public Role RoleMaster { get; set; }
     }
 }

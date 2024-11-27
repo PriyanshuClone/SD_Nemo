@@ -12,28 +12,28 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class AccountService_DL : IAccountService_DL
     {
-        private readonly UserManager<TblEmployee> _userManager;
+        private readonly UserManager<Employee> _userManager;
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly RoleManager<IdentityRole> _roleManager;
 
-        public AccountService_DL(UserManager<TblEmployee> userManager, SD_NemoDbContext SD_NemoDbContext,
+        public AccountService_DL(UserManager<Employee> userManager, SD_NemoDbContext SD_NemoDbContext,
             RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _SD_NemoDbContext = SD_NemoDbContext;
             _roleManager = roleManager;
         }
-        public async Task<IdentityResult> Register(TblEmployee tblEmployee, string Password)
+        public async Task<IdentityResult> Register(Employee tblEmployee, string Password)
         {
            return await _userManager.CreateAsync(tblEmployee, Password);
            
         }
-        public async Task<TblEmployee> getEmployeeByEmailAsync(string email)
+        public async Task<Employee> getEmployeeByEmailAsync(string email)
         {
             return await _userManager.FindByEmailAsync(email);
 
         }
-        public async Task<bool> CheckEmployeePasswordAsync(TblEmployee tblEmployee, string Password)
+        public async Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password)
         {
             return await _userManager.CheckPasswordAsync(tblEmployee, Password);
         }

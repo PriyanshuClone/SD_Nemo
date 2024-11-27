@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
@@ -15,11 +16,11 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Roles_DL : IRoles_DL
     {
-        private readonly UserManager<TblEmployee> _userManager;
+        private readonly UserManager<Employee> _userManager;
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly RoleManager<IdentityRole> _roleManager;
 
-        public Roles_DL(UserManager<TblEmployee> userManager, SD_NemoDbContext SD_NemoDbContext,
+        public Roles_DL(UserManager<Employee> userManager, SD_NemoDbContext SD_NemoDbContext,
             RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
@@ -27,29 +28,30 @@ namespace SD.Nemo.DAL.Repositories
             _roleManager = roleManager;
         }
 
-        public async Task<IdentityRole> CreateRole(IdentityRole role)
+        public async Task<Role> CreateRole(Role role)
         {
             // avoid duplicate role
-            if (!_roleManager.RoleExistsAsync(role.Name).GetAwaiter().GetResult())
+            if (!_roleManager.RoleExistsAsync(role.RoleName).GetAwaiter().GetResult())
             {
-                _roleManager.CreateAsync(new IdentityRole(role.Name)).GetAwaiter().GetResult();
+                var result = await _SD_NemoDbContext.AddAsync(role);
+                _SD_NemoDbContext.SaveChanges();
             }
             return role;
         }
 
-        public List<IdentityRole> RoleList()
+        public List<Role> RoleList()
         {
             var result = _SD_NemoDbContext;
             return result.Roles.ToList();
         }
 
-        public async Task<IdentityRole> RoleById(string RoleById)
+        public async Task<Role> RoleById(string RoleById)
         {
             var result = await _SD_NemoDbContext.Roles.FindAsync(RoleById);
             return result;
         }
 
-        public async Task<IdentityRole> RoleUpdate(IdentityRole role)
+        public async Task<Role> RoleUpdate(Role role)
         {
             _SD_NemoDbContext.Entry(role).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -59,7 +61,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteRole(string RoleById)
         {
-            var Role = await _SD_NemoDbContext.Roles.FirstOrDefaultAsync(x => x.Id == RoleById);
+            var Role = await _SD_NemoDbContext.Roles.FirstOrDefaultAsync(x => x.RoleID.ToString() == RoleById);
             var result = _SD_NemoDbContext.Roles.Remove(Role);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -71,28 +73,28 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<RoleMaster> CreateRoleMaster(RoleMaster roleMaster)
+        public async Task<Role> CreateRoleMaster(Role roleMaster)
         {
             var result = await _SD_NemoDbContext.AddAsync(roleMaster);
             _SD_NemoDbContext.SaveChanges();
             return roleMaster;
         }
 
-        public List<RoleMaster> RoleMasterList()
+        public List<Role> RoleMasterList()
         {
             var result = _SD_NemoDbContext;
-            return result.RoleMasters.ToList();
+            return result.Roles.ToList();
         }
 
-        public async Task<RoleMaster> RoleMasterById(Guid RoleMasterById)
+        public async Task<Role> RoleMasterById(Guid RoleMasterById)
         {
 
-            var result = await _SD_NemoDbContext.RoleMasters.FirstOrDefaultAsync(x => x.RoleID == RoleMasterById);
+            var result = await _SD_NemoDbContext.Roles.FirstOrDefaultAsync(x => x.RoleID == RoleMasterById);
 
             return result;
 
         }
-        public async Task<RoleMaster> RoleMasterUpdate(RoleMaster roleMaster)
+        public async Task<Role> RoleMasterUpdate(Role roleMaster)
         {
             _SD_NemoDbContext.Entry(roleMaster).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -101,8 +103,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteRoleMaster(Guid RoleMasterById)
         {
-            var RoleToDelet = await _SD_NemoDbContext.RoleMasters.FirstOrDefaultAsync(x => x.RoleID == RoleMasterById);
-            var result = _SD_NemoDbContext.RoleMasters.Remove(RoleToDelet);
+            var RoleToDelet = await _SD_NemoDbContext.Roles.FirstOrDefaultAsync(x => x.RoleID == RoleMasterById);
+            var result = _SD_NemoDbContext.Roles.Remove(RoleToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }

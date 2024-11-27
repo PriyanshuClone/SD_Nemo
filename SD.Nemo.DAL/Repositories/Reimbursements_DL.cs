@@ -129,5 +129,44 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        //Reimburshment Limit APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+        public async Task<ReimburshmentLimits> CreateReimbursementLimit(ReimburshmentLimits reimburshmentLimits)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(reimburshmentLimits);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return reimburshmentLimits;
+        }
+
+        public List<ReimburshmentLimits> ReimbursementLimitList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimburshmentLimits.ToList();
+        }
+
+        public async Task<ReimburshmentLimits> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
+        {
+            var result = await _SD_NemoDbContext.ReimburshmentLimits.FindAsync(GuidReimbursementsLimitId);
+            return result;
+        }
+
+        public async Task<ReimburshmentLimits> ReimbursementLimitUpdate(ReimburshmentLimits reimburshmentLimits)
+        {
+            _SD_NemoDbContext.Entry(reimburshmentLimits).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return reimburshmentLimits;
+        }
+
+        public async Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId)
+        {
+            var ReimbursementsMaster = await _SD_NemoDbContext.ReimburshmentLimits.FirstOrDefaultAsync(x => x.ReimburshmentLimitsId == GuidReimbursementsLimitId);
+            var result = _SD_NemoDbContext.ReimburshmentLimits.Remove(ReimbursementsMaster);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
     }
 }

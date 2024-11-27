@@ -179,5 +179,59 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //ReimburshmentLimit........................................x........................................x..............................................x...............................x
+        [HttpPost("CreateReimbursementLimit")]
+        public async Task<IActionResult> CreateReimbursementLimit([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
+        {
+            if (reimburshmentLimitsDto == null || !ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var result = await _reimbursements_BL.CreateReimbursementLimit(reimburshmentLimitsDto);
+
+            if (!result.IsSuccessfulTblEmployeeReimbursement)
+            {
+                return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+        }
+
+        [HttpGet("ReimbursementLimitList")]
+        public List<ReimburshmentLimitsDto> ReimbursementLimitList()
+        {
+            return _reimbursements_BL.ReimbursementLimitList();
+        }
+
+
+        [HttpGet("ReimbursementLimitById")]
+        public async Task<ActionResult<ReimburshmentLimitsDto>> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
+        {
+            var ReimbursementRequestDto = await _reimbursements_BL.ReimbursementLimitById(GuidReimbursementsLimitId);
+            if (ReimbursementRequestDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (ReimbursementRequestDto);
+        }
+
+        [HttpPut("ReimbursementLimitUpdate")]
+        public async Task<ActionResult> ReimbursementLimitUpdate([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
+        {
+            await _reimbursements_BL.ReimbursementLimitUpdate(reimburshmentLimitsDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteReimbursementLimit")]
+        public async Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId)
+        {
+            var ReimbursementToDelete = await _reimbursements_BL.DeleteReimbursementLimit(GuidReimbursementsLimitId);
+
+            return ReimbursementToDelete;
+        }
+
+
+
     }
 }

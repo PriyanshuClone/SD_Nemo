@@ -39,7 +39,7 @@ public class JwtUtils : IJwtUtils
     //    return tokenHandler.WriteToken(token);
     //}
 
-    private string GenerateToken(TblEmployee employee)
+    private string GenerateToken(Employee employee)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
         var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);

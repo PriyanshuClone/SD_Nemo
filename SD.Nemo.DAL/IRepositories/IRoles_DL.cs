@@ -10,25 +10,25 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IRoles_DL
     {
-        Task<IdentityRole> CreateRole(IdentityRole role);
+        Task<Role> CreateRole(Role role);
 
-        List<IdentityRole> RoleList();
+        List<Role> RoleList();
 
-        Task<IdentityRole> RoleById(string RoleById);
+        Task<Role> RoleById(string RoleById);
 
-        Task<IdentityRole> RoleUpdate(IdentityRole role);
+        Task<Role> RoleUpdate(Role role);
 
         Task<bool> DeleteRole(string RoleById);
 
         //.............................x........................x.........................x..................x
 
-        Task<RoleMaster> CreateRoleMaster(RoleMaster roleMaster);
+        Task<Role> CreateRoleMaster(Role roleMaster);
 
-        List<RoleMaster> RoleMasterList();
+        List<Role> RoleMasterList();
 
-        Task<RoleMaster> RoleMasterById(Guid RoleMasterById);
+        Task<Role> RoleMasterById(Guid RoleMasterById);
 
-        Task<RoleMaster> RoleMasterUpdate(RoleMaster roleMaster);
+        Task<Role> RoleMasterUpdate(Role roleMaster);
 
         Task<bool> DeleteRoleMaster(Guid RoleMasterById);
 

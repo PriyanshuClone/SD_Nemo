@@ -45,6 +45,19 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteReimbursementMaster(Guid GuidReimbursementsId);
 
+        //Reimburshment Limit APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+
+        Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto reimburshmentLimitsDto);
+
+        List<ReimburshmentLimitsDto> ReimbursementLimitList();
+
+        Task<ReimburshmentLimitsDto> ReimbursementLimitById(Guid GuidReimbursementsLimitId);
+
+        Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsDto reimburshmentLimitsDto);
+
+        Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId);
+
 
     }
 }

@@ -24,7 +24,7 @@ namespace SD.Nemo.BAL.Service
         }
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
         {
-            var employee = _mapper.Map<TblEmployee>(userForRegistration);
+            var employee = _mapper.Map<Employee>(userForRegistration);
 
             var result = await _accountService_DL.Register(employee, userForRegistration.Password);
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
@@ -67,7 +67,7 @@ namespace SD.Nemo.BAL.Service
         }
 
             
-        private string GenerateToken(TblEmployee employee)
+        private string GenerateToken(Employee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
