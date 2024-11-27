@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -27,9 +28,17 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest("Attendance data is null.");
             }
 
+            var isDuplicate = await _attendenceSource_BL.IsNameDuplicateAsync(attendenceDto.Name);
+            if (isDuplicate)
+            {
+                return Conflict(new { message = " name already exists." });
+            }
             await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
             return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
         }
+
+
+
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
@@ -254,6 +263,45 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.AddRegularizationRequest(requestDto);
             return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
         }
+
+
+        //AttendenceModuleSetup
+        [HttpPost("CreateAttendanceSetup")]
+        public async Task<IActionResult> CreateAttendanceSetup([FromBody] AttendanceSetupDto dto)
+        {
+            try
+            {
+                await _attendenceSource_BL.AddAttendanceSetupAsync(dto);
+                return Ok(dto);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+        [HttpGet("GetAllAttendanceSetups")]
+
+        public async Task<ActionResult<IEnumerable<AttendanceSetupDto>>> GetAllAttendanceSetups()
+        {
+            var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
+            return Ok(setups);
+        }
+
+        //[HttpGet("GetAllAttendanceSetups")]
+        //public async Task<IActionResult> GetAllAttendanceSetups()
+        //{
+        //    try
+        //    {
+        //        var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
+        //        return Ok(setups);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(ex.Message);
+        //    }
+        //}
 
 
     }
