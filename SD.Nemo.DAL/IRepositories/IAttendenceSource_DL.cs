@@ -46,6 +46,14 @@ namespace SD.Nemo.DAL.IRepositories
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
         Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
+        // Leave Master
+        Task AddLeaveMasterAsync(TblLeaveTypeMaster leave);
+        Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync();
+
+        //leaveSettingMaster
+        Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
+        Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync();
+
 
     }
 }

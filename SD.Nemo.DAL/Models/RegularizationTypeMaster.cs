@@ -23,7 +23,9 @@ namespace SD.Nemo.DAL.Models
         public string Description { get; set; }
 
         public string CheckType { get; set; }
-    
+
+        public int Status { get; set; }
+
 
     }
 }

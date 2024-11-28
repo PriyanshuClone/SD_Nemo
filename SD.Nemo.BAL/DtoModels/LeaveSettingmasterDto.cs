@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class LeaveSettingmasterDto
+    {
+        public int ProbationPeriod { get; set; }
+        public decimal RegularLeaveAccrual { get; set; }
+        public decimal ProbationLeaveAccrual { get; set; }
+        public string AccrualFrequency { get; set; }
+        public int AccrualDay { get; set; }
+        public int ProRatedAccrual { get; set; }
+    }
+}

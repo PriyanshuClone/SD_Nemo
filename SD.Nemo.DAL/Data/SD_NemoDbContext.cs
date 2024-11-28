@@ -121,6 +121,8 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<TblAttendenceModuleSetup> AttendenceModuleSetups { get; set; }
         public DbSet<Weeklyoff> Weeklyoffs { get; set; }
+        public DbSet<TblLeaveTypeMaster> LeaveTypeMasters { get; set; }
+        public DbSet<TblLeaveSettingMaster> LeaveSettingMasters { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -243,8 +245,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ReimburshmentLimits>().ToTable("ReimburshmentLimits", "dbo");
             builder.Entity<TblAttendenceModuleSetup>().ToTable("AttendenceModuleSetups", "dbo");
             builder.Entity<Weeklyoff>().ToTable("Weeklyoffs", "dbo");
+            builder.Entity<TblLeaveTypeMaster>().ToTable("LeaveTypeMasters", "dbo");
+            builder.Entity<TblLeaveSettingMaster>().ToTable("LeaveSettingMasters", "dbo");
+         
 
-        
 
 
 
