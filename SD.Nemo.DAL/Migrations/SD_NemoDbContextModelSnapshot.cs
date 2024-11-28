@@ -3984,6 +3984,113 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("RegularizationTypeMasters");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>
+                {
+                    b.Property<Guid>("ReimbursementRequestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ReimbursementRequestId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateOfExpense")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateOfRequest")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReceiptImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ReimburshmentLimitsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ReimburshmentMasterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("RequestAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("ReimbursementRequestId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ReimburshmentLimitsId");
+
+                    b.HasIndex("ReimburshmentMasterId");
+
+                    b.ToTable("ReimbursementRequests", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequestStatus", b =>
+                {
+                    b.Property<Guid>("ReimbursementRequestStatusId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ReimbursementRequestStatusId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateOFRequestStatus")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("ReimbursedAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ReimbursementRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ReimburshmentLimitsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestStatus")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ReimbursementRequestStatusId");
+
+                    b.HasIndex("ReimbursementRequestId");
+
+                    b.HasIndex("ReimburshmentLimitsId");
+
+                    b.ToTable("ReimbursementRequestStatuses", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimburshmentLimits", b =>
                 {
                     b.Property<Guid>("ReimburshmentLimitsId")
@@ -5412,6 +5519,52 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeBasicDetails");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.ReimburshmentLimits", "ReimburshmentLimits")
+                        .WithMany()
+                        .HasForeignKey("ReimburshmentLimitsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.ReimburshmentMaster", "ReimburshmentMaster")
+                        .WithMany()
+                        .HasForeignKey("ReimburshmentMasterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("ReimburshmentLimits");
+
+                    b.Navigation("ReimburshmentMaster");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequestStatus", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.ReimbursementRequest", "ReimbursementRequest")
+                        .WithMany()
+                        .HasForeignKey("ReimbursementRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.ReimburshmentLimits", "ReimburshmentLimits")
+                        .WithMany()
+                        .HasForeignKey("ReimburshmentLimitsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReimbursementRequest");
+
+                    b.Navigation("ReimburshmentLimits");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimburshmentLimits", b =>
