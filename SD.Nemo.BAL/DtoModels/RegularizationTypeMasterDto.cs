@@ -18,5 +18,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string Description { get; set; }
 
         public string CheckType { get; set; }
+
+        public int Status { get; set; }
+
+
     }
 }

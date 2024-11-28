@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string Time { get; set; }
 
         public string ReasonForRegularization { get; set; }
-        public int Status { get; set; }
+    
 
     }
 }

@@ -183,6 +183,13 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendanceSetupDto, Weeklyoff>();
 
 
+            CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
+            CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
+
+            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
+            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+
+
             //----------------------
 
 

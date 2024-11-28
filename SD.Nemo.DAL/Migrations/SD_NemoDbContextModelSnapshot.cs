@@ -2984,9 +2984,6 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
                     b.Property<string>("Time")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -3977,6 +3974,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("RegularizationTypeId");
 
                     b.HasIndex("EmployeeId");
@@ -4300,75 +4300,68 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AttendenceModuleSetups", "dbo");
                 });
 
-            modelBuilder.Entity("SD.Nemo.DAL.Models.TblEmployee", b =>
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveSettingMaster", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("AccessFailedCount")
+                    b.Property<int>("LeaveSettingMasterId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeaveSettingMasterId"), 1L, 1);
+
+                    b.Property<int>("AccrualDay")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AccrualFrequency")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                    b.Property<int>("ProRatedAccrual")
+                        .HasColumnType("int");
 
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("bit");
+                    b.Property<decimal>("ProbationLeaveAccrual")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("FirstName")
+                    b.Property<int>("ProbationPeriod")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("RegularLeaveAccrual")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("LeaveSettingMasterId");
+
+                    b.ToTable("LeaveSettingMasters", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
+                {
+                    b.Property<int>("LeavetypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeavetypeId"), 1L, 1);
+
+                    b.Property<int>("Carryforward")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("LastName")
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LeavetypeName")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("bit");
+                    b.Property<int>("PaidLeave")
+                        .HasColumnType("int");
 
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("datetimeoffset");
+                    b.HasKey("LeavetypeId");
 
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                    b.HasIndex("EmployeeId");
 
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
-
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex")
-                        .HasFilter("[NormalizedUserName] IS NOT NULL");
-
-                    b.ToTable("Employees", "dbo");
+                    b.ToTable("LeaveTypeMasters", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
@@ -5536,6 +5529,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeLoanRecovery");
 
                     b.Navigation("Salary");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetails");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>

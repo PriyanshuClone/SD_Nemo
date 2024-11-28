@@ -179,6 +179,37 @@ namespace SD.Nemo.DAL.Repositories
             return setup;
         }
 
+        //Leave Master--------
+        public async Task AddLeaveMasterAsync(TblLeaveTypeMaster leave)
+        {
+            await _context.LeaveTypeMasters.AddAsync(leave);
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync()
+        {
+            var leave = await _context.LeaveTypeMasters
+                .Include(em => em.EmployeeBasicDetails)
+                .ToListAsync();
+            return leave;
+        }
+
+        //leave SettingMaster
+        public async Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master)
+        {
+            await _context.LeaveSettingMasters.AddAsync(Master);
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync()
+        {
+            var leavemaster = await _context.LeaveSettingMasters
+                .ToListAsync();
+            return leavemaster;
+        }
+
 
     }
 }

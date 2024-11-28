@@ -324,5 +324,33 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //leave Master
+        public async Task AddLeaveMasterAsync(Leavemasterdto dto)
+        {
+            var Master = _mapper.Map<TblLeaveTypeMaster>(dto);
+            await _attendence.AddLeaveMasterAsync(Master);
+        }
+
+        public async Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync()
+        {
+            var Master = await _attendence.GetAllLeaveMasterAsync();
+            var Masterdto = _mapper.Map<IEnumerable<Leavemasterdto>>(Master);
+            return Masterdto;
+        }
+
+        //leaveSettingMaster
+        public async Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto)
+        {
+            var Master = _mapper.Map<TblLeaveSettingMaster>(dto);
+            await _attendence.AddLeaveSettingMasterAsync(Master);
+        }
+
+        public async Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync()
+        {
+            var Master = await _attendence.GetAllLeaveSettingMasterAsync();
+            var Masterdto = _mapper.Map<IEnumerable<LeaveSettingmasterDto>>(Master);
+            return Masterdto;
+        }
+
     }
 }

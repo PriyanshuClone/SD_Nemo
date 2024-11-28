@@ -50,6 +50,13 @@ namespace SD.Nemo.BAL.IService
         Task AddAttendanceSetupAsync(AttendanceSetupDto dto);
         Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
 
+        //leave type master
+        Task AddLeaveMasterAsync(Leavemasterdto dto);
+        Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync();
+
+        //leaveSettingMaster
+        Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto);
+        Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync();
 
     }
 }

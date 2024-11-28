@@ -304,6 +304,59 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
+        //LeaveMaster
+
+        [HttpPost("CreateLeaveMaster")]
+        public async Task<IActionResult> CreateLeaveMasterAsync([FromBody] Leavemasterdto dto)
+        {
+            try
+            {
+                await _attendenceSource_BL.AddLeaveMasterAsync(dto);
+                return Ok(dto);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+        [HttpGet("GetAllLeaveMaster")]
+
+        public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
+        {
+            var setups = await _attendenceSource_BL.GetAllLeaveMasterAsync();
+            return Ok(setups);
+        }
+
+        //leave Setting Master
+
+        [HttpPost("CreateLeaveSettingMaster")]
+        public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
+        {
+            try
+            {
+                await _attendenceSource_BL.AddLeaveSettingMasterAsync(dto);
+                return Ok(dto);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+        [HttpGet("GetAllLeaveSettingMaster")]
+
+        public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
+        {
+            var setups = await _attendenceSource_BL.GetAllLeaveSettingMasterAsync();
+            return Ok(setups);
+        }
+
+
+
+
     }
 
 
