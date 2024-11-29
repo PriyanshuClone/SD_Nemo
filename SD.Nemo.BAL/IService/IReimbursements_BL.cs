@@ -59,5 +59,33 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId);
 
 
+
+        //Reimburshment Request APis Created by priyanshu on  ....................................................x...................................................x............................x
+
+
+        Task<EmployeeReimbursementResponseDto> CreateReimbursementRequest(ReimbursementRequestDto reimburshmentLimitsDto);
+
+        List<ReimbursementRequestDto> ReimbursementRequestList();
+
+        Task<ReimbursementRequestDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId);
+
+        Task<EmployeeReimbursementResponseDto> ReimbursementRequestUpdate(ReimbursementRequestDto reimburshmentLimitsDto);
+
+        Task<bool> DeleteReimbursementRequest(Guid GuidReimbursementsRequestId);
+
+        //Reimburshment Request Status APis Created by priyanshu on  ....................................................x...................................................x............................x
+
+
+        Task<EmployeeReimbursementResponseDto> CreateReimbursementRequestStatus(ReimbursementRequestStatusDto reimburshmentLimitsDto);
+
+        List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList();
+
+        Task<ReimbursementRequestStatusDto> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId);
+
+        Task<EmployeeReimbursementResponseDto> ReimbursementRequesStatustUpdate(ReimbursementRequestStatusDto reimburshmentLimitsDto);
+
+        Task<bool> DeleteReimbursementRequestStatus(Guid ReimbursementsRequestStatusId);
+
+
     }
 }

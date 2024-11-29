@@ -168,5 +168,83 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+        //Reimburshment Request APis Created by priyanshu on  ....................................................x...................................................x............................x
+
+        public async Task<ReimbursementRequest> CreateReimbursementRequest(ReimbursementRequest reimbursementRequest)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(reimbursementRequest);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return reimbursementRequest;
+        }
+
+        public List<ReimbursementRequest> ReimbursementRequestList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimbursementRequests.ToList();
+        }
+
+        public async Task<ReimbursementRequest> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
+        {
+            var result = await _SD_NemoDbContext.ReimbursementRequests.FindAsync(GuidReimbursementsRequestId);
+            return result;
+        }
+
+        public async Task<ReimbursementRequest> ReimbursementRequestUpdate(ReimbursementRequest reimbursementRequest)
+        {
+            _SD_NemoDbContext.Entry(reimbursementRequest).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return reimbursementRequest;
+        }
+
+        public async Task<bool> DeleteReimbursementRequest(Guid GuidReimbursementsRequestId)
+        {
+            var ReimbursementsMaster = await _SD_NemoDbContext.ReimbursementRequests.FirstOrDefaultAsync(x => x.ReimbursementRequestId == GuidReimbursementsRequestId);
+            var result = _SD_NemoDbContext.ReimbursementRequests.Remove(ReimbursementsMaster);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        //Reimburshment Request Status APis Created by priyanshu on  ....................................................x...................................................x............................x
+
+        public async Task<ReimbursementRequestStatus> CreateReimbursementRequestStatus(ReimbursementRequestStatus reimbursementRequestStatus)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(reimbursementRequestStatus);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return reimbursementRequestStatus;
+        }
+
+        public List<ReimbursementRequestStatus> ReimbursementRequestStatusList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimbursementRequestStatuses.ToList();
+        }
+
+        public async Task<ReimbursementRequestStatus> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId)
+        {
+            var result = await _SD_NemoDbContext.ReimbursementRequestStatuses.FindAsync(ReimbursementsRequestStatusId);
+            return result;
+        }
+
+        public async Task<ReimbursementRequestStatus> ReimbursementRequesStatustUpdate(ReimbursementRequestStatus reimbursementRequestStatus)
+        {
+            _SD_NemoDbContext.Entry(reimbursementRequestStatus).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return reimbursementRequestStatus;
+        }
+
+        public async Task<bool> DeleteReimbursementRequestStatus(Guid ReimbursementsRequestStatusId)
+        {
+            var ReimbursementsStatusMaster = await _SD_NemoDbContext.ReimbursementRequestStatuses.FirstOrDefaultAsync(x => x.ReimbursementRequestStatusId == ReimbursementsRequestStatusId);
+            var result = _SD_NemoDbContext.ReimbursementRequestStatuses.Remove(ReimbursementsStatusMaster);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
     }
 }
