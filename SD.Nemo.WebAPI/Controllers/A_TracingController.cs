@@ -67,10 +67,10 @@ namespace SD.Nemo.WebAPI.Controllers
                 var logDirectoryPath = @"D:\Logs\";
                 string baseUrl = "http://localhost:44378/logs/";
 
-                if (!Directory.Exists(logDirectoryPath))
-                {
-                    return NotFound("Log directory not found.");
-                }
+                //if (!Directory.Exists(logDirectoryPath))
+                //{
+                //    return NotFound("Log directory not found.");
+                //}
 
                 var logFiles = Directory.GetFiles(logDirectoryPath, "*.txt");
 

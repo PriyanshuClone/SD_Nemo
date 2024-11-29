@@ -163,6 +163,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadGroup, PayHeadGroupDto>().ForMember(A => A.PayHeadGroupCommanFieldResponses, M => M.MapFrom(S => S.PayHeadGroupMappings));
             CreateMap<PayHeadGroupMapping, PayHeadGroupCommanFieldResponseDto>();
 
+            CreateMap<AttendanceRegularizationRequest, ManagerApprovelDto>();
+            CreateMap<ManagerApprovelDto, AttendanceRegularizationRequest>();
 
             //Pay Head Module Mapping .............x............................x......................x.................................x.....................................x
 

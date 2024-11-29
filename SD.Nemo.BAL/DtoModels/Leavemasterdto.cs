@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class Leavemasterdto
     {
-
+        public int LeavetypeId { get; set; }
         public Guid EmployeeId { get; set; }
         public string LeavetypeName { get; set; }
         public string Description { get; set; }

@@ -338,6 +338,30 @@ namespace SD.Nemo.BAL.Service
             return Masterdto;
         }
 
+
+        public async Task<Leavemasterdto> GetAllLeaveMasterbyid(int id)
+        {
+            var attendence = await _attendence.GetAllLeaveMasterbyid(id);
+            if (attendence == null)
+            {
+                return null;
+            }
+            return _mapper.Map<Leavemasterdto>(attendence);
+        }
+
+        public async Task UpdateLeaveMasterAsync(int id, Leavemasterdto leavemasterdto)
+        {
+            var Master = await _attendence.GetAllLeaveMasterbyid(id);
+            if (Master == null)
+            {
+                return;
+            }
+
+            _mapper.Map(leavemasterdto, Master);
+
+            await _attendence.UpdateLeaveMasterAsync(Master);
+        }
+
         //leaveSettingMaster
         public async Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto)
         {
@@ -351,6 +375,34 @@ namespace SD.Nemo.BAL.Service
             var Masterdto = _mapper.Map<IEnumerable<LeaveSettingmasterDto>>(Master);
             return Masterdto;
         }
+
+        //manager Approvel Screen
+        public async Task<List<ManagerApprovelDto>> GetAllleaveaRegandleave()
+        {
+
+            var attendanceRequests = await _attendence.GetAllleaveaRegandleave();
+
+            if (attendanceRequests == null || !attendanceRequests.Any())
+            {
+                throw new Exception("No Records found");
+            }
+            var managerApprovals = attendanceRequests.Select(a => new ManagerApprovelDto
+            {
+                RegularizationRequestId = a.RegularizationRequestId,
+                EmployeeId = a.EmployeeBasicDetails.EmployeeId, 
+                EmployeeFirstName = a.EmployeeBasicDetails.EmployeeFirstName, 
+                EmployeeMiddleName = a.EmployeeBasicDetails.EmployeeMiddleName, 
+                EmployeeLastName = a.EmployeeBasicDetails.EmployeeLastName, 
+                RegularizationTypeName = a.RegularizationTypeMasters.RegularizationTypeName,
+                DateOfRegularization = a.DateOfRegularization,
+                ReasonForRegularization = a.ReasonForRegularization,
+                RegularizationTypeId = a.RegularizationTypeId, 
+                Status = a.RegularizationTypeMasters.Status,
+            }).ToList();
+
+            return managerApprovals;
+        }
+
 
     }
 }

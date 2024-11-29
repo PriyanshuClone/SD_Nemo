@@ -320,14 +320,40 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-
         [HttpGet("GetAllLeaveMaster")]
-
         public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
         {
             var setups = await _attendenceSource_BL.GetAllLeaveMasterAsync();
             return Ok(setups);
         }
+
+
+        [HttpGet("(GetAllLeaveMasterbyid)")]
+        public async Task<ActionResult<HolidayMasterDto>> GetAllLeaveMasterbyid(int id)
+        {
+            var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
+            if (master == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(master);
+        }
+
+
+        [HttpPut("(Updateleavemaster)")]
+        public async Task<IActionResult> Updateleavemaster(int id, [FromBody] Leavemasterdto masterdto)
+        {
+            if (id != masterdto.LeavetypeId)
+            {
+                return BadRequest();
+            }
+
+            await _attendenceSource_BL.UpdateLeaveMasterAsync(id, masterdto);
+            return NoContent();
+        }
+
+        
 
         //leave Setting Master
 
@@ -353,6 +379,23 @@ namespace SD.Nemo.WebAPI.Controllers
             var setups = await _attendenceSource_BL.GetAllLeaveSettingMasterAsync();
             return Ok(setups);
         }
+
+        //Manager Approvel 
+        [HttpGet]
+        [Route("GetAllRegularizationRequests")]
+        public async Task<IActionResult> GetAllleaveaRegandleave()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetAllleaveaRegandleave(); 
+                return Ok(result); 
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message); 
+            }
+        }
+
 
 
 

@@ -2984,9 +2984,8 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Time")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("RegularizationRequestId");
 
@@ -5687,7 +5686,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
-                        .WithMany()
+                        .WithMany("LeaveTypeMasters")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5736,6 +5735,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeePersonalDetails");
 
                     b.Navigation("EmployeeStatutoryIdentityNo");
+
+                    b.Navigation("LeaveTypeMasters");
 
                     b.Navigation("PfPreviousEmployeeDetails");
 

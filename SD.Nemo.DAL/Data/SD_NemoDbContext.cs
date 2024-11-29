@@ -140,12 +140,7 @@ namespace SD.Nemo.DAL.Data
                v => DateOnly.FromDateTime(v)        
            );
 
-         //  builder.Entity<AttendanceRegularizationRequest>()
-         //.Property(h => h.DateOfRegularization)
-         //.HasConversion(
-         //    v => v.ToDateTime(TimeOnly.MinValue),
-         //    v => DateOnly.FromDateTime(v)
-         //);
+       
 
 
 

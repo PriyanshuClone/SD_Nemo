@@ -195,6 +195,20 @@ namespace SD.Nemo.DAL.Repositories
             return leave;
         }
 
+        public async Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(int id)
+        {
+
+            var data= await _context.LeaveTypeMasters.FindAsync(id);
+            return data;
+        }
+
+        public async Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master)
+        {
+            _context.LeaveTypeMasters.Update(master);
+            await _context.SaveChangesAsync();
+        }
+
+
         //leave SettingMaster
         public async Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master)
         {
@@ -209,6 +223,19 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return leavemaster;
         }
+
+        //manager Approvel Screen
+        public async Task<List<AttendanceRegularizationRequest>> GetAllleaveaRegandleave()
+        {
+            var approve = await _context.AttendanceRegularizationRequests
+                .Include(a => a.EmployeeBasicDetails)
+                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
+                .Include(a => a.RegularizationTypeMasters)
+                .ToListAsync();
+            return approve;
+        }
+
+
 
 
     }
