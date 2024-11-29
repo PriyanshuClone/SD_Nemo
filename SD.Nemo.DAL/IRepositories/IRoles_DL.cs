@@ -14,23 +14,23 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<Role> RoleList();
 
-        Task<Role> RoleById(string RoleById);
+        Task<Role> RoleById(Guid RoleById);
 
         Task<Role> RoleUpdate(Role role);
 
-        Task<bool> DeleteRole(string RoleById);
+        Task<bool> DeleteRole(Guid RoleById);
 
         //.............................x........................x.........................x..................x
 
-        Task<Role> CreateRoleMaster(Role roleMaster);
+        Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole);
 
-        List<Role> RoleMasterList();
+        List<EmployeeRole> EmployeeRoleList();
 
-        Task<Role> RoleMasterById(Guid RoleMasterById);
+        Task<EmployeeRole> EmployeeRoleById(int EmployeeRoleById);
 
-        Task<Role> RoleMasterUpdate(Role roleMaster);
+        Task<EmployeeRole> EmployeeRoleUpdate(EmployeeRole employeeRole);
 
-        Task<bool> DeleteRoleMaster(Guid RoleMasterById);
+        Task<bool> DeleteEmployeeRole(int EmployeeRoleById);
 
 
         //MenuRoleMapping................x................................x..............................x..........................x

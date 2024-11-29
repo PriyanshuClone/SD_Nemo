@@ -13,23 +13,23 @@ namespace SD.Nemo.BAL.IService
 
         List<RolesRequestDto> RoleList();
 
-        Task<RolesRequestDto> RoleById(string roleId);
+        Task<RolesRequestDto> RoleById(Guid roleId);
 
         Task<RolesResponseDto> RoleUpdate(RolesRequestDto role);
 
-        Task<bool> DeleteRole(string roleId);
+        Task<bool> DeleteRole(Guid roleId);
 
         //.....................x..........................x....................................x
 
-        Task<RoleMasterResponseDto> CreateRoleMaster(RoleMasterDto UserForRoleDto);
+        Task<RoleMasterResponseDto> CreateEmployeeRole(EmployeeRoleDto UserForRoleDto);
 
-        List<RoleMasterDto> RoleMasterList();
+        List<EmployeeRoleDto> EmployeeRoleList();
 
-        Task<RoleMasterDto> RoleMasterById(Guid RoleMasterByID);
+        Task<EmployeeRoleDto> EmployeeRoleById(int EmployeeRoleById);
 
-        Task<RoleMasterResponseDto> RoleMasterUpdate(RoleMasterDto UserForRoleDto);
+        Task<RoleMasterResponseDto> EmployeeRoleUpdate(EmployeeRoleDto UserForRoleDto);
 
-        Task<bool> DeleteRoleMaster(Guid RoleMasterByID);
+        Task<bool> DeleteEmployeeRole(int EmployeeRoleById);
 
         ////MenuRoleMapping............x.................................x............................................x..............................................x
         Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto UserForMenu);

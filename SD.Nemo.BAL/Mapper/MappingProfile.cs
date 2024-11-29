@@ -14,8 +14,24 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<RegistrationRequestDto, Employee>()
                 .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
 
+            //RoleModule Mapping......................x.............................x.......................x.......................................x
+
             CreateMap<RolesRequestDto, IdentityRole>();
             CreateMap<IdentityRole, RolesRequestDto>();
+
+            CreateMap<RolesRequestDto, Role>();
+            CreateMap<Role, RolesRequestDto>();
+
+            CreateMap<EmployeeRoleDto, EmployeeRole>();
+            CreateMap<EmployeeRole, EmployeeRoleDto>();
+
+            CreateMap<MenuMasterDto, MenuMaster>();
+            CreateMap<MenuMaster, MenuMasterDto>();
+
+            CreateMap<MenuRoleMappingDto, MenuRoleMapping>();
+            CreateMap<MenuRoleMapping, MenuRoleMappingDto>();
+
+            //CompanyModule Mapping......................x.............................x.......................x.......................................x
 
             CreateMap<CompanyGroupDto, CompanyGroup>();
             CreateMap<CompanyGroup, CompanyGroupDto>();
@@ -28,10 +44,16 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<CompanyBranch, CompanyBrachRequestDto>();
             CreateMap<CompanyBranch, CompanyBrachFildResponseDto>();
 
-
-
             CreateMap<CompanyBranchContactRequestDetailDto, CompanyBranchContactDetail>();
             CreateMap<CompanyBranchContactDetail, CompanyBranchContactRequestDetailDto>();
+
+            CreateMap<CompanyStatutoryIdentityDto, CompanyStatutoryIdentity>();
+            CreateMap<CompanyStatutoryIdentity, CompanyStatutoryIdentityDto>();
+
+            CreateMap<CompanyTaxDeductorDto, CompanyTaxDeductor>();
+            CreateMap<CompanyTaxDeductor, CompanyTaxDeductorDto>();
+
+            //EmployeeBasic and Related Information Mapping......................x.............................x.......................x.......................................x
 
             CreateMap<EmployeeBasicDetailRequestDto, EmployeeBasicDetail>();
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
@@ -39,13 +61,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeCommonDto, EmployeeBasicDetail>();
             CreateMap<EmployeeCommonDto, EmployeePersonalDetail>();
 
-
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailFieldResponseDto>();
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>();
             CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
             CreateMap<EmployeeReport, EmployeeDataReportDto>();
-
-
 
             CreateMap<AddressDetailRequestDto, AddressDetail>();
             CreateMap<AddressDetail, AddressDetailRequestDto>();
@@ -53,68 +72,20 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
 
-            //CreateMap<SalaryEmployeeBankDetailDto, EmployeeBankDetail>();
-            //CreateMap<EmployeeBankDetail, SalaryEmployeeBankDetailDto>();
-
-            CreateMap<EmployeeCtcRequestDto, EmployeeCtc>();
-            CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
-            CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
-
-            CreateMap<EmployeeCtcCommanDto, EmployeeCtc>();
-            CreateMap<EmployeeCtcCommanDto, List<EmployeeCtcDetail>>();
-
-
-            CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>().ForMember(H => H.EmployeeCtcDetailFeildResponseDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
-            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailFeildResponseDto>();
-
-
-
-
-            CreateMap<CtcCommon, EmployeeCtcDetail>();
-
-            CreateMap<CtcCommon, EmployeeCtc>();
-         
-
-            CreateMap<LeavesTypeRequestDto, LeavesType>();
-            CreateMap<LeavesType, LeavesTypeRequestDto>();
-
-            CreateMap<LeavesPolicyRequestDto, LeavesPolicy>();
-            CreateMap<LeavesPolicy, LeavesPolicyRequestDto>();
-
-
-            CreateMap<EmployeeAllowedLeavesRequestDto, EmployeeAllowedLeaves>();
-            CreateMap<EmployeeAllowedLeaves, EmployeeAllowedLeavesRequestDto>();
-
-            CreateMap<EmployeeLeavesTakenRequestDto, EmployeeLeavesTaken>();
-            CreateMap<EmployeeLeavesTaken, EmployeeLeavesTakenRequestDto>();
-
-            CreateMap<ReimbursementsHeadRequestDto, ReimbursementsHead>();
-            CreateMap<ReimbursementsHead, ReimbursementsHeadRequestDto>();
-
-            CreateMap<EmployeeReimbursementRequestDto, EmployeeReimbursement>();
-            CreateMap<EmployeeReimbursement, EmployeeReimbursementRequestDto>();
-
-            CreateMap<PerquisitesHeadRequestDto, PerquisitesHead>();
-            CreateMap<PerquisitesHead, PerquisitesHeadRequestDto>();
-
-            CreateMap<EmployeePerquisiteRequestDto, EmployeePerquisite>();
-            CreateMap<EmployeePerquisite, EmployeePerquisiteRequestDto>();
-
             CreateMap<EmployeeContactDetailDto, EmployeeContactDetail>();
             CreateMap<EmployeeContactDetail, EmployeeContactDetailDto>();
 
             CreateMap<EmployeeContactDetailsFamilyDto, EmployeeContactDetailsFamily>();
             CreateMap<EmployeeContactDetailsFamily, EmployeeContactDetailsFamilyDto>();
 
-
             CreateMap<EmployeeFamilyDetailDto, EmployeeFamilyDetail>();
             CreateMap<EmployeeFamilyDetail, EmployeeFamilyDetailDto>();
 
-            CreateMap<DesignationDto, Designation>();
-            CreateMap<Designation, DesignationDto>();
+            CreateMap<EmployeeFamilyIdentificationProofDto, EmployeeFamilyIdentificationProof>();
+            CreateMap<EmployeeFamilyIdentificationProof, EmployeeFamilyIdentificationProofDto>();
 
-            CreateMap<CompanyStatutoryIdentityDto, CompanyStatutoryIdentity>();
-            CreateMap<CompanyStatutoryIdentity, CompanyStatutoryIdentityDto>();
+            CreateMap<PfPreviousEmployeeDetailDto, PfPreviousEmployeeDetail>();
+            CreateMap<PfPreviousEmployeeDetail, PfPreviousEmployeeDetailDto>();
 
             CreateMap<EmployeeEducationDetailDto, EmployeeEducationDetail>();
             CreateMap<EmployeeEducationDetail, EmployeeEducationDetailDto>();
@@ -123,74 +94,77 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeePersonalDetail, EmployeePersonalDetailDto>();
             CreateMap<EmployeePersonalDetail, EmployeePersonalDetailFieldDto>();
 
-
-
             CreateMap<EmployeeIdentificationProofDto, EmployeeIdentificationProof>();
             CreateMap<EmployeeIdentificationProof, EmployeeIdentificationProofDto>();
 
             CreateMap<EmployeeStatutoryIdentityNoDto, EmployeeStatutoryIdentityNo>();
             CreateMap<EmployeeStatutoryIdentityNo, EmployeeStatutoryIdentityNoDto>();
 
-
-            CreateMap<EmployeeAttendanceListDto, List<EmployeeAttendance>>();
-            CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
-            CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
-            CreateMap<EmployeeAttendance, EmployeeAttendanceFieldDto>().ForMember(H => H.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail));
-            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
+            CreateMap<ItPreviousEmploymentDto, ItPreviousEmployment>();
+            CreateMap<ItPreviousEmployment, ItPreviousEmploymentDto>();
+            CreateMap<ItPreviousEmployment, ItPreviousEmploymentFieldResponse>();
 
 
-            CreateMap<PayHeadCommonDto, PayHead>();
-            CreateMap<PayHeadCommonDto, PayHeadDetail>();
-            CreateMap<PayHeadCommonDto, List<PayHeadCalculation>>();
-            CreateMap<PayHeadCommonDto, List<PayHeadSlab>>();
-            CreateMap<PayHeadCommonDto, List<PayHeadSlabMapping>>();
-            CreateMap<PayHeadSlabDto, PayHeadSlab>();
-            CreateMap<PayHeadSlabMappingDto, PayHeadSlabMapping>();
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNomineeType>();
+            CreateMap<EmployeeNomineeCommonDto, EmployeeNominee>();
+
+            CreateMap<EmployeeNomineeTypeDto, EmployeeNomineeType>();
+            CreateMap<EmployeeNomineeType, EmployeeNomineeTypeDto>();
+
+            CreateMap<EmployeeNomineeDto, EmployeeNominee>();
+            CreateMap<EmployeeNominee, EmployeeNomineeDto>();
+            CreateMap<EmployeeNominee, EmployeeNomineeFIeldResponseDto>();
 
 
-            CreateMap<EmployeeBasicDetail, Employeeform11DetailsDto>();
-            CreateMap<Employeeform11DetailsDto, EmployeeBasicDetail>();
+            //EmployeeCtc Module Mapping......................x.............................x.......................x.......................................x
 
-            CreateMap<EmployeeBasicDetail, Form3AReportDto>();
-            CreateMap<Form3AReportDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeCtcRequestDto, EmployeeCtc>();
+            CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
+            CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
 
-            CreateMap<AttendenceSource, AttendenceSourceDto>();
-            CreateMap<AttendenceSourceDto, AttendenceSource>();
+            CreateMap<EmployeeCtcCommanDto, EmployeeCtc>();
+            CreateMap<EmployeeCtcCommanDto, List<EmployeeCtcDetail>>();
 
-            CreateMap<EmployeeMovement, EmployeeMovementDto>();
-            CreateMap<EmployeeMovementDto, EmployeeMovement>();
+            CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>().ForMember(H => H.EmployeeCtcDetailFeildResponseDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailFeildResponseDto>();
 
+            CreateMap<CtcCommon, EmployeeCtcDetail>();
+            CreateMap<CtcCommon, EmployeeCtc>();
+         
+            CreateMap<PerquisitesHeadRequestDto, PerquisitesHead>();
+            CreateMap<PerquisitesHead, PerquisitesHeadRequestDto>();
 
-            CreateMap<EmployeeMovement, EmployeeMovemenetRegisterDto>();
-            CreateMap<EmployeeMovemenetRegisterDto, EmployeeMovement>();
+            CreateMap<EmployeePerquisiteRequestDto, EmployeePerquisite>();
+            CreateMap<EmployeePerquisite, EmployeePerquisiteRequestDto>();
 
-             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
-             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
+            //Department Module Mapping......................x.............................x...........................x.......................................x
 
-            CreateMap<HolidayMaster, HolidayMasterDto>();
-            CreateMap<HolidayMasterDto, HolidayMaster>();
+            CreateMap<DepartmentDto, Department>();
+            CreateMap<Department, DepartmentDto>();
 
-            CreateMap<AttendanceRegularizationRequest, AttendanceRegularizationRequestsDto>();
-            CreateMap<AttendanceRegularizationRequestsDto, AttendanceRegularizationRequest>();
-
-            CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
-            CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
-
-            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>();
-            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>();
-
-            CreateMap<Weeklyoff, AttendanceSetupDto>();
-            CreateMap<AttendanceSetupDto, Weeklyoff>();
+            //Designation Module Mapping......................x.............................x.......................x.......................................x
 
 
-            CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
-            CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
-
-            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
-            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+            CreateMap<DesignationDto, Designation>();
+            CreateMap<Designation, DesignationDto>();
 
 
-            //----------------------
+            //Payhead Group Module Mapping .....................x.................................x.........................................x................................x............x
+
+            CreateMap<PayHeadGroupDto, PayHeadGroup>();
+            CreateMap<PayHeadGroup, PayHeadGroupDto>();
+
+            CreateMap<PayHeadGroupMappingDto, PayHeadGroupMapping>();
+            CreateMap<PayHeadGroupMapping, PayHeadGroupMappingDto>();
+            CreateMap<PayHeadGroupMapping, PayHeadGroupCommanFieldResponseDto>();
+
+            CreateMap<PayHeadGroupCommanDto, PayHeadGroup>();
+            CreateMap<PayHeadGroupCommanDto, PayHeadGroupMapping>();
+            CreateMap<PayHeadGroup, PayHeadGroupDto>().ForMember(A => A.PayHeadGroupCommanFieldResponses, M => M.MapFrom(S => S.PayHeadGroupMappings));
+            CreateMap<PayHeadGroupMapping, PayHeadGroupCommanFieldResponseDto>();
+
+
+            //Pay Head Module Mapping .............x............................x......................x.................................x.....................................x
 
 
             CreateMap<PayHead, PayHeadFieldResponseList>()
@@ -213,12 +187,7 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.PayHeadFieldResponseLists, opt => opt.MapFrom(src => src.PayHeadDetails));
 
 
-
-
-
             //-------------------------
-
-            
 
             CreateMap<PayHeadDto, PayHead>();
             CreateMap<PayHead, PayHeadDto>();
@@ -227,16 +196,22 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadDetail, PayHeadFieldResponseList>();
             CreateMap<PayHeadCalculation, PayHeadCalculationDto>();
             CreateMap<PayHeadCalculationDto, PayHeadCalculation>();
-            
+
             CreateMap<PayHeadCalculation, PayHeadFieldResponseList>();
 
+            CreateMap<PayHeadCommonDto, PayHead>();
+            CreateMap<PayHeadCommonDto, PayHeadDetail>();
+            CreateMap<PayHeadCommonDto, List<PayHeadCalculation>>();
+            CreateMap<PayHeadCommonDto, List<PayHeadSlab>>();
+            CreateMap<PayHeadCommonDto, List<PayHeadSlabMapping>>();
+            CreateMap<PayHeadSlabDto, PayHeadSlab>();
+            CreateMap<PayHeadSlabMappingDto, PayHeadSlabMapping>();
 
-
+            //Payhead Template Mapping ........................x.................................x...............................................x...............................x
             CreateMap<PayHeadTemplateDto, PayHeadTemplate>();
             CreateMap<PayHeadTemplate, PayHeadTemplateDto>();
             //----------------------
 
-          
             CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>()
            .ForMember(dest => dest.PayHeadTemplateCommanResponseByGroupDtos,
                       opt => opt.MapFrom(src => src.PayHeadTemplateMappings
@@ -283,21 +258,16 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingFiledResponseDto>().ForMember(A => A.PayheadTemplateDetailListResponseDtos, M => M.MapFrom(S => S.PayHeadTemplateDetails));
             CreateMap<PayHeadTemplateDetail, PayheadTemplateDetailListResponseDto>();
 
-
             CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
             CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateMapping>>();
             CreateMap<PayHeadTemplateCommonDto, List<PayHeadTemplateDetail>>();
 
-            //template testing
             CreateMap<PayHeadTemplateCommonDto, PayHeadTemplate>();
             CreateMap<PayHeadTemplateMappingDto, PayHeadTemplateMapping>();
             CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
 
-
             CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingDto>().ForMember(H => H.payHeadTemplateDetailsDto, M => M.MapFrom(S => S.PayHeadTemplateDetails));
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
-
-            //testing end
 
             CreateMap<PayHeadTemplateDetailDto, PayHeadTemplateDetail>();
             CreateMap<PayHeadTemplateDetail, PayHeadTemplateDetailDto>();
@@ -305,36 +275,13 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplateMappingDto, PayHeadTemplateMapping>();
             CreateMap<PayHeadTemplateMapping, PayHeadTemplateMappingDto>();
 
-
-             
-
-            CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();
-            CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
-
-
-           
+            //Utility Financial Module  mapping ...............x.................................x.................................x............................x
 
             CreateMap<UtilityFinancialYearDto, UtilityFinancialYear>();
             CreateMap<UtilityFinancialYear, UtilityFinancialYearDto>();
 
-            CreateMap<ItPreviousEmploymentDto, ItPreviousEmployment>();
-            CreateMap<ItPreviousEmployment, ItPreviousEmploymentDto>();
-            CreateMap<ItPreviousEmployment, ItPreviousEmploymentFieldResponse>();
 
-
-            CreateMap<CompanyTaxDeductorDto, CompanyTaxDeductor>();
-            CreateMap<CompanyTaxDeductor, CompanyTaxDeductorDto>();
-
-            CreateMap<EmployeeNomineeCommonDto, EmployeeNomineeType>();
-            CreateMap<EmployeeNomineeCommonDto, EmployeeNominee>();
-
-            CreateMap<EmployeeNomineeTypeDto, EmployeeNomineeType>();
-            CreateMap<EmployeeNomineeType, EmployeeNomineeTypeDto>();
-
-            CreateMap<EmployeeNomineeDto, EmployeeNominee>();
-            CreateMap<EmployeeNominee, EmployeeNomineeDto>();
-            CreateMap<EmployeeNominee, EmployeeNomineeFIeldResponseDto>();
-
+            //EsiRule Module  mapping ...............x.................................x..................x....................x......................................x
 
             CreateMap<EsiruleDto, Esirule>();
             CreateMap<Esirule, EsiruleDto>();
@@ -344,39 +291,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<Pfrule, PfruleDto>();
             CreateMap<Pfrule, PfruleFieldResponseDto>();
 
-            //loan map...............x......................x......................x............................x
-            CreateMap<LoanDto, Loan>();
-            CreateMap<Loan, LoanDto>();
-            CreateMap<Loan, LoanFieldResponse>();
 
-            CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
-            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
-            CreateMap<EmployeeLoanDueDto, EmployeeLoanDue>();
-            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
-
-
-
-
-            CreateMap<LoanCommanDto, EmployeeLoanPayment>();
-
-            CreateMap<LoanCommanDto, EmployeeLoanDue>();
-
-
-            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>();
-            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail))
-            .ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
-            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>().ForMember(A => A.EmployeeLoanRecoveryDtos, M => M.MapFrom(S => S.EmployeeLoanRecoveries));
-            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
-
-
-
-            CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
-            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
-            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryFieldResponse>();
-            //loan map end............x..............x......................x
-
-            CreateMap<DepartmentDto, Department>();
-            CreateMap<Department, DepartmentDto>();
             CreateMap<ItInvestmentSectionDto, ItInvestmentSection>();
             CreateMap<ItInvestmentSection, ItInvestmentSectionDto>();
 
@@ -431,7 +346,6 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<MinimumWagesCategoryDto, MinimumWagesCategory>();
             CreateMap<MinimumWagesCategory, MinimumWagesCategoryDto>();
 
-
             CreateMap<MinimumWagesDto, MinimumWages>();
             CreateMap<MinimumWages, MinimumWagesDto>();
 
@@ -441,17 +355,37 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<CustomFormulaDto, CustomFormula>();
             CreateMap<CustomFormula, CustomFormulaDto>();
 
-            CreateMap<PayHeadGroupDto, PayHeadGroup>();
-            CreateMap<PayHeadGroup, PayHeadGroupDto>();
+            CreateMap<EmployeeMonthlyPayDto, EmployeeMonthlyPay>();
+            CreateMap<EmployeeMonthlyPay, EmployeeMonthlyPayDto>();
 
-            CreateMap<PayHeadGroupMappingDto, PayHeadGroupMapping>();
-            CreateMap<PayHeadGroupMapping, PayHeadGroupMappingDto>();
-            CreateMap<PayHeadGroupMapping, PayHeadGroupCommanFieldResponseDto>();
+            //loan Module  mapping ...............x.................................x.....................x.................x.....................x.........................x
+            CreateMap<LoanDto, Loan>();
+            CreateMap<Loan, LoanDto>();
+            CreateMap<Loan, LoanFieldResponse>();
 
-            CreateMap<PayHeadGroupCommanDto, PayHeadGroup>();
-            CreateMap<PayHeadGroupCommanDto, PayHeadGroupMapping>();
-            CreateMap<PayHeadGroup, PayHeadGroupDto>().ForMember(A => A.PayHeadGroupCommanFieldResponses, M => M.MapFrom(S => S.PayHeadGroupMappings));
-            CreateMap<PayHeadGroupMapping, PayHeadGroupCommanFieldResponseDto>();
+            CreateMap<EmployeeLoanPaymentDto, EmployeeLoanPayment>();
+            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>();
+            CreateMap<EmployeeLoanDueDto, EmployeeLoanDue>();
+            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
+
+            CreateMap<LoanCommanDto, EmployeeLoanPayment>();
+
+            CreateMap<LoanCommanDto, EmployeeLoanDue>();
+
+            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>();
+            CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentFieldResponse>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail))
+            .ForMember(A => A.EmployeeLoanDueFieldDtos, M => M.MapFrom(S => S.EmployeeLoanDues));
+            CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>().ForMember(A => A.EmployeeLoanRecoveryDtos, M => M.MapFrom(S => S.EmployeeLoanRecoveries));
+            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
+
+            CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
+            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
+            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryFieldResponse>();
+
+           //Report Module Mapping .....................x.................................x.........................................x................................x............x
+
+            CreateMap<EmployeeBasicDetail, EmployeeReportDto>();
+            CreateMap<EmployeeBasicDetail, DesignationReportDto>();
 
             CreateMap<DepartmentReportDto, Department>();
             CreateMap<Department, DepartmentReportDto>();
@@ -459,12 +393,20 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<DesignationReportDto, Designation>();
             CreateMap<Designation, DesignationReportDto>();
 
-            CreateMap<EmployeeBasicDetail, EmployeeReportDto>();
-            CreateMap<EmployeeBasicDetail, DesignationReportDto>();
+            CreateMap<EmployeeContactDetail, EmployeeContactDetailReportDto>();
+            CreateMap<EmployeeEducationDetail, EmployeeEducationDetailReportDto>();
+            CreateMap<EmployeeNominee, EmployeeNomineeReportDto>();
 
-            // Salary
+            CreateMap<EmployeeFamilyDetail, EmployeeFamilyContactDetailReportDto>().ForMember(H => H.EmployeeContactDetailsFamilyDtos, M => M.MapFrom(S => S.EmployeeContactDetailsFamilies));
+            CreateMap<EmployeeContactDetailsFamily, EmployeeContactDetailsFamilyDto>();
 
-            
+            CreateMap<EmployeeBasicDetail, Employeeform11DetailsDto>();
+            CreateMap<Employeeform11DetailsDto, EmployeeBasicDetail>();
+
+            CreateMap<EmployeeBasicDetail, Form3AReportDto>();
+            CreateMap<Form3AReportDto, EmployeeBasicDetail>();
+
+            // Salary Module mapping ...................x...................................x..................................x...........................x......................x
 
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>().ForMember(H => H.SalaryEmployeeCtcFieldDtos, M => M.MapFrom(S => S.EmployeeCtcs))
                 .ForMember(H => H.SalaryEmployeeBankDetailDtos, M => M.MapFrom(S => S.EmployeeBankDetails))
@@ -482,8 +424,6 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBankDetail, SalaryEmployeeBankDetailDto>();
             CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
 
-
-            //CreateMap<EmployeeLoanPayment, EmployeeLoanPaymentDto>().ForMember(A => A.Loan, M => M.MapFrom(S => S.Loan));
             CreateMap<SalarySecondDto, Salary>();
 
             CreateMap<SalaryDetailDto, SalaryDetail>();
@@ -498,41 +438,80 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<SalaryDetail, SalaryDetailFieldDto>();
             CreateMap<SalaryLoanRecovery, SalaryLoanRecoveryFieldDto>();
 
-
             CreateMap<Salary, SalaryReportFieldDto>().ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails))
                 .ForMember(H => H.SalaryLoanRecoveryFieldDtos, M => M.MapFrom(S => S.SalaryLoanRecoveries));
             CreateMap<SalaryDetail, SalaryDetailFieldDto>();
-
-
-            CreateMap<EmployeeContactDetail, EmployeeContactDetailReportDto>();
-            CreateMap<EmployeeEducationDetail, EmployeeEducationDetailReportDto>();
-            CreateMap<EmployeeNominee, EmployeeNomineeReportDto>();
-
-            CreateMap<EmployeeFamilyDetail, EmployeeFamilyContactDetailReportDto>().ForMember(H => H.EmployeeContactDetailsFamilyDtos, M => M.MapFrom(S => S.EmployeeContactDetailsFamilies));
-            CreateMap<EmployeeContactDetailsFamily, EmployeeContactDetailsFamilyDto>();
-
-
-            CreateMap<MenuMasterDto, MenuMaster>();
-            CreateMap<MenuMaster,MenuMasterDto>();
-
-            CreateMap<MenuRoleMappingDto, MenuRoleMapping>();
-            CreateMap<MenuRoleMapping, MenuRoleMappingDto>();
-
-            CreateMap<RoleMasterDto, DAL.Models.Role>();
-            CreateMap<DAL.Models.Role, RoleMasterDto>();
 
             CreateMap<SalaryFreezingDto, SalaryFreezing>();
             CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();
 
 
+            //Employee Attendence Module Mapping......................x.............................x.......................x.......................................x
 
-            CreateMap<EmployeeFamilyIdentificationProofDto, EmployeeFamilyIdentificationProof>();
-            CreateMap<EmployeeFamilyIdentificationProof, EmployeeFamilyIdentificationProofDto>();
 
-            CreateMap<PfPreviousEmployeeDetailDto, PfPreviousEmployeeDetail>();
-            CreateMap<PfPreviousEmployeeDetail, PfPreviousEmployeeDetailDto>();
+            CreateMap<EmployeeAttendanceListDto, List<EmployeeAttendance>>();
+            CreateMap<EmployeeAttendanceDto, EmployeeAttendance>();
+            CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
+            CreateMap<EmployeeAttendance, EmployeeAttendanceFieldDto>().ForMember(H => H.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail));
+            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
 
-           // Reimburshment Mapping..............................................x.................................x............................................x
+
+            CreateMap<LeavesTypeRequestDto, LeavesType>();
+            CreateMap<LeavesType, LeavesTypeRequestDto>();
+
+            CreateMap<LeavesPolicyRequestDto, LeavesPolicy>();
+            CreateMap<LeavesPolicy, LeavesPolicyRequestDto>();
+
+
+            CreateMap<EmployeeAllowedLeavesRequestDto, EmployeeAllowedLeaves>();
+            CreateMap<EmployeeAllowedLeaves, EmployeeAllowedLeavesRequestDto>();
+
+            CreateMap<EmployeeLeavesTakenRequestDto, EmployeeLeavesTaken>();
+            CreateMap<EmployeeLeavesTaken, EmployeeLeavesTakenRequestDto>();
+
+            CreateMap<AttendenceSource, AttendenceSourceDto>();
+            CreateMap<AttendenceSourceDto, AttendenceSource>();
+
+            CreateMap<EmployeeMovement, EmployeeMovementDto>();
+            CreateMap<EmployeeMovementDto, EmployeeMovement>();
+
+
+            CreateMap<EmployeeMovement, EmployeeMovemenetRegisterDto>();
+            CreateMap<EmployeeMovemenetRegisterDto, EmployeeMovement>();
+
+            CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
+            CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
+
+            CreateMap<HolidayMaster, HolidayMasterDto>();
+            CreateMap<HolidayMasterDto, HolidayMaster>();
+
+            CreateMap<AttendanceRegularizationRequest, AttendanceRegularizationRequestsDto>();
+            CreateMap<AttendanceRegularizationRequestsDto, AttendanceRegularizationRequest>();
+
+            CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
+            CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
+
+            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>();
+            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>();
+
+            CreateMap<Weeklyoff, AttendanceSetupDto>();
+            CreateMap<AttendanceSetupDto, Weeklyoff>();
+
+
+            CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
+            CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
+
+            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
+            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+
+
+            // Reimburshment Mapping..............................................x.................................x............................................x
+            CreateMap<ReimbursementsHeadRequestDto, ReimbursementsHead>();
+            CreateMap<ReimbursementsHead, ReimbursementsHeadRequestDto>();
+
+            CreateMap<EmployeeReimbursementRequestDto, EmployeeReimbursement>();
+            CreateMap<EmployeeReimbursement, EmployeeReimbursementRequestDto>();
+
             CreateMap<ReimburshmentMasterDto, ReimburshmentMaster>();
             CreateMap<ReimburshmentMaster, ReimburshmentMasterDto>();
 
