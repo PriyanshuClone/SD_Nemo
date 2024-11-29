@@ -47,7 +47,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("RoleById")]
 
-        public async Task<ActionResult<RolesRequestDto>> RoleById(string RoleById)
+        public async Task<ActionResult<RolesRequestDto>> RoleById(Guid RoleById)
         {
             var roleById = await _roles_BL.RoleById(RoleById);
             if (roleById == null)
@@ -61,7 +61,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("RoleUpdate")]
         public async Task<ActionResult> RoleUpdate([FromBody] RolesRequestDto role)
         {
-            if (role.Id == null || !ModelState.IsValid)
+            if (role.RoleID == null || !ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
@@ -71,7 +71,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteRole")]
-        public async Task<bool> DeleteRole(string RoleById)
+        public async Task<bool> DeleteRole(Guid RoleById)
         {
             var RoleToDelete = await _roles_BL.DeleteRole(RoleById);
 
@@ -178,12 +178,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpPost("CreateRoleMaster")]
-        public async Task<IActionResult> CreateRoleMaster([FromBody] RoleMasterDto roleMasterDto)
+        [HttpPost("CreateEmployeeRole")]
+        public async Task<IActionResult> CreateEmployeeRole([FromBody] EmployeeRoleDto employeeRoleDto)
         {
-            if (roleMasterDto == null || !ModelState.IsValid)
+            if (employeeRoleDto == null || !ModelState.IsValid)
                 return BadRequest(ModelState);
-            var result = await _roles_BL.CreateRoleMaster(roleMasterDto);
+            var result = await _roles_BL.CreateEmployeeRole(employeeRoleDto);
 
 
             if (!result.IsSuccessfulRoleMaster)
@@ -197,42 +197,42 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("RoleMasterList")]
-        public List<RoleMasterDto> RoleMasterList()
+        [HttpGet("EmployeeRoleList")]
+        public List<EmployeeRoleDto> EmployeeRoleList()
         {
-            return _roles_BL.RoleMasterList();
+            return _roles_BL.EmployeeRoleList();
         }
 
-        [HttpGet("RoleMasterById")]
+        [HttpGet("EmployeeRoleById")]
 
-        public async Task<ActionResult<RoleMasterDto>> RoleMasterById(Guid RoleMasterByID)
+        public async Task<ActionResult<EmployeeRoleDto>> EmployeeRoleById(int EmployeeRoleById)
         {
-            var Role = await _roles_BL.RoleMasterById(RoleMasterByID);
-            if (Role == null)
+            var EmployeeRole = await _roles_BL.EmployeeRoleById(EmployeeRoleById);
+            if (EmployeeRole == null)
             {
                 return NotFound("invalid Id");
             }
-            return (Role);
+            return (EmployeeRole);
         }
 
 
-        [HttpPut("RoleMasterUpdate")]
-        public async Task<ActionResult> RoleMasterUpdate([FromBody] RoleMasterDto roleMasterDto)
+        [HttpPut("EmployeeRoleUpdate")]
+        public async Task<ActionResult> EmployeeRoleUpdate([FromBody] EmployeeRoleDto employeeRoleDto)
         {
-            if (roleMasterDto.RoleID == null || !ModelState.IsValid)
+            if (employeeRoleDto.Id == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
-            await _roles_BL.RoleMasterUpdate(roleMasterDto);
+            await _roles_BL.EmployeeRoleUpdate(employeeRoleDto);
             return NoContent();
         }
 
 
 
-        [HttpDelete("DeleteRoleMaster")]
-        public async Task<bool> DeleteRoleMaster(Guid RoleMasterByID)
+        [HttpDelete("DeleteEmployeeRole")]
+        public async Task<bool> DeleteEmployeeRole(int EmployeeRoleById)
         {
-            var RoleToDelete = await _roles_BL.DeleteRoleMaster(RoleMasterByID);
+            var RoleToDelete = await _roles_BL.DeleteEmployeeRole(EmployeeRoleById);
 
             return RoleToDelete;
 

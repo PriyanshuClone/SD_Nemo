@@ -47,7 +47,7 @@ namespace SD.Nemo.BAL.Service
             return rolesRequestDto;
         }
 
-        public async Task<RolesRequestDto> RoleById(string roleId)
+        public async Task<RolesRequestDto> RoleById(Guid roleId)
         {
             var Rolerequest = await _roles_DL.RoleById(roleId);
             RolesRequestDto rolesRequestDto = _mapper.Map<RolesRequestDto>(Rolerequest);
@@ -71,7 +71,7 @@ namespace SD.Nemo.BAL.Service
             return rolesResponseDto;
         }
 
-        public async Task<bool> DeleteRole(string roleId)
+        public async Task<bool> DeleteRole(Guid roleId)
         {
             var RoleToDelete = await _roles_DL.DeleteRole(roleId);
             return RoleToDelete != null;
@@ -83,10 +83,10 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<RoleMasterResponseDto> CreateRoleMaster(RoleMasterDto roleMasterDto)
+        public async Task<RoleMasterResponseDto> CreateEmployeeRole(EmployeeRoleDto employeeRoleDto)
         {
-            var Role = _mapper.Map<Role>(roleMasterDto);
-            var result = await _roles_DL.CreateRoleMaster(Role);
+            var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
+            var result = await _roles_DL.CreateEmployeeRole(employeeRole);
             RoleMasterResponseDto roleMasterResponseDto = new RoleMasterResponseDto();
             if (result != null)
             {
@@ -99,25 +99,25 @@ namespace SD.Nemo.BAL.Service
             return roleMasterResponseDto;
         }
 
-        public List<RoleMasterDto> RoleMasterList()
+        public List<EmployeeRoleDto> EmployeeRoleList()
         {
-            List<Role> Rolefromdb = _roles_DL.RoleMasterList();
-            List<RoleMasterDto> roleMasterDtos = _mapper.Map<List<RoleMasterDto>>(Rolefromdb);
+            List<EmployeeRole> Rolefromdb = _roles_DL.EmployeeRoleList();
+            List<EmployeeRoleDto> roleMasterDtos = _mapper.Map<List<EmployeeRoleDto>>(Rolefromdb);
             return roleMasterDtos;
         }
 
-        public async Task<RoleMasterDto> RoleMasterById(Guid RoleMasterByID)
+        public async Task<EmployeeRoleDto> EmployeeRoleById(int EmployeeRoleById)
         {
-            var Rolerequest = await _roles_DL.RoleMasterById(RoleMasterByID);
-            RoleMasterDto roleMasterDto = _mapper.Map<RoleMasterDto>(Rolerequest);
+            var Rolerequest = await _roles_DL.EmployeeRoleById(EmployeeRoleById);
+            EmployeeRoleDto roleMasterDto = _mapper.Map<EmployeeRoleDto>(Rolerequest);
             return roleMasterDto;
         }
 
-        public async Task<RoleMasterResponseDto> RoleMasterUpdate(RoleMasterDto menuMasterDto)
+        public async Task<RoleMasterResponseDto> EmployeeRoleUpdate(EmployeeRoleDto menuMasterDto)
         {
-            Role roleMaster = _mapper.Map<Role>(menuMasterDto);
+            EmployeeRole roleMaster = _mapper.Map<EmployeeRole>(menuMasterDto);
 
-            var result = await _roles_DL.RoleMasterUpdate(roleMaster);
+            var result = await _roles_DL.EmployeeRoleUpdate(roleMaster);
             RoleMasterResponseDto roleMasterResponseDto = new RoleMasterResponseDto();
             if (result != null)
             {
@@ -130,9 +130,9 @@ namespace SD.Nemo.BAL.Service
             return roleMasterResponseDto;
         }
 
-        public async Task<bool> DeleteRoleMaster(Guid RoleMasterByID)
+        public async Task<bool> DeleteEmployeeRole(int EmployeeRoleById)
         {
-            var RoleToDelete = await _roles_DL.DeleteRoleMaster(RoleMasterByID);
+            var RoleToDelete = await _roles_DL.DeleteEmployeeRole(EmployeeRoleById);
             return RoleToDelete != null;
         }
 
