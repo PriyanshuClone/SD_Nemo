@@ -209,18 +209,18 @@ namespace SD.Nemo.BAL.Service
             return tblemployeeReimbursementResponseDto;
         }
 
-        public List<ReimburshmentLimitsDto> ReimbursementLimitList()
+        public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {
             List<ReimburshmentLimits> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementLimitList();
-            List<ReimburshmentLimitsDto> reimburshmentMasterDtos = _mapper.Map<List<ReimburshmentLimitsDto>>(EmployeeReimbursementfromdb);
-            return reimburshmentMasterDtos;
+            List<ReimburshmentLimitsFieldDto> reimburshmentLimitsFieldDtos = _mapper.Map<List<ReimburshmentLimitsFieldDto>>(EmployeeReimbursementfromdb);
+            return reimburshmentLimitsFieldDtos;
         }
 
-        public async Task<ReimburshmentLimitsDto> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
+        public async Task<ReimburshmentLimitsFieldDto> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
         {
             var employeeReimbursement = await _reimbursements_DL.ReimbursementLimitById(GuidReimbursementsLimitId);
-            ReimburshmentLimitsDto reimburshmentMasterDto = _mapper.Map<ReimburshmentLimitsDto>(employeeReimbursement);
-            return reimburshmentMasterDto;
+            ReimburshmentLimitsFieldDto reimburshmentLimitsFieldDto = _mapper.Map<ReimburshmentLimitsFieldDto>(employeeReimbursement);
+            return reimburshmentLimitsFieldDto   ;
         }
 
         public async Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsDto UserForReimbursement)

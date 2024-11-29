@@ -142,12 +142,14 @@ namespace SD.Nemo.DAL.Repositories
         public List<ReimburshmentLimits> ReimbursementLimitList()
         {
             var result = _SD_NemoDbContext;
-            return result.ReimburshmentLimits.ToList();
+            return result.ReimburshmentLimits.Include(D => D.Designation).Include(R => R.ReimburshmentMaster)
+                .ToList();
         }
 
         public async Task<ReimburshmentLimits> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
         {
-            var result = await _SD_NemoDbContext.ReimburshmentLimits.FindAsync(GuidReimbursementsLimitId);
+            var result = await _SD_NemoDbContext.ReimburshmentLimits.Include(D => D.Designation).Include(R => R.ReimburshmentMaster)
+                .FirstOrDefaultAsync(x => x.ReimburshmentLimitsId == GuidReimbursementsLimitId);
             return result;
         }
 

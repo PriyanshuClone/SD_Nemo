@@ -199,14 +199,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("ReimbursementLimitList")]
-        public List<ReimburshmentLimitsDto> ReimbursementLimitList()
+        public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {
             return _reimbursements_BL.ReimbursementLimitList();
         }
 
 
         [HttpGet("ReimbursementLimitById")]
-        public async Task<ActionResult<ReimburshmentLimitsDto>> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
+        public async Task<ActionResult<ReimburshmentLimitsFieldDto>> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
         {
             var ReimbursementRequestDto = await _reimbursements_BL.ReimbursementLimitById(GuidReimbursementsLimitId);
             if (ReimbursementRequestDto == null)
