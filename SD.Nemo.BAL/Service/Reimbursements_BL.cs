@@ -246,5 +246,123 @@ namespace SD.Nemo.BAL.Service
             return ReimbursementToDelete != null;
         }
 
+
+
+        //Reimburshment Request APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementRequest(ReimbursementRequestDto UserForReimbursement)
+        {
+            var tblReimbursement = _mapper.Map<ReimbursementRequest>(UserForReimbursement);
+            var result = await _reimbursements_DL.CreateReimbursementRequest(tblReimbursement);
+            EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
+            {
+                tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+            }
+            else
+            {
+                tblemployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblemployeeReimbursementResponseDto;
+        }
+
+        public List<ReimbursementRequestDto> ReimbursementRequestList()
+        {
+            List<ReimbursementRequest> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestList();
+            List<ReimbursementRequestDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestDto>>(EmployeeReimbursementfromdb);
+            return reimbursementRequestDtos;
+        }
+
+        public async Task<ReimbursementRequestDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
+        {
+            var employeeReimbursement = await _reimbursements_DL.ReimbursementRequestById(GuidReimbursementsRequestId);
+            ReimbursementRequestDto reimbursementRequestDto = _mapper.Map<ReimbursementRequestDto>(employeeReimbursement);
+            return reimbursementRequestDto;
+        }
+
+        public async Task<EmployeeReimbursementResponseDto> ReimbursementRequestUpdate(ReimbursementRequestDto UserForReimbursement)
+        {
+            ReimbursementRequest reimburshmentMaster = _mapper.Map<ReimbursementRequest>(UserForReimbursement);
+
+            var result = await _reimbursements_DL.ReimbursementRequestUpdate(reimburshmentMaster);
+            EmployeeReimbursementResponseDto tblEmployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
+            {
+                tblEmployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+            }
+            else
+            {
+                tblEmployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblEmployeeReimbursementResponseDto;
+        }
+
+        public async Task<bool> DeleteReimbursementRequest(Guid GuidReimbursementsRequestId)
+        {
+            var ReimbursementToDelete = await _reimbursements_DL.DeleteReimbursementRequest(GuidReimbursementsRequestId);
+            return ReimbursementToDelete != null;
+        }
+
+
+
+
+        //Reimburshment Request Status APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+
+        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementRequestStatus(ReimbursementRequestStatusDto UserForReimbursementStatus)
+        {
+            var tblReimbursementStatus = _mapper.Map<ReimbursementRequestStatus>(UserForReimbursementStatus);
+            var result = await _reimbursements_DL.CreateReimbursementRequestStatus(tblReimbursementStatus);
+            EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
+            {
+                tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+            }
+            else
+            {
+                tblemployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblemployeeReimbursementResponseDto;
+        }
+
+        public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList()
+        {
+            List<ReimbursementRequestStatus> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestStatusList();
+            List<ReimbursementRequestStatusDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestStatusDto>>(EmployeeReimbursementfromdb);
+            return reimbursementRequestDtos;
+        }
+
+        public async Task<ReimbursementRequestStatusDto> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId)
+        {
+            var employeeReimbursement = await _reimbursements_DL.ReimbursementRequestStatusById(ReimbursementsRequestStatusId);
+            ReimbursementRequestStatusDto reimbursementRequestDto = _mapper.Map<ReimbursementRequestStatusDto>(employeeReimbursement);
+            return reimbursementRequestDto;
+        }
+
+        public async Task<EmployeeReimbursementResponseDto> ReimbursementRequesStatustUpdate(ReimbursementRequestStatusDto UserForReimbursement)
+        {
+            ReimbursementRequestStatus reimbursementRequestStatus = _mapper.Map<ReimbursementRequestStatus>(UserForReimbursement);
+
+            var result = await _reimbursements_DL.ReimbursementRequesStatustUpdate(reimbursementRequestStatus);
+            EmployeeReimbursementResponseDto tblEmployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
+            {
+                tblEmployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+            }
+            else
+            {
+                tblEmployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblEmployeeReimbursementResponseDto;
+        }
+
+        public async Task<bool> DeleteReimbursementRequestStatus(Guid ReimbursementsRequestStatusId)
+        {
+            var ReimbursementToDelete = await _reimbursements_DL.DeleteReimbursementRequestStatus(ReimbursementsRequestStatusId);
+            return ReimbursementToDelete != null;
+        }
+
+
+
+
     }
 }

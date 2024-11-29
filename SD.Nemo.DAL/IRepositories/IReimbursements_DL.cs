@@ -59,5 +59,31 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId);
 
+        //Reimburshment Limit APis Created by priyanshu on  ....................................................x...................................................x............................x
+
+
+        Task<ReimbursementRequest> CreateReimbursementRequest(ReimbursementRequest reimbursementRequest);
+
+        List<ReimbursementRequest> ReimbursementRequestList();
+
+        Task<ReimbursementRequest> ReimbursementRequestById(Guid GuidReimbursementsRequestId);
+
+        Task<ReimbursementRequest> ReimbursementRequestUpdate(ReimbursementRequest reimbursementRequest);
+
+        Task<bool> DeleteReimbursementRequest(Guid GuidReimbursementsRequestId);
+
+        //Reimburshment Limit Status APis Created by priyanshu on  ....................................................x...................................................x............................x
+
+
+        Task<ReimbursementRequestStatus> CreateReimbursementRequestStatus(ReimbursementRequestStatus reimbursementRequestStatus);
+
+        List<ReimbursementRequestStatus> ReimbursementRequestStatusList();
+
+        Task<ReimbursementRequestStatus> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId);
+
+        Task<ReimbursementRequestStatus> ReimbursementRequesStatustUpdate(ReimbursementRequestStatus reimbursementRequestStatus);
+
+        Task<bool> DeleteReimbursementRequestStatus(Guid ReimbursementsRequestStatusId);
+
     }
 }

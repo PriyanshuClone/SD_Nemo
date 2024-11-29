@@ -121,7 +121,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        //Reimburshment Master APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
+        //Reimburshment Master APis Created by priyanshu  ....................................................x...................................................x............................x
 
 
 
@@ -180,6 +180,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //ReimburshmentLimit........................................x........................................x..............................................x...............................x
+      
         [HttpPost("CreateReimbursementLimit")]
         public async Task<IActionResult> CreateReimbursementLimit([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
         {
@@ -227,6 +228,112 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId)
         {
             var ReimbursementToDelete = await _reimbursements_BL.DeleteReimbursementLimit(GuidReimbursementsLimitId);
+
+            return ReimbursementToDelete;
+        }
+
+        //ReimburshmentRequest........................................x........................................x..............................................x...............................x
+
+        [HttpPost("CreateReimbursementRequest")]
+        public async Task<IActionResult> CreateReimbursementRequest([FromBody] ReimbursementRequestDto reimburshmentLimitsDto)
+        {
+            if (reimburshmentLimitsDto == null || !ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var result = await _reimbursements_BL.CreateReimbursementRequest(reimburshmentLimitsDto);
+
+            if (!result.IsSuccessfulTblEmployeeReimbursement)
+            {
+                return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+        }
+
+        [HttpGet("ReimbursementRequestList")]
+        public List<ReimbursementRequestDto> ReimbursementRequestList()
+        {
+            return _reimbursements_BL.ReimbursementRequestList();
+        }
+
+
+        [HttpGet("ReimbursementRequestById")]
+        public async Task<ActionResult<ReimbursementRequestDto>> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
+        {
+            var ReimbursementRequestDto = await _reimbursements_BL.ReimbursementRequestById(GuidReimbursementsRequestId);
+            if (ReimbursementRequestDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (ReimbursementRequestDto);
+        }
+
+        [HttpPut("ReimbursementRequestUpdate")]
+        public async Task<ActionResult> ReimbursementRequestUpdate([FromBody] ReimbursementRequestDto reimbursementRequestDto)
+        {
+            await _reimbursements_BL.ReimbursementRequestUpdate(reimbursementRequestDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteReimbursementRequest")]
+        public async Task<bool> DeleteReimbursementRequest(Guid GuidReimbursementsRequestId)
+        {
+            var ReimbursementToDelete = await _reimbursements_BL.DeleteReimbursementRequest(GuidReimbursementsRequestId);
+
+            return ReimbursementToDelete;
+        }
+
+        //ReimburshmentRequest Status........................................x........................................x..............................................x...............................x
+
+        [HttpPost("CreateReimbursementRequestStatus")]
+        public async Task<IActionResult> CreateReimbursementRequestStatus([FromBody] ReimbursementRequestStatusDto reimbursementRequestStatusDto)
+        {
+            if (reimbursementRequestStatusDto == null || !ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var result = await _reimbursements_BL.CreateReimbursementRequestStatus(reimbursementRequestStatusDto);
+
+            if (!result.IsSuccessfulTblEmployeeReimbursement)
+            {
+                return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+        }
+
+        [HttpGet("ReimbursementRequestStatusList")]
+        public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList()
+        {
+            return _reimbursements_BL.ReimbursementRequestStatusList();
+        }
+
+
+        [HttpGet("ReimbursementRequestStatusById")]
+        public async Task<ActionResult<ReimbursementRequestStatusDto>> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId)
+        {
+            var ReimbursementRequestStatusDto = await _reimbursements_BL.ReimbursementRequestStatusById(ReimbursementsRequestStatusId);
+            if (ReimbursementRequestStatusDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (ReimbursementRequestStatusDto);
+        }
+
+        [HttpPut("ReimbursementRequesStatustUpdate")]
+        public async Task<ActionResult> ReimbursementRequesStatustUpdate([FromBody] ReimbursementRequestStatusDto reimbursementRequestStatusDto)
+        {
+            await _reimbursements_BL.ReimbursementRequesStatustUpdate(reimbursementRequestStatusDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteReimbursementRequestStatus")]
+        public async Task<bool> DeleteReimbursementRequestStatus(Guid ReimbursementsRequestStatusId)
+        {
+            var ReimbursementToDelete = await _reimbursements_BL.DeleteReimbursementRequestStatus(ReimbursementsRequestStatusId);
 
             return ReimbursementToDelete;
         }

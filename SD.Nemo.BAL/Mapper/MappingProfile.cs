@@ -532,11 +532,18 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PfPreviousEmployeeDetailDto, PfPreviousEmployeeDetail>();
             CreateMap<PfPreviousEmployeeDetail, PfPreviousEmployeeDetailDto>();
 
+           // Reimburshment Mapping..............................................x.................................x............................................x
             CreateMap<ReimburshmentMasterDto, ReimburshmentMaster>();
             CreateMap<ReimburshmentMaster, ReimburshmentMasterDto>();
 
             CreateMap<ReimburshmentLimitsDto, ReimburshmentLimits>();
             CreateMap<ReimburshmentLimits, ReimburshmentLimitsDto>();
+
+            CreateMap<ReimbursementRequestDto, ReimbursementRequest>();
+            CreateMap<ReimbursementRequest, ReimbursementRequestDto>();
+
+            CreateMap<ReimbursementRequestStatusDto, ReimbursementRequestStatus>();
+            CreateMap<ReimbursementRequestStatus, ReimbursementRequestStatusDto>();
 
 
 
