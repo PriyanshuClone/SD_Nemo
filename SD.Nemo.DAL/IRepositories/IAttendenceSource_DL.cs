@@ -49,11 +49,14 @@ namespace SD.Nemo.DAL.IRepositories
         // Leave Master
         Task AddLeaveMasterAsync(TblLeaveTypeMaster leave);
         Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync();
+        Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(int id);
+        Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master);
 
         //leaveSettingMaster
         Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
         Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync();
 
-
+        //manager Approvel Screen
+        Task<List<AttendanceRegularizationRequest>> GetAllleaveaRegandleave();
     }
 }

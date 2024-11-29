@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using SD.Nemo.DAL.Migrations;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -95,6 +96,7 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityNo { get; set; }
 
         public virtual ICollection<EmployeeMovement> EmployeeMovements { get; set; }
+        public virtual ICollection<TblLeaveTypeMaster> LeaveTypeMasters { get; set; }
         public virtual ICollection<EmployeePersonalDetail> EmployeePersonalDetails { get; set; }
 
         public virtual ICollection<Salary> Salaries { get; set; }

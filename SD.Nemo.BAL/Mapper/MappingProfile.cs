@@ -189,6 +189,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
             CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
 
+            CreateMap<AttendanceRegularizationRequest, ManagerApprovelDto>();
+            CreateMap<ManagerApprovelDto, AttendanceRegularizationRequest>();
 
             //----------------------
 
