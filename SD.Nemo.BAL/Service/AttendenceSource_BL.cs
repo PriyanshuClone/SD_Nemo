@@ -182,11 +182,12 @@ namespace SD.Nemo.BAL.Service
                         EmployeeId = g.Key,
                         MovementID = g.First().MovementID,
                         SourceID = g.First().SourceID,
+                        MovementTime = g.First().MovementTime,  
 
                         EmployeeCode = g.First().EmployeeBasicDetails?.EmployeeCode ?? "Not Provided",
                         EmployeeName = $"{g.First().EmployeeBasicDetails?.EmployeeFirstName ?? "Not Provided"} " +
                                        $"{g.First().EmployeeBasicDetails?.EmployeeLastName ?? "Not Provided"}",
-
+                        
                         FirstIn = g.Where(m => m.MovementType == "In")
                                    .OrderBy(m => m.MovementTime)
                                    .FirstOrDefault()?.MovementTime.ToString("hh:mm tt") ?? "Not Available",

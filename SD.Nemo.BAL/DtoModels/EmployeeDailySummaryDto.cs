@@ -13,6 +13,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid SourceID { get; set; }
         public string EmployeeCode { get; set; }
         public string EmployeeName { get; set; }
+        public DateTime MovementTime { get; set; }
         public string FirstIn { get; set; }
         public string LastOut { get; set; }
         public string TotalHours { get; set; }
