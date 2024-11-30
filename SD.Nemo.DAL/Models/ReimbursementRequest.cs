@@ -42,6 +42,7 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(ReimburshmentLimitsId))]
         public ReimburshmentLimits ReimburshmentLimits { get; set; }
+        public string? GSTNumber { get; set; }
 
         public string? Status { get; set; }
 
