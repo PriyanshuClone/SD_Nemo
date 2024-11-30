@@ -760,6 +760,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
@@ -786,16 +790,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("WorkEmailId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("WorkPhoneNo")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EmployeeContactDetailsId");
 
                     b.HasIndex("AddressId");
+
+                    b.HasIndex("Email");
 
                     b.HasIndex("EmployeeId");
 
@@ -4009,6 +4011,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("GSTNumber")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4694,6 +4699,12 @@ namespace SD.Nemo.DAL.Migrations
                         .WithMany()
                         .HasForeignKey("AddressId");
 
+                    b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("Email")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
                         .WithMany("EmployeeContactDetails")
                         .HasForeignKey("EmployeeId")
@@ -4701,6 +4712,8 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("AddressDetail");
+
+                    b.Navigation("Employee");
 
                     b.Navigation("EmployeeBasicDetail");
                 });
