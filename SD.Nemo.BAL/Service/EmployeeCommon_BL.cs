@@ -88,6 +88,22 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<EmployeeContactDetailResponseDto> CreateEmployeeContactDetail(EmployeeContactDetailDto obj_EmployeeContactDetailDto)
+        {
+            var tblEmployeeContactDetail = _mapper.Map<EmployeeContactDetail>(obj_EmployeeContactDetailDto);
+            var result = await _EmployeeService_DL.CreateEmployeeContactDetail(tblEmployeeContactDetail);
+            EmployeeContactDetailResponseDto employeeContactDetailResponseDto = new EmployeeContactDetailResponseDto();
+            if (result != null)
+            {
+                employeeContactDetailResponseDto.IsSuccessfulEmployeeContactDetail = true;
+            }
+            else
+            {
+                employeeContactDetailResponseDto.Errors = new List<string>();
+            }
+            return employeeContactDetailResponseDto;
+        }
+
 
 
     }

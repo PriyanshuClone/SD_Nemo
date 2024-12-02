@@ -10,10 +10,10 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeContactDetailDto
     {
-        public Guid Id { get; set; }
+        public Guid EmployeeContactDetailsId { get; set; }
         public Guid EmployeeId { get; set; }
         public Guid? AddressId { get; set; }
-        public string? WorkEmailId { get; set; }
+        public string Email { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
         public string SecondaryMobileNo { get; set; } = null!;
