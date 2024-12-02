@@ -36,16 +36,22 @@ namespace SD.Nemo.BAL.Service
         {
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
             var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
-           
+            var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+
+
             if (employee != null && isValid)
             {
                 var token = GenerateToken(employee);
+
 
                 EmployeeDto employeeDto = new EmployeeDto
                 {
                     Email = employee.Email,
                     FirstName = employee.FirstName,
-                    LastName = employee.LastName
+                    LastName = employee.LastName,
+                    CompanyName = employeeBasicData?.Company.CompanyName,
+                    BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
+                    EmployeeCode = employeeBasicData?.EmployeeCode
                 };
 
                 LoginResponseDto loginResponseDto = new LoginResponseDto

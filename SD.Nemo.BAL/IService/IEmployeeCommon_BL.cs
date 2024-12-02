@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCommonResponse> PostEmployeeBulkInsertion(EmployeeCommonDto UserForEmployeeCommon);
 
+        Task<EmployeeContactDetailResponseDto> CreateEmployeeContactDetail(EmployeeContactDetailDto UserForEmployeeContactDetail);
+
 
 
 

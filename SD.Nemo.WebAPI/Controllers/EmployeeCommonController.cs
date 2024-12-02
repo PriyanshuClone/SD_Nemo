@@ -60,5 +60,23 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [HttpPost("CreateEmployeeContactDetail")]
+        public async Task<IActionResult> CreateEmployeeContactDetail([FromBody] EmployeeContactDetailDto obj_EmployeeContactDetailDto)
+        {
+            if (obj_EmployeeContactDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _EmployeeCommon_BL.CreateEmployeeContactDetail(obj_EmployeeContactDetailDto);
+
+
+            if (!result.IsSuccessfulEmployeeContactDetail)
+            {
+
+                return BadRequest(new EmployeeContactDetailResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
     }
 }

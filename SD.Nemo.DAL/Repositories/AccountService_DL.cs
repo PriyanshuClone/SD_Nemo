@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,13 +32,35 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Employee> getEmployeeByEmailAsync(string email)
         {
-            return await _userManager.FindByEmailAsync(email);
+            return await _userManager
+                .FindByEmailAsync(email);
 
         }
         public async Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password)
         {
             return await _userManager.CheckPasswordAsync(tblEmployee, Password);
         }
+
+        //public async Task<EmployeeBasicDetail> getEmployeeBasicData(string Email)
+        //{
+        //    return await _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Include(E => E.EmployeeContactDetails.Where(x => x.Email == Email));
+
+        //}
+
+        public async Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email)
+        {
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.EmployeeContactDetails)
+                .FirstOrDefaultAsync(e => e.EmployeeContactDetails.Any(x => x.Email == Email));
+        }
+
+
+
+
+
+
+
 
         public async Task<bool> AssignEmployeeRole(string email, string role)
         {
