@@ -224,6 +224,20 @@ namespace SD.Nemo.DAL.Repositories
             return leavemaster;
         }
 
+
+        public async Task UpdateLeaveSettingMasterAsync(TblLeaveSettingMaster Master)
+        {
+            _context.LeaveSettingMasters.Update(Master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(int id)
+        {
+
+            var data = await _context.LeaveSettingMasters.FindAsync(id);
+            return data;
+        }
+
         //manager Approvel Screen
         public async Task<List<AttendanceRegularizationRequest>> GetAllleaveaRegandleave()
         {

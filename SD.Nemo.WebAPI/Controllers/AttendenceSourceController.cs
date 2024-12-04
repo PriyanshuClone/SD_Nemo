@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
@@ -371,14 +372,43 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-
         [HttpGet("GetAllLeaveSettingMaster")]
-
         public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
         {
             var setups = await _attendenceSource_BL.GetAllLeaveSettingMasterAsync();
             return Ok(setups);
         }
+
+
+        [HttpGet("(GetAllLeaveSettingMasterbyid)")]
+        public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)
+        {
+            var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
+            if (master == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(master);
+        }
+
+
+
+        [HttpPut("(UpdateleaveSettingmaster)")]
+        public async Task<IActionResult> Updateleavemaster(int id, [FromBody] LeaveSettingmasterDto masterdto)
+        {
+            if (id != masterdto.LeaveSettingMasterId)
+            {
+                return BadRequest();
+            }
+
+            await _attendenceSource_BL.UpdateLeaveSettingMasterAsync(id, masterdto);
+            return NoContent();
+        }
+
+
+
+
 
         //Manager Approvel 
         [HttpGet]
