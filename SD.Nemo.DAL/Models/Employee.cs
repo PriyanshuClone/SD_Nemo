@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,5 +14,7 @@ namespace SD.Nemo.DAL.Models
         public string? LastName { get; set; }
 
         public virtual ICollection<EmployeeRole> EmployeeRoles { get; set; }
+        public virtual ICollection<EmployeeContactDetail> EmployeeContactDetailes { get; set; }
+
     }
 }

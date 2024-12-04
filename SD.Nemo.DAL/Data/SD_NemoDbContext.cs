@@ -152,6 +152,24 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Employee>().ToTable("Employees", "dbo");
             builder.Entity<Role>().ToTable("Roles", "dbo");
             builder.Entity<EmployeeRole>().ToTable("EmployeeRoles");
+            builder.Entity<EmployeeRole>(entity =>
+            {
+                entity.HasKey(k => new { k.Email, k.RoleID });
+
+                // Set Email as both Primary Key and Foreign Key to Employee
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.EmployeeRoles)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                // Configure RoleID as Foreign Key to Role
+                entity.HasOne(e => e.Role)
+                      .WithMany(r => r.EmployeeRoles)
+                      .HasForeignKey(e => e.RoleID);
+            });
+
+
             builder.Entity<IdentityUserLogin<string>>().ToTable("EmployeeLogins");
             builder.Entity<IdentityUserClaim<string>>().ToTable("EmployeeClaims");
             builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
@@ -163,6 +181,19 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<CompanyBranchContactDetail>().ToTable("CompanyBranchContactDetailes", "dbo");
             builder.Entity<EmployeeBasicDetail>().ToTable("EmployeeBasicDetailes", "dbo");
             builder.Entity<EmployeeContactDetail>().ToTable("EmployeeContactDetailes", "dbo");
+            builder.Entity<EmployeeContactDetail>(entity =>
+            {
+
+                // Set Email as  Foreign Key to Employee
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.EmployeeContactDetailes)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email);
+
+               
+            });
+
+
             builder.Entity<AddressDetail>().ToTable("AddressDetailes", "dbo");
             builder.Entity<EmployeeContactDetailsFamily>().ToTable("EmployeeFamilyContactDetailes", "dbo");
             builder.Entity<EmployeeBankDetail>().ToTable("EmployeeBankDetailes", "dbo");

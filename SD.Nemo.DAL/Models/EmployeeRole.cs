@@ -11,10 +11,10 @@ namespace SD.Nemo.DAL.Models
 {
     public class EmployeeRole
     {
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Column("Id")]
-        public int Id { get; set; }
+        //[Key]
+        //[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        //[Column("Id")]
+        //public int Id { get; set; }
         public string Email { get; set; }
 
         [ForeignKey(nameof(Email))]

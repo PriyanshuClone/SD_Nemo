@@ -89,7 +89,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeRole> EmployeeRoleById(int EmployeeRoleById)
         {
 
-            var result = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.Id == EmployeeRoleById);
+            var result = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.Email == EmployeeRoleById.ToString());
 
             return result;
 
@@ -103,7 +103,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeRole(int EmployeeRoleById)
         {
-            var RoleToDelet = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.Id == EmployeeRoleById);
+            var RoleToDelet = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.Email == EmployeeRoleById.ToString());
             var result = _SD_NemoDbContext.EmployeeRoles.Remove(RoleToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
