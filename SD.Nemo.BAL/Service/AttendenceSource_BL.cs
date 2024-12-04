@@ -377,6 +377,31 @@ namespace SD.Nemo.BAL.Service
             return Masterdto;
         }
 
+
+        public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id)
+        {
+            var attendence = await _attendence.GetAllLeaveSettingMasterbyid(id);
+            if (attendence == null)
+            {
+                return null;
+            }
+            return _mapper.Map<LeaveSettingmasterDto>(attendence);
+        }
+
+
+        public async Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto)
+        {
+            var Master = await _attendence.GetAllLeaveSettingMasterbyid(id);
+            if (Master == null)
+            {
+                return;
+            }
+
+            _mapper.Map(dto, Master);
+            await _attendence.UpdateLeaveSettingMasterAsync(Master);
+        }
+
+
         //manager Approvel Screen
         public async Task<List<ManagerApprovelDto>> GetAllleaveaRegandleave()
         {

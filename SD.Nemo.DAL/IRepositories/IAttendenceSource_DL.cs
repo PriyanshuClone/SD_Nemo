@@ -55,6 +55,8 @@ namespace SD.Nemo.DAL.IRepositories
         //leaveSettingMaster
         Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
         Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync();
+        Task UpdateLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
+        Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(int id);
 
         //manager Approvel Screen
         Task<List<AttendanceRegularizationRequest>> GetAllleaveaRegandleave();
