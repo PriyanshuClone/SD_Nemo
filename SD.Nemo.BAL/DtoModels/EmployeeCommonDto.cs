@@ -22,7 +22,8 @@ namespace SD.Nemo.BAL.DtoModels
        
         public Guid DesignationId { get; set; }
         public Guid DepartmentId { get; set; }
-       
+
+        public string? PayCode { get; set; }
 
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
@@ -30,6 +31,8 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? DateOfJoining { get; set; }
 
         public DateTime? DateOfExit { get; set; }
+        public Guid? ManagerId { get; set; }
+
         public int Status { get; set; }
 
         //EmployePersonal Detail.....................x..................x..................x.................x......................x..................x...........................x
