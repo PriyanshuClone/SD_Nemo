@@ -219,7 +219,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeRoleUpdate")]
         public async Task<ActionResult> EmployeeRoleUpdate([FromBody] EmployeeRoleDto employeeRoleDto)
         {
-            if (employeeRoleDto.Id == null || !ModelState.IsValid)
+            if (employeeRoleDto.Email == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }

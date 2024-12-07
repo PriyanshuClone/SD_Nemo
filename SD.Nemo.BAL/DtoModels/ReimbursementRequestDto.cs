@@ -30,6 +30,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid ReimburshmentMasterId { get; set; }
 
         public Guid ReimburshmentLimitsId { get; set; }
+        public string? GSTNumber { get; set; }
+
 
         public string? Status { get; set; }
     }

@@ -717,6 +717,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EmployeeMiddleName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("ManagerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -740,6 +743,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("DesignationId");
 
+                    b.HasIndex("ManagerId");
+
                     b.ToTable("EmployeeBasicDetailes", "dbo");
                 });
 
@@ -762,7 +767,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
@@ -3138,6 +3143,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
@@ -3528,23 +3534,13 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeRole", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("Id");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
-
                     b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<Guid>("RoleID")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("Email");
+                    b.HasKey("Email", "RoleID");
 
                     b.HasIndex("RoleID");
 
@@ -4684,6 +4680,10 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "Manager")
+                        .WithMany()
+                        .HasForeignKey("ManagerId");
+
                     b.Navigation("Company");
 
                     b.Navigation("CompanyBranch");
@@ -4691,6 +4691,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Department");
 
                     b.Navigation("Designation");
+
+                    b.Navigation("Manager");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeContactDetail", b =>
@@ -4700,8 +4702,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("AddressId");
 
                     b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
-                        .WithMany()
+                        .WithMany("EmployeeContactDetailes")
                         .HasForeignKey("Email")
+                        .HasPrincipalKey("Email")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -5373,6 +5376,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
                         .WithMany("EmployeeRoles")
                         .HasForeignKey("Email")
+                        .HasPrincipalKey("Email")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -5795,6 +5799,8 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Employee", b =>
                 {
+                    b.Navigation("EmployeeContactDetailes");
+
                     b.Navigation("EmployeeRoles");
                 });
 

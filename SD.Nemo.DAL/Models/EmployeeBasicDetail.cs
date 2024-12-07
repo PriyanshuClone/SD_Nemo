@@ -67,6 +67,11 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch CompanyBranch { get; set; }
 
+        public Guid? ManagerId { get; set; }
+
+        [ForeignKey(nameof(ManagerId))]
+        public virtual EmployeeBasicDetail Manager { get; set; }
+
         public int Status { get; set; }
 
 
