@@ -31,5 +31,7 @@ namespace SD.Nemo.DAL.Models
 
         public string ReasonForRegularization { get; set; }
 
+
+
     }
 }

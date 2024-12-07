@@ -18,9 +18,7 @@ namespace SD.Nemo.BAL.DtoModels
   
         public string RegularizationTypeName { get; set; }
         public string CheckType { get; set; }
-
         public string Time { get; set; }
-
         public string ReasonForRegularization { get; set; }
     
 
