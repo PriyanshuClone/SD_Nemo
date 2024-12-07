@@ -259,19 +259,8 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return approve;
         }
-LeaveRequestStatus
-        //Employee  Dashboard
 
-        public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
-        {
-            var approve = await _context.AttendanceRegularizationRequests
-                .Include(a => a.EmployeeBasicDetails)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
-                .Include(a => a.RegularizationTypeMasters)
-                .ToListAsync();
-            return approve;
-        }
-
+       
         //Employee  Dashboard
 
         public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
