@@ -323,8 +323,6 @@ namespace SD.Nemo.BAL.Service
             return dtoList;
         }
 
-
-
         //leave Master
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
@@ -366,6 +364,26 @@ namespace SD.Nemo.BAL.Service
         //leaveSettingMaster
         public async Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto)
         {
+            var properties = typeof(LeaveSettingmasterDto).GetProperties();
+            foreach (var property in properties)
+            {
+                if (property.PropertyType == typeof(int) || property.PropertyType == typeof(double) || property.PropertyType == typeof(decimal))
+                {
+                    var value = Convert.ToDouble(property.GetValue(dto));
+                    if (value < 0)
+                    {
+                        throw new ArgumentException($"{property.Name} cannot be negative.");
+                    }
+                }
+            }         
+            if (dto.RegularLeaveAccrual <= 0)
+            {
+                throw new ArgumentException("RegularLeaveAccrual must be greater than 0.");
+            }
+            if (dto.AccrualDay < 1 || dto.AccrualDay > 31)
+            {
+                throw new ArgumentException("AccrualDay must be between 1 and 31.");
+            }
             var Master = _mapper.Map<TblLeaveSettingMaster>(dto);
             await _attendence.AddLeaveSettingMasterAsync(Master);
         }
@@ -376,8 +394,6 @@ namespace SD.Nemo.BAL.Service
             var Masterdto = _mapper.Map<IEnumerable<LeaveSettingmasterDto>>(Master);
             return Masterdto;
         }
-
-
         public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id)
         {
             var attendence = await _attendence.GetAllLeaveSettingMasterbyid(id);
@@ -387,8 +403,6 @@ namespace SD.Nemo.BAL.Service
             }
             return _mapper.Map<LeaveSettingmasterDto>(attendence);
         }
-
-
         public async Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto)
         {
             var Master = await _attendence.GetAllLeaveSettingMasterbyid(id);
@@ -396,10 +410,15 @@ namespace SD.Nemo.BAL.Service
             {
                 return;
             }
-
             _mapper.Map(dto, Master);
             await _attendence.UpdateLeaveSettingMasterAsync(Master);
         }
+        public async Task DeleteLeaveSettingMastersync(int id)
+        {
+            await _attendence.DeleteLeaveSettingMaster(id);
+        }
+
+
 
 
         //manager Approvel Screen
@@ -429,6 +448,32 @@ namespace SD.Nemo.BAL.Service
             return managerApprovals;
         }
 
+        //Employee Dashboard 
+        public async Task<List<ManagerApprovelDto>> GetAllEmployeedashboard()
+        {
+
+            var attendanceRequests = await _attendence.GetAlllEmployeeDashboard();
+
+            if (attendanceRequests == null || !attendanceRequests.Any())
+            {
+                throw new Exception("No Records found");
+            }
+            var managerApprovals = attendanceRequests.Select(a => new ManagerApprovelDto
+            {
+                RegularizationRequestId = a.RegularizationRequestId,
+                EmployeeId = a.EmployeeBasicDetails.EmployeeId,
+                EmployeeFirstName = a.EmployeeBasicDetails.EmployeeFirstName,
+                EmployeeMiddleName = a.EmployeeBasicDetails.EmployeeMiddleName,
+                EmployeeLastName = a.EmployeeBasicDetails.EmployeeLastName,
+                RegularizationTypeName = a.RegularizationTypeMasters.RegularizationTypeName,
+                DateOfRegularization = a.DateOfRegularization,
+                ReasonForRegularization = a.ReasonForRegularization,
+                RegularizationTypeId = a.RegularizationTypeId,
+                Status = a.RegularizationTypeMasters.Status,
+            }).ToList();
+
+            return managerApprovals;
+        }
 
     }
 }

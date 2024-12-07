@@ -61,8 +61,12 @@ namespace SD.Nemo.BAL.IService
         Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync();
         Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id);
         Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto);
+        Task DeleteLeaveSettingMastersync(int id);
 
         //managerApprovelScreen
         Task<List<ManagerApprovelDto>> GetAllleaveaRegandleave();
+
+        // Employee Dashboard
+        Task<List<ManagerApprovelDto>> GetAllEmployeedashboard();
     }
 }

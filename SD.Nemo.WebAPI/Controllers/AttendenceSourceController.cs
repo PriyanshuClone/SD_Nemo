@@ -354,23 +354,68 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
-        
-
         //leave Setting Master
+
+        //[HttpPost("CreateLeaveSettingMaster")]
+        //public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
+        //{
+        //    try
+        //    {
+        //        await _attendenceSource_BL.AddLeaveSettingMasterAsync(dto);
+        //        return Ok(dto);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(ex.Message);
+        //    }
+        //}
 
         [HttpPost("CreateLeaveSettingMaster")]
         public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
         {
+            var errorMessages = new List<string>();   
+            if (dto.ProbationPeriod < 0)
+            {
+                errorMessages.Add("Probation period must be a positive integer.");
+            }
+
+            if (dto.RegularLeaveAccrual <= 0)
+            {
+                errorMessages.Add("RegularLeaveAccrual must be greater than 0.");
+            }
+
+            if (dto.ProbationLeaveAccrual < 0)
+            {
+                errorMessages.Add("ProbationLeaveAccrual must be a positive integer.");
+            }
+
+            if (dto.AccrualDay < 1 || dto.AccrualDay > 31)
+            {
+                errorMessages.Add("AccrualDay must be between 1 and 31.");
+            }
+            if (errorMessages.Any())
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Validation failed.",
+                    errors = errorMessages,
+                    input = dto
+                });
+            }
+
             try
             {
                 await _attendenceSource_BL.AddLeaveSettingMasterAsync(dto);
-                return Ok(dto);
+                return Ok(new { success = true, message = "Leave Setting Master created successfully.", data = dto });
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { success = false, message = "An error occurred while processing the request.", error = ex.Message });
             }
         }
+
+
 
         [HttpGet("GetAllLeaveSettingMaster")]
         public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
@@ -407,12 +452,17 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [HttpDelete("DeleteLeaveSetting")]
+        public async Task<IActionResult> DeleteleaveSettingaster(int id)
+        {
+            await _attendenceSource_BL.DeleteLeaveSettingMastersync(id);
+            return NoContent();
+        }
 
 
         //Manager Approvel 
         [HttpGet]
-        [Route("GetAllRegularizationRequests")]
+        [Route("GetAllManagerApprovel")]
         public async Task<IActionResult> GetAllleaveaRegandleave()
         {
             try
@@ -427,6 +477,21 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //Employee Dashboard
+        [HttpGet]
+        [Route("GetAllEmployeedashboard")]
+        public async Task<IActionResult> GetAlllEmployeeDashboard()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetAllEmployeedashboard();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
 
 
