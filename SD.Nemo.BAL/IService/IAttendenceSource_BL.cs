@@ -64,9 +64,11 @@ namespace SD.Nemo.BAL.IService
         Task DeleteLeaveSettingMastersync(int id);
 
         //managerApprovelScreen
-        Task<List<ManagerApprovelDto>> GetAllleaveaRegandleave();
+        Task<List<ManagerApprovelDto>> GetManagerApprovel();
 
         // Employee Dashboard
         Task<List<ManagerApprovelDto>> GetAllEmployeedashboard();
+        //leave request status
+        Task AddLeaveRequestAsync(LeaveStatusRequestDto dto);
     }
 }

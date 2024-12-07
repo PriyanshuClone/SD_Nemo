@@ -60,10 +60,12 @@ namespace SD.Nemo.DAL.IRepositories
         Task DeleteLeaveSettingMaster(int id);
 
         //manager Approvel Screen
-        Task<List<AttendanceRegularizationRequest>> GetAllleaveaRegandleave();
+        Task<List<AttendanceRegularizationRequest>> GetManagerApprovel();
 
         //Employee Dashbaord
         Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard();
+        //leave Request
+        Task AddLeaveRequestAsync(LeaveRequestStatus status);
 
     }
 }

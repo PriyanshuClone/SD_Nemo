@@ -3621,6 +3621,46 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("HolidayMasters");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
+                {
+                    b.Property<int>("LeaveRequestid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeaveRequestid"), 1L, 1);
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RegularizationTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("leaveRequestStatus")
+                        .HasColumnType("int");
+
+                    b.HasKey("LeaveRequestid");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("RegularizationTypeId");
+
+                    b.ToTable("LeaveRequestStatuses", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.MenuMaster", b =>
                 {
                     b.Property<Guid>("MenuID")
@@ -5400,6 +5440,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.RegularizationTypeMaster", "RegularizationTypeMasters")
+                        .WithMany()
+                        .HasForeignKey("RegularizationTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetails");
+
+                    b.Navigation("RegularizationTypeMasters");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MenuRoleMapping", b =>

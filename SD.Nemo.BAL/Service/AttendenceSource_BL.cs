@@ -422,10 +422,10 @@ namespace SD.Nemo.BAL.Service
 
 
         //manager Approvel Screen
-        public async Task<List<ManagerApprovelDto>> GetAllleaveaRegandleave()
+        public async Task<List<ManagerApprovelDto>> GetManagerApprovel()
         {
 
-            var attendanceRequests = await _attendence.GetAllleaveaRegandleave();
+            var attendanceRequests = await _attendence.GetManagerApprovel();
 
             if (attendanceRequests == null || !attendanceRequests.Any())
             {
@@ -474,6 +474,31 @@ namespace SD.Nemo.BAL.Service
 
             return managerApprovals;
         }
+
+        //leaveRequest
+        public enum LeaveRequestStatusEnum
+        {
+            Pending = 0,
+            Approved = 1,
+            Rejected = 2
+        }
+
+        public async Task AddLeaveRequestAsync(LeaveStatusRequestDto dto)
+        {
+            if (Enum.IsDefined(typeof(LeaveRequestStatusEnum), dto.leaveRequestStatus))
+            {
+                var Master = _mapper.Map<LeaveRequestStatus>(dto);
+
+                Master.leaveRequestStatus = dto.leaveRequestStatus; 
+                await _attendence.AddLeaveRequestAsync(Master);
+            }
+            else
+            {
+                throw new ArgumentException("Invalid leave request status value");
+            }
+        }
+
+
 
     }
 }

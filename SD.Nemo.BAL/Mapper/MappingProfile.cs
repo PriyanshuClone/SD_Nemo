@@ -507,6 +507,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
 
 
+            CreateMap<LeaveRequestStatus, LeaveStatusRequestDto>();
+            CreateMap<LeaveStatusRequestDto, LeaveRequestStatus>();
+
+
             // Reimburshment Mapping..............................................x.................................x............................................x
             CreateMap<ReimbursementsHeadRequestDto, ReimbursementsHead>();
             CreateMap<ReimbursementsHead, ReimbursementsHeadRequestDto>();
@@ -527,6 +531,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<ReimbursementRequestStatusDto, ReimbursementRequestStatus>();
             CreateMap<ReimbursementRequestStatus, ReimbursementRequestStatusDto>();
+
 
 
 

@@ -463,11 +463,11 @@ namespace SD.Nemo.WebAPI.Controllers
         //Manager Approvel 
         [HttpGet]
         [Route("GetAllManagerApprovel")]
-        public async Task<IActionResult> GetAllleaveaRegandleave()
+        public async Task<IActionResult> GetManagerApprovel()
         {
             try
             {
-                var result = await _attendenceSource_BL.GetAllleaveaRegandleave(); 
+                var result = await _attendenceSource_BL.GetManagerApprovel(); 
                 return Ok(result); 
             }
             catch (Exception ex)
@@ -494,6 +494,21 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //leave request Status
+
+        [HttpPost("CreateLeaveRequestStatus")]
+        public async Task<IActionResult> CreateLeaveRequestAsync([FromBody] LeaveStatusRequestDto dto)
+        {
+            try
+            {
+                await _attendenceSource_BL.AddLeaveRequestAsync(dto);
+                return Ok(dto);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
     }
 

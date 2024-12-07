@@ -250,16 +250,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //manager Approvel Screen
-        public async Task<List<AttendanceRegularizationRequest>> GetAllleaveaRegandleave()
+        public async Task<List<AttendanceRegularizationRequest>> GetManagerApprovel()
         {
             var approve = await _context.AttendanceRegularizationRequests
                 .Include(a => a.EmployeeBasicDetails)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
+                 .ThenInclude(ctc => ctc.LeaveTypeMasters)                
                 .Include(a => a.RegularizationTypeMasters)
                 .ToListAsync();
             return approve;
         }
-
+LeaveRequestStatus
         //Employee  Dashboard
 
         public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
@@ -272,6 +272,13 @@ namespace SD.Nemo.DAL.Repositories
             return approve;
         }
 
+
+        //leaveRequestStatus
+        public async Task AddLeaveRequestAsync(LeaveRequestStatus status)
+        {
+            await _context.LeaveRequestStatuses.AddAsync(status);
+            await _context.SaveChangesAsync();
+        }
 
 
 

@@ -26,12 +26,8 @@ namespace SD.Nemo.DAL.Models
         public string RegularizationTypeName { get; set; }
         public DateTime DateOfRegularization { get; set; }
         public string CheckType { get; set; }
-
         public DateTime Time { get; set; }
-
         public string ReasonForRegularization { get; set; }
-
-
 
     }
 }

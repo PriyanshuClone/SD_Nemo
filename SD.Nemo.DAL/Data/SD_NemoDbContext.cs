@@ -126,6 +126,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ReimbursementRequest> ReimbursementRequests { get; set; }
         public DbSet<ReimbursementRequestStatus> ReimbursementRequestStatuses { get; set; }
 
+        public DbSet<LeaveRequestStatus> LeaveRequestStatuses { get; set; } 
+
 
 
 
@@ -282,6 +284,9 @@ namespace SD.Nemo.DAL.Data
 
             builder.Entity<ReimbursementRequest>().ToTable("ReimbursementRequests", "dbo");
             builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", "dbo");
+            builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", "dbo");
+
+   
 
 
 
@@ -298,7 +303,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
+        builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
 
 
 
