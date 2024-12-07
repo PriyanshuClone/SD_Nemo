@@ -29,5 +29,7 @@ namespace SD.Nemo.DAL.Models
         public DateTime Time { get; set; }
         public string ReasonForRegularization { get; set; }
 
+
+
     }
 }

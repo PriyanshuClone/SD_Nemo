@@ -475,6 +475,7 @@ namespace SD.Nemo.BAL.Service
             return managerApprovals;
         }
 
+
         //leaveRequest
         public enum LeaveRequestStatusEnum
         {
@@ -497,6 +498,7 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("Invalid leave request status value");
             }
         }
+
 
 
 

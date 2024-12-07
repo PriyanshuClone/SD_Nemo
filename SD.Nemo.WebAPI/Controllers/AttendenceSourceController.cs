@@ -463,7 +463,9 @@ namespace SD.Nemo.WebAPI.Controllers
         //Manager Approvel 
         [HttpGet]
         [Route("GetAllManagerApprovel")]
+
         public async Task<IActionResult> GetManagerApprovel()
+
         {
             try
             {
