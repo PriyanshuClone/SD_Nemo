@@ -18,6 +18,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string ReasonForRegularization { get; set; }
         public Guid RegularizationTypeId { get; set; }
         public string Approver { get; set; }
+        public int  leaveRequestStatus { get; set; }
         public int Status { get; set; }
 
 

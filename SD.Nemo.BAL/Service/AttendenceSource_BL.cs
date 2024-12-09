@@ -441,8 +441,10 @@ namespace SD.Nemo.BAL.Service
                 RegularizationTypeName = a.RegularizationTypeMasters.RegularizationTypeName,
                 DateOfRegularization = a.DateOfRegularization,
                 ReasonForRegularization = a.ReasonForRegularization,
-                RegularizationTypeId = a.RegularizationTypeId, 
-                Status = a.RegularizationTypeMasters.Status,
+                RegularizationTypeId = a.RegularizationTypeId,
+                leaveRequestStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
+                                .FirstOrDefault()?.leaveRequestStatus ?? 0,
+
             }).ToList();
 
             return managerApprovals;
@@ -469,6 +471,8 @@ namespace SD.Nemo.BAL.Service
                 DateOfRegularization = a.DateOfRegularization,
                 ReasonForRegularization = a.ReasonForRegularization,
                 RegularizationTypeId = a.RegularizationTypeId,
+                leaveRequestStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
+                                .FirstOrDefault()?.leaveRequestStatus ?? 0,
                 Status = a.RegularizationTypeMasters.Status,
             }).ToList();
 

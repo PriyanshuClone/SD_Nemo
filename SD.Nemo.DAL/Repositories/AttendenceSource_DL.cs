@@ -254,21 +254,22 @@ namespace SD.Nemo.DAL.Repositories
         {
             var approve = await _context.AttendanceRegularizationRequests
                 .Include(a => a.EmployeeBasicDetails)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)                
-                .Include(a => a.RegularizationTypeMasters)
+                 .ThenInclude(ctc => ctc.LeaveTypeMasters)                   
+                .Include(a => a.RegularizationTypeMasters)   
+                .ThenInclude(lv=> lv.LeaveRequestStatuses)
                 .ToListAsync();
             return approve;
         }
 
        
         //Employee  Dashboard/
-
         public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
         {
             var approve = await _context.AttendanceRegularizationRequests
                 .Include(a => a.EmployeeBasicDetails)
                  .ThenInclude(ctc => ctc.LeaveTypeMasters)
                 .Include(a => a.RegularizationTypeMasters)
+                .ThenInclude(lv=> lv.LeaveRequestStatuses)
                 .ToListAsync();
             return approve;
         }

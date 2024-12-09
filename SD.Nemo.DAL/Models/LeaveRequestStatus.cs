@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
+
+
     public class LeaveRequestStatus: BaseClass
     {
         [Key]
@@ -20,6 +22,5 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(RegularizationTypeId))]
         public virtual RegularizationTypeMaster RegularizationTypeMasters { get; set; }
         public int leaveRequestStatus { get; set;  }
-
     }
 }

@@ -13,6 +13,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid EmployeeId { get; set; } 
         public Guid RegularizationTypeId { get; set; }    
+
         public int leaveRequestStatus { get; set; }
     }
 }
