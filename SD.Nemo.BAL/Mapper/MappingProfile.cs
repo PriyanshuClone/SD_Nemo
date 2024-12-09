@@ -528,6 +528,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<ReimbursementRequestDto, ReimbursementRequest>();
             CreateMap<ReimbursementRequest, ReimbursementRequestDto>();
+            CreateMap<ReimbursementRequest, ReimbursementRequestFieldDto>();
+
 
             CreateMap<ReimbursementRequestStatusDto, ReimbursementRequestStatus>();
             CreateMap<ReimbursementRequestStatus, ReimbursementRequestStatusDto>();

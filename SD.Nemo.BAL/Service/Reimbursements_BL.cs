@@ -266,17 +266,17 @@ namespace SD.Nemo.BAL.Service
             return tblemployeeReimbursementResponseDto;
         }
 
-        public List<ReimbursementRequestDto> ReimbursementRequestList()
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestList()
         {
             List<ReimbursementRequest> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestList();
-            List<ReimbursementRequestDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestDto>>(EmployeeReimbursementfromdb);
+            List<ReimbursementRequestFieldDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestFieldDto>>(EmployeeReimbursementfromdb);
             return reimbursementRequestDtos;
         }
 
-        public async Task<ReimbursementRequestDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
+        public async Task<ReimbursementRequestFieldDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
         {
             var employeeReimbursement = await _reimbursements_DL.ReimbursementRequestById(GuidReimbursementsRequestId);
-            ReimbursementRequestDto reimbursementRequestDto = _mapper.Map<ReimbursementRequestDto>(employeeReimbursement);
+            ReimbursementRequestFieldDto reimbursementRequestDto = _mapper.Map<ReimbursementRequestFieldDto>(employeeReimbursement);
             return reimbursementRequestDto;
         }
 

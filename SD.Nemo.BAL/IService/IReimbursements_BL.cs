@@ -65,9 +65,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeReimbursementResponseDto> CreateReimbursementRequest(ReimbursementRequestDto reimburshmentLimitsDto);
 
-        List<ReimbursementRequestDto> ReimbursementRequestList();
+        List<ReimbursementRequestFieldDto> ReimbursementRequestList();
 
-        Task<ReimbursementRequestDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId);
+        Task<ReimbursementRequestFieldDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId);
 
         Task<EmployeeReimbursementResponseDto> ReimbursementRequestUpdate(ReimbursementRequestDto reimburshmentLimitsDto);
 

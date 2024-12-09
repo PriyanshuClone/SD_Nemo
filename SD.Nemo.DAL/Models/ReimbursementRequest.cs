@@ -48,5 +48,8 @@ namespace SD.Nemo.DAL.Models
 
 
 
+        public virtual ICollection<ReimbursementRequestStatus> ReimbursementRequestStatuses { get; set; }
+
+
     }
 }

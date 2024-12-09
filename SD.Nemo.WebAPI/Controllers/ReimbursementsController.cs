@@ -252,14 +252,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("ReimbursementRequestList")]
-        public List<ReimbursementRequestDto> ReimbursementRequestList()
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestList()
         {
             return _reimbursements_BL.ReimbursementRequestList();
         }
 
 
         [HttpGet("ReimbursementRequestById")]
-        public async Task<ActionResult<ReimbursementRequestDto>> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
+        public async Task<ActionResult<ReimbursementRequestFieldDto>> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
         {
             var ReimbursementRequestDto = await _reimbursements_BL.ReimbursementRequestById(GuidReimbursementsRequestId);
             if (ReimbursementRequestDto == null)
