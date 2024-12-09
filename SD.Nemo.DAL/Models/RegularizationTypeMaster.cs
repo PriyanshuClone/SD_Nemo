@@ -26,6 +26,8 @@ namespace SD.Nemo.DAL.Models
 
         public int Status { get; set; }
 
+        public virtual ICollection<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
+
 
     }
 }
