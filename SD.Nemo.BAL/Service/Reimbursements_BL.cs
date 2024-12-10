@@ -266,9 +266,9 @@ namespace SD.Nemo.BAL.Service
             return tblemployeeReimbursementResponseDto;
         }
 
-        public List<ReimbursementRequestFieldDto> ReimbursementRequestList()
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestList(Guid EmployeeID)
         {
-            List<ReimbursementRequest> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestList();
+            List<ReimbursementRequest> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestList(EmployeeID);
             List<ReimbursementRequestFieldDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestFieldDto>>(EmployeeReimbursementfromdb);
             return reimbursementRequestDtos;
         }
@@ -324,12 +324,23 @@ namespace SD.Nemo.BAL.Service
             return tblemployeeReimbursementResponseDto;
         }
 
-        public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList()
+        //public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList(Guid managerId)
+        //{
+        //    List<ReimbursementRequestStatus> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestStatusList(managerId);
+        //    List<ReimbursementRequestStatusDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestStatusDto>>(EmployeeReimbursementfromdb);
+        //    return reimbursementRequestDtos;
+        //}
+        public async Task<List<ReimbursementRequestDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId)
         {
-            List<ReimbursementRequestStatus> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementRequestStatusList();
-            List<ReimbursementRequestStatusDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestStatusDto>>(EmployeeReimbursementfromdb);
+            var reimbursementRequests = await _reimbursements_DL.GetReimbursementRequestsByManagerIdAsync(managerId);
+
+            // Mapping ReimbursementRequest to ReimbursementRequestDto using AutoMapper
+            var reimbursementRequestDtos = reimbursementRequests.Select(r => new ReimbursementRequestDto()).ToList();
+
             return reimbursementRequestDtos;
         }
+
+
 
         public async Task<ReimbursementRequestStatusDto> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId)
         {

@@ -181,10 +181,12 @@ namespace SD.Nemo.DAL.Repositories
             return reimbursementRequest;
         }
 
-        public List<ReimbursementRequest> ReimbursementRequestList()
+        public List<ReimbursementRequest> ReimbursementRequestList(Guid EmployeeID)
         {
             var result = _SD_NemoDbContext;
-            return result.ReimbursementRequests.Include(L => L.ReimburshmentLimits).Include(E => E.EmployeeBasicDetail)
+            return result.ReimbursementRequests.Where(x => x.EmployeeId == EmployeeID)
+                .Include(L => L.ReimburshmentLimits)
+                .Include(E => E.EmployeeBasicDetail)
                 .ToList();
         }
 
@@ -220,11 +222,24 @@ namespace SD.Nemo.DAL.Repositories
             return reimbursementRequestStatus;
         }
 
-        public List<ReimbursementRequestStatus> ReimbursementRequestStatusList()
+        //public List<ReimbursementRequest> ReimbursementRequestStatusList(Guid managerId)
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.ReimbursementRequests.Include(E => E.EmployeeBasicDetail)
+        //        .ToList();
+        //}
+
+        public async Task<List<ReimbursementRequest>> GetReimbursementRequestsByManagerIdAsync(Guid managerId)
         {
-            var result = _SD_NemoDbContext;
-            return result.ReimbursementRequestStatuses.ToList();
+            var reimbursementRequests = await _SD_NemoDbContext.ReimbursementRequests
+                 .Include(L => L.ReimburshmentLimits)
+                .Include(r => r.EmployeeBasicDetail) // To get Employee details
+                .Where(r => r.EmployeeBasicDetail.ManagerId == managerId)
+                .ToListAsync();
+
+            return reimbursementRequests;
         }
+
 
         public async Task<ReimbursementRequestStatus> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId)
         {

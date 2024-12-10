@@ -252,9 +252,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("ReimbursementRequestList")]
-        public List<ReimbursementRequestFieldDto> ReimbursementRequestList()
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestList(Guid EmployeeID)
         {
-            return _reimbursements_BL.ReimbursementRequestList();
+            return _reimbursements_BL.ReimbursementRequestList(EmployeeID);
         }
 
 
@@ -304,11 +304,26 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
-        [HttpGet("ReimbursementRequestStatusList")]
-        public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList()
+        //[HttpGet("ReimbursementRequestStatusList")]
+        //public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList(Guid managerId)
+        //{
+        //    return _reimbursements_BL.ReimbursementRequestStatusList(managerId);
+        //}
+
+        [HttpGet("GetByManagerId/{managerId}")]
+        public async Task<IActionResult> GetByManagerId(Guid managerId)
         {
-            return _reimbursements_BL.ReimbursementRequestStatusList();
+            if (managerId == Guid.Empty)
+                return BadRequest("Invalid ManagerId");
+
+            var reimbursementRequests = await _reimbursements_BL.GetReimbursementRequestsByManagerIdAsync(managerId);
+
+            if (reimbursementRequests == null || !reimbursementRequests.Any())
+                return NotFound("No Reimbursement Requests found for this Manager.");
+
+            return Ok(reimbursementRequests);
         }
+
 
 
         [HttpGet("ReimbursementRequestStatusById")]
