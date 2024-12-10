@@ -296,9 +296,15 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate)
+        {
+            List<ReimbursementRequest> EmployeeReimbursementfromdb = _Report_DL.ReimbursementRequestListByType(type, startDate, endDate);
+            List<ReimbursementRequestFieldDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestFieldDto>>(EmployeeReimbursementfromdb);
+            return reimbursementRequestDtos;
+        }
 
-        //int? ContributionRate,
-        //ContributionRate,
+
+       
 
     }
 }

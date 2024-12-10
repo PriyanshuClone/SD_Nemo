@@ -40,8 +40,8 @@ namespace SD.Nemo.BAL.IService
         Task<List<Employeeform11DetailsDto>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
         Task<Form3AReportDto> GetForm3AReportsdetailasync(Guid EmployeeId);
 
+        List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
 
-        //int? ContributionRate,
 
     }
 }
