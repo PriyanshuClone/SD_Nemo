@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -25,6 +26,11 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(ReimbursementRequestId))]
         public ReimbursementRequest ReimbursementRequest { get; set; }
+
+        public Guid EmployeeId { get; set; }
+
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
         public DateTime? DateOFRequestStatus { get; set; }
         public decimal? ReimbursedAmount { get; set; }
