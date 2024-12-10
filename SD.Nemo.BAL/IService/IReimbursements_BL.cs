@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,7 +66,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeReimbursementResponseDto> CreateReimbursementRequest(ReimbursementRequestDto reimburshmentLimitsDto);
 
-        List<ReimbursementRequestFieldDto> ReimbursementRequestList();
+        List<ReimbursementRequestFieldDto> ReimbursementRequestList(Guid EmployeeID);
 
         Task<ReimbursementRequestFieldDto> ReimbursementRequestById(Guid GuidReimbursementsRequestId);
 
@@ -78,7 +79,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeReimbursementResponseDto> CreateReimbursementRequestStatus(ReimbursementRequestStatusDto reimburshmentLimitsDto);
 
-        List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList();
+        //List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList(Guid managerId);
+        Task<List<ReimbursementRequestDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId);
+
 
         Task<ReimbursementRequestStatusDto> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId);
 

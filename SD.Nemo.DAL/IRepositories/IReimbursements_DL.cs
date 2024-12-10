@@ -64,7 +64,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<ReimbursementRequest> CreateReimbursementRequest(ReimbursementRequest reimbursementRequest);
 
-        List<ReimbursementRequest> ReimbursementRequestList();
+        List<ReimbursementRequest> ReimbursementRequestList(Guid EmployeeID);
 
         Task<ReimbursementRequest> ReimbursementRequestById(Guid GuidReimbursementsRequestId);
 
@@ -77,7 +77,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<ReimbursementRequestStatus> CreateReimbursementRequestStatus(ReimbursementRequestStatus reimbursementRequestStatus);
 
-        List<ReimbursementRequestStatus> ReimbursementRequestStatusList();
+        //List<ReimbursementRequestStatus> ReimbursementRequestStatusList();
+
+        Task<List<ReimbursementRequest>> GetReimbursementRequestsByManagerIdAsync(Guid managerId);
+
 
         Task<ReimbursementRequestStatus> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId);
 
