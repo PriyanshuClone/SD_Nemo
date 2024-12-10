@@ -4103,6 +4103,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("DateOFRequestStatus")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4123,6 +4126,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ReimbursementRequestStatusId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("ReimbursementRequestId");
 
@@ -5445,13 +5450,13 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
-                        .WithMany()
+                        .WithMany("LeaveRequestStatuses")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SD.Nemo.DAL.Models.RegularizationTypeMaster", "RegularizationTypeMasters")
-                        .WithMany()
+                        .WithMany("LeaveRequestStatuses")
                         .HasForeignKey("RegularizationTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5625,8 +5630,14 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequestStatus", b =>
                 {
-                    b.HasOne("SD.Nemo.DAL.Models.ReimbursementRequest", "ReimbursementRequest")
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
                         .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.ReimbursementRequest", "ReimbursementRequest")
+                        .WithMany("ReimbursementRequestStatuses")
                         .HasForeignKey("ReimbursementRequestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5636,6 +5647,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("ReimburshmentLimitsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
 
                     b.Navigation("ReimbursementRequest");
 
@@ -5812,6 +5825,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeStatutoryIdentityNo");
 
+                    b.Navigation("LeaveRequestStatuses");
+
                     b.Navigation("LeaveTypeMasters");
 
                     b.Navigation("PfPreviousEmployeeDetails");
@@ -5881,6 +5896,16 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadTemplateMapping", b =>
                 {
                     b.Navigation("PayHeadTemplateDetails");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.RegularizationTypeMaster", b =>
+                {
+                    b.Navigation("LeaveRequestStatuses");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>
+                {
+                    b.Navigation("ReimbursementRequestStatuses");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Role", b =>

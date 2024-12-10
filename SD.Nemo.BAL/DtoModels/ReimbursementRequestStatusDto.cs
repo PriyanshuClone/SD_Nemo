@@ -16,6 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid ReimburshmentLimitsId { get; set; }
 
         public Guid ReimbursementRequestId { get; set; }
+        public Guid EmployeeId { get; set; }
 
         public DateTime? DateOFRequestStatus { get; set; }
         public decimal? ReimbursedAmount { get; set; }
