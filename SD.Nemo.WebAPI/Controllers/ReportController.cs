@@ -151,9 +151,11 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [HttpGet("ReimbursementRequestList")]
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate)
+        {
+            return _Report_BL.ReimbursementRequestListByType(type, startDate, endDate);
+        }
 
-
-        //int? ContributionRate
-        //ContributionRate
     }
 }

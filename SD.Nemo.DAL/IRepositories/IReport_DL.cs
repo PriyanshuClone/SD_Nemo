@@ -39,8 +39,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeBasicDetail>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
         Task<EmployeeBasicDetail> GetForm3AReportsdetailasync(Guid EmployeeId);
 
+        List<ReimbursementRequest> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
 
-        //int? ContributionRate,
 
 
     }

@@ -288,7 +288,17 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //int? ContributionRate,
+        public List<ReimbursementRequest> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate)
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimbursementRequests.Where(T => T.ReimburshmentMasterId == type && T.DateOfRequest >= startDate
+                        && T.DateOfRequest <= endDate)
+                .Include(E => E.EmployeeBasicDetail)
+                .Include(L => L.ReimburshmentLimits)
+                .ToList();
+        }
+
+       
     }
 
 }
