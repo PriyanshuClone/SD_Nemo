@@ -6,6 +6,7 @@ using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
@@ -419,8 +420,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
         //manager Approvel Screen
         public async Task<List<ManagerApprovelDto>> GetManagerApprovel()
         {
@@ -444,6 +443,14 @@ namespace SD.Nemo.BAL.Service
                 RegularizationTypeId = a.RegularizationTypeId,
                 leaveRequestStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
                                 .FirstOrDefault()?.leaveRequestStatus ?? 0,
+                Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
+                {
+                    EmployeeId = a.EmployeeBasicDetails.Manager.EmployeeId,
+                    EmployeeFirstName = a.EmployeeBasicDetails.Manager.EmployeeFirstName,
+                    EmployeeMiddleName = a.EmployeeBasicDetails.Manager.EmployeeMiddleName,
+                    EmployeeLastName = a.EmployeeBasicDetails.Manager.EmployeeLastName,
+                    EmployeeCode = a.EmployeeBasicDetails.Manager.EmployeeCode
+                } : null,
 
             }).ToList();
 
@@ -460,6 +467,7 @@ namespace SD.Nemo.BAL.Service
             {
                 throw new Exception("No Records found");
             }
+
             var managerApprovals = attendanceRequests.Select(a => new ManagerApprovelDto
             {
                 RegularizationRequestId = a.RegularizationRequestId,
@@ -474,11 +482,20 @@ namespace SD.Nemo.BAL.Service
                 leaveRequestStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
                                 .FirstOrDefault()?.leaveRequestStatus ?? 0,
                 Status = a.RegularizationTypeMasters.Status,
+                Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
+                {
+                    EmployeeId = a.EmployeeBasicDetails.Manager.EmployeeId,
+                    EmployeeFirstName = a.EmployeeBasicDetails.Manager.EmployeeFirstName,
+                    EmployeeMiddleName = a.EmployeeBasicDetails.Manager.EmployeeMiddleName,
+                    EmployeeLastName = a.EmployeeBasicDetails.Manager.EmployeeLastName,
+                   EmployeeCode = a.EmployeeBasicDetails.Manager.EmployeeCode,
+                   ManagerId = a.EmployeeBasicDetails.Manager.ManagerId
+                }: null,
+               
             }).ToList();
 
             return managerApprovals;
         }
-
 
         //leaveRequest
         public enum LeaveRequestStatusEnum

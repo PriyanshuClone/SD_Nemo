@@ -19,6 +19,8 @@ using System.Text;
 using System.Text.Json.Serialization;
 using WebApi.Authorization;
 using SD.Nemo.WebAPI.Centralization;
+using SD.Nemo.WebAPI.Execptionhandler;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace SD.Nemo.WebAPI
 {
@@ -258,16 +260,18 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IAttendenceSource_BL, AttendenceSource_BL>();
             builder.Services.AddTransient<IAttendenceSource_DL, AttendenceSource_DL>();
 
-            
 
 
 
 
 
+           
 
             builder.Services.AddSingleton<JwtOptions>();
 
             builder.Services.AddControllers();
+
+          
 
 
             // builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
@@ -299,13 +303,17 @@ namespace SD.Nemo.WebAPI
                                          .AllowAnyHeader()
                                           .AllowAnyMethod());
 
+            
+
             app.UseAuthentication();
 
             app.UseAuthorization();
             app.UseMiddleware<RequestLoggingMiddleware>();
 
+            app.UseMiddleware<GlobalException>();
 
-            
+
+
 
             // custom jwt auth middleware
             app.UseMiddleware<JwtMiddleware>();
