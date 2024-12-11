@@ -186,7 +186,8 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.ReimbursementRequests.Where(x => x.EmployeeId == EmployeeID)
                 .Include(L => L.ReimburshmentLimits)
-                .Include(E => E.EmployeeBasicDetail)
+                .Include(L => L.ReimburshmentMaster)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(M => M.Manager)
                 .ToList();
         }
 
