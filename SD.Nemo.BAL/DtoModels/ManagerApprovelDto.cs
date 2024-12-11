@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,10 +18,12 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime DateOfRegularization { get; set; }
         public string ReasonForRegularization { get; set; }
         public Guid RegularizationTypeId { get; set; }
-        public string Approver { get; set; }
+
+        public Guid? ManagerId { get; set; }
+        public virtual EmployeeBasicDetail Manager { get; set; }
+    
         public int  leaveRequestStatus { get; set; }
         public int Status { get; set; }
-
 
     }
 }
