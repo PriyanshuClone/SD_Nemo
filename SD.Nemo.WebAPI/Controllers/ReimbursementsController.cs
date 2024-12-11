@@ -309,6 +309,7 @@ namespace SD.Nemo.WebAPI.Controllers
         //{
         //    return _reimbursements_BL.ReimbursementRequestStatusList(managerId);
         //}
+        //please use this Api for get a data on Managar Screen By Manager ID(EmployeeID)
 
         [HttpGet("GetByManagerId/{managerId}")]
         public async Task<IActionResult> GetByManagerId(Guid managerId)
