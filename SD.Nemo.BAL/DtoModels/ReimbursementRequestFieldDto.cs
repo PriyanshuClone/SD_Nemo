@@ -26,6 +26,7 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? DateOfRequest { get; set; }
 
         public Guid ReimburshmentMasterId { get; set; }
+        public ReimburshmentMaster reimburshmentMaster { get; set; }
 
 
         public Guid ReimburshmentLimitsId { get; set; }
