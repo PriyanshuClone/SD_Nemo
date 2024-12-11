@@ -19,7 +19,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using WebApi.Authorization;
 using SD.Nemo.WebAPI.Centralization;
-using SD.Nemo.WebAPI.Execptionhandler;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace SD.Nemo.WebAPI
@@ -310,7 +310,7 @@ namespace SD.Nemo.WebAPI
             app.UseAuthorization();
             app.UseMiddleware<RequestLoggingMiddleware>();
 
-            app.UseMiddleware<GlobalException>();
+          
 
 
 
