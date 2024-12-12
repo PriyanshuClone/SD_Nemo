@@ -325,13 +325,13 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(reimbursementRequests);
         }
 
-        [HttpGet("GetByApprovedListbyManagerId")]
-        public async Task<IActionResult> GetByApprovedListbyManagerId(Guid managerId)
+        [HttpGet("GetApprovedListbyManagerId")]
+        public async Task<IActionResult> GetApprovedListbyManagerId(Guid managerId)
         {
             if (managerId == Guid.Empty)
                 return BadRequest("Invalid ManagerId");
 
-            var reimbursementRequests = await _reimbursements_BL.GetByApprovedListbyManagerId(managerId);
+            var reimbursementRequests = await _reimbursements_BL.GetApprovedListbyManagerId(managerId);
 
             if (reimbursementRequests == null || !reimbursementRequests.Any())
                 return NotFound("No Reimbursement Requests found for this Manager.");

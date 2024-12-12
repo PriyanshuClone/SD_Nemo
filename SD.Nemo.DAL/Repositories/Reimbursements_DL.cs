@@ -261,7 +261,7 @@ namespace SD.Nemo.DAL.Repositories
             return reimbursementRequests;
         }
 
-        public async Task<List<ReimbursementRequestStatus>> GetByApprovedListbyManagerId(Guid managerId)
+        public async Task<List<ReimbursementRequestStatus>> GetApprovedListbyManagerId(Guid managerId)
         {
             var reimbursementRequests = await _SD_NemoDbContext.ReimbursementRequestStatuses.Where(r => r.EmployeeId == managerId)
                  .Include(L => L.ReimburshmentLimits)
