@@ -333,14 +333,14 @@ namespace SD.Nemo.BAL.Service
         //    List<ReimbursementRequestStatusDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestStatusDto>>(EmployeeReimbursementfromdb);
         //    return reimbursementRequestDtos;
         //}
-        public async Task<List<ReimbursementRequestDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId)
+        public async Task<List<ReimbursementRequestFieldDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId)
         {
             var reimbursementRequests = await _reimbursements_DL.GetReimbursementRequestsByManagerIdAsync(managerId);
             //var reimbursementRequestDtos = reimbursementRequests.Select(r => new ReimbursementRequestDto()).ToList();
 
             // Mapping ReimbursementRequest to ReimbursementRequestDto using AutoMapper
-            List<ReimbursementRequestDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestDto>>(reimbursementRequests);
-            return reimbursementRequestDtos;
+            List<ReimbursementRequestFieldDto> reimbursementRequestFieldDtos = _mapper.Map<List<ReimbursementRequestFieldDto>>(reimbursementRequests);
+            return reimbursementRequestFieldDtos;
         }
 
 
