@@ -304,11 +304,11 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
-        //[HttpGet("ReimbursementRequestStatusList")]
-        //public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList(Guid managerId)
-        //{
-        //    return _reimbursements_BL.ReimbursementRequestStatusList(managerId);
-        //}
+        [HttpGet("ReimbursementRequestStatusList")]
+        public List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList()
+        {
+            return _reimbursements_BL.ReimbursementRequestStatusList();
+        }
         //please use this Api for get a data on Managar Screen By Manager ID(EmployeeID)
 
         [HttpGet("GetByManagerId")]
