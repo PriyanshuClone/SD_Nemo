@@ -83,6 +83,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<ReimbursementRequest>> GetReimbursementRequestsByManagerIdAsync(Guid managerId);
 
+        Task<List<ReimbursementRequestStatus>> GetByApprovedListbyManagerId(Guid managerId);
+
+
 
         Task<ReimbursementRequestStatus> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId);
 
