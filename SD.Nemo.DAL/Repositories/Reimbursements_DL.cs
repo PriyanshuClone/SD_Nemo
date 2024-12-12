@@ -242,12 +242,12 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-        //public List<ReimbursementRequest> ReimbursementRequestStatusList(Guid managerId)
-        //{
-        //    var result = _SD_NemoDbContext;
-        //    return result.ReimbursementRequests.Include(E => E.EmployeeBasicDetail)
-        //        .ToList();
-        //}
+        public List<ReimbursementRequestStatus> ReimbursementRequestStatusList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimbursementRequestStatuses.Include(E => E.EmployeeBasicDetail)
+                .ToList();
+        }
 
         public async Task<List<ReimbursementRequest>> GetReimbursementRequestsByManagerIdAsync(Guid managerId)
         {
