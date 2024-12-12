@@ -76,6 +76,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<ReimbursementRequestStatus> CreateReimbursementRequestStatus(ReimbursementRequestStatus reimbursementRequestStatus);
+        Task<bool> UpdateColumnReimbursmentRequest(Guid id, string? newValue);
+
 
         //List<ReimbursementRequestStatus> ReimbursementRequestStatusList();
 

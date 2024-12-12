@@ -293,7 +293,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.ReimbursementRequests.Where(T => T.ReimburshmentMasterId == type && T.DateOfRequest >= startDate
                         && T.DateOfRequest <= endDate)
-                .Include(E => E.EmployeeBasicDetail)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(e => e.Department)
                 .Include(L => L.ReimburshmentLimits)
                 .ToList();
         }

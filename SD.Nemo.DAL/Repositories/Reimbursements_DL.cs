@@ -193,7 +193,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<ReimbursementRequest> ReimbursementRequestById(Guid GuidReimbursementsRequestId)
         {
-            var result = await _SD_NemoDbContext.ReimbursementRequests.Include(L => L.ReimburshmentLimits).Include(E => E.EmployeeBasicDetail)
+            var result = await _SD_NemoDbContext.ReimbursementRequests.Include(L => L.ReimburshmentLimits).Include(E => E.EmployeeBasicDetail).Include(R => R.ReimburshmentMaster)
                .FirstOrDefaultAsync(x => x.ReimbursementRequestId == GuidReimbursementsRequestId);
             return result;
         }
@@ -221,6 +221,25 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.AddAsync(reimbursementRequestStatus);
             await _SD_NemoDbContext.SaveChangesAsync();
             return reimbursementRequestStatus;
+        }
+
+
+        public async Task<bool> UpdateColumnReimbursmentRequest(Guid id, string? newValue)
+        {
+            var entity = await _SD_NemoDbContext.ReimbursementRequests.FirstOrDefaultAsync(e => e.ReimbursementRequestId == id);
+            if (entity == null)
+            {
+                return false; // Entity not found
+            }
+
+            // Update the specific column
+            entity.Status = newValue;
+
+            // Save changes
+            _SD_NemoDbContext.Entry(entity).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return true;
         }
 
         //public List<ReimbursementRequest> ReimbursementRequestStatusList(Guid managerId)
