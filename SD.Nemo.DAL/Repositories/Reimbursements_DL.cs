@@ -253,6 +253,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var reimbursementRequests = await _SD_NemoDbContext.ReimbursementRequests
                  .Include(L => L.ReimburshmentLimits)
+                  .Include(L => L.ReimburshmentMaster)
                 .Include(r => r.EmployeeBasicDetail) // To get Employee details
                 .Where(r => r.EmployeeBasicDetail.ManagerId == managerId)
                 .ToListAsync();

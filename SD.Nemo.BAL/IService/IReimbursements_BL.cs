@@ -80,7 +80,7 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeReimbursementResponseDto> CreateReimbursementRequestStatus(ReimbursementRequestStatusDto reimburshmentLimitsDto);
 
         //List<ReimbursementRequestStatusDto> ReimbursementRequestStatusList(Guid managerId);
-        Task<List<ReimbursementRequestDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId);
+        Task<List<ReimbursementRequestFieldDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId);
 
 
         Task<ReimbursementRequestStatusDto> ReimbursementRequestStatusById(Guid ReimbursementsRequestStatusId);
