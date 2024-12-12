@@ -311,6 +311,9 @@ namespace SD.Nemo.BAL.Service
         public async Task<EmployeeReimbursementResponseDto> CreateReimbursementRequestStatus(ReimbursementRequestStatusDto UserForReimbursementStatus)
         {
             var tblReimbursementStatus = _mapper.Map<ReimbursementRequestStatus>(UserForReimbursementStatus);
+            var NewValue =  tblReimbursementStatus.RequestStatus;
+            var resultUpdateBalanceInLoanPayment = await _reimbursements_DL.UpdateColumnReimbursmentRequest(tblReimbursementStatus.ReimbursementRequestId, NewValue);
+
             var result = await _reimbursements_DL.CreateReimbursementRequestStatus(tblReimbursementStatus);
             EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
             if (result != null)
