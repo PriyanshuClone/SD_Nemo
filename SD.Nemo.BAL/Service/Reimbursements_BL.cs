@@ -343,12 +343,12 @@ namespace SD.Nemo.BAL.Service
             return reimbursementRequestFieldDtos;
         }
 
-        public async Task<List<ReimbursementRequestStatusDto>> GetByApprovedListbyManagerId(Guid managerId)
+        public async Task<List<ReimbursementRequestStatusFieldDto>> GetApprovedListbyManagerId(Guid managerId)
         {
-            var reimbursementRequests = await _reimbursements_DL.GetByApprovedListbyManagerId(managerId);
+            var reimbursementRequests = await _reimbursements_DL.GetApprovedListbyManagerId(managerId);
 
-            List<ReimbursementRequestStatusDto> reimbursementRequestStatusDtos = _mapper.Map<List<ReimbursementRequestStatusDto>>(reimbursementRequests);
-            return reimbursementRequestStatusDtos;
+            List<ReimbursementRequestStatusFieldDto> reimbursementRequestStatusFieldDtos = _mapper.Map<List<ReimbursementRequestStatusFieldDto>>(reimbursementRequests);
+            return reimbursementRequestStatusFieldDtos;
         }
 
 
