@@ -336,10 +336,10 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<ReimbursementRequestDto>> GetReimbursementRequestsByManagerIdAsync(Guid managerId)
         {
             var reimbursementRequests = await _reimbursements_DL.GetReimbursementRequestsByManagerIdAsync(managerId);
+            //var reimbursementRequestDtos = reimbursementRequests.Select(r => new ReimbursementRequestDto()).ToList();
 
             // Mapping ReimbursementRequest to ReimbursementRequestDto using AutoMapper
-            var reimbursementRequestDtos = reimbursementRequests.Select(r => new ReimbursementRequestDto()).ToList();
-
+            List<ReimbursementRequestDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestDto>>(reimbursementRequests);
             return reimbursementRequestDtos;
         }
 
