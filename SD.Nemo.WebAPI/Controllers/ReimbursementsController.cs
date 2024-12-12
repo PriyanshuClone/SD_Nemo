@@ -311,7 +311,7 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
         //please use this Api for get a data on Managar Screen By Manager ID(EmployeeID)
 
-        [HttpGet("GetByManagerId/{managerId}")]
+        [HttpGet("GetByManagerId")]
         public async Task<IActionResult> GetByManagerId(Guid managerId)
         {
             if (managerId == Guid.Empty)
