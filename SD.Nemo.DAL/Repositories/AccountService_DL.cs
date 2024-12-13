@@ -58,6 +58,13 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeContactDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeContactDetail;
+        }
+
 
 
 

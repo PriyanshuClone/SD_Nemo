@@ -1,10 +1,13 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
+using SD_Nemo_API.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -16,7 +19,7 @@ namespace SD.Nemo.BAL.Service
         private readonly IAccountService_DL _accountService_DL;
         private readonly IMapper _mapper;
         private readonly JwtOptions _jwtOptions;
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IOptions<JwtOptions> jwtOptions) 
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IOptions<JwtOptions> jwtOptions)
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
@@ -72,7 +75,7 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-            
+
         private string GenerateToken(Employee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
@@ -86,10 +89,10 @@ namespace SD.Nemo.BAL.Service
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                 Audience = _jwtOptions.Audience,
-                 Issuer = _jwtOptions.Issuer,
-                 Subject = new ClaimsIdentity(claims),
-                 Expires = DateTime.UtcNow.AddDays(1),
+                Audience = _jwtOptions.Audience,
+                Issuer = _jwtOptions.Issuer,
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.UtcNow.AddDays(1),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
                                                                   SecurityAlgorithms.HmacSha256)
             };
@@ -102,6 +105,24 @@ namespace SD.Nemo.BAL.Service
         {
             return await _accountService_DL.AssignEmployeeRole(roleRequestDto.Email, roleRequestDto.Role);
         }
+
+
+
+        public async Task<RegistrationResponseDto> EmployeeRegisterWithContactID(EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto)
+        {
+            var employee = _mapper.Map<Employee>(userForEmployeeRegistrationWithContactRequestDto);
+            var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userForEmployeeRegistrationWithContactRequestDto);
+
+
+            var result = await _accountService_DL.Register(employee, userForEmployeeRegistrationWithContactRequestDto.Password);
+            employeeContactDetail.Email = employee.Email;
+            var resulte = await _accountService_DL.CreateEmployeeContact(employeeContactDetail);
+
+            return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
+
+
+        }
+
 
     }
 }
