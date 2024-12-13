@@ -28,11 +28,11 @@ namespace SD.Nemo.WebAPI.Controllers
             if (userForRegistration == null || !ModelState.IsValid)
                 return BadRequest();
 
-           
+
             var result = await _accountService_BL.Register(userForRegistration);
             if (!result.IsSuccessfulRegistration)
             {
-               
+
                 return BadRequest(new RegistrationResponseDto { Errors = result.Errors });
             }
 
@@ -50,7 +50,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return await _accountService_BL.Login(userForLogin);
 
-            
+
         }
 
         [HttpPost("AssignRole")]
@@ -58,5 +58,25 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             return await _accountService_BL.AssignRole(roleRequestDto);
         }
+
+        [AllowAnonymous]
+        [HttpPost("EmployeeRegisterWithContactID")]
+        public async Task<IActionResult> EmployeeRegisterWithContactID([FromBody] EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto)
+        {
+            if (userForEmployeeRegistrationWithContactRequestDto == null || !ModelState.IsValid)
+                return BadRequest();
+
+
+            var result = await _accountService_BL.EmployeeRegisterWithContactID(userForEmployeeRegistrationWithContactRequestDto);
+            if (!result.IsSuccessfulRegistration)
+            {
+
+                return BadRequest(new RegistrationResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+        }
+
+
     }
 }

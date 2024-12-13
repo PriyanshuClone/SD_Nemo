@@ -11,12 +11,15 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IAccountService_DL
     {
-       Task<IdentityResult> Register(Employee tblEmployee, string Password);
+        Task<IdentityResult> Register(Employee tblEmployee, string Password);
 
         Task<Employee> getEmployeeByEmailAsync(string email);
         Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email);
 
         Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password);
         Task<bool> AssignEmployeeRole(string email, string role);
+
+        Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail);
+
     }
 }

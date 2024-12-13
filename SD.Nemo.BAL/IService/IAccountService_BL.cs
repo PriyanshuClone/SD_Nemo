@@ -13,6 +13,9 @@ namespace SD.Nemo.BAL.IService
         Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration);
         Task<LoginResponseDto> Login(LoginRequestDto userForLogin);
         Task<bool> AssignRole(RoleRequestDto roleRequestDto);
+
+        Task<RegistrationResponseDto> EmployeeRegisterWithContactID(EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto);
+
     }
 }
 
