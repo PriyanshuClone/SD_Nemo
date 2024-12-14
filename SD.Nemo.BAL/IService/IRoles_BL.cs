@@ -23,9 +23,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<RoleMasterResponseDto> CreateEmployeeRole(EmployeeRoleDto UserForRoleDto);
 
-        List<EmployeeRoleDto> EmployeeRoleList();
+        List<RoleRequestFieldDto> EmployeeRoleList();
 
-        Task<EmployeeRoleDto> EmployeeRoleById(int EmployeeRoleById);
+        Task<RoleRequestFieldDto> EmployeeRoleById(int EmployeeRoleById);
 
         Task<RoleMasterResponseDto> EmployeeRoleUpdate(EmployeeRoleDto UserForRoleDto);
 

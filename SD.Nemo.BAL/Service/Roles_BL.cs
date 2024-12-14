@@ -99,17 +99,17 @@ namespace SD.Nemo.BAL.Service
             return roleMasterResponseDto;
         }
 
-        public List<EmployeeRoleDto> EmployeeRoleList()
+        public List<RoleRequestFieldDto> EmployeeRoleList()
         {
             List<EmployeeRole> Rolefromdb = _roles_DL.EmployeeRoleList();
-            List<EmployeeRoleDto> roleMasterDtos = _mapper.Map<List<EmployeeRoleDto>>(Rolefromdb);
+            List<RoleRequestFieldDto> roleMasterDtos = _mapper.Map<List<RoleRequestFieldDto>>(Rolefromdb);
             return roleMasterDtos;
         }
 
-        public async Task<EmployeeRoleDto> EmployeeRoleById(int EmployeeRoleById)
+        public async Task<RoleRequestFieldDto> EmployeeRoleById(int EmployeeRoleById)
         {
             var Rolerequest = await _roles_DL.EmployeeRoleById(EmployeeRoleById);
-            EmployeeRoleDto roleMasterDto = _mapper.Map<EmployeeRoleDto>(Rolerequest);
+            RoleRequestFieldDto roleMasterDto = _mapper.Map<RoleRequestFieldDto>(Rolerequest);
             return roleMasterDto;
         }
 

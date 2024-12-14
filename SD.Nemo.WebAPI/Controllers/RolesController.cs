@@ -198,14 +198,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeRoleList")]
-        public List<EmployeeRoleDto> EmployeeRoleList()
+        public List<RoleRequestFieldDto> EmployeeRoleList()
         {
             return _roles_BL.EmployeeRoleList();
         }
 
         [HttpGet("EmployeeRoleById")]
 
-        public async Task<ActionResult<EmployeeRoleDto>> EmployeeRoleById(int EmployeeRoleById)
+        public async Task<ActionResult<RoleRequestFieldDto>> EmployeeRoleById(int EmployeeRoleById)
         {
             var EmployeeRole = await _roles_BL.EmployeeRoleById(EmployeeRoleById);
             if (EmployeeRole == null)

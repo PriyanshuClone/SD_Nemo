@@ -83,7 +83,10 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeRole> EmployeeRoleList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeRoles.ToList();
+            return result.EmployeeRoles.Include(R => R.Role)
+                .ToList();
+
+
         }
 
         public async Task<EmployeeRole> EmployeeRoleById(int EmployeeRoleById)
