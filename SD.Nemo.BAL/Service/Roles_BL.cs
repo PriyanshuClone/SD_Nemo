@@ -158,18 +158,18 @@ namespace SD.Nemo.BAL.Service
             return menuMasterResponseDto;
         }
 
-        public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
+        public List<MenuRoleMappingFieldDto> MenuMasterRoleMappingList()
         {
             List<MenuRoleMapping> menufromdb = _roles_DL.MenuMasterRoleMappingList();
-            List<MenuRoleMappingDto> menuRoleMasterDtos = _mapper.Map<List<MenuRoleMappingDto>>(menufromdb);
-            return menuRoleMasterDtos;
+            List<MenuRoleMappingFieldDto> menuRoleMappingFieldDtos = _mapper.Map<List<MenuRoleMappingFieldDto>>(menufromdb);
+            return menuRoleMappingFieldDtos;
         }
 
-        public async Task<MenuRoleMappingDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
+        public async Task<MenuRoleMappingFieldDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
         {
             var MenuRolerequest = await _roles_DL.MenuMasterRoleMappingById(MenuRoleMappingId);
-            MenuRoleMappingDto menuRoleMasterDto = _mapper.Map<MenuRoleMappingDto>(MenuRolerequest);
-            return menuRoleMasterDto;
+            MenuRoleMappingFieldDto menuRoleMappingField = _mapper.Map<MenuRoleMappingFieldDto>(MenuRolerequest);
+            return menuRoleMappingField;
         }
 
         public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto menuRoleMappingDto)

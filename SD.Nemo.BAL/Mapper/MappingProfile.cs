@@ -37,6 +37,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<MenuRoleMappingDto, MenuRoleMapping>();
             CreateMap<MenuRoleMapping, MenuRoleMappingDto>();
+            CreateMap<MenuRoleMapping, MenuRoleMappingFieldDto>();
+
 
             //CompanyModule Mapping......................x.............................x.......................x.......................................x
 
