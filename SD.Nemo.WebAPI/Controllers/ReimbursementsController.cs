@@ -251,6 +251,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
+        [HttpGet("GetReimbursementRequest")]
+        public List<ReimbursementRequestFieldDto> GetReimbursementRequest()
+        {
+            return _reimbursements_BL.GetReimbursementRequest();
+        }
+
         [HttpGet("ReimbursementRequestList")]
         public List<ReimbursementRequestFieldDto> ReimbursementRequestList(Guid EmployeeID)
         {

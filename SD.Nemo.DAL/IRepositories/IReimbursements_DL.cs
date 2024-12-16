@@ -63,6 +63,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<ReimbursementRequest> CreateReimbursementRequest(ReimbursementRequest reimbursementRequest);
+        List<ReimbursementRequest> GetReimbursementRequest();
+
 
         List<ReimbursementRequest> ReimbursementRequestList(Guid EmployeeID);
 

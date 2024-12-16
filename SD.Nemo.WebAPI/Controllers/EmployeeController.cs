@@ -418,7 +418,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("EmployeeEducationDetailUpdate")]
         public async Task<ActionResult> EmployeeEducationDetailUpdate([FromBody] EmployeeEducationDetailDto employeeEducationDetailDto)
         {
-            if (employeeEducationDetailDto.Id == null || !ModelState.IsValid || employeeEducationDetailDto.EmployeeId == null)
+            if (employeeEducationDetailDto.EmployeeEducationDetailsId == null || !ModelState.IsValid || employeeEducationDetailDto.EmployeeId == null)
             {
                 return BadRequest();
             }
