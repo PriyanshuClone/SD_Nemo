@@ -125,13 +125,15 @@ namespace SD.Nemo.DAL.Repositories
         public List<MenuRoleMapping> MenuMasterRoleMappingList()
         {
             var result = _SD_NemoDbContext;
-            return result.MenuRoleMappings.ToList();
+            return result.MenuRoleMappings.Include(r => r.MenuMaster).Include(r => r.MenuMaster)
+                .ToList();
         }
 
         public async Task<MenuRoleMapping> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
         {
 
-            var result = await _SD_NemoDbContext.MenuRoleMappings.FirstOrDefaultAsync(x => x.MenuRoleMappingId == MenuRoleMappingId);
+            var result = await _SD_NemoDbContext.MenuRoleMappings.Include(r => r.MenuMaster).Include(r => r.MenuMaster)
+                .FirstOrDefaultAsync(x => x.MenuRoleMappingId == MenuRoleMappingId);
 
             return result;
 
