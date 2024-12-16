@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid MenuID { get; set; }
         public MenuMaster MenuMaster { get; set; }
         public Guid RoleID { get; set; }
+        public Role RoleMaster { get; set; }
+
         public Role Role { get; set; }
     }
 }
