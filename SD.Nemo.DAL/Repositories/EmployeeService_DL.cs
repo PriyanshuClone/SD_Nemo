@@ -71,7 +71,8 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeBasicDetail> EmployeeBasicDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails.ToList();
+            return result.EmployeeBasicDetails.Include(D => D.Designation)
+                .ToList();
         }
 
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
