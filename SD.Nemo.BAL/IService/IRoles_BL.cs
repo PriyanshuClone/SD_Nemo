@@ -34,9 +34,9 @@ namespace SD.Nemo.BAL.IService
         ////MenuRoleMapping............x.................................x............................................x..............................................x
         Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto UserForMenu);
 
-        List<MenuRoleMappingDto> MenuMasterRoleMappingList();
+        List<MenuRoleMappingFieldDto> MenuMasterRoleMappingList();
 
-        Task<MenuRoleMappingDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId);
+        Task<MenuRoleMappingFieldDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId);
 
         Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto UserForMenuDto);
 

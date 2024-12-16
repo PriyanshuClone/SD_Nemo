@@ -267,15 +267,15 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("MenuMasterList")]
-        public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
+        [HttpGet("MenuMasterRoleMappingList")]
+        public List<MenuRoleMappingFieldDto> MenuMasterRoleMappingList()
         {
             return _roles_BL.MenuMasterRoleMappingList();
         }
 
-        [HttpGet("MenuMasterById")]
+        [HttpGet("MenuMasterRoleMappingById")]
 
-        public async Task<ActionResult<MenuRoleMappingDto>> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
+        public async Task<ActionResult<MenuRoleMappingFieldDto>> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
         {
             var Menu = await _roles_BL.MenuMasterRoleMappingById(MenuRoleMappingId);
             if (Menu == null)
@@ -286,7 +286,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpPut("MenuMasterUpdate")]
+        [HttpPut("MenuMasterRoleMappingUpdate")]
         public async Task<ActionResult> MenuMasterRoleMappingUpdate([FromBody] MenuRoleMappingDto menuRoleMappingDto)
         {
             if (menuRoleMappingDto.MenuRoleMappingId == null || !ModelState.IsValid)
