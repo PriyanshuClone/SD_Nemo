@@ -148,6 +148,24 @@ namespace SD.Nemo.DAL.Repositories
             return Salarydto;
 
         }
+
+
+        public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month)
+        {
+
+            var Salarydto = await _SD_NemoDbContext.Salaries
+                 .AsNoTracking() // Apply AsNoTracking here
+                 .Include(B => B.EmployeeBankDetail)
+                 .Include(A => A.EmployeeAttendance)
+                .Include(Sd => Sd.SalaryDetails)
+                .Include(Sl => Sl.SalaryLoanRecoveries)
+
+                .FirstOrDefaultAsync(T => T.EmployeeId == guidEmployeeId && T.Month == month);
+            return Salarydto;
+
+        }
+
+
         public async Task<Salary> SalaryUpdate(Salary salary)
         {
             _SD_NemoDbContext.Entry(salary).State = EntityState.Modified;
