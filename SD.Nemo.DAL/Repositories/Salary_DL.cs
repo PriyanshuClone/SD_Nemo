@@ -222,6 +222,15 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<bool> DeleteEmployeeLoanRecoverySalary(Guid EmployeeLoanRecoveryId)
+        {
+            var EmployeeLoanRecoveryToDelet = await _SD_NemoDbContext.EmployeeLoanRecoveries.FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == EmployeeLoanRecoveryId);
+            var result = _SD_NemoDbContext.EmployeeLoanRecoveries.Remove(EmployeeLoanRecoveryToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
         //SalaryPaySlip............................x..........................................x...............................................x......................................x
 
         //public List<Salary> SalaryPaySlipList()
