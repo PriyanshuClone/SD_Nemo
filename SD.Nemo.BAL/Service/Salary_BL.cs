@@ -320,7 +320,13 @@ namespace SD.Nemo.BAL.Service
                 var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month);
                 if (salaryDeleteData != null)
                 {
-                    var salaryToDelet = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
+                    var DeleteSalary = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
+
+                    foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
+                    {
+                        var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+
+                    }
 
                 }
 

@@ -34,6 +34,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<bool> DeleteSalary(Guid guidSalaryId);
+        Task<bool> DeleteEmployeeLoanRecoverySalary(Guid EmployeeLoanRecoveryId);
+
 
 
         List<Salary> SalaryPaySlipList();
