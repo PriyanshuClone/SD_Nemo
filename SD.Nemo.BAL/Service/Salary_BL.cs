@@ -214,20 +214,119 @@ namespace SD.Nemo.BAL.Service
         //    }
         //    return salaryResponse;
 
+        //}------------------------------------------------------new APi For   salarybulk upload ---------------------------------------x
+
+
+
+        //public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
+        //{
+        //    // Mapping the salarySecondDtos to the Salary model
+        //    var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+        //    var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
+
+
+
+        //    foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
+        //    {
+
+        //        // Handling SalaryDetailDtos
+        //        foreach (var salaryDetailDtos in data.SalaryDetailDtos)
+        //        {
+        //            if (salaryDetailDtos != null)
+        //            {
+        //                var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
+        //                var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
+        //            }
+        //        }
+
+
+        //        // Get existing details from the database
+        //        var EmployeeId = data.EmployeeId;
+        //        var LoanDetailfromdb = await _Salary_DL.LoanPaymentAndDueList(EmployeeId);
+        //        if (LoanDetailfromdb != null)
+        //        {
+        //            foreach (var dataloan in LoanDetailfromdb.EmployeeLoanDues)
+        //            {
+        //                var balance = LoanDetailfromdb.Balance;
+
+        //                var dueAmount = dataloan.InstallmentAmountDue;
+        //                string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
+        //                string SalaryMonth = data.Month;
+
+
+        //                //if (salaryLoanRecoveryDtos != null )
+        //                if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth)
+        //                {
+        //                    // Handling SalaryLoanRecoveryDtos
+        //                    var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
+
+        //                    foreach (var loanRecoveryDto in salaryLoanRecoveryDtos)
+        //                    {
+        //                        // Mapping SalaryLoanRecoveryDto
+
+        //                        var salaryLoanRecoveryList = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+
+        //                        // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
+        //                        // if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
+        //                        //{
+        //                        var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+        //                        var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
+        //                                                                                                                                //  }
+        //                                                                                                                                // return await _Salary_DL.UpdateColumnAsync(updateColumnDto.Id, updateColumnDto.NewValue);
+        //                        var NewValue = balance - employeeLoanRecovery.AmountRecovered;
+        //                        var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
+
+
+        //                        salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
+        //                        var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
+
+
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+
+        //    // Preparing the response
+        //    SalaryResponse salaryResponse = new SalaryResponse();
+        //    if (resultSalary != null)
+        //    {
+        //        salaryResponse.IsSuccessSalaryResponse = true;
+        //    }
+        //    else
+        //    {
+        //        salaryResponse.Errors = new List<string> { "Failed to save salary data" };
+        //    }
+
+        //    return salaryResponse;
         //}
 
-
-
+        //--------------------------------------------------------------------------------------------------tem code ---------------------------------------------------//
         public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
         {
             // Mapping the salarySecondDtos to the Salary model
-            var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
-            var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
+            var salaryResponse = new SalaryResponse
+            {
+                Errors = new List<string>(),
+                IsSuccessSalaryResponse = true // Default to true, set to false if any errors occur
+            };
 
-           
 
             foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
             {
+                var guidEmployeeId = data.EmployeeId;
+                var month = data.Month;
+
+                var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month);
+                if (salaryDeleteData != null)
+                {
+                    var salaryToDelet = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
+
+                }
+
+                var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+
+                var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
 
                 // Handling SalaryDetailDtos
                 foreach (var salaryDetailDtos in data.SalaryDetailDtos)
@@ -285,26 +384,33 @@ namespace SD.Nemo.BAL.Service
                         }
                     }
                 }
+
+
+                if (resultSalary == null)
+                {
+                    salaryResponse.Errors = salaryResponse.Errors.Append($"Failed to create Salary, Salary Details, or Loan Recovery for Employee ID: {guidEmployeeId}").ToList();
+                    salaryResponse.IsSuccessSalaryResponse = false;
+                }
+
+
             }
 
             // Preparing the response
-            SalaryResponse salaryResponse = new SalaryResponse();
-            if (resultSalary != null)
-            {
-                salaryResponse.IsSuccessSalaryResponse = true;
-            }
-            else
-            {
-                salaryResponse.Errors = new List<string> { "Failed to save salary data" };
-            }
+            //SalaryResponse salaryResponse = new SalaryResponse();
+            //if (salaryList != null)
+            //{
+            //    salaryResponse.IsSuccessSalaryResponse = true;
+            //}
+            //else
+            //{
+            //    salaryResponse.Errors = new List<string> { "Failed to save salary data" };
+            //}
 
             return salaryResponse;
         }
 
 
-
-
-
+        //--------------------------------------------------------------------------------------------------tem code end ---------------------------------------------------//
 
 
         public async Task<SalaryResponse> SalaryBulkUpdate(SalaryBulkUpdateDto salaryBulkUpdateDto)
