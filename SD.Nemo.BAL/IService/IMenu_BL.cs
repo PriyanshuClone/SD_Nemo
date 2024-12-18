@@ -12,9 +12,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<MenuMasterResponseDto> CreateMenuMaster(MenuMasterDto UserForMenu);
 
-        List<MenuMasterDto> MenuMasterList();
+        List<MenuMasterFieldDto> MenuMasterList();
 
-        Task<MenuMasterDto> MenuMasterById(Guid MenubyId);
+        Task<MenuMasterFieldDto> MenuMasterById(Guid MenubyId);
 
         Task<MenuMasterResponseDto> MenuMasterUpdate(MenuMasterDto UserForMenuDto);
 
