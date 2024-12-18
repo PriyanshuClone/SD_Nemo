@@ -187,7 +187,8 @@ namespace SD.Nemo.DAL.Repositories
             return result.ReimbursementRequests
                 .Include(L => L.ReimburshmentLimits)
                 .Include(L => L.ReimburshmentMaster)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(M => M.Manager)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+              .Include(E => E.EmployeeBasicDetail).ThenInclude(M => M.Manager)
                 .ToList();
         }
 
