@@ -330,9 +330,14 @@ namespace SD.Nemo.BAL.Service
 
                 }
 
-                var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+                // var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+                var salaryList = _mapper.Map<List<Salary>>(data);
+
 
                 var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
+
+                var resultSalaryID = resultSalary
+                              .FirstOrDefault(x => x.SalaryID == data.SalaryID);
 
                 // Handling SalaryDetailDtos
                 foreach (var salaryDetailDtos in data.SalaryDetailDtos)
@@ -340,6 +345,11 @@ namespace SD.Nemo.BAL.Service
                     if (salaryDetailDtos != null)
                     {
                         var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
+                        if (resultSalaryID != null)
+                        {
+                            salaryDetailList.SalaryID = resultSalaryID.SalaryID;
+                        }
+
                         var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
                     }
                 }
