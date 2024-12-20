@@ -3697,19 +3697,14 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("MenuHeader")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("MenuName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("MenuSubheader")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<Guid?>("MenuParentId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("MenuType")
+                    b.Property<string>("MenuPath")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -3721,6 +3716,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("MenuID");
+
+                    b.HasIndex("MenuParentId");
 
                     b.ToTable("MenuMasters", "dbo");
                 });
@@ -5508,6 +5505,15 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBasicDetails");
 
                     b.Navigation("RegularizationTypeMasters");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.MenuMaster", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.MenuMaster", "MenuParent")
+                        .WithMany()
+                        .HasForeignKey("MenuParentId");
+
+                    b.Navigation("MenuParent");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MenuRoleMapping", b =>

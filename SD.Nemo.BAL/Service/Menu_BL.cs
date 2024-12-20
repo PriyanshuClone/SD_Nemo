@@ -38,18 +38,18 @@ namespace SD.Nemo.BAL.Service
             return menuMasterResponseDto;
         }
 
-        public List<MenuMasterDto> MenuMasterList()
+        public List<MenuMasterFieldDto> MenuMasterList()
         {
             List<MenuMaster> menufromdb = _menu_DL.MenuMasterList();
-            List<MenuMasterDto> menuMasterDtos = _mapper.Map<List<MenuMasterDto>>(menufromdb);
-            return menuMasterDtos;
+            List<MenuMasterFieldDto> menuMasterFieldDtos = _mapper.Map<List<MenuMasterFieldDto>>(menufromdb);
+            return menuMasterFieldDtos;
         }
 
-        public async Task<MenuMasterDto> MenuMasterById(Guid  MenubyId)
+        public async Task<MenuMasterFieldDto> MenuMasterById(Guid  MenubyId)
         {
             var Menurequest = await _menu_DL.MenuMasterById(MenubyId);
-            MenuMasterDto menuMasterDto = _mapper.Map<MenuMasterDto>(Menurequest);
-            return menuMasterDto;
+            MenuMasterFieldDto menuMasterFieldDto = _mapper.Map<MenuMasterFieldDto>(Menurequest);
+            return menuMasterFieldDto;
         }
 
         public async Task<MenuMasterResponseDto> MenuMasterUpdate(MenuMasterDto menuMasterDto)

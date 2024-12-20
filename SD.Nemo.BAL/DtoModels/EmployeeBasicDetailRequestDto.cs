@@ -14,6 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public Guid DesignationId { get; set; }
+        public Designation Designation { get; set; }
         public Guid DepartmentId { get; set; }
        
         public string EmployeeFirstName { get; set; } = null!;

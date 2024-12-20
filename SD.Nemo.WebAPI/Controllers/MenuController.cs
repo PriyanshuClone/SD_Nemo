@@ -36,14 +36,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("MenuMasterList")]
-        public List<MenuMasterDto> MenuMasterList()
+        public List<MenuMasterFieldDto> MenuMasterList()
         {
             return _Menu_BL.MenuMasterList();
         }
 
         [HttpGet("MenuMasterById")]
 
-        public async Task<ActionResult<MenuMasterDto>> MenuMasterById(Guid MenubyId)
+        public async Task<ActionResult<MenuMasterFieldDto>> MenuMasterById(Guid MenubyId)
         {
             var Menu = await _Menu_BL.MenuMasterById(MenubyId);
             if (Menu == null)

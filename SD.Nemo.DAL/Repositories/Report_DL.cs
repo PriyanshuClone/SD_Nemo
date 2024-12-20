@@ -294,6 +294,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.ReimbursementRequests.Where(T => T.ReimburshmentMasterId == type && T.DateOfRequest >= startDate
                         && T.DateOfRequest <= endDate)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(e => e.Department)
+                 .Include(E => E.EmployeeBasicDetail).ThenInclude(e => e.Designation)
                 .Include(L => L.ReimburshmentLimits)
                 .ToList();
         }

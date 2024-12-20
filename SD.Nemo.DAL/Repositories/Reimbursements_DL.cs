@@ -181,6 +181,17 @@ namespace SD.Nemo.DAL.Repositories
             return reimbursementRequest;
         }
 
+        public List<ReimbursementRequest> GetReimbursementRequest()
+        {
+            var result = _SD_NemoDbContext;
+            return result.ReimbursementRequests
+                .Include(L => L.ReimburshmentLimits)
+                .Include(L => L.ReimburshmentMaster)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+              .Include(E => E.EmployeeBasicDetail).ThenInclude(M => M.Manager)
+                .ToList();
+        }
+
         public List<ReimbursementRequest> ReimbursementRequestList(Guid EmployeeID)
         {
             var result = _SD_NemoDbContext;

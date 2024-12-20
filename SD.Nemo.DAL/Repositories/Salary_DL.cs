@@ -148,6 +148,24 @@ namespace SD.Nemo.DAL.Repositories
             return Salarydto;
 
         }
+
+
+        public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month)
+        {
+
+            var Salarydto = await _SD_NemoDbContext.Salaries
+                 .AsNoTracking() // Apply AsNoTracking here
+                 .Include(B => B.EmployeeBankDetail)
+                 .Include(A => A.EmployeeAttendance)
+                .Include(Sd => Sd.SalaryDetails)
+                .Include(Sl => Sl.SalaryLoanRecoveries)
+
+                .FirstOrDefaultAsync(T => T.EmployeeId == guidEmployeeId && T.Month == month);
+            return Salarydto;
+
+        }
+
+
         public async Task<Salary> SalaryUpdate(Salary salary)
         {
             _SD_NemoDbContext.Entry(salary).State = EntityState.Modified;
@@ -199,6 +217,15 @@ namespace SD.Nemo.DAL.Repositories
         {
             var SalaryToDelet = await _SD_NemoDbContext.Salaries.FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
             var result = _SD_NemoDbContext.Salaries.Remove(SalaryToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+        public async Task<bool> DeleteEmployeeLoanRecoverySalary(Guid EmployeeLoanRecoveryId)
+        {
+            var EmployeeLoanRecoveryToDelet = await _SD_NemoDbContext.EmployeeLoanRecoveries.FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == EmployeeLoanRecoveryId);
+            var result = _SD_NemoDbContext.EmployeeLoanRecoveries.Remove(EmployeeLoanRecoveryToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
@@ -315,16 +342,22 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<Salary>> CreateBulkSalary(List<Salary> salary)
+        //public async Task<List<Salary>> CreateBulkSalary(List<Salary> salary)
+        //{
+        //    foreach (var Data in salary)
+        //    {
+        //        var result = await _SD_NemoDbContext.AddAsync(Data);
+        //        _SD_NemoDbContext.SaveChanges();
+        //    }
+        //    return salary;
+        //}
+
+        public async Task<Salary> CreateBulkSalary(Salary salary)
         {
-            foreach (var Data in salary)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+            var result = await _SD_NemoDbContext.AddAsync(salary);
+            _SD_NemoDbContext.SaveChanges();
             return salary;
         }
-
 
         public async Task<SalaryDetail> CreateSalaryDetail(SalaryDetail salaryDetails)
         {

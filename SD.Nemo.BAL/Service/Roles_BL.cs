@@ -99,17 +99,17 @@ namespace SD.Nemo.BAL.Service
             return roleMasterResponseDto;
         }
 
-        public List<EmployeeRoleDto> EmployeeRoleList()
+        public List<RoleRequestFieldDto> EmployeeRoleList()
         {
             List<EmployeeRole> Rolefromdb = _roles_DL.EmployeeRoleList();
-            List<EmployeeRoleDto> roleMasterDtos = _mapper.Map<List<EmployeeRoleDto>>(Rolefromdb);
+            List<RoleRequestFieldDto> roleMasterDtos = _mapper.Map<List<RoleRequestFieldDto>>(Rolefromdb);
             return roleMasterDtos;
         }
 
-        public async Task<EmployeeRoleDto> EmployeeRoleById(int EmployeeRoleById)
+        public async Task<RoleRequestFieldDto> EmployeeRoleById(int EmployeeRoleById)
         {
             var Rolerequest = await _roles_DL.EmployeeRoleById(EmployeeRoleById);
-            EmployeeRoleDto roleMasterDto = _mapper.Map<EmployeeRoleDto>(Rolerequest);
+            RoleRequestFieldDto roleMasterDto = _mapper.Map<RoleRequestFieldDto>(Rolerequest);
             return roleMasterDto;
         }
 
@@ -158,18 +158,18 @@ namespace SD.Nemo.BAL.Service
             return menuMasterResponseDto;
         }
 
-        public List<MenuRoleMappingDto> MenuMasterRoleMappingList()
+        public List<MenuRoleMappingFieldDto> MenuMasterRoleMappingList()
         {
             List<MenuRoleMapping> menufromdb = _roles_DL.MenuMasterRoleMappingList();
-            List<MenuRoleMappingDto> menuRoleMasterDtos = _mapper.Map<List<MenuRoleMappingDto>>(menufromdb);
-            return menuRoleMasterDtos;
+            List<MenuRoleMappingFieldDto> menuRoleMappingFieldDtos = _mapper.Map<List<MenuRoleMappingFieldDto>>(menufromdb);
+            return menuRoleMappingFieldDtos;
         }
 
-        public async Task<MenuRoleMappingDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
+        public async Task<MenuRoleMappingFieldDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
         {
             var MenuRolerequest = await _roles_DL.MenuMasterRoleMappingById(MenuRoleMappingId);
-            MenuRoleMappingDto menuRoleMasterDto = _mapper.Map<MenuRoleMappingDto>(MenuRolerequest);
-            return menuRoleMasterDto;
+            MenuRoleMappingFieldDto menuRoleMappingField = _mapper.Map<MenuRoleMappingFieldDto>(MenuRolerequest);
+            return menuRoleMappingField;
         }
 
         public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto menuRoleMappingDto)

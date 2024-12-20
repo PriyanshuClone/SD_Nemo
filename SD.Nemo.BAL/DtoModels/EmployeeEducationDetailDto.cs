@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeEducationDetailDto
     {
-        public Guid Id { get; set; }
+        public Guid EmployeeEducationDetailsId { get; set; }
         public Guid? EmployeeId { get; set; }
 
         //[ForeignKey(nameof(EmployeeId))]
