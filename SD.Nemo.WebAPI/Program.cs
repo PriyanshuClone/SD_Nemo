@@ -21,6 +21,10 @@ using WebApi.Authorization;
 using SD.Nemo.WebAPI.Centralization;
 
 using Microsoft.Extensions.DependencyInjection;
+using SD.Nemo.WebAPI.Global_handling;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.FileProviders;
+
 
 namespace SD.Nemo.WebAPI
 {
@@ -75,11 +79,12 @@ namespace SD.Nemo.WebAPI
                  .Enrich.FromLogContext()
                  .CreateLogger();
             // Applying Serilog as the  logging providers for the application
-            
 
 
+         
 
             Log.Logger = new LoggerConfiguration()
+             .MinimumLevel.Error()
              .MinimumLevel.Information()
              .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
              .Enrich.FromLogContext()
@@ -87,6 +92,8 @@ namespace SD.Nemo.WebAPI
             // Applying Serilog as the  logging providers for the application
             builder.Host.UseSerilog();
 
+
+            
 
             IMapper mapper = mappingConfig.CreateMapper();
 
@@ -262,10 +269,33 @@ namespace SD.Nemo.WebAPI
 
 
 
+            //start code custom validation
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.InvalidModelStateResponseFactory = context =>
+                {
+                    var errors = context.ModelState
+                                        .Where(m => m.Value.Errors.Count > 0)
+                                        .Select(m => new
+                                        {
+                                            Field = m.Key,
+                                            Messages = m.Value.Errors.Select(e => e.ErrorMessage).ToArray()
+                                        });
+
+                    var errorResponse = new
+                    {
+                        Message = "Validation failed.",
+                        Errors = errors
+                    };
+
+                    return new BadRequestObjectResult(errorResponse);
+                };
+            });
 
 
 
-           
+
+
 
             builder.Services.AddSingleton<JwtOptions>();
 
@@ -309,9 +339,15 @@ namespace SD.Nemo.WebAPI
 
             app.UseAuthorization();
             app.UseMiddleware<RequestLoggingMiddleware>();
+            app.UseMiddleware<ExceptionMiddleware>();
 
-          
 
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(
+                Path.Combine(Directory.GetParent(builder.Environment.ContentRootPath)?.Parent?.FullName, "Trace")), 
+                RequestPath = "/trace" 
+            });
 
 
 

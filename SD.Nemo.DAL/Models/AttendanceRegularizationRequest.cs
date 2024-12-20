@@ -29,6 +29,18 @@ namespace SD.Nemo.DAL.Models
         public DateTime Time { get; set; }
         public string ReasonForRegularization { get; set; }
 
+        public int TotalDays { get; set; }
+
+        public string RequestStatus { get; set; }
+
+        public int LeavetypeId { get; set; }
+        [ForeignKey(nameof(LeavetypeId))]
+        public virtual TblLeaveTypeMaster LeaveTypeMaster { get; set; }
+        public int LeaveSettingMasterId { get; set; } 
+        [ForeignKey(nameof(LeaveSettingMasterId))]
+        public virtual TblLeaveSettingMaster LeaveSettingMaster { get; set; }
+
+
 
 
     }

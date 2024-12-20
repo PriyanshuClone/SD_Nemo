@@ -21,6 +21,15 @@ namespace SD.Nemo.DAL.Models
         public Guid RegularizationTypeId { get; set; }
         [ForeignKey(nameof(RegularizationTypeId))]
         public virtual RegularizationTypeMaster RegularizationTypeMasters { get; set; }
-        public int leaveRequestStatus { get; set;  }
+
+        public Guid RegularizationRequestId { get; set; }
+        [ForeignKey(nameof(RegularizationRequestId))]
+        public virtual AttendanceRegularizationRequest AttendanceRegularizationRequest { get; set; }
+
+        public int ApproverStatus { get; set;  }
+
+        public DateTime DateofApprover { get; set; }
+
+
     }
 }

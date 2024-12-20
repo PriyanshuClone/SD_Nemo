@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid? ManagerId { get; set; }
         public virtual EmployeeBasicDetail Manager { get; set; }
     
-        public int  leaveRequestStatus { get; set; }
+        public int ApproverStatus { get; set; }
         public int Status { get; set; }
 
     }

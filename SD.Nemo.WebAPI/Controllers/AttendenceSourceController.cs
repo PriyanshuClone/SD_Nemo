@@ -5,6 +5,8 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
+using static SD.Nemo.BAL.Service.AttendenceSource_BL;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -34,7 +36,9 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return Conflict(new { message = " name already exists." });
             }
-            await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
+            
+             await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
+           
             return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
         }
 
@@ -254,6 +258,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //Attendence RegularizationRequest
 
+        //[HttpPost("CreateAttendenceRegularizationRequest")]
+        //public async Task<ActionResult> AddRegularizationRequest([FromBody] AttendanceRegularizationRequestsDto requestDto)
+        //{
+        //    if (requestDto == null)
+        //    {
+        //        return BadRequest("Attendance data is null.");
+        //    }
+        //    await _attendenceSource_BL.AddRegularizationRequest(requestDto);
+        //    return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
+        //}
+
+
         [HttpPost("CreateAttendenceRegularizationRequest")]
         public async Task<ActionResult> AddRegularizationRequest([FromBody] AttendanceRegularizationRequestsDto requestDto)
         {
@@ -261,6 +277,7 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest("Attendance data is null.");
             }
+            
             await _attendenceSource_BL.AddRegularizationRequest(requestDto);
             return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
         }
@@ -512,12 +529,13 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
+        
+
+
+
+
+
     }
-
-
-
-
-
-
 
 }

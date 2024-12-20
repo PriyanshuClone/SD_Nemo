@@ -149,7 +149,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster()
         {
             var master = await _context.RegularizationTypeMasters
-                                       .Include(em => em.EmployeeBasicDetails)                                     
+                                       //.Include(em => em.EmployeeBasicDetails)                                     
                                        .ToListAsync();
             return master;  
         }
@@ -159,6 +159,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task AddRegularizationRequest(AttendanceRegularizationRequest Request)
         {
+            if (string.IsNullOrEmpty(Request.RequestStatus))
+            {
+                Request.RequestStatus = "Pending"; 
+            }
             await _context.AttendanceRegularizationRequests.AddAsync(Request);
             await _context.SaveChangesAsync();
         }
@@ -286,6 +290,8 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+
+        
 
 
 

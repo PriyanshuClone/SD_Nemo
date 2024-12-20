@@ -12,20 +12,37 @@ namespace SD.Nemo.WebAPI.Controllers
     {
         private static bool _isTracingEnabled = false;
 
+        private readonly IWebHostEnvironment _env;
+        public A_TracingController(IWebHostEnvironment env)
+        {
+            _env = env;
+        }
 
         [HttpPost("trace")]
 
         public IActionResult SetTrace([FromBody] int traceStatus)
         {
+
+            string parentDirectory = Directory.GetParent(_env.ContentRootPath)?.Parent?.FullName
+                         ?? Directory.GetParent(_env.ContentRootPath)?.FullName
+                         ?? _env.ContentRootPath;
+            string logDirectoryPath = Path.Combine(parentDirectory, "Trace");
+
+            if (!Directory.Exists(logDirectoryPath))
+            {
+                Directory.CreateDirectory(logDirectoryPath); 
+            }
             if (traceStatus == 1 && !_isTracingEnabled)
             {
                 _isTracingEnabled = true;
                 Log.Logger = new LoggerConfiguration()
+                     .MinimumLevel.Error()
                     .MinimumLevel.Verbose()
-                    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                    //.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                     .Enrich.FromLogContext()
-                    .WriteTo.File(@"D:\Logs\myapp.txt", rollingInterval: RollingInterval.Minute)
-                    .WriteTo.File("Logs/myapp.txt", rollingInterval: RollingInterval.Minute)
+                    .WriteTo.File(Path.Combine(logDirectoryPath, "myapp.txt"), rollingInterval: RollingInterval.Minute)
+                    //.WriteTo.File(@"D:\Logs\myapp.txt", rollingInterval: RollingInterval.Minute)
+                    //.WriteTo.File("Logs/myapp.txt", rollingInterval: RollingInterval.Minute)
                     .CreateLogger();
                 return Ok(new { success = true, message = "Tracing enabled changed" });
             }
@@ -34,7 +51,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 _isTracingEnabled = false;
                 Log.Logger = new LoggerConfiguration()
                     .MinimumLevel.Fatal()
-                    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                    //.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                     .Enrich.FromLogContext()
                     .CreateLogger();
                 return Ok(new { success = true, message = "Tracing is disabled" });
@@ -64,13 +81,19 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                var logDirectoryPath = @"D:\Logs\";
-                string baseUrl = "http://localhost:44378/logs/";
+                ////var logDirectoryPath = @"D:\Logs\";
+                //string logDirectoryPath = Path.Combine(_env.ContentRootPath, "Trace");
 
-                //if (!Directory.Exists(logDirectoryPath))
-                //{
-                //    return NotFound("Log directory not found.");
-                //}
+                //string baseUrl = "http://localhost:7230/trace/";
+
+                string parentDirectory = Directory.GetParent(_env.ContentRootPath)?.Parent?.FullName
+                        ?? Directory.GetParent(_env.ContentRootPath)?.FullName
+                        ?? _env.ContentRootPath;
+                string logDirectoryPath = Path.Combine(parentDirectory, "Trace");
+                if (!Directory.Exists(logDirectoryPath))
+                {
+                    return NotFound("Log directory not found.");
+                }
 
                 var logFiles = Directory.GetFiles(logDirectoryPath, "*.txt");
 
@@ -78,7 +101,8 @@ namespace SD.Nemo.WebAPI.Controllers
                 {
                     return NotFound("No files found in the directory.");
                 }
-
+                //added dynamic create url
+                string baseUrl = $"{Request.Scheme}://{Request.Host}/trace/";
                 var fileList = logFiles.Select((filePath, index) => new
                 {
                     Position = index + 1,

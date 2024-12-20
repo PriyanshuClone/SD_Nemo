@@ -42,6 +42,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //// Regularization attendence
         Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
+        
 
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
@@ -68,6 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         //leave Request
         Task AddLeaveRequestAsync(LeaveRequestStatus status);
 
+    
 
     }
 }
