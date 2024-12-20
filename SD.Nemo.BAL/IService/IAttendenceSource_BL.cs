@@ -1,9 +1,12 @@
-﻿using SD.Nemo.BAL.DtoModels;
+﻿using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.BAL.Service.AttendenceSource_BL;
 
 namespace SD.Nemo.BAL.IService
 {
@@ -69,8 +72,11 @@ namespace SD.Nemo.BAL.IService
 
         // Employee Dashboard
         Task<List<ManagerApprovelDto>> GetAllEmployeedashboard();
+
         //leave request status
         Task AddLeaveRequestAsync(LeaveStatusRequestDto dto);
+
+      
 
     }
 }

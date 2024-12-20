@@ -14,10 +14,10 @@ namespace SD.Nemo.DAL.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public Guid RegularizationTypeId { get; set; }
-        public Guid EmployeeId { get; set; }
+        //public Guid EmployeeId { get; set; }
 
-        [ForeignKey(nameof(EmployeeId))]
-        public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
+        //[ForeignKey(nameof(EmployeeId))]
+        //public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
         public string RegularizationTypeName { get; set; }
 
         public string Description { get; set; }

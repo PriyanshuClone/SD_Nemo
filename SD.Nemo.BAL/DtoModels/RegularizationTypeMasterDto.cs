@@ -11,8 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class RegularizationTypeMasterDto
     {
         public Guid RegularizationTypeId { get; set; }
-        public Guid EmployeeId { get; set; }
-
+    
         public string RegularizationTypeName { get; set; }
 
         public string Description { get; set; }

@@ -32,6 +32,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddAttendenceAsync(AttendenceSourceDto attendenceDto)
         {
+           
             var isDuplicate = await IsNameDuplicateAsync(attendenceDto.Name);
 
             if (isDuplicate)
@@ -281,18 +282,40 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
         //AttendanceRegularizationRequests
-        public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto)
+        //public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto)
+        //{
+        //    var Master = _mapper.Map<AttendanceRegularizationRequest>(Requestdto);
+        //    await _attendence.AddRegularizationRequest(Master);
+        //}
+
+
+        public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
-            var Master = _mapper.Map<AttendanceRegularizationRequest>(Requestdto);
-            await _attendence.AddRegularizationRequest(Master);
+
+            if (requestDto.RequestType == "Leave")
+            {
+                requestDto.RegularizationTypeName = "";
+                requestDto.CheckType = "";
+                requestDto.RequestStatus = "Pending";
+            }
+            else if (requestDto.RequestType == "Attendance")
+            {
+                requestDto.TotalDays = 0;
+                requestDto.RequestStatus = "Pending";
+            }
+            else
+            {
+                throw new ArgumentException("Invalid RequestType. Must be 'Leave' or 'Attendance'.");
+            }
+
+            
+            var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
+            await _attendence.AddRegularizationRequest(master);
         }
 
-        //AttendenceModuleSetup
-       
 
+        //AttendenceModuleSetup
         public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
         {
             if (dto == null)
@@ -329,6 +352,7 @@ namespace SD.Nemo.BAL.Service
         {
             var Master = _mapper.Map<TblLeaveTypeMaster>(dto);
             await _attendence.AddLeaveMasterAsync(Master);
+            
         }
 
         public async Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync()
@@ -441,8 +465,8 @@ namespace SD.Nemo.BAL.Service
                 DateOfRegularization = a.DateOfRegularization,
                 ReasonForRegularization = a.ReasonForRegularization,
                 RegularizationTypeId = a.RegularizationTypeId,
-                leaveRequestStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
-                                .FirstOrDefault()?.leaveRequestStatus ?? 0,
+                ApproverStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
+                                .FirstOrDefault()?.ApproverStatus ?? 0,
                 Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
                 {
                     EmployeeId = a.EmployeeBasicDetails.Manager.EmployeeId,
@@ -479,8 +503,8 @@ namespace SD.Nemo.BAL.Service
                 DateOfRegularization = a.DateOfRegularization,
                 ReasonForRegularization = a.ReasonForRegularization,
                 RegularizationTypeId = a.RegularizationTypeId,
-                leaveRequestStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
-                                .FirstOrDefault()?.leaveRequestStatus ?? 0,
+                ApproverStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
+                                .FirstOrDefault()?.ApproverStatus ?? 0,
                 Status = a.RegularizationTypeMasters.Status,
                 Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
                 {
@@ -497,7 +521,7 @@ namespace SD.Nemo.BAL.Service
             return managerApprovals;
         }
 
-        //leaveRequest
+        //leaverequeststatus
         public enum LeaveRequestStatusEnum
         {
             Pending = 0,
@@ -507,11 +531,11 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddLeaveRequestAsync(LeaveStatusRequestDto dto)
         {
-            if (Enum.IsDefined(typeof(LeaveRequestStatusEnum), dto.leaveRequestStatus))
+            if (Enum.IsDefined(typeof(LeaveRequestStatusEnum), dto.ApproverStatus))
             {
                 var Master = _mapper.Map<LeaveRequestStatus>(dto);
 
-                Master.leaveRequestStatus = dto.leaveRequestStatus; 
+                Master.ApproverStatus = dto.ApproverStatus;
                 await _attendence.AddLeaveRequestAsync(Master);
             }
             else
@@ -519,6 +543,8 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("Invalid leave request status value");
             }
         }
+
+       
 
 
 

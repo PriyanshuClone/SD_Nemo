@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using Serilog;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -34,6 +35,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
 
         }
+
+
 
         [HttpGet("EmployeeVpfDetailList")]
         public List<EmployeeVpfDetailDto> EmployeeVpfDetailList()

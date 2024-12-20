@@ -11,9 +11,11 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class LeaveStatusRequestDto
     {
-        public Guid EmployeeId { get; set; } 
-        public Guid RegularizationTypeId { get; set; }    
-
-        public int leaveRequestStatus { get; set; }
+        public Guid EmployeeId { get; set; }
+        public Guid RegularizationTypeId { get; set; }
+        public Guid RegularizationRequestId { get; set; }
+        public int ApproverStatus { get; set; }
+        public DateTime DateofApprover { get; set; }
+        //public int leaveRequestStatus { get; set; }
     }
 }
