@@ -342,13 +342,26 @@ namespace SD.Nemo.WebAPI
             app.UseMiddleware<ExceptionMiddleware>();
 
 
+            //app.UseStaticFiles(new StaticFileOptions
+            //{
+            //    FileProvider = new PhysicalFileProvider(
+            //    Path.Combine(Directory.GetParent(builder.Environment.ContentRootPath)?.Parent?.FullName, "Trace")), 
+            //    RequestPath = "/trace" 
+            //});
+
+
+             string tracePath = Path.Combine(
+             Directory.GetParent(builder.Environment.ContentRootPath)?.Parent?.FullName, "Trace");
+            if (!Directory.Exists(tracePath))
+            {
+                Directory.CreateDirectory(tracePath);
+            }
+
             app.UseStaticFiles(new StaticFileOptions
             {
-                FileProvider = new PhysicalFileProvider(
-                Path.Combine(Directory.GetParent(builder.Environment.ContentRootPath)?.Parent?.FullName, "Trace")), 
-                RequestPath = "/trace" 
+                FileProvider = new PhysicalFileProvider(tracePath),
+                RequestPath = "/trace"
             });
-
 
 
             // custom jwt auth middleware
