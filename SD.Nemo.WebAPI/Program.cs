@@ -72,12 +72,12 @@ namespace SD.Nemo.WebAPI
                 mc.AddProfile(new MappingProfile());
             });
 
-            builder.Host.UseSerilog();
-            Log.Logger = new LoggerConfiguration()
-                 .MinimumLevel.Information()
-                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-                 .Enrich.FromLogContext()
-                 .CreateLogger();
+            //builder.Host.UseSerilog();
+            //Log.Logger = new LoggerConfiguration()
+            //     .MinimumLevel.Information()
+            //     .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            //     .Enrich.FromLogContext()
+            //     .CreateLogger();
             // Applying Serilog as the  logging providers for the application
 
 
