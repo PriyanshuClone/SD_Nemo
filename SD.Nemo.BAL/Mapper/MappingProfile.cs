@@ -18,6 +18,10 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
             CreateMap<EmployeeRegistrationWithContactRequestDto, EmployeeContactDetail>();
 
+            CreateMap<MenuMaster, EmployeeRoleLoginDto>();
+                   //  .ForMember(dest => dest.MenuParent, opt => opt.MapFrom(src => src.MenuParent));
+
+
 
             //RoleModule Mapping......................x.............................x.......................x.......................................x
 
