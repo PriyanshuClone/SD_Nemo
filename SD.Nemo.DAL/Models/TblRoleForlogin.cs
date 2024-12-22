@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Models
+{
+    public class TblRoleForlogin
+    {
+        public Guid MenuID { get; set; }
+        public string MenuName { get; set; }
+        public string MenuDisplayName { get; set; }
+        public string MenuPath { get; set; }
+        public Guid? MenuParentId { get; set; }
+        public TblRoleForlogin MenuParent { get; set; } // For parent menu details
+        public string RoleName { get; set; } // From Role master
+        public string RoleDisplayName { get; set; } // From Role master
+
+    }
+}

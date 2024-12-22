@@ -40,6 +40,8 @@ namespace SD.Nemo.BAL.Service
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
             var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
             var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+            var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+
 
 
             if (employee != null && isValid)
@@ -54,12 +56,31 @@ namespace SD.Nemo.BAL.Service
                     LastName = employee.LastName,
                     CompanyName = employeeBasicData?.Company.CompanyName,
                     BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
-                    EmployeeCode = employeeBasicData?.EmployeeCode
+                    EmployeeCode = employeeBasicData?.EmployeeCode,
+                    DepartmentName = employeeBasicData?.Department.DepartmentName,
+                    DesignationName = employeeBasicData?.Designation.DesignationName
+
+
                 };
+
+                var employeeRoleLoginDtoList = employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
+                {
+                    MenuID = roleData.MenuID,
+                    MenuName = roleData.MenuName,
+                    MenuDisplayName = roleData.MenuDisplayName,
+                    MenuPath = roleData.MenuPath,
+                    MenuParentId = roleData.MenuParentId,
+                    RoleName = roleData.RoleName,
+                    RoleDisplayName = roleData.RoleDisplayName,
+
+                }).ToList();
+
+
 
                 LoginResponseDto loginResponseDto = new LoginResponseDto
                 {
                     Employee = employeeDto,
+                    employeeRoleLoginDtos = employeeRoleLoginDtoList,
                     Token = token
                 };
                 return loginResponseDto;
@@ -74,6 +95,34 @@ namespace SD.Nemo.BAL.Service
                 return loginResponseDto;
             }
         }
+
+
+        //public async Task<List<EmployeeRoleLoginDto>> GetMenusByEmailAsync(string email)
+        //{
+        //    // Get menus from the repository
+        //    var menus = await _accountService_DL.GetMenusByEmailAsync(email);
+
+        //    // Map to DTOs
+        //    var result = menus.Select(menu => new EmployeeRoleLoginDto
+        //    {
+        //        MenuID = menu.MenuID,
+        //        MenuName = menu.MenuName,
+        //        MenuDisplayName = menu.MenuDisplayName,
+        //        MenuPath = menu.MenuPath,
+        //        MenuParentId = menu.MenuParentId,
+        //        MenuParent = menu.MenuParent,
+
+        //        //RoleName = menu.MenuRoleMappings.FirstOrDefault()?.RoleMaster.RoleName, // Assuming first role is valid
+        //        //RoleDisplayName = menu.MenuRoleMappings.FirstOrDefault()?.RoleMaster.RoleDisplayName,
+        //        //Status = menu.Status
+        //    }).ToList();
+
+        //    return result;
+        //}
+
+
+
+
 
 
         private string GenerateToken(Employee employee)

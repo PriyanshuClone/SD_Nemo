@@ -53,10 +53,68 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.EmployeeBasicDetails
                  .Include(e => e.Company)
                  .Include(e => e.CompanyBranch)
+                 .Include(D => D.Department)
+                 .Include(d => d.Designation)
                 .Include(e => e.EmployeeContactDetails)
                 .FirstOrDefaultAsync(e => e.EmployeeContactDetails.Any(x => x.Email == Email));
             return result;
         }
+
+        public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
+        {
+            var menus = await _SD_NemoDbContext.EmployeeRoles
+                .Where(er => er.Email == email)
+                .SelectMany(er => er.Role.MenuRoleMappings)
+                .Select(mrm => new
+                {
+                    Menu = mrm.MenuMaster,
+                    RoleName = mrm.RoleMaster.RoleName,
+                    RoleDisplayName = mrm.RoleMaster.RoleDisplayName
+                })
+                .Select(data => new TblRoleForlogin
+                {
+                    MenuID = data.Menu.MenuID,
+                    MenuName = data.Menu.MenuName,
+                    MenuDisplayName = data.Menu.MenuDisplayName,
+                    MenuPath = data.Menu.MenuPath,
+                    MenuParentId = data.Menu.MenuParentId,
+                    RoleName = data.RoleName, // Add RoleName
+                    RoleDisplayName = data.RoleDisplayName, // Add RoleDisplayName
+                    //MenuParent = data.Menu.MenuParentId != null
+                    //    ? new TblRoleForlogin
+                    //    {
+                    //        MenuID = data.Menu.MenuParent.MenuID,
+                    //        MenuName = data.Menu.MenuParent.MenuName,
+                    //        MenuDisplayName = data.Menu.MenuParent.MenuDisplayName,
+                    //        MenuPath = data.Menu.MenuParent.MenuPath
+                    //    }
+                    //    : null
+                })
+                .Distinct()
+                .ToListAsync();
+
+            return menus;
+        }
+
+
+
+
+        //public async Task<List<MenuMaster>> getEmployeeRoleandMenuData(string email)
+        //{
+        //    var result = await _SD_NemoDbContext.EmployeeRoles
+        //        .Where(er => er.Email == email)
+        //        .Include(er => er.Role.MenuRoleMappings) // Include MenuRoleMappings
+        //        .ThenInclude(mrm => mrm.MenuMaster)     // Include MenuMaster
+        //        .SelectMany(er => er.Role.MenuRoleMappings.Select(mrm => mrm.MenuMaster)) // Flatten menus
+        //        .Include(menu => menu.MenuParent)      // Include parent menus if they exist
+        //        .Distinct()
+        //        .ToListAsync();
+        //    return result;
+        //}
+
+
+       
+
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
         {
@@ -64,10 +122,6 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return employeeContactDetail;
         }
-
-
-
-
 
 
 
