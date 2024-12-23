@@ -17,6 +17,8 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string? AttendanceMonth { get; set; }
+        public string? AttendanceYear { get; set; }
+
         public decimal? PresentDays { get; set; }
         public decimal? AbsentDays { get; set; }
         public decimal? Holidays { get; set; }

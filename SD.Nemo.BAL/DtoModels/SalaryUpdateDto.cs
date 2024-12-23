@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required]
         public string Month { get; set; }
+        public string? SalaryYear { get; set; }
+
         public Guid BranchId { get; set; }
         //public Guid EmployeeAttendanceId { get; set; }
         public Guid EmployeeBankDetailId { get; set; }
