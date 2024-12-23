@@ -60,6 +60,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId);
 
         Task<bool> UpdateColumnLoanPayment(Guid id, decimal? newValue);
+        Task<bool> UpdateColumnLoanDue(Guid id, string? newValue);
+
 
 
 
