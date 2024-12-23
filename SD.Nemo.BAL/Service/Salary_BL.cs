@@ -316,6 +316,7 @@ namespace SD.Nemo.BAL.Service
             {
                 var guidEmployeeId = data.EmployeeId;
                 var month = data.Month;
+                var Year = data.SalaryYear;
 
                 var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month);
                 if (salaryDeleteData != null)
@@ -331,14 +332,12 @@ namespace SD.Nemo.BAL.Service
                 }
 
                //  var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
-               // var salaryList = _mapper.Map<List<Salary>>(data);
                 var salaryList = _mapper.Map<Salary>(data);
 
 
                 var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
 
                 var resultSalaryID = resultSalary.SalaryID;
-                            //  .FirstOrDefault(x => x.SalaryID == data.SalaryID);
 
                 // Handling SalaryDetailDtos
                 foreach (var salaryDetailDtos in data.SalaryDetailDtos)
@@ -367,11 +366,15 @@ namespace SD.Nemo.BAL.Service
 
                         var dueAmount = dataloan.InstallmentAmountDue;
                         string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
+                        string DueYearName = dataloan.DueDate.Value.ToString("yyyy"); // Full month name (e.g., "September")
+
                         string SalaryMonth = data.Month;
+                        string SalaryYear = data.SalaryYear;
+
 
 
                         //if (salaryLoanRecoveryDtos != null )
-                        if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth)
+                        if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth && DueYearName == SalaryYear)
                         {
                             // Handling SalaryLoanRecoveryDtos
                             var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
@@ -392,6 +395,7 @@ namespace SD.Nemo.BAL.Service
                                 var NewValue = balance - employeeLoanRecovery.AmountRecovered;
                                 var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
 
+                                var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataloan.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
 
                                 salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
                                 var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
