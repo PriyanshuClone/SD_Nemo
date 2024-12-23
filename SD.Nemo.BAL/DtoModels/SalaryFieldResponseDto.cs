@@ -13,6 +13,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid SalaryID { get; set; }
         public string Month { get; set; }
+        public string? SalaryYear { get; set; }
 
         public Guid? EmployeeId { get; set; }
       

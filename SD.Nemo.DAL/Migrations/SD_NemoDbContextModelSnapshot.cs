@@ -555,6 +555,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("AttendanceMonth")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("AttendanceYear")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("CompOffDays")
                         .HasColumnType("decimal(18,2)");
 
@@ -4294,6 +4297,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SalaryYear")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("SalaryID");
 
                     b.HasIndex("BranchId");
@@ -5525,7 +5531,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD.Nemo.DAL.Models.Role", "RoleMaster")
-                        .WithMany()
+                        .WithMany("MenuRoleMappings")
                         .HasForeignKey("RoleID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5950,6 +5956,8 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.Role", b =>
                 {
                     b.Navigation("EmployeeRoles");
+
+                    b.Navigation("MenuRoleMappings");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>

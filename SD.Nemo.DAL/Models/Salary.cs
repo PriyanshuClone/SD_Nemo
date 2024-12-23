@@ -22,7 +22,8 @@ namespace SD.Nemo.DAL.Models
 
         [Required]
         public string Month { get; set; }
-       
+        public string? SalaryYear { get; set; }
+
         public Guid BranchId { get; set; }
         [ForeignKey(nameof(BranchId))]
         public CompanyBranch CompanyBranch { get; set; }
