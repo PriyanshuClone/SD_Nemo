@@ -255,6 +255,9 @@ namespace SD.Nemo.DAL.Repositories
             return _SD_NemoDbContext.Salaries
                  .AsNoTracking() // Apply AsNoTracking here
                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeIdentificationProofs)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeStatutoryIdentityNo)
                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeFamilyDetails)
                  .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
