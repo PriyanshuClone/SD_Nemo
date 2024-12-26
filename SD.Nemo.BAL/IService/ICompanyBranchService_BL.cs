@@ -46,5 +46,19 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId);
         List<CompanyBranchContactRequestDetailDto> CompanyContactListByCompanyBranch(Guid CompanyBranchId);
 
+        //BranchAddress..........................x.............................x...............................x...................................x
+
+        Task<CompanyBranchResponseDto> CreateCompanyBranchAddress(BranchAddressDetailDto UserForCompanyBranch);
+
+        List<BranchAddressDetailDto> CompanyBranchAddressList();
+
+
+        Task<BranchAddressDetailDto> CompanyBranchAddressById(Guid GuidBranchAddressId);
+
+        Task<CompanyBranchResponseDto> CompanyBranchAddressUpdate(BranchAddressDetailDto UserForCompanyBranch);
+
+        Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId);
+        List<BranchAddressDetailFieldDto> CompanyBranchAddressListByBranchid(Guid BranchId);
+
     }
 }

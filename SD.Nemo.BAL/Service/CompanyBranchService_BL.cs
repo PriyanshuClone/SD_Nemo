@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -179,6 +180,82 @@ namespace SD.Nemo.BAL.Service
         {
             var CompanyBranchConatactToDelet = await _CompanyBranchService_DL.DeleteCompanyBranchContactDetail(GuidCompanyBranchContactDetailsId);
             return CompanyBranchConatactToDelet != null;
+
+
+        }
+
+
+        //BranchAddress..........................x.............................x...............................x...................................x
+
+
+        public async Task<CompanyBranchResponseDto> CreateCompanyBranchAddress(BranchAddressDetailDto obj_CompanyBrachRequestDto)
+        {
+            var tblCompanyBranch = _mapper.Map<BranchAddressDetail>(obj_CompanyBrachRequestDto);
+            var result = await _CompanyBranchService_DL.CreateCompanyBranchAddress(tblCompanyBranch);
+            CompanyBranchResponseDto CompanyBranchResponseDto = new CompanyBranchResponseDto();
+            if (result != null)
+            {
+                CompanyBranchResponseDto.IsSuccessfulCompanyBranchCreate = true;
+            }
+            else
+            {
+                CompanyBranchResponseDto.Errors = new List<string>();
+            }
+            return CompanyBranchResponseDto;
+
+        }
+
+
+        public List<BranchAddressDetailDto> CompanyBranchAddressList()
+        {
+            List<BranchAddressDetail> CompanyBranchfromdb = _CompanyBranchService_DL.CompanyBranchAddressList();
+            List<BranchAddressDetailDto> companyBrachRequestDto = _mapper.Map<List<BranchAddressDetailDto>>(CompanyBranchfromdb);
+            return companyBrachRequestDto;
+        }
+
+
+
+        public List<BranchAddressDetailFieldDto> CompanyBranchAddressListByBranchid(Guid BranchId)
+        {
+            List<BranchAddressDetail> CompanyBranchFromdb = _CompanyBranchService_DL.CompanyBranchAddressListByBranchid(BranchId);
+            List<BranchAddressDetailFieldDto> branchAddressDetailFieldDtos = _mapper.Map<List<BranchAddressDetailFieldDto>>(CompanyBranchFromdb);
+            return branchAddressDetailFieldDtos;
+        }
+
+
+
+        public async Task<BranchAddressDetailDto> CompanyBranchAddressById(Guid GuidBranchAddressId)
+        {
+            var companyBrachRequest = await _CompanyBranchService_DL.CompanyBranchAddressById(GuidBranchAddressId);
+            BranchAddressDetailDto companyBrachRequestDto = _mapper.Map<BranchAddressDetailDto>(companyBrachRequest);
+            return companyBrachRequestDto;
+        }
+
+
+
+        public async Task<CompanyBranchResponseDto> CompanyBranchAddressUpdate(BranchAddressDetailDto companyBrachRequestDto)
+        {
+
+            BranchAddressDetail tblCompanyBranch = _mapper.Map<BranchAddressDetail>(companyBrachRequestDto);
+
+            var result = await _CompanyBranchService_DL.CompanyBranchAddressUpdate(tblCompanyBranch);
+            CompanyBranchResponseDto companyBranchResponseDto = new CompanyBranchResponseDto();
+            if (result != null)
+            {
+                companyBranchResponseDto.IsSuccessfulCompanyBranchCreate = true;
+            }
+            else
+            {
+                companyBranchResponseDto.Errors = new List<string>();
+            }
+            return companyBranchResponseDto;
+        }
+
+
+        public async Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId)
+        {
+            var CompanyBranchToDelet = await _CompanyBranchService_DL.DeleteCompanyBranchAddress(GuidBranchAddressId);
+            return CompanyBranchToDelet != null;
 
 
         }

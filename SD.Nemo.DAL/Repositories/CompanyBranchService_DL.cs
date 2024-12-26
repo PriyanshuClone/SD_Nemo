@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -129,6 +130,61 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+        //BranchAddress..........................x.............................x...............................x...................................x
+
+        public async Task<BranchAddressDetail> CreateCompanyBranchAddress(BranchAddressDetail branchAddressDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(branchAddressDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return branchAddressDetail;
+        }
+
+        public List<BranchAddressDetail> CompanyBranchAddressList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.BranchAddressDetails.ToList();
+        }
+
+
+        public async Task<BranchAddressDetail> CompanyBranchAddressById(Guid GuidBranchAddressId)
+        {
+            var companyBranchaddressdto = await _SD_NemoDbContext.BranchAddressDetails.FindAsync(GuidBranchAddressId);
+
+            return companyBranchaddressdto;
+        }
+
+
+        public List<BranchAddressDetail> CompanyBranchAddressListByBranchid(Guid BranchId)
+        {
+            var companyBranchaddress = _SD_NemoDbContext.BranchAddressDetails.Where(x => x.CompanyBranchId == BranchId).ToList();
+            //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
+            return companyBranchaddress;
+        }
+
+
+
+        public async Task<BranchAddressDetail> CompanyBranchAddressUpdate(BranchAddressDetail branchAddressDetail)
+        {
+            _SD_NemoDbContext.Entry(branchAddressDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            //_SD_NemoDbContext.SaveChanges();
+            return branchAddressDetail;
+        }
+
+
+        public async Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId)
+        {
+            var CompanyBranchaadressToDelet = await _SD_NemoDbContext.BranchAddressDetails.FirstOrDefaultAsync(x => x.BranchAddressDetailId == GuidBranchAddressId);
+            var result = _SD_NemoDbContext.BranchAddressDetails.Remove(CompanyBranchaadressToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
 
 
     }
