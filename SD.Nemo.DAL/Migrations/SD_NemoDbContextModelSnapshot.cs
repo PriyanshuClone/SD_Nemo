@@ -3789,23 +3789,33 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("MinimumWagesId");
 
+                    b.Property<Guid>("BranchAddressDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("EffectiveDate")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("LocationId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("MinWages")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("MinimumWagesCategoryId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LocationId");
+                    b.HasIndex("BranchAddressDetailId");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
 
                     b.ToTable("MinimumWages", "dbo");
                 });
@@ -5594,13 +5604,29 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
                 {
-                    b.HasOne("SD_Nemo_API.Data.Location", "Location")
+                    b.HasOne("SD.Nemo.DAL.Models.BranchAddressDetail", "branchAddressDetail")
                         .WithMany()
-                        .HasForeignKey("LocationId")
+                        .HasForeignKey("BranchAddressDetailId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Location");
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "companyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "minimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("branchAddressDetail");
+
+                    b.Navigation("companyBranch");
+
+                    b.Navigation("minimumWagesCategory");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadCalculation", b =>
