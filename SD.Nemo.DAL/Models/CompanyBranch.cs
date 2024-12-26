@@ -12,9 +12,9 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("CompanyBranchId")]
         public Guid Id { get; set; }
-        public Guid? AddressId { get; set; }
-        [ForeignKey(nameof(AddressId))]
-        public AddressDetail AddressDetail { get; set; }
+        //public Guid? AddressId { get; set; }
+        //[ForeignKey(nameof(AddressId))]
+        //public AddressDetail AddressDetail { get; set; }
 
         [Required]
         public string CompanyBranchName { get; set; }

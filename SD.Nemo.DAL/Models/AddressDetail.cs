@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -16,12 +17,16 @@ namespace SD.Nemo.DAL.Models
         public Guid Id { get; set; }
 
         [Required]
-        public string AddressName { get; set; }
-        public Guid guidLocationId { get; set; }
-        public String AddressLine1 { get; set; }
-        public String AddressLine2 { get; set; }
-        public String AddressLine3 { get; set; }
-        public String PinCode { get; set; }
+        public string? CountryName { get; set; }
+        public Guid EmployeeId { get; set; }
+        [ForeignKey(nameof(EmployeeId))]
+        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public string? State { get; set; }
+        public string? City { get; set; }
+        public string? AddressLine { get; set; }
+        public string? PinCode { get; set; }
+
+        public int Status { get; set; }
 
 
     }
