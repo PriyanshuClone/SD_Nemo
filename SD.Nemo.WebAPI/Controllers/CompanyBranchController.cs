@@ -178,9 +178,80 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        //BranchAddress..........................x.............................x...............................x...................................x
+
+        [HttpPost("CreateCompanyBranchAddress")]
+        public async Task<IActionResult> CreateCompanyBranchAddress([FromBody] BranchAddressDetailDto obj_BranchAddressDetailDto)
+        {
+            if (obj_BranchAddressDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _CompanyBranchService_BL.CreateCompanyBranchAddress(obj_BranchAddressDetailDto);
+
+
+            if (!result.IsSuccessfulCompanyBranchCreate)
+            {
+
+                return BadRequest(new CompanyBranchResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
 
 
 
+        [HttpGet("CompanyBranchAddressList")]
+        public List<BranchAddressDetailDto> CompanyBranchAddressList()
+        {
+            return _CompanyBranchService_BL.CompanyBranchAddressList();
+        }
+
+
+        [HttpGet("CompanyBranchAddressListByBranchid")]
+        public List<BranchAddressDetailFieldDto> CompanyBranchAddressListByBranchid(Guid BranchId)
+        {
+            return _CompanyBranchService_BL.CompanyBranchAddressListByBranchid(BranchId);
+        }
+
+
+
+
+
+        [HttpGet("CompanyBranchAddressById")]
+        public async Task<ActionResult<BranchAddressDetailDto>> CompanyBranchAddressById(Guid GuidBranchAddressId)
+        {
+            var companyBrachRequestDto = await _CompanyBranchService_BL.CompanyBranchAddressById(GuidBranchAddressId);
+            if (companyBrachRequestDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (companyBrachRequestDto);
+        }
+
+
+
+        [HttpPut("CompanyBranchAddressUpdate")]
+        public async Task<ActionResult> CompanyBranchAddressUpdate([FromBody] BranchAddressDetailDto companyBrachRequestDto)
+        {
+            if (companyBrachRequestDto.BranchAddressDetailId == null || companyBrachRequestDto.CompanyBranchId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _CompanyBranchService_BL.CompanyBranchAddressUpdate(companyBrachRequestDto);
+            return NoContent();
+        }
+
+
+
+
+        [HttpDelete("DeleteCompanyBranchAddress")]
+        public async Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId)
+        {
+            var CompanyBranchToDelet = await _CompanyBranchService_BL.DeleteCompanyBranchAddress(GuidBranchAddressId);
+
+            return CompanyBranchToDelet;
+
+        }
 
     }
 

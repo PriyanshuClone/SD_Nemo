@@ -19,7 +19,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeRegistrationWithContactRequestDto, EmployeeContactDetail>();
 
             CreateMap<MenuMaster, EmployeeRoleLoginDto>();
-                   //  .ForMember(dest => dest.MenuParent, opt => opt.MapFrom(src => src.MenuParent));
+            //  .ForMember(dest => dest.MenuParent, opt => opt.MapFrom(src => src.MenuParent));
 
 
 
@@ -145,7 +145,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<CtcCommon, EmployeeCtcDetail>();
             CreateMap<CtcCommon, EmployeeCtc>();
-         
+
             CreateMap<PerquisitesHeadRequestDto, PerquisitesHead>();
             CreateMap<PerquisitesHead, PerquisitesHeadRequestDto>();
 
@@ -399,7 +399,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryFieldResponse>();
 
-           //Report Module Mapping .....................x.................................x.........................................x................................x............x
+            //Report Module Mapping .....................x.................................x.........................................x................................x............x
 
             CreateMap<EmployeeBasicDetail, EmployeeReportDto>();
             CreateMap<EmployeeBasicDetail, DesignationReportDto>();
@@ -551,6 +551,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ReimbursementRequestStatus, ReimbursementRequestStatusFieldDto>();
 
 
+
+
+            CreateMap<BranchAddressDetailDto, BranchAddressDetail>();
+            CreateMap<BranchAddressDetail, BranchAddressDetailDto>();
+            CreateMap<BranchAddressDetail, BranchAddressDetailFieldDto>();
 
 
 

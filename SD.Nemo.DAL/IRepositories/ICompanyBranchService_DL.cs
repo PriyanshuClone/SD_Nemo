@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,6 +37,21 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId);
 
         List<CompanyBranchContactDetail> CompanyContactListByCompanyBranch(Guid CompanyBranchId);
+
+
+        //BranchAddress..........................x.............................x...............................x...................................x
+
+        Task<BranchAddressDetail> CreateCompanyBranchAddress(BranchAddressDetail branchAddressDetail);
+
+        List<BranchAddressDetail> CompanyBranchAddressList();
+
+        Task<BranchAddressDetail> CompanyBranchAddressById(Guid GuidBranchAddressId);
+
+        Task<BranchAddressDetail> CompanyBranchAddressUpdate(BranchAddressDetail branchAddressDetail);
+
+        Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId);
+        List<BranchAddressDetail> CompanyBranchAddressListByBranchid(Guid BranchId);
+
 
 
     }
