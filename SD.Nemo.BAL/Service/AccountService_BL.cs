@@ -54,6 +54,7 @@ namespace SD.Nemo.BAL.Service
                     Email = employee.Email,
                     FirstName = employee.FirstName,
                     LastName = employee.LastName,
+                    EmployeId = employeeBasicData?.EmployeeId,
                     CompanyName = employeeBasicData?.Company.CompanyName,
                     BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
                     EmployeeCode = employeeBasicData?.EmployeeCode,
