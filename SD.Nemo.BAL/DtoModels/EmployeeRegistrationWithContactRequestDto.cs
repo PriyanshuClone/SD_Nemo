@@ -27,7 +27,6 @@ namespace SD.Nemo.BAL.DtoModels
         //EmployeeContact Column ----------------------------------------------------------------------
 
         public Guid EmployeeContactDetailsId { get; set; }
-        public Guid? AddressId { get; set; }
         public Guid EmployeeId { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
