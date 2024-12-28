@@ -19,9 +19,9 @@ namespace SD_Nemo_API.Data
         [Column("EmployeeContactDetailsId")]
         public Guid EmployeeContactDetailsId { get; set; }
 
-        public Guid? AddressId { get; set; }
-        [ForeignKey(nameof(AddressId))]
-        public AddressDetail AddressDetail { get; set; }
+        //public Guid? AddressId { get; set; }
+        //[ForeignKey(nameof(AddressId))]
+        //public AddressDetail AddressDetail { get; set; }
 
         public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]

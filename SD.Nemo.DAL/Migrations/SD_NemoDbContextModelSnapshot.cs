@@ -753,9 +753,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeContactDetailsId");
 
-                    b.Property<Guid?>("AddressId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -797,8 +794,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EmployeeContactDetailsId");
-
-                    b.HasIndex("AddressId");
 
                     b.HasIndex("Email");
 
@@ -4804,10 +4799,6 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeContactDetail", b =>
                 {
-                    b.HasOne("SD.Nemo.DAL.Models.AddressDetail", "AddressDetail")
-                        .WithMany()
-                        .HasForeignKey("AddressId");
-
                     b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
                         .WithMany("EmployeeContactDetailes")
                         .HasForeignKey("Email")
@@ -4820,8 +4811,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("AddressDetail");
 
                     b.Navigation("Employee");
 
