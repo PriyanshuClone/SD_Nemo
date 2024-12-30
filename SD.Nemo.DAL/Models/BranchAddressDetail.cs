@@ -14,7 +14,7 @@ namespace SD.Nemo.DAL.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("BranchAddressDetailId")]
-        public Guid BranchAddressDetailId { get; set; }
+        public Guid Id { get; set; }
 
         [Required]
         public string? CountryName { get; set; }
