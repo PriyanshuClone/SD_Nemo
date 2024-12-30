@@ -27,7 +27,11 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         //Employee Daily Summary
-        Task<List<EmployeeMovement>>EmployeeDailySummary();
+        Task<List<EmployeeMovement>> EmployeeDailySummary();
+
+        //Get manager by id
+        Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
+        //Task<List<EmployeeBasicDetail>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
 
         //Holiday Master
         Task AddholidayMaster(HolidayMaster master);

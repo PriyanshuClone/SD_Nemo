@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
@@ -10,7 +11,8 @@ namespace SD.Nemo.WebAPI.Global_handling
     public class ExceptionMiddleware
     {
         private readonly RequestDelegate _next;
-        public ExceptionMiddleware(RequestDelegate next)
+      
+        public ExceptionMiddleware(RequestDelegate next )
         {
             _next = next;
         }
@@ -42,71 +44,99 @@ namespace SD.Nemo.WebAPI.Global_handling
                 }
             }
             HttpStatusCode statusCode = HttpStatusCode.InternalServerError;
-            var errorResponse = new
+            
+            string detailedError = exception.Message; 
+
+           
+            if (exception.InnerException != null)
             {
-                Message = "An unexpected error occurred. Please contact support.",
-                DetailedError = exception.Message,
+                detailedError = exception.InnerException.Message;
+            }
+
+
+            object errorResponse = new
+            {
+                Message = "An unexpected error occurred. Please contact support.",              
+                DetailedError = detailedError,
                 Controller = controllerName,
                 Action = actionName,
                 ErrorType = "UnhandledException",
                 Source = exception.Source
             };
-
-            if (exception is SqlException sqlEx)
+            
+           
+                switch (exception)
             {
-                statusCode = HttpStatusCode.InternalServerError;
-                errorResponse = new
-                {
-                    Message = "Database error occurred.",
-                    DetailedError = sqlEx.Message,
-                    Controller = controllerName,
-                    Action = actionName,
-                    ErrorType = "SqlException",
-                    Source = sqlEx.Source
-                };
-            }
-            else if (exception is DbUpdateException dbEx)
-            {
-                statusCode = HttpStatusCode.BadRequest;
-                errorResponse = new
-                {
-                    Message = "Error while updating the database.",
-                    DetailedError = dbEx.InnerException?.Message ?? dbEx.Message,
-                    Controller = controllerName,
-                    Action = actionName,
-                    ErrorType = "DbUpdateException",
-                    Source = dbEx.Source
-                };
-            }
-
-            if (exception is TimeoutException timeoutEx)
-            {
-                statusCode = HttpStatusCode.RequestTimeout;
-                errorResponse = new
-                {
-                    Message = "The request timed out. Please try again later.",
-                    DetailedError = timeoutEx.Message,
-                    Controller = controllerName,
-                    Action = actionName,
-                    ErrorType = "TimeoutException",
-                    Source = timeoutEx.Source
-                };
-            }
-            else if (exception is ApplicationException appEx)
-            {
-                statusCode = HttpStatusCode.BadRequest;
-                errorResponse = new
-                {
-                    Message = "Application validation error.",
-                    DetailedError = appEx.Message,
-                    Controller = controllerName,
-                    Action = actionName,
-                    ErrorType = "ApplicationException",
-                    Source = appEx.Source
-                };
-            }
+                //case SqlException sqlEx:
+                //    statusCode = HttpStatusCode.InternalServerError;
+                //    errorResponse = new { Message = "Database error occurred.", DetailedError = sqlEx.Message, StackTrace = sqlEx.StackTrace ?? "No StackTrace available", Controller = controllerName, Action = actionName, ErrorType = "SqlException", Source = sqlEx.Source };
+                //    break;
 
 
+          
+                case SqlException sqlEx:
+                    if (sqlEx.Number == 2627) 
+                    {
+                        statusCode = HttpStatusCode.BadRequest; 
+                        errorResponse = new
+                        {
+                            Message = "Duplicate primary key error.",
+                            DetailedError = sqlEx.Message,
+                            Controller = controllerName,
+                            Action = actionName,
+                            ErrorType = "DuplicatePrimaryKey",
+                            Source = sqlEx.Source
+                        };
+                    }
+                    else if (sqlEx.Number == 547) 
+                    {
+                        statusCode = HttpStatusCode.BadRequest;
+                        errorResponse = new
+                        {
+                            Message = "Invalid Foreign Key provided.",
+                            DetailedError = "The referenced key is missing or does not match.",
+                            Controller = controllerName,
+                            Action = actionName,
+                            ErrorType = "ForeignKeyViolation",
+                            Source = sqlEx.Source
+                        };
+                    }
+                    else
+                    {
+                        statusCode = HttpStatusCode.InternalServerError;
+                        errorResponse = new
+                        {
+                            Message = "Database error occurred.",
+                            DetailedError = sqlEx.Message,
+                            Controller = controllerName,
+                            Action = actionName,
+                            ErrorType = "SqlException",
+                            Source = sqlEx.Source
+                        };
+                    }
+                    break;
+
+                case DbUpdateException dbEx:
+                    statusCode = HttpStatusCode.BadRequest;
+                    errorResponse = new { Message = "Error while updating the database.", DetailedError = dbEx.InnerException?.Message ?? dbEx.Message, Controller = controllerName, Action = actionName, ErrorType = "DbUpdateException", Source = dbEx.Source };
+                    break;
+                case TimeoutException timeoutEx:
+                    statusCode = HttpStatusCode.RequestTimeout;
+                    errorResponse = new { Message = "The request timed out. Please try again later.", DetailedError = timeoutEx.Message, Controller = controllerName, Action = actionName, ErrorType = "TimeoutException", Source = timeoutEx.Source };
+                    break;
+                case ApplicationException appEx:
+                    statusCode = HttpStatusCode.BadRequest;
+                    errorResponse = new { Message = "Application validation error.", DetailedError = appEx.Message, Controller = controllerName, Action = actionName, ErrorType = "ApplicationException", Source = appEx.Source };
+                    break;
+                case KeyNotFoundException keyNotFoundEx:
+                    statusCode = HttpStatusCode.NotFound;
+                    errorResponse = new { Message = "The requested data was not found.", DetailedError = keyNotFoundEx.Message, Controller = controllerName, Action = actionName, ErrorType = "KeyNotFoundException", Source = keyNotFoundEx.Source };
+                    break;
+                case NullReferenceException nullEx:
+                    statusCode = HttpStatusCode.BadRequest;
+                    errorResponse = new { Message = "A required data is missing or null.", DetailedError = nullEx.Message, Controller = controllerName, Action = actionName, ErrorType = "NullReferenceException", Source = nullEx.Source };
+                    break;
+            }
 
             context.Response.StatusCode = (int)statusCode;
 
@@ -118,5 +148,8 @@ namespace SD.Nemo.WebAPI.Global_handling
 
             await context.Response.WriteAsync(result);
         }
+
+
+
     }
 }

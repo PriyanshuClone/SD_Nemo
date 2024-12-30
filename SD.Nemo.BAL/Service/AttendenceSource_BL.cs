@@ -105,8 +105,11 @@ namespace SD.Nemo.BAL.Service
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
             }
             catch (Exception ex)
-            {                Console.WriteLine($"Error occurred: {ex.Message}");
-                throw new Exception("An error occurred while creating the movement.");
+            {
+                //Console.WriteLine($"Error occurred: {ex.Message}");
+                //throw new Exception("An error occurred while creating the movement." , ex);
+                Console.WriteLine($"Error occurred: {ex.Message}");    
+                throw;
             }
         }
 
@@ -161,7 +164,9 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-                throw new Exception("An error occurred while retrieving employee movement data.", ex);
+                //throw new Exception("An error occurred while retrieving employee movement data.", ex);
+                Console.WriteLine($"Error occurred: {ex.Message}");
+                throw;
             }
         }
 
@@ -170,13 +175,19 @@ namespace SD.Nemo.BAL.Service
         {
             try
             {
-                var movements = await _attendence.EmployeeDailySummary(); 
+                var movements = await _attendence.EmployeeDailySummary();
 
                 if (movements == null || !movements.Any())
                 {
                     throw new Exception("No records found");
                 }
-
+           //     var filteredMovements = movements
+           //     .Where(m => m.EmployeeBasicDetails != null &&
+           //  (
+           //    m.EmployeeBasicDetails.ManagerId == m.EmployeeId ||
+           //    m.EmployeeBasicDetails.ManagerId == null
+           //))
+           //    .ToList();
                 var employeeSummaries = movements
                     .GroupBy(m => m.EmployeeId)
                     .Select(g => new EmployeeDailySummaryDto
@@ -184,12 +195,16 @@ namespace SD.Nemo.BAL.Service
                         EmployeeId = g.Key,
                         MovementID = g.First().MovementID,
                         SourceID = g.First().SourceID,
-                        MovementTime = g.First().MovementTime,  
+                        MovementTime = g.First().MovementTime,
+                        ManagerId = g.First().EmployeeBasicDetails?.ManagerId ?? Guid.Empty,
+                        ManagerName = $"{g.First().EmployeeBasicDetails?.Manager?.EmployeeFirstName ?? "Not Provided"} " +
+                      $"{g.First().EmployeeBasicDetails?.Manager?.EmployeeLastName ?? "Not Provided"}",
+
 
                         EmployeeCode = g.First().EmployeeBasicDetails?.EmployeeCode ?? "Not Provided",
                         EmployeeName = $"{g.First().EmployeeBasicDetails?.EmployeeFirstName ?? "Not Provided"} " +
                                        $"{g.First().EmployeeBasicDetails?.EmployeeLastName ?? "Not Provided"}",
-                        
+
                         FirstIn = g.Where(m => m.MovementType == "In")
                                    .OrderBy(m => m.MovementTime)
                                    .FirstOrDefault()?.MovementTime.ToString("hh:mm tt") ?? "Not Available",
@@ -211,9 +226,12 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-                throw new Exception("An error occurred while retrieving employee movement data.", ex);
+                //throw new Exception("An error occurred while retrieving employee movement data.", ex);
+                Console.WriteLine($"Error occurred: {ex.Message}");
+                throw;
             }
         }
+
 
         private string CalculateTotalHours(DateTime? firstIn, DateTime? lastOut)
         {
@@ -224,6 +242,39 @@ namespace SD.Nemo.BAL.Service
             }
             return "Not Available";
         }
+
+        //managerbyid
+        //public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
+        //{
+
+        //        var employeeMovements = await _attendence.GetEmployeeMovementsByManagerIdAsync(managerId);
+        //        return _mapper.Map<List<EmployeeDailySummaryDto>>(employeeMovements); ;
+
+        //}
+
+        public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
+        {
+            var employeeMovements = await _attendence.GetEmployeeMovementsByManagerIdAsync(managerId);
+
+            return employeeMovements.Select(em => new EmployeeDailySummaryDto
+            {
+                EmployeeId = em.EmployeeId,
+                EmployeeCode = em.EmployeeBasicDetails.EmployeeCode,
+                EmployeeName = $"{em.EmployeeBasicDetails.EmployeeFirstName} {em.EmployeeBasicDetails.EmployeeLastName}",
+                ManagerId = em.EmployeeBasicDetails.ManagerId ?? Guid.Empty,
+                ManagerName = em.EmployeeBasicDetails.Manager != null
+                    ? $"{em.EmployeeBasicDetails.Manager.EmployeeFirstName} {em.EmployeeBasicDetails.Manager.EmployeeLastName}"
+                    : "No Manager",
+                MovementID = em.MovementID,
+                SourceID = em.SourceID,
+                MovementTime = em.MovementTime,
+                                    
+            }).ToList();
+        }
+
+
+
+
 
         // Holiday master---------------------------------------
 
