@@ -233,7 +233,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("CompanyBranchAddressUpdate")]
         public async Task<ActionResult> CompanyBranchAddressUpdate([FromBody] BranchAddressDetailDto companyBrachRequestDto)
         {
-            if (companyBrachRequestDto.BranchAddressDetailId == null || companyBrachRequestDto.CompanyBranchId == null || !ModelState.IsValid)
+            if (companyBrachRequestDto.Id == null || companyBrachRequestDto.CompanyBranchId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }

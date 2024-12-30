@@ -176,7 +176,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId)
         {
-            var CompanyBranchaadressToDelet = await _SD_NemoDbContext.BranchAddressDetails.FirstOrDefaultAsync(x => x.BranchAddressDetailId == GuidBranchAddressId);
+            var CompanyBranchaadressToDelet = await _SD_NemoDbContext.BranchAddressDetails.FirstOrDefaultAsync(x => x.Id == GuidBranchAddressId);
             var result = _SD_NemoDbContext.BranchAddressDetails.Remove(CompanyBranchaadressToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

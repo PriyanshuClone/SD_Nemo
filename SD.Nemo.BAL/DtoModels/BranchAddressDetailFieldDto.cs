@@ -1,5 +1,7 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,6 +10,9 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class BranchAddressDetailFieldDto
     {
+        public Guid Id { get; set; }
+
+        [Required]
         public string? CountryName { get; set; }
 
         public string? State { get; set; }
@@ -16,6 +21,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PinCode { get; set; }
 
         public Guid CompanyBranchId { get; set; }
+        public CompanyBranch CompanyBranch { get; set; }
 
 
         public int Status { get; set; }

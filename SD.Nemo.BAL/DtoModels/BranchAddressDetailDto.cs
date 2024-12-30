@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class BranchAddressDetailDto
     {
-        public Guid BranchAddressDetailId { get; set; }
+        public Guid Id { get; set; }
 
         [Required]
         public string? CountryName { get; set; }
