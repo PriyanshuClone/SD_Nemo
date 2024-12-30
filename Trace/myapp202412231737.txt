@@ -1,0 +1,193 @@
+2024-12-23 17:37:00.168 +05:30 [DBG] Successfully validated the token.
+2024-12-23 17:37:00.177 +05:30 [DBG] AuthenticationScheme: Bearer was successfully authenticated.
+2024-12-23 17:37:00.178 +05:30 [INF] Received GET request for /api/AttendenceSource/GetAllEmployeedashboard
+2024-12-23 17:37:00.298 +05:30 [INF] Entity Framework Core 6.0.20 initialized 'SD_NemoDbContext' using provider 'Microsoft.EntityFrameworkCore.SqlServer:6.0.20' with options: CommandTimeout=180 
+2024-12-23 17:37:00.327 +05:30 [DBG] Compiling query expression: 
+'DbSet<AttendanceRegularizationRequest>()
+    .Include(a => a.EmployeeBasicDetails)
+    .ThenInclude(e => e.Manager)
+    .ThenInclude(ctc => ctc.LeaveTypeMasters)
+    .Include(a => a.RegularizationTypeMasters)
+    .ThenInclude(lv => lv.LeaveRequestStatuses)'
+2024-12-23 17:37:00.328 +05:30 [DBG] Including navigation: 'AttendanceRegularizationRequest.EmployeeBasicDetails'.
+2024-12-23 17:37:00.329 +05:30 [DBG] Including navigation: 'EmployeeBasicDetail.Manager'.
+2024-12-23 17:37:00.329 +05:30 [DBG] Including navigation: 'EmployeeBasicDetail.LeaveTypeMasters'.
+2024-12-23 17:37:00.330 +05:30 [DBG] Including navigation: 'AttendanceRegularizationRequest.RegularizationTypeMasters'.
+2024-12-23 17:37:00.330 +05:30 [DBG] Including navigation: 'RegularizationTypeMaster.LeaveRequestStatuses'.
+2024-12-23 17:37:00.351 +05:30 [WRN] Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.
+2024-12-23 17:37:00.373 +05:30 [DBG] Generated query execution expression: 
+'queryContext => new SingleQueryingEnumerable<AttendanceRegularizationRequest>(
+    (RelationalQueryContext)queryContext, 
+    RelationalCommandCache.SelectExpression(
+        Client Projections:
+            0 -> Dictionary<IProperty, int> { [Property: AttendanceRegularizationRequest.RegularizationRequestId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 0], [Property: AttendanceRegularizationRequest.CheckType (string) Required, 1], [Property: AttendanceRegularizationRequest.DateOfRegularization (DateTime) Required, 2], [Property: AttendanceRegularizationRequest.EmployeeId (Guid) Required FK Index, 3], [Property: AttendanceRegularizationRequest.LeaveSettingMasterId (int) Required FK Index, 4], [Property: AttendanceRegularizationRequest.LeavetypeId (int) Required FK Index, 5], [Property: AttendanceRegularizationRequest.ReasonForRegularization (string) Required, 6], [Property: AttendanceRegularizationRequest.RegularizationTypeId (Guid) Required FK Index, 7], [Property: AttendanceRegularizationRequest.RegularizationTypeName (string) Required, 8], [Property: AttendanceRegularizationRequest.RequestStatus (string) Required, 9], [Property: AttendanceRegularizationRequest.Time (DateTime) Required, 10], [Property: AttendanceRegularizationRequest.TotalDays (int) Required, 11] }
+            1 -> Dictionary<IProperty, int> { [Property: EmployeeBasicDetail.EmployeeId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 12], [Property: EmployeeBasicDetail.CompanyBranchId (Guid) Required FK Index, 13], [Property: EmployeeBasicDetail.CompanyId (Guid) Required FK Index, 14], [Property: EmployeeBasicDetail.CreatedBy (string) Required, 15], [Property: EmployeeBasicDetail.CreatedDate (DateTime) Required, 16], [Property: EmployeeBasicDetail.DateOfExit (DateTime?), 17], [Property: EmployeeBasicDetail.DateOfJoining (DateTime?), 18], [Property: EmployeeBasicDetail.DepartmentId (Guid) Required FK Index, 19], [Property: EmployeeBasicDetail.DesignationId (Guid) Required FK Index, 20], [Property: EmployeeBasicDetail.EmployeeCode (string) Required, 21], [Property: EmployeeBasicDetail.EmployeeFirstName (string) Required, 22], [Property: EmployeeBasicDetail.EmployeeLastName (string), 23], [Property: EmployeeBasicDetail.EmployeeMiddleName (string), 24], [Property: EmployeeBasicDetail.ManagerId (Guid?) FK Index, 25], [Property: EmployeeBasicDetail.ModifiedBy (string) Required, 26], [Property: EmployeeBasicDetail.ModifiedDate (DateTime) Required, 27], [Property: EmployeeBasicDetail.PayCode (string), 28], [Property: EmployeeBasicDetail.Status (int) Required, 29] }
+            2 -> Dictionary<IProperty, int> { [Property: EmployeeBasicDetail.EmployeeId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 30], [Property: EmployeeBasicDetail.CompanyBranchId (Guid) Required FK Index, 31], [Property: EmployeeBasicDetail.CompanyId (Guid) Required FK Index, 32], [Property: EmployeeBasicDetail.CreatedBy (string) Required, 33], [Property: EmployeeBasicDetail.CreatedDate (DateTime) Required, 34], [Property: EmployeeBasicDetail.DateOfExit (DateTime?), 35], [Property: EmployeeBasicDetail.DateOfJoining (DateTime?), 36], [Property: EmployeeBasicDetail.DepartmentId (Guid) Required FK Index, 37], [Property: EmployeeBasicDetail.DesignationId (Guid) Required FK Index, 38], [Property: EmployeeBasicDetail.EmployeeCode (string) Required, 39], [Property: EmployeeBasicDetail.EmployeeFirstName (string) Required, 40], [Property: EmployeeBasicDetail.EmployeeLastName (string), 41], [Property: EmployeeBasicDetail.EmployeeMiddleName (string), 42], [Property: EmployeeBasicDetail.ManagerId (Guid?) FK Index, 43], [Property: EmployeeBasicDetail.ModifiedBy (string) Required, 44], [Property: EmployeeBasicDetail.ModifiedDate (DateTime) Required, 45], [Property: EmployeeBasicDetail.PayCode (string), 46], [Property: EmployeeBasicDetail.Status (int) Required, 47] }
+            3 -> 0
+            4 -> 12
+            5 -> 30
+            6 -> 48
+            7 -> Dictionary<IProperty, int> { [Property: TblLeaveTypeMaster.LeavetypeId (int) Required PK AfterSave:Throw ValueGenerated.OnAdd, 49], [Property: TblLeaveTypeMaster.Carryforward (int) Required, 50], [Property: TblLeaveTypeMaster.Description (string) Required, 51], [Property: TblLeaveTypeMaster.EmployeeId (Guid) Required FK Index, 52], [Property: TblLeaveTypeMaster.LeavetypeName (string) Required, 53], [Property: TblLeaveTypeMaster.PaidLeave (int) Required, 54] }
+            8 -> 49
+            9 -> Dictionary<IProperty, int> { [Property: RegularizationTypeMaster.RegularizationTypeId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 48], [Property: RegularizationTypeMaster.CheckType (string) Required, 55], [Property: RegularizationTypeMaster.Description (string) Required, 56], [Property: RegularizationTypeMaster.RegularizationTypeName (string) Required, 57], [Property: RegularizationTypeMaster.Status (int) Required, 58] }
+            10 -> Dictionary<IProperty, int> { [Property: LeaveRequestStatus.LeaveRequestid (int) Required PK AfterSave:Throw ValueGenerated.OnAdd, 59], [Property: LeaveRequestStatus.ApproverStatus (int) Required, 60], [Property: LeaveRequestStatus.CreatedBy (string) Required, 61], [Property: LeaveRequestStatus.CreatedDate (DateTime) Required, 62], [Property: LeaveRequestStatus.DateofApprover (DateTime) Required, 63], [Property: LeaveRequestStatus.EmployeeId (Guid) Required FK Index, 64], [Property: LeaveRequestStatus.ModifiedBy (string) Required, 65], [Property: LeaveRequestStatus.ModifiedDate (DateTime) Required, 66], [Property: LeaveRequestStatus.RegularizationRequestId (Guid) Required FK Index, 67], [Property: LeaveRequestStatus.RegularizationTypeId (Guid) Required FK Index, 68] }
+            11 -> 59
+        SELECT a.RegularizationRequestId, a.CheckType, a.DateOfRegularization, a.EmployeeId, a.LeaveSettingMasterId, a.LeavetypeId, a.ReasonForRegularization, a.RegularizationTypeId, a.RegularizationTypeName, a.RequestStatus, a.Time, a.TotalDays, e.EmployeeId, e.CompanyBranchId, e.CompanyId, e.CreatedBy, e.CreatedDate, e.DateOfExit, e.DateOfJoining, e.DepartmentId, e.DesignationId, e.EmployeeCode, e.EmployeeFirstName, e.EmployeeLastName, e.EmployeeMiddleName, e.ManagerId, e.ModifiedBy, e.ModifiedDate, e.PayCode, e.Status, e0.EmployeeId, e0.CompanyBranchId, e0.CompanyId, e0.CreatedBy, e0.CreatedDate, e0.DateOfExit, e0.DateOfJoining, e0.DepartmentId, e0.DesignationId, e0.EmployeeCode, e0.EmployeeFirstName, e0.EmployeeLastName, e0.EmployeeMiddleName, e0.ManagerId, e0.ModifiedBy, e0.ModifiedDate, e0.PayCode, e0.Status, r.RegularizationTypeId, l.LeavetypeId, l.Carryforward, l.Description, l.EmployeeId, l.LeavetypeName, l.PaidLeave, r.CheckType, r.Description, r.RegularizationTypeName, r.Status, l0.LeaveRequestid, l0.ApproverStatus, l0.CreatedBy, l0.CreatedDate, l0.DateofApprover, l0.EmployeeId, l0.ModifiedBy, l0.ModifiedDate, l0.RegularizationRequestId, l0.RegularizationTypeId
+        FROM AttendanceRegularizationRequests AS a
+        INNER JOIN dbo.EmployeeBasicDetailes AS e ON a.EmployeeId == e.EmployeeId
+        LEFT JOIN dbo.EmployeeBasicDetailes AS e0 ON e.ManagerId == e0.EmployeeId
+        INNER JOIN RegularizationTypeMasters AS r ON a.RegularizationTypeId == r.RegularizationTypeId
+        LEFT JOIN dbo.LeaveTypeMasters AS l ON e0.EmployeeId == l.EmployeeId
+        LEFT JOIN dbo.LeaveRequestStatuses AS l0 ON r.RegularizationTypeId == l0.RegularizationTypeId
+        ORDER BY a.RegularizationRequestId ASC, e.EmployeeId ASC, e0.EmployeeId ASC, r.RegularizationTypeId ASC, l.LeavetypeId ASC), 
+    Func<QueryContext, DbDataReader, ResultContext, SingleQueryResultCoordinator, AttendanceRegularizationRequest>, 
+    SD.Nemo.DAL.Data.SD_NemoDbContext, 
+    False, 
+    False, 
+    True
+)'
+2024-12-23 17:37:00.374 +05:30 [DBG] Creating DbCommand for 'ExecuteReader'.
+2024-12-23 17:37:00.379 +05:30 [DBG] Created DbCommand for 'ExecuteReader' (0ms).
+2024-12-23 17:37:00.379 +05:30 [DBG] Opening connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:00.379 +05:30 [DBG] Opened connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:00.386 +05:30 [DBG] Executing DbCommand [Parameters=[], CommandType='"Text"', CommandTimeout='180']
+SELECT [a].[RegularizationRequestId], [a].[CheckType], [a].[DateOfRegularization], [a].[EmployeeId], [a].[LeaveSettingMasterId], [a].[LeavetypeId], [a].[ReasonForRegularization], [a].[RegularizationTypeId], [a].[RegularizationTypeName], [a].[RequestStatus], [a].[Time], [a].[TotalDays], [e].[EmployeeId], [e].[CompanyBranchId], [e].[CompanyId], [e].[CreatedBy], [e].[CreatedDate], [e].[DateOfExit], [e].[DateOfJoining], [e].[DepartmentId], [e].[DesignationId], [e].[EmployeeCode], [e].[EmployeeFirstName], [e].[EmployeeLastName], [e].[EmployeeMiddleName], [e].[ManagerId], [e].[ModifiedBy], [e].[ModifiedDate], [e].[PayCode], [e].[Status], [e0].[EmployeeId], [e0].[CompanyBranchId], [e0].[CompanyId], [e0].[CreatedBy], [e0].[CreatedDate], [e0].[DateOfExit], [e0].[DateOfJoining], [e0].[DepartmentId], [e0].[DesignationId], [e0].[EmployeeCode], [e0].[EmployeeFirstName], [e0].[EmployeeLastName], [e0].[EmployeeMiddleName], [e0].[ManagerId], [e0].[ModifiedBy], [e0].[ModifiedDate], [e0].[PayCode], [e0].[Status], [r].[RegularizationTypeId], [l].[LeavetypeId], [l].[Carryforward], [l].[Description], [l].[EmployeeId], [l].[LeavetypeName], [l].[PaidLeave], [r].[CheckType], [r].[Description], [r].[RegularizationTypeName], [r].[Status], [l0].[LeaveRequestid], [l0].[ApproverStatus], [l0].[CreatedBy], [l0].[CreatedDate], [l0].[DateofApprover], [l0].[EmployeeId], [l0].[ModifiedBy], [l0].[ModifiedDate], [l0].[RegularizationRequestId], [l0].[RegularizationTypeId]
+FROM [AttendanceRegularizationRequests] AS [a]
+INNER JOIN [dbo].[EmployeeBasicDetailes] AS [e] ON [a].[EmployeeId] = [e].[EmployeeId]
+LEFT JOIN [dbo].[EmployeeBasicDetailes] AS [e0] ON [e].[ManagerId] = [e0].[EmployeeId]
+INNER JOIN [RegularizationTypeMasters] AS [r] ON [a].[RegularizationTypeId] = [r].[RegularizationTypeId]
+LEFT JOIN [dbo].[LeaveTypeMasters] AS [l] ON [e0].[EmployeeId] = [l].[EmployeeId]
+LEFT JOIN [dbo].[LeaveRequestStatuses] AS [l0] ON [r].[RegularizationTypeId] = [l0].[RegularizationTypeId]
+ORDER BY [a].[RegularizationRequestId], [e].[EmployeeId], [e0].[EmployeeId], [r].[RegularizationTypeId], [l].[LeavetypeId]
+2024-12-23 17:37:00.467 +05:30 [INF] Executed DbCommand (81ms) [Parameters=[], CommandType='"Text"', CommandTimeout='180']
+SELECT [a].[RegularizationRequestId], [a].[CheckType], [a].[DateOfRegularization], [a].[EmployeeId], [a].[LeaveSettingMasterId], [a].[LeavetypeId], [a].[ReasonForRegularization], [a].[RegularizationTypeId], [a].[RegularizationTypeName], [a].[RequestStatus], [a].[Time], [a].[TotalDays], [e].[EmployeeId], [e].[CompanyBranchId], [e].[CompanyId], [e].[CreatedBy], [e].[CreatedDate], [e].[DateOfExit], [e].[DateOfJoining], [e].[DepartmentId], [e].[DesignationId], [e].[EmployeeCode], [e].[EmployeeFirstName], [e].[EmployeeLastName], [e].[EmployeeMiddleName], [e].[ManagerId], [e].[ModifiedBy], [e].[ModifiedDate], [e].[PayCode], [e].[Status], [e0].[EmployeeId], [e0].[CompanyBranchId], [e0].[CompanyId], [e0].[CreatedBy], [e0].[CreatedDate], [e0].[DateOfExit], [e0].[DateOfJoining], [e0].[DepartmentId], [e0].[DesignationId], [e0].[EmployeeCode], [e0].[EmployeeFirstName], [e0].[EmployeeLastName], [e0].[EmployeeMiddleName], [e0].[ManagerId], [e0].[ModifiedBy], [e0].[ModifiedDate], [e0].[PayCode], [e0].[Status], [r].[RegularizationTypeId], [l].[LeavetypeId], [l].[Carryforward], [l].[Description], [l].[EmployeeId], [l].[LeavetypeName], [l].[PaidLeave], [r].[CheckType], [r].[Description], [r].[RegularizationTypeName], [r].[Status], [l0].[LeaveRequestid], [l0].[ApproverStatus], [l0].[CreatedBy], [l0].[CreatedDate], [l0].[DateofApprover], [l0].[EmployeeId], [l0].[ModifiedBy], [l0].[ModifiedDate], [l0].[RegularizationRequestId], [l0].[RegularizationTypeId]
+FROM [AttendanceRegularizationRequests] AS [a]
+INNER JOIN [dbo].[EmployeeBasicDetailes] AS [e] ON [a].[EmployeeId] = [e].[EmployeeId]
+LEFT JOIN [dbo].[EmployeeBasicDetailes] AS [e0] ON [e].[ManagerId] = [e0].[EmployeeId]
+INNER JOIN [RegularizationTypeMasters] AS [r] ON [a].[RegularizationTypeId] = [r].[RegularizationTypeId]
+LEFT JOIN [dbo].[LeaveTypeMasters] AS [l] ON [e0].[EmployeeId] = [l].[EmployeeId]
+LEFT JOIN [dbo].[LeaveRequestStatuses] AS [l0] ON [r].[RegularizationTypeId] = [l0].[RegularizationTypeId]
+ORDER BY [a].[RegularizationRequestId], [e].[EmployeeId], [e0].[EmployeeId], [r].[RegularizationTypeId], [l].[LeavetypeId]
+2024-12-23 17:37:00.487 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'AttendanceRegularizationRequest' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:00.583 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeBasicDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:00.646 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'RegularizationTypeMaster' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:00.669 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'LeaveRequestStatus' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:00.683 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'AttendanceRegularizationRequest' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:00.684 +05:30 [DBG] A data reader was disposed.
+2024-12-23 17:37:00.684 +05:30 [DBG] Closing connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:00.684 +05:30 [DBG] Closed connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:00.762 +05:30 [INF] Response for /api/AttendenceSource/GetAllEmployeedashboard with status code 200 in 584 ms
+2024-12-23 17:37:00.762 +05:30 [DBG] 'SD_NemoDbContext' disposed.
+2024-12-23 17:37:09.744 +05:30 [DBG] Successfully validated the token.
+2024-12-23 17:37:09.744 +05:30 [DBG] AuthenticationScheme: Bearer was successfully authenticated.
+2024-12-23 17:37:09.744 +05:30 [INF] Received POST request for /api/A_Tracing/trace
+2024-12-23 17:37:09.768 +05:30 [INF] Response for /api/A_Tracing/trace with status code 200 in 23 ms
+2024-12-23 17:37:15.626 +05:30 [DBG] Successfully validated the token.
+2024-12-23 17:37:15.626 +05:30 [DBG] AuthenticationScheme: Bearer was successfully authenticated.
+2024-12-23 17:37:15.626 +05:30 [INF] Received GET request for /api/PayRoll/EmployeeCtcCommanList
+2024-12-23 17:37:15.671 +05:30 [INF] Entity Framework Core 6.0.20 initialized 'SD_NemoDbContext' using provider 'Microsoft.EntityFrameworkCore.SqlServer:6.0.20' with options: CommandTimeout=180 
+2024-12-23 17:37:15.674 +05:30 [DBG] Compiling query expression: 
+'DbSet<EmployeeCtc>()
+    .Include(P => P.EmployeeBasicDetail)
+    .Include(E => E.PayHeadTemplate)
+    .Include(D => D.EmployeeCtcDetails)
+    .ThenInclude(H => H.PayHead)
+    .ThenInclude(G => G.PayHeadGroup)'
+2024-12-23 17:37:15.675 +05:30 [DBG] Including navigation: 'EmployeeCtc.EmployeeBasicDetail'.
+2024-12-23 17:37:15.676 +05:30 [DBG] Including navigation: 'EmployeeCtc.PayHeadTemplate'.
+2024-12-23 17:37:15.676 +05:30 [DBG] Including navigation: 'EmployeeCtc.EmployeeCtcDetails'.
+2024-12-23 17:37:15.677 +05:30 [DBG] Including navigation: 'EmployeeCtcDetail.PayHead'.
+2024-12-23 17:37:15.677 +05:30 [DBG] Including navigation: 'PayHead.PayHeadGroup'.
+2024-12-23 17:37:15.695 +05:30 [DBG] Generated query execution expression: 
+'queryContext => new SingleQueryingEnumerable<EmployeeCtc>(
+    (RelationalQueryContext)queryContext, 
+    RelationalCommandCache.SelectExpression(
+        Client Projections:
+            0 -> Dictionary<IProperty, int> { [Property: EmployeeCtc.EmployeeCtcId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 0], [Property: EmployeeCtc.CreatedBy (string) Required, 1], [Property: EmployeeCtc.CreatedDate (DateTime) Required, 2], [Property: EmployeeCtc.CtcAmount (decimal?), 3], [Property: EmployeeCtc.EffectiveDate (DateTime) Required, 4], [Property: EmployeeCtc.EmployeeId (Guid) Required FK Index, 5], [Property: EmployeeCtc.ModifiedBy (string) Required, 6], [Property: EmployeeCtc.ModifiedDate (DateTime) Required, 7], [Property: EmployeeCtc.PayHeadTemplateId (Guid?) Required FK Index, 8], [Property: EmployeeCtc.SerialNumber (int?), 9], [Property: EmployeeCtc.Status (int) Required, 10] }
+            1 -> Dictionary<IProperty, int> { [Property: EmployeeBasicDetail.EmployeeId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 11], [Property: EmployeeBasicDetail.CompanyBranchId (Guid) Required FK Index, 12], [Property: EmployeeBasicDetail.CompanyId (Guid) Required FK Index, 13], [Property: EmployeeBasicDetail.CreatedBy (string) Required, 14], [Property: EmployeeBasicDetail.CreatedDate (DateTime) Required, 15], [Property: EmployeeBasicDetail.DateOfExit (DateTime?), 16], [Property: EmployeeBasicDetail.DateOfJoining (DateTime?), 17], [Property: EmployeeBasicDetail.DepartmentId (Guid) Required FK Index, 18], [Property: EmployeeBasicDetail.DesignationId (Guid) Required FK Index, 19], [Property: EmployeeBasicDetail.EmployeeCode (string) Required, 20], [Property: EmployeeBasicDetail.EmployeeFirstName (string) Required, 21], [Property: EmployeeBasicDetail.EmployeeLastName (string), 22], [Property: EmployeeBasicDetail.EmployeeMiddleName (string), 23], [Property: EmployeeBasicDetail.ManagerId (Guid?) FK Index, 24], [Property: EmployeeBasicDetail.ModifiedBy (string) Required, 25], [Property: EmployeeBasicDetail.ModifiedDate (DateTime) Required, 26], [Property: EmployeeBasicDetail.PayCode (string), 27], [Property: EmployeeBasicDetail.Status (int) Required, 28] }
+            2 -> Dictionary<IProperty, int> { [Property: PayHeadTemplate.PayHeadTemplateId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 29], [Property: PayHeadTemplate.CreatedBy (string) Required, 30], [Property: PayHeadTemplate.CreatedDate (DateTime) Required, 31], [Property: PayHeadTemplate.ModifiedBy (string) Required, 32], [Property: PayHeadTemplate.ModifiedDate (DateTime) Required, 33], [Property: PayHeadTemplate.PayHeadTemplateDescription (string) Required, 34], [Property: PayHeadTemplate.PayHeadTemplateName (string) Required, 35], [Property: PayHeadTemplate.SerialNumber (int?), 36], [Property: PayHeadTemplate.Status (int) Required, 37] }
+            3 -> 0
+            4 -> 11
+            5 -> 29
+            6 -> Dictionary<IProperty, int> { [Property: EmployeeCtcDetail.EmployeeCtcDetailId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 38], [Property: EmployeeCtcDetail.CreatedBy (string) Required, 39], [Property: EmployeeCtcDetail.CreatedDate (DateTime) Required, 40], [Property: EmployeeCtcDetail.EmployeeCtcId (Guid) Required FK Index, 41], [Property: EmployeeCtcDetail.ModifiedBy (string) Required, 42], [Property: EmployeeCtcDetail.ModifiedDate (DateTime) Required, 43], [Property: EmployeeCtcDetail.PayHeadId (Guid) Required FK Index, 44], [Property: EmployeeCtcDetail.Status (int) Required, 45], [Property: EmployeeCtcDetail.Value (decimal) Required, 46] }
+            7 -> Dictionary<IProperty, int> { [Property: PayHead.PayHeadId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 47], [Property: PayHead.CreatedBy (string) Required, 48], [Property: PayHead.CreatedDate (DateTime) Required, 49], [Property: PayHead.EligibilityMaxSalaryLimit (string), 50], [Property: PayHead.EligibilityMinSalaryLimit (string), 51], [Property: PayHead.IsIncludeInCTC (string), 52], [Property: PayHead.IsOverrideAtCompanyLevel (string), 53], [Property: PayHead.IsOverrideAtEmployeeLevel (string), 54], [Property: PayHead.MaxSalaryAmt (string), 55], [Property: PayHead.MinSalaryAmt (string), 56], [Property: PayHead.ModifiedBy (string) Required, 57], [Property: PayHead.ModifiedDate (DateTime) Required, 58], [Property: PayHead.PayHeadDisplayName (string), 59], [Property: PayHead.PayHeadFrequency (string) Required, 60], [Property: PayHead.PayHeadGroupId (Guid) Required FK Index, 61], [Property: PayHead.PayHeadMaxAmount (string), 62], [Property: PayHead.PayHeadMaxSalaryAmountAsPerCompany (string) Required, 63], [Property: PayHead.PayHeadMaxSalaryAmountEmployee (string), 64], [Property: PayHead.PayHeadName (string) Required, 65], [Property: PayHead.PayHeadType (string) Required, 66], [Property: PayHead.SerialNumber (int?), 67], [Property: PayHead.Status (int) Required, 68] }
+            8 -> Dictionary<IProperty, int> { [Property: PayHeadGroup.PayHeadGroupId (Guid) Required PK AfterSave:Throw ValueGenerated.OnAdd, 69], [Property: PayHeadGroup.EffectiveDate (string) Required, 70], [Property: PayHeadGroup.PayHeadGroupName (string) Required, 71], [Property: PayHeadGroup.RoundedOff (decimal) Required, 72], [Property: PayHeadGroup.SerialNumber (int?), 73], [Property: PayHeadGroup.Status (int) Required, 74] }
+            9 -> 38
+            10 -> 47
+            11 -> 69
+        SELECT e.EmployeeCtcId, e.CreatedBy, e.CreatedDate, e.CtcAmount, e.EffectiveDate, e.EmployeeId, e.ModifiedBy, e.ModifiedDate, e.PayHeadTemplateId, e.SerialNumber, e.Status, e0.EmployeeId, e0.CompanyBranchId, e0.CompanyId, e0.CreatedBy, e0.CreatedDate, e0.DateOfExit, e0.DateOfJoining, e0.DepartmentId, e0.DesignationId, e0.EmployeeCode, e0.EmployeeFirstName, e0.EmployeeLastName, e0.EmployeeMiddleName, e0.ManagerId, e0.ModifiedBy, e0.ModifiedDate, e0.PayCode, e0.Status, p.PayHeadTemplateId, p.CreatedBy, p.CreatedDate, p.ModifiedBy, p.ModifiedDate, p.PayHeadTemplateDescription, p.PayHeadTemplateName, p.SerialNumber, p.Status, t.EmployeeCtcDetailId, t.CreatedBy, t.CreatedDate, t.EmployeeCtcId, t.ModifiedBy, t.ModifiedDate, t.PayHeadId, t.Status, t.Value, t.PayHeadId0, t.CreatedBy0, t.CreatedDate0, t.EligibilityMaxSalaryLimit, t.EligibilityMinSalaryLimit, t.IsIncludeInCTC, t.IsOverrideAtCompanyLevel, t.IsOverrideAtEmployeeLevel, t.MaxSalaryAmt, t.MinSalaryAmt, t.ModifiedBy0, t.ModifiedDate0, t.PayHeadDisplayName, t.PayHeadFrequency, t.PayHeadGroupId, t.PayHeadMaxAmount, t.PayHeadMaxSalaryAmountAsPerCompany, t.PayHeadMaxSalaryAmountEmployee, t.PayHeadName, t.PayHeadType, t.SerialNumber, t.Status0, t.PayHeadGroupId0, t.EffectiveDate, t.PayHeadGroupName, t.RoundedOff, t.SerialNumber0, t.Status1
+        FROM dbo.EmployeeCtcs AS e
+        INNER JOIN dbo.EmployeeBasicDetailes AS e0 ON e.EmployeeId == e0.EmployeeId
+        INNER JOIN dbo.PayHeadTemplates AS p ON e.PayHeadTemplateId == p.PayHeadTemplateId
+        LEFT JOIN 
+        (
+            SELECT e1.EmployeeCtcDetailId, e1.CreatedBy, e1.CreatedDate, e1.EmployeeCtcId, e1.ModifiedBy, e1.ModifiedDate, e1.PayHeadId, e1.Status, e1.Value, p0.PayHeadId AS PayHeadId0, p0.CreatedBy AS CreatedBy0, p0.CreatedDate AS CreatedDate0, p0.EligibilityMaxSalaryLimit, p0.EligibilityMinSalaryLimit, p0.IsIncludeInCTC, p0.IsOverrideAtCompanyLevel, p0.IsOverrideAtEmployeeLevel, p0.MaxSalaryAmt, p0.MinSalaryAmt, p0.ModifiedBy AS ModifiedBy0, p0.ModifiedDate AS ModifiedDate0, p0.PayHeadDisplayName, p0.PayHeadFrequency, p0.PayHeadGroupId, p0.PayHeadMaxAmount, p0.PayHeadMaxSalaryAmountAsPerCompany, p0.PayHeadMaxSalaryAmountEmployee, p0.PayHeadName, p0.PayHeadType, p0.SerialNumber, p0.Status AS Status0, p1.PayHeadGroupId AS PayHeadGroupId0, p1.EffectiveDate, p1.PayHeadGroupName, p1.RoundedOff, p1.SerialNumber AS SerialNumber0, p1.Status AS Status1
+            FROM dbo.EmployeeCtcDetails AS e1
+            INNER JOIN dbo.PayHeads AS p0 ON e1.PayHeadId == p0.PayHeadId
+            INNER JOIN dbo.PayHeadGroups AS p1 ON p0.PayHeadGroupId == p1.PayHeadGroupId
+        ) AS t ON e.EmployeeCtcId == t.EmployeeCtcId
+        ORDER BY e.EmployeeCtcId ASC, e0.EmployeeId ASC, p.PayHeadTemplateId ASC, t.EmployeeCtcDetailId ASC, t.PayHeadId0 ASC), 
+    Func<QueryContext, DbDataReader, ResultContext, SingleQueryResultCoordinator, EmployeeCtc>, 
+    SD.Nemo.DAL.Data.SD_NemoDbContext, 
+    False, 
+    False, 
+    True
+)'
+2024-12-23 17:37:15.700 +05:30 [DBG] Creating DbCommand for 'ExecuteReader'.
+2024-12-23 17:37:15.700 +05:30 [DBG] Created DbCommand for 'ExecuteReader' (0ms).
+2024-12-23 17:37:15.702 +05:30 [DBG] Opening connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:15.704 +05:30 [DBG] Opened connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:15.705 +05:30 [DBG] Executing DbCommand [Parameters=[], CommandType='"Text"', CommandTimeout='180']
+SELECT [e].[EmployeeCtcId], [e].[CreatedBy], [e].[CreatedDate], [e].[CtcAmount], [e].[EffectiveDate], [e].[EmployeeId], [e].[ModifiedBy], [e].[ModifiedDate], [e].[PayHeadTemplateId], [e].[SerialNumber], [e].[Status], [e0].[EmployeeId], [e0].[CompanyBranchId], [e0].[CompanyId], [e0].[CreatedBy], [e0].[CreatedDate], [e0].[DateOfExit], [e0].[DateOfJoining], [e0].[DepartmentId], [e0].[DesignationId], [e0].[EmployeeCode], [e0].[EmployeeFirstName], [e0].[EmployeeLastName], [e0].[EmployeeMiddleName], [e0].[ManagerId], [e0].[ModifiedBy], [e0].[ModifiedDate], [e0].[PayCode], [e0].[Status], [p].[PayHeadTemplateId], [p].[CreatedBy], [p].[CreatedDate], [p].[ModifiedBy], [p].[ModifiedDate], [p].[PayHeadTemplateDescription], [p].[PayHeadTemplateName], [p].[SerialNumber], [p].[Status], [t].[EmployeeCtcDetailId], [t].[CreatedBy], [t].[CreatedDate], [t].[EmployeeCtcId], [t].[ModifiedBy], [t].[ModifiedDate], [t].[PayHeadId], [t].[Status], [t].[Value], [t].[PayHeadId0], [t].[CreatedBy0], [t].[CreatedDate0], [t].[EligibilityMaxSalaryLimit], [t].[EligibilityMinSalaryLimit], [t].[IsIncludeInCTC], [t].[IsOverrideAtCompanyLevel], [t].[IsOverrideAtEmployeeLevel], [t].[MaxSalaryAmt], [t].[MinSalaryAmt], [t].[ModifiedBy0], [t].[ModifiedDate0], [t].[PayHeadDisplayName], [t].[PayHeadFrequency], [t].[PayHeadGroupId], [t].[PayHeadMaxAmount], [t].[PayHeadMaxSalaryAmountAsPerCompany], [t].[PayHeadMaxSalaryAmountEmployee], [t].[PayHeadName], [t].[PayHeadType], [t].[SerialNumber], [t].[Status0], [t].[PayHeadGroupId0], [t].[EffectiveDate], [t].[PayHeadGroupName], [t].[RoundedOff], [t].[SerialNumber0], [t].[Status1]
+FROM [dbo].[EmployeeCtcs] AS [e]
+INNER JOIN [dbo].[EmployeeBasicDetailes] AS [e0] ON [e].[EmployeeId] = [e0].[EmployeeId]
+INNER JOIN [dbo].[PayHeadTemplates] AS [p] ON [e].[PayHeadTemplateId] = [p].[PayHeadTemplateId]
+LEFT JOIN (
+    SELECT [e1].[EmployeeCtcDetailId], [e1].[CreatedBy], [e1].[CreatedDate], [e1].[EmployeeCtcId], [e1].[ModifiedBy], [e1].[ModifiedDate], [e1].[PayHeadId], [e1].[Status], [e1].[Value], [p0].[PayHeadId] AS [PayHeadId0], [p0].[CreatedBy] AS [CreatedBy0], [p0].[CreatedDate] AS [CreatedDate0], [p0].[EligibilityMaxSalaryLimit], [p0].[EligibilityMinSalaryLimit], [p0].[IsIncludeInCTC], [p0].[IsOverrideAtCompanyLevel], [p0].[IsOverrideAtEmployeeLevel], [p0].[MaxSalaryAmt], [p0].[MinSalaryAmt], [p0].[ModifiedBy] AS [ModifiedBy0], [p0].[ModifiedDate] AS [ModifiedDate0], [p0].[PayHeadDisplayName], [p0].[PayHeadFrequency], [p0].[PayHeadGroupId], [p0].[PayHeadMaxAmount], [p0].[PayHeadMaxSalaryAmountAsPerCompany], [p0].[PayHeadMaxSalaryAmountEmployee], [p0].[PayHeadName], [p0].[PayHeadType], [p0].[SerialNumber], [p0].[Status] AS [Status0], [p1].[PayHeadGroupId] AS [PayHeadGroupId0], [p1].[EffectiveDate], [p1].[PayHeadGroupName], [p1].[RoundedOff], [p1].[SerialNumber] AS [SerialNumber0], [p1].[Status] AS [Status1]
+    FROM [dbo].[EmployeeCtcDetails] AS [e1]
+    INNER JOIN [dbo].[PayHeads] AS [p0] ON [e1].[PayHeadId] = [p0].[PayHeadId]
+    INNER JOIN [dbo].[PayHeadGroups] AS [p1] ON [p0].[PayHeadGroupId] = [p1].[PayHeadGroupId]
+) AS [t] ON [e].[EmployeeCtcId] = [t].[EmployeeCtcId]
+ORDER BY [e].[EmployeeCtcId], [e0].[EmployeeId], [p].[PayHeadTemplateId], [t].[EmployeeCtcDetailId], [t].[PayHeadId0]
+2024-12-23 17:37:15.753 +05:30 [INF] Executed DbCommand (47ms) [Parameters=[], CommandType='"Text"', CommandTimeout='180']
+SELECT [e].[EmployeeCtcId], [e].[CreatedBy], [e].[CreatedDate], [e].[CtcAmount], [e].[EffectiveDate], [e].[EmployeeId], [e].[ModifiedBy], [e].[ModifiedDate], [e].[PayHeadTemplateId], [e].[SerialNumber], [e].[Status], [e0].[EmployeeId], [e0].[CompanyBranchId], [e0].[CompanyId], [e0].[CreatedBy], [e0].[CreatedDate], [e0].[DateOfExit], [e0].[DateOfJoining], [e0].[DepartmentId], [e0].[DesignationId], [e0].[EmployeeCode], [e0].[EmployeeFirstName], [e0].[EmployeeLastName], [e0].[EmployeeMiddleName], [e0].[ManagerId], [e0].[ModifiedBy], [e0].[ModifiedDate], [e0].[PayCode], [e0].[Status], [p].[PayHeadTemplateId], [p].[CreatedBy], [p].[CreatedDate], [p].[ModifiedBy], [p].[ModifiedDate], [p].[PayHeadTemplateDescription], [p].[PayHeadTemplateName], [p].[SerialNumber], [p].[Status], [t].[EmployeeCtcDetailId], [t].[CreatedBy], [t].[CreatedDate], [t].[EmployeeCtcId], [t].[ModifiedBy], [t].[ModifiedDate], [t].[PayHeadId], [t].[Status], [t].[Value], [t].[PayHeadId0], [t].[CreatedBy0], [t].[CreatedDate0], [t].[EligibilityMaxSalaryLimit], [t].[EligibilityMinSalaryLimit], [t].[IsIncludeInCTC], [t].[IsOverrideAtCompanyLevel], [t].[IsOverrideAtEmployeeLevel], [t].[MaxSalaryAmt], [t].[MinSalaryAmt], [t].[ModifiedBy0], [t].[ModifiedDate0], [t].[PayHeadDisplayName], [t].[PayHeadFrequency], [t].[PayHeadGroupId], [t].[PayHeadMaxAmount], [t].[PayHeadMaxSalaryAmountAsPerCompany], [t].[PayHeadMaxSalaryAmountEmployee], [t].[PayHeadName], [t].[PayHeadType], [t].[SerialNumber], [t].[Status0], [t].[PayHeadGroupId0], [t].[EffectiveDate], [t].[PayHeadGroupName], [t].[RoundedOff], [t].[SerialNumber0], [t].[Status1]
+FROM [dbo].[EmployeeCtcs] AS [e]
+INNER JOIN [dbo].[EmployeeBasicDetailes] AS [e0] ON [e].[EmployeeId] = [e0].[EmployeeId]
+INNER JOIN [dbo].[PayHeadTemplates] AS [p] ON [e].[PayHeadTemplateId] = [p].[PayHeadTemplateId]
+LEFT JOIN (
+    SELECT [e1].[EmployeeCtcDetailId], [e1].[CreatedBy], [e1].[CreatedDate], [e1].[EmployeeCtcId], [e1].[ModifiedBy], [e1].[ModifiedDate], [e1].[PayHeadId], [e1].[Status], [e1].[Value], [p0].[PayHeadId] AS [PayHeadId0], [p0].[CreatedBy] AS [CreatedBy0], [p0].[CreatedDate] AS [CreatedDate0], [p0].[EligibilityMaxSalaryLimit], [p0].[EligibilityMinSalaryLimit], [p0].[IsIncludeInCTC], [p0].[IsOverrideAtCompanyLevel], [p0].[IsOverrideAtEmployeeLevel], [p0].[MaxSalaryAmt], [p0].[MinSalaryAmt], [p0].[ModifiedBy] AS [ModifiedBy0], [p0].[ModifiedDate] AS [ModifiedDate0], [p0].[PayHeadDisplayName], [p0].[PayHeadFrequency], [p0].[PayHeadGroupId], [p0].[PayHeadMaxAmount], [p0].[PayHeadMaxSalaryAmountAsPerCompany], [p0].[PayHeadMaxSalaryAmountEmployee], [p0].[PayHeadName], [p0].[PayHeadType], [p0].[SerialNumber], [p0].[Status] AS [Status0], [p1].[PayHeadGroupId] AS [PayHeadGroupId0], [p1].[EffectiveDate], [p1].[PayHeadGroupName], [p1].[RoundedOff], [p1].[SerialNumber] AS [SerialNumber0], [p1].[Status] AS [Status1]
+    FROM [dbo].[EmployeeCtcDetails] AS [e1]
+    INNER JOIN [dbo].[PayHeads] AS [p0] ON [e1].[PayHeadId] = [p0].[PayHeadId]
+    INNER JOIN [dbo].[PayHeadGroups] AS [p1] ON [p0].[PayHeadGroupId] = [p1].[PayHeadGroupId]
+) AS [t] ON [e].[EmployeeCtcId] = [t].[EmployeeCtcId]
+ORDER BY [e].[EmployeeCtcId], [e0].[EmployeeId], [p].[PayHeadTemplateId], [t].[EmployeeCtcDetailId], [t].[PayHeadId0]
+2024-12-23 17:37:15.758 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtc' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.783 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeBasicDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.790 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'PayHeadTemplate' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.805 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtcDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.834 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'PayHead' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.864 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'PayHeadGroup' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.870 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtcDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.870 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'PayHead' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.870 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'PayHeadGroup' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.870 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtc' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.871 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtcDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.871 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtcDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.872 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'EmployeeCtcDetail' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.872 +05:30 [DBG] Context 'SD_NemoDbContext' started tracking 'PayHead' entity. Consider using 'DbContextOptionsBuilder.EnableSensitiveDataLogging' to see key values.
+2024-12-23 17:37:15.872 +05:30 [DBG] A data reader was disposed.
+2024-12-23 17:37:15.874 +05:30 [DBG] Closing connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:15.874 +05:30 [DBG] Closed connection to database 'SD_Nemo_DB' on server 'USER22\SQLEXPRESS'.
+2024-12-23 17:37:15.919 +05:30 [INF] Response for /api/PayRoll/EmployeeCtcCommanList with status code 200 in 292 ms
+2024-12-23 17:37:15.919 +05:30 [DBG] 'SD_NemoDbContext' disposed.
+2024-12-23 17:37:19.464 +05:30 [DBG] Successfully validated the token.
+2024-12-23 17:37:19.464 +05:30 [DBG] AuthenticationScheme: Bearer was successfully authenticated.
+2024-12-23 17:37:19.464 +05:30 [INF] Received GET request for /api/A_Tracing/TracefileList
+2024-12-23 17:37:19.492 +05:30 [INF] Response for /api/A_Tracing/TracefileList with status code 200 in 27 ms
+2024-12-23 17:37:21.639 +05:30 [DBG] AuthenticationScheme: Bearer was not authenticated.
+2024-12-23 17:37:21.639 +05:30 [INF] Received GET request for /trace/myapp202412231737.txt
+2024-12-23 17:37:21.921 +05:30 [INF] Response for /trace/myapp202412231737.txt with status code 200 in 281 ms
+2024-12-23 17:37:54.249 +05:30 [DBG] Successfully validated the token.
+2024-12-23 17:37:54.249 +05:30 [DBG] AuthenticationScheme: Bearer was successfully authenticated.
+2024-12-23 17:37:54.249 +05:30 [INF] Received GET request for /api/A_Tracing/TracefileList
+2024-12-23 17:37:54.274 +05:30 [INF] Response for /api/A_Tracing/TracefileList with status code 200 in 24 ms

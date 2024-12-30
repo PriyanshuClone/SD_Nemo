@@ -33,6 +33,8 @@ namespace SD.Nemo.BAL.IService
         // Employee Daily Summary
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();
 
+        //getmanangerbyid
+        Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
 
         // holiday Master
         Task AddholidayMaster(HolidayMasterDto masterDto);
@@ -76,7 +78,7 @@ namespace SD.Nemo.BAL.IService
         //leave request status
         Task AddLeaveRequestAsync(LeaveStatusRequestDto dto);
 
-      
+        
 
     }
 }

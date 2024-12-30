@@ -43,12 +43,15 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
             var attendences = await _attendenceSource_BL.GetAttendencesAsync();
+            if (attendences == null || !attendences.Any())
+            {
+                throw new KeyNotFoundException("No records found.");
+            }
+
             return Ok(attendences);
         }
 
@@ -93,17 +96,13 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest("Movement data is required.");
             }
-            try
-            {
+           
                 await _attendenceSource_BL.CreateMovementAsync(movementDto);
                 return new JsonResult(new { Message = "Movement created successfully." });
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
-        }
-
+            
+        
+    
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -113,20 +112,14 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest("Invalid Employee ID.");
             }
 
-            try
-            {
                 List<EmployeeMovementDto> movements = await _attendenceSource_BL.GetMovementsByEmployeeIdAsync(employeeId);
                 if (movements == null || movements.Count == 0)
                 {
-                    return NotFound("No movements found for this employee.");
-                }
+                    throw  new KeyNotFoundException("No movements found for this employee.");
+            }
 
                 return Ok(movements);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
+            
         }
 
         ///GEtAllMovement
@@ -136,8 +129,15 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<ActionResult<IEnumerable<EmployeeMovementDto>>> GetAllMovementsAsync()
         {
             var movements = await _attendenceSource_BL.GetAllMovementsAsync();
+            if (movements == null || !movements.Any())
+            {
+                throw new KeyNotFoundException("No  records found.");
+            }
             return Ok(movements);
         }
+
+       
+
 
 
 
@@ -146,8 +146,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("GetEmployeeRegisterMovements")]
         public async Task<IActionResult> GetEmployeeRegisterMovementsAsync()
         {
-            try
-            {
+            
                 List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister();
                 if (movements == null || movements.Count == 0)
                 {
@@ -155,32 +154,39 @@ namespace SD.Nemo.WebAPI.Controllers
                 }
                 return Ok(movements);
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
-        }
+            
+        
 
         //EmployeeDaily Summary
         [HttpGet("GetEmployeeMovementSummary")]
         public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary()
         {
-            try
-            {
+           
                 var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementSummary();
 
                 if (employeeMovements == null || !employeeMovements.Any())
                 {
-                    return NotFound("No employee movement records found.");
+                    //return NotFound("No employee movement records found.");
+                    throw new KeyNotFoundException("No employee movement records found.");
                 }
 
                 return Ok(employeeMovements);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
+            
         }
+
+        //getmanagerbyid
+        [HttpGet("GetEmployeeMovementsByManagerId")]
+        public async Task<ActionResult<List<EmployeeMovement>>> GetEmployeeMovementsByManagerId(Guid managerId)
+        {
+            
+                var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementsByManagerIdAsync(managerId);
+                return Ok(employeeMovements); 
+            
+        }
+
+
+
+
 
         // Employee master
 
@@ -304,6 +310,11 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<ActionResult<IEnumerable<AttendanceSetupDto>>> GetAllAttendanceSetups()
         {
             var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
+            if (setups == null || !setups.Any())
+            {
+                //return NotFound("No employee movement records found.");
+                throw new KeyNotFoundException("No  records found.");
+            }
             return Ok(setups);
         }
 
@@ -326,22 +337,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpPost("CreateLeaveMaster")]
         public async Task<IActionResult> CreateLeaveMasterAsync([FromBody] Leavemasterdto dto)
-        {
-            try
-            {
+        {         
                 await _attendenceSource_BL.AddLeaveMasterAsync(dto);
-                return Ok(dto);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
+                return Ok(dto);            
         }
 
         [HttpGet("GetAllLeaveMaster")]
         public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
         {
             var setups = await _attendenceSource_BL.GetAllLeaveMasterAsync();
+            if (setups == null || !setups.Any())
+            {               
+                throw new KeyNotFoundException("No  records found.");
+            }
             return Ok(setups);
         }
 
@@ -352,7 +360,8 @@ namespace SD.Nemo.WebAPI.Controllers
             var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
             if (master == null)
             {
-                return NotFound();
+              throw new KeyNotFoundException("No  records found.");
+               
             }
 
             return Ok(master);
@@ -438,6 +447,11 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
         {
             var setups = await _attendenceSource_BL.GetAllLeaveSettingMasterAsync();
+            if (setups == null || !setups.Any())
+            {
+              
+                throw new KeyNotFoundException("No  records found.");
+            }
             return Ok(setups);
         }
 
@@ -448,7 +462,8 @@ namespace SD.Nemo.WebAPI.Controllers
             var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
             if (master == null)
             {
-                return NotFound();
+                //return NotFound();
+                throw new KeyNotFoundException("No  records found.");
             }
 
             return Ok(master);

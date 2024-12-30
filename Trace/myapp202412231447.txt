@@ -1,0 +1,13 @@
+2024-12-23 14:47:12.879 +05:30 [DBG] AuthenticationScheme: Bearer was not authenticated.
+2024-12-23 14:47:12.884 +05:30 [INF] Received GET request for /api/A_Tracing/TracefileList
+2024-12-23 14:47:19.368 +05:30 [DBG] List of registered output formatters, in the following order: ["Microsoft.AspNetCore.Mvc.Formatters.HttpNoContentOutputFormatter","Microsoft.AspNetCore.Mvc.Formatters.StringOutputFormatter","Microsoft.AspNetCore.Mvc.Formatters.StreamOutputFormatter","Microsoft.AspNetCore.Mvc.Formatters.SystemTextJsonOutputFormatter"]
+2024-12-23 14:47:19.368 +05:30 [DBG] No information found on request to perform content negotiation.
+2024-12-23 14:47:19.369 +05:30 [DBG] Attempting to select an output formatter without using a content type as no explicit content types were specified for the response.
+2024-12-23 14:47:19.369 +05:30 [DBG] Attempting to select the first formatter in the output formatters list which can write the result.
+2024-12-23 14:47:19.370 +05:30 [DBG] Selected output formatter 'Microsoft.AspNetCore.Mvc.Formatters.SystemTextJsonOutputFormatter' and content type 'application/json' to write the response.
+2024-12-23 14:47:19.370 +05:30 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[<>f__AnonymousType7`3[[System.Int32, System.Private.CoreLib, Version=6.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=6.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=6.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], SD.Nemo.WebAPI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2024-12-23 14:47:19.386 +05:30 [INF] Response for /api/A_Tracing/TracefileList with status code 200 in 6501 ms
+2024-12-23 14:47:19.386 +05:30 [WRN] Slow API Detected: /api/A_Tracing/TracefileList took 6501ms
+2024-12-23 14:47:33.481 +05:30 [DBG] AuthenticationScheme: Bearer was not authenticated.
+2024-12-23 14:47:33.481 +05:30 [INF] Received GET request for /trace/myapp202412231447.txt
+2024-12-23 14:47:35.408 +05:30 [INF] Response for /trace/myapp202412231447.txt with status code 200 in 1927 ms

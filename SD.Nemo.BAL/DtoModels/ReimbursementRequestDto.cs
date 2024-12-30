@@ -17,6 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid EmployeeId { get; set; }
 
+
         public DateTime? DateOfExpense { get; set; }
         public decimal? TotalAmount { get; set; }
         public decimal? RequestAmount { get; set; }
@@ -31,7 +32,6 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid ReimburshmentLimitsId { get; set; }
         public string? GSTNumber { get; set; }
-
 
         public string? Status { get; set; }
     }

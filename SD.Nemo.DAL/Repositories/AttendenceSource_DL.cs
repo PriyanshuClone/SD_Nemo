@@ -95,17 +95,74 @@ namespace SD.Nemo.DAL.Repositories
         }
 
         //Employee Daily Summary
-        public  async Task<List<EmployeeMovement>> EmployeeDailySummary()
+        public async Task<List<EmployeeMovement>> EmployeeDailySummary()
         {
-            var Employee =await _context.EmployeeMovements
+            var Employee = await _context.EmployeeMovements
                                        .Include(em => em.EmployeeBasicDetails)
+                                       .ThenInclude(M => M.Manager)
                                        .Include(em => em.AttendanceSources)
                                        .ToListAsync();
             return Employee;
         }
 
 
+
+        //public async Task<List<EmployeeBasicDetails>> GetEmployeesByManagerIdAsync(Guid managerId)
+        //{
+        //    // Manager ka record fetch kar rahe hain
+        //    var manager = await _context.EmployeeBasicDetails
+        //                    .Where(e => e.EmployeeId == managerId)
+        //                    .FirstOrDefaultAsync();
+
+        //    if (manager == null)
+        //    {
+        //        // Agar manager ka record nahi mila
+        //        throw new Exception("Manager not found");
+        //    }
+
+        //    // Manager ke under employees ko fetch kar rahe hain
+        //    var employeesUnderManager = await _context.EmployeeBasicDetails
+        //        .Where(e => e.ManagerId == managerId)
+        //        .ToListAsync();
+
+        //    // Agar chahiye to manager ko employees ke list mein add kar sakte hain
+        //    employeesUnderManager.Add(manager);
+
+        //    return employeesUnderManager;
+        //}
+
+
+
         //////// Holiday Master  
+
+
+      
+
+        public async Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
+        {
+            return await _context.EmployeeMovements
+                .Include(em => em.EmployeeBasicDetails) 
+                .ThenInclude(ebd => ebd.Manager) 
+                .Include(em => em.AttendanceSources) 
+                .Where(em => em.EmployeeBasicDetails.ManagerId == managerId) 
+                .ToListAsync();
+        }
+
+
+
+        //public async Task<List<EmployeeBasicDetail>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
+        //{
+        //    return await _context.EmployeeBasicDetails
+        //        .Where(e => e.ManagerId == managerId)
+        //        .Include(e => e.Manager)
+        //        .Include( m=> m.EmployeeMovements)
+        //        .ToListAsync();
+        //}
+
+
+
+
+
         public async Task AddholidayMaster(HolidayMaster master)
         {
             await _context.HolidayMasters.AddAsync(master);
@@ -161,7 +218,8 @@ namespace SD.Nemo.DAL.Repositories
         {
             if (string.IsNullOrEmpty(Request.RequestStatus))
             {
-                Request.RequestStatus = "Pending"; 
+                Request.RequestStatus = "Pending";
+                
             }
             await _context.AttendanceRegularizationRequests.AddAsync(Request);
             await _context.SaveChangesAsync();

@@ -320,6 +320,18 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            //start
+
+            //enable memory cache
+            builder.Services.AddMemoryCache();
+
+            // Only compress responses for HTTPS
+            builder.Services.AddResponseCompression(options =>
+            {
+                options.EnableForHttps = true; 
+            });
+            //end
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -340,6 +352,12 @@ namespace SD.Nemo.WebAPI
             app.UseAuthorization();
             app.UseMiddleware<RequestLoggingMiddleware>();
             app.UseMiddleware<ExceptionMiddleware>();
+          
+            // Enable compression globally
+            app.UseResponseCompression();
+
+
+
 
 
             //app.UseStaticFiles(new StaticFileOptions
@@ -350,7 +368,7 @@ namespace SD.Nemo.WebAPI
             //});
 
 
-             string tracePath = Path.Combine(
+            string tracePath = Path.Combine(
              Directory.GetParent(builder.Environment.ContentRootPath)?.Parent?.FullName, "Trace");
             if (!Directory.Exists(tracePath))
             {
