@@ -128,6 +128,14 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
         public DbSet<BranchAddressDetail> BranchAddressDetails { get; set; }
+        public DbSet<BonusParameter> BonusParameters { get; set; }
+        public DbSet<BonusRuleRate> BonusRuleRates { get; set; }
+        public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
+        public DbSet<BonusCalculation> BonusCalculations { get; set; }
+
+
+
+
 
 
 
@@ -288,6 +296,14 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", "dbo");
             builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", "dbo");
             builder.Entity<BranchAddressDetail>().ToTable("BranchAddressDetails", "dbo");
+            builder.Entity<BonusParameter>().ToTable("BonusParameters", "dbo");
+            builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", "dbo");
+            builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", "dbo");
+            builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
+
+
+
+
 
 
 

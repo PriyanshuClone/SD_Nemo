@@ -11,6 +11,11 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class PayHeadFieldResponseList
     {
+        //grouping
+        public string PayHeadGroupName { get; set; }
+        public int? SerialNumber { get; set; }
+
+        //end
         public Guid PayHeadId { get; set; }
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
