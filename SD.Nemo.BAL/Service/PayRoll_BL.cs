@@ -151,6 +151,36 @@ namespace SD.Nemo.BAL.Service
         //   return payHeadFieldByGroupDtos;
         //}
 
+        //--------------------------------------------------------
+
+        //public List<PayHeadFieldResponseList> PayHeadCommanList()
+        //{
+        //    // Retrieve the raw PayHead data from the repository
+        //    var payHeads = _PayRoll_DL.PayHeadCommanList();
+
+        //    // Group the data by PayHeadGroupName in the service layer
+        //    var groupedData = payHeads
+        //        .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
+        //        .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName first
+        //        .ThenBy(group => group.Key.SerialNumber)
+        //        .Select(group =>
+        //        {
+        //            // Use AutoMapper to map the first item in the group to the DTO
+        //            var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());
+
+        //            // Add the grouped details, slabs, and calculations
+        //            dto.payHeadDetailFieldDtos = group
+        //                .SelectMany(ph => ph.PayHeadDetails)
+        //                .Select(pd => _mapper.Map<PayHeadDetailFieldDto>(pd))
+        //                .ToList();
+
+        //            return dto;
+        //        })
+        //        .ToList();
+
+        //    return groupedData;
+        //}
+
 
         public List<PayHeadFieldResponseList> PayHeadCommanList()
         {
@@ -159,85 +189,122 @@ namespace SD.Nemo.BAL.Service
 
             // Group the data by PayHeadGroupName in the service layer
             var groupedData = payHeads
-                // .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
-               //.OrderBy(group => group.Key.SerialNumber)
-               .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName first
-               .ThenBy(group => group.Key.SerialNumber)
-
-                .Select(group => new PayHeadFieldResponseList
+                .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName first
+                .ThenBy(group => group.Key.SerialNumber)
+                .Select(group =>
                 {
-                    PayHeadGroupName = group.Key.PayHeadGroupName,
-                    PayHeadName = group.Key.PayHeadName,
-                    SerialNumber = group.Key.SerialNumber,
+                    // Use AutoMapper to map the first item in the group to the DTO
+                    var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());
 
-                    PayHeadId = group.First().PayHeadId,
-                    PayHeadDisplayName = group.First().PayHeadDisplayName,
-                    PayHeadFrequency = group.First().PayHeadFrequency,
-                    PayHeadType = group.First().PayHeadType,
-                    EligibilityMaxSalaryLimit = group.First().EligibilityMaxSalaryLimit,
-                    EligibilityMinSalaryLimit = group.First().EligibilityMinSalaryLimit,
-                    MinSalaryAmt = group.First().MinSalaryAmt,
-                    MaxSalaryAmt = group.First().MaxSalaryAmt,
-                    PayHeadMaxAmount = group.First().PayHeadMaxAmount,
-                    IsIncludeInCTC = group.First().IsIncludeInCTC,
-                    IsOverrideAtCompanyLevel = group.First().IsOverrideAtCompanyLevel,
-                    PayHeadMaxSalaryAmountAsPerCompany = group.First().PayHeadMaxSalaryAmountAsPerCompany,
-                    IsOverrideAtEmployeeLevel = group.First().IsOverrideAtEmployeeLevel,
-                    PayHeadMaxSalaryAmountEmployee = group.First().PayHeadMaxSalaryAmountEmployee,
-                    PayHeadGroupId = group.First().PayHeadGroupId,
+                    // Manually set properties from group.Key
+                    dto.PayHeadGroupName = group.Key.PayHeadGroupName;
+                    dto.SerialNumber = group.Key.SerialNumber;
+                    dto.PayHeadName = group.Key.PayHeadName;
 
-                    PayHeadGroup = group.First().PayHeadGroup,
+                    // Map the details, slabs, and calculations
+                    dto.payHeadDetailFieldDtos = group
+                        .SelectMany(ph => ph.PayHeadDetails)
+                        .Select(pd => _mapper.Map<PayHeadDetailFieldDto>(pd))
+                        .ToList();
 
-
-                    payHeadDetailFieldDtos = group.SelectMany(ph => ph.PayHeadDetails).Select(pd => new PayHeadDetailFieldDto
-                    {
-                        PayHeadDetailId = pd.PayHeadDetailId,
-                        CalculationType = pd.CalculationType,
-                        PayHeadValue = pd.PayHeadValue,
-                        PayHeadId = pd.PayHeadId,
-
-
-                        PayHeadSlabFieldDtos = pd.PayHeadSlabs.Select(ps => new PayHeadSlabFieldDto
-                        {
-                            PayHeadSlabId = ps.PayHeadSlabId,
-                            PayHeadSlabName = ps.PayHeadSlabName,
-                            PayHeadSlabDisplayName = ps.PayHeadSlabDisplayName,
-                            SlabCalculationType = ps.SlabCalculationType,
-                            StartRange = ps.StartRange,
-                            EndRange = ps.EndRange,
-                            SlabValue = ps.SlabValue,
-                            PayHeadDetailId = ps.PayHeadDetailId,
-
-                            PayHeadSlabMappingFieldDtos = ps.PayHeadSlabMappings.Select(psm => new PayHeadSlabMappingFieldDto
-                            {
-                                PayHeadSlabMappingId = psm.PayHeadSlabMappingId,
-                                PayHeadSlabId = psm.PayHeadSlabId,
-                                PayHeadId = psm.PayHeadId,
-                                PayHead = psm.PayHead,
-                                //{
-                                //    PayHeadName = psm.PayHead.PayHeadName
-                                //}
-                            }).ToList()
-                        }).ToList(),
-                        PayHeadCalculationFieldDtos = pd.PayHeadCalculations.Select(pc => new PayHeadCalculationFieldDto
-                        {
-                            PayHeadCalculationId = pc.PayHeadCalculationId,
-                            PayHeadDetailId = pc.PayHeadDetailId,
-                            Status = pc.Status,
-                            PayHeadId = pc.PayHeadId,
-                            PayHead = new PayHead
-                            {
-                               PayHeadGroup = pc.PayHead.PayHeadGroup
-                            }
-                        }).ToList()
-                    }).ToList()
-
+                    return dto;
                 })
                 .ToList();
 
             return groupedData;
         }
+
+
+
+        //-------------------------------------------------------
+
+        //public List<PayHeadFieldResponseList> PayHeadCommanList()
+        //{
+        //    // Retrieve the raw PayHead data from the repository
+        //    var payHeads = _PayRoll_DL.PayHeadCommanList();
+
+        //    // Group the data by PayHeadGroupName in the service layer
+        //    var groupedData = payHeads
+        //        // .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
+        //        .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
+        //       //.OrderBy(group => group.Key.SerialNumber)
+        //       .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName first
+        //       .ThenBy(group => group.Key.SerialNumber)
+
+        //        .Select(group => new PayHeadFieldResponseList
+        //        {
+        //           // PayHeadGroupName = group.Key.PayHeadGroupName,
+        //            PayHeadName = group.Key.PayHeadName,
+        //            SerialNumber = group.Key.SerialNumber,
+
+        //            PayHeadId = group.First().PayHeadId,
+        //            PayHeadDisplayName = group.First().PayHeadDisplayName,
+        //            PayHeadFrequency = group.First().PayHeadFrequency,
+        //            PayHeadType = group.First().PayHeadType,
+        //            EligibilityMaxSalaryLimit = group.First().EligibilityMaxSalaryLimit,
+        //            EligibilityMinSalaryLimit = group.First().EligibilityMinSalaryLimit,
+        //            MinSalaryAmt = group.First().MinSalaryAmt,
+        //            MaxSalaryAmt = group.First().MaxSalaryAmt,
+        //            PayHeadMaxAmount = group.First().PayHeadMaxAmount,
+        //            IsIncludeInCTC = group.First().IsIncludeInCTC,
+        //            IsOverrideAtCompanyLevel = group.First().IsOverrideAtCompanyLevel,
+        //            PayHeadMaxSalaryAmountAsPerCompany = group.First().PayHeadMaxSalaryAmountAsPerCompany,
+        //            IsOverrideAtEmployeeLevel = group.First().IsOverrideAtEmployeeLevel,
+        //            PayHeadMaxSalaryAmountEmployee = group.First().PayHeadMaxSalaryAmountEmployee,
+        //            PayHeadGroupId = group.First().PayHeadGroupId,
+
+        //            PayHeadGroup = group.First().PayHeadGroup,
+
+
+        //            payHeadDetailFieldDtos = group.SelectMany(ph => ph.PayHeadDetails).Select(pd => new PayHeadDetailFieldDto
+        //            {
+        //                PayHeadDetailId = pd.PayHeadDetailId,
+        //                CalculationType = pd.CalculationType,
+        //                PayHeadValue = pd.PayHeadValue,
+        //                PayHeadId = pd.PayHeadId,
+
+
+        //                PayHeadSlabFieldDtos = pd.PayHeadSlabs.Select(ps => new PayHeadSlabFieldDto
+        //                {
+        //                    PayHeadSlabId = ps.PayHeadSlabId,
+        //                    PayHeadSlabName = ps.PayHeadSlabName,
+        //                    PayHeadSlabDisplayName = ps.PayHeadSlabDisplayName,
+        //                    SlabCalculationType = ps.SlabCalculationType,
+        //                    StartRange = ps.StartRange,
+        //                    EndRange = ps.EndRange,
+        //                    SlabValue = ps.SlabValue,
+        //                    PayHeadDetailId = ps.PayHeadDetailId,
+
+        //                    PayHeadSlabMappingFieldDtos = ps.PayHeadSlabMappings.Select(psm => new PayHeadSlabMappingFieldDto
+        //                    {
+        //                        PayHeadSlabMappingId = psm.PayHeadSlabMappingId,
+        //                        PayHeadSlabId = psm.PayHeadSlabId,
+        //                        PayHeadId = psm.PayHeadId,
+        //                        PayHead = psm.PayHead,
+        //                        //{
+        //                        //    PayHeadName = psm.PayHead.PayHeadName
+        //                        //}
+        //                    }).ToList()
+        //                }).ToList(),
+        //                PayHeadCalculationFieldDtos = pd.PayHeadCalculations.Select(pc => new PayHeadCalculationFieldDto
+        //                {
+        //                    PayHeadCalculationId = pc.PayHeadCalculationId,
+        //                    PayHeadDetailId = pc.PayHeadDetailId,
+        //                    Status = pc.Status,
+        //                    PayHeadId = pc.PayHeadId,
+        //                    PayHead = new PayHead
+        //                    {
+        //                        PayHeadGroup = pc.PayHead.PayHeadGroup
+        //                    }
+        //                }).ToList()
+        //            }).ToList()
+
+        //        })
+        //        .ToList();
+
+        //    return groupedData;
+        //}
 
         //-----------------------------------my-----------------
 
