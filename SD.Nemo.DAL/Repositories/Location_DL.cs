@@ -48,21 +48,21 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Location> GetAllCountry()
         {
-            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == 1).ToList();
+            var result = _SD_NemoDbContext.Locations.Where(x => x.ParentLocationId == null).ToList();
             return result;
         }
 
 
         public List<Location> GetAllStateOfCountry(Guid ParrentLocationId)
         {
-            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == 2 && x.ParentLocationId == ParrentLocationId).ToList();
+            var result = _SD_NemoDbContext.Locations.Where(x =>x.ParentLocationId == ParrentLocationId).ToList();
             return result;
         }
 
 
         public List<Location> GetAllCityOfCountry(Guid ParrentLocationId)
         {
-            var result = _SD_NemoDbContext.Locations.Where(x => x.LocationTypeId == 3 && x.ParentLocationId == ParrentLocationId).ToList();
+            var result = _SD_NemoDbContext.Locations.Where(x =>x.ParentLocationId == ParrentLocationId).ToList();
             return result;
         }
 
