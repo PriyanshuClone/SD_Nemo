@@ -20,6 +20,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid LocationId { get; set; }
 
+        public int Status { get; set; }
+
+
 
 
     }

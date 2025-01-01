@@ -19,6 +19,8 @@ namespace SD.Nemo.DAL.Models
         [Required]
         //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
         public string MinimumWagesCategoryName { get; set; }
+        public string? Description { get; set; }
+
         public int Status { get; set; }
 
 

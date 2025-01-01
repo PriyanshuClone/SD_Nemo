@@ -3973,6 +3973,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("MinimumWagesCategoryId");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MinimumWagesCategoryName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
