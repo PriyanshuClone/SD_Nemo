@@ -216,10 +216,14 @@ namespace SD.Nemo.DAL.Repositories
 
             var groupedResult = result
                 .SelectMany(t => t.PayHeadTemplateMappings)
-                .GroupBy(pmt => pmt.PayHead.PayHeadGroup.PayHeadGroupName)
+                               //  .GroupBy(pmt => pmt.PayHead.PayHeadGroup.PayHeadGroupName)
+             .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
+
                 .Select(g => new
                 {
                     PayHeadGroupName = g.Key,
+                    SerialNumber = g.Key,
+                    PayHeadName = g.Key,
                     PayHeadTemplates = g.ToList()
                 })
                 .ToList();

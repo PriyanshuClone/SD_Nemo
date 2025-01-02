@@ -232,13 +232,25 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>()
            .ForMember(dest => dest.PayHeadTemplateCommanResponseByGroupDtos,
                       opt => opt.MapFrom(src => src.PayHeadTemplateMappings
-                          .GroupBy(mapping => mapping.PayHead.PayHeadGroup.PayHeadGroupName)
+                          // .GroupBy(mapping => mapping.PayHead.PayHeadGroup.PayHeadGroupName)
+                          .GroupBy(mapping => new
+                          {
+                              mapping.PayHead.PayHeadGroup.PayHeadGroupName,
+                              mapping.PayHead.SerialNumber,
+                              mapping.PayHead.PayHeadName
+                          })
+                           .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName first
+                           .ThenBy(group => group.Key.SerialNumber) // Then by SerialNumber
+
                           .Select(group => new PayHeadTemplateCommanResponseByGroupDto
                           {
-                              PayHeadGroupName = group.Key,
+                              PayHeadGroupName = group.Key.PayHeadGroupName,
+                             
+                            //  PayHeadName = group.Key.PayHeadName,
                               PayHeadTemplateMappingFiledResponseDtos = group
                                   .Select(mapping => new PayHeadTemplateMappingFiledResponseDto
                                   {
+                                     // SerialNumber = group.Key.SerialNumber,
                                       PayHeadTemplateMappingId = mapping.PayHeadTemplateMappingId,
                                       PayHeadCalculationBasedOnFixedOrPercent = mapping.PayHeadCalculationBasedOnFixedOrPercent,
                                       PayHeadValue = mapping.PayHeadValue,
@@ -365,6 +377,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<MinimumWagesDto, MinimumWages>();
             CreateMap<MinimumWages, MinimumWagesDto>();
+            CreateMap<MinimumWages, MinimumWagesFieldDto>();
+
 
             CreateMap<CurrencyDto, Currency>();
             CreateMap<Currency, CurrencyDto>();

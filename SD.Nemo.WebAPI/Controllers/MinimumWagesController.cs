@@ -109,14 +109,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("MinimumWagesList")]
-        public List<MinimumWagesDto> MinimumWagesList()
+        public List<MinimumWagesFieldDto> MinimumWagesList()
         {
             return _MinimumWages_BL.MinimumWagesList();
         }
 
         [HttpGet("MinimumWagesById")]
 
-        public async Task<ActionResult<MinimumWagesDto>> MinimumWagesById(Guid guidMinimumWagesById)
+        public async Task<ActionResult<MinimumWagesFieldDto>> MinimumWagesById(Guid guidMinimumWagesById)
         {
             var minimumWagesDto = await _MinimumWages_BL.MinimumWagesById(guidMinimumWagesById);
             if (minimumWagesDto == null)
