@@ -268,6 +268,10 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IAttendenceSource_DL, AttendenceSource_DL>();
 
 
+            builder.Services.AddTransient<IBonus_BL, Bonus_BL>();
+            builder.Services.AddTransient<IBonus_DL, Bonus_DL>();
+
+
 
             //start code custom validation
             builder.Services.Configure<ApiBehaviorOptions>(options =>
