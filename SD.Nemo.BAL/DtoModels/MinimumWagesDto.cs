@@ -12,6 +12,8 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class MinimumWagesDto
     {
+        public Guid Id { get; set; }
+
         public string MinWages { get; set; }
 
         public string EffectiveDate { get; set; }
