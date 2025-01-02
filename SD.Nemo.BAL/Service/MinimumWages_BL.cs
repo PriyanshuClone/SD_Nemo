@@ -117,17 +117,17 @@ namespace SD.Nemo.BAL.Service
             return minimumWagesResponse;
         }
 
-        public List<MinimumWagesDto> MinimumWagesList()
+        public List<MinimumWagesFieldDto> MinimumWagesList()
         {
             List<MinimumWages> MinimumWagesfromdb = _MinimumWages_DL.MinimumWagesList();
-            List<MinimumWagesDto> minimumWagesDtos = _mapper.Map<List<MinimumWagesDto>>(MinimumWagesfromdb);
+            List<MinimumWagesFieldDto> minimumWagesDtos = _mapper.Map<List<MinimumWagesFieldDto>>(MinimumWagesfromdb);
             return minimumWagesDtos;
         }
 
-        public async Task<MinimumWagesDto> MinimumWagesById(Guid guidMinimumWagesById)
+        public async Task<MinimumWagesFieldDto> MinimumWagesById(Guid guidMinimumWagesById)
         {
             var MinimumWagesDto = await _MinimumWages_DL.MinimumWagesById(guidMinimumWagesById);
-            MinimumWagesDto minimumWagesDto = _mapper.Map<MinimumWagesDto>(MinimumWagesDto);
+            MinimumWagesFieldDto minimumWagesDto = _mapper.Map<MinimumWagesFieldDto>(MinimumWagesDto);
             return minimumWagesDto;
         }
 

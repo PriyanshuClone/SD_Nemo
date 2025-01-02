@@ -30,9 +30,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<MinimumWagesResponse> CreateMinimumWages(MinimumWagesDto UserForMiniMinimumWagesDto);
 
-        List<MinimumWagesDto> MinimumWagesList();
+        List<MinimumWagesFieldDto> MinimumWagesList();
 
-        Task<MinimumWagesDto> MinimumWagesById(Guid guidMinimumWagesById);
+        Task<MinimumWagesFieldDto> MinimumWagesById(Guid guidMinimumWagesById);
 
         Task<MinimumWagesResponse> MinimumWagesUpdate(MinimumWagesDto UserForMiniMinimumWagesDto);
 
