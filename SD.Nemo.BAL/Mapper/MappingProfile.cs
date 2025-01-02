@@ -245,12 +245,12 @@ namespace SD.Nemo.BAL.Mapper
                           .Select(group => new PayHeadTemplateCommanResponseByGroupDto
                           {
                               PayHeadGroupName = group.Key.PayHeadGroupName,
-                             
-                            //  PayHeadName = group.Key.PayHeadName,
+
+                              //  PayHeadName = group.Key.PayHeadName,
                               PayHeadTemplateMappingFiledResponseDtos = group
                                   .Select(mapping => new PayHeadTemplateMappingFiledResponseDto
                                   {
-                                     // SerialNumber = group.Key.SerialNumber,
+                                      // SerialNumber = group.Key.SerialNumber,
                                       PayHeadTemplateMappingId = mapping.PayHeadTemplateMappingId,
                                       PayHeadCalculationBasedOnFixedOrPercent = mapping.PayHeadCalculationBasedOnFixedOrPercent,
                                       PayHeadValue = mapping.PayHeadValue,
@@ -570,6 +570,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BranchAddressDetailDto, BranchAddressDetail>();
             CreateMap<BranchAddressDetail, BranchAddressDetailDto>();
             CreateMap<BranchAddressDetail, BranchAddressDetailFieldDto>();
+
+            CreateMap<BonusParameterDto, BonusParameter>();
+            CreateMap<BonusParameter, BonusParameterDto>();
+
+            CreateMap<BonusRuleDto, BonusRuleRate>();
+            CreateMap<BonusRuleRate, BonusRuleDto>();
+
+
+
 
 
 

@@ -143,12 +143,61 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //public List<SalaryFieldResponseDto> SalaryPaySlipList()
+        //{
+        //    List<Salary> Salaryfromdb = _Salary_DL.SalaryPaySlipList();
+        //    List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+        //    return salaryFieldResponseDtos;
+        //}
+
+
         public List<SalaryFieldResponseDto> SalaryPaySlipList()
         {
-            List<Salary> Salaryfromdb = _Salary_DL.SalaryPaySlipList();
-            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+            // Fetch data from repository
+            List<Salary> salariesFromDb = _Salary_DL.SalaryPaySlipList();
+
+            // Map the base Salary data to SalaryFieldResponseDto
+            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(salariesFromDb);
+
+            // Iterate through each SalaryFieldResponseDto to group SalaryDetailFieldDto data
+            foreach (var salaryDto in salaryFieldResponseDtos)
+            {
+                // Group SalaryDetailFieldDtos based on PayHeadGroupName, SerialNumber, and PayHeadName
+                var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
+                    .GroupBy(detail => new
+                    {
+                        detail.PayHead.PayHeadGroup.PayHeadGroupName,
+                        detail.PayHead.SerialNumber,
+                        detail.PayHead.PayHeadName
+                    })
+                    .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName
+                    .ThenBy(group => group.Key.SerialNumber)      // Then order by SerialNumber
+                    .Select(group => new SalaryDetailFieldDto
+                    {
+                       // PayHead = group.First().PayHead, // Set the PayHead details
+                       // PayHeadId = group.First().PayHeadId, // Use the first item in the group for consistency
+                        //SalaryID = group.First().SalaryID,
+                        //EmployeeCtcDetail = group.First().EmployeeCtcDetail,
+                        //EmployeeCtcDetailId = group.First().EmployeeCtcDetailId,
+                        //Amount = group.Sum(detail => detail.Amount), // Sum up amounts in the group
+                        //SalaryDetailId = Guid.NewGuid() // Generate a new ID for the grouped entry
+                    }).ToList();
+
+                // Replace the original SalaryDetailFieldDtos with the grouped ones
+                salaryDto.SalaryDetailFieldDtos = groupedSalaryDetails;
+            }
+
             return salaryFieldResponseDtos;
         }
+
+
+
+
+
+
+
+
+
 
 
         //public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
