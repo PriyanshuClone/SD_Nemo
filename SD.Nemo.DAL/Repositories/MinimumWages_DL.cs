@@ -85,14 +85,15 @@ namespace SD.Nemo.DAL.Repositories
         public List<MinimumWages> MinimumWagesList()
         {
             var result = _SD_NemoDbContext;
-            return result.MinimumWages.ToList();
+            return result.MinimumWages.Include(M => M.minimumWagesCategory).Include(l => l.location)
+                .ToList();
         }
 
         public async Task<MinimumWages> MinimumWagesById(Guid guidMinimumWagesById)
         {
 
-            var MinimumWages = await _SD_NemoDbContext.MinimumWages.FindAsync(guidMinimumWagesById);
-
+            var MinimumWages = await _SD_NemoDbContext.MinimumWages.Include(M => M.minimumWagesCategory).Include(l => l.location)
+            .FirstOrDefaultAsync(x => x.Id == guidMinimumWagesById);
             return MinimumWages;
 
         }
