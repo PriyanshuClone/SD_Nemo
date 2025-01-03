@@ -35,5 +35,19 @@ namespace SD.Nemo.BAL.IService
 
 
 
+        //Employee Eligible For Bonus.....................x..........................x................................x...............................x
+
+        //Task<BonusRuleResponse> CreateBonusEmployeeEligibilty(BonusRuleRateDto UserForBonusRuleRateDto);
+
+        //List<BonusRuleRateDto> BonusEmployeeEligibiltyList();
+
+        //Task<BonusRuleRateDto> BonusEmployeeEligibiltyById(Guid guidBonusRuleRateId);
+
+        //Task<BonusRuleResponse> BonusEmployeeEligibiltyUpdate(BonusRuleRateDto UserForBonusRuleRateDto);
+
+        //Task<bool> DeleteBonusEmployeeEligibilty(Guid guidBonusRuleRateId);
+
+
+
     }
 }

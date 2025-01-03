@@ -174,13 +174,13 @@ namespace SD.Nemo.BAL.Service
                     .ThenBy(group => group.Key.SerialNumber)      // Then order by SerialNumber
                     .Select(group => new SalaryDetailFieldDto
                     {
-                       // PayHead = group.First().PayHead, // Set the PayHead details
-                       // PayHeadId = group.First().PayHeadId, // Use the first item in the group for consistency
-                        //SalaryID = group.First().SalaryID,
-                        //EmployeeCtcDetail = group.First().EmployeeCtcDetail,
-                        //EmployeeCtcDetailId = group.First().EmployeeCtcDetailId,
-                        //Amount = group.Sum(detail => detail.Amount), // Sum up amounts in the group
-                        //SalaryDetailId = Guid.NewGuid() // Generate a new ID for the grouped entry
+                        PayHead = group.First().PayHead, // Set the PayHead details
+                        PayHeadId = group.First().PayHeadId, // Use the first item in the group for consistency
+                        SalaryID = group.First().SalaryID,
+                        EmployeeCtcDetail = group.First().EmployeeCtcDetail,
+                        EmployeeCtcDetailId = group.First().EmployeeCtcDetailId,
+                        Amount = group.Sum(detail => detail.Amount), // Sum up amounts in the group
+                        SalaryDetailId = Guid.NewGuid() // Generate a new ID for the grouped entry
                     }).ToList();
 
                 // Replace the original SalaryDetailFieldDtos with the grouped ones
