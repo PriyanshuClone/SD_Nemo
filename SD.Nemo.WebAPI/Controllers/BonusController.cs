@@ -36,14 +36,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("BonusParameterList")]
-        public List<BonusParameterDto> BonusParameterList()
+        public List<BonusParameterFieldDto> BonusParameterList()
         {
             return _bonus_BL.BonusParameterList();
         }
 
         [HttpGet("BonusParameterById")]
 
-        public async Task<ActionResult<BonusParameterDto>> BonusParameterById(Guid guidBonusParameterId)
+        public async Task<ActionResult<BonusParameterFieldDto>> BonusParameterById(Guid guidBonusParameterId)
         {
             var bonus = await _bonus_BL.BonusParameterById(guidBonusParameterId);
             if (bonus == null)

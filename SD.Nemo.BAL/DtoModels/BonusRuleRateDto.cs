@@ -13,6 +13,9 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid BonusRuleRateId { get; set; }
         public decimal? BonusRuleRatePercentage { get; set; }
+
+        public Guid? CompanyBranchId { get; set; }
+
         public Guid? MinimumWagesCategoryId { get; set; }
       
         public Guid? DepartmentId { get; set; }

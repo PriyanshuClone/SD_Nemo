@@ -40,17 +40,17 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<BonusParameterDto> BonusParameterList()
+        public List<BonusParameterFieldDto> BonusParameterList()
         {
             List<BonusParameter> BonusRulefromdb = _Bonus_DL.BonusParameterList();
-            List<BonusParameterDto> bonusParameterDtos = _mapper.Map<List<BonusParameterDto>>(BonusRulefromdb);
+            List<BonusParameterFieldDto> bonusParameterDtos = _mapper.Map<List<BonusParameterFieldDto>>(BonusRulefromdb);
             return bonusParameterDtos;
         }
 
-        public async Task<BonusParameterDto> BonusParameterById(Guid guidBonusParameterId)
+        public async Task<BonusParameterFieldDto> BonusParameterById(Guid guidBonusParameterId)
         {
             var bonusRuleDto = await _Bonus_DL.BonusParameterById(guidBonusParameterId);
-            BonusParameterDto bonusParameterDto = _mapper.Map<BonusParameterDto>(bonusRuleDto);
+            BonusParameterFieldDto bonusParameterDto = _mapper.Map<BonusParameterFieldDto>(bonusRuleDto);
             return bonusParameterDto;
         }
 
