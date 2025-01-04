@@ -11,9 +11,9 @@ namespace SD.Nemo.BAL.IService
     {
         Task<BonusRuleResponse> CreateBonusParameter(BonusParameterDto UserForBonusParameterDtoDto);
 
-        List<BonusParameterDto> BonusParameterList();
+        List<BonusParameterFieldDto> BonusParameterList();
 
-        Task<BonusParameterDto> BonusParameterById(Guid guidBonusParameterId);
+        Task<BonusParameterFieldDto> BonusParameterById(Guid guidBonusParameterId);
 
         Task<BonusRuleResponse> BonusParameterUpdate(BonusParameterDto UserForBonusParameterDtoDto);
 

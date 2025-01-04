@@ -18,6 +18,11 @@ namespace SD.Nemo.DAL.Models
         [Column("BonusRuleRateId")]
         public Guid BonusRuleRateId { get; set; }
         public decimal? BonusRuleRatePercentage { get; set; }
+
+        public Guid? CompanyBranchId { get; set; }
+
+        [ForeignKey(nameof(CompanyBranchId))]
+        public virtual CompanyBranch CompanyBranch { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
         [ForeignKey(nameof(MinimumWagesCategoryId))]
         public MinimumWagesCategory MinimumWagesCategory { get; set; }

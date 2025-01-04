@@ -3156,6 +3156,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("BonusRuleRatePercentage")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid?>("CompanyBranchId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("DepartmentId")
                         .IsRequired()
                         .HasColumnType("uniqueidentifier");
@@ -3172,6 +3176,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("BonusRuleRateId");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.HasIndex("DepartmentId");
 
@@ -3979,6 +3985,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("MinimumWagesCategoryName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SerialNumber")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -5612,6 +5621,12 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRuleRate", b =>
                 {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SD_Nemo_API.Data.Department", "Department")
                         .WithMany()
                         .HasForeignKey("DepartmentId")
@@ -5629,6 +5644,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("MinimumWagesCategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CompanyBranch");
 
                     b.Navigation("Department");
 

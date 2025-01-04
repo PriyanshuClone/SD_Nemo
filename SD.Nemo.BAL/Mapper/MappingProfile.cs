@@ -571,8 +571,12 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BranchAddressDetail, BranchAddressDetailDto>();
             CreateMap<BranchAddressDetail, BranchAddressDetailFieldDto>();
 
+            //BonusParameter  Mapping..............................................x.................................x............................................x
+
+
             CreateMap<BonusParameterDto, BonusParameter>();
             CreateMap<BonusParameter, BonusParameterDto>();
+            CreateMap<BonusParameter, BonusParameterFieldDto>();
 
             CreateMap<BonusRuleDto, BonusRuleRate>();
             CreateMap<BonusRuleRate, BonusRuleDto>();
