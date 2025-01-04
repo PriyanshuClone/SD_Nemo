@@ -27,14 +27,15 @@ namespace SD.Nemo.DAL.Repositories
         public List<BonusParameter> BonusParameterList()
         {
             var result = _SD_NemoDbContext;
-            return result.BonusParameters.ToList();
+            return result.BonusParameters.Include(u => u.utilityFinancialYear)
+                .ToList();
         }
 
         public async Task<BonusParameter> BonusParameterById(Guid guidBonusParameterId)
         {
 
-            var bonus = await _SD_NemoDbContext.BonusParameters.FindAsync(guidBonusParameterId);
-
+            var bonus = await _SD_NemoDbContext.BonusParameters.Include(u => u.utilityFinancialYear)
+                               .FirstOrDefaultAsync(x => x.BonusParameterId == guidBonusParameterId);
             return bonus;
 
         }
