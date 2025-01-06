@@ -3,6 +3,8 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -131,6 +133,73 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId)
         {
             var BonusToDelet = await _Bonus_DL.DeleteBonusRuleRate(guidBonusRuleRateId);
+            return BonusToDelet != null;
+        }
+
+
+
+        //Bonus EmployeeEligible......................x..........................x................................x...............................x
+
+        public async Task<BonusRuleResponse> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetailDto obj_EmployeeEligibiltyDetailDto)
+        {
+            var employeeEligibiltyDetail = _mapper.Map<EmployeeEligibiltyDetail>(obj_EmployeeEligibiltyDetailDto);
+            var result = await _Bonus_DL.CreateBonusEmployeeEligibilty(employeeEligibiltyDetail);
+            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
+            if (result != null)
+            {
+                bonusRuleResponse.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                bonusRuleResponse.Errors = new List<string>();
+            }
+            return bonusRuleResponse;
+
+        }
+
+
+        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        {
+            List<EmployeeBasicDetail> employeeBasicDetails = _Bonus_DL.GetBonusEmployeeEligibiltyList(startYear, endYear);
+            List<EmployeeBonusEligibiltyRequestDto> employeeBonusEligibiltyRequests = _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(employeeBasicDetails);
+            return employeeBonusEligibiltyRequests;
+        }
+
+
+        public List<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyList()
+        {
+            List<EmployeeEligibiltyDetail> Bonusfromdb = _Bonus_DL.BonusEmployeeEligibiltyList();
+            List<EmployeeEligibiltyDetailDto> employeeEligibiltyDetailDtos = _mapper.Map<List<EmployeeEligibiltyDetailDto>>(Bonusfromdb);
+            return employeeEligibiltyDetailDtos;
+        }
+
+        public async Task<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
+        {
+            var bonusDto = await _Bonus_DL.BonusEmployeeEligibiltyById(BonusEligibiltyDetailId);
+            EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto = _mapper.Map<EmployeeEligibiltyDetailDto>(bonusDto);
+            return employeeEligibiltyDetailDto;
+        }
+
+        public async Task<BonusRuleResponse> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto)
+        {
+            EmployeeEligibiltyDetail employeeEligibiltyDetail = _mapper.Map<EmployeeEligibiltyDetail>(employeeEligibiltyDetailDto);
+
+            var result = await _Bonus_DL.BonusEmployeeEligibiltyUpdate(employeeEligibiltyDetail);
+            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
+            if (result != null)
+            {
+                bonusRuleResponse.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                bonusRuleResponse.Errors = new List<string>();
+            }
+            return bonusRuleResponse;
+        }
+
+        public async Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId)
+        {
+            var BonusToDelet = await _Bonus_DL.DeleteBonusEmployeeEligibilty(BonusEligibiltyDetailId);
             return BonusToDelet != null;
         }
 

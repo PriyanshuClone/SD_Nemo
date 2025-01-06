@@ -145,63 +145,70 @@ namespace SD.Nemo.WebAPI.Controllers
         //Employee Eligible For Bonus...........................x.................................x.................................x...................x
 
 
-        //[HttpPost("CreateBonusEmployeeEligibilty")]
-        //public async Task<IActionResult> CreateBonusEmployeeEligibilty([FromBody] EmployeeEligibiltyDetailDto obj_EmployeeEligibiltyDetailDto)
-        //{
-        //    if (obj_EmployeeEligibiltyDetailDto == null || !ModelState.IsValid)
-        //        return BadRequest();
-        //    var result = await _bonus_BL.CreateBonusEmployeeEligibilty(obj_EmployeeEligibiltyDetailDto);
+        [HttpPost("CreateBonusEmployeeEligibilty")]
+        public async Task<IActionResult> CreateBonusEmployeeEligibilty([FromBody] EmployeeEligibiltyDetailDto obj_EmployeeEligibiltyDetailDto)
+        {
+            if (obj_EmployeeEligibiltyDetailDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _bonus_BL.CreateBonusEmployeeEligibilty(obj_EmployeeEligibiltyDetailDto);
 
 
-        //    if (!result.IsSuccessfulBonusRule)
-        //    {
+            if (!result.IsSuccessfulBonusRule)
+            {
 
-        //        return BadRequest(new BonusRuleResponse { Errors = result.Errors });
-        //    }
+                return BadRequest(new BonusRuleResponse { Errors = result.Errors });
+            }
 
-        //    return StatusCode(200);
+            return StatusCode(200);
 
-        //}
-
-        //[HttpGet("BonusEmployeeEligibiltyList")]
-        //public List<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyList()
-        //{
-        //    return _bonus_BL.BonusEmployeeEligibiltyList();
-        //}
-
-        //[HttpGet("BonusEmployeeEligibiltyById")]
-
-        //public async Task<ActionResult<EmployeeEligibiltyDetailDto>> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
-        //{
-        //    var bonus = await _bonus_BL.BonusEmployeeEligibiltyById(BonusEligibiltyDetailId);
-        //    if (bonus == null)
-        //    {
-        //        return NotFound("invalid Id");
-        //    }
-        //    return (bonus);
-        //}
+        }
 
 
-        //[HttpPut("BonusEmployeeEligibiltyUpdate")]
-        //public async Task<ActionResult> BonusEmployeeEligibiltyUpdate([FromBody] EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto)
-        //{
-        //    if (employeeEligibiltyDetailDto.BonusParameterId == null || !ModelState.IsValid)
-        //    {
-        //        return BadRequest();
-        //    }
-        //    await _bonus_BL.BonusEmployeeEligibiltyUpdate(employeeEligibiltyDetailDto);
-        //    return NoContent();
-        //}
+        [HttpGet("GetBonusEmployeeEligibiltyList")]
+        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        {
+            return _bonus_BL.GetBonusEmployeeEligibiltyList(startYear, endYear);
+        }
+
+        [HttpGet("BonusEmployeeEligibiltyList")]
+        public List<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyList()
+        {
+            return _bonus_BL.BonusEmployeeEligibiltyList();
+        }
+
+        [HttpGet("BonusEmployeeEligibiltyById")]
+
+        public async Task<ActionResult<EmployeeEligibiltyDetailDto>> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
+        {
+            var bonus = await _bonus_BL.BonusEmployeeEligibiltyById(BonusEligibiltyDetailId);
+            if (bonus == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (bonus);
+        }
 
 
-        //[HttpDelete("DeleteBonusEmployeeEligibilty")]
-        //public async Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId)
-        //{
-        //    var bonusToDelet = await _bonus_BL.DeleteBonusEmployeeEligibilty(BonusEligibiltyDetailId);
+        [HttpPut("BonusEmployeeEligibiltyUpdate")]
+        public async Task<ActionResult> BonusEmployeeEligibiltyUpdate([FromBody] EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto)
+        {
+            if (employeeEligibiltyDetailDto.BonusParameterId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _bonus_BL.BonusEmployeeEligibiltyUpdate(employeeEligibiltyDetailDto);
+            return NoContent();
+        }
 
-        //    return bonusToDelet;
 
-        //}
+        [HttpDelete("DeleteBonusEmployeeEligibilty")]
+        public async Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId)
+        {
+            var bonusToDelet = await _bonus_BL.DeleteBonusEmployeeEligibilty(BonusEligibiltyDetailId);
+
+            return bonusToDelet;
+
+        }
 
 
 

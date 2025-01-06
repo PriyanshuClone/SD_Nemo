@@ -2,6 +2,7 @@
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -96,6 +97,109 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+
+        //Bonus Employee Eligible......................x..........................x................................x...............................x
+
+
+
+        public async Task<EmployeeEligibiltyDetail> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetail employeeEligibiltyDetail)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeEligibiltyDetail);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeEligibiltyDetail;
+        }
+
+
+
+
+        public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        {
+            // Validate input years
+            if (!int.TryParse(startYear, out int startYearInt) || !int.TryParse(endYear, out int endYearInt))
+            {
+                throw new ArgumentException("startYear and endYear must be valid integers.");
+            }
+
+            var result = _SD_NemoDbContext;
+            return result.EmployeeBasicDetails
+                .Include(e => e.EmployeeCtcs)
+                    .ThenInclude(e => e.EmployeeCtcDetails)
+                .Include(e => e.DepartmentId)
+                .Include(e => e.EmployeeAttendances
+                    .Where(t => t.AttendanceYear != null &&
+                                int.Parse(t.AttendanceYear) >= startYearInt &&
+                                int.Parse(t.AttendanceYear) <= endYearInt))
+                .ToList();
+        }
+
+
+        //public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        //{
+        //    // Validate input years
+        //    if (!int.TryParse(startYear, out int startYearInt) || !int.TryParse(endYear, out int endYearInt))
+        //    {
+        //        throw new ArgumentException("startYear and endYear must be valid integers.");
+        //    }
+
+        //    // Retrieve data from the database
+        //    var result = _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Include(e => e.EmployeeCtcs)
+        //            .ThenInclude(e => e.EmployeeCtcDetails)
+        //        .Include(e => e.DepartmentId)
+        //        .Include(e => e.EmployeeAttendances)
+        //        .ToList(); // Fetch data from the database
+
+        //    // Apply filtering logic in memory
+        //    return result.Where(e => e.EmployeeAttendances.Any(t =>
+        //        t.AttendanceYear != null &&
+        //        int.TryParse(t.AttendanceYear, out int attendanceYear) &&
+        //        attendanceYear >= startYearInt &&
+        //        attendanceYear <= endYearInt))
+        //        .ToList();
+        //}
+
+
+
+
+
+
+
+
+
+
+
+
+        public List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeEligibiltyDetails.ToList();
+        }
+
+        public async Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
+        {
+
+            var bonus = await _SD_NemoDbContext.EmployeeEligibiltyDetails.FindAsync(BonusEligibiltyDetailId);
+
+            return bonus;
+
+        }
+        public async Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetail employeeEligibiltyDetail)
+        {
+            _SD_NemoDbContext.Entry(employeeEligibiltyDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return employeeEligibiltyDetail;
+        }
+
+        public async Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId)
+        {
+            var bonusToDelet = await _SD_NemoDbContext.EmployeeEligibiltyDetails.FirstOrDefaultAsync(x => x.EmployeeEligibiltyDetailId == BonusEligibiltyDetailId);
+            var result = _SD_NemoDbContext.EmployeeEligibiltyDetails.Remove(bonusToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
 
 
 

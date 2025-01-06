@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,20 @@ namespace SD.Nemo.DAL.IRepositories
         Task<BonusRuleRate> BonusRuleRateUpdate(BonusRuleRate bonusRuleRate);
 
         Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId);
+
+
+
+        //Bonus Employee Eligible......................x..........................x................................x...............................x
+
+
+        Task<EmployeeEligibiltyDetail> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetail bonusRuleRate);
+        List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList();
+        Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
+
+        Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetail bonusRuleRate);
+
+        Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId);
+        List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear);
 
 
     }
