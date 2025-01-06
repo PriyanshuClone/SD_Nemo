@@ -48,7 +48,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId);
 
 
-        List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList(string startYear, string endYear);
+        List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList();
 
     }
 }

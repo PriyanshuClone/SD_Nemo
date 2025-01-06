@@ -158,9 +158,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList()
         {
-            List<EmployeeBasicDetail> employeeBasicDetails = _Bonus_DL.GetBonusEmployeeEligibiltyList(startYear, endYear);
+            List<EmployeeBasicDetail> employeeBasicDetails = _Bonus_DL.GetBonusEmployeeEligibiltyList();
             List<EmployeeBonusEligibiltyRequestDto> employeeBonusEligibiltyRequests = _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(employeeBasicDetails);
             return employeeBonusEligibiltyRequests;
         }

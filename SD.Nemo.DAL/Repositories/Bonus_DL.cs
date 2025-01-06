@@ -114,25 +114,25 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
-        {
-            // Validate input years
-            if (!int.TryParse(startYear, out int startYearInt) || !int.TryParse(endYear, out int endYearInt))
-            {
-                throw new ArgumentException("startYear and endYear must be valid integers.");
-            }
+        //public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        //{
+        //    // Validate input years
+        //    if (!int.TryParse(startYear, out int startYearInt) || !int.TryParse(endYear, out int endYearInt))
+        //    {
+        //        throw new ArgumentException("startYear and endYear must be valid integers.");
+        //    }
 
-            var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails
-                .Include(e => e.EmployeeCtcs)
-                    .ThenInclude(e => e.EmployeeCtcDetails)
-                .Include(e => e.DepartmentId)
-                .Include(e => e.EmployeeAttendances
-                    .Where(t => t.AttendanceYear != null &&
-                                int.Parse(t.AttendanceYear) >= startYearInt &&
-                                int.Parse(t.AttendanceYear) <= endYearInt))
-                .ToList();
-        }
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeBasicDetails
+        //        .Include(e => e.EmployeeCtcs)
+        //            .ThenInclude(e => e.EmployeeCtcDetails)
+        //        .Include(e => e.DepartmentId)
+        //        .Include(e => e.EmployeeAttendances
+        //            .Where(t => t.AttendanceYear != null &&
+        //                        int.Parse(t.AttendanceYear) >= startYearInt &&
+        //                        int.Parse(t.AttendanceYear) <= endYearInt))
+        //        .ToList();
+        //}
 
 
         //public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
@@ -161,7 +161,17 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
+        public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList()
+        {
+            var result = _SD_NemoDbContext;
+            return  result.EmployeeBasicDetails
+                           .Include(e => e.EmployeeCtcs)
+                               .ThenInclude(e => e.EmployeeCtcDetails)
+                           .Include(e => e.DepartmentId)
+                           .Include(e => e.EmployeeAttendances)
+                           .ToList();
 
+        }
 
 
 

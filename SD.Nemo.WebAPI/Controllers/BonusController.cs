@@ -165,9 +165,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GetBonusEmployeeEligibiltyList")]
-        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
+        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList()
         {
-            return _bonus_BL.GetBonusEmployeeEligibiltyList(startYear, endYear);
+            return _bonus_BL.GetBonusEmployeeEligibiltyList();
         }
 
         [HttpGet("BonusEmployeeEligibiltyList")]
