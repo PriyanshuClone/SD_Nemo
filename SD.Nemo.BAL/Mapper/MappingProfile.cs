@@ -573,6 +573,8 @@ namespace SD.Nemo.BAL.Mapper
 
             //BonusParameter  Mapping..............................................x.................................x............................................x
 
+            CreateMap<BonusRuleDto, BonusRule>();
+            CreateMap<BonusRule, BonusRuleDto>();
 
             CreateMap<BonusParameterDto, BonusParameter>();
             CreateMap<BonusParameter, BonusParameterDto>();

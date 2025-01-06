@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using System;
@@ -10,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    internal class BonusRule_BL
+    public class BonusRule_BL : IBonusRule_BL
     {
 
 

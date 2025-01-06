@@ -260,6 +260,44 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<GratuityRule>().ToTable("GratuityRules", "dbo");
             builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", "dbo");
             builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
+            builder.Entity<BonusRule>(entity =>
+            {
+                      entity.Property(e => e.CompanyBranchID)
+                      .IsRequired(false);
+
+                    entity.HasOne(e => e.CompanyBranch)
+                          .WithMany()
+                          .HasForeignKey(e => e.CompanyBranchID)
+                          .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(e => e.MinimumWagesCategoryId)
+                      .IsRequired(false);
+
+                entity.HasOne(e => e.MinimumWagesCategory)
+                      .WithMany()
+                      .HasForeignKey(e => e.MinimumWagesCategoryId)
+                      .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(e => e.DepartmentId)
+                      .IsRequired(false);
+
+                entity.HasOne(e => e.Department)
+                      .WithMany()
+                      .HasForeignKey(e => e.DepartmentId)
+                      .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(e => e.DesignationId)
+                      .IsRequired(false);
+
+                entity.HasOne(e => e.Designation)
+                      .WithMany()
+                      .HasForeignKey(e => e.DesignationId)
+                      .OnDelete(DeleteBehavior.NoAction);
+
+            });
+
+
+
             builder.Entity<LocationType>().ToTable("LocationTypes", "dbo");
             builder.Entity<Location>().ToTable("Locations", "dbo");
             builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", "dbo");
