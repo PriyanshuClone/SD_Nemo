@@ -12,9 +12,11 @@ namespace SD.Nemo.BAL.IService
 
         Task<BonusRuleResponse> CreateBonusRule(BonusRuleDto UserForEsiruleDto);
 
-        List<BonusRuleDto> BonusRuleList();
+        List<BonusRuleResponseDto> BonusRuleList();
 
-        Task<BonusRuleDto> BonusRuleById(Guid guidBonusRuleId);
+        Task<BonusRuleResponseDto> BonusRuleById(Guid guidBonusRuleId);
+        List<BonusRuleResponseDto> BonusRuleCommanById(Guid guidBonusRuleId);
+
 
         Task<BonusRuleResponse> BonusRuleUpdate(BonusRuleDto UserForEsiruleDto);
 

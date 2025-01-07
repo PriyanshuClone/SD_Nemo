@@ -3,6 +3,8 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,18 +44,25 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<BonusRuleDto> BonusRuleList()
+        public List<BonusRuleResponseDto> BonusRuleList()
         {
             List<BonusRule> BonusRulefromdb = _BonusRule_DL.BonusRuleList();
-            List<BonusRuleDto> bonusRuleDtos = _mapper.Map<List<BonusRuleDto>>(BonusRulefromdb);
+            List<BonusRuleResponseDto> bonusRuleDtos = _mapper.Map<List<BonusRuleResponseDto>>(BonusRulefromdb);
             return bonusRuleDtos;
         }
 
-        public async Task<BonusRuleDto> BonusRuleById(Guid guidBonusRuleId)
+        public async Task<BonusRuleResponseDto> BonusRuleById(Guid guidBonusRuleId)
         {
             var bonusRuleDto = await _BonusRule_DL.BonusRuleById(guidBonusRuleId);
-            BonusRuleDto bonusRuleDto1 = _mapper.Map<BonusRuleDto>(bonusRuleDto);
+            BonusRuleResponseDto bonusRuleDto1 = _mapper.Map<BonusRuleResponseDto>(bonusRuleDto);
             return bonusRuleDto1;
+        }
+
+        public List<BonusRuleResponseDto> BonusRuleCommanById(Guid guidBonusRuleId)
+        {
+            List<BonusRule> bonusRuleDto = _BonusRule_DL.BonusRuleCommanById(guidBonusRuleId);
+            List<BonusRuleResponseDto> bonusRuleResponseDtos = _mapper.Map<List<BonusRuleResponseDto>>(bonusRuleDto);
+            return bonusRuleResponseDtos;
         }
 
         public async Task<BonusRuleResponse> BonusRuleUpdate(BonusRuleDto bonusRuleDto)

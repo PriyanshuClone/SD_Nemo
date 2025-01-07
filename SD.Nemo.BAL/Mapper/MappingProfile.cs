@@ -575,6 +575,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<BonusRuleDto, BonusRule>();
             CreateMap<BonusRule, BonusRuleDto>();
+            CreateMap<BonusRule, BonusRuleResponseDto>();
+
 
             CreateMap<BonusParameterDto, BonusParameter>();
             CreateMap<BonusParameter, BonusParameterDto>();
