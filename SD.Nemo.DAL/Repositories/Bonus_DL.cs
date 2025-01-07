@@ -58,67 +58,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //Bonus Parameter......................x..........................x................................x...............................x
-
-
-
-        public async Task<BonusRuleRate> CreateBonusRuleRate(BonusRuleRate bonusRuleRate)
-        {
-            var result = await _SD_NemoDbContext.AddAsync(bonusRuleRate);
-            _SD_NemoDbContext.SaveChanges();
-            return bonusRuleRate;
-        }
-
-        public List<BonusRuleRate> BonusRuleRateList()
-        {
-            var result = _SD_NemoDbContext;
-            return result.BonusRuleRates.ToList();
-        }
-
-        //var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).Include(Ds => Ds.Designation).Include(D => D.Department).Include(D => D.Manager)
-        //       .FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);           
-        //    return employee;
-
-        public async Task<BonusRuleRate> BonusRuleRateById(Guid guidBonusRuleRateId)
-        {
-
-            var bonus = await _SD_NemoDbContext.BonusRuleRates.Include(C => C.CompanyBranch).Include(m => m.MinimumWagesCategory).Include(m => m.Department).Include(m => m.Designation)
-                            .FirstOrDefaultAsync(x => x.BonusRuleRateId == guidBonusRuleRateId);
-
-            return bonus;
-
-        }
-        public async Task<BonusRuleRate> BonusRuleRateUpdate(BonusRuleRate bonusRuleRate)
-        {
-            _SD_NemoDbContext.Entry(bonusRuleRate).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return bonusRuleRate;
-        }
-
-        //public async Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId)
-        //{
-        //    var bonusToDelet = await _SD_NemoDbContext.BonusRuleRates.FirstOrDefaultAsync(x => x.BonusRuleRateId == guidBonusRuleRateId);
-        //    var result = _SD_NemoDbContext.BonusRuleRates.Remove(bonusToDelet);
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //    return true;
-        //}
-
-        public async Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId)
-        {
-            var bonusToDelete = await _SD_NemoDbContext.BonusRuleRates.FirstOrDefaultAsync(x => x.BonusRuleRateId == guidBonusRuleRateId);
-
-            // Check if the entity exists
-            if (bonusToDelete == null)
-            {
-                // Handle the case where the entity does not exist
-                throw new InvalidOperationException("Bonus rule rate not found.");
-            }
-
-            _SD_NemoDbContext.BonusRuleRates.Remove(bonusToDelete);
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            return true;
-        }
+       
 
 
 

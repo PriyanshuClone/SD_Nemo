@@ -21,17 +21,6 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        //Bonus Parameter......................x..........................x................................x...............................x
-
-        Task<BonusRuleResponse> CreateBonusRuleRate(BonusRuleRateDto UserForBonusRuleRateDto);
-
-        List<BonusRuleRateDto> BonusRuleRateList();
-
-        Task<BonusRuleRateDto> BonusRuleRateById(Guid guidBonusRuleRateId);
-
-        Task<BonusRuleResponse> BonusRuleRateUpdate(BonusRuleRateDto UserForBonusRuleRateDto);
-
-        Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId);
 
 
 
