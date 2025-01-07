@@ -29,9 +29,9 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.BonusRules
-                .Include(B => B.CompanyBranch)
-                .Include(D => D.Designation).Include(d => d.Department)
-                .Include(w => w.MinimumWagesCategory)
+                //.Include(B => B.CompanyBranch)
+                //.Include(D => D.Designation).Include(d => d.Department)
+                //.Include(w => w.MinimumWagesCategory)
                 .ToList();
         }
 
@@ -40,9 +40,9 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var bonusRule = await _SD_NemoDbContext.BonusRules
-                .Include(B => B.CompanyBranch)
-                .Include(D => D.Designation).Include(d => d.Department)
-                .Include(w => w.MinimumWagesCategory)
+                //.Include(B => B.CompanyBranch)
+                //.Include(D => D.Designation).Include(d => d.Department)
+                //.Include(w => w.MinimumWagesCategory)
             .FirstOrDefaultAsync(x => x.Id == guidBonusRuleId);
             return bonusRule;
 
