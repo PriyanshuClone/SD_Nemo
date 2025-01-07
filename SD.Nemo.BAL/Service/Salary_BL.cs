@@ -368,13 +368,30 @@ namespace SD.Nemo.BAL.Service
                 var Year = data.SalaryYear;
 
                 var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month);
-                if (salaryDeleteData != null)
+                var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(guidEmployeeId);
+
+
+                if (salaryDeleteData != null )
                 {
                     var DeleteSalary = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
 
                     foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
                     {
+                        if (LoanDetailforRevart != null)
+                        {
+                            var totalbalance = LoanDetailforRevart.Balance;
+                            var RevertValue = totalbalance + dataSalaryLoanRecoveryDtos.EmployeeLoanRecovery.AmountRecovered;
+                            var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailforRevart.EmployeeLoanPaymentId, RevertValue);
+
+                            foreach (var dataRevert in LoanDetailforRevart.EmployeeLoanDues)
+                            {
+                                string RevertRemark = "Unpaid";
+                                var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataRevert.EmployeeLoanDueId, RevertRemark);
+                            }
+                        }
+
                         var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+                       
 
                     }
 
