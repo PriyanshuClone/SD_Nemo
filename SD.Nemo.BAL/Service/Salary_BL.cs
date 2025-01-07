@@ -134,6 +134,35 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteSalary(Guid guidSalaryId)
         {
+            var salaryDeleteData = await _Salary_DL.SalaryById(guidSalaryId);
+
+            if (salaryDeleteData != null)
+            {
+                foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
+                {
+                    var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(salaryDeleteData.EmployeeId);
+
+                    if (LoanDetailforRevart != null)
+                    {
+                        var totalbalance = LoanDetailforRevart.Balance;
+                        var RevertValue = totalbalance + dataSalaryLoanRecoveryDtos.EmployeeLoanRecovery.AmountRecovered;
+                        var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailforRevart.EmployeeLoanPaymentId, RevertValue);
+
+                        foreach (var dataRevert in LoanDetailforRevart.EmployeeLoanDues)
+                        {
+                            string RevertRemark = "Unpaid";
+                            var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataRevert.EmployeeLoanDueId, RevertRemark);
+                        }
+                    }
+
+                    var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+
+
+                }
+            }
+
+
+
             var salaryToDelet = await _Salary_DL.DeleteSalary(guidSalaryId);
             return salaryToDelet != null;
 
@@ -189,23 +218,6 @@ namespace SD.Nemo.BAL.Service
 
             return salaryFieldResponseDtos;
         }
-
-
-
-
-
-
-
-
-
-
-
-        //public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
-        //{
-        //    var employeeDetailsFromDb = await _Salary_DL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth);
-        //    var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(employeeDetailsFromDb);
-        //    return salaryEmployeeDetailsFieldDtos;
-        //}
 
 
 
