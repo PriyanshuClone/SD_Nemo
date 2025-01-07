@@ -2,6 +2,7 @@
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,17 +28,40 @@ namespace SD.Nemo.DAL.Repositories
         public List<BonusRule> BonusRuleList()
         {
             var result = _SD_NemoDbContext;
-            return result.BonusRules.ToList();
+            return result.BonusRules
+                .Include(B => B.CompanyBranch)
+                .Include(D => D.Designation).Include(d => d.Department)
+                .Include(w => w.MinimumWagesCategory)
+                .ToList();
         }
+
 
         public async Task<BonusRule> BonusRuleById(Guid guidBonusRuleId)
         {
 
-            var bonusRule = await _SD_NemoDbContext.BonusRules.FindAsync(guidBonusRuleId);
-
+            var bonusRule = await _SD_NemoDbContext.BonusRules
+                .Include(B => B.CompanyBranch)
+                .Include(D => D.Designation).Include(d => d.Department)
+                .Include(w => w.MinimumWagesCategory)
+            .FirstOrDefaultAsync(x => x.Id == guidBonusRuleId);
             return bonusRule;
 
         }
+
+
+
+        public List<BonusRule> BonusRuleCommanById(Guid guidBonusRuleId)
+        {
+
+            return _SD_NemoDbContext.BonusRules.Where(x => x.Id == guidBonusRuleId)
+                 .AsNoTracking()
+                   .Include(B => B.CompanyBranch)
+                .Include(D => D.Designation).Include(d => d.Department)
+                .Include(w => w.MinimumWagesCategory)
+                .ToList();
+
+        }
+
         public async Task<BonusRule> BonusRuleUpdate(BonusRule bonusRule)
         {
             _SD_NemoDbContext.Entry(bonusRule).State = EntityState.Modified;

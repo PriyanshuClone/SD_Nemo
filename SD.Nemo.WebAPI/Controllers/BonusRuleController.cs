@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -36,14 +37,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("BonusRuleList")]
-        public List<BonusRuleDto> BonusRuleList()
+        public List<BonusRuleResponseDto> BonusRuleList()
         {
             return _BonusRule_BL.BonusRuleList();
         }
 
         [HttpGet("BonusRuleById")]
 
-        public async Task<ActionResult<BonusRuleDto>> BonusRuleById(Guid guidBonusRuleId)
+        public async Task<ActionResult<BonusRuleResponseDto>> BonusRuleById(Guid guidBonusRuleId)
         {
             var bonusRule = await _BonusRule_BL.BonusRuleById(guidBonusRuleId);
             if (bonusRule == null)
@@ -52,6 +53,15 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (bonusRule);
         }
+
+        [HttpGet("BonusRuleCommanById")]
+
+        public List<BonusRuleResponseDto> BonusRuleCommanById(Guid guidBonusRuleId)
+        {
+            return _BonusRule_BL.BonusRuleCommanById(guidBonusRuleId);
+
+        }
+
 
 
         [HttpPut("BonusRuleUpdate")]
