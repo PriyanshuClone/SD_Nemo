@@ -80,62 +80,8 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //Bonus Parameter......................x..........................x................................x...............................x
 
-        public async Task<BonusRuleResponse> CreateBonusRuleRate(BonusRuleRateDto obj_BonusRuleRateDto)
-        {
-            var bonusRule = _mapper.Map<BonusRuleRate>(obj_BonusRuleRateDto);
-            var result = await _Bonus_DL.CreateBonusRuleRate(bonusRule);
-            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
-            if (result != null)
-            {
-                bonusRuleResponse.IsSuccessfulBonusRule = true;
-            }
-            else
-            {
-                bonusRuleResponse.Errors = new List<string>();
-            }
-            return bonusRuleResponse;
-
-        }
-
-        public List<BonusRuleRateDto> BonusRuleRateList()
-        {
-            List<BonusRuleRate> BonusRulefromdb = _Bonus_DL.BonusRuleRateList();
-            List<BonusRuleRateDto> bonusRuleRateDtos = _mapper.Map<List<BonusRuleRateDto>>(BonusRulefromdb);
-            return bonusRuleRateDtos;
-        }
-
-        public async Task<BonusRuleRateDto> BonusRuleRateById(Guid guidBonusRuleRateId)
-        {
-            var bonusRuleDto = await _Bonus_DL.BonusRuleRateById(guidBonusRuleRateId);
-            BonusRuleRateDto bonusRuleRateDto = _mapper.Map<BonusRuleRateDto>(bonusRuleDto);
-            return bonusRuleRateDto;
-        }
-
-        public async Task<BonusRuleResponse> BonusRuleRateUpdate(BonusRuleRateDto bonusRuleRateDto)
-        {
-            BonusRuleRate bonusRuleRate = _mapper.Map<BonusRuleRate>(bonusRuleRateDto);
-
-            var result = await _Bonus_DL.BonusRuleRateUpdate(bonusRuleRate);
-            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
-            if (result != null)
-            {
-                bonusRuleResponse.IsSuccessfulBonusRule = true;
-            }
-            else
-            {
-                bonusRuleResponse.Errors = new List<string>();
-            }
-            return bonusRuleResponse;
-        }
-
-        public async Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId)
-        {
-            var BonusToDelet = await _Bonus_DL.DeleteBonusRuleRate(guidBonusRuleRateId);
-            return BonusToDelet != null;
-        }
-
+      
 
 
         //Bonus EmployeeEligible......................x..........................x................................x...............................x

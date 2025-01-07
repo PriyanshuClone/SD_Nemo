@@ -18,16 +18,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteBonusParameter(Guid guidBonusParameterId);
 
-        //Bonus Parameter......................x..........................x................................x...............................x
-
-
-        Task<BonusRuleRate> CreateBonusRuleRate(BonusRuleRate bonusRuleRate);
-        List<BonusRuleRate> BonusRuleRateList();
-        Task<BonusRuleRate> BonusRuleRateById(Guid guidBonusRuleRateId);
-
-        Task<BonusRuleRate> BonusRuleRateUpdate(BonusRuleRate bonusRuleRate);
-
-        Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId);
+      
 
 
 

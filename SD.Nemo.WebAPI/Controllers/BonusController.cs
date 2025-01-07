@@ -79,66 +79,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //Bonus Parameter......................x..........................x................................x...............................x
-
-
-        [HttpPost("CreateBonusRuleRate")]
-        public async Task<IActionResult> CreateBonusRuleRate([FromBody] BonusRuleRateDto obj_BonusRuleRateDto)
-        {
-            if (obj_BonusRuleRateDto == null || !ModelState.IsValid)
-                return BadRequest();
-            var result = await _bonus_BL.CreateBonusRuleRate(obj_BonusRuleRateDto);
-
-
-            if (!result.IsSuccessfulBonusRule)
-            {
-
-                return BadRequest(new BonusRuleResponse { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-
-        }
-
-        [HttpGet("BonusRuleRateList")]
-        public List<BonusRuleRateDto> BonusRuleRateList()
-        {
-            return _bonus_BL.BonusRuleRateList();
-        }
-
-        [HttpGet("BonusRuleRateById")]
-
-        public async Task<ActionResult<BonusRuleRateDto>> BonusRuleRateById(Guid guidBonusRuleRateId)
-        {
-            var bonus = await _bonus_BL.BonusRuleRateById(guidBonusRuleRateId);
-            if (bonus == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (bonus);
-        }
-
-
-        [HttpPut("BonusRuleRateUpdate")]
-        public async Task<ActionResult> BonusRuleRateUpdate([FromBody] BonusRuleRateDto bonusRuleRateDto)
-        {
-            if (bonusRuleRateDto.BonusRuleRateId == null || !ModelState.IsValid)
-            {
-                return BadRequest();
-            }
-            await _bonus_BL.BonusRuleRateUpdate(bonusRuleRateDto);
-            return NoContent();
-        }
-
-
-        [HttpDelete("DeleteBonusRuleRate")]
-        public async Task<bool> DeleteBonusRuleRate(Guid guidBonusRuleRateId)
-        {
-            var bonusToDelet = await _bonus_BL.DeleteBonusRuleRate(guidBonusRuleRateId);
-
-            return bonusToDelet;
-
-        }
+      
 
 
 
