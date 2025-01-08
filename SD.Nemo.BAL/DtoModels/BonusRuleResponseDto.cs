@@ -16,7 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public decimal BonusRuleLimit { get; set; }
 
-        public Guid? CompanyBranchID { get; set; }
+        public Guid CompanyBranchID { get; set; }
 
         public virtual CompanyBranch CompanyBranch { get; set; }
 

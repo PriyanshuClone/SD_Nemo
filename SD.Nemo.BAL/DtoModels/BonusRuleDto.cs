@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public decimal BonusRuleLimit { get; set; }
 
-        public Guid? CompanyBranchID { get; set; }
+        public Guid CompanyBranchID { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
 
         public Guid? DepartmentId { get; set; }

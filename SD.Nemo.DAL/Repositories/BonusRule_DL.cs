@@ -25,15 +25,133 @@ namespace SD.Nemo.DAL.Repositories
             return employeeGratuity;
         }
 
+        //public List<BonusRule> BonusRuleList()
+        //{
+
+        //    var result = _SD_NemoDbContext;
+        //    return result.BonusRules
+        //         .Include(B => B.CompanyBranch)
+        //        .Include(D => D.Designation)
+        //        .Include(d => d.Department)
+        //        .Include(w => w.MinimumWagesCategory)
+        //        .ToList();
+
+
+        //    // First Case-------------------------------------------------------------------------
+
+        //    //var result = _SD_NemoDbContext.BonusRules.Select(br => new BonusRule
+        //    //{
+        //    //    Id = br.Id,
+        //    //    BonusRuleLimit = br.BonusRuleLimit,
+        //    //    CompanyBranchID = br.CompanyBranchID,
+        //    //    CompanyBranch = br.CompanyBranch,
+        //    //    MinimumWagesCategoryId = br.MinimumWagesCategoryId,
+        //    //    MinimumWagesCategory = br.MinimumWagesCategory,
+        //    //    DepartmentId = br.DepartmentId,
+        //    //    Department = br.Department,
+        //    //    DesignationId = br.DesignationId,
+        //    //    Designation = br.Designation,
+        //    //    Status = br.Status
+        //    //}).ToList();
+
+        //    // Second Case-------------------------------------------------------------------------
+
+
+        //    //var result = _SD_NemoDbContext.BonusRules
+        //    //            .AsNoTracking() // Disable tracking for better performance
+        //    // .Select(br => new BonusRule
+        //    // {
+        //    //          Id = br.Id,
+        //    //          BonusRuleLimit = br.BonusRuleLimit,
+        //    //          CompanyBranchID = br.CompanyBranchID,
+        //    //          CompanyBranch = br.CompanyBranch != null ? new CompanyBranch
+        //    //          {
+        //    //                   // Map required properties here, handling null values if necessary
+        //    //                   // Example: CompanyBranchName = br.CompanyBranch?.CompanyBranchName
+        //    //          } : null,
+        //    //          MinimumWagesCategoryId = br.MinimumWagesCategoryId,
+        //    //          MinimumWagesCategory = br.MinimumWagesCategory != null ? new MinimumWagesCategory
+        //    //          {
+        //    //                  // Map required properties
+        //    //          } : null,
+        //    //         DepartmentId = br.DepartmentId,
+        //    //         Department = br.Department != null ? new Department
+        //    //         {
+        //    //                // Map required properties
+        //    //         } : null,
+        //    //          DesignationId = br.DesignationId,
+        //    //         Designation = br.Designation != null ? new Designation
+        //    //         {
+        //    //                // Map required properties
+        //    //         } : null,
+        //    //         Status = br.Status
+        //    // }).ToList();
+
+        //    // return result;
+
+        //}
+
         public List<BonusRule> BonusRuleList()
         {
-            var result = _SD_NemoDbContext;
-            return result.BonusRules
-                //.Include(B => B.CompanyBranch)
-                //.Include(D => D.Designation).Include(d => d.Department)
-                //.Include(w => w.MinimumWagesCategory)
-                .ToList();
+            var result = (from br in _SD_NemoDbContext.BonusRules
+
+                          join cb in _SD_NemoDbContext.CompanyBranches
+                              on br.CompanyBranchID equals cb.Id into cbGroup
+                          from cb in cbGroup.DefaultIfEmpty() // Left join with CompanyBranch
+
+                          join mwc in _SD_NemoDbContext.MinimumWagesCategories
+                              on br.MinimumWagesCategoryId equals mwc.Id into mwcGroup
+                          from mwc in mwcGroup.DefaultIfEmpty() // Left join with MinimumWagesCategory
+
+                          join dept in _SD_NemoDbContext.Departments
+                              on br.DepartmentId equals dept.DepartmentId into deptGroup
+                          from dept in deptGroup.DefaultIfEmpty() // Left join with Department
+
+                          join des in _SD_NemoDbContext.Designations
+                              on br.DesignationId equals des.Id into desGroup
+                          from des in desGroup.DefaultIfEmpty() // Left join with Designation
+
+                          select new BonusRule
+                          {
+                              Id = br.Id,
+                              BonusRuleLimit = br.BonusRuleLimit,
+                              CompanyBranchID = br.CompanyBranchID,
+                              CompanyBranch = cb != null ? new CompanyBranch
+                              {
+                                  Id = cb.Id,
+                                  CompanyBranchName = cb.CompanyBranchName
+                                  // Map properties of CompanyBranch if needed
+                              } : null,
+                              MinimumWagesCategoryId = br.MinimumWagesCategoryId,
+                              MinimumWagesCategory = mwc != null ? new MinimumWagesCategory
+                              {
+                                  Id = mwc.Id,
+                                  MinimumWagesCategoryName = mwc.MinimumWagesCategoryName
+                                  // Map properties of MinimumWagesCategory if needed
+                              } : null,
+                              DepartmentId = br.DepartmentId,
+                              Department = dept != null ? new Department
+                              {
+                                  DepartmentId = dept.DepartmentId,
+                                  DepartmentName = dept.DepartmentName
+                                  // Map properties of Department if needed
+                              } : null,
+                              DesignationId = br.DesignationId,
+                              Designation = des != null ? new Designation
+                              {
+                                  Id = des.Id,
+                                  DesignationName = des.DesignationName
+                                  // Map properties of Designation if needed
+                              } : null,
+                              Status = br.Status
+                          }).ToList();
+
+            return result;
         }
+
+
+
+
 
 
         public async Task<BonusRule> BonusRuleById(Guid guidBonusRuleId)
