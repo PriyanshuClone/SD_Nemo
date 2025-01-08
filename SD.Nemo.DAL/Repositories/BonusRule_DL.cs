@@ -151,20 +151,83 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
-
         public async Task<BonusRule> BonusRuleById(Guid guidBonusRuleId)
         {
+            var result = await (from br in _SD_NemoDbContext.BonusRules
 
-            var bonusRule = await _SD_NemoDbContext.BonusRules
-                //.Include(B => B.CompanyBranch)
-                //.Include(D => D.Designation).Include(d => d.Department)
-                //.Include(w => w.MinimumWagesCategory)
-            .FirstOrDefaultAsync(x => x.Id == guidBonusRuleId);
-            return bonusRule;
+                                join cb in _SD_NemoDbContext.CompanyBranches
+                                    on br.CompanyBranchID equals cb.Id into cbGroup
+                                from cb in cbGroup.DefaultIfEmpty() // Left join with CompanyBranch
 
+                                join mwc in _SD_NemoDbContext.MinimumWagesCategories
+                                    on br.MinimumWagesCategoryId equals mwc.Id into mwcGroup
+                                from mwc in mwcGroup.DefaultIfEmpty() // Left join with MinimumWagesCategory
+
+                                join dept in _SD_NemoDbContext.Departments
+                                    on br.DepartmentId equals dept.DepartmentId into deptGroup
+                                from dept in deptGroup.DefaultIfEmpty() // Left join with Department
+
+                                join des in _SD_NemoDbContext.Designations
+                                    on br.DesignationId equals des.Id into desGroup
+                                from des in desGroup.DefaultIfEmpty() // Left join with Designation
+
+                                where br.Id == guidBonusRuleId // Filter by BonusRuleId
+
+                                select new BonusRule
+                                {
+                                    Id = br.Id,
+                                    BonusRuleLimit = br.BonusRuleLimit,
+                                    CompanyBranchID = br.CompanyBranchID,
+                                    CompanyBranch = cb != null ? new CompanyBranch
+                                    {
+                                        Id = cb.Id,
+                                        CompanyBranchName = cb.CompanyBranchName
+                                        // Map properties of CompanyBranch if needed
+                                    } : null,
+                                    MinimumWagesCategoryId = br.MinimumWagesCategoryId,
+                                    MinimumWagesCategory = mwc != null ? new MinimumWagesCategory
+                                    {
+                                        Id = mwc.Id,
+                                        MinimumWagesCategoryName = mwc.MinimumWagesCategoryName
+                                        // Map properties of MinimumWagesCategory if needed
+                                    } : null,
+                                    DepartmentId = br.DepartmentId,
+                                    Department = dept != null ? new Department
+                                    {
+                                        DepartmentId = dept.DepartmentId,
+                                        DepartmentName = dept.DepartmentName
+                                        // Map properties of Department if needed
+                                    } : null,
+                                    DesignationId = br.DesignationId,
+                                    Designation = des != null ? new Designation
+                                    {
+                                        Id = des.Id,
+                                        DesignationName = des.DesignationName
+                                        // Map properties of Designation if needed
+                                    } : null,
+                                    Status = br.Status
+                                }).FirstOrDefaultAsync(); // Get the first matching result
+
+            return result;
         }
+
+
+
+
+
+
+
+        //public async Task<BonusRule> BonusRuleById(Guid guidBonusRuleId)
+        //{
+
+        //    var bonusRule = await _SD_NemoDbContext.BonusRules
+        //        .Include(B => B.CompanyBranch)
+        //        .Include(D => D.Designation).Include(d => d.Department)
+        //        .Include(w => w.MinimumWagesCategory)
+        //    .FirstOrDefaultAsync(x => x.Id == guidBonusRuleId);
+        //    return bonusRule;
+
+        //}
 
 
 
