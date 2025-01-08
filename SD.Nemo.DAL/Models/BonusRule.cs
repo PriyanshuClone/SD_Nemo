@@ -19,7 +19,7 @@ namespace SD.Nemo.DAL.Models
 
         public decimal BonusRuleLimit { get; set; }
 
-        public Guid? CompanyBranchID { get; set; }
+        public Guid CompanyBranchID { get; set; }
 
         [ForeignKey(nameof(CompanyBranchID))]
         public virtual CompanyBranch CompanyBranch { get; set; }

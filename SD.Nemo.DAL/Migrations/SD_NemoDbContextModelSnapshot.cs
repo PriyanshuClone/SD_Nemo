@@ -3130,7 +3130,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("BonusRuleLimit")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid?>("CompanyBranchID")
+                    b.Property<Guid>("CompanyBranchID")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("DepartmentId")

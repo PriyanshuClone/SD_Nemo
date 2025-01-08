@@ -262,8 +262,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
             builder.Entity<BonusRule>(entity =>
             {
-                      entity.Property(e => e.CompanyBranchID)
-                      .IsRequired(false);
+                entity.Property(e => e.CompanyBranchID);
 
                     entity.HasOne(e => e.CompanyBranch)
                           .WithMany()
