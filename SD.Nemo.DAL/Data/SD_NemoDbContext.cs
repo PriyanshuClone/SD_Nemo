@@ -128,6 +128,14 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
         public DbSet<BranchAddressDetail> BranchAddressDetails { get; set; }
+        public DbSet<BonusParameter> BonusParameters { get; set; }
+        public DbSet<BonusRuleRate> BonusRuleRates { get; set; }
+        public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
+        public DbSet<BonusCalculation> BonusCalculations { get; set; }
+
+
+
+
 
 
 
@@ -252,6 +260,43 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<GratuityRule>().ToTable("GratuityRules", "dbo");
             builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", "dbo");
             builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
+            builder.Entity<BonusRule>(entity =>
+            {
+                entity.Property(e => e.CompanyBranchID);
+
+                    entity.HasOne(e => e.CompanyBranch)
+                          .WithMany()
+                          .HasForeignKey(e => e.CompanyBranchID)
+                          .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(e => e.MinimumWagesCategoryId)
+                      .IsRequired(false);
+
+                entity.HasOne(e => e.MinimumWagesCategory)
+                      .WithMany()
+                      .HasForeignKey(e => e.MinimumWagesCategoryId)
+                      .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(e => e.DepartmentId)
+                      .IsRequired(false);
+
+                entity.HasOne(e => e.Department)
+                      .WithMany()
+                      .HasForeignKey(e => e.DepartmentId)
+                      .OnDelete(DeleteBehavior.NoAction);
+
+                entity.Property(e => e.DesignationId)
+                      .IsRequired(false);
+
+                entity.HasOne(e => e.Designation)
+                      .WithMany()
+                      .HasForeignKey(e => e.DesignationId)
+                      .OnDelete(DeleteBehavior.NoAction);
+
+            });
+
+
+
             builder.Entity<LocationType>().ToTable("LocationTypes", "dbo");
             builder.Entity<Location>().ToTable("Locations", "dbo");
             builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", "dbo");
@@ -288,6 +333,14 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", "dbo");
             builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", "dbo");
             builder.Entity<BranchAddressDetail>().ToTable("BranchAddressDetails", "dbo");
+            builder.Entity<BonusParameter>().ToTable("BonusParameters", "dbo");
+            builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", "dbo");
+            builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", "dbo");
+            builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
+
+
+
+
 
 
 

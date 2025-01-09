@@ -11,6 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid PayHeadGroupId { get; set; }
 
         public string PayHeadGroupName { get; set; }
+        public int? SerialNumber { get; set; }
+
 
         public Decimal RoundedOff { get; set; }
 

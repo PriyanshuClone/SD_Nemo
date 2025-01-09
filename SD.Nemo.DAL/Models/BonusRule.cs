@@ -18,11 +18,27 @@ namespace SD.Nemo.DAL.Models
         public Guid Id { get; set; }
 
         public decimal BonusRuleLimit { get; set; }
-        public decimal BonusRate { get; set; }
-        public Guid PayHeadId { get; set; }
 
-        [ForeignKey(nameof(PayHeadId))]
-        public PayHead PayHead { get; set; }
+        public Guid CompanyBranchID { get; set; }
+
+        [ForeignKey(nameof(CompanyBranchID))]
+        public virtual CompanyBranch CompanyBranch { get; set; }
+
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+        [ForeignKey(nameof(MinimumWagesCategoryId))]
+        public virtual MinimumWagesCategory MinimumWagesCategory { get; set; }
+
+
+        public Guid? DepartmentId { get; set; }
+        [ForeignKey(nameof(DepartmentId))]
+        public Department Department { get; set; }
+
+
+        public Guid? DesignationId { get; set; }
+        [ForeignKey(nameof(DesignationId))]
+        public Designation Designation { get; set; }
+
         public int Status { get; set; }
 
     }

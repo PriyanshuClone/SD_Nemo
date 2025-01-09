@@ -273,6 +273,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _roles_BL.MenuMasterRoleMappingList();
         }
 
+        [HttpGet("MenuMasterRoleMappingListbyRoleID")]
+        public List<MenuRoleMappingFieldDto> MenuMasterRoleMappingListbyRoleID(Guid RoleId)
+        {
+            return _roles_BL.MenuMasterRoleMappingListbyRoleID(RoleId);
+        }
+
         [HttpGet("MenuMasterRoleMappingById")]
 
         public async Task<ActionResult<MenuRoleMappingFieldDto>> MenuMasterRoleMappingById(Guid MenuRoleMappingId)

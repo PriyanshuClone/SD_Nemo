@@ -23,14 +23,11 @@ namespace SD.Nemo.DAL.Models
         public string MinWages { get; set; }
 
         public string EffectiveDate { get; set; }
-        public Guid CompanyBranchId { get; set; }
 
-        [ForeignKey(nameof(CompanyBranchId))]
-        public CompanyBranch companyBranch { get; set; }
-        public Guid BranchAddressDetailId { get; set; }
+        public Guid LocationId { get; set; }
 
-        [ForeignKey(nameof(BranchAddressDetailId))]
-        public BranchAddressDetail branchAddressDetail { get; set; }
+        [ForeignKey(nameof(LocationId))]
+        public Location location { get; set; }
 
         public Guid MinimumWagesCategoryId { get; set; }
 

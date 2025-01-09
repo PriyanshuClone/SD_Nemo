@@ -3040,6 +3040,86 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AttendenceSources", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusCalculation", b =>
+                {
+                    b.Property<Guid>("BonusCalculationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BonusCalculationId");
+
+                    b.Property<decimal?>("BonusCalculationValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BonusWage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Eligibility")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EmployeeEligibiltyDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("FixedSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MaximumWageCelling")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinimumWageAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("Month")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("PaidSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("BonusCalculationId");
+
+                    b.HasIndex("EmployeeEligibiltyDetailId");
+
+                    b.ToTable("BonusCalculations", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusParameter", b =>
+                {
+                    b.Property<Guid>("BonusParameterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BonusParameterId");
+
+                    b.Property<decimal?>("BonusCalculationCelling")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("EligbiltyMaxSalaryLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MaximumBonusPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinimumBonusPercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinimumWorkingDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UtilityFinancialYearId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("BonusParameterId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("BonusParameters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3047,13 +3127,19 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("BonusRuleId");
 
-                    b.Property<decimal>("BonusRate")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<decimal>("BonusRuleLimit")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("PayHeadId")
+                    b.Property<Guid>("CompanyBranchID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("MinimumWagesCategoryId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
@@ -3061,14 +3147,62 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PayHeadId");
+                    b.HasIndex("CompanyBranchID");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DesignationId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
 
                     b.ToTable("BonusRules", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRuleRate", b =>
+                {
+                    b.Property<Guid>("BonusRuleRateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BonusRuleRateId");
+
+                    b.Property<decimal?>("BonusRuleRatePercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("CompanyBranchId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DesignationId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("MinimumWagesCategoryId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("BonusRuleRateId");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DesignationId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
+
+                    b.ToTable("BonusRuleRates", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BranchAddressDetail", b =>
                 {
-                    b.Property<Guid>("BranchAddressDetailId")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("BranchAddressDetailId");
@@ -3095,7 +3229,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("BranchAddressDetailId");
+                    b.HasKey("Id");
 
                     b.HasIndex("CompanyBranchId");
 
@@ -3247,6 +3381,46 @@ namespace SD.Nemo.DAL.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("Employees", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeEligibiltyDetail", b =>
+                {
+                    b.Property<Guid>("EmployeeEligibiltyDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeEligibiltyDetailId");
+
+                    b.Property<Guid>("BonusParameterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("BonusRatePercentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("BonusRuleRateId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("FixedSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalWorkingDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("EmployeeEligibiltyDetailId");
+
+                    b.HasIndex("BonusParameterId");
+
+                    b.HasIndex("BonusRuleRateId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("EmployeeEligibiltyDetails", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
@@ -3784,15 +3958,12 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("MinimumWagesId");
 
-                    b.Property<Guid>("BranchAddressDetailId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CompanyBranchId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("EffectiveDate")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("LocationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("MinWages")
                         .IsRequired()
@@ -3806,9 +3977,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BranchAddressDetailId");
-
-                    b.HasIndex("CompanyBranchId");
+                    b.HasIndex("LocationId");
 
                     b.HasIndex("MinimumWagesCategoryId");
 
@@ -3822,9 +3991,15 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("MinimumWagesCategoryId");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MinimumWagesCategoryName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SerialNumber")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -5423,15 +5598,96 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("RegularizationTypeMasters");
                 });
 
-            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRule", b =>
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusCalculation", b =>
                 {
-                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeEligibiltyDetail", "EmployeeEligibiltyDetail")
                         .WithMany()
-                        .HasForeignKey("PayHeadId")
+                        .HasForeignKey("EmployeeEligibiltyDetailId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("PayHead");
+                    b.Navigation("EmployeeEligibiltyDetail");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusParameter", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "utilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("utilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRule", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Designation", "Designation")
+                        .WithMany()
+                        .HasForeignKey("DesignationId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "MinimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Designation");
+
+                    b.Navigation("MinimumWagesCategory");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRuleRate", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Designation", "Designation")
+                        .WithMany()
+                        .HasForeignKey("DesignationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "MinimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Designation");
+
+                    b.Navigation("MinimumWagesCategory");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BranchAddressDetail", b =>
@@ -5443,6 +5699,33 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeEligibiltyDetail", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.BonusParameter", "BonusParameter")
+                        .WithMany()
+                        .HasForeignKey("BonusParameterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.BonusRuleRate", "BonusRuleRate")
+                        .WithMany()
+                        .HasForeignKey("BonusRuleRateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BonusParameter");
+
+                    b.Navigation("BonusRuleRate");
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
@@ -5593,15 +5876,9 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MinimumWages", b =>
                 {
-                    b.HasOne("SD.Nemo.DAL.Models.BranchAddressDetail", "branchAddressDetail")
+                    b.HasOne("SD_Nemo_API.Data.Location", "location")
                         .WithMany()
-                        .HasForeignKey("BranchAddressDetailId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "companyBranch")
-                        .WithMany()
-                        .HasForeignKey("CompanyBranchId")
+                        .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -5611,9 +5888,7 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("branchAddressDetail");
-
-                    b.Navigation("companyBranch");
+                    b.Navigation("location");
 
                     b.Navigation("minimumWagesCategory");
                 });

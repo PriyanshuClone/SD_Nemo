@@ -14,6 +14,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<BonusRule> CreateBonusRule(BonusRule bonusRule);
         List<BonusRule> BonusRuleList();
         Task<BonusRule> BonusRuleById(Guid guidBonusRuleId);
+        List<BonusRule> BonusRuleCommanById(Guid guidBonusRuleId);
+
 
         Task<BonusRule> BonusRuleUpdate(BonusRule bonusRule);
 

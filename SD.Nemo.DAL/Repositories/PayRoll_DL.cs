@@ -125,12 +125,48 @@ namespace SD.Nemo.DAL.Repositories
 
             // Grouping the data by PayHeadGroupName
             var groupedData = result
-                .GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
+                //.GroupBy(ph => ph.PayHeadGroup.PayHeadGroupName)
+                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
+
                 .SelectMany(group => group) // Flatten the grouped data back into a list of PayHead entities
                 .ToList();
 
             return groupedData;
         }
+
+        //public async Task<List<PayHead>> GetPayHeadDataAsync()
+        //{
+        //    return await _SD_NemoDbContext.PayHeads
+        //        .AsNoTracking()
+        //        .Include(ph => ph.PayHeadGroup)
+        //        .Include(ph => ph.PayHeadDetails)
+        //            .ThenInclude(pd => pd.PayHeadSlabs)
+        //            .ThenInclude(ps => ps.PayHeadSlabMappings)
+        //            .ThenInclude(psm => psm.PayHead)
+        //        .Include(ph => ph.PayHeadDetails)
+        //            .ThenInclude(pd => pd.PayHeadCalculations)
+        //            .ThenInclude(pc => pc.PayHead)
+        //            .ThenInclude(phg => phg.PayHeadGroup)
+        //        .ToListAsync();
+        //}
+
+
+        //public async Task<List<PayHeadResponseModel>> GetPayHeadDataGroupedAsync()
+        //{
+        //    var query = from group in _SD_NemoDbContext.PayHeadGroups
+        //                join head in _SD_NemoDbContext.PayHeads
+        //                on group.PayHeadGroupId equals head.PayHeadGroupId
+        //                group new { group.PayHeadGroupName, head.PayHeadName, head.SerialNumber }
+        //             by new { group.PayHeadGroupName, head.SerialNumber, head.PayHeadName } into groupedData
+        //             select new PayHeadResponseModel
+        //             {
+        //                PayHeadGroupName = groupedData.Key.PayHeadGroupName,
+        //                SerialNumber = groupedData.Key.SerialNumber,
+        //                PayHeadName = groupedData.Key.PayHeadName
+        //            };
+
+        //    return await query.ToListAsync();
+        //}
 
 
 
@@ -180,10 +216,14 @@ namespace SD.Nemo.DAL.Repositories
 
             var groupedResult = result
                 .SelectMany(t => t.PayHeadTemplateMappings)
-                .GroupBy(pmt => pmt.PayHead.PayHeadGroup.PayHeadGroupName)
+                               //  .GroupBy(pmt => pmt.PayHead.PayHeadGroup.PayHeadGroupName)
+             .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
+
                 .Select(g => new
                 {
                     PayHeadGroupName = g.Key,
+                    SerialNumber = g.Key,
+                    PayHeadName = g.Key,
                     PayHeadTemplates = g.ToList()
                 })
                 .ToList();

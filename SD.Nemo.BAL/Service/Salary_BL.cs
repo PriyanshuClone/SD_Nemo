@@ -135,6 +135,35 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> DeleteSalary(Guid guidSalaryId)
         {
+            var salaryDeleteData = await _Salary_DL.SalaryById(guidSalaryId);
+
+            if (salaryDeleteData != null)
+            {
+                foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
+                {
+                    var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(salaryDeleteData.EmployeeId);
+
+                    if (LoanDetailforRevart != null)
+                    {
+                        var totalbalance = LoanDetailforRevart.Balance;
+                        var RevertValue = totalbalance + dataSalaryLoanRecoveryDtos.EmployeeLoanRecovery.AmountRecovered;
+                        var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailforRevart.EmployeeLoanPaymentId, RevertValue);
+
+                        foreach (var dataRevert in LoanDetailforRevart.EmployeeLoanDues)
+                        {
+                            string RevertRemark = "Unpaid";
+                            var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataRevert.EmployeeLoanDueId, RevertRemark);
+                        }
+                    }
+
+                    var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+
+
+                }
+            }
+
+
+
             var salaryToDelet = await _Salary_DL.DeleteSalary(guidSalaryId);
             return salaryToDelet != null;
 
@@ -144,20 +173,52 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //public List<SalaryFieldResponseDto> SalaryPaySlipList()
+        //{
+        //    List<Salary> Salaryfromdb = _Salary_DL.SalaryPaySlipList();
+        //    List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+        //    return salaryFieldResponseDtos;
+        //}
+
+
         public List<SalaryFieldResponseDto> SalaryPaySlipList()
         {
-            List<Salary> Salaryfromdb = _Salary_DL.SalaryPaySlipList();
-            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(Salaryfromdb);
+            // Fetch data from repository
+            List<Salary> salariesFromDb = _Salary_DL.SalaryPaySlipList();
+
+            // Map the base Salary data to SalaryFieldResponseDto
+            List<SalaryFieldResponseDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryFieldResponseDto>>(salariesFromDb);
+
+            // Iterate through each SalaryFieldResponseDto to group SalaryDetailFieldDto data
+            foreach (var salaryDto in salaryFieldResponseDtos)
+            {
+                // Group SalaryDetailFieldDtos based on PayHeadGroupName, SerialNumber, and PayHeadName
+                var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
+                    .GroupBy(detail => new
+                    {
+                        detail.PayHead.PayHeadGroup.PayHeadGroupName,
+                        detail.PayHead.SerialNumber,
+                        detail.PayHead.PayHeadName
+                    })
+                    .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName
+                    .ThenBy(group => group.Key.SerialNumber)      // Then order by SerialNumber
+                    .Select(group => new SalaryDetailFieldDto
+                    {
+                        PayHead = group.First().PayHead, // Set the PayHead details
+                        PayHeadId = group.First().PayHeadId, // Use the first item in the group for consistency
+                        SalaryID = group.First().SalaryID,
+                        EmployeeCtcDetail = group.First().EmployeeCtcDetail,
+                        EmployeeCtcDetailId = group.First().EmployeeCtcDetailId,
+                        Amount = group.Sum(detail => detail.Amount), // Sum up amounts in the group
+                        SalaryDetailId = Guid.NewGuid() // Generate a new ID for the grouped entry
+                    }).ToList();
+
+                // Replace the original SalaryDetailFieldDtos with the grouped ones
+                salaryDto.SalaryDetailFieldDtos = groupedSalaryDetails;
+            }
+
             return salaryFieldResponseDtos;
         }
-
-
-        //public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth)
-        //{
-        //    var employeeDetailsFromDb = await _Salary_DL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth);
-        //    var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(employeeDetailsFromDb);
-        //    return salaryEmployeeDetailsFieldDtos;
-        //}
 
 
 
@@ -322,7 +383,10 @@ namespace SD.Nemo.BAL.Service
                 Log.Information($"Processing Employee ID: {data.EmployeeId}, Month: {data.Month}, Year: {data.SalaryYear}");
 
                 var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month);
-                if (salaryDeleteData != null)
+                var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(guidEmployeeId);
+
+
+                if (salaryDeleteData != null )
                 {
                     Log.Information($"Existing salary found for Employee ID: {data.EmployeeId}. Deleting it.");
                     var DeleteSalary = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
@@ -331,9 +395,24 @@ namespace SD.Nemo.BAL.Service
 
                     foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
                     {
+                        if (LoanDetailforRevart != null)
+                        {
+                            var totalbalance = LoanDetailforRevart.Balance;
+                            var RevertValue = totalbalance + dataSalaryLoanRecoveryDtos.EmployeeLoanRecovery.AmountRecovered;
+                            var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailforRevart.EmployeeLoanPaymentId, RevertValue);
+
+                            foreach (var dataRevert in LoanDetailforRevart.EmployeeLoanDues)
+                            {
+                                string RevertRemark = "Unpaid";
+                                var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataRevert.EmployeeLoanDueId, RevertRemark);
+                            }
+                        }
+
                         var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+
                         Log.Information("Deleted Loan Recovery ID: {LoanRecoveryId}", dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
                         Log.Error($"Error deleting Loan Recovery ID: {dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId}");
+
                     }
 
                 }
