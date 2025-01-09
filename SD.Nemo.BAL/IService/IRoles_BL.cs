@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +36,9 @@ namespace SD.Nemo.BAL.IService
         Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto UserForMenu);
 
         List<MenuRoleMappingFieldDto> MenuMasterRoleMappingList();
+
+        List<MenuRoleMappingFieldDto> MenuMasterRoleMappingListbyRoleID(Guid RoleId);
+
 
         Task<MenuRoleMappingFieldDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId);
 
