@@ -39,5 +39,8 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList();
 
+        Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails( Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
+
+
     }
 }

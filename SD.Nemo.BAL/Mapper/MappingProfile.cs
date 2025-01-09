@@ -582,16 +582,16 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BonusParameter, BonusParameterDto>();
             CreateMap<BonusParameter, BonusParameterFieldDto>();
 
-            CreateMap<BonusRuleRateDto, BonusRuleRate>();
-            CreateMap<BonusRuleRate, BonusRuleRateDto>();
 
             CreateMap<EmployeeEligibiltyDetailDto, BonusRuleRate>();
             CreateMap<BonusRuleRate, EmployeeEligibiltyDetailDto>();
+            CreateMap<EmployeeDetailsResponseModelDto, EmployeeBonusEligibiltyRequestDto>();
 
-            CreateMap<EmployeeBasicDetail, EmployeeBonusEligibiltyRequestDto>().ForMember(H => H.employeeAttendanceDtos, M => M.MapFrom(S => S.EmployeeAttendances))
-              .ForMember(H => H.bonusEmployeeCtcRequestDtos, M => M.MapFrom(S => S.EmployeeCtcs));
-            CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
-            CreateMap<EmployeeCtc, BonusEmployeeCtcRequestDto>();
+
+            //CreateMap<EmployeeBasicDetail, EmployeeBonusEligibiltyRequestDto>().ForMember(H => H.employeeAttendanceDtos, M => M.MapFrom(S => S.EmployeeAttendances))
+            //  .ForMember(H => H.bonusEmployeeCtcRequestDtos, M => M.MapFrom(S => S.EmployeeCtcs));
+            //CreateMap<EmployeeAttendance, EmployeeAttendanceDto>();
+            //CreateMap<EmployeeCtc, BonusEmployeeCtcRequestDto>();
 
 
 

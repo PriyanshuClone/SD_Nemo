@@ -104,9 +104,122 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
+        //{
+        //    var bonusDto = await _Bonus_DL.GetEmployeeDetails(companyBranchId, startYear, startMonth, endYear, endMonth);
+        //List<BonusRule> bonusRuleDto = _Bonus_DL.BonusRuleList(companyBranchId);
+
+        //List<EmployeeBonusEligibiltyRequestDto> employeeBonusEligibiltyRequests = _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(bonusDto);
+
+        //    return employeeBonusEligibiltyRequests;
+        //}
+
+        //best Code ------------------------------------------------------------------------------------------
+        //public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid FinanciaYearID, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
+        //{
+        //    var employeeEligibleDtos = await _Bonus_DL.GetEmployeeDetails(companyBranchId, startYear, startMonth, endYear, endMonth);
+        //    var bonusRuleDtos = _Bonus_DL.BonusRuleList(companyBranchId);
+        //    var bonusParameterDto = await _Bonus_DL.BonusParameterById(FinanciaYearID);
+
+        //    foreach (var employee in employeeEligibleDtos)
+        //    {
+        //        // Check if the CompanyBranchID matches
+        //        var matchingBonusRules = bonusRuleDtos
+        //            .Where(br => br.CompanyBranchID != null && br.CompanyBranchID == employee.CompanyBranchID)
+        //            .ToList();
+
+        //        foreach (var bonusRule in matchingBonusRules)
+        //        {
+        //            // Check DepartmentId match
+        //            if (bonusRule.DepartmentId != null && bonusRule.DepartmentId == employee.DepartmentId)
+        //            {
+        //                employee.BonusRuleLimit = bonusRule.BonusRuleLimit;
+        //                continue;
+        //            }
+
+        //            // Check DesignationId match
+        //            if (bonusRule.DesignationId != null && bonusRule.DesignationId == employee.DesignationId)
+        //            {
+        //                employee.BonusRuleLimit = bonusRule.BonusRuleLimit;
+        //                continue;
+        //            }
+
+        //            // Check MinimumWagesCategoryId match
+        //            if (bonusRule.MinimumWagesCategoryId != null)
+        //            {
+        //                employee.BonusRuleLimit = bonusRule.BonusRuleLimit;
+        //                continue;
+        //            }
+        //        }
+
+        //        // If no matching bonus rule, check bonusParameterDto
+        //        if (bonusParameterDto != null)
+        //        {
+        //            employee.BonusRuleLimit = bonusParameterDto.MaximumBonusPercentage;
+        //        }
+        //    }
+
+        //    return _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(employeeEligibleDtos);
+        //}
+        //best Code end -------------------------------------------------------------------------------------------------------
+
+        public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
+        {
+            // Retrieve data from the repository
+            var employeeEligibleDtos = await _Bonus_DL.GetEmployeeDetails(companyBranchId, startYear, startMonth, endYear, endMonth);
+            var bonusRuleDtos = _Bonus_DL.BonusRuleList(companyBranchId);
+            var bonusParameterDto = await _Bonus_DL.BonusParameterById(financialYearId);
+
+            // Map and apply logic to calculate BonusRuleLimit
+            var result = employeeEligibleDtos.Select(employee =>
+            {
+                // Find matching bonus rules
+                var matchingBonusRule = bonusRuleDtos.FirstOrDefault(br =>
+                    (br.CompanyBranchID == employee.CompanyBranchID) &&
+                    ((br.DepartmentId != null && br.DepartmentId == employee.DepartmentId) ||
+                     (br.DesignationId != null && br.DesignationId == employee.DesignationId) ||
+                     (br.MinimumWagesCategoryId != null))
+                );
+                if (matchingBonusRule == null)
+                {
+                    matchingBonusRule = bonusRuleDtos.FirstOrDefault(br =>
+                        br.CompanyBranchID == employee.CompanyBranchID &&
+                        br.DepartmentId == null &&
+                        br.DesignationId == null &&
+                        br.MinimumWagesCategoryId == null
+                    );
+                }
+
+                // Set BonusRuleLimit based on matching bonus rule or default to MaximumBonusPercentage
+                var bonusRuleLimit = matchingBonusRule?.BonusRuleLimit ?? bonusParameterDto?.MaximumBonusPercentage ?? 0;
+
+                // Map to EmployeeBonusEligibiltyRequestDto
+                return new EmployeeBonusEligibiltyRequestDto
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeeCode = employee.EmployeeCode,
+                    EmployeeName = employee.EmployeeName,
+                    DepartmentName = employee.DepartmentName,
+                    DesignationName = employee.DesignationName,
+                    TotalAttendanceDays = employee.TotalAttendanceDays,
+                    FixedSalary = employee.FixedSalary,
+                    BonusRuleLimit = bonusRuleLimit
+                };
+            }).ToList();
+
+            return result;
+        }
+
+
+
+
+
+
+
         public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList()
         {
             List<EmployeeBasicDetail> employeeBasicDetails = _Bonus_DL.GetBonusEmployeeEligibiltyList();
+
             List<EmployeeBonusEligibiltyRequestDto> employeeBonusEligibiltyRequests = _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(employeeBasicDetails);
             return employeeBonusEligibiltyRequests;
         }

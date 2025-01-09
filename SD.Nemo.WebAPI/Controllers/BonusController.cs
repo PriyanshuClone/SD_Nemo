@@ -153,6 +153,42 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpGet("GetEmployeeDetails")]
+        public async Task<IActionResult> GetEmployeeDetails(
+        [FromQuery] Guid financialYearId,
+        [FromQuery] Guid companyBranchId,
+        [FromQuery] int startYear,
+        [FromQuery] int startMonth,
+        [FromQuery] int endYear,
+        [FromQuery] int endMonth)
+        {
+            try
+            {
+                if (companyBranchId == null)
+                    return BadRequest("Invalid ID.");
+
+                var employees = await _bonus_BL.GetEmployeeDetails(financialYearId,companyBranchId, startYear, startMonth, endYear, endMonth);
+                return Ok(new { StatusCode = 200, Data = employees });
+            }
+            catch (Exception ex)
+            {
+                // Log the exception if necessary
+                return StatusCode(500, new
+                {
+                    StatusCode = 500,
+                    Error = new
+                    {
+                        Message = "An unexpected error occurred. Please contact support.",
+                        DetailedError = ex.Message
+                    }
+                });
+            }
+        }
+
+
+
+
+
 
 
 

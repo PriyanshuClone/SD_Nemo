@@ -176,5 +176,383 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+
+
+
+        //public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
+        //{
+        //    var totalAttendanceDays = await _SD_NemoDbContext.EmployeeAttendances
+        //        .Where(ea => ea.EmployeeId == employeeId &&
+        //                     (ea.AttendanceYear + "-" + ea.AttendanceMonth)
+        //                        .CompareTo($"{startYear}-{startMonth:D2}") >= 0 &&
+        //                     (ea.AttendanceYear + "-" + ea.AttendanceMonth)
+        //                        .CompareTo($"{endYear}-{endMonth:D2}") <= 0)
+        //        .SumAsync(ea => ea.TotalDaysPayable);
+
+        //    var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
+        //        .Include(ecd => ecd.PayHead)
+        //        .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
+        //                      ecd.PayHead.PayHeadName == "basic")
+        //        .Select(ecd => ecd.Value)
+        //        .FirstOrDefaultAsync();
+
+        //    var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Include(e => e.Department)
+        //        .Include(e => e.Designation)
+        //        .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+        //    if (employee == null)
+        //    {
+        //        return null; // Or handle error.
+        //    }
+
+        //    return new EmployeeDetailsResponseModelDto
+        //    {
+        //        EmployeeId = employee.EmployeeId,
+        //        EmployeeCode = employee.EmployeeCode,
+        //        EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
+        //        DepartmentName = employee.Department?.DepartmentName,
+        //        DesignationName = employee.Designation?.DesignationName,
+        //        TotalAttendanceDays = (int)totalAttendanceDays,
+        //        FixedSalary = fixedSalary
+        //    };
+        //}
+
+        //public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
+        //{
+        //    // Month-to-number mapping
+        //    var monthToNumber = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        //    {
+        //           { "January", 1 }, { "February", 2 }, { "March", 3 }, { "April", 4 },
+        //           { "May", 5 }, { "June", 6 }, { "July", 7 }, { "August", 8 },
+        //           { "September", 9 }, { "October", 10 }, { "November", 11 }, { "December", 12 }
+        //    };
+
+        //    // Fetch attendance data and filter using year and month ranges
+        //    var totalAttendanceDays = await _SD_NemoDbContext.EmployeeAttendances
+        //        .Where(ea => ea.EmployeeId == employeeId &&
+        //                     ea.AttendanceYear != null &&
+        //                     monthToNumber.ContainsKey(ea.AttendanceMonth) &&
+        //                     (
+        //                         // Convert AttendanceYear and AttendanceMonth to a comparable date format
+        //                         (Convert.ToInt32(ea.AttendanceYear) > startYear ||
+        //                          (Convert.ToInt32(ea.AttendanceYear) == startYear &&
+        //                           monthToNumber[ea.AttendanceMonth] >= startMonth)) &&
+        //                         (Convert.ToInt32(ea.AttendanceYear) < endYear ||
+        //                          (Convert.ToInt32(ea.AttendanceYear) == endYear &&
+        //                           monthToNumber[ea.AttendanceMonth] <= endMonth))
+        //                     ))
+        //        .SumAsync(ea => ea.TotalDaysPayable);
+
+        //    // Fetch "basic" salary for the employee
+        //    var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
+        //        .Include(ecd => ecd.PayHead)
+        //        .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
+        //                      ecd.PayHead.PayHeadName == "basic")
+        //        .Select(ecd => ecd.Value)
+        //        .FirstOrDefaultAsync();
+
+        //    // Fetch basic employee details
+        //    var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Include(e => e.Department)
+        //        .Include(e => e.Designation)
+        //        .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+        //    if (employee == null)
+        //    {
+        //        return null; // Or handle the error
+        //    }
+
+        //    return new EmployeeDetailsResponseModelDto
+        //    {
+        //        EmployeeId = employee.EmployeeId,
+        //        EmployeeCode = employee.EmployeeCode,
+        //        EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
+        //        DepartmentName = employee.Department?.DepartmentName,
+        //        DesignationName = employee.Designation?.DesignationName,
+        //        TotalAttendanceDays = (int)totalAttendanceDays,
+        //        FixedSalary = fixedSalary
+        //    };
+        //}
+
+
+
+        //    public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
+        //    {
+        //        // Month-to-number mapping
+        //        var monthToNumber = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        //{
+        //    { "January", 1 }, { "February", 2 }, { "March", 3 }, { "April", 4 },
+        //    { "May", 5 }, { "June", 6 }, { "July", 7 }, { "August", 8 },
+        //    { "September", 9 }, { "October", 10 }, { "November", 11 }, { "December", 12 }
+        //};
+
+        //        // Fetch data from the database and filter in-memory
+        //        var attendanceRecords = await _SD_NemoDbContext.EmployeeAttendances
+        //            .Where(ea => ea.EmployeeId == employeeId && ea.AttendanceYear != null && monthToNumber.ContainsKey(ea.AttendanceMonth))
+        //            .AsNoTracking()
+        //            .ToListAsync();
+
+        //        var filteredAttendance = attendanceRecords
+        //            .Where(ea =>
+        //            {
+        //                int year = Convert.ToInt32(ea.AttendanceYear);
+        //                int month = monthToNumber[ea.AttendanceMonth];
+
+        //                return (year > startYear || (year == startYear && month >= startMonth)) &&
+        //                       (year < endYear || (year == endYear && month <= endMonth));
+        //            })
+        //            .Sum(ea => ea.TotalDaysPayable);
+
+        //        // Fetch "basic" salary for the employee
+        //        var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
+        //            .Include(ecd => ecd.PayHead)
+        //            .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
+        //                          ecd.PayHead.PayHeadName == "basic")
+        //            .Select(ecd => ecd.Value)
+        //            .FirstOrDefaultAsync();
+
+        //        // Fetch basic employee details
+        //        var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+        //            .Include(e => e.Department)
+        //            .Include(e => e.Designation)
+        //            .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+        //        if (employee == null)
+        //        {
+        //            return null; // Or handle the error
+        //        }
+
+        //        return new EmployeeDetailsResponseModelDto
+        //        {
+        //            EmployeeId = employee.EmployeeId,
+        //            EmployeeCode = employee.EmployeeCode,
+        //            EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
+        //            DepartmentName = employee.Department?.DepartmentName,
+        //            DesignationName = employee.Designation?.DesignationName,
+        //            TotalAttendanceDays = (int)filteredAttendance,
+        //            FixedSalary = fixedSalary
+        //        };
+        //    }
+
+        //best Code ........................x............................x.............................x...............................x...............................x
+
+        //    public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
+        //    {
+        //        // Define a mapping of month names to numbers
+        //        var months = new[]
+        //        {
+        //    "January", "February", "March", "April", "May", "June",
+        //    "July", "August", "September", "October", "November", "December"
+        //};
+
+        //        // Fetch records from the database
+        //        var attendanceRecords = await _SD_NemoDbContext.EmployeeAttendances
+        //            .Where(ea => ea.EmployeeId == employeeId && ea.AttendanceYear != null && months.Contains(ea.AttendanceMonth))
+        //            .AsNoTracking()
+        //            .ToListAsync();
+
+        //        // Filter the records in-memory
+        //        var filteredAttendance = attendanceRecords
+        //            .Where(ea =>
+        //            {
+        //                // Convert AttendanceYear and AttendanceMonth to integers
+        //                int year = int.TryParse(ea.AttendanceYear, out var y) ? y : 0;
+        //                int month = Array.IndexOf(months, ea.AttendanceMonth) + 1;
+
+        //                // Apply the date range filtering
+        //                return (year > startYear || (year == startYear && month >= startMonth)) &&
+        //                       (year < endYear || (year == endYear && month <= endMonth));
+        //            })
+        //            .Sum(ea => ea.TotalDaysPayable);
+
+        //        // Fetch "basic" salary for the employee
+        //        var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
+        //            .Include(ecd => ecd.PayHead)
+        //            .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
+        //                          ecd.PayHead.PayHeadName == "basic")
+        //            .Select(ecd => ecd.Value)
+        //            .FirstOrDefaultAsync();
+
+        //        // Fetch basic employee details
+        //        var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+        //            .Include(e => e.Department)
+        //            .Include(e => e.Designation)
+        //            .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+        //        if (employee == null)
+        //        {
+        //            return null; // Or handle the error
+        //        }
+
+        //        return new EmployeeDetailsResponseModelDto
+        //        {
+        //            EmployeeId = employee.EmployeeId,
+        //            EmployeeCode = employee.EmployeeCode,
+        //            EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
+        //            DepartmentName = employee.Department?.DepartmentName,
+        //            DesignationName = employee.Designation?.DesignationName,
+        //            TotalAttendanceDays = (int)filteredAttendance,
+        //            FixedSalary = fixedSalary
+        //        };
+        //    }
+
+        //best Code end ........................x............................x.............................x...............................x...............................x
+        public async Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
+
+        {
+            // Define a mapping of month names to numbers
+            var months = new[]
+            {
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    };
+
+            // Fetch all attendance records for employees in the specified branch
+            var attendanceRecords = await _SD_NemoDbContext.EmployeeAttendances
+                .Include(ea => ea.EmployeeBasicDetail)
+                .Where(ea => ea.EmployeeBasicDetail.CompanyBranchId == companyBranchId &&
+                             ea.AttendanceYear != null &&
+                             months.Contains(ea.AttendanceMonth))
+                .AsNoTracking()
+                .ToListAsync();
+
+            // Filter attendance records in memory based on the date range
+            var filteredAttendance = attendanceRecords
+                .Where(ea =>
+                {
+                    int year = int.TryParse(ea.AttendanceYear, out var y) ? y : 0;
+                    int month = Array.IndexOf(months, ea.AttendanceMonth) + 1;
+
+                    return (year > startYear || (year == startYear && month >= startMonth)) &&
+                           (year < endYear || (year == endYear && month <= endMonth));
+                })
+                .GroupBy(ea => ea.EmployeeId)
+                .Select(group => new
+                {
+                    EmployeeId = group.Key,
+                    TotalAttendanceDays = group.Sum(ea => ea.TotalDaysPayable ?? 0)
+                })
+                .ToList();
+
+            // Fetch employee basic details for the branch
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.Department)
+                .Include(e => e.Designation)
+                .Where(e => e.CompanyBranchId == companyBranchId)
+                .ToListAsync();
+
+            // Fetch fixed salaries for all employees in the branch
+            var salaries = await _SD_NemoDbContext.EmployeeCtcDetails
+                .Include(ecd => ecd.EmployeeCtc)
+                .Include(ecd => ecd.PayHead)
+                .Where(ecd => ecd.EmployeeCtc.EmployeeBasicDetail.CompanyBranchId == companyBranchId &&
+                              ecd.PayHead.PayHeadName == "basic")
+                .ToListAsync();
+
+            // Map data to the response DTO
+            var employeeDetails = employees.Select(employee =>
+            {
+                var attendance = filteredAttendance.FirstOrDefault(a => a.EmployeeId == employee.EmployeeId);
+                var salary = salaries.FirstOrDefault(s => s.EmployeeCtc.EmployeeId == employee.EmployeeId);
+
+                return new EmployeeDetailsResponseModelDto
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeeCode = employee.EmployeeCode,
+                    EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
+                    DepartmentName = employee.Department?.DepartmentName,
+                    DesignationName = employee.Designation?.DesignationName,
+                    TotalAttendanceDays = attendance?.TotalAttendanceDays ?? 0,
+                    FixedSalary = salary?.Value,
+                    CompanyBranchID = employee.CompanyBranchId,
+                    DepartmentId = employee.DepartmentId,
+                    DesignationId = employee.DesignationId,
+
+                };
+            }).ToList();
+
+            return employeeDetails;
+        }
+
+
+
+
+
+
+        //--------------------------------------------------------------------------------------------------------------------------------------------------------------
+        public List<BonusRule> BonusRuleList(Guid companyBranchId)
+        {
+            var result = (from br in _SD_NemoDbContext.BonusRules
+
+                          join cb in _SD_NemoDbContext.CompanyBranches
+                              on br.CompanyBranchID equals cb.Id into cbGroup
+                          from cb in cbGroup.DefaultIfEmpty() // Left join with CompanyBranch
+
+                          join mwc in _SD_NemoDbContext.MinimumWagesCategories
+                              on br.MinimumWagesCategoryId equals mwc.Id into mwcGroup
+                          from mwc in mwcGroup.DefaultIfEmpty() // Left join with MinimumWagesCategory
+
+                          join dept in _SD_NemoDbContext.Departments
+                              on br.DepartmentId equals dept.DepartmentId into deptGroup
+                          from dept in deptGroup.DefaultIfEmpty() // Left join with Department
+
+                          join des in _SD_NemoDbContext.Designations
+                              on br.DesignationId equals des.Id into desGroup
+                          from des in desGroup.DefaultIfEmpty() // Left join with Designation
+
+                          where br.CompanyBranchID == companyBranchId // Filter by BranchID
+
+
+                          select new BonusRule
+                          {
+                              Id = br.Id,
+                              BonusRuleLimit = br.BonusRuleLimit,
+                              CompanyBranchID = br.CompanyBranchID,
+                              CompanyBranch = cb != null ? new CompanyBranch
+                              {
+                                  Id = cb.Id,
+                                  CompanyBranchName = cb.CompanyBranchName
+                                  // Map properties of CompanyBranch if needed
+                              } : null,
+                              MinimumWagesCategoryId = br.MinimumWagesCategoryId,
+                              MinimumWagesCategory = mwc != null ? new MinimumWagesCategory
+                              {
+                                  Id = mwc.Id,
+                                  MinimumWagesCategoryName = mwc.MinimumWagesCategoryName
+                                  // Map properties of MinimumWagesCategory if needed
+                              } : null,
+                              DepartmentId = br.DepartmentId,
+                              Department = dept != null ? new Department
+                              {
+                                  DepartmentId = dept.DepartmentId,
+                                  DepartmentName = dept.DepartmentName
+                                  // Map properties of Department if needed
+                              } : null,
+                              DesignationId = br.DesignationId,
+                              Designation = des != null ? new Designation
+                              {
+                                  Id = des.Id,
+                                  DesignationName = des.DesignationName
+                                  // Map properties of Designation if needed
+                              } : null,
+                              Status = br.Status
+                          }).ToList();
+
+            return result;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }
