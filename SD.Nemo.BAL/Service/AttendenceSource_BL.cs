@@ -7,6 +7,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
@@ -32,16 +33,17 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddAttendenceAsync(AttendenceSourceDto attendenceDto)
         {
-           
+            Log.Information("Entering AddAttendenceAsync in Business Layer with data: {@AttendenceDto}", attendenceDto);
             var isDuplicate = await IsNameDuplicateAsync(attendenceDto.Name);
-
             if (isDuplicate)
             {
                 throw new InvalidOperationException(" name already exists.");
             }
-
             var attendence = _mapper.Map<AttendenceSource>(attendenceDto);
+            Log.Information("Entering AddAttendenceAsync in Database Layer with data: {@AttendenceDto}", attendence);
             await _attendence.AddAttendenceAsync(attendence);
+            Log.Information("Successfully added attendance entry to database: {@AttendenceEntity}", attendence);
+            Log.Information("Exiting AddAttendenceAsync in Business Layer with processed data: {@AttendenceDto}", attendenceDto);
         }
 
 
@@ -67,10 +69,17 @@ namespace SD.Nemo.BAL.Service
             }
             return _mapper.Map<AttendenceSourceDto>(attendence);
         }
+
+
         public async Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync()
         {
+            Log.Information("Entering GetAttendencesAsync method in Business Layer");
+            Log.Information("Attempting to fetch GetAttendencesAsync data from the databaselayer...");
             var attendences = await _attendence.GetAttendencesAsync();
             var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourceDto>>(attendences);
+            Log.Information("Successfully fetched {AttendanceCount} attendances from databaselayer", attendences.Count());
+            Log.Information("Exiting GetAttendencesAsync in Business Layer with processed data: {@AttendenceDtos}", attendenceDtos);
+
             return attendenceDtos;
         }
         public async Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto)

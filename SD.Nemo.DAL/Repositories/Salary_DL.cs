@@ -4,6 +4,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -152,17 +153,17 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month)
         {
-
+            Log.Information("Entering SalaryByEmployeeIdandMonth  in DAl from the database.");
             var Salarydto = await _SD_NemoDbContext.Salaries
                  .AsNoTracking() // Apply AsNoTracking here
                  .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
                 .Include(Sd => Sd.SalaryDetails)
                 .Include(Sl => Sl.SalaryLoanRecoveries)
-
                 .FirstOrDefaultAsync(T => T.EmployeeId == guidEmployeeId && T.Month == month);
+            Log.Information("Successfully retrieved salary data for EmployeeId: {EmployeeId} and Month: {Month}.", guidEmployeeId, month);
+            Log.Information("Exiting SalaryByEmployeeIdandMonth in DAL");
             return Salarydto;
-
         }
 
 
@@ -215,18 +216,24 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteSalary(Guid guidSalaryId)
         {
+
+            Log.Information("Enter DeleteSalary with SalaryID: {SalaryID}", guidSalaryId);
             var SalaryToDelet = await _SD_NemoDbContext.Salaries.FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
             var result = _SD_NemoDbContext.Salaries.Remove(SalaryToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+            Log.Information("Successfully deleted Salary for SalaryID: {SalaryID}", guidSalaryId);
             return true;
         }
 
 
         public async Task<bool> DeleteEmployeeLoanRecoverySalary(Guid EmployeeLoanRecoveryId)
         {
+            Log.Information("Enter DeleteEmployeeLoanRecoverySalary with EmployeeLoanRecoveryId: {EmployeeLoanRecoveryId}", EmployeeLoanRecoveryId);
             var EmployeeLoanRecoveryToDelet = await _SD_NemoDbContext.EmployeeLoanRecoveries.FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == EmployeeLoanRecoveryId);
             var result = _SD_NemoDbContext.EmployeeLoanRecoveries.Remove(EmployeeLoanRecoveryToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+            Log.Information("Successfully deleted EmployeeLoanRecovery for EmployeeLoanRecoveryId: {EmployeeLoanRecoveryId}", EmployeeLoanRecoveryId);
+            Log.Information("Exit DeleteEmployeeLoanRecoverySalary with EmployeeLoanRecoveryId: {EmployeeLoanRecoveryId}", EmployeeLoanRecoveryId);
             return true;
         }
 
@@ -357,15 +364,20 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Salary> CreateBulkSalary(Salary salary)
         {
+            Log.Information("Entering CreateBulkSalary  in DAl from the database.");
             var result = await _SD_NemoDbContext.AddAsync(salary);
             _SD_NemoDbContext.SaveChanges();
+            Log.Information("Exiting CreateBulkSalary in DAL", result);
+
             return salary;
         }
 
         public async Task<SalaryDetail> CreateSalaryDetail(SalaryDetail salaryDetails)
         {
-                var result = await _SD_NemoDbContext.AddAsync(salaryDetails);
+            Log.Information("Entering CreateSalaryDetail  in DAl from the database.");
+            var result = await _SD_NemoDbContext.AddAsync(salaryDetails);
                 _SD_NemoDbContext.SaveChanges();
+            Log.Information("Exiting CreateSalaryDetail in DAL", result);
 
             return salaryDetails;
         }
@@ -373,8 +385,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<SalaryLoanRecovery> CreateBulkSalaryLoanRecovery(SalaryLoanRecovery salaryLoanRecoveries)
         {
-                var result = await _SD_NemoDbContext.AddAsync(salaryLoanRecoveries);
+            Log.Information("Entering CreateBulkSalaryLoanRecovery  in DAl from the database.");
+
+            var result = await _SD_NemoDbContext.AddAsync(salaryLoanRecoveries);
                 _SD_NemoDbContext.SaveChanges();
+            Log.Information("Exiting CreateBulkSalaryLoanRecovery in DAL", result);
 
             return salaryLoanRecoveries;
         }
@@ -382,9 +397,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanRecovery> CreateBulkEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecoveries)
         {
-                var result = await _SD_NemoDbContext.AddAsync(employeeLoanRecoveries);
+            Log.Information("Entering CreateBulkEmployeeLoanRecovery  in DAl from the database.");
+            var result = await _SD_NemoDbContext.AddAsync(employeeLoanRecoveries);
                 _SD_NemoDbContext.SaveChanges();
 
+            Log.Information("Exiting CreateBulkEmployeeLoanRecovery in DAL", result);
             return employeeLoanRecoveries;
         }
 
@@ -393,14 +410,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID)
         {
-
+            Log.Information("Entering LoanPaymentAndDueList  in DAl from the database.");
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
                  .Include(Eb => Eb.EmployeeBasicDetail)
                 .Include(E => E.EmployeeLoanDues)
                  .Include(L => L.Loan)
 
                 .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
-
+            Log.Information("Exiting GetAttendencesAsync in DAL", employeeLoanDue);
             return employeeLoanDue;
 
         }

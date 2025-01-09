@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using Serilog;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -146,8 +147,11 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreateBulkSalary")]
         public async Task<IActionResult> CreateBulkSalary([FromBody] SalaryBulkDto obj_SalaryBulkDto)
         {
+            Log.Verbose("Entering CreateBulkSalary in Controller with request: {@SalaryBulkDto}", obj_SalaryBulkDto);
+
             if (obj_SalaryBulkDto == null || !ModelState.IsValid)
                 return BadRequest();
+            Log.Information("Entering _Salary_BL.CreateBulkSalary ", obj_SalaryBulkDto);
             var result = await _Salary_BL.CreateBulkSalary(obj_SalaryBulkDto);
 
 
@@ -156,6 +160,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
                 return BadRequest(new SalaryResponse { Errors = result.Errors });
             }
+            Log.Information("Successfully added attendance in Business Layer for: {@SalaryBulkDto}", obj_SalaryBulkDto);
+            Log.Information("Exiting AddAttendence in Controller with created details: {@SalaryBulkDto}", obj_SalaryBulkDto);
 
             return StatusCode(200);
 

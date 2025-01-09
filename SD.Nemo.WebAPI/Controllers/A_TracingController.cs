@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Serilog.Events;
 using Serilog;
+using System.Text;
 
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -36,14 +37,22 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 _isTracingEnabled = true;
                 Log.Logger = new LoggerConfiguration()
-                     .MinimumLevel.Error()
-                    .MinimumLevel.Verbose()
-                    //.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                      .MinimumLevel.Verbose()
+                       .Filter.ByExcluding(logEvent =>
+                       logEvent.Level == LogEventLevel.Debug 
+                         )
+                        .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Model.Validation", LogEventLevel.Error)
                     .Enrich.FromLogContext()
-                    .WriteTo.File(Path.Combine(logDirectoryPath, "myapp.txt"), rollingInterval: RollingInterval.Minute)
+                    //.WriteTo.File(Path.Combine(logDirectoryPath, "myapp.txt"), rollingInterval: RollingInterval.Minute)
+                    .WriteTo.File(
+                        path: GetFilePath(logDirectoryPath), 
+                        rollingInterval: RollingInterval.Infinite, 
+                        retainedFileCountLimit: 10
+                    )
                     //.WriteTo.File(@"D:\Logs\myapp.txt", rollingInterval: RollingInterval.Minute)
-                    //.WriteTo.File("Logs/myapp.txt", rollingInterval: RollingInterval.Minute)
+
                     .CreateLogger();
+
                 return Ok(new { success = true, message = "Tracing enabled changed" });
             }
             else if (traceStatus == 0 && _isTracingEnabled)
@@ -90,6 +99,7 @@ namespace SD.Nemo.WebAPI.Controllers
                         ?? Directory.GetParent(_env.ContentRootPath)?.FullName
                         ?? _env.ContentRootPath;
                 string logDirectoryPath = Path.Combine(parentDirectory, "Trace");
+
                 if (!Directory.Exists(logDirectoryPath))
                 {
                     return NotFound("Log directory not found.");
@@ -118,5 +128,15 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
+
+        private static string GetFilePath(string logDirectoryPath)
+        {
+            var currentTime = DateTime.Now;
+            var roundedTime = new DateTime(currentTime.Year, currentTime.Month, currentTime.Day,
+                              currentTime.Hour, (currentTime.Minute / 15) * 15, 0);
+
+            return Path.Combine(logDirectoryPath, $"myapp-{roundedTime:yyyyMMdd-HHmm}.txt");
+        }
+      
     }
 }

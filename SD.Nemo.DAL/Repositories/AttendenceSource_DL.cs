@@ -3,8 +3,10 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,15 +23,19 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        
         public async Task AddAttendenceAsync(AttendenceSource attendence)
         {
+            Log.Information("Entering AddAttendenceAsync in DAL: {@AttendenceSource}", attendence);
             await _context.AttendenceSources.AddAsync(attendence);
             await _context.SaveChangesAsync();
+            Log.Information("Exiting AddAttendenceAsync in DAL", attendence);
+
         }
+
 
         public async Task<AttendenceSource> GetByNameAsync(string name)
         {
+           
             var unique= await _context.AttendenceSources
                 .FirstOrDefaultAsync(a => a.Name == name);
             return unique;
@@ -47,12 +53,19 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<AttendenceSource> GetAttendenceByIdAsync(Guid id)
         {
-            return await _context.AttendenceSources.FindAsync(id);
+           
+            var data = await _context.AttendenceSources.FindAsync(id);          
+            return data;
         }
 
         public async Task<IEnumerable<AttendenceSource>> GetAttendencesAsync()
         {
-            return await _context.AttendenceSources.ToListAsync();
+            
+            Log.Information("Entering GetAttendencesAsync  in DAl from the database.");
+            var data = await _context.AttendenceSources.ToListAsync();
+            Log.Information("Successfully retrieved {Count} data from repository.", data.Count());
+            Log.Information("Exiting GetAttendencesAsync in DAL", data);
+            return data;    
         }
 
         public async Task UpdateAttendenceAsync(AttendenceSource attendence)
@@ -106,38 +119,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-        //public async Task<List<EmployeeBasicDetails>> GetEmployeesByManagerIdAsync(Guid managerId)
-        //{
-        //    // Manager ka record fetch kar rahe hain
-        //    var manager = await _context.EmployeeBasicDetails
-        //                    .Where(e => e.EmployeeId == managerId)
-        //                    .FirstOrDefaultAsync();
-
-        //    if (manager == null)
-        //    {
-        //        // Agar manager ka record nahi mila
-        //        throw new Exception("Manager not found");
-        //    }
-
-        //    // Manager ke under employees ko fetch kar rahe hain
-        //    var employeesUnderManager = await _context.EmployeeBasicDetails
-        //        .Where(e => e.ManagerId == managerId)
-        //        .ToListAsync();
-
-        //    // Agar chahiye to manager ko employees ke list mein add kar sakte hain
-        //    employeesUnderManager.Add(manager);
-
-        //    return employeesUnderManager;
-        //}
-
-
-
-        //////// Holiday Master  
-
-
-      
-
         public async Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
         {
             return await _context.EmployeeMovements
@@ -159,10 +140,7 @@ namespace SD.Nemo.DAL.Repositories
         //        .ToListAsync();
         //}
 
-
-
-
-
+        //////// Holiday Master  
         public async Task AddholidayMaster(HolidayMaster master)
         {
             await _context.HolidayMasters.AddAsync(master);
@@ -250,10 +228,10 @@ namespace SD.Nemo.DAL.Repositories
 
 
         public async Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync()
-        {
+        {    
             var leave = await _context.LeaveTypeMasters
                 .Include(em => em.EmployeeBasicDetails)
-                .ToListAsync();
+                .ToListAsync();           
             return leave;
         }
 
