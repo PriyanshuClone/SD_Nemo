@@ -129,6 +129,18 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
+        public List<MenuRoleMapping> MenuMasterRoleMappingListbyRoleID(Guid RoleId)
+        {
+           
+            var result = _SD_NemoDbContext.MenuRoleMappings.Include(r => r.MenuMaster).Include(r => r.RoleMaster)
+                .Where(x => x.RoleID == RoleId).ToList();
+            return result;
+
+
+        }
+
+
+
         public async Task<MenuRoleMapping> MenuMasterRoleMappingById(Guid MenuRoleMappingId)
         {
 
