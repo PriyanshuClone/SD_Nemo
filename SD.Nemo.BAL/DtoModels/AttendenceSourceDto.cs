@@ -11,14 +11,14 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid SourceID { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; }
 
 
-        [Required]
+        [Required(ErrorMessage = "Type is required.")]
         public string Type { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Location is required.")]
         public string Location { get; set; }
     }
 }

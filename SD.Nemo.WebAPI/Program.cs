@@ -24,6 +24,9 @@ using Microsoft.Extensions.DependencyInjection;
 using SD.Nemo.WebAPI.Global_handling;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Data.SqlClient;
+using System.Text.RegularExpressions;
+using ServiceStack.Text;
 
 
 namespace SD.Nemo.WebAPI
@@ -72,28 +75,42 @@ namespace SD.Nemo.WebAPI
                 mc.AddProfile(new MappingProfile());
             });
 
-            //builder.Host.UseSerilog();
-            //Log.Logger = new LoggerConfiguration()
-            //     .MinimumLevel.Information()
-            //     .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-            //     .Enrich.FromLogContext()
-            //     .CreateLogger();
-            // Applying Serilog as the  logging providers for the application
 
 
-         
+
+            void CleanupOldLogs(string logDirectoryPath, int retentionDays)
+            {
+                var logFiles = Directory.GetFiles(logDirectoryPath, "*.txt"); 
+                foreach (var file in logFiles)
+                {
+                    var creationDate = File.GetCreationTime(file); 
+                    if ((DateTime.Now - creationDate).TotalDays > retentionDays) 
+                    {
+                        File.Delete(file); 
+                    }
+                }
+            }
+
+
+
+            string parentDirectory = Directory.GetParent(Directory.GetCurrentDirectory()).Parent.FullName;
+            string logDirectoryPath = Path.Combine(parentDirectory, "logs");
+            if (!Directory.Exists(logDirectoryPath))
+            {
+                Directory.CreateDirectory(logDirectoryPath);
+            }
 
             Log.Logger = new LoggerConfiguration()
-             .MinimumLevel.Error()
-             .MinimumLevel.Information()
-             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-             .Enrich.FromLogContext()
-             .CreateLogger();
-            // Applying Serilog as the  logging providers for the application
+               .MinimumLevel.Information()
+               .WriteTo.Console()
+              .WriteTo.File(Path.Combine(logDirectoryPath, "log-.txt"),rollingInterval: RollingInterval.Minute)
+              .Filter.ByExcluding(logEvent => logEvent.Level == Serilog.Events.LogEventLevel.Warning)
+                .CreateLogger();
+            Log.Information("Application has started");
+            CleanupOldLogs(logDirectoryPath, 5);
             builder.Host.UseSerilog();
 
-
-            
+  
 
             IMapper mapper = mappingConfig.CreateMapper();
 
@@ -352,7 +369,8 @@ namespace SD.Nemo.WebAPI
             app.UseAuthorization();
             app.UseMiddleware<RequestLoggingMiddleware>();
             app.UseMiddleware<ExceptionMiddleware>();
-          
+
+
             // Enable compression globally
             app.UseResponseCompression();
 
@@ -384,6 +402,7 @@ namespace SD.Nemo.WebAPI
 
             // custom jwt auth middleware
             app.UseMiddleware<JwtMiddleware>();
+
 
             app.MapControllers();
 

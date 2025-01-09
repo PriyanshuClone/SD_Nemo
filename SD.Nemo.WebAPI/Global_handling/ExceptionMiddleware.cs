@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Serilog;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 
@@ -20,6 +21,7 @@ namespace SD.Nemo.WebAPI.Global_handling
         {
             try
             {
+
                 await _next(httpContext);
             }
             catch (Exception ex)
@@ -27,7 +29,6 @@ namespace SD.Nemo.WebAPI.Global_handling
                 await HandleExceptionAsync(httpContext, ex);
             }
         }
-
         private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             context.Response.ContentType = "application/json";
@@ -45,9 +46,9 @@ namespace SD.Nemo.WebAPI.Global_handling
             }
             HttpStatusCode statusCode = HttpStatusCode.InternalServerError;
             
-            string detailedError = exception.Message; 
+            string detailedError = exception.Message;
+  //Global_handling ---Atul--
 
-           
             if (exception.InnerException != null)
             {
                 detailedError = exception.InnerException.Message;
@@ -87,6 +88,7 @@ namespace SD.Nemo.WebAPI.Global_handling
                             ErrorType = "DuplicatePrimaryKey",
                             Source = sqlEx.Source
                         };
+                        Log.Error(sqlEx, "Duplicate primary key error in {Controller}/{Action}", controllerName, actionName);
                     }
                     else if (sqlEx.Number == 547) 
                     {
@@ -100,6 +102,7 @@ namespace SD.Nemo.WebAPI.Global_handling
                             ErrorType = "ForeignKeyViolation",
                             Source = sqlEx.Source
                         };
+                        Log.Error(sqlEx, "Foreign key violation in {Controller}/{Action}", controllerName, actionName);
                     }
                     else
                     {
@@ -113,28 +116,39 @@ namespace SD.Nemo.WebAPI.Global_handling
                             ErrorType = "SqlException",
                             Source = sqlEx.Source
                         };
+                        Log.Error(sqlEx, "Database error in {Controller}/{Action}", controllerName, actionName);
                     }
                     break;
 
                 case DbUpdateException dbEx:
                     statusCode = HttpStatusCode.BadRequest;
                     errorResponse = new { Message = "Error while updating the database.", DetailedError = dbEx.InnerException?.Message ?? dbEx.Message, Controller = controllerName, Action = actionName, ErrorType = "DbUpdateException", Source = dbEx.Source };
+                    Log.Error(dbEx, "Database update error in {Controller}/{Action}", controllerName, actionName);
                     break;
                 case TimeoutException timeoutEx:
                     statusCode = HttpStatusCode.RequestTimeout;
                     errorResponse = new { Message = "The request timed out. Please try again later.", DetailedError = timeoutEx.Message, Controller = controllerName, Action = actionName, ErrorType = "TimeoutException", Source = timeoutEx.Source };
+                    Log.Fatal(timeoutEx, "Timeout error in {Controller}/{Action}", controllerName, actionName);
                     break;
                 case ApplicationException appEx:
                     statusCode = HttpStatusCode.BadRequest;
                     errorResponse = new { Message = "Application validation error.", DetailedError = appEx.Message, Controller = controllerName, Action = actionName, ErrorType = "ApplicationException", Source = appEx.Source };
+                    Log.Warning(appEx, "Application error in {Controller}/{Action}", controllerName, actionName);
                     break;
                 case KeyNotFoundException keyNotFoundEx:
                     statusCode = HttpStatusCode.NotFound;
                     errorResponse = new { Message = "The requested data was not found.", DetailedError = keyNotFoundEx.Message, Controller = controllerName, Action = actionName, ErrorType = "KeyNotFoundException", Source = keyNotFoundEx.Source };
+                    
                     break;
+
                 case NullReferenceException nullEx:
                     statusCode = HttpStatusCode.BadRequest;
                     errorResponse = new { Message = "A required data is missing or null.", DetailedError = nullEx.Message, Controller = controllerName, Action = actionName, ErrorType = "NullReferenceException", Source = nullEx.Source };
+                    break;
+
+
+                default:
+                    Log.Error(exception, "Unhandled exception in {Controller}/{Action}", controllerName, actionName);
                     break;
             }
 

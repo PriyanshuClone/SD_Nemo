@@ -6,6 +6,7 @@ using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using Serilog;
 using static SD.Nemo.BAL.Service.AttendenceSource_BL;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -26,65 +27,87 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {
+            Log.Verbose("Entering AddAttendence in Controller with request: {@RequestDto}", attendenceDto);
             if (attendenceDto == null)
             {
                 return BadRequest("Attendance data is null.");
             }
-
+            Log.Information("Checking for duplicate name: {Name}", attendenceDto.Name);
             var isDuplicate = await _attendenceSource_BL.IsNameDuplicateAsync(attendenceDto.Name);
             if (isDuplicate)
             {
+                Log.Error("Duplicate entry detected for name: {Name}.", attendenceDto.Name);
                 return Conflict(new { message = " name already exists." });
             }
-            
-             await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
-           
+
+            Log.Information("Entering _attendenceSource_BL:AddAttendenceAsyn ", attendenceDto);
+            await _attendenceSource_BL.AddAttendenceAsync(attendenceDto);
+
+            Log.Information("Successfully added attendance in Business Layer for: {@AttendenceDto}", attendenceDto);
+            Log.Information("Exiting AddAttendence in Controller with created details: {@AttendenceDto}", attendenceDto);
             return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
         }
+
+
+
+
+
 
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
+            Log.Information("Entering GetAttendences in controller .");
             var attendences = await _attendenceSource_BL.GetAttendencesAsync();
             if (attendences == null || !attendences.Any())
             {
                 throw new KeyNotFoundException("No records found.");
             }
-
+            Log.Information("Successfully retrieved {Count} leave records from API.");
+            Log.Information("Exiting GetAttendences controller method with result: {@Masters}", attendences);
             return Ok(attendences);
+
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<AttendenceSourceDto>> GetAttendenceById(Guid id)
         {
+            Log.Verbose("Entering GetAttendenceById in Controller with request:  {Id}", id);
             var attendence = await _attendenceSource_BL.GetAttendenceByIdAsync(id);
             if (attendence == null)
             {
+                Log.Warning("No record found for SourceID: {Id}", id);
                 return NotFound();
             }
-
+            Log.Information("Successfully controller found record: {@Attendence}", attendence);
             return Ok(attendence);
         }
+
+
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
+            Log.Verbose("Entering UpdateAttendence with request: {@RequestDto}", attendenceDto);
             if (id != attendenceDto.SourceID)
             {
                 return BadRequest();
             }
-
             await _attendenceSource_BL.UpdateAttendenceAsync(id, attendenceDto);
+            Log.Information("Successfully found record: {@Attendence}", attendenceDto);
+
             return NoContent();
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAttendence(Guid id)
         {
+            Log.Verbose("Querying database with SourceID: {Id}", id);
             await _attendenceSource_BL.DeleteAttendenceAsync(id);
+            Log.Information("Successfully found record: {@Attendence}", id);
             return NoContent();
         }
+
 
 
         ///////Employee movement Api controller 
@@ -138,9 +161,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
        
 
-
-
-
         //GetEmployeeRegisterMovements
 
         [HttpGet("GetEmployeeRegisterMovements")]
@@ -149,9 +169,9 @@ namespace SD.Nemo.WebAPI.Controllers
             
                 List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister();
                 if (movements == null || movements.Count == 0)
-                {
-                    return NotFound("No movements found.");
-                }
+                {                  
+                  throw new KeyNotFoundException("No  records found.");
+            }
                 return Ok(movements);
             }
             
@@ -179,14 +199,14 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<ActionResult<List<EmployeeMovement>>> GetEmployeeMovementsByManagerId(Guid managerId)
         {
             
-                var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementsByManagerIdAsync(managerId);
-                return Ok(employeeMovements); 
+            var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementsByManagerIdAsync(managerId);
+            if (employeeMovements == null || !employeeMovements.Any())
+            {
+                throw new KeyNotFoundException("No employee movement records found.");
+            }
+            return Ok(employeeMovements); 
             
         }
-
-
-
-
 
         // Employee master
 
@@ -205,6 +225,11 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster()
         {
             var master = await _attendenceSource_BL.GetAlHolidayMAsterAsync();
+            if (master == null || !master.Any())
+            {
+                //return NotFound("No employee movement records found.");
+                throw new KeyNotFoundException("No  records found.");
+            }
             return Ok(master);
         }
 
@@ -214,7 +239,8 @@ namespace SD.Nemo.WebAPI.Controllers
             var master = await _attendenceSource_BL.GetAllmasterbyid(id);
             if (master == null)
             {
-                return NotFound();
+                //return NotFound("No employee movement records found.");
+                throw new KeyNotFoundException("No  records found.");
             }
 
             return Ok(master);
@@ -256,6 +282,10 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetRegularizationTypeMaster()
         {
             var regularizationTypes = await _attendenceSource_BL.GetRegularizationTypeMaster();
+            if (regularizationTypes == null || !regularizationTypes.Any())
+            {
+                throw new KeyNotFoundException("No  records found.");
+            }
             return Ok(regularizationTypes);
         }
 
@@ -337,21 +367,32 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpPost("CreateLeaveMaster")]
         public async Task<IActionResult> CreateLeaveMasterAsync([FromBody] Leavemasterdto dto)
-        {         
-                await _attendenceSource_BL.AddLeaveMasterAsync(dto);
-                return Ok(dto);            
+        {
+            Log.Verbose("Entering CreateLeaveMasterAsync with request: {@RequestDto}", dto);
+            await _attendenceSource_BL.AddLeaveMasterAsync(dto);
+            Log.Information("Successfully created leave master with details: {@CreatedDto}", dto);
+            return Ok(dto);            
         }
 
+  
         [HttpGet("GetAllLeaveMaster")]
         public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
         {
+            Log.Verbose("Entering GetAllLeaveMasterAsync controller method.");
+
             var setups = await _attendenceSource_BL.GetAllLeaveMasterAsync();
+
             if (setups == null || !setups.Any())
-            {               
-                throw new KeyNotFoundException("No  records found.");
+            {
+                Log.Warning("No records found in GetAllLeaveMasterAsync.");
+                throw new KeyNotFoundException("No records found.");
             }
+            Log.Information("Successfully retrieved {Count} leave records from API.");
+            Log.Verbose("Exiting GetAllLeaveMasterAsync controller method with result: {@Masters}", setups);
+
             return Ok(setups);
         }
+
 
 
         [HttpGet("(GetAllLeaveMasterbyid)")]
