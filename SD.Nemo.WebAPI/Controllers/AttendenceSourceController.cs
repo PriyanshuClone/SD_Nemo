@@ -27,7 +27,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {
-            Log.Verbose("Entering AddAttendence in Controller with request: {@RequestDto}", attendenceDto);
+            Log.Information("Entering AddAttendence in Controller with request: {@RequestDto}", attendenceDto);
             if (attendenceDto == null)
             {
                 return BadRequest("Attendance data is null.");

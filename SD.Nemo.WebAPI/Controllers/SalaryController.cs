@@ -147,7 +147,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreateBulkSalary")]
         public async Task<IActionResult> CreateBulkSalary([FromBody] SalaryBulkDto obj_SalaryBulkDto)
         {
-            Log.Verbose("Entering CreateBulkSalary in Controller with request: {@SalaryBulkDto}", obj_SalaryBulkDto);
+            Log.Information("Entering CreateBulkSalary in Controller with request: {@SalaryBulkDto}", obj_SalaryBulkDto);
 
             if (obj_SalaryBulkDto == null || !ModelState.IsValid)
                 return BadRequest();

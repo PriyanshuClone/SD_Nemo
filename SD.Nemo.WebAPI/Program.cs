@@ -103,7 +103,7 @@ namespace SD.Nemo.WebAPI
             Log.Logger = new LoggerConfiguration()
                .MinimumLevel.Information()
                .WriteTo.Console()
-              .WriteTo.File(Path.Combine(logDirectoryPath, "log-.txt"),rollingInterval: RollingInterval.Minute)
+              .WriteTo.File(Path.Combine(logDirectoryPath, "log-.txt"),rollingInterval: RollingInterval.Day)
               .Filter.ByExcluding(logEvent => logEvent.Level == Serilog.Events.LogEventLevel.Warning)
                 .CreateLogger();
             Log.Information("Application has started");
