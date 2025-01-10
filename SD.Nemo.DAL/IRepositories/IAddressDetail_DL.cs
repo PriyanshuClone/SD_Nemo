@@ -12,7 +12,7 @@ namespace SD.Nemo.DAL.IRepositories
     {
 
         Task<AddressDetail> CreateAddressDetail(AddressDetail tblAddressDetail);
-        List<AddressDetail> AddressDetailList();
+        List<AddressDetail> AddressDetailList(Guid guidEmployeeId);
         Task<AddressDetail> AddressDetailById(Guid guidAddressId);
 
         Task<AddressDetail> AddressDetailUpdate(AddressDetail tblAddressDetail);

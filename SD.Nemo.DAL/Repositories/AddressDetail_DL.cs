@@ -26,11 +26,17 @@ namespace SD.Nemo.DAL.Repositories
             return tblAddressDetail;
         }
 
-        public List<AddressDetail> AddressDetailList()
+        //public List<AddressDetail> AddressDetailList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.AddressDetails.Include(C => C.Country).Include(S => S.State).Include(t => t.City)
+        //        .ToList();
+        //}
+        public List<AddressDetail> AddressDetailList(Guid guidEmployeeId)
         {
-            var result = _SD_NemoDbContext;
-            return result.AddressDetails.Include(C=>C.Country).Include(S=>S.State).Include(t=>t.City)
-                .ToList();
+            var companyBranchaddress = _SD_NemoDbContext.AddressDetails.Include(C => C.Country).Include(S => S.State).Include(t => t.City)
+                .Where(x => x.EmployeeId == guidEmployeeId).ToList();
+            return companyBranchaddress;
         }
 
         public async Task<AddressDetail> AddressDetailById(Guid guidAddressId)
