@@ -36,14 +36,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("AddressDetailList")]
-        public List<AddressDetailRequestDto> AddressDetailList()
+        public List<AddressDetaillFieldResponseDto> AddressDetailList()
         {
             return _AddressDetail_BL.AddressDetailList();
         }
 
         [HttpGet("AddressDetailById")]
 
-        public async Task<ActionResult<AddressDetailRequestDto>> AddressDetailById(Guid guidAddressId)
+        public async Task<ActionResult<AddressDetaillFieldResponseDto>> AddressDetailById(Guid guidAddressId)
         {
             var addressDetailRequestDto = await _AddressDetail_BL.AddressDetailById(guidAddressId);
             if (addressDetailRequestDto == null)
