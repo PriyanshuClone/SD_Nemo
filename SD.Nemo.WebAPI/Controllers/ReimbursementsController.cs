@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using Serilog;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -237,19 +238,30 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreateReimbursementRequest")]
         public async Task<IActionResult> CreateReimbursementRequest([FromBody] ReimbursementRequestDto reimburshmentLimitsDto)
         {
+            Log.Information("Entering  CreateReimbursementRequest with Request:{ReimbursementRequestDto}", reimburshmentLimitsDto);
             if (reimburshmentLimitsDto == null || !ModelState.IsValid)
             {
+                Log.Error("Invalid input provided for CreateReimbursementRequest. Request: {@ReimbursementRequestDto}, ModelState: {@ModelState}", reimburshmentLimitsDto, ModelState);
                 return BadRequest(ModelState);
+               
             }
+            Log.Information("Entering _reimbursements_BL.CreateReimbursementRequest:{reimburshmentLimitsDto}", reimburshmentLimitsDto);
             var result = await _reimbursements_BL.CreateReimbursementRequest(reimburshmentLimitsDto);
 
             if (!result.IsSuccessfulTblEmployeeReimbursement)
             {
+                Log.Error("Failed to create reimbursement request. Errors: {@Errors}", result.Errors);
                 return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
             }
-
+            Log.Information("Successfully CreateReimbursementRequest in Business Layer for: {@ReimbursementRequestDto}", reimburshmentLimitsDto);
+            Log.Information("Exiting CreateReimbursementRequest in Controller with created details: {@ReimbursementRequestDto}", reimburshmentLimitsDto);
             return StatusCode(200);
         }
+
+
+
+
+
 
         [HttpGet("GetReimbursementRequest")]
         public List<ReimbursementRequestFieldDto> GetReimbursementRequest()

@@ -5,6 +5,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -22,8 +23,11 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<PayHead> CreatePayHead(PayHead payHead)
         {
+            Log.Information("Entering CreatePayHead  in DAl from the database.", payHead);
             var result = await _SD_NemoDbContext.AddAsync(payHead);
             _SD_NemoDbContext.SaveChanges();
+            Log.Information("Entering CreatePayHead  in DAl from the database.", result);
+
             return payHead;
         }
 
@@ -178,8 +182,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<PayHeadTemplate> CreatePayHeadTemplateCommon(PayHeadTemplate payHeadTemplate)
         {
+            Log.Information("Entering CreatePayHeadTemplateCommon in DatabaseLayer:{PayHeadTemplate}", payHeadTemplate);
             var result = await _SD_NemoDbContext.AddAsync(payHeadTemplate);
             _SD_NemoDbContext.SaveChanges();
+            Log.Information("exiting CreatePayHeadTemplateCommon in DatabaseLayer:{PayHeadTemplate}", payHeadTemplate );
             return payHeadTemplate;
         }
 
@@ -593,8 +599,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
         {
+            Log.Information("Entering  CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
             var result = await _SD_NemoDbContext.AddAsync(employeeCtc);
             await _SD_NemoDbContext.SaveChangesAsync();
+            Log.Information("Exiting CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
+
             return employeeCtc;
         }
 

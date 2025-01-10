@@ -4,6 +4,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Immutable;
 
@@ -22,14 +23,15 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreatePayHead")]
         public async Task<IActionResult> CreatePayHead([FromBody] PayHeadDto obj_PayHeadDto)
         {
+            Log.Information("Entering CreatePayHead in Controller with Request:{PayHeadDto}", obj_PayHeadDto);
             if (obj_PayHeadDto == null || !ModelState.IsValid)
                 return BadRequest();
+            Log.Information("Entering  _PayRoll_BL.CreatePayHead :{PayHeadDto}",obj_PayHeadDto);
             var result = await _PayRoll_BL.CreatePayHead(obj_PayHeadDto);
-
 
             if (!result.IsSuccessfulPayHead)
             {
-
+                Log.Error("CreatePayHead failed. Errors: {@Errors}", result.Errors);
                 return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
             }
 
@@ -162,17 +164,20 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreatePayHeadTemplateCommon")]
         public async Task<IActionResult> CreatePayHeadTemplateCommon([FromBody] PayHeadTemplateCommonDto obj_PayHeadTemplateCommanDto)
         {
+            Log.Information("Entering CreatePayHeadTemplateCommon in Controller with request: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
             if (obj_PayHeadTemplateCommanDto == null || !ModelState.IsValid)
                 return BadRequest();
+            Log.Information("Entering _PayRoll_BL.CreatePayHeadTemplateCommon ", obj_PayHeadTemplateCommanDto);
             var result = await _PayRoll_BL.CreatePayHeadTemplateCommon(obj_PayHeadTemplateCommanDto);
-
 
             if (!result.IsSuccessPayHeadTemplate)
             {
-
+                Log.Error("CreatePayHeadTemplateCommon failed. Errors: {@Errors}", result.Errors);
                 return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
             }
 
+            Log.Information("Successfully CreatePayHeadTemplateCommon in Business Layer for: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
+            Log.Information("Exiting CreatePayHeadTemplateCommon in Controller with created details: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
             return StatusCode(200);
 
         }
@@ -582,16 +587,21 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreateEmployeeCtcComman")]
         public async Task<IActionResult> CreateEmployeeCtcComman([FromBody] EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
+            Log.Information("Entering  CreateEmployeeCtcComman in controller with Request:{EmployeeCtcCommanDto}", obj_EmployeeCtcCommanDto);
             if (obj_EmployeeCtcCommanDto == null || !ModelState.IsValid)
                 return BadRequest();
+            Log.Information("Entering _PayRoll_BL.CreateEmployeeCtcComman with data: {@EmployeeCtcCommanDto}", obj_EmployeeCtcCommanDto);
             var result = await _PayRoll_BL.CreateEmployeeCtcComman(obj_EmployeeCtcCommanDto);
 
 
             if (!result.IsSuccessfulEmployeeCtc)
             {
-
+                Log.Error("Failed to create Employee CTC. Errors: {@Errors}", result.Errors);
                 return BadRequest(new EmployeeCtcResponseDto { Errors = result.Errors });
             }
+
+            Log.Information("Successfully created Employee CTC for: {@EmployeeCtcCommanDto}", obj_EmployeeCtcCommanDto);
+            Log.Information("Exiting CreateEmployeeCtcComman in Controller with created details: {@EmployeeCtcCommanDto}", obj_EmployeeCtcCommanDto);
 
             return StatusCode(200);
 
