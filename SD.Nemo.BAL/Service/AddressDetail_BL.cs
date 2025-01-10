@@ -42,17 +42,17 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<AddressDetailRequestDto> AddressDetailList()
+        public List<AddressDetaillFieldResponseDto> AddressDetailList()
         {
             List<AddressDetail> Addressfromdb = _AddressDetail_DL.AddressDetailList();
-            List<AddressDetailRequestDto> addressDetailRequestDto = _mapper.Map<List<AddressDetailRequestDto>>(Addressfromdb);
+            List<AddressDetaillFieldResponseDto> addressDetailRequestDto = _mapper.Map<List<AddressDetaillFieldResponseDto>>(Addressfromdb);
             return addressDetailRequestDto;
         }
 
-        public async Task<AddressDetailRequestDto> AddressDetailById(Guid guidAddressId)
+        public async Task<AddressDetaillFieldResponseDto> AddressDetailById(Guid guidAddressId)
         {
             var Addressrequest = await _AddressDetail_DL.AddressDetailById(guidAddressId);
-            AddressDetailRequestDto addressDetailRequestDto = _mapper.Map<AddressDetailRequestDto>(Addressrequest);
+            AddressDetaillFieldResponseDto addressDetailRequestDto = _mapper.Map<AddressDetaillFieldResponseDto>(Addressrequest);
             return addressDetailRequestDto;
         }
 

@@ -1,5 +1,8 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,11 +13,18 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid Id { get; set; }
 
-        public string AddressName { get; set; }
-        public Guid guidLocationId { get; set; }
-        public String AddressLine1 { get; set; }
-        public String AddressLine2 { get; set; }
-        public String AddressLine3 { get; set; }
-        public String PinCode { get; set; }
+        [Required]
+        public Guid EmployeeId { get; set; }
+      
+        public string? AddressLine { get; set; }
+        public string? PinCode { get; set; }
+
+        public Guid? CountryId { get; set; }
+
+        public Guid? StateId { get; set; }
+
+        public Guid? CityId { get; set; }
+
+        public int Status { get; set; }
     }
 }

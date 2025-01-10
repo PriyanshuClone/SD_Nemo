@@ -29,14 +29,16 @@ namespace SD.Nemo.DAL.Repositories
         public List<AddressDetail> AddressDetailList()
         {
             var result = _SD_NemoDbContext;
-            return result.AddressDetails.ToList();
+            return result.AddressDetails.Include(C=>C.Country).Include(S=>S.State).Include(t=>t.City)
+                .ToList();
         }
 
         public async Task<AddressDetail> AddressDetailById(Guid guidAddressId)
         {
 
-            var Address = await _SD_NemoDbContext.AddressDetails.FindAsync(guidAddressId);
-          
+            var Address = await _SD_NemoDbContext.AddressDetails.Include(C => C.Country).Include(S => S.State).Include(t => t.City)
+            .FirstOrDefaultAsync(x => x.Id == guidAddressId);
+
             return Address;
 
         }
