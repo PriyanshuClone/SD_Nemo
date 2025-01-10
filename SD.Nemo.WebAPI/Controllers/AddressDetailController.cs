@@ -36,9 +36,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("AddressDetailList")]
-        public List<AddressDetaillFieldResponseDto> AddressDetailList()
+        public List<AddressDetaillFieldResponseDto> AddressDetailList(Guid guidEmployeeId)
         {
-            return _AddressDetail_BL.AddressDetailList();
+            return _AddressDetail_BL.AddressDetailList(guidEmployeeId);
         }
 
         [HttpGet("AddressDetailById")]

@@ -42,9 +42,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<AddressDetaillFieldResponseDto> AddressDetailList()
+        public List<AddressDetaillFieldResponseDto> AddressDetailList(Guid guidEmployeeId)
         {
-            List<AddressDetail> Addressfromdb = _AddressDetail_DL.AddressDetailList();
+            List<AddressDetail> Addressfromdb = _AddressDetail_DL.AddressDetailList(guidEmployeeId);
             List<AddressDetaillFieldResponseDto> addressDetailRequestDto = _mapper.Map<List<AddressDetaillFieldResponseDto>>(Addressfromdb);
             return addressDetailRequestDto;
         }

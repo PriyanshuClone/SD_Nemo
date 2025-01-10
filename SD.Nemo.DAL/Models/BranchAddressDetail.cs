@@ -17,10 +17,23 @@ namespace SD.Nemo.DAL.Models
         public Guid Id { get; set; }
 
         [Required]
-        public string? CountryName { get; set; }
       
-        public string? State { get; set; }
-        public string? City { get; set; }
+
+        public Guid? CountryId { get; set; }
+
+        [ForeignKey(nameof(CountryId))]
+        public virtual Location Country { get; set; }
+
+        public Guid? StateId { get; set; }
+
+        [ForeignKey(nameof(StateId))]
+        public virtual Location State { get; set; }
+
+        public Guid? CityId { get; set; }
+
+        [ForeignKey(nameof(CityId))]
+        public virtual Location City { get; set; }
+
         public string? AddressLine { get; set; }
         public string? PinCode { get; set; }
 

@@ -158,8 +158,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<BranchAddressDetail> CompanyBranchAddressListByBranchid(Guid BranchId)
         {
-            var companyBranchaddress = _SD_NemoDbContext.BranchAddressDetails.Where(x => x.CompanyBranchId == BranchId).ToList();
-            //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
+            var companyBranchaddress = _SD_NemoDbContext.BranchAddressDetails.Include(C=>C.Country).Include(S=>S.State).Include(t=>t.City)
+                .Where(x => x.CompanyBranchId == BranchId).ToList();
             return companyBranchaddress;
         }
 

@@ -13,10 +13,13 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid Id { get; set; }
 
         [Required]
-        public string? CountryName { get; set; }
+   
+        public Guid? CountryId { get; set; }
 
-        public string? State { get; set; }
-        public string? City { get; set; }
+        public Guid? StateId { get; set; }
+
+        public Guid? CityId { get; set; }
+
         public string? AddressLine { get; set; }
         public string? PinCode { get; set; }
 

@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.IService
     {
         Task<AddressDetailResponseDto> CreateAddressDetail(AddressDetailRequestDto UserForAddressDetail);
 
-        List<AddressDetaillFieldResponseDto> AddressDetailList();
+        List<AddressDetaillFieldResponseDto> AddressDetailList(Guid guidEmployeeId);
 
         Task<AddressDetaillFieldResponseDto> AddressDetailById(Guid guidAddressId);
 
