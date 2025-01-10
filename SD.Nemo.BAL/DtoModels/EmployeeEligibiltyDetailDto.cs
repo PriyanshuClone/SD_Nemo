@@ -18,11 +18,11 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? BonusRatePercentage { get; set; }
 
         public Guid EmployeeId { get; set; }
-       
 
-        public Guid BonusParameterId { get; set; }
-      
-        public Guid? BonusRuleRateId { get; set; }
+
+        public Guid BonusRuleId { get; set; }
+       
+        public Guid UtilityFinancialYearId { get; set; }
        
 
 

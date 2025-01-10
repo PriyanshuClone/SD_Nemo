@@ -3390,14 +3390,10 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeEligibiltyDetailId");
 
-                    b.Property<Guid>("BonusParameterId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<decimal?>("BonusRatePercentage")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid?>("BonusRuleRateId")
-                        .IsRequired()
+                    b.Property<Guid>("BonusRuleId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("EmployeeId")
@@ -3412,13 +3408,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("TotalWorkingDays")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("EmployeeEligibiltyDetailId");
 
-                    b.HasIndex("BonusParameterId");
-
-                    b.HasIndex("BonusRuleRateId");
+                    b.HasIndex("BonusRuleId");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("UtilityFinancialYearId");
 
                     b.ToTable("EmployeeEligibiltyDetails", "dbo");
                 });
@@ -5703,15 +5702,9 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeEligibiltyDetail", b =>
                 {
-                    b.HasOne("SD.Nemo.DAL.Models.BonusParameter", "BonusParameter")
+                    b.HasOne("SD.Nemo.DAL.Models.BonusRule", "BonusRule")
                         .WithMany()
-                        .HasForeignKey("BonusParameterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD.Nemo.DAL.Models.BonusRuleRate", "BonusRuleRate")
-                        .WithMany()
-                        .HasForeignKey("BonusRuleRateId")
+                        .HasForeignKey("BonusRuleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -5721,11 +5714,17 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("BonusParameter");
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "utilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("BonusRuleRate");
+                    b.Navigation("BonusRule");
 
                     b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("utilityFinancialYear");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
