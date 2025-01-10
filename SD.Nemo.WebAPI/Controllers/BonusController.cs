@@ -133,7 +133,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("BonusEmployeeEligibiltyUpdate")]
         public async Task<ActionResult> BonusEmployeeEligibiltyUpdate([FromBody] EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto)
         {
-            if (employeeEligibiltyDetailDto.BonusParameterId == null || !ModelState.IsValid)
+            if (employeeEligibiltyDetailDto.BonusRuleId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }

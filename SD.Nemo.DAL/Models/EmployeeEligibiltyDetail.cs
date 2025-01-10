@@ -25,14 +25,12 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
-        public Guid BonusParameterId { get; set; }
-        [ForeignKey(nameof(BonusParameterId))]
-        public BonusParameter BonusParameter { get; set; }
-
-        public Guid? BonusRuleRateId { get; set; }
-        [ForeignKey(nameof(BonusRuleRateId))]
-        public BonusRuleRate BonusRuleRate { get; set; }
-        
+        public Guid BonusRuleId { get; set; }
+        [ForeignKey(nameof(BonusRuleId))]
+        public BonusRule BonusRule { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
+        [ForeignKey(nameof(UtilityFinancialYearId))]
+        public UtilityFinancialYear utilityFinancialYear { get; set; }
 
         public int Status { get; set; }
 
