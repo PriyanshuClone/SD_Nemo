@@ -5,6 +5,7 @@ using SD.Nemo.DAL.Models;
 
 //using SD.Nemo.DAL.Migrations;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -176,8 +177,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<ReimbursementRequest> CreateReimbursementRequest(ReimbursementRequest reimbursementRequest)
         {
+            Log.Information("Entering  CreateReimbursementRequest in DL:{ReimbursementRequest}", reimbursementRequest);
             var result = await _SD_NemoDbContext.AddAsync(reimbursementRequest);
             await _SD_NemoDbContext.SaveChangesAsync();
+            Log.Information("Exiting  CreateReimbursementRequest in DL:{ReimbursementRequest}", reimbursementRequest);
             return reimbursementRequest;
         }
 

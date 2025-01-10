@@ -7,6 +7,7 @@ using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,17 +31,24 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<PayHeadResponseDto> CreatePayHead(PayHeadDto obj_payHeadDto)
         {
+            Log.Information("Entering CreatePayHead in Business Layer with data: {@PayHeadDto}", obj_payHeadDto);
             var payHead = _mapper.Map<PayHead>(obj_payHeadDto);
+            Log.Information("Entering  _PayRoll_DL.CreatePayHead:{payHead}",payHead);
             var result = await _PayRoll_DL.CreatePayHead(payHead);
             PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
             if (result != null)
             {
+                Log.Information("PayHead creation successful in Data Layer for: {@PayHead}", result);
                 payHeadResponse.IsSuccessfulPayHead = true;
             }
             else
             {
+                Log.Error("PayHead creation failed. Result is null for: {@PayHead}", payHead);
                 payHeadResponse.Errors = new List<string>();
             }
+            Log.Information("Successfully CreatePayHead in Business Layer for: {@PayHeadDto}", obj_payHeadDto);
+            Log.Information("Exiting CreatePayHead in Business Layer with processed data: {@PayHeadDto}", obj_payHeadDto);
+            Log.Error("An exception occurred in CreatePayHead for: {@PayHeadDto}", obj_payHeadDto);
             return payHeadResponse;
 
         }
@@ -341,21 +349,32 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
+            Log.Information("Entering CreateBulkSalary in Business Layer with data: {@PayHeadTemplateCommonDto}", obj_PayHeadCommanDto);
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto.payHeadTemplateDto);
+            Log.Information("Mapped PayHeadTemplate from DTO.");
             var payHeadTemplateMappingList = _mapper.Map<List<PayHeadTemplateMapping>>(obj_PayHeadCommanDto.payHeadTemplateMapping);
+            Log.Information("Mapped PayHeadTemplateMappingList.");
 
+            Log.Information("Entering _PayRoll_DL.CreatePayHeadTemplateCommon: {@payHeadTemplate}", payHeadTemplate);
             var resultsPayHeadTemplate = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplate);
+
+            Log.Information("Saved PayHeadTemplate to DB: {@ResultsPayHeadTemplate}", resultsPayHeadTemplate);
+
             var resultsPayHeadTemplateMappings = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateMappingList);
+
+            Log.Information("Saved PayHeadTemplateMappings to DB.");
 
             foreach (var data in obj_PayHeadCommanDto.payHeadTemplateMapping)
             {
+                Log.Information("Processing PayHeadTemplateMapping with ID: {@PayHeadTemplateMappingId}", data.PayHeadTemplateMappingId);
                 var payHeadTemplateDetail = data.payHeadTemplateDetailsDto;
                 var payHeadTemplateDetailList = _mapper.Map<List<PayHeadTemplateDetail>>(payHeadTemplateDetail);
+                Log.Information("Mapped PayHeadTemplateDetailList for current PayHeadTemplateMapping.");
 
-               
                 var resultMapping = resultsPayHeadTemplateMappings
                     .FirstOrDefault(x => x.PayHeadTemplateMappingId == data.PayHeadTemplateMappingId);
 
+                Log.Error("No matching PayHeadTemplateMapping found for ID: {@PayHeadTemplateMappingId}", data.PayHeadTemplateMappingId);
                 foreach (var DataPayHeadDetail in payHeadTemplateDetailList)
                 {
                     DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
@@ -366,17 +385,22 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 var resultesPayHeadTemplateDetailList = await _PayRoll_DL.CreatePayHeadTemplateCommon(payHeadTemplateDetailList);
+                Log.Information("Saved PayHeadTemplateDetails to DB for current mapping.");
             }
 
             PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto();
             if (resultsPayHeadTemplate != null)
             {
+                Log.Information("Successfully saved PayHeadTemplate.");
                 payHeadTemplateResponse.IsSuccessPayHeadTemplate = true;
             }
             else
             {
+                Log.Error("Failed to save PayHeadTemplate. Database operation returned null.");
                 payHeadTemplateResponse.Errors = new List<string>();
             }
+            Log.Information("Exiting CreatePayHeadTemplateCommon in BAL with response: {@PayHeadTemplateResponse}", payHeadTemplateResponse);
+
             return payHeadTemplateResponse;
         }
 
@@ -1005,28 +1029,34 @@ namespace SD.Nemo.BAL.Service
         
         public async Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
+            Log.Information("Entering CreateEmployeeCtcComman in Business Layer with data: {@EmployeeCtcCommanDto}", obj_EmployeeCtcCommanDto);
+
             var employeeCtc = _mapper.Map<EmployeeCtc>(obj_EmployeeCtcCommanDto.employeeCtcRequestDto);
             var employeeCtcDetailList = _mapper.Map<List<EmployeeCtcDetail>>(obj_EmployeeCtcCommanDto.employeeCtcDetailRequestDtos);
 
-
+            Log.Information("Entering _PayRoll_DL.CreateEmployeeCtcComman:{employeeCtc}",employeeCtc);
             var resultsEmployeeCtc = await _PayRoll_DL.CreateEmployeeCtcComman(employeeCtc);
 
             foreach (var data in employeeCtcDetailList)
             {
                 data.EmployeeCtcId = resultsEmployeeCtc.EmployeeCtcId;
             }
+            Log.Information("Entering _PayRoll_DL.CreateEmployeeCtcComman with EmployeeCtcDetailList: {@EmployeeCtcDetailList}", employeeCtcDetailList);
             var resultesEmployeeCtcDetailList = await _PayRoll_DL.CreateEmployeeCtcComman(employeeCtcDetailList);
 
-
+            Log.Error("Failed to create Employee CTC details.");
             EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto();
             if (resultsEmployeeCtc != null || resultesEmployeeCtcDetailList != null)
             {
                 employeeCtcResponseDto.IsSuccessfulEmployeeCtc = true;
+                Log.Information("Successfully created Employee CTC and details: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
             }
             else
             {
                 employeeCtcResponseDto.Errors = new List<string>();
+                Log.Error("Error creating Employee CTC or details: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
             }
+            Log.Information("Exiting CreateEmployeeCtcComman in Business Layer with response: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
             return employeeCtcResponseDto;
 
         }

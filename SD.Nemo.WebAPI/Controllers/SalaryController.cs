@@ -143,7 +143,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [HttpPost("CreateBulkSalary")]
         public async Task<IActionResult> CreateBulkSalary([FromBody] SalaryBulkDto obj_SalaryBulkDto)
         {

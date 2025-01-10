@@ -5,6 +5,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -252,17 +253,22 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeReimbursementResponseDto> CreateReimbursementRequest(ReimbursementRequestDto UserForReimbursement)
         {
+            Log.Information("Entering CreateReimbursementRequest in Business Layer with data: {@ReimbursementRequestDto}", UserForReimbursement);
             var tblReimbursement = _mapper.Map<ReimbursementRequest>(UserForReimbursement);
+            Log.Information("Entering _reimbursements_DL.CreateReimbursementRequest:{tblReimbursement}", UserForReimbursement);
             var result = await _reimbursements_DL.CreateReimbursementRequest(tblReimbursement);
             EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
             if (result != null)
             {
+                Log.Information("Successfully created reimbursement request in Data Layer: {@tblReimbursement}", tblReimbursement);
                 tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
             }
             else
             {
+                Log.Error("Failed to create reimbursement request in Data Layer. Input: {@tblReimbursement}", tblReimbursement);
                 tblemployeeReimbursementResponseDto.Errors = new List<string>();
             }
+            Log.Information("Exiting  CreateReimbursementRequest in Business Layer with data: {@ReimbursementRequestDto}", UserForReimbursement);
             return tblemployeeReimbursementResponseDto;
         }
 
