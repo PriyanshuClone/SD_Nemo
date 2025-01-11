@@ -144,7 +144,8 @@ namespace SD.Nemo.DAL.Repositories
         public List<BranchAddressDetail> CompanyBranchAddressList()
         {
             var result = _SD_NemoDbContext;
-            return result.BranchAddressDetails.ToList();
+            return result.BranchAddressDetails.Include(C => C.Country).Include(S => S.State).Include(t => t.City)
+                .ToList();
         }
 
 
