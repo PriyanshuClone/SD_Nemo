@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -13,6 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid Id { get; set; }
 
         public decimal BonusRuleLimit { get; set; }
+        public DateTime? EffectiveDate { get; set; }
 
         public Guid CompanyBranchID { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
@@ -20,7 +22,10 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid? DepartmentId { get; set; }
        
         public Guid? DesignationId { get; set; }
+        public Guid? BonusParameterId { get; set; }
       
+
+
         public int Status { get; set; }
     }
 }

@@ -18,6 +18,8 @@ namespace SD.Nemo.DAL.Models
         public Guid Id { get; set; }
 
         public decimal BonusRuleLimit { get; set; }
+        public DateTime? EffectiveDate { get; set; }
+
 
         public Guid CompanyBranchID { get; set; }
 
@@ -38,6 +40,10 @@ namespace SD.Nemo.DAL.Models
         public Guid? DesignationId { get; set; }
         [ForeignKey(nameof(DesignationId))]
         public Designation Designation { get; set; }
+
+        public Guid? BonusParameterId { get; set; }
+        [ForeignKey(nameof(BonusParameterId))]
+        public BonusParameter BonusParameter { get; set; }
 
         public int Status { get; set; }
 

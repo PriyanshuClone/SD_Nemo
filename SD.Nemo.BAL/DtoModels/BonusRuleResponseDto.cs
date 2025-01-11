@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid Id { get; set; }
 
         public decimal BonusRuleLimit { get; set; }
+        public DateTime? EffectiveDate { get; set; }
+
 
         public Guid CompanyBranchID { get; set; }
 
@@ -31,6 +33,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid? DesignationId { get; set; }
         public Designation Designation { get; set; }
+
+        public Guid? BonusParameterId { get; set; }
+        public BonusParameter BonusParameter { get; set; }
 
         public int Status { get; set; }
 

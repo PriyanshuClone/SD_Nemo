@@ -23,10 +23,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? BonusCalculationCelling { get; set; }
 
         public decimal? MinimumWorkingDays { get; set; }
-
-        public Guid? UtilityFinancialYearId { get; set; }
-        [ForeignKey(nameof(UtilityFinancialYearId))]
-        public UtilityFinancialYear utilityFinancialYear { get; set; }
+        public DateTime? EffectiveDate { get; set; }
         public int Status { get; set; }
     }
 }
