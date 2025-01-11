@@ -18,8 +18,8 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? BonusCalculationCelling { get; set; }
 
         public decimal? MinimumWorkingDays { get; set; }
+        public DateTime? EffectiveDate { get; set; }
 
-        public Guid? UtilityFinancialYearId { get; set; }
        
         public int Status { get; set; }
     }
