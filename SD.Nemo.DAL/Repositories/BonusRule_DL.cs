@@ -111,10 +111,16 @@ namespace SD.Nemo.DAL.Repositories
                               on br.DesignationId equals des.Id into desGroup
                           from des in desGroup.DefaultIfEmpty() // Left join with Designation
 
+                          join bn in _SD_NemoDbContext.BonusParameters
+                                on br.BonusParameterId equals bn.BonusParameterId into bnGroup
+                          from bn in bnGroup.DefaultIfEmpty() // Left join with BonusParameter
+
                           select new BonusRule
                           {
                               Id = br.Id,
                               BonusRuleLimit = br.BonusRuleLimit,
+                              EffectiveDate = br.EffectiveDate,
+
                               CompanyBranchID = br.CompanyBranchID,
                               CompanyBranch = cb != null ? new CompanyBranch
                               {
@@ -143,6 +149,16 @@ namespace SD.Nemo.DAL.Repositories
                                   DesignationName = des.DesignationName
                                   // Map properties of Designation if needed
                               } : null,
+                              BonusParameterId = br.BonusParameterId,
+                              BonusParameter = bn != null ? new BonusParameter
+                              {
+                                  BonusParameterId = bn.BonusParameterId,
+                                  EligbiltyMaxSalaryLimit = bn.EligbiltyMaxSalaryLimit,
+                                  MinimumWorkingDays = bn.MinimumWorkingDays
+                                  // Map properties of Designation if needed
+                              } : null,
+
+
                               Status = br.Status
                           }).ToList();
 
@@ -181,6 +197,7 @@ namespace SD.Nemo.DAL.Repositories
                                 {
                                     Id = br.Id,
                                     BonusRuleLimit = br.BonusRuleLimit,
+                                    EffectiveDate = br.EffectiveDate,
                                     CompanyBranchID = br.CompanyBranchID,
                                     CompanyBranch = cb != null ? new CompanyBranch
                                     {
