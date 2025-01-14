@@ -58,11 +58,11 @@ namespace SD.Nemo.WebAPI.Controllers
             else if (traceStatus == 0 && _isTracingEnabled)
             {
                 _isTracingEnabled = false;
-                Log.Logger = new LoggerConfiguration()
-                    .MinimumLevel.Fatal()
-                    //.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-                    .Enrich.FromLogContext()
-                    .CreateLogger();
+                //Log.Logger = new LoggerConfiguration()
+                //    .MinimumLevel.Fatal()
+                //    //.MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                //    .Enrich.FromLogContext()
+                //    .CreateLogger();
                 return Ok(new { success = true, message = "Tracing is disabled" });
 
             }
