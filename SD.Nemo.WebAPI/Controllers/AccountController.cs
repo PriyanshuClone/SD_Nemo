@@ -15,27 +15,30 @@ namespace SD.Nemo.WebAPI.Controllers
     {
 
         private readonly IAccountService_BL _accountService_BL;
+        private readonly ILogger<AccountController> _logger;
 
-        public AccountController(IAccountService_BL accountService_BL)
+        public AccountController(IAccountService_BL accountService_BL, ILogger<AccountController> logger)
         {
             _accountService_BL = accountService_BL;
+            _logger = logger;
         }
 
         [AllowAnonymous]
         [HttpPost("Registration")]
         public async Task<IActionResult> Register([FromBody] RegistrationRequestDto userForRegistration)
         {
+            _logger.LogInformation("Registration start from here");
             if (userForRegistration == null || !ModelState.IsValid)
                 return BadRequest();
 
-
             var result = await _accountService_BL.Register(userForRegistration);
+
             if (!result.IsSuccessfulRegistration)
             {
-
+                _logger.LogError("Issue in Registration");
                 return BadRequest(new RegistrationResponseDto { Errors = result.Errors });
             }
-
+            _logger.LogInformation("Registration end here");
             return StatusCode(200);
         }
 

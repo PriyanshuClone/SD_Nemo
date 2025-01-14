@@ -78,37 +78,43 @@ namespace SD.Nemo.WebAPI
 
 
 
-            void CleanupOldLogs(string logDirectoryPath, int retentionDays)
-            {
-                var logFiles = Directory.GetFiles(logDirectoryPath, "*.txt"); 
-                foreach (var file in logFiles)
-                {
-                    var creationDate = File.GetCreationTime(file); 
-                    if ((DateTime.Now - creationDate).TotalDays > retentionDays) 
-                    {
-                        File.Delete(file); 
-                    }
-                }
-            }
+            //void CleanupOldLogs(string logDirectoryPath, int retentionDays)
+            //{
+            //    var logFiles = Directory.GetFiles(logDirectoryPath, "*.txt"); 
+            //    foreach (var file in logFiles)
+            //    {
+            //        var creationDate = File.GetCreationTime(file); 
+            //        if ((DateTime.Now - creationDate).TotalDays > retentionDays) 
+            //        {
+            //            File.Delete(file); 
+            //        }
+            //    }
+            //}
 
 
 
-            string parentDirectory = Directory.GetParent(Directory.GetCurrentDirectory()).Parent.FullName;
-            string logDirectoryPath = Path.Combine(parentDirectory, "logs");
-            if (!Directory.Exists(logDirectoryPath))
-            {
-                Directory.CreateDirectory(logDirectoryPath);
-            }
+           // string parentDirectory = Directory.GetParent(Directory.GetCurrentDirectory()).Parent.FullName;
 
-            Log.Logger = new LoggerConfiguration()
-               .MinimumLevel.Information()
-               .WriteTo.Console()
-              .WriteTo.File(Path.Combine(logDirectoryPath, "log-.txt"),rollingInterval: RollingInterval.Day)
-              .Filter.ByExcluding(logEvent => logEvent.Level == Serilog.Events.LogEventLevel.Warning)
-                .CreateLogger();
-            Log.Information("Application has started");
-            CleanupOldLogs(logDirectoryPath, 5);
-            builder.Host.UseSerilog();
+           // string logDirectoryPath = Path.Combine(parentDirectory, "logs");
+
+           // if (!Directory.Exists(logDirectoryPath))
+           // {
+           //     Directory.CreateDirectory(logDirectoryPath);
+           // }
+
+           // Log.Logger = new LoggerConfiguration()
+           //    .MinimumLevel.Information()
+           //    .WriteTo.Console()
+           //   .WriteTo.File(Path.Combine(logDirectoryPath, "log-.txt"),rollingInterval: RollingInterval.Day)
+           //   .Filter.ByExcluding(logEvent => logEvent.Level == Serilog.Events.LogEventLevel.Warning)
+           //     .CreateLogger();
+
+           // Log.Information("Application has started");
+
+
+           //// CleanupOldLogs(logDirectoryPath, 5);
+
+           // builder.Host.UseSerilog();
 
   
 
@@ -318,10 +324,17 @@ namespace SD.Nemo.WebAPI
 
 
 
-
-
-
             builder.Services.AddSingleton<JwtOptions>();
+
+            //logger
+            // reference from https://www.c-sharpcorner.com/article/how-to-implement-serilog-in-asp-net-core-web-api/
+            var logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(builder.Configuration)
+                .Filter.ByExcluding(logEvent => logEvent.Level == Serilog.Events.LogEventLevel.Warning)
+                .Enrich.FromLogContext()
+                .CreateLogger();
+            builder.Logging.ClearProviders();
+            builder.Logging.AddSerilog(logger);
 
             builder.Services.AddControllers();
 
