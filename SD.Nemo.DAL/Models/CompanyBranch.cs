@@ -30,6 +30,8 @@ namespace SD_Nemo_API.Data
         public Company Company { get; set; }
         public virtual ICollection<CompanyBranchContactDetail> CompanyBranchContactDetails { get; set; }
         public virtual ICollection<CompanyStatutoryIdentity> CompanyStatutoryIdentities { get; set; }
+        public virtual ICollection<BranchAddressDetail> BranchAddressDetails { get; set; }
+
 
 
         //public DateTime RecordInsertedOn { get; set; }

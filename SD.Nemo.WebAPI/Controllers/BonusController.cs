@@ -155,6 +155,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("GetEmployeeDetails")]
         public async Task<IActionResult> GetEmployeeDetails(
+         [FromQuery] Guid BonusParameterId,
         [FromQuery] Guid financialYearId,
         [FromQuery] Guid companyBranchId,
         [FromQuery] int startYear,
@@ -167,7 +168,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 if (companyBranchId == null)
                     return BadRequest("Invalid ID.");
 
-                var employees = await _bonus_BL.GetEmployeeDetails(financialYearId,companyBranchId, startYear, startMonth, endYear, endMonth);
+                var employees = await _bonus_BL.GetEmployeeDetails(BonusParameterId, financialYearId,companyBranchId, startYear, startMonth, endYear, endMonth);
                 return Ok(new { StatusCode = 200, Data = employees });
             }
             catch (Exception ex)
@@ -186,6 +187,127 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //BONUS CALCULATION...........................X....................X............................X.......................X...........................X........................X
+
+
+        [HttpPost]
+        [Route("CreateBonusEmployeeEligibiltyBulk")]
+        public async Task<IActionResult> CreateBonusEmployeeEligibiltyBulk([FromBody] List<EmployeeEligibiltyDetailDto> employeeEligibiltyDetailDtos)
+        {
+            var response = await _bonus_BL.CreateBonusEmployeeEligibiltyBulk(employeeEligibiltyDetailDtos);
+
+            if (response.IsSuccessfulBonusRule)
+            {
+                return Ok(response);
+            }
+            return BadRequest(response.Errors);
+        }
+
+
+
+        //[HttpGet("range/{financialYearId}")]
+        //public IActionResult GetYearMonthRange(Guid financialYearId)
+        //{
+        //    try
+        //    {
+        //        var result = _bonus_BL.GetFormattedYearMonthRange(financialYearId);
+        //        return Ok(result);
+        //    }
+        //    catch (KeyNotFoundException ex)
+        //    {
+        //        return NotFound(ex.Message);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, $"Internal server error: {ex.Message}");
+        //    }
+        //}
+
+        [HttpGet("range/{financialYearId}")]
+        public IActionResult GetYearMonthRange(Guid financialYearId)
+        {
+            try
+            {
+                var result = _bonus_BL.GetFormattedYearMonthRange(financialYearId);
+                return Ok(result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        ////[HttpGet("range/employees/{financialYearId}")]
+        ////public async Task<IActionResult> GetEmployeeSalaries(Guid financialYearId)
+        ////{
+        ////    try
+        ////    {
+        ////        var result = await _bonus_BL.GetFormattedYearMonthRangeAsync(financialYearId);
+        ////        return Ok(result);
+        ////    }
+        ////    catch (KeyNotFoundException ex)
+        ////    {
+        ////        return NotFound(ex.Message);
+        ////    }
+        ////    catch (Exception ex)
+        ////    {
+        ////        return StatusCode(500, $"Internal server error: {ex.Message}");
+        ////    }
+        ////}
+
+
+        [HttpGet("GetFixedSalary")]
+        public async Task<IActionResult> GetFixedSalary(Guid employeeId, int year, int month)
+        {
+            try
+            {
+                var result = await _bonus_BL.GetEmployeeDetailFixedSalaryAsync(employeeId, year, month);
+                return Ok(new { StatusCode = 200, Data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    StatusCode = 500,
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+
+
+
+        [HttpGet("EmployeeEligibiltyByFinancialYearId")]
+        public List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
+        {
+            return _bonus_BL.EmployeeEligibiltyByFinancialYearId(financialYearId);
+        }
+
+
+
+
+        [HttpGet("GetDynamicSalary")]
+        public async Task<IActionResult> GetDynamicSalary(Guid employeeId, int year, int month)
+        {
+            try
+            {
+                var result = await _bonus_BL.GetEmployeeDetaildynamicSalaryAsync(employeeId, year, month);
+                return Ok(new { StatusCode = 200, Data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    StatusCode = 500,
+                    Error = ex.Message
+                });
+            }
+        }
 
 
 
@@ -193,4 +315,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
     }
+
+
+
+
+
+
+
 }
+

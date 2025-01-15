@@ -35,7 +35,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<BonusParameter> BonusParameterById(Guid guidBonusParameterId)
         {
 
-            var bonus = await _SD_NemoDbContext.BonusParameters.Include(u => u.Status == 0)
+            var bonus = await _SD_NemoDbContext.BonusParameters
                                .FirstOrDefaultAsync(x => x.BonusParameterId == guidBonusParameterId);
             return bonus;
 
@@ -544,14 +544,184 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //BONUS CALCULATION...........................X....................X............................X.......................X...........................X........................X
+
+
+
+
+        public async Task<List<EmployeeEligibiltyDetail>> CreateBonusEmployeeEligibiltyBulk(List<EmployeeEligibiltyDetail> employeeEligibiltyDetails)
+        {
+            foreach (var Data in employeeEligibiltyDetails)
+            {
+                var result = await _SD_NemoDbContext.AddAsync(Data);
+                _SD_NemoDbContext.SaveChanges();
+            }
+
+            return employeeEligibiltyDetails;
+        }
+
+
+        public UtilityFinancialYear GetFinancialYearById(Guid financialYearId)
+        {
+            // Retrieve the financial year from the database
+            return _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefault(fy => fy.UtilityFinancialYearId == financialYearId);
+        }
+
+
+        public List<(int Year, int Month)> GetYearMonthRange(string startingYearMonth, string endingYearMonth)
+        {
+            var startParts = startingYearMonth.Split('-');
+            int startYear = int.Parse(startParts[0]);
+            int startMonth = int.Parse(startParts[1]);
+
+            var endParts = endingYearMonth.Split('-');
+            int endYear = int.Parse(endParts[0]);
+            int endMonth = int.Parse(endParts[1]);
+
+            var yearMonthList = new List<(int Year, int Month)>();
+
+            for (int year = startYear; year <= endYear; year++)
+            {
+                int monthStart = (year == startYear) ? startMonth : 1;
+                int monthEnd = (year == endYear) ? endMonth : 12;
+
+                for (int month = monthStart; month <= monthEnd; month++)
+                {
+                    yearMonthList.Add((year, month));
+                }
+            }
+
+            return yearMonthList;
+        }
+
+
+
+
+      
+
+        public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month)
+        {
+            var months = new[]
+            {
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+            };
+
+            // Convert month integer to month name
+            string monthName = months[month - 1];
+            string yearString = year.ToString();
+
+            // Query the database
+            var salaries = await _SD_NemoDbContext.Salaries
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.EmployeeCtcDetail)
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.PayHead)
+                .Where(s => s.EmployeeId == employeeId &&
+                            s.Month == monthName &&
+                            s.SalaryYear == yearString)
+                .Select(s => new
+                {
+                    Salary = s,
+                    BasicValue = s.SalaryDetails
+                        .Where(sd => sd.EmployeeCtcDetail.PayHead.PayHeadName == "Basic")
+                        .Select(sd => sd.EmployeeCtcDetail.Value)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            // Map the results to a DTO if needed
+            return salaries.Select(s => new FixedSalaryResponseModelDto
+            {
+                SalaryID = s.Salary.SalaryID,
+                Month = s.Salary.Month,
+                SalaryYear = s.Salary.SalaryYear,
+                EmployeeId = s.Salary.EmployeeId,
+                FixedBasicValue = s.BasicValue // Add Basic value to a new property if needed
+            }).ToList();
+        }
 
 
 
 
 
 
+        public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
+        {
+           
+            return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
+                .AsNoTracking()
+                  .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
+              
+               .ToList();
 
 
+        }
+
+
+        public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailDynamicSalary(Guid employeeId, int year, int month)
+        {
+            var months = new[]
+            {
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+            };
+
+            // Convert month integer to month name
+            string monthName = months[month - 1];
+            string yearString = year.ToString();
+
+            // Query the database
+            var salaries = await _SD_NemoDbContext.Salaries
+                .Include(s => s.CompanyBranch).ThenInclude(ba =>ba.BranchAddressDetails)
+                .Include(s => s.EmployeeBasicDetail)
+
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.PayHead)
+                .Where(s => s.EmployeeId == employeeId &&
+                            s.Month == monthName &&
+                            s.SalaryYear == yearString)
+                .Select(s => new
+                {
+                    Salary = s,
+                    DynamicBasicValue = s.SalaryDetails
+                        .Where(sd => sd.PayHead.PayHeadName == "Basic")
+                        .Select(sd => sd.Amount)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            // Map the results to a DTO if needed
+            return salaries.Select(s => new FixedSalaryResponseModelDto
+            {
+                SalaryID = s.Salary.SalaryID,
+                Month = s.Salary.Month,
+                SalaryYear = s.Salary.SalaryYear,
+                EmployeeId = s.Salary.EmployeeId,
+                FixedBasicValue = s.DynamicBasicValue, // Add Basic value to a new property if needed
+                EmployeeBasicDetails = s.Salary.EmployeeBasicDetail,
+                CompanyBranchs = s.Salary.CompanyBranch
+
+            }).ToList();
+        }
+
+
+
+        public async Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId)
+        {
+            var bonus = await _SD_NemoDbContext.MinimumWages
+                .FirstOrDefaultAsync(x => x.LocationId == LocationId);
+
+            return bonus;
+        }
+
+
+
+        public async Task AddBonusCalculationAsync(BonusCalculation bonusCalculation)
+        {
+            await _SD_NemoDbContext.BonusCalculations.AddAsync(bonusCalculation);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
 
     }
