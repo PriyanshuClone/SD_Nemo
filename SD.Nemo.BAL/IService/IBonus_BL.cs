@@ -39,7 +39,24 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList();
 
-        Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails( Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
+        Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid BonusParameterId,  Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
+
+
+        //BONUS CALCULATION...........................X....................X............................X.......................X...........................X........................X
+
+        Task<BonusRuleResponse> CreateBonusEmployeeEligibiltyBulk(List<EmployeeEligibiltyDetailDto> UserForEmployeeEligibiltyDetailDto);
+
+        List<YearMonthDto> GetFormattedYearMonthRange(Guid financialYearId);
+
+      //  Task<List<EmployeeSalaryDto>> GetFormattedYearMonthRangeAsync(Guid financialYearId);
+
+
+        Task<List<FixedSalaryResponseDto>> GetEmployeeDetailFixedSalaryAsync(Guid employeeId, int year, int month);
+
+        List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId);
+
+
+        Task<List<FixedSalaryResponseDto>> GetEmployeeDetaildynamicSalaryAsync(Guid employeeId, int year, int month);
 
 
     }
