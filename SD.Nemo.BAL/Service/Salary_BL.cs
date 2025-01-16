@@ -141,7 +141,7 @@ namespace SD.Nemo.BAL.Service
             {
                 foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
                 {
-                    var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(salaryDeleteData.EmployeeId);
+                    var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueListforDelete(salaryDeleteData.EmployeeId , salaryDeleteData.Month, salaryDeleteData.SalaryYear);
 
                     if (LoanDetailforRevart != null)
                     {
