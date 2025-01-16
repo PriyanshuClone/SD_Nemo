@@ -382,8 +382,9 @@ namespace SD.Nemo.BAL.Service
                 var Year = data.SalaryYear;
                 Log.Information($"Processing Employee ID: {data.EmployeeId}, Month: {data.Month}, Year: {data.SalaryYear}");
 
-                var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month);
-                var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(guidEmployeeId);
+                var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId,month,Year);
+                //var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(guidEmployeeId);
+                var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueListforDelete(guidEmployeeId,month ,Year);
 
 
                 if (salaryDeleteData != null )
