@@ -422,6 +422,46 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+       
+
+
+        public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid? EmployeeID, string Month, string Year)
+        {
+            Log.Information("Entering LoanPaymentAndDueList in DAL to retrieve data from the database.");
+
+            // Convert the Month string to its numeric value
+            var monthNames = new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+            int parsedMonth = Array.IndexOf(monthNames, Month) + 1;
+            if (parsedMonth == 0)
+            {
+                throw new ArgumentException("Invalid month name provided.");
+            }
+
+            // Parse the Year to an integer
+            if (!int.TryParse(Year, out int parsedYear))
+            {
+                throw new ArgumentException("Invalid year provided.");
+            }
+
+            // Query the database with the additional filter for DueDate
+            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+                .Include(eb => eb.EmployeeBasicDetail)
+                .Include(e => e.EmployeeLoanDues.Where(due =>
+                    due.DueDate.HasValue &&
+                    due.DueDate.Value.Month == parsedMonth &&
+                    due.DueDate.Value.Year == parsedYear))
+                .Include(l => l.Loan)
+                .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
+
+            Log.Information("Exiting LoanPaymentAndDueList in DAL", employeeLoanDue);
+            return employeeLoanDue;
+        }
+
+
+
+
+
+
 
 
         public async Task<bool> UpdateColumnLoanPayment(Guid id, decimal? newValue)
