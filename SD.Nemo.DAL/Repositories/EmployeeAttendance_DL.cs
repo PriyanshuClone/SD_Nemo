@@ -77,16 +77,29 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //public async Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync()
+        //{
+        //    var attendanceData = await _SD_NemoDbContext.EmployeeAttendances.Include(e => e.EmployeeBasicDetail).ToListAsync();
+        //    var groupedByMonth = attendanceData
+        //        .GroupBy(a => a.AttendanceMonth)
+        //        .ToDictionary(g => g.Key, g => g.ToList());
+
+        //    return groupedByMonth;
+        //}
+
         public async Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync()
         {
-            var attendanceData = await _SD_NemoDbContext.EmployeeAttendances.Include(e => e.EmployeeBasicDetail).ToListAsync();
-            var groupedByMonth = attendanceData
-                .GroupBy(a => a.AttendanceMonth)
+            var attendanceData = await _SD_NemoDbContext.EmployeeAttendances
+                .Include(e => e.EmployeeBasicDetail)
+                .ToListAsync();
+
+            // Group by a composite key combining AttendanceMonth and AttendanceYear
+            var groupedByMonthYear = attendanceData
+                .GroupBy(a => $"{a.AttendanceMonth}-{a.AttendanceYear}")
                 .ToDictionary(g => g.Key, g => g.ToList());
 
-            return groupedByMonth;
+            return groupedByMonthYear;
         }
-
 
 
 
