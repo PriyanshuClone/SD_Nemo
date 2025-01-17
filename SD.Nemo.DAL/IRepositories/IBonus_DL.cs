@@ -32,7 +32,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetail bonusRuleRate);
 
         Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId);
-        List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList();
 
         Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
 

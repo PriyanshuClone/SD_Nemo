@@ -583,7 +583,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BonusParameter, BonusParameterDto>();
             CreateMap<BonusParameter, BonusParameterFieldDto>();
             CreateMap<EmployeeEligibiltyDetailDto, EmployeeEligibiltyDetail>();
-            CreateMap<EmployeeEligibiltyDetail, EmployeeEligibiltyDetailDto>();
+            CreateMap<EmployeeEligibiltyDetail, EmployeeEligibiltyDetailReponseDto>();
 
 
 

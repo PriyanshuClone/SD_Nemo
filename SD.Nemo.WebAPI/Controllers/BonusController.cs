@@ -105,21 +105,15 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("GetBonusEmployeeEligibiltyList")]
-        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList()
-        {
-            return _bonus_BL.GetBonusEmployeeEligibiltyList();
-        }
-
         [HttpGet("BonusEmployeeEligibiltyList")]
-        public List<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyList()
+        public List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList()
         {
             return _bonus_BL.BonusEmployeeEligibiltyList();
         }
 
         [HttpGet("BonusEmployeeEligibiltyById")]
 
-        public async Task<ActionResult<EmployeeEligibiltyDetailDto>> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
+        public async Task<ActionResult<EmployeeEligibiltyDetailReponseDto>> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
         {
             var bonus = await _bonus_BL.BonusEmployeeEligibiltyById(BonusEligibiltyDetailId);
             if (bonus == null)
