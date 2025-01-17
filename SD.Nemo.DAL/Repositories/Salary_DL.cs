@@ -549,6 +549,7 @@ namespace SD.Nemo.DAL.Repositories
                             PayHead = new PayHead
                             {
                                 PayHeadId = ctcDetail.PayHead.PayHeadId,
+                                SerialNumber = ctcDetail.PayHead.SerialNumber,
                                 PayHeadName = ctcDetail.PayHead.PayHeadName,
                                 PayHeadDisplayName = ctcDetail.PayHead.PayHeadDisplayName,
                                 PayHeadFrequency = ctcDetail.PayHead.PayHeadFrequency,
