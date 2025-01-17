@@ -21,7 +21,7 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
-        public async Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth)
+        public async Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth, string Year)
         {
             return await _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(x => x.EmployeeId == guidEmployeeId || x.EmployeeCode == EmployeeCode)
@@ -30,7 +30,7 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(p => p.PayHead)
                     .ThenInclude(g => g.PayHeadGroup)
                 .Include(bd => bd.EmployeeBankDetails)
-                .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth))
+                .Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth && x.AttendanceYear == Year))
                 .Include(lp => lp.EmployeeLoanPayments)
                     .ThenInclude(lpl => lpl.Loan)
                     .ThenInclude(p => p.PayHead)
@@ -301,7 +301,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth)
+        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string Year)
         {
             // Start with the base query
             var query = _SD_NemoDbContext.EmployeeBasicDetails.AsQueryable();
@@ -325,6 +325,10 @@ namespace SD.Nemo.DAL.Repositories
             if (!string.IsNullOrEmpty(AttendanceMonth))
             {
                 query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth));
+            }
+            if (!string.IsNullOrEmpty(Year))
+            {
+                query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceYear == Year));
             }
 
             // Apply the necessary includes
