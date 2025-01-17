@@ -170,6 +170,49 @@ namespace SD.Nemo.BAL.Service
 
         //}
 
+
+
+
+        //public async Task<bool> DeleteSalary(Guid salaryId)
+        //{
+        //    // Retrieve salary data by ID
+        //    var salaryData = await _Salary_DL.SalaryById(salaryId);
+
+        //    if (salaryData != null)
+        //    {
+        //        foreach (var loanRecoveryDto in salaryData.SalaryLoanRecoveries)
+        //        {
+        //            // Retrieve loan details for reverting balance
+        //            var loanDetails = await _Salary_DL.LoanPaymentAndDueListforDelete(
+        //                salaryData.EmployeeId,
+        //                salaryData.Month,
+        //                salaryData.SalaryYear);
+
+        //            if (loanDetails != null)
+        //            {
+        //                // Revert balance in loan payment
+        //                var updatedBalance = loanDetails.Balance + loanRecoveryDto.EmployeeLoanRecovery.AmountRecovered;
+        //                await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, updatedBalance);
+
+        //                // Update loan dues status to "Unpaid"
+        //                foreach (var loanDue in loanDetails.EmployeeLoanDues)
+        //                {
+        //                    const string revertRemark = "Unpaid";
+        //                    await _Salary_DL.UpdateColumnLoanDue(loanDue.EmployeeLoanDueId, revertRemark);
+        //                }
+        //            }
+
+        //            // Delete loan recovery record
+        //            await _Salary_DL.DeleteEmployeeLoanRecoverySalary(loanRecoveryDto.EmployeeLoanRecoveryId);
+        //        }
+        //    }
+
+        //    // Always delete the salary record
+        //    var deleteSalaryResult = await _Salary_DL.DeleteSalary(salaryId);
+
+        //    return deleteSalaryResult;
+        //}
+
         public async Task<bool> DeleteSalary(Guid salaryId)
         {
             // Retrieve salary data by ID
@@ -177,6 +220,16 @@ namespace SD.Nemo.BAL.Service
 
             if (salaryData != null)
             {
+                // First, delete the salary record
+                var deleteSalaryResult = await _Salary_DL.DeleteSalary(salaryId);
+
+                if (!deleteSalaryResult)
+                {
+                    // If salary deletion fails, exit early
+                    return false;
+                }
+
+                // Process related salary loan recoveries after salary deletion
                 foreach (var loanRecoveryDto in salaryData.SalaryLoanRecoveries)
                 {
                     // Retrieve loan details for reverting balance
@@ -202,14 +255,14 @@ namespace SD.Nemo.BAL.Service
                     // Delete loan recovery record
                     await _Salary_DL.DeleteEmployeeLoanRecoverySalary(loanRecoveryDto.EmployeeLoanRecoveryId);
                 }
+
+                // If all operations succeed, return true
+                return true;
             }
 
-            // Always delete the salary record
-            var deleteSalaryResult = await _Salary_DL.DeleteSalary(salaryId);
-
-            return deleteSalaryResult;
+            // If salaryData is null, directly delete the salary
+            return await _Salary_DL.DeleteSalary(salaryId);
         }
-
 
 
 
