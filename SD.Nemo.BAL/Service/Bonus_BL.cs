@@ -107,15 +107,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
-        //{
-        //    var bonusDto = await _Bonus_DL.GetEmployeeDetails(companyBranchId, startYear, startMonth, endYear, endMonth);
-        //List<BonusRule> bonusRuleDto = _Bonus_DL.BonusRuleList(companyBranchId);
-
-        //List<EmployeeBonusEligibiltyRequestDto> employeeBonusEligibiltyRequests = _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(bonusDto);
-
-        //    return employeeBonusEligibiltyRequests;
-        //}
+      
 
         //best Code ------------------------------------------------------------------------------------------
         //public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid FinanciaYearID, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
@@ -219,30 +211,17 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
-
-        public List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList()
-        {
-            List<EmployeeBasicDetail> employeeBasicDetails = _Bonus_DL.GetBonusEmployeeEligibiltyList();
-
-            List<EmployeeBonusEligibiltyRequestDto> employeeBonusEligibiltyRequests = _mapper.Map<List<EmployeeBonusEligibiltyRequestDto>>(employeeBasicDetails);
-            return employeeBonusEligibiltyRequests;
-        }
-
-
-        public List<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyList()
+        public List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList()
         {
             List<EmployeeEligibiltyDetail> Bonusfromdb = _Bonus_DL.BonusEmployeeEligibiltyList();
-            List<EmployeeEligibiltyDetailDto> employeeEligibiltyDetailDtos = _mapper.Map<List<EmployeeEligibiltyDetailDto>>(Bonusfromdb);
+            List<EmployeeEligibiltyDetailReponseDto> employeeEligibiltyDetailDtos = _mapper.Map<List<EmployeeEligibiltyDetailReponseDto>>(Bonusfromdb);
             return employeeEligibiltyDetailDtos;
         }
 
-        public async Task<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
+        public async Task<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
         {
             var bonusDto = await _Bonus_DL.BonusEmployeeEligibiltyById(BonusEligibiltyDetailId);
-            EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto = _mapper.Map<EmployeeEligibiltyDetailDto>(bonusDto);
+            EmployeeEligibiltyDetailReponseDto employeeEligibiltyDetailDto = _mapper.Map<EmployeeEligibiltyDetailReponseDto>(bonusDto);
             return employeeEligibiltyDetailDto;
         }
 

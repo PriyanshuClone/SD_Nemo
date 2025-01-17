@@ -77,77 +77,12 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
-        //{
-        //    // Validate input years
-        //    if (!int.TryParse(startYear, out int startYearInt) || !int.TryParse(endYear, out int endYearInt))
-        //    {
-        //        throw new ArgumentException("startYear and endYear must be valid integers.");
-        //    }
-
-        //    var result = _SD_NemoDbContext;
-        //    return result.EmployeeBasicDetails
-        //        .Include(e => e.EmployeeCtcs)
-        //            .ThenInclude(e => e.EmployeeCtcDetails)
-        //        .Include(e => e.DepartmentId)
-        //        .Include(e => e.EmployeeAttendances
-        //            .Where(t => t.AttendanceYear != null &&
-        //                        int.Parse(t.AttendanceYear) >= startYearInt &&
-        //                        int.Parse(t.AttendanceYear) <= endYearInt))
-        //        .ToList();
-        //}
-
-
-        //public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList(string startYear, string endYear)
-        //{
-        //    // Validate input years
-        //    if (!int.TryParse(startYear, out int startYearInt) || !int.TryParse(endYear, out int endYearInt))
-        //    {
-        //        throw new ArgumentException("startYear and endYear must be valid integers.");
-        //    }
-
-        //    // Retrieve data from the database
-        //    var result = _SD_NemoDbContext.EmployeeBasicDetails
-        //        .Include(e => e.EmployeeCtcs)
-        //            .ThenInclude(e => e.EmployeeCtcDetails)
-        //        .Include(e => e.DepartmentId)
-        //        .Include(e => e.EmployeeAttendances)
-        //        .ToList(); // Fetch data from the database
-
-        //    // Apply filtering logic in memory
-        //    return result.Where(e => e.EmployeeAttendances.Any(t =>
-        //        t.AttendanceYear != null &&
-        //        int.TryParse(t.AttendanceYear, out int attendanceYear) &&
-        //        attendanceYear >= startYearInt &&
-        //        attendanceYear <= endYearInt))
-        //        .ToList();
-        //}
-
-
-        public List<EmployeeBasicDetail> GetBonusEmployeeEligibiltyList()
-        {
-            var result = _SD_NemoDbContext;
-            return  result.EmployeeBasicDetails
-                           .Include(e => e.EmployeeCtcs)
-                               .ThenInclude(e => e.EmployeeCtcDetails)
-                           .Include(e => e.DepartmentId)
-                           .Include(e => e.EmployeeAttendances)
-                           .ToList();
-
-        }
-
-
-
-
-
-
-
-
 
         public List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList()
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeEligibiltyDetails.ToList();
+            return result.EmployeeEligibiltyDetails.Include(B => B.EmployeeBasicDetail).Include(F=>F.utilityFinancialYear)
+                .ToList();
         }
 
         public async Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
@@ -177,7 +112,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
+        //GetEmployeeDetails Standard code case check 1 --------------------------x----------------------------x------------------------x------------------------------------x
 
 
         //public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
@@ -218,6 +153,8 @@ namespace SD.Nemo.DAL.Repositories
         //        FixedSalary = fixedSalary
         //    };
         //}
+
+        //GetEmployeeDetails Standard code case check 2 --------------------------x----------------------------x------------------------x------------------------------------x
 
         //public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
         //{
@@ -276,6 +213,7 @@ namespace SD.Nemo.DAL.Repositories
         //    };
         //}
 
+        //GetEmployeeDetails Standard code case check 3 --------------------------x----------------------------x------------------------x------------------------------------x
 
 
         //    public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
@@ -336,7 +274,7 @@ namespace SD.Nemo.DAL.Repositories
         //        };
         //    }
 
-        //best Code ........................x............................x.............................x...............................x...............................x
+        //GetEmployeeDetails Standard code case check 4 --------------------------x----------------------------x------------------------x------------------------------------x
 
         //    public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
         //    {
@@ -398,7 +336,7 @@ namespace SD.Nemo.DAL.Repositories
         //        };
         //    }
 
-        //best Code end ........................x............................x.............................x...............................x...............................x
+        //GetEmployeeDetails Standard code case check 5 --------------------------x----------------------------x------------------------x------------------------------------x
         public async Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
 
         {
@@ -481,7 +419,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //BonusRuleList--------------------------------------------------------------------------------------------------------------------------------------------------------------
         public List<BonusRule> BonusRuleList(Guid companyBranchId)
         {
             var result = (from br in _SD_NemoDbContext.BonusRules

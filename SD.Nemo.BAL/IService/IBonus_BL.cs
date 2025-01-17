@@ -28,16 +28,15 @@ namespace SD.Nemo.BAL.IService
 
         Task<BonusRuleResponse> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetailDto UserForEmployeeEligibiltyDetailDto);
 
-        List<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyList();
+        List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList();
 
-        Task<EmployeeEligibiltyDetailDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
+        Task<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
 
         Task<BonusRuleResponse> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetailDto UserForEmployeeEligibiltyDetailDto);
 
         Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId);
 
 
-        List<EmployeeBonusEligibiltyRequestDto> GetBonusEmployeeEligibiltyList();
 
         Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid BonusParameterId,  Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
 
