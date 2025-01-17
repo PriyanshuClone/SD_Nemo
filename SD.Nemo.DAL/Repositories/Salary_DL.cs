@@ -301,12 +301,64 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string Year)
+        //public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth)
+        //{
+        //    // Start with the base query
+        //    var query = _SD_NemoDbContext.EmployeeBasicDetails.AsQueryable();
+
+        //    // Apply filters based on the presence of the parameters
+        //    if (BranchID.HasValue)
+        //    {
+        //        query = query.Where(x => x.CompanyBranchId == BranchID.Value);
+        //    }
+
+        //    if (DepartmetId.HasValue)
+        //    {
+        //        query = query.Where(x => x.DepartmentId == DepartmetId.Value);
+        //    }
+
+        //    if (DesignationID.HasValue)
+        //    {
+        //        query = query.Where(x => x.DesignationId == DesignationID.Value);
+        //    }
+
+        //    if (!string.IsNullOrEmpty(AttendanceMonth))
+        //    {
+        //        query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth));
+        //    }
+
+
+        //    // Apply the necessary includes
+        //    query = query
+        //        .Include(ctc => ctc.EmployeeCtcs)
+        //            .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
+        //            .ThenInclude(p => p.PayHead)
+        //            .ThenInclude(g => g.PayHeadGroup)
+        //        .Include(bd => bd.EmployeeBankDetails)
+        //        .Include(lp => lp.EmployeeLoanPayments)
+        //            .ThenInclude(lpl => lpl.Loan)
+        //            .ThenInclude(p => p.PayHead)
+        //            .ThenInclude(g => g.PayHeadGroup)
+        //        .Include(lp => lp.EmployeeLoanPayments)
+        //            .ThenInclude(lpD => lpD.EmployeeLoanDues)
+        //           .ThenInclude(lpD => lpD.EmployeeLoanRecoveries)
+
+        //        .AsNoTracking();
+
+        //    // Return the result as a list
+        //    return await query.ToListAsync();
+        //}
+
+
+        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
+          Guid? BranchID,
+          Guid? DepartmetId,
+          Guid? DesignationID,
+          string AttendanceMonth,
+          string AttendanceYear)
         {
-            // Start with the base query
             var query = _SD_NemoDbContext.EmployeeBasicDetails.AsQueryable();
 
-            // Apply filters based on the presence of the parameters
             if (BranchID.HasValue)
             {
                 query = query.Where(x => x.CompanyBranchId == BranchID.Value);
@@ -322,16 +374,12 @@ namespace SD.Nemo.DAL.Repositories
                 query = query.Where(x => x.DesignationId == DesignationID.Value);
             }
 
-            if (!string.IsNullOrEmpty(AttendanceMonth))
+            if (!string.IsNullOrEmpty(AttendanceMonth) && !string.IsNullOrEmpty(AttendanceYear))
             {
-                query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth));
-            }
-            if (!string.IsNullOrEmpty(Year))
-            {
-                query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceYear == Year));
+                query = query.Include(at => at.EmployeeAttendances.Where(x =>
+                    x.AttendanceMonth == AttendanceMonth && x.AttendanceYear == AttendanceYear));
             }
 
-            // Apply the necessary includes
             query = query
                 .Include(ctc => ctc.EmployeeCtcs)
                     .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
@@ -344,15 +392,11 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(g => g.PayHeadGroup)
                 .Include(lp => lp.EmployeeLoanPayments)
                     .ThenInclude(lpD => lpD.EmployeeLoanDues)
-                   .ThenInclude(lpD => lpD.EmployeeLoanRecoveries)
-
+                    .ThenInclude(lpD => lpD.EmployeeLoanRecoveries)
                 .AsNoTracking();
 
-            // Return the result as a list
             return await query.ToListAsync();
         }
-
-
 
 
 

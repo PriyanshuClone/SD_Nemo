@@ -267,9 +267,9 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth , string Year)
+        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string AttendanceYear)
         {
-            var employeeDetailsFromDb = await _Salary_DL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth , Year);
+            var employeeDetailsFromDb = await _Salary_DL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth, AttendanceYear);
             var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryEmployeeDetailsFieldDto>>(employeeDetailsFromDb);
             return salaryEmployeeDetailsFieldDtos;
         }
