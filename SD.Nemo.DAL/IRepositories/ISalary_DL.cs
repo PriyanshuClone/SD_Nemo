@@ -10,7 +10,7 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface ISalary_DL
     {
-        Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth);
+        Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth, string Year);
 
         Task<Salary> CreateSalary (Salary salary);
         Task<List<SalaryDetail>> CreateSalary(List<SalaryDetail> salaryDetails);
@@ -44,7 +44,7 @@ namespace SD.Nemo.DAL.IRepositories
         // Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
 
 
-        Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth);
+        Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth , string Year);
 
 
 

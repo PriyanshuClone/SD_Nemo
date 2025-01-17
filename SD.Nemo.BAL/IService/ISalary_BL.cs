@@ -10,7 +10,7 @@ namespace SD.Nemo.BAL.IService
     public interface ISalary_BL
     {
 
-        Task<List<SalaryEmployeeDetailsFieldDto>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth);
+        Task<List<SalaryEmployeeDetailsFieldDto>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth, string Year);
 
 
         Task<SalaryResponse> CreateSalary(SalaryDto UserForSalaryDto);
@@ -36,7 +36,7 @@ namespace SD.Nemo.BAL.IService
         // Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
 
 
-        Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth);
+        Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth , string Year);
 
 
 
