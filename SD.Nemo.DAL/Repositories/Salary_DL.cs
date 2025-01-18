@@ -500,7 +500,11 @@ namespace SD.Nemo.DAL.Repositories
                                 }
                             }
                         },
-                        EmployeeLoanDues = lp.EmployeeLoanDues.Select(due => new EmployeeLoanDue
+                        EmployeeLoanDues = lp.EmployeeLoanDues
+                         .Where(due => due.DueDate.HasValue &&
+                                  due.DueDate.Value.Month.ToString("MMMM") == AttendanceMonth &&
+                                  due.DueDate.Value.Year.ToString("yyyy") == AttendanceYear)
+                        .Select(due => new EmployeeLoanDue
                         {
                             EmployeeLoanDueId = due.EmployeeLoanDueId,
                             InstallmentAmountDue = due.InstallmentAmountDue,
