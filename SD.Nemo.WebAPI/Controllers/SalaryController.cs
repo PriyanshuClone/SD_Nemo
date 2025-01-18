@@ -95,13 +95,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
                 foreach (var Salarydetail in salaryUpdateDto.SalaryDetailDtos)
                 {
-                    foreach (var SalaryLoanRecover in salaryUpdateDto.SalaryLoanRecoveryDtos)
-                    {
-                        if (salaryUpdateDto.SalaryID == null && Salarydetail.SalaryDetailId == null && SalaryLoanRecover.SalaryLoanRecoveryId == null && salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId == null || !ModelState.IsValid)
+                    
+                        if (salaryUpdateDto.SalaryID == null && Salarydetail.SalaryDetailId == null  && salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId == null || !ModelState.IsValid)
                         {
                             return BadRequest();
                         }
-                    }
+                    
                 }
             await _Salary_BL.SalaryUpdate(salaryUpdateDto);
             return NoContent();
