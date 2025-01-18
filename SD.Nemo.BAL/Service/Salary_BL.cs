@@ -113,16 +113,19 @@ namespace SD.Nemo.BAL.Service
             }
 
             var salaryDetailList = _mapper.Map<List<SalaryDetail>>(salaryUpdateDto.SalaryDetailDtos);
-            var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryUpdateDto.SalaryLoanRecoveryDtos);
 
             salary.EmployeeAttendanceId = salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId;
             var resultsalary = await _Salary_DL.SalaryUpdate(salary);
             var resultSalaryDetail = await _Salary_DL.SalaryUpdate(salaryDetailList);
+            if (salaryUpdateDto.SalaryLoanRecoveryDtos != null)
+            {
+                var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(salaryUpdateDto.SalaryLoanRecoveryDtos);
 
-            var resultSalaryLoanRecovery = await _Salary_DL.SalaryUpdate(salaryLoanRecoveryList);
-         
+                var resultSalaryLoanRecovery = await _Salary_DL.SalaryUpdate(salaryLoanRecoveryList);
+            }
+
             SalaryResponse salaryResponse = new SalaryResponse();
-            if (resultsalary != null && resultSalaryDetail != null && resultSalaryLoanRecovery != null)
+            if (resultsalary != null && resultSalaryDetail != null)
             {
                 salaryResponse.IsSuccessSalaryResponse = true;
             }
