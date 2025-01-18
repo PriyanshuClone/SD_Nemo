@@ -442,6 +442,7 @@ namespace SD.Nemo.DAL.Repositories
                         Ifsccode = b.Ifsccode,
                         EmployeeId = b.EmployeeId,
                         AccountHolderName = b.AccountHolderName,
+                        Status = b.Status,
 
                     }).ToList(),
 
