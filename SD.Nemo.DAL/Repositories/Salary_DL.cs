@@ -420,6 +420,25 @@ namespace SD.Nemo.DAL.Repositories
                     .Any(a => a.AttendanceMonth == AttendanceMonth && a.AttendanceYear == AttendanceYear));
             }
 
+
+
+            // Apply logic for filtering EmployeeLoanPayments based on AttendanceMonth and AttendanceYear
+            if (!string.IsNullOrEmpty(AttendanceMonth) && !string.IsNullOrEmpty(AttendanceYear))
+            {
+                // Parse AttendanceMonth into its numeric value
+                var attendanceMonthNumber = DateTime.ParseExact(AttendanceMonth, "MMMM", System.Globalization.CultureInfo.InvariantCulture).Month;
+                var attendanceYearNumber = int.Parse(AttendanceYear);
+
+                // Filter employees by matching DueDate month and year
+                employeeQuery = employeeQuery.Where(e => e.EmployeeLoanPayments
+                    .Any(lp => lp.EmployeeLoanDues.Any(due =>
+                        due.DueDate.HasValue &&
+                        due.DueDate.Value.Month == attendanceMonthNumber &&
+                        due.DueDate.Value.Year == attendanceYearNumber)));
+            }
+
+
+
             // Project the necessary data
             var result = await employeeQuery
                 .Select(e => new EmployeeBasicDetail
@@ -447,7 +466,9 @@ namespace SD.Nemo.DAL.Repositories
                     }).ToList(),
 
                     // Employee Loan Payments and related entities
-                    EmployeeLoanPayments = e.EmployeeLoanPayments.Select(lp => new EmployeeLoanPayment
+                    EmployeeLoanPayments = e.EmployeeLoanPayments
+                    .Where(lp => lp.EmployeeLoanDues.Any())
+                    .Select(lp => new EmployeeLoanPayment
                     {
                         EmployeeLoanPaymentId = lp.EmployeeLoanPaymentId,
                         LoanAmount = lp.LoanAmount,
@@ -501,9 +522,7 @@ namespace SD.Nemo.DAL.Repositories
                             }
                         },
                         EmployeeLoanDues = lp.EmployeeLoanDues
-                         .Where(due => due.DueDate.HasValue &&
-                                  due.DueDate.Value.Month.ToString("MMMM") == AttendanceMonth &&
-                                  due.DueDate.Value.Year.ToString("yyyy") == AttendanceYear)
+                         
                         .Select(due => new EmployeeLoanDue
                         {
                             EmployeeLoanDueId = due.EmployeeLoanDueId,
