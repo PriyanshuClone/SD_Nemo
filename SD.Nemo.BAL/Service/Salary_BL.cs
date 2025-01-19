@@ -237,6 +237,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     // Retrieve loan details for reverting balance
                     var loanDetails = await _Salary_DL.LoanPaymentAndDueListforDelete(
+                        loanRecoveryDto.EmployeeLoanRecovery.EmployeeLoanDueId,
                         salaryData.EmployeeId,
                         salaryData.Month,
                         salaryData.SalaryYear);
@@ -708,14 +709,16 @@ namespace SD.Nemo.BAL.Service
         {
 
 
-            Log.Information("Deleting existing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", employeeId, month, year);
-
-            var loanDetails = await _Salary_DL.LoanPaymentAndDueListforDelete(employeeId, month, year);
+           
             await _Salary_DL.DeleteSalary(existingSalary.SalaryID);
             Log.Information("Deleted existing Salary and related records for SalaryID: {SalaryID}", existingSalary.SalaryID);
             // Delete SalaryLoanRecoveries and revert Loan Payments/Dues
             foreach (var recovery in existingSalary.SalaryLoanRecoveries)
             {
+                Log.Information("Deleting existing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", employeeId, month, year);
+
+                var loanDetails = await _Salary_DL.LoanPaymentAndDueListforDelete(recovery.EmployeeLoanRecovery.EmployeeLoanDueId, employeeId, month, year);
+
                 if (loanDetails != null)
                 {
                     var totalBalance = loanDetails.Balance;
@@ -739,37 +742,43 @@ namespace SD.Nemo.BAL.Service
         {
             Log.Information("Handling Loan Dues and Recovery for Employee ID: {EmployeeId}", employeeId);
 
-            var loanDetails = await _Salary_DL.LoanPaymentAndDueList(employeeId);
-            if (loanDetails == null)
+          
+           
+            foreach (var loanRecoveryDto in data.SalaryLoanRecoveryDtos)
             {
-                Log.Warning("No Loan Details found for Employee ID: {EmployeeId}", employeeId);
-                return;
-            }
 
-            foreach (var due in loanDetails.EmployeeLoanDues)
-            {
-                if (loanDetails.Balance > 0 && due.InstallmentAmountDue > 0 &&
-                    due.DueDate.Value.ToString("MMMM") == data.Month &&
-                    due.DueDate.Value.ToString("yyyy") == data.SalaryYear)
+                var loanDetails = await _Salary_DL.LoanPaymentAndDueList(employeeId ,loanRecoveryDto.EmployeeLoanRecoveryDto.EmployeeLoanDueId);
+                if (loanDetails == null)
                 {
-                    foreach (var loanRecoveryDto in data.SalaryLoanRecoveryDtos)
-                    {
-                        var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
-                        var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
-
-                        var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
-
-                        await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
-                        await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
-
-                        var salaryLoanRecovery = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
-                        salaryLoanRecovery.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
-                        salaryLoanRecovery.SalaryID = salaryId;
-
-                        await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecovery);
-                        Log.Information("Created SalaryLoanRecovery for Employee ID: {EmployeeId}", employeeId);
-                    }
+                    Log.Warning("No Loan Details found for Employee ID: {EmployeeId}", employeeId);
+                    return;
                 }
+
+                
+                    foreach (var due in loanDetails.EmployeeLoanDues)
+                    {
+                        if (loanDetails.Balance > 0 && due.InstallmentAmountDue > 0 &&
+                            due.DueDate.Value.ToString("MMMM") == data.Month &&
+                            due.DueDate.Value.ToString("yyyy") == data.SalaryYear)
+                        {
+
+                            var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+                            var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
+
+                            var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
+
+                            await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
+                            await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
+
+                            var salaryLoanRecovery = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+                            salaryLoanRecovery.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
+                            salaryLoanRecovery.SalaryID = salaryId;
+
+                            await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecovery);
+                            Log.Information("Created SalaryLoanRecovery for Employee ID: {EmployeeId}", employeeId);
+                        }
+                    }
+                
             }
         }
 

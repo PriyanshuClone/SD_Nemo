@@ -859,24 +859,40 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID)
+        //public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID , Guid EmployeeLoanDueId)
+        //{
+        //    Log.Information("Entering LoanPaymentAndDueList  in DAl from the database.");
+        //    var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+        //         .Include(Eb => Eb.EmployeeBasicDetail)
+        //        .Include(E => E.EmployeeLoanDues)
+        //         .Include(L => L.Loan)
+
+        //        .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
+        //    Log.Information("Exiting GetAttendencesAsync in DAL", employeeLoanDue);
+        //    return employeeLoanDue;
+
+        //}
+
+        public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid EmployeeLoanDueId)
         {
-            Log.Information("Entering LoanPaymentAndDueList  in DAl from the database.");
+            Log.Information("Entering LoanPaymentAndDueList in DAL to fetch data from the database.");
+
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
-                 .Include(Eb => Eb.EmployeeBasicDetail)
-                .Include(E => E.EmployeeLoanDues)
-                 .Include(L => L.Loan)
+                .Include(eb => eb.EmployeeBasicDetail)
+                .Include(e => e.EmployeeLoanDues.Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId)) // Filter EmployeeLoanDues
+                .Include(l => l.Loan)
+                .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID); // Filter by EmployeeId
 
-                .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
-            Log.Information("Exiting GetAttendencesAsync in DAL", employeeLoanDue);
+            Log.Information("Exiting LoanPaymentAndDueList in DAL with data: {@EmployeeLoanDue}", employeeLoanDue);
             return employeeLoanDue;
-
         }
 
-       
 
 
-        public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid? EmployeeID, string Month, string Year)
+
+
+
+        public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId , Guid? EmployeeID, string Month, string Year)
         {
             Log.Information("Entering LoanPaymentAndDueList in DAL to retrieve data from the database.");
 
@@ -898,6 +914,7 @@ namespace SD.Nemo.DAL.Repositories
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
                 .Include(eb => eb.EmployeeBasicDetail)
                 .Include(e => e.EmployeeLoanDues.Where(due =>
+                    due.EmployeeLoanDueId == EmployeeLoanDueId &&
                     due.DueDate.HasValue &&
                     due.DueDate.Value.Month == parsedMonth &&
                     due.DueDate.Value.Year == parsedYear))
