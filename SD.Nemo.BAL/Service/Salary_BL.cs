@@ -706,10 +706,13 @@ namespace SD.Nemo.BAL.Service
 
         private async Task HandleSalaryDeletion(Salary existingSalary, Guid employeeId, string month, string year)
         {
+
+
             Log.Information("Deleting existing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", employeeId, month, year);
 
             var loanDetails = await _Salary_DL.LoanPaymentAndDueListforDelete(employeeId, month, year);
-
+            await _Salary_DL.DeleteSalary(existingSalary.SalaryID);
+            Log.Information("Deleted existing Salary and related records for SalaryID: {SalaryID}", existingSalary.SalaryID);
             // Delete SalaryLoanRecoveries and revert Loan Payments/Dues
             foreach (var recovery in existingSalary.SalaryLoanRecoveries)
             {
@@ -729,8 +732,7 @@ namespace SD.Nemo.BAL.Service
                 await _Salary_DL.DeleteEmployeeLoanRecoverySalary(recovery.EmployeeLoanRecoveryId);
             }
 
-            await _Salary_DL.DeleteSalary(existingSalary.SalaryID);
-            Log.Information("Deleted existing Salary and related records for SalaryID: {SalaryID}", existingSalary.SalaryID);
+           
         }
 
         private async Task HandleLoanDuesAndRecovery(SalarySecondDto data, Guid employeeId, Guid salaryId)
