@@ -464,177 +464,313 @@ namespace SD.Nemo.BAL.Service
         //}
 
         //--------------------------------------------------------------------------------------------------tem code ---------------------------------------------------//
+        //public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
+        //{
+        //    Log.Information("Entering CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
+        //    // Mapping the salarySecondDtos to the Salary model
+        //    var salaryResponse = new SalaryResponse
+        //    {
+        //        Errors = new List<string>(),
+        //        IsSuccessSalaryResponse = true // Default to true, set to false if any errors occur
+        //    };
+
+
+        //    foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
+        //    {
+        //        var guidEmployeeId = data.EmployeeId;
+        //        var month = data.Month;
+        //        var Year = data.SalaryYear;
+        //        Log.Information($"Processing Employee ID: {data.EmployeeId}, Month: {data.Month}, Year: {data.SalaryYear}");
+
+        //        var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId,month,Year);
+        //        //var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(guidEmployeeId);
+        //        var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueListforDelete(guidEmployeeId,month ,Year);
+
+
+        //        if (salaryDeleteData != null )
+        //        {
+        //            Log.Information($"Existing salary found for Employee ID: {data.EmployeeId}. Deleting it.");
+        //            var DeleteSalary = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
+        //            Log.Information("Deleted Salary ID: {SalaryID}", salaryDeleteData.SalaryID);
+        //            Log.Error($"Error deleting Salary ID: {salaryDeleteData.SalaryID}");
+
+        //            foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
+        //            {
+        //                if (LoanDetailforRevart != null)
+        //                {
+        //                    var totalbalance = LoanDetailforRevart.Balance;
+        //                    var RevertValue = totalbalance + dataSalaryLoanRecoveryDtos.EmployeeLoanRecovery.AmountRecovered;
+        //                    var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailforRevart.EmployeeLoanPaymentId, RevertValue);
+
+        //                    foreach (var dataRevert in LoanDetailforRevart.EmployeeLoanDues)
+        //                    {
+        //                        string RevertRemark = "Unpaid";
+        //                        var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataRevert.EmployeeLoanDueId, RevertRemark);
+        //                    }
+        //                }
+
+        //                var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+
+        //                Log.Information("Deleted Loan Recovery ID: {LoanRecoveryId}", dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
+        //                Log.Error($"Error deleting Loan Recovery ID: {dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId}");
+
+        //            }
+
+        //        }
+
+        //       //  var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
+        //        var salaryList = _mapper.Map<Salary>(data);
+
+        //        Log.Information("Entering _Salary_DL.CreateBulkSalaryin Database Layer with data: {@salaryList}", salaryList);
+        //        var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
+
+        //        var resultSalaryID = resultSalary.SalaryID;
+
+        //        // Handling SalaryDetailDtos
+        //        foreach (var salaryDetailDtos in data.SalaryDetailDtos)
+        //        {
+        //            if (salaryDetailDtos != null)
+        //            {
+        //                var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
+        //                if (resultSalaryID != null)
+        //                {
+        //                    salaryDetailList.SalaryID = resultSalaryID;
+        //                }
+
+        //                var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
+        //                Log.Information("Processed Salary Detail for Employee ID: {SalaryID}", resultSalaryID);
+        //            }
+        //        }
+
+
+        //        // Get existing details from the database
+        //        var EmployeeId = data.EmployeeId;
+        //        var LoanDetailfromdb = await _Salary_DL.LoanPaymentAndDueList(EmployeeId);
+        //        if (LoanDetailfromdb != null)
+        //        {
+        //          Log.Information("Loan Details fetched for Employee ID: {EmployeeId}, Balance: {Balance}", EmployeeId, LoanDetailfromdb.Balance);
+
+        //            foreach (var dataloan in LoanDetailfromdb.EmployeeLoanDues)
+        //            {
+        //                var balance = LoanDetailfromdb.Balance;
+
+        //                var dueAmount = dataloan.InstallmentAmountDue;
+        //                string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
+        //                string DueYearName = dataloan.DueDate.Value.ToString("yyyy"); // Full month name (e.g., "September")
+
+        //                string SalaryMonth = data.Month;
+        //                string SalaryYear = data.SalaryYear;
+
+        //                Log.Information("Checking loan dues for Employee ID: {EmployeeId}, Due Month: " +
+        //                    "{DueMonth}, Due Year: {DueYear}, Salary Month: {SalaryMonth}, Salary Year: {SalaryYear}", EmployeeId, DueMonthName, DueYearName, SalaryMonth, SalaryYear);
+
+        //                //if (salaryLoanRecoveryDtos != null )
+        //                if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth && DueYearName == SalaryYear)
+        //                {
+        //                    Log.Information("Loan Dues match found for Employee ID: " +
+        //                        "{EmployeeId}. Balance: {Balance}, DueAmount: {DueAmount}", EmployeeId, balance, dueAmount);
+        //                    // Handling SalaryLoanRecoveryDtos
+        //                    var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
+        //                    Log.Information("entering _Salary_DL.CreateBulkSalaryLoanRecovery:{salaryLoanRecoveryDtos}", salaryLoanRecoveryDtos);
+
+
+        //                    foreach (var loanRecoveryDto in salaryLoanRecoveryDtos)
+        //                    {
+        //                        // Mapping SalaryLoanRecoveryDto
+
+
+        //                        var salaryLoanRecoveryList = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+
+        //                        // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
+        //                        // if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
+        //                        //{
+        //                        Log.Information("entering _Salary_DL.CreateBulkSalaryLoanRecovery:{salaryLoanRecoveryList}", salaryLoanRecoveryList);
+        //                        var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+        //                        Log.Information("Entering  _Salary_DL.CreateBulkEmployeeLoanRecovery:{EmployeeLoanRecoveryDto}" , employeeLoanRecovery);
+        //                        var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
+        //                                                                                                                                //  }
+        //                        Log.Error("Failed to save EmployeeLoanRecovery for Employee ID: {EmployeeId}", EmployeeId); 
+        //                        // return await _Salary_DL.UpdateColumnAsync(updateColumnDto.Id, updateColumnDto.NewValue);
+        //                        var NewValue = balance - employeeLoanRecovery.AmountRecovered;
+        //                        var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
+
+        //                        Log.Error("Failed to update loan balance for EmployeeLoanPaymentId: {EmployeeLoanPaymentId}", LoanDetailfromdb.EmployeeLoanPaymentId);
+        //                        Log.Information("Loan balance updated successfully for EmployeeLoanPaymentId: {EmployeeLoanPaymentId}. New Balance: {NewValue}", LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
+        //                        var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataloan.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
+
+        //                        Log.Error("Failed to update loan due recovery status for LoanDueId: {LoanDueId}", dataloan.EmployeeLoanDueId);
+        //                        Log.Information("Loan due recovery status updated successfully for LoanDueId: {LoanDueId}", dataloan.EmployeeLoanDueId);
+        //                        salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
+        //                        var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
+        //                        Log.Error("Failed to save SalaryLoanRecovery for Employee ID: {EmployeeId}", EmployeeId);
+        //                        Log.Information("SalaryLoanRecovery saved successfully for Employee ID: {EmployeeId}", EmployeeId);
+
+        //                    }
+        //                }
+        //            }
+        //        }
+        //        Log.Fatal("No Loan Details found for Employee ID: {EmployeeId}", EmployeeId);
+
+        //        if (resultSalary == null)
+        //        {
+        //            Log.Fatal("Failed to create Salary or related data for Employee ID: {EmployeeId}", data.EmployeeId);
+        //            salaryResponse.Errors = salaryResponse.Errors.Append($"Failed to create Salary, Salary Details, or Loan Recovery for Employee ID: {guidEmployeeId}").ToList();
+        //            salaryResponse.IsSuccessSalaryResponse = false;
+        //        }
+
+        //        Log.Information("Completed processing Loan Details for Employee ID: {EmployeeId}", data.EmployeeId);
+
+        //    }
+
+        //    // Preparing the response
+        //    //SalaryResponse salaryResponse = new SalaryResponse();
+        //    //if (salaryList != null)
+        //    //{
+        //    //    salaryResponse.IsSuccessSalaryResponse = true;
+        //    //}
+        //    //else
+        //    //{
+        //    //    salaryResponse.Errors = new List<string> { "Failed to save salary data" };
+        //    //}
+        //    Log.Information("Exiting CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
+        //    return salaryResponse;
+        //}
+
+
         public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
         {
             Log.Information("Entering CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
-            // Mapping the salarySecondDtos to the Salary model
+
             var salaryResponse = new SalaryResponse
             {
                 Errors = new List<string>(),
-                IsSuccessSalaryResponse = true // Default to true, set to false if any errors occur
+                IsSuccessSalaryResponse = true
             };
-
 
             foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
             {
-                var guidEmployeeId = data.EmployeeId;
-                var month = data.Month;
-                var Year = data.SalaryYear;
-                Log.Information($"Processing Employee ID: {data.EmployeeId}, Month: {data.Month}, Year: {data.SalaryYear}");
-
-                var salaryDeleteData = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId,month,Year);
-                //var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueList(guidEmployeeId);
-                var LoanDetailforRevart = await _Salary_DL.LoanPaymentAndDueListforDelete(guidEmployeeId,month ,Year);
-
-
-                if (salaryDeleteData != null )
+                try
                 {
-                    Log.Information($"Existing salary found for Employee ID: {data.EmployeeId}. Deleting it.");
-                    var DeleteSalary = await _Salary_DL.DeleteSalary(salaryDeleteData.SalaryID);
-                    Log.Information("Deleted Salary ID: {SalaryID}", salaryDeleteData.SalaryID);
-                    Log.Error($"Error deleting Salary ID: {salaryDeleteData.SalaryID}");
+                    var guidEmployeeId = data.EmployeeId;
+                    var month = data.Month;
+                    var year = data.SalaryYear;
 
-                    foreach (var dataSalaryLoanRecoveryDtos in salaryDeleteData.SalaryLoanRecoveries)
+                    Log.Information("Processing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", guidEmployeeId, month, year);
+
+                    // Step 1: Delete existing salary and revert loan updates
+                    var existingSalary = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month, year);
+                    if (existingSalary != null)
                     {
-                        if (LoanDetailforRevart != null)
-                        {
-                            var totalbalance = LoanDetailforRevart.Balance;
-                            var RevertValue = totalbalance + dataSalaryLoanRecoveryDtos.EmployeeLoanRecovery.AmountRecovered;
-                            var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailforRevart.EmployeeLoanPaymentId, RevertValue);
-
-                            foreach (var dataRevert in LoanDetailforRevart.EmployeeLoanDues)
-                            {
-                                string RevertRemark = "Unpaid";
-                                var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataRevert.EmployeeLoanDueId, RevertRemark);
-                            }
-                        }
-
-                        var DeleteRecovery = await _Salary_DL.DeleteEmployeeLoanRecoverySalary(dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
-
-                        Log.Information("Deleted Loan Recovery ID: {LoanRecoveryId}", dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId);
-                        Log.Error($"Error deleting Loan Recovery ID: {dataSalaryLoanRecoveryDtos.EmployeeLoanRecoveryId}");
-
+                        await HandleSalaryDeletion(existingSalary, guidEmployeeId ?? Guid.Empty, month, year);
                     }
 
-                }
+                    // Step 2: Create new salary records
+                    var salary = _mapper.Map<Salary>(data);
+                    Log.Information("Creating Salary record: {@Salary}", salary);
 
-               //  var salaryList = _mapper.Map<List<Salary>>(obj_SalaryBulkDto.SalarySecondDtos);
-                var salaryList = _mapper.Map<Salary>(data);
-
-                Log.Information("Entering _Salary_DL.CreateBulkSalaryin Database Layer with data: {@salaryList}", salaryList);
-                var resultSalary = await _Salary_DL.CreateBulkSalary(salaryList); // Saving the main salary data
-
-                var resultSalaryID = resultSalary.SalaryID;
-
-                // Handling SalaryDetailDtos
-                foreach (var salaryDetailDtos in data.SalaryDetailDtos)
-                {
-                    if (salaryDetailDtos != null)
+                    var createdSalary = await _Salary_DL.CreateBulkSalary(salary);
+                    if (createdSalary == null)
                     {
-                        var salaryDetailList = _mapper.Map<SalaryDetail>(salaryDetailDtos);
-                        if (resultSalaryID != null)
-                        {
-                            salaryDetailList.SalaryID = resultSalaryID;
-                        }
-          
-                        var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetailList); // Saving SalaryDetails
-                        Log.Information("Processed Salary Detail for Employee ID: {SalaryID}", resultSalaryID);
+                        throw new Exception($"Failed to create Salary for Employee ID: {guidEmployeeId}");
                     }
-                }
 
-
-                // Get existing details from the database
-                var EmployeeId = data.EmployeeId;
-                var LoanDetailfromdb = await _Salary_DL.LoanPaymentAndDueList(EmployeeId);
-                if (LoanDetailfromdb != null)
-                {
-                  Log.Information("Loan Details fetched for Employee ID: {EmployeeId}, Balance: {Balance}", EmployeeId, LoanDetailfromdb.Balance);
-
-                    foreach (var dataloan in LoanDetailfromdb.EmployeeLoanDues)
+                    // Step 3: Handle SalaryDetails
+                    foreach (var salaryDetailDto in data.SalaryDetailDtos)
                     {
-                        var balance = LoanDetailfromdb.Balance;
+                        var salaryDetail = _mapper.Map<SalaryDetail>(salaryDetailDto);
+                        salaryDetail.SalaryID = createdSalary.SalaryID;
 
-                        var dueAmount = dataloan.InstallmentAmountDue;
-                        string DueMonthName = dataloan.DueDate.Value.ToString("MMMM"); // Full month name (e.g., "September")
-                        string DueYearName = dataloan.DueDate.Value.ToString("yyyy"); // Full month name (e.g., "September")
-
-                        string SalaryMonth = data.Month;
-                        string SalaryYear = data.SalaryYear;
-
-                        Log.Information("Checking loan dues for Employee ID: {EmployeeId}, Due Month: " +
-                            "{DueMonth}, Due Year: {DueYear}, Salary Month: {SalaryMonth}, Salary Year: {SalaryYear}", EmployeeId, DueMonthName, DueYearName, SalaryMonth, SalaryYear);
-
-                        //if (salaryLoanRecoveryDtos != null )
-                        if (balance > 0 && dueAmount > 0 && DueMonthName == SalaryMonth && DueYearName == SalaryYear)
-                        {
-                            Log.Information("Loan Dues match found for Employee ID: " +
-                                "{EmployeeId}. Balance: {Balance}, DueAmount: {DueAmount}", EmployeeId, balance, dueAmount);
-                            // Handling SalaryLoanRecoveryDtos
-                            var salaryLoanRecoveryDtos = data.SalaryLoanRecoveryDtos;
-                            Log.Information("entering _Salary_DL.CreateBulkSalaryLoanRecovery:{salaryLoanRecoveryDtos}", salaryLoanRecoveryDtos);
-
-
-                            foreach (var loanRecoveryDto in salaryLoanRecoveryDtos)
-                            {
-                                // Mapping SalaryLoanRecoveryDto
-
-
-                                var salaryLoanRecoveryList = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
-
-                                // Handling EmployeeLoanRecoveryDto within SalaryLoanRecoveryDto
-                                // if (loanRecoveryDto.EmployeeLoanRecoveryDto != null)
-                                //{
-                                Log.Information("entering _Salary_DL.CreateBulkSalaryLoanRecovery:{salaryLoanRecoveryList}", salaryLoanRecoveryList);
-                                var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
-                                Log.Information("Entering  _Salary_DL.CreateBulkEmployeeLoanRecovery:{EmployeeLoanRecoveryDto}" , employeeLoanRecovery);
-                                var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
-                                                                                                                                        //  }
-                                Log.Error("Failed to save EmployeeLoanRecovery for Employee ID: {EmployeeId}", EmployeeId); 
-                                // return await _Salary_DL.UpdateColumnAsync(updateColumnDto.Id, updateColumnDto.NewValue);
-                                var NewValue = balance - employeeLoanRecovery.AmountRecovered;
-                                var resultUpdateBalanceInLoanPayment = await _Salary_DL.UpdateColumnLoanPayment(LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
-
-                                Log.Error("Failed to update loan balance for EmployeeLoanPaymentId: {EmployeeLoanPaymentId}", LoanDetailfromdb.EmployeeLoanPaymentId);
-                                Log.Information("Loan balance updated successfully for EmployeeLoanPaymentId: {EmployeeLoanPaymentId}. New Balance: {NewValue}", LoanDetailfromdb.EmployeeLoanPaymentId, NewValue);
-                                var UpdateRecoveryStatusInLoanPayment = await _Salary_DL.UpdateColumnLoanDue(dataloan.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
-
-                                Log.Error("Failed to update loan due recovery status for LoanDueId: {LoanDueId}", dataloan.EmployeeLoanDueId);
-                                Log.Information("Loan due recovery status updated successfully for LoanDueId: {LoanDueId}", dataloan.EmployeeLoanDueId);
-                                salaryLoanRecoveryList.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
-                                var resultSalaryLoanRecovery = await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecoveryList);
-                                Log.Error("Failed to save SalaryLoanRecovery for Employee ID: {EmployeeId}", EmployeeId);
-                                Log.Information("SalaryLoanRecovery saved successfully for Employee ID: {EmployeeId}", EmployeeId);
-
-                            }
-                        }
+                        var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetail);
+                        Log.Information("Created SalaryDetail for SalaryID: {SalaryID}", createdSalary.SalaryID);
                     }
-                }
-                Log.Fatal("No Loan Details found for Employee ID: {EmployeeId}", EmployeeId);
 
-                if (resultSalary == null)
+                    // Step 4: Handle Loan Dues and Recovery
+                    await HandleLoanDuesAndRecovery(data, guidEmployeeId ?? Guid.Empty, createdSalary.SalaryID);
+                }
+                catch (Exception ex)
                 {
-                    Log.Fatal("Failed to create Salary or related data for Employee ID: {EmployeeId}", data.EmployeeId);
-                    salaryResponse.Errors = salaryResponse.Errors.Append($"Failed to create Salary, Salary Details, or Loan Recovery for Employee ID: {guidEmployeeId}").ToList();
+                    Log.Error(ex, "Error processing Salary for Employee");
+                    var errorList = salaryResponse.Errors?.ToList() ?? new List<string>();
+                    errorList.Add($"Failed to process salary for EmployeeID: {data.EmployeeId}. Exception: {ex.Message}");
+                    salaryResponse.Errors = errorList; // Reassign the modified list
                     salaryResponse.IsSuccessSalaryResponse = false;
+                    //Log.Error(ex, "Error processing Salary for Employee ID: {EmployeeId}", data.EmployeeId);
+                    //salaryResponse.Errors.Add($"Failed to process salary for Employee ID: {data.EmployeeId}");
+                    //salaryResponse.IsSuccessSalaryResponse = false;
                 }
-
-                Log.Information("Completed processing Loan Details for Employee ID: {EmployeeId}", data.EmployeeId);
-
             }
 
-            // Preparing the response
-            //SalaryResponse salaryResponse = new SalaryResponse();
-            //if (salaryList != null)
-            //{
-            //    salaryResponse.IsSuccessSalaryResponse = true;
-            //}
-            //else
-            //{
-            //    salaryResponse.Errors = new List<string> { "Failed to save salary data" };
-            //}
             Log.Information("Exiting CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
             return salaryResponse;
         }
+
+        private async Task HandleSalaryDeletion(Salary existingSalary, Guid employeeId, string month, string year)
+        {
+            Log.Information("Deleting existing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", employeeId, month, year);
+
+            var loanDetails = await _Salary_DL.LoanPaymentAndDueListforDelete(employeeId, month, year);
+
+            // Delete SalaryLoanRecoveries and revert Loan Payments/Dues
+            foreach (var recovery in existingSalary.SalaryLoanRecoveries)
+            {
+                if (loanDetails != null)
+                {
+                    var totalBalance = loanDetails.Balance;
+                    var revertBalance = totalBalance + recovery.EmployeeLoanRecovery.AmountRecovered;
+
+                    await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, revertBalance);
+
+                    foreach (var due in loanDetails.EmployeeLoanDues)
+                    {
+                        await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, "Unpaid");
+                    }
+                }
+
+                await _Salary_DL.DeleteEmployeeLoanRecoverySalary(recovery.EmployeeLoanRecoveryId);
+            }
+
+            await _Salary_DL.DeleteSalary(existingSalary.SalaryID);
+            Log.Information("Deleted existing Salary and related records for SalaryID: {SalaryID}", existingSalary.SalaryID);
+        }
+
+        private async Task HandleLoanDuesAndRecovery(SalarySecondDto data, Guid employeeId, Guid salaryId)
+        {
+            Log.Information("Handling Loan Dues and Recovery for Employee ID: {EmployeeId}", employeeId);
+
+            var loanDetails = await _Salary_DL.LoanPaymentAndDueList(employeeId);
+            if (loanDetails == null)
+            {
+                Log.Warning("No Loan Details found for Employee ID: {EmployeeId}", employeeId);
+                return;
+            }
+
+            foreach (var due in loanDetails.EmployeeLoanDues)
+            {
+                if (loanDetails.Balance > 0 && due.InstallmentAmountDue > 0 &&
+                    due.DueDate.Value.ToString("MMMM") == data.Month &&
+                    due.DueDate.Value.ToString("yyyy") == data.SalaryYear)
+                {
+                    foreach (var loanRecoveryDto in data.SalaryLoanRecoveryDtos)
+                    {
+                        var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+                        var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
+
+                        await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
+                        await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
+
+                        var salaryLoanRecovery = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+                        salaryLoanRecovery.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
+                        salaryLoanRecovery.SalaryID = salaryId;
+
+                        await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecovery);
+                        Log.Information("Created SalaryLoanRecovery for Employee ID: {EmployeeId}", employeeId);
+                    }
+                }
+            }
+        }
+
+
+
 
 
         //--------------------------------------------------------------------------------------------------tem code end ---------------------------------------------------//
