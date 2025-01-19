@@ -159,7 +159,7 @@ namespace SD.Nemo.DAL.Repositories
                  .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
                 .Include(Sd => Sd.SalaryDetails)
-                .Include(Sl => Sl.SalaryLoanRecoveries)
+                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(el =>el.EmployeeLoanRecovery)
                 .FirstOrDefaultAsync(T => T.EmployeeId == guidEmployeeId && T.Month == month && T.SalaryYear == Year);
             Log.Information("Successfully retrieved salary data for EmployeeId: {EmployeeId} and Month: {Month}.", guidEmployeeId, month);
             Log.Information("Exiting SalaryByEmployeeIdandMonth in DAL");
