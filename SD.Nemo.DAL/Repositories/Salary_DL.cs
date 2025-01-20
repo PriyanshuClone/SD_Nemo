@@ -646,11 +646,34 @@ namespace SD.Nemo.DAL.Repositories
     string AttendanceMonth,
     string AttendanceYear)
         {
-            // Parse AttendanceMonth and AttendanceYear to numeric values
-            int? attendanceMonthNumber = !string.IsNullOrEmpty(AttendanceMonth)
-                ? (int?)DateTime.ParseExact(AttendanceMonth, "MMMM", System.Globalization.CultureInfo.InvariantCulture).Month
+
+            var monthMapping = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+        { "January", 1 },
+        { "February", 2 },
+        { "March", 3 },
+        { "April", 4 },
+        { "May", 5 },
+        { "June", 6 },
+        { "July", 7 },
+        { "August", 8 },
+        { "September", 9 },
+        { "October", 10 },
+        { "November", 11 },
+        { "December", 12 }
+             };
+
+            // Get numeric values for AttendanceMonth and AttendanceYear
+            int? attendanceMonthNumber = !string.IsNullOrEmpty(AttendanceMonth) && monthMapping.ContainsKey(AttendanceMonth)
+                ? monthMapping[AttendanceMonth]
                 : null;
             int? attendanceYearNumber = !string.IsNullOrEmpty(AttendanceYear) ? int.Parse(AttendanceYear) : null;
+
+            //// Parse AttendanceMonth and AttendanceYear to numeric values
+            //int? attendanceMonthNumber = !string.IsNullOrEmpty(AttendanceMonth)
+            //    ? (int?)DateTime.ParseExact(AttendanceMonth, "MMMM", System.Globalization.CultureInfo.InvariantCulture).Month
+            //    : null;
+            //int? attendanceYearNumber = !string.IsNullOrEmpty(AttendanceYear) ? int.Parse(AttendanceYear) : null;
 
             // Filter employees based on input parameters
             var employeeQuery = _SD_NemoDbContext.EmployeeBasicDetails
