@@ -111,21 +111,48 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //public async Task<List<Salary>> SalaryList()
+        //{
+        //    return await _SD_NemoDbContext.Salaries
+        //          .AsNoTracking() // Apply AsNoTracking here
+        //        .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //        .Include(B => B.EmployeeBankDetail)
+        //        .Include(A => A.EmployeeAttendance)
+        //        .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+        //        .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+        //        .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+        //        .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
+        //        .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
+
+        //        .ToListAsync();
+        //}
+
+
         public async Task<List<Salary>> SalaryList()
         {
             return await _SD_NemoDbContext.Salaries
-                  .AsNoTracking() // Apply AsNoTracking here
-                .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                .Include(B => B.EmployeeBankDetail)
-                .Include(A => A.EmployeeAttendance)
-                .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
-                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
-
+                .AsNoTracking() // Avoid tracking changes for better performance
+                .AsSplitQuery() // Split into multiple queries for complex includes
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(ebd => ebd.Designation)
+                .Include(s => s.EmployeeBankDetail)
+                .Include(s => s.EmployeeAttendance)
+                .Include(s => s.CompanyBranch)
+                    .ThenInclude(cb => cb.Currency)
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.PayHead)
+                        .ThenInclude(ph => ph.PayHeadGroup)
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.EmployeeCtcDetail)
+                .Include(s => s.SalaryLoanRecoveries)
+                    .ThenInclude(sl => sl.EmployeeLoanRecovery)
+                        .ThenInclude(elr => elr.EmployeeLoanDue)
+                            .ThenInclude(eld => eld.EmployeeLoanPayment)
+                                .ThenInclude(elp => elp.Loan)
                 .ToListAsync();
         }
+
+
 
 
 
