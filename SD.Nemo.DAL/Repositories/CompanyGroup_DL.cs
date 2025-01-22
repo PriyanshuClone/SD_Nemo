@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -15,50 +16,67 @@ namespace SD.Nemo.DAL.Repositories
     {
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public CompanyGroup_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ILogger<CompanyGroup_DL> _logger;
+        public CompanyGroup_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<CompanyGroup_DL> logger)
         {
             _SD_NemoDbContext = SD_NemoDbContext;
+            _logger = logger;   
         }
         public async Task<CompanyGroup> CreateCompanyGroup(CompanyGroup companyGroup)
         {
+            _logger.LogInformation("CreateCompanyGroup DAL method called.");
             try
             {
                 var result = await _SD_NemoDbContext.AddAsync(companyGroup);
                 _SD_NemoDbContext.SaveChanges();
+
+                _logger.LogInformation("CompanyGroup entity successfully added to the database.");
                 return companyGroup;
             }
             catch (Exception exp)
             {
+
+                _logger.LogError("An exception occurred in CreateCompanyGroup DAL method: {Error}", exp.Message);
                 throw exp;
             }
         }
 
         public List<CompanyGroup> CompanyGroupList()
         {
+            _logger.LogInformation($" start here in DL{nameof(CompanyGroupList)}");
             var result = _SD_NemoDbContext;
+
+            _logger.LogInformation(" end here in DL CompanyGroupList{result}", result);
             return result.CompanyGroups.ToList();
         }
 
         public async Task<CompanyGroup> CompanyGroupById(Guid guidCompanyGroupId)
         {
 
+            _logger.LogInformation("start here in  CompanyGroupById DAl method ....");
             var companyGroup = await _SD_NemoDbContext.CompanyGroups.FindAsync(guidCompanyGroupId);
             
+            _logger.LogInformation("end here in  CompanyGroupById DAl method ....");
             return companyGroup;
 
         }
         public async Task<CompanyGroup> CompanyGroupUpdate(CompanyGroup companyGroup)
         {
+            _logger.LogInformation("CompanyGroupUpdate in DAL start here..");
             _SD_NemoDbContext.Entry(companyGroup).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            _logger.LogInformation("CompanyGroupUpdate in DAL end here..");
             return companyGroup;
         }
 
         public async Task<bool> DeleteCompanyGroup(Guid guidCompanyGroupId)
         {
+            _logger.LogInformation("DeleteCompanyGroup  start here ..");
             var companyGroupToDelet = await _SD_NemoDbContext.CompanyGroups.FirstOrDefaultAsync(x => x.Id == guidCompanyGroupId);
             var result = _SD_NemoDbContext.CompanyGroups.Remove(companyGroupToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+            _logger.LogInformation("DeleteCompanyGroup  end here ..");
             return true;
         }
 

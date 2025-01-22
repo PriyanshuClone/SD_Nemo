@@ -36,6 +36,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet("EmployeeBasicDetailList")]
         public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList()
         {
