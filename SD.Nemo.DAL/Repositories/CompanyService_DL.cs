@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -16,27 +17,34 @@ namespace SD.Nemo.DAL.Repositories
     {
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public CompanyService_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ILogger<CompanyService_DL> _logger;
+        public CompanyService_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<CompanyService_DL> logger)
         {
             _SD_NemoDbContext = SD_NemoDbContext;
+            _logger = logger;
         }
         public async Task<Company> CreateCompany(Company company)
         {
+            _logger.LogInformation("CreateCompany in DAl start here...");
             try
             {
                 var result = await _SD_NemoDbContext.AddAsync(company);
                 _SD_NemoDbContext.SaveChanges();
+                _logger.LogInformation("Company successfully created.");
                 return company;
             }
             catch(Exception exp) 
             {
+                _logger.LogError("Error occurred while creating company. Exception: {ExceptionMessage}", exp.Message);
                 throw exp;
             }
         }
 
         public List<Company> CompanyList()
         {
+            _logger.LogInformation("CompanyList in DAl start here..");
             var result = _SD_NemoDbContext;
+            _logger.LogInformation("CompanyList in DAl end here..");
             return result.Companies.Include(G => G.CompanyGroup)
                 .ToList();
         }
@@ -58,8 +66,9 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Company> CompanyById(Guid guidCompanyId)
         {
 
+            _logger.LogInformation("CompanyById in DAl start here ..");
             var companydto = await _SD_NemoDbContext.Companies.Include(C => C.CompanyGroup).FirstOrDefaultAsync(x => x.CompanyId == guidCompanyId);
-
+            _logger.LogInformation("CompanyById in DAl end here..");
             return companydto;
 
         }
@@ -67,17 +76,21 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Company> CompanyUpdate(Company company)
         {
+            _logger.LogInformation("CompanyUpdate in DAl start here ..");
             _SD_NemoDbContext.Entry(company).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             //_SD_NemoDbContext.SaveChanges();
+            _logger.LogInformation("CompanyUpdate in DAl end here..");
             return company;
         }
 
         public async Task<bool> DeleteCompany(Guid guidCompanyId)
         {
+            _logger.LogInformation("DeleteCompany in DAl start here ..");
             var CompanyToDelet = await _SD_NemoDbContext.Companies.FirstOrDefaultAsync(x => x.CompanyId == guidCompanyId);
             var result = _SD_NemoDbContext.Companies.Remove(CompanyToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+            _logger.LogInformation("DeleteCompany in DAl end here..");
             return true;
         }
     }
