@@ -257,10 +257,13 @@ namespace SD.Nemo.BAL.Service
             var employeeEligibiltyDetails = _mapper.Map<List<EmployeeEligibiltyDetail>>(employeeEligibiltyDetailDtos);
             var result = await _Bonus_DL.CreateBonusEmployeeEligibiltyBulk(employeeEligibiltyDetails);
 
-            foreach (var data in employeeEligibiltyDetails)
+            var FinancialYearData = employeeEligibiltyDetails.FirstOrDefault();
+
+            if (FinancialYearData != null)
+            // foreach (var data in employeeEligibiltyDetails)
             {
 
-                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(data.UtilityFinancialYearId);
+                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId);
                 if (EmployeeeligibleData != null)
                 {
 
@@ -270,11 +273,11 @@ namespace SD.Nemo.BAL.Service
                         if (dataEmployee != null)
                         {
 
-                            var financialYear = _Bonus_DL.GetFinancialYearById(data.UtilityFinancialYearId);
+                            var financialYear = _Bonus_DL.GetFinancialYearById(FinancialYearData.UtilityFinancialYearId);
 
                             if (financialYear == null)
                             {
-                                throw new KeyNotFoundException($"FinancialYear with ID {data.UtilityFinancialYearId} not found.");
+                                throw new KeyNotFoundException($"FinancialYear with ID {FinancialYearData.UtilityFinancialYearId} not found.");
                             }
 
                             // Calculate the year-month range
@@ -324,7 +327,7 @@ namespace SD.Nemo.BAL.Service
                                                             var bonusCalculationDto = new BonusCalculationDto
                                                             {
                                                                 BonusCalculationId = Guid.NewGuid(),
-                                                                EmployeeEligibiltyDetailId = dataEmployee.EmployeeEligibiltyDetailId,            //Guid.NewGuid(), // Example default value
+                                                                EmployeeEligibiltyDetailId = dataEmployee.EmployeeEligibiltyDetailId,   //Guid.NewGuid(), // Example default value
                                                                 Month = new DateTime(ym.Year, ym.Month, 1),
                                                                 FixedSalary = fixedsalry.FixedBasicValue, // Example default value
                                                                 PaidSalary = dynamicsalary.FixedBasicValue, // Example default value
