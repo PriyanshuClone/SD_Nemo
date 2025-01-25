@@ -23,7 +23,6 @@ namespace SD.Nemo.BAL.Service
         private readonly ILogger<CompanyService_BL> _logger;
 
 
-
         public CompanyService_BL(ICompanyService_DL companyService_DL, IMapper mapper, ILogger<CompanyService_BL> logger)
         {
             _companyService_DL = companyService_DL;

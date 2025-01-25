@@ -41,6 +41,10 @@ namespace SD.Nemo.DAL.Repositories
             return await _userManager.CheckPasswordAsync(tblEmployee, Password);
         }
 
+       
+
+
+
         //public async Task<EmployeeBasicDetail> getEmployeeBasicData(string Email)
         //{
         //    return await _SD_NemoDbContext.EmployeeBasicDetails
@@ -142,5 +146,19 @@ namespace SD.Nemo.DAL.Repositories
             }
             return false;
         }
+
+
+        public async Task<Google_User> GetUserByEmailAsync(string email)
+        {
+            var result = await _SD_NemoDbContext.Google_Users.FirstOrDefaultAsync(u => u.Email == email);
+            return result;
+        }
+
+        public async Task AddUserAsync(Google_User user)
+        {
+            await _SD_NemoDbContext.Google_Users.AddAsync(user);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
     }
 }

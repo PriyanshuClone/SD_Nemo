@@ -3792,6 +3792,34 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeRoles", (string)null);
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Google_User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProfilePicture")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Google_Users", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5741,7 +5769,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
-                        .WithMany()
+                        .WithMany("BranchAddressDetails")
                         .HasForeignKey("CompanyBranchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -6248,6 +6276,8 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
+                    b.Navigation("BranchAddressDetails");
+
                     b.Navigation("CompanyBranchContactDetails");
 
                     b.Navigation("CompanyStatutoryIdentities");

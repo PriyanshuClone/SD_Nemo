@@ -16,6 +16,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<RegistrationResponseDto> EmployeeRegisterWithContactID(EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto);
 
+        Task<Google_User> GetOrAddUserAsync(string name, string email, string profilePicture);
     }
 }
 
