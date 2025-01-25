@@ -1,10 +1,17 @@
 ﻿using AutoMapper;
+using Google.Apis.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -16,11 +23,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
         private readonly IAccountService_BL _accountService_BL;
         private readonly ILogger<AccountController> _logger;
+        private readonly JwtOptions _jwtOptions;
 
-        public AccountController(IAccountService_BL accountService_BL, ILogger<AccountController> logger)
+        public AccountController(IAccountService_BL accountService_BL, ILogger<AccountController> logger, IOptions<JwtOptions> jwtOptions)
         {
             _accountService_BL = accountService_BL;
             _logger = logger;
+            _jwtOptions = jwtOptions.Value;
         }
 
         [AllowAnonymous]
@@ -56,6 +65,77 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+        [AllowAnonymous]
+        [HttpPost("google-login")]
+        public async Task<IActionResult> GoogleLogin([FromBody] Google_login model)
+        {
+            var idToken = model.IdToken;
+
+            var settings = new GoogleJsonWebSignature.ValidationSettings
+            {
+                Audience = new string[] {"695734652355-667b47jgnrh0tj08lqns6m7l023vj280.apps.googleusercontent.com" }
+            };
+
+            try
+            {
+                var result = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);
+
+                if (result is null)
+                {
+                    return BadRequest(new { message = "Invalid Google token." });
+                }
+
+
+                var user = await _accountService_BL.GetOrAddUserAsync(result.Name, result.Email, result.Picture);
+                var token = GenerateToken(new Employee
+                {
+                    Email = result.Email,
+                    Id = result.Subject,
+                    UserName = result.Name
+                });
+
+                return Ok(new
+                { 
+                    token = token,
+                    name = result.Name,
+                    email = result.Email,
+                    image = result.Picture,
+                    
+                });
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(new { message = "Google login validation failed.", error = ex.Message });
+            }
+        }
+
+
+        private string GenerateToken(Employee employee)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
+            var claims = new List<Claim>()
+            {
+                new Claim(JwtRegisteredClaimNames.Email , employee.Email),
+                new Claim(JwtRegisteredClaimNames.Sub , employee.Id),
+                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName)
+            };
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Audience = _jwtOptions.Audience,
+                Issuer = _jwtOptions.Issuer,
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.UtcNow.AddDays(1),
+                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
+                                                                  SecurityAlgorithms.HmacSha256)
+            };
+
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
         [HttpPost("AssignRole")]
         public async Task<bool> AssignRole([FromBody] RoleRequestDto roleRequestDto)
         {
@@ -79,6 +159,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return StatusCode(200);
         }
+
+
+       
+   
+
+
+
 
 
     }

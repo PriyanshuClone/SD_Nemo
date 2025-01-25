@@ -40,14 +40,25 @@ namespace SD.Nemo.DAL.Repositories
             }
         }
 
+        //public List<Company> CompanyList()
+        //{
+        //    _logger.LogInformation("CompanyList in DAl start here..");
+        //    var result = _SD_NemoDbContext;
+        //    _logger.LogInformation("CompanyList in DAl end here..");
+        //    return result.Companies.Include(G => G.CompanyGroup)
+        //        .ToList();
+        //}
+
         public List<Company> CompanyList()
         {
             _logger.LogInformation("CompanyList in DAl start here..");
-            var result = _SD_NemoDbContext;
+            var result = _SD_NemoDbContext.Companies
+                .Include(g => g.CompanyGroup).ToList();
             _logger.LogInformation("CompanyList in DAl end here..");
-            return result.Companies.Include(G => G.CompanyGroup)
-                .ToList();
+            return result;
         }
+
+
 
         //public async Task<Company> CompanyById(Guid guidCompanyId)
         //{

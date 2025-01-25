@@ -174,6 +174,29 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<Google_User> GetOrAddUserAsync(string name, string email, string profilePicture)
+        {
+            var existingUser = await _accountService_DL.GetUserByEmailAsync(email);
+            if (existingUser != null)
+            {
+                return existingUser; 
+            }
+            var newUser = new Google_User
+            {
+                Name = name,
+                Email = email,
+                ProfilePicture = profilePicture,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _accountService_DL.AddUserAsync(newUser);
+            return newUser;
+        }
     }
+
+
+
+
 }
+
 

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -15,9 +16,11 @@ namespace SD.Nemo.DAL.Repositories
     {
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public CompanyBranchService_DL (SD_NemoDbContext  SD_NemoDbContext)
+        private readonly ILogger<CompanyBranchService_DL> _logger;
+        public CompanyBranchService_DL (SD_NemoDbContext  SD_NemoDbContext, ILogger<CompanyBranchService_DL> logger)
         {
             _SD_NemoDbContext = SD_NemoDbContext;
+            _logger = logger;
         }
 
 
@@ -25,30 +28,39 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyBranch> CreateCompanyBranch(CompanyBranch tblCompanyBranch)
         {
+            _logger.LogInformation("CreateCompanyBranch in DAL start here..");
             var result = await _SD_NemoDbContext.AddAsync(tblCompanyBranch);
             _SD_NemoDbContext.SaveChanges();
+            _logger.LogInformation("CreateCompanyBranch in DAL end here..");
             return tblCompanyBranch;
         }
 
         public List<CompanyBranch> CompanyBranchList()
         {
+            _logger.LogInformation("CompanyBranchList in  DAl start here..");
             var result = _SD_NemoDbContext;
+            _logger.LogInformation("CompanyBranchList in  DAl end here..");
+
             return result.CompanyBranches.ToList();
         }
 
 
         public async Task<CompanyBranch> CompanyBranchById(Guid GuidCompanyBranchId)
         {
+            _logger.LogInformation("CompanyBranchById in DAl start here..");
             var companyBranchdto = await _SD_NemoDbContext.CompanyBranches.FindAsync(GuidCompanyBranchId);
-
+            _logger.LogInformation("CompanyBranchById in DAl end here..");
             return companyBranchdto;
         }
 
 
         public List<CompanyBranch> CompanyBranchListByCompanyGuid(Guid CompanyId)
         {
+            _logger.LogInformation("CompanyBranchListByCompanyGuid in  DAl start here..");
             var companyBranch = _SD_NemoDbContext.CompanyBranches.Include(C => C.Currency).Where(x => x.CompanyId == CompanyId).ToList();
             //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
+            _logger.LogInformation("CompanyBranchListByCompanyGuid in  DAl end here..");
+
             return companyBranch;
         }
 
@@ -56,18 +68,22 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyBranch> CompanyBranchUpdate(CompanyBranch tblCompanyBranch)
         {
+            _logger.LogInformation("CompanyBranchUpdate in DAl start here..");
             _SD_NemoDbContext.Entry(tblCompanyBranch).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             //_SD_NemoDbContext.SaveChanges();
+            _logger.LogInformation("CompanyBranchUpdate in DAl end here..");
             return tblCompanyBranch;
         }
 
 
         public async Task<bool> DeleteCompanyBranch(Guid GuidCompanyBranchId)
         {
+            _logger.LogInformation("DeleteCompanyBranch in DAl start here..");
             var CompanyBranchToDelet = await _SD_NemoDbContext.CompanyBranches.FirstOrDefaultAsync(x => x.Id == GuidCompanyBranchId);
             var result = _SD_NemoDbContext.CompanyBranches.Remove(CompanyBranchToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+            _logger.LogInformation("DeleteCompanyBranch in DAl end here..");
             return true;
         }
 
@@ -82,23 +98,36 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyBranchContactDetail> CreateCompanyBranchContactDetail(CompanyBranchContactDetail tblCompanyBranchContactDetail)
         {
+            _logger.LogInformation("CreateCompanyBranchContactDetail in Dl start here..");
             var result = await _SD_NemoDbContext.AddAsync(tblCompanyBranchContactDetail);
             _SD_NemoDbContext.SaveChanges();
+            _logger.LogInformation("CreateCompanyBranchContactDetail in Dl end here..");
             return tblCompanyBranchContactDetail;
         }
 
 
         public List<CompanyBranchContactDetail> CompanyBranchContactDetailList()
         {
+            _logger.LogInformation("CompanyBranchContactDetailList in Dl start here..");
+
             var result = _SD_NemoDbContext;
+            _logger.LogInformation("CompanyBranchContactDetailList in Dl end here..");
+
             return result.CompanyBranchContactDetails.ToList();
+
         }
 
 
         public List<CompanyBranchContactDetail> CompanyContactListByCompanyBranch(Guid CompanyBranchId)
         {
+
+            _logger.LogInformation("CompanyContactListByCompanyBranch in Dl start here..");
+
             var companyBranch = _SD_NemoDbContext.CompanyBranchContactDetails.Where(x => x.CompanyBranchId == CompanyBranchId).ToList();
             //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
+
+            _logger.LogInformation("CompanyContactListByCompanyBranch in Dl end here..");
+
             return companyBranch;
         }
 
@@ -106,8 +135,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyBranchContactDetail> CompanyBranchContactDetailById(Guid GuidCompanyBranchContactDetailsId)
         {
+            _logger.LogInformation("CompanyBranchContactDetailById in Dl start here..");
 
             var companyBranchDetaildto = await _SD_NemoDbContext.CompanyBranchContactDetails.FindAsync(GuidCompanyBranchContactDetailsId);
+
+            _logger.LogInformation("CompanyBranchContactDetailById in Dl end here..");
 
             return companyBranchDetaildto;
 
@@ -116,18 +148,25 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyBranchContactDetail> CompanyBranchContactDetailUpdate(CompanyBranchContactDetail tblCompanyBranchContactDetail)
         {
+            _logger.LogInformation("CompanyBranchContactDetailUpdate in Dl start here..");
+
             _SD_NemoDbContext.Entry(tblCompanyBranchContactDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             //_SD_NemoDbContext.SaveChanges();
+            _logger.LogInformation("CompanyBranchContactDetailUpdate in Dl end here..");
+
             return tblCompanyBranchContactDetail;
         }
 
 
         public async Task<bool> DeleteCompanyBranchContactDetail(Guid GuidCompanyBranchContactDetailsId)
         {
+            _logger.LogInformation("DeleteCompanyBranchContactDetail in Dl start here..");
             var CompanyBranchDetailToDelet = await _SD_NemoDbContext.CompanyBranchContactDetails.FirstOrDefaultAsync(x => x.Id == GuidCompanyBranchContactDetailsId);
             var result = _SD_NemoDbContext.CompanyBranchContactDetails.Remove(CompanyBranchDetailToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+            _logger.LogInformation("DeleteCompanyBranchContactDetail in Dl end here..");
+
             return true;
         }
 
@@ -136,13 +175,18 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BranchAddressDetail> CreateCompanyBranchAddress(BranchAddressDetail branchAddressDetail)
         {
+            _logger.LogInformation("CreateCompanyBranchAddress in Dl start here..");
+
             var result = await _SD_NemoDbContext.AddAsync(branchAddressDetail);
             _SD_NemoDbContext.SaveChanges();
+
+            _logger.LogInformation("CreateCompanyBranchAddress in Dl end here..");
             return branchAddressDetail;
         }
 
         public List<BranchAddressDetail> CompanyBranchAddressList()
         {
+            _logger.LogInformation("CompanyBranchAddressList in Dl start here..");
             var result = _SD_NemoDbContext;
             return result.BranchAddressDetails.Include(C => C.Country).Include(S => S.State).Include(t => t.City)
                 .ToList();
@@ -151,7 +195,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BranchAddressDetail> CompanyBranchAddressById(Guid GuidBranchAddressId)
         {
+            _logger.LogInformation("CompanyBranchAddressById in Dl start here..");
+
             var companyBranchaddressdto = await _SD_NemoDbContext.BranchAddressDetails.FindAsync(GuidBranchAddressId);
+
+            _logger.LogInformation("CompanyBranchAddressById in Dl end here..");
 
             return companyBranchaddressdto;
         }
@@ -159,8 +207,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<BranchAddressDetail> CompanyBranchAddressListByBranchid(Guid BranchId)
         {
+            _logger.LogInformation("CompanyBranchAddressListByBranchid in Dl start here..");
+
             var companyBranchaddress = _SD_NemoDbContext.BranchAddressDetails.Include(C=>C.Country).Include(S=>S.State).Include(t=>t.City)
                 .Where(x => x.CompanyBranchId == BranchId).ToList();
+
+            _logger.LogInformation("CompanyBranchAddressListByBranchid in Dl end here..");
+
             return companyBranchaddress;
         }
 
@@ -168,18 +221,27 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BranchAddressDetail> CompanyBranchAddressUpdate(BranchAddressDetail branchAddressDetail)
         {
+            _logger.LogInformation("CompanyBranchAddressUpdate in Dl start here..");
+
             _SD_NemoDbContext.Entry(branchAddressDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             //_SD_NemoDbContext.SaveChanges();
+            _logger.LogInformation("CompanyBranchAddressUpdate in Dl end here..");
+
             return branchAddressDetail;
         }
 
 
         public async Task<bool> DeleteCompanyBranchAddress(Guid GuidBranchAddressId)
         {
+            _logger.LogInformation("DeleteCompanyBranchAddress in Dl start here..");
+
             var CompanyBranchaadressToDelet = await _SD_NemoDbContext.BranchAddressDetails.FirstOrDefaultAsync(x => x.Id == GuidBranchAddressId);
             var result = _SD_NemoDbContext.BranchAddressDetails.Remove(CompanyBranchaadressToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            _logger.LogInformation("DeleteCompanyBranchAddress in Dl end here..");
+
             return true;
         }
 
