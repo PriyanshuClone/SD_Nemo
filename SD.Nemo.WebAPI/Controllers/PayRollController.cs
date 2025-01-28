@@ -607,10 +607,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+       
+
+
         [HttpGet("EmployeeCtcCommanList")]
-        public List<EmployeeCtcFieldResponse> EmployeeCtcCommanList()
+        public async Task<ActionResult<List<EmployeeCtcFieldResponse>>> EmployeeCtcCommanList()
         {
-            return _PayRoll_BL.EmployeeCtcCommanList();
+            try
+            {
+                var result = await _PayRoll_BL.EmployeeCtcCommanList();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
 
