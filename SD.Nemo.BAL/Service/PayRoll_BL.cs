@@ -702,15 +702,24 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon()
-        {
-            List<PayHeadTemplate> PayHeadTemplateDetailfromdb = _PayRoll_DL.PayHeadTemplateListCommon();
+        //public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon()
+        //{
+        //    List<PayHeadTemplate> PayHeadTemplateDetailfromdb = _PayRoll_DL.PayHeadTemplateListCommon();
 
-            List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(PayHeadTemplateDetailfromdb);
+        //    List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(PayHeadTemplateDetailfromdb);
+        //    return payHeadTemplateCommanResponseDtos;
+        //}
+
+
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
+        {
+            List<PayHeadTemplate> payHeadTemplateDetailFromDb = await _PayRoll_DL.PayHeadTemplateListCommon();
+
+            List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(payHeadTemplateDetailFromDb);
+
+
             return payHeadTemplateCommanResponseDtos;
         }
-
-
 
 
         public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
