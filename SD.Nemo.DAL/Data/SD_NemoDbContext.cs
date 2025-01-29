@@ -133,7 +133,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
 
-        public DbSet<Google_User> Google_Users { get; set; }
+        
 
 
 
@@ -338,7 +338,6 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", "dbo");
             builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", "dbo");
             builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
-            builder.Entity<Google_User>().ToTable("Google_Users", "dbo");
 
 
 

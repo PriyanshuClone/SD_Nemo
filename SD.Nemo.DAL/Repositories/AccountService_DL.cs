@@ -128,8 +128,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
         public async Task<bool> AssignEmployeeRole(string email, string role)
         {
             var user = _SD_NemoDbContext.Employees.FirstOrDefault(x => x.Email.ToLower() == email.ToLower());
@@ -148,17 +146,36 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<Google_User> GetUserByEmailAsync(string email)
-        {
-            var result = await _SD_NemoDbContext.Google_Users.FirstOrDefaultAsync(u => u.Email == email);
+    
+         public async Task<Employee> GetUserByEmailAsync(string email)
+         {
+            var result = await _SD_NemoDbContext.Employees.FirstOrDefaultAsync(u => u.Email == email);
             return result;
-        }
+         }
 
-        public async Task AddUserAsync(Google_User user)
+
+
+        public async Task AddUserAsync(Employee employee)
         {
-            await _SD_NemoDbContext.Google_Users.AddAsync(user);
+            await _SD_NemoDbContext.Employees.AddAsync(employee);
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+
+        public async Task UpdateUserAsync(Employee user)
+        {
+            var existingUser = await _SD_NemoDbContext.Employees
+                                  .FirstOrDefaultAsync(u => u.Email == user.Email);
+
+            if (existingUser != null)
+            {
+                existingUser.FirstName = user.FirstName;
+                existingUser.LastName = user.LastName;
+
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+        }
+
 
     }
 }

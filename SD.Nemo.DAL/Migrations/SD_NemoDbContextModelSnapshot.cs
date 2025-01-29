@@ -3038,6 +3038,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -3790,34 +3793,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("RoleID");
 
                     b.ToTable("EmployeeRoles", (string)null);
-                });
-
-            modelBuilder.Entity("SD.Nemo.DAL.Models.Google_User", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ProfilePicture")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Google_Users", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>

@@ -45,8 +45,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(200);
             }
 
-
-
         }
 
 
@@ -54,7 +52,6 @@ namespace SD.Nemo.WebAPI.Controllers
         public List<CompanyGroupDto> CompanyGroupList()
         {
             _logger.LogInformation("CompanyGroupList in controller  GET method called....");
-
 
             _logger.LogInformation("CompanyGroupList layer to create a new company group.");
             var result = _CompanyGroup_BL.CompanyGroupList();

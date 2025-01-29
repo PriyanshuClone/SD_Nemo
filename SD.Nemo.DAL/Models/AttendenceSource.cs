@@ -21,6 +21,8 @@ namespace SD.Nemo.DAL.Models
         [MaxLength(100)]
         public string Location { get; set; }
 
+        public int Status { get; set; }
+
         public virtual ICollection<EmployeeMovement> EmployeeMovements { get; set; }
     }
 }

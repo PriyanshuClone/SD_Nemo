@@ -86,8 +86,13 @@ namespace SD.Nemo.WebAPI.Controllers
                     return BadRequest(new { message = "Invalid Google token." });
                 }
 
+                var nameParts = result.Name?.Split(' ', 2); 
+                var firstName = nameParts?[0]; 
+                var lastName = nameParts?.Length > 1 ? nameParts[1] : null; 
 
-                var user = await _accountService_BL.GetOrAddUserAsync(result.Name, result.Email, result.Picture);
+                var user = await _accountService_BL.GetOrAddUserAsync(firstName, lastName, result.Email);
+
+
                 var token = GenerateToken(new Employee
                 {
                     Email = result.Email,
@@ -95,14 +100,20 @@ namespace SD.Nemo.WebAPI.Controllers
                     UserName = result.Name
                 });
 
+
                 return Ok(new
-                { 
+                {
                     token = token,
-                    name = result.Name,
-                    email = result.Email,
-                    image = result.Picture,
-                    
+                    name = user.FirstName + " " + user.LastName,
+                    email = user.Email,
                 });
+                //return Ok(new
+                //{ 
+                //    token = token,
+                //    name = result.Name,
+                //    email = result.Email,
+                    
+                //});
             }
             catch (Exception ex)
             {
@@ -136,6 +147,8 @@ namespace SD.Nemo.WebAPI.Controllers
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
+
         [HttpPost("AssignRole")]
         public async Task<bool> AssignRole([FromBody] RoleRequestDto roleRequestDto)
         {
