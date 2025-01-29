@@ -381,23 +381,38 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
             // **Grouping Logic**
-            var groupedResult = result
-                .SelectMany(t => t.PayHeadTemplateMappings)
-                .GroupBy(pmt => new
-                {
-                    pmt.PayHead.PayHeadGroup.PayHeadGroupName,
-                    pmt.PayHead.SerialNumber,
-                    pmt.PayHead.PayHeadName
-                })
-                .Select(g => new PayHeadTemplate
-                {
-                    PayHeadTemplateId = g.First().PayHeadTemplateId,
-                    //PayHeadTemplateName = g.First().PayHeadTemplate.PayHeadTemplateName,
-                    PayHeadTemplateMappings = g.ToList()
-                })
-                .ToList();
+            //var groupedResult = result
+            //    .SelectMany(t => t.PayHeadTemplateMappings)
+            //    .GroupBy(pmt => new
+            //    {
+            //        pmt.PayHead.PayHeadGroup.PayHeadGroupName,
+            //        pmt.PayHead.SerialNumber,
+            //        pmt.PayHead.PayHeadName
+            //    })
+            //    .Select(g => new PayHeadTemplate
+            //    {
+            //        PayHeadTemplateId = g.First().PayHeadTemplateId,
+            //        //PayHeadTemplateName = g.First().PayHeadTemplate.PayHeadTemplateName,
+            //        PayHeadTemplateMappings = g.ToList()
+            //    })
+            //    .ToList();
 
-            return groupedResult;
+            
+            var groupedResult = result
+             .SelectMany(t => t.PayHeadTemplateMappings)
+             .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
+
+                    .Select(g => new
+                    {
+                        PayHeadGroupName = g.Key,
+                        SerialNumber = g.Key,
+                        PayHeadName = g.Key,
+                        PayHeadTemplates = g.ToList()
+                    })
+                    .ToList();
+
+
+            return result;
         }
 
 
