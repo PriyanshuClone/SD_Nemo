@@ -194,13 +194,19 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         [HttpGet("PayHeadTemplateListCommon")]
         public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon()
         {
-            return _PayRoll_BL.PayHeadTemplateListCommon();
+            var result= _PayRoll_BL.PayHeadTemplateListCommon();
+            return result;
+
         }
 
        
+
+
+
 
         [HttpGet("PayHeadTemplateList")]
         public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
