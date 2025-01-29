@@ -257,11 +257,13 @@ namespace SD.Nemo.BAL.Service
             var employeeEligibiltyDetails = _mapper.Map<List<EmployeeEligibiltyDetail>>(employeeEligibiltyDetailDtos);
             var result = await _Bonus_DL.CreateBonusEmployeeEligibiltyBulk(employeeEligibiltyDetails);
 
-            //calculation code --------------------------------------------------------------------------------------------------------------------
-            foreach (var data in employeeEligibiltyDetails)
+            var FinancialYearData = employeeEligibiltyDetails.FirstOrDefault();
+
+            if (FinancialYearData != null)
+            // foreach (var data in employeeEligibiltyDetails)
             {
 
-                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(data.UtilityFinancialYearId);
+                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId);
                 if (EmployeeeligibleData != null)
                 {
 
@@ -271,11 +273,11 @@ namespace SD.Nemo.BAL.Service
                         if (dataEmployee != null)
                         {
 
-                            var financialYear = _Bonus_DL.GetFinancialYearById(data.UtilityFinancialYearId);
+                            var financialYear = _Bonus_DL.GetFinancialYearById(FinancialYearData.UtilityFinancialYearId);
 
                             if (financialYear == null)
                             {
-                                throw new KeyNotFoundException($"FinancialYear with ID {data.UtilityFinancialYearId} not found.");
+                                throw new KeyNotFoundException($"FinancialYear with ID {FinancialYearData.UtilityFinancialYearId} not found.");
                             }
 
                             // Calculate the year-month range
@@ -299,53 +301,60 @@ namespace SD.Nemo.BAL.Service
                                         {
 
                                             var employeedynamicSalry = await _Bonus_DL.GetEmployeeDetailDynamicSalary(dataEmployee.EmployeeId, ym.Year, ym.Month);
-
-                                            foreach( var dynamicsalary  in employeedynamicSalry)
+                                            if (employeedynamicSalry != null)
                                             {
+                                                var processedStates = new HashSet<Guid?>(); //new
 
-                                                foreach ( var locationid in dynamicsalary.CompanyBranchs.BranchAddressDetails)
+
+                                                foreach (var dynamicsalary in employeedynamicSalry)
                                                 {
 
-                                                    var MinimumWageAmount = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(locationid.StateId);
-
-                                                    decimal maximumWageCeiling = Math.Max(Convert.ToDecimal(MinimumWageAmount.MinWages), Convert.ToDecimal(dataEmployee.BonusRule.BonusParameter.BonusCalculationCelling));
-
-                                                    //// Step 2: Compare maximum wage ceiling and every month's basic, and take the minimum
-                                                    decimal bonusWage = Math.Min(maximumWageCeiling, dynamicsalary.FixedBasicValue);
-
-                                                    //// Step 3: Multiply bonus wage and employee eligibility bonus rate
-                                                    decimal bonusCalculationValue = (decimal)(bonusWage * (dataEmployee.BonusRatePercentage/100));
-
-
-                                                    var bonusCalculationDto = new BonusCalculationDto
+                                                    foreach (var locationid in dynamicsalary.CompanyBranchs.BranchAddressDetails)
                                                     {
-                                                        BonusCalculationId = Guid.NewGuid(),
-                                                        EmployeeEligibiltyDetailId = dataEmployee.EmployeeEligibiltyDetailId,            //Guid.NewGuid(), // Example default value
-                                                        Month = new DateTime(ym.Year,ym.Month, 1),
-                                                        FixedSalary = fixedsalry.FixedBasicValue, // Example default value
-                                                        PaidSalary = dynamicsalary.FixedBasicValue, // Example default value
-                                                        MinimumWageAmount = decimal.Parse(MinimumWageAmount.MinWages), // Example default value
-                                                        Eligibility = "Eligible", // Example default value
-                                                        MaximumWageCelling = maximumWageCeiling, // Will be calculated
-                                                        BonusWage = bonusWage, // Will be calculated
-                                                        BonusCalculationValue = bonusCalculationValue, // Will be calculated
-                                                        Status = 1 // Active status
-                                                    };
+                                                        if (!processedStates.Contains(locationid.StateId)) //new
+                                                        {
+                                                            var MinimumWageAmount = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(locationid.StateId);
+
+                                                            decimal maximumWageCeiling = Math.Max(Convert.ToDecimal(MinimumWageAmount.MinWages), Convert.ToDecimal(dataEmployee.BonusRule.BonusParameter.BonusCalculationCelling));
+
+                                                            //// Step 2: Compare maximum wage ceiling and every month's basic, and take the minimum
+                                                            decimal bonusWage = Math.Min(maximumWageCeiling, dynamicsalary.FixedBasicValue);
+
+                                                            //// Step 3: Multiply bonus wage and employee eligibility bonus rate
+                                                            decimal bonusCalculationValue = (decimal)(bonusWage * (dataEmployee.BonusRatePercentage / 100));
+
+
+                                                            var bonusCalculationDto = new BonusCalculationDto
+                                                            {
+                                                                BonusCalculationId = Guid.NewGuid(),
+                                                                EmployeeEligibiltyDetailId = dataEmployee.EmployeeEligibiltyDetailId,   //Guid.NewGuid(), // Example default value
+                                                                Month = new DateTime(ym.Year, ym.Month, 1),
+                                                                FixedSalary = fixedsalry.FixedBasicValue, // Example default value
+                                                                PaidSalary = dynamicsalary.FixedBasicValue, // Example default value
+                                                                MinimumWageAmount = decimal.Parse(MinimumWageAmount.MinWages), // Example default value
+                                                                Eligibility = "Eligible", // Example default value
+                                                                MaximumWageCelling = maximumWageCeiling, // Will be calculated
+                                                                BonusWage = bonusWage, // Will be calculated
+                                                                BonusCalculationValue = bonusCalculationValue, // Will be calculated
+                                                                Status = 1 // Active status
+                                                            };
 
 
 
-                                                    var bonusCalculationEntity = _mapper.Map<BonusCalculation>(bonusCalculationDto);
+                                                            var bonusCalculationEntity = _mapper.Map<BonusCalculation>(bonusCalculationDto);
 
 
-                                                    // Pass the entity to the repository layer
-                                                    await _Bonus_DL.AddBonusCalculationAsync(bonusCalculationEntity);
+                                                            // Pass the entity to the repository layer
+                                                            await _Bonus_DL.AddBonusCalculationAsync(bonusCalculationEntity);
 
+                                                            processedStates.Add(locationid.StateId); //new
 
+                                                        }
+
+                                                    }
 
                                                 }
-
                                             }
-
 
                                         }
 
@@ -368,7 +377,6 @@ namespace SD.Nemo.BAL.Service
             }
 
 
-            //calculation code end  --------------------------------------------------------------------------------------------------------------------
 
             BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
             if (result != null)

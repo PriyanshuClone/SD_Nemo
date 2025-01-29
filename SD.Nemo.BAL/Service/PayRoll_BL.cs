@@ -702,15 +702,24 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon()
-        {
-            List<PayHeadTemplate> PayHeadTemplateDetailfromdb = _PayRoll_DL.PayHeadTemplateListCommon();
+        //public List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon()
+        //{
+        //    List<PayHeadTemplate> PayHeadTemplateDetailfromdb = _PayRoll_DL.PayHeadTemplateListCommon();
 
-            List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(PayHeadTemplateDetailfromdb);
+        //    List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(PayHeadTemplateDetailfromdb);
+        //    return payHeadTemplateCommanResponseDtos;
+        //}
+
+
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
+        {
+            List<PayHeadTemplate> payHeadTemplateDetailFromDb = await _PayRoll_DL.PayHeadTemplateListCommon();
+
+            List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(payHeadTemplateDetailFromDb);
+
+
             return payHeadTemplateCommanResponseDtos;
         }
-
-
 
 
         public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
@@ -1150,12 +1159,22 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcDetailResponseDto;
         }
 
-        public List<EmployeeCtcFieldResponse> EmployeeCtcCommanList()
+        //public List<EmployeeCtcFieldResponse> EmployeeCtcCommanList()
+        //{
+        //    List<EmployeeCtc> Employeefromdb = _PayRoll_DL.EmployeeCtcCommanList();
+        //    List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
+        //    return employeeCtcFieldResponses;
+        //}
+
+
+        public async Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList()
         {
-            List<EmployeeCtc> Employeefromdb = _PayRoll_DL.EmployeeCtcCommanList();
+            List<EmployeeCtc> Employeefromdb = await _PayRoll_DL.EmployeeCtcCommanList();
             List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
+
             return employeeCtcFieldResponses;
         }
+
 
         public async Task<EmployeeCtcFieldResponse> EmployeeCtcCommanById(Guid EmployeeCtcById)
         {
