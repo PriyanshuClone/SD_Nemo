@@ -16,8 +16,8 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("PayHeadTemplateMappingId")]
         public Guid PayHeadTemplateMappingId { get; set; }
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
+        public string? PayHeadCalculationBasedOnFixedOrPercent { get; set; }
+        public string? PayHeadValue { get; set; } 
         public Guid PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]

@@ -4183,7 +4183,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnName("PayHeadTemplateMappingId");
 
                     b.Property<string>("PayHeadCalculationBasedOnFixedOrPercent")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("PayHeadId")
@@ -4193,7 +4192,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PayHeadValue")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("PayHeadTemplateMappingId");
