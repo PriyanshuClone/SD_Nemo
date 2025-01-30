@@ -150,12 +150,35 @@ namespace SD.Nemo.DAL.Repositories
             return result;
 
         }
-        public async Task<MenuRoleMapping> MenuMasterRoleMappingUpdate(MenuRoleMapping menuRoleMapping)
+
+        //public async Task<MenuRoleMapping> MenuMasterRoleMappingUpdate(MenuRoleMapping menuRoleMapping)
+        //{
+        //    _SD_NemoDbContext.Entry(menuRoleMapping).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return menuRoleMapping;
+        //}
+
+
+        // Delete previous menu mappings for the given RoleID
+        public async Task DeleteMenuMasterRoleMappingByRoleID(Guid? roleId)
         {
-            _SD_NemoDbContext.Entry(menuRoleMapping).State = EntityState.Modified;
+            var existingMappings = _SD_NemoDbContext.MenuRoleMappings.Where(m => m.RoleID == roleId).ToList();
+            _SD_NemoDbContext.MenuRoleMappings.RemoveRange(existingMappings);
             await _SD_NemoDbContext.SaveChangesAsync();
-            return menuRoleMapping;
         }
+
+        // Add new menu mappings
+        public async Task AddMenuMasterRoleMappings(List<MenuRoleMapping> menuRoleMappings)
+        {
+            await _SD_NemoDbContext.MenuRoleMappings.AddRangeAsync(menuRoleMappings);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
+
 
         public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
         {
