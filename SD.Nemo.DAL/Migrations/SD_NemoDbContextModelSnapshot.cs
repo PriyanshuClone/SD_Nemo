@@ -4180,7 +4180,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnName("PayHeadTemplateMappingId");
 
                     b.Property<string>("PayHeadCalculationBasedOnFixedOrPercent")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("PayHeadId")
@@ -4190,7 +4189,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("PayHeadValue")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("PayHeadTemplateMappingId");
@@ -5741,7 +5739,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
-                        .WithMany()
+                        .WithMany("BranchAddressDetails")
                         .HasForeignKey("CompanyBranchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -6248,6 +6246,8 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
+                    b.Navigation("BranchAddressDetails");
+
                     b.Navigation("CompanyBranchContactDetails");
 
                     b.Navigation("CompanyStatutoryIdentities");
