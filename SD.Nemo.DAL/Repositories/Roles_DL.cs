@@ -180,15 +180,21 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
+        //public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
+        //{
+        //    var menuToDelet = await _SD_NemoDbContext.MenuRoleMappings.FirstOrDefaultAsync(x => x.MenuRoleMappingId == MenuRoleMappingId);
+        //    var result = _SD_NemoDbContext.MenuRoleMappings.Remove(menuToDelet);
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return true;
+        //}
+
+        public async Task<bool> DeleteMenuMasterRoleMapping(Guid roleId)
         {
-            var menuToDelet = await _SD_NemoDbContext.MenuRoleMappings.FirstOrDefaultAsync(x => x.MenuRoleMappingId == MenuRoleMappingId);
-            var result = _SD_NemoDbContext.MenuRoleMappings.Remove(menuToDelet);
+            var existingMappings = _SD_NemoDbContext.MenuRoleMappings.Where(m => m.RoleID == roleId).ToList();
+            _SD_NemoDbContext.MenuRoleMappings.RemoveRange(existingMappings);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
-
-
 
     }
 }
