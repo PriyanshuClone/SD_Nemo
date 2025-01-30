@@ -42,8 +42,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<MenuRoleMappingFieldDto> MenuMasterRoleMappingById(Guid MenuRoleMappingId);
 
-        Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto UserForMenuDto);
-
+       // Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto UserForMenuDto);
+        Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(List<MenuRoleMappingDto> menuRoleMappingDtos);
         Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId);
 
     }

@@ -292,15 +292,35 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[HttpPut("MenuMasterRoleMappingUpdate")]
+        //public async Task<ActionResult> MenuMasterRoleMappingUpdate([FromBody] MenuRoleMappingDto menuRoleMappingDto)
+        //{
+        //    if (menuRoleMappingDto.MenuRoleMappingId == null || !ModelState.IsValid)
+        //    {
+        //        return BadRequest();
+        //    }
+        //    await _roles_BL.MenuMasterRoleMappingUpdate(menuRoleMappingDto);
+        //    return NoContent();
+        //}
+
         [HttpPut("MenuMasterRoleMappingUpdate")]
-        public async Task<ActionResult> MenuMasterRoleMappingUpdate([FromBody] MenuRoleMappingDto menuRoleMappingDto)
+        public async Task<IActionResult> MenuMasterRoleMappingUpdate([FromBody] List<MenuRoleMappingDto> menuRoleMappingDtos)
         {
-            if (menuRoleMappingDto.MenuRoleMappingId == null || !ModelState.IsValid)
+            if (menuRoleMappingDtos == null || !menuRoleMappingDtos.Any())
             {
-                return BadRequest();
+                return BadRequest(new { Message = "Invalid data. MenuRoleMappingDtos cannot be empty." });
             }
-            await _roles_BL.MenuMasterRoleMappingUpdate(menuRoleMappingDto);
-            return NoContent();
+
+            var response = await _roles_BL.MenuMasterRoleMappingUpdate(menuRoleMappingDtos);
+
+            if (response.IsSuccessfulMenuMaster)
+            {
+                return Ok(new { Message = "Menu Role Mapping updated successfully." });
+            }
+            else
+            {
+                return BadRequest(new { Message = "Failed to update Menu Role Mapping.", Errors = response.Errors });
+            }
         }
 
 

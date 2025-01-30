@@ -181,22 +181,53 @@ namespace SD.Nemo.BAL.Service
             return menuRoleMappingField;
         }
 
-        public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto menuRoleMappingDto)
-        {
-            MenuRoleMapping menuRoleMaster = _mapper.Map<MenuRoleMapping>(menuRoleMappingDto);
+        //public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(MenuRoleMappingDto menuRoleMappingDto)
+        //{
+        //    MenuRoleMapping menuRoleMaster = _mapper.Map<MenuRoleMapping>(menuRoleMappingDto);
 
-            var result = await _roles_DL.MenuMasterRoleMappingUpdate(menuRoleMaster);
-            MenuMasterResponseDto menuMasterResponseDto = new MenuMasterResponseDto();
-            if (result != null)
+        //    var result = await _roles_DL.MenuMasterRoleMappingUpdate(menuRoleMaster);
+        //    MenuMasterResponseDto menuMasterResponseDto = new MenuMasterResponseDto();
+        //    if (result != null)
+        //    {
+        //        menuMasterResponseDto.IsSuccessfulMenuMaster = true;
+        //    }
+        //    else
+        //    {
+        //        menuMasterResponseDto.Errors = new List<string>();
+        //    }
+        //    return menuMasterResponseDto;
+        //}
+
+        public async Task<MenuMasterResponseDto> MenuMasterRoleMappingUpdate(List<MenuRoleMappingDto> menuRoleMappingDtos)
+        {
+            var roleId = menuRoleMappingDtos.FirstOrDefault()?.RoleID;
+            if (roleId == null || roleId == Guid.Empty)
             {
-                menuMasterResponseDto.IsSuccessfulMenuMaster = true;
+                return new MenuMasterResponseDto
+                {
+                    IsSuccessfulMenuMaster = false,
+                    Errors = new List<string> { "Invalid Role ID" }
+                };
             }
-            else
+
+            // Step 1: Delete existing menu mappings for the given RoleID
+            await _roles_DL.DeleteMenuMasterRoleMappingByRoleID(roleId);
+
+            // Step 2: Insert new menu mappings
+            var menuRoleMappings = _mapper.Map<List<MenuRoleMapping>>(menuRoleMappingDtos);
+            await _roles_DL.AddMenuMasterRoleMappings(menuRoleMappings);
+
+            // Step 3: Return response
+            return new MenuMasterResponseDto
             {
-                menuMasterResponseDto.Errors = new List<string>();
-            }
-            return menuMasterResponseDto;
+                IsSuccessfulMenuMaster = true
+            };
         }
+
+
+
+
+
 
         public async Task<bool> DeleteMenuMasterRoleMapping(Guid MenuRoleMappingId)
         {
