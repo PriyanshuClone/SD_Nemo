@@ -233,6 +233,7 @@ namespace SD.Nemo.WebAPI.Controllers
         public List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
 
         {
+
             _logger.LogInformation("PayHeadTemplateCommanById in controller with Request{PayHeadTemplateId}", PayHeadTemplateId);
             var result = _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
 
@@ -251,6 +252,22 @@ namespace SD.Nemo.WebAPI.Controllers
             return result;
         }
 
+
+
+            return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
+
+        }
+
+
+
+
+        
+
+        [HttpGet("PayHeadTemplateListCommon")]
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
+        {
+            return await _PayRoll_BL.PayHeadTemplateListCommon();
+        }
 
 
 

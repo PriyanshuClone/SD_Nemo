@@ -11,8 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class PayHeadTemplateMappingDto
     {
         public Guid PayHeadTemplateMappingId { get; set; }
-        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; } = null!;
-        public string PayHeadValue { get; set; } = null!;
+        public string PayHeadCalculationBasedOnFixedOrPercent { get; set; }
+        public string PayHeadValue { get; set; } 
 
         public Guid PayHeadId { get; set; }
         public Guid PayHeadTemplateId { get; set; }
