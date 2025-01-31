@@ -939,13 +939,25 @@ namespace SD.Nemo.DAL.Repositories
                     Balance = x.Balance,
                     EmployeeBasicDetail = x.EmployeeBasicDetail,
                     Loan = x.Loan,
-                    EmployeeLoanDues = x.EmployeeLoanDues.Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId).ToList() // Apply due filter
+                    EmployeeLoanDues = x.EmployeeLoanDues
+                        .Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId) // Apply due filter
+                        .Select(d => new EmployeeLoanDue // Map only necessary fields
+                        {
+                            EmployeeLoanDueId = d.EmployeeLoanDueId,
+                            EmployeeLoanPayementId = d.EmployeeLoanPayementId,
+                            InstallmentAmountDue = d.InstallmentAmountDue,
+                            InterestAmountDue = d.InterestAmountDue,
+                            DueDate = d.DueDate,
+                            Remarks = d.Remarks
+                        })
+                        .ToList()
                 })
                 .FirstOrDefaultAsync(); // Now apply FirstOrDefaultAsync()
 
             Log.Information("Exiting LoanPaymentAndDueList in DAL with data: {@EmployeeLoanDue}", employeeLoanDue);
             return employeeLoanDue;
         }
+
 
 
 
