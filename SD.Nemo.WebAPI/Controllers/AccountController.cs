@@ -56,10 +56,11 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<LoginResponseDto> Login([FromBody] LoginRequestDto userForLogin)
         {
 
+            _logger.LogInformation("Login start from here");
             if (userForLogin == null || !ModelState.IsValid)
                 return new LoginResponseDto { Errors = "Invalid Employee Name  or Password" };
 
-
+            _logger.LogInformation("Login end here");
             return await _accountService_BL.Login(userForLogin);
 
 
@@ -70,6 +71,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("google-login")]
         public async Task<IActionResult> GoogleLogin([FromBody] Google_login model)
         {
+            _logger.LogInformation("GoogleLogin start from here{Google_login}", model);
             var idToken = model.IdToken;
 
             var settings = new GoogleJsonWebSignature.ValidationSettings
@@ -100,6 +102,7 @@ namespace SD.Nemo.WebAPI.Controllers
                     UserName = result.Name
                 });
 
+                _logger.LogInformation("GoogleLogin end here");
 
                 return Ok(new
                 {
@@ -107,13 +110,7 @@ namespace SD.Nemo.WebAPI.Controllers
                     name = user.FirstName + " " + user.LastName,
                     email = user.Email,
                 });
-                //return Ok(new
-                //{ 
-                //    token = token,
-                //    name = result.Name,
-                //    email = result.Email,
-                    
-                //});
+               
             }
             catch (Exception ex)
             {

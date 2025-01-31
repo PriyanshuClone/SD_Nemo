@@ -7,6 +7,7 @@ using SD_Nemo_API.Data;
 using Serilog;
 using System;
 using System.Collections.Immutable;
+using System.Web.Http.Results;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -15,57 +16,72 @@ namespace SD.Nemo.WebAPI.Controllers
     public class PayRollController : ControllerBase
     {
         private static IPayRoll_BL _PayRoll_BL;
-        public PayRollController(IPayRoll_BL payroll_BL)
+        private readonly ILogger<PayRollController> _logger;
+        public PayRollController(IPayRoll_BL payroll_BL , ILogger<PayRollController> logger)
         {
             _PayRoll_BL = payroll_BL;
+            _logger = logger;
         }
 
         [HttpPost("CreatePayHead")]
         public async Task<IActionResult> CreatePayHead([FromBody] PayHeadDto obj_PayHeadDto)
         {
-            Log.Information("Entering CreatePayHead in Controller with Request:{PayHeadDto}", obj_PayHeadDto);
+            _logger.LogInformation("Entering CreatePayHead in Controller with Request:{PayHeadDto}", obj_PayHeadDto);
             if (obj_PayHeadDto == null || !ModelState.IsValid)
                 return BadRequest();
-            Log.Information("Entering  _PayRoll_BL.CreatePayHead :{PayHeadDto}",obj_PayHeadDto);
+            _logger.LogInformation("Entering  _PayRoll_BL.CreatePayHead :{PayHeadDto}",obj_PayHeadDto);
             var result = await _PayRoll_BL.CreatePayHead(obj_PayHeadDto);
 
             if (!result.IsSuccessfulPayHead)
             {
-                Log.Error("CreatePayHead failed. Errors: {@Errors}", result.Errors);
+                _logger.LogInformation("CreatePayHead failed. Errors: {@Errors}", result.Errors);
                 return BadRequest(new PayHeadResponseDto { Errors = result.Errors });
             }
 
-            return StatusCode(200);
+            _logger.LogInformation(" CreatePayHead in Controller with Response:{result}", result);
+            return Ok(result);
+            //return StatusCode(200);
 
         }
 
         [HttpGet("PayHeadList")]
         public List<PayHeadDto> PayHeadList()
         {
-            return _PayRoll_BL.PayHeadList();
+            _logger.LogInformation("Payheadlist in controller start here..");
+            var result = _PayRoll_BL.PayHeadList();
+            _logger.LogInformation("PayHeadList in controller with List{result}", result);
+            return result;
         }
 
         [HttpGet("PayHeadById")]
 
         public async Task<ActionResult<PayHeadDto>> PayHeadById(Guid guidPayHeadId)
         {
+            _logger.LogInformation("PayHeadById in controller with Request{guidPayHeadId}", guidPayHeadId);
             var payheadDto = await _PayRoll_BL.PayHeadById(guidPayHeadId);
             if (payheadDto == null)
             {
                 return NotFound("invalid Id");
             }
-            return (payheadDto);
+
+            _logger.LogInformation("PayHeadById in controller with Response{payheadDto}", payheadDto);
+
+            return Ok(payheadDto);
         }
 
 
         [HttpPut("PayHeadUpdate")]
         public async Task<ActionResult> PayHeadUpdate([FromBody] PayHeadDto payHeadDto)
         {
+            _logger.LogInformation("PayHeadUpdate in controller start here with Request{PayHeadDto}", payHeadDto);
             if (payHeadDto.PayHeadId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
             await _PayRoll_BL.PayHeadUpdate(payHeadDto);
+
+            _logger.LogInformation("successfully update PayHead...  ");
+
             return NoContent();
         }
 
@@ -73,7 +89,10 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpDelete("DeletePayHead")]
         public async Task<bool> DeletePayHead(Guid guidPayHeadId)
         {
+            _logger.LogInformation("DeletePayHead in controller with Request{guidPayHeadId}", guidPayHeadId);
             var PayHeadToDelet = await _PayRoll_BL.DeletePayHead(guidPayHeadId);
+
+            _logger.LogInformation("DeletePayHead in controller with Response{PayHeadToDelet}", PayHeadToDelet);
 
             return PayHeadToDelet;
 
@@ -89,6 +108,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreatePayHeadDetail")]
         public async Task<IActionResult> CreatePayHeadDetail([FromBody] PayHeadDetailDto obj_PayHeadDetailDto)
         {
+            _logger.LogInformation("CreatePayHeadDetail in Controller with request{PayHeadDetailDto}", obj_PayHeadDetailDto);
             if (obj_PayHeadDetailDto == null || !ModelState.IsValid)
                 return BadRequest();
             var result = await _PayRoll_BL.CreatePayHeadDetail(obj_PayHeadDetailDto);
@@ -97,28 +117,42 @@ namespace SD.Nemo.WebAPI.Controllers
             if (!result.IsSuccessfulPayHeadDetail)
             {
 
+                _logger.LogError("failed to create data {result.Errors}", result.Errors);
                 return BadRequest(new PayHeadDetailResponse { Errors = result.Errors });
             }
 
-            return StatusCode(200);
+            _logger.LogInformation("CreatePayHeadDetail in Controller with Response{result}", result);
+            return Ok(result);
+            //return StatusCode(200);
 
         }
 
         [HttpGet("PayHeadDetailList")]
         public List<PayHeadFieldResponseList> PayHeadDetailList()
         {
-            return _PayRoll_BL.PayHeadDetailList();
+            _logger.LogInformation("PayHeadDetailList in controller start here..");
+            var result = _PayRoll_BL.PayHeadDetailList();
+
+            _logger.LogInformation("PayHeadDetailList in controller end here. with Response{result}.", result);
+
+            return result;
         }
 
         [HttpGet("PayHeadDetailById")]
 
         public async Task<ActionResult<PayHeadDetailDto>> PayHeadDetailById(Guid guidPayHeadDetailId)
         {
+            _logger.LogInformation("PayHeadDetailById in controller start here with Request{guidPayHeadDetailId}..", guidPayHeadDetailId);
+
             var payheadDetailDto = await _PayRoll_BL.PayHeadDetailById(guidPayHeadDetailId);
             if (payheadDetailDto == null)
             {
+                _logger.LogError("failed to fetch data by id {guidPayHeadDetailId}", guidPayHeadDetailId);
                 return NotFound("invalid Id");
             }
+
+            _logger.LogInformation("PayHeadDetailList in controller end here. with Response{payheadDetailDto}.", payheadDetailDto);
+
             return (payheadDetailDto);
         }
 
@@ -126,11 +160,15 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("PayHeadDetailUpdate")]
         public async Task<ActionResult> PayHeadDetailUpdate([FromBody] PayHeadDetailDto payHeadDetailDto)
         {
+            _logger.LogInformation("PayHeadDetailUpdate in controller with Request{PayHeadDetailDto}", payHeadDetailDto);
             if (payHeadDetailDto.PayHeadDetailId == null || !ModelState.IsValid)
             {
+                _logger.LogError("failed to update data with bad request");
                 return BadRequest();
             }
             await _PayRoll_BL.PayHeadDetailUpdate(payHeadDetailDto);
+
+            _logger.LogInformation("Succesfully PayHeadDetailUpdate in controller ..");
             return NoContent();
         }
 
@@ -138,7 +176,10 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpDelete("DeletePayHeadDetail")]
         public async Task<bool> DeletePayHeadDetail(Guid guidPayHeadDetailId)
         {
+            _logger.LogInformation("DeletePayHeadDetail in controller start here with Request{guidPayHeadDetailId}", guidPayHeadDetailId);
             var DeletePayHeadDetailToDelet = await _PayRoll_BL.DeletePayHeadDetail(guidPayHeadDetailId);
+
+            _logger.LogInformation("DeletePayHeadDetail in controller end here with Response{DeletePayHeadDetailToDelet}", DeletePayHeadDetailToDelet);
 
             return DeletePayHeadDetailToDelet;
 
@@ -149,12 +190,15 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("PayHeadCommanList")]
         public List<PayHeadFieldResponseList> PayHeadCommanList()
         {
-            return _PayRoll_BL.PayHeadCommanList();
+            _logger.LogInformation("PayHeadCommanList in controller start here..");
+            var result = _PayRoll_BL.PayHeadCommanList();
+
+            _logger.LogInformation("PayHeadCommanList in controller end here..with response{result}", result);
+
+            return result;
         }
 
        
-
-
 
         /// PayHeadTemplate........................x..............x............x............x....
 
@@ -164,20 +208,20 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("CreatePayHeadTemplateCommon")]
         public async Task<IActionResult> CreatePayHeadTemplateCommon([FromBody] PayHeadTemplateCommonDto obj_PayHeadTemplateCommanDto)
         {
-            Log.Information("Entering CreatePayHeadTemplateCommon in Controller with request: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
+            _logger.LogInformation("Entering CreatePayHeadTemplateCommon in Controller with request: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
             if (obj_PayHeadTemplateCommanDto == null || !ModelState.IsValid)
                 return BadRequest();
-            Log.Information("Entering _PayRoll_BL.CreatePayHeadTemplateCommon ", obj_PayHeadTemplateCommanDto);
+            _logger.LogInformation("Entering _PayRoll_BL.CreatePayHeadTemplateCommon ", obj_PayHeadTemplateCommanDto);
             var result = await _PayRoll_BL.CreatePayHeadTemplateCommon(obj_PayHeadTemplateCommanDto);
 
             if (!result.IsSuccessPayHeadTemplate)
             {
-                Log.Error("CreatePayHeadTemplateCommon failed. Errors: {@Errors}", result.Errors);
+               _logger.LogError("CreatePayHeadTemplateCommon failed. Errors: {@Errors}", result.Errors);
                 return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
             }
 
-            Log.Information("Successfully CreatePayHeadTemplateCommon in Business Layer for: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
-            Log.Information("Exiting CreatePayHeadTemplateCommon in Controller with created details: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
+            _logger.LogInformation("Successfully CreatePayHeadTemplateCommon in Business Layer for: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
+            _logger.LogInformation("Exiting CreatePayHeadTemplateCommon in Controller with created details: {@PayHeadTemplateCommonDto}", obj_PayHeadTemplateCommanDto);
             return StatusCode(200);
 
         }
@@ -189,22 +233,25 @@ namespace SD.Nemo.WebAPI.Controllers
         public List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
 
         {
-            return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            _logger.LogInformation("PayHeadTemplateCommanById in controller with Request{PayHeadTemplateId}", PayHeadTemplateId);
+            var result = _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
+
+            _logger.LogInformation("PayHeadTemplateCommanById in controller with Response{result}", result);
+
+            return result;
            
         }
-
 
 
 
         [HttpGet("PayHeadTemplateListCommon")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
         {
-
-            var result= _PayRoll_BL.PayHeadTemplateListCommon();
+            var result = await _PayRoll_BL.PayHeadTemplateListCommon(); 
             return result;
-
-
         }
+
+
 
 
 

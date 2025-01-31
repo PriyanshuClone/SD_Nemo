@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
@@ -46,6 +47,24 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeLoanDue;
         }
+
+
+        public async Task<EmployeeLoanDue> LoanDeleteComman(Guid EmployeeLoanDueId)
+        {
+            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanDues.FindAsync(EmployeeLoanDueId);
+
+            if (employeeLoanDue == null)
+            {
+                throw new Exception("Record not found");
+            }
+
+            _SD_NemoDbContext.EmployeeLoanDues.Remove(employeeLoanDue);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return employeeLoanDue;
+
+        }
+
 
 
 
@@ -146,6 +165,10 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+
+
+
+       
 
         ////EmployeeLoanRecoveryDto,.........................x...............x.....................x............................x.......x
 
