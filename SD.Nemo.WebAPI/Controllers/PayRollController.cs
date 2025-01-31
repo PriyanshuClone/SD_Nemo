@@ -190,20 +190,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
         {
             return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
-           
+
         }
 
 
 
 
+        
+
         [HttpGet("PayHeadTemplateListCommon")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
         {
-
-            var result= _PayRoll_BL.PayHeadTemplateListCommon();
-            return result;
-
-
+            return await _PayRoll_BL.PayHeadTemplateListCommon();
         }
 
 
