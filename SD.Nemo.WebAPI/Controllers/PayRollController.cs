@@ -254,10 +254,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //    return _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
-
-        //}
-
+     
 
 
 
