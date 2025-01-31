@@ -47,24 +47,44 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
+        
+
         [HttpPut("LoanUpdateComman")]
         public async Task<ActionResult> LoanUpdateComman([FromBody] EmployeeLoanPaymentDto employeeLoanPaymentDto)
         {
+            if (employeeLoanPaymentDto == null || !ModelState.IsValid)
+            {
+                return BadRequest("Invalid request data.");
+            }
+
             foreach (var dataDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
             {
                 var EmployeeLoanDueId = dataDto.EmployeeLoanDueId;
 
-
                 if (employeeLoanPaymentDto.EmployeeLoanPaymentId == null && EmployeeLoanDueId == null || !ModelState.IsValid)
                 {
-                    return BadRequest();
-
+                    return BadRequest("Invalid data in loan due fields.");
                 }
-
             }
-            await _Loan_BL.LoanUpdateComman(employeeLoanPaymentDto);
-            return NoContent();
+
+            LoanResponse loanResponse = await _Loan_BL.LoanUpdateComman(employeeLoanPaymentDto);
+
+            if (loanResponse == null || !loanResponse.IsSuccessfulLoan)
+            {
+                throw new Exception("Failed to update loan details.");
+            }
+
+            return Ok(new { message = "Loan details updated successfully." });
         }
+
+
+
+
+
+
+
+
+
 
 
 
@@ -184,6 +204,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Loan_BL.EmployeeLoanPaymnetList();
         }
 
+
+
         [HttpGet("EmployeeLoanPaymentByID")]
 
         public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId)
@@ -195,6 +217,8 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (EmployeeLoanPaymentById);
         }
+
+
 
 
 

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -17,46 +18,66 @@ namespace SD.Nemo.DAL.Repositories
     {
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public PayRoll_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ILogger<PayRoll_DL> _logger;
+        public PayRoll_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<PayRoll_DL> logger)
         {
             _SD_NemoDbContext = SD_NemoDbContext;
+            _logger = logger;
         }
         public async Task<PayHead> CreatePayHead(PayHead payHead)
         {
-            Log.Information("Entering CreatePayHead  in DAl from the database.", payHead);
+            _logger.LogInformation("Entering CreatePayHead  in DAl from the database.{PayHead}", payHead);
             var result = await _SD_NemoDbContext.AddAsync(payHead);
             _SD_NemoDbContext.SaveChanges();
-            Log.Information("Entering CreatePayHead  in DAl from the database.", result);
+            _logger.LogInformation("Existing CreatePayHead  in DAl from the database.{result}", result);
 
             return payHead;
         }
 
         public List<PayHead> PayHeadList()
         {
+            _logger.LogInformation("PayHeadList in DAl start here..");
             var result = _SD_NemoDbContext;
+
+            _logger.LogInformation("PayHeadList in DAl end here with Response{result}..", result);
             return result.PayHeads.ToList();
         }
 
         public async Task<PayHead> PayHeadById(Guid guidPayHeadId)
         {
 
+            _logger.LogInformation("PayHeadById in DAl start here..{guidPayHeadId}", guidPayHeadId);
+
             var PayHeaddto = await _SD_NemoDbContext.PayHeads.FindAsync(guidPayHeadId);
+
+            _logger.LogInformation("PayHeadById in DAl end here with Response{PayHeaddto}..", PayHeaddto);
 
             return PayHeaddto;
 
         }
         public async Task<PayHead> PayHeadUpdate(PayHead payHead)
         {
+            _logger.LogInformation("PayHeadUpdate in DAl start here. with Request.{payHead}", payHead);
+
             _SD_NemoDbContext.Entry(payHead).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            _logger.LogInformation("PayHeadUpdate in DAl end here with Response{PayHeaddto}..", payHead);
+
             return payHead;
         }
 
         public async Task<bool> DeletePayHead(Guid guidPayHeadId)
         {
+
+            _logger.LogInformation("DeletePayHead in DAl start here. with Request.{guidPayHeadId}", guidPayHeadId);
+
             var payheadToDelet = await _SD_NemoDbContext.PayHeads.FirstOrDefaultAsync(x => x.PayHeadId == guidPayHeadId);
             var result = _SD_NemoDbContext.PayHeads.Remove(payheadToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            _logger.LogInformation("DeletePayHead in DAl end here with Response{result}..", result);
+
             return true;
         }
 
@@ -66,37 +87,57 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<PayHeadDetail> CreatePayHeadDetail(PayHeadDetail payHeadDetail)
         {
+            _logger.LogInformation("CreatePayHeadDetail in DAl start here. with Request.{payHeadDetail}", payHeadDetail);
+
             var result = await _SD_NemoDbContext.AddAsync(payHeadDetail);
             _SD_NemoDbContext.SaveChanges();
+
+            _logger.LogInformation("CreatePayHeadDetail in DAl start here. with Response.{payHeadDetail}", payHeadDetail);
+
             return payHeadDetail;
         }
 
         public List<PayHeadDetail> PayHeadDetailList()
         {
+            _logger.LogInformation("PayHeadDetailList in DAl start here");
             var result = _SD_NemoDbContext;
+
+            _logger.LogInformation("PayHeadDetailList in DAl end here with Response{result}", result);
+
             return result.PayHeadDetails.Include(P => P.PayHead).ToList();
         }
 
         public async Task<PayHeadDetail> PayHeadDetailById(Guid guidPayHeadDetailId)
         {
-
+            _logger.LogInformation("PayHeadDetailById in DAl start here ...");
             var PayHeadDetail = await _SD_NemoDbContext.PayHeadDetails.FindAsync(guidPayHeadDetailId);
+            _logger.LogInformation("PayHeadDetailById in DAl end here.. ");
 
             return PayHeadDetail;
 
         }
         public async Task<PayHeadDetail> PayHeadDetailUpdate(PayHeadDetail payHeadDetail)
         {
+            _logger.LogInformation("PayHeadDetailUpdate in DAl start here ...");
+
             _SD_NemoDbContext.Entry(payHeadDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            _logger.LogInformation("PayHeadDetailUpdate in DAl end here ...");
+
             return payHeadDetail;
         }
 
         public async Task<bool> DeletePayHeadDetail(Guid guidPayHeadDetailId)
         {
+            _logger.LogInformation("DeletePayHeadDetail in DAl start here ...");
+
             var payHeadDetailToDelet = await _SD_NemoDbContext.PayHeads.FirstOrDefaultAsync(x => x.PayHeadId == guidPayHeadDetailId);
             var result = _SD_NemoDbContext.PayHeads.Remove(payHeadDetailToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            _logger.LogInformation("DeletePayHeadDetail in DAl end here ...");
+
             return true;
         }
 
@@ -118,6 +159,9 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<PayHead> PayHeadCommanList()
         {
+            _logger.LogInformation("PayHeadCommanList in DAl start here ...");
+
+
             // Retrieve and group PayHead data by PayHeadGroupName
             var result = _SD_NemoDbContext.PayHeads
                .AsNoTracking()
@@ -134,6 +178,9 @@ namespace SD.Nemo.DAL.Repositories
 
                 .SelectMany(group => group) // Flatten the grouped data back into a list of PayHead entities
                 .ToList();
+
+
+            _logger.LogInformation("PayHeadCommanList in DAl end here ...");
 
             return groupedData;
         }
@@ -200,10 +247,6 @@ namespace SD.Nemo.DAL.Repositories
                .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
                .ToList();
         }
-
-
-
-
 
 
         //public List<PayHeadTemplate> PayHeadTemplateListCommon()
@@ -279,8 +322,6 @@ namespace SD.Nemo.DAL.Repositories
                             PayHeadMaxSalaryAmountEmployee = pmt.PayHead.PayHeadMaxSalaryAmountEmployee,
                             Status = pmt.PayHead.Status,
 
-
-
                             PayHeadGroup = new PayHeadGroup
                             {
                                 PayHeadGroupId = pmt.PayHead.PayHeadGroup.PayHeadGroupId,
@@ -332,9 +373,6 @@ namespace SD.Nemo.DAL.Repositories
                                             IsOverrideAtEmployeeLevel = sm.PayHead.IsOverrideAtEmployeeLevel,
                                             PayHeadMaxSalaryAmountEmployee = sm.PayHead.PayHeadMaxSalaryAmountEmployee,
                                             Status = sm.PayHead.Status,
-
-
-
                                         }
                                     }).ToList()
                                 }).ToList()
@@ -397,7 +435,7 @@ namespace SD.Nemo.DAL.Repositories
             //    })
             //    .ToList();
 
-            
+
             var groupedResult = result
              .SelectMany(t => t.PayHeadTemplateMappings)
              .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
@@ -414,6 +452,8 @@ namespace SD.Nemo.DAL.Repositories
 
             return result;
         }
+
+
 
 
 

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
@@ -59,78 +60,60 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
         public async Task<LoanResponse> LoanUpdateComman(EmployeeLoanPaymentDto employeeLoanPaymentDto)
         {
             var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(employeeLoanPaymentDto);
             var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
             var EmployeeLoanPaymentId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
 
-            // Get existing details from the database
-            //List<EmployeeLoanDue> EmployeeDuefromdb = _Loan_DL.PayHeadDetailList(EmployeeLoanPaymentId);
+            var existingLoanPayment = await _Loan_DL.EmployeeLoanPaymentByID(EmployeeLoanPaymentId);
+            var existingDues = existingLoanPayment.EmployeeLoanDues.ToList();
 
             foreach (var dueDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
             {
-            //    var payHeadDetailList = _mapper.Map<PayHeadDetail>(dataDetail);
-            //    List<Guid> result = PayHeadDetailfromdb.Select(x => x.PayHeadDetailId).ToList();
-            //    Guid IDFORmatch = dataDetail.PayHeadDetailId;
-
-            //    if (dataDetail.PayHeadDetailId == Guid.Empty || !result.Contains(IDFORmatch))
-            //    {
-            //        // Insert new detail
-            //        dataDetail.PayHeadId = PayheadId;
-            //        var resultsPayHeadDetail = await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadDetailList);
-
-            //        // Insert calculation
-
-            //    }
-            //    else
-            //    {
-            //        // Update existing Detail
-            //        var existingDetail = PayHeadDetailfromdb.FirstOrDefault(x => x.PayHeadDetailId == dataDetail.PayHeadDetailId);
-            //        if (existingDetail != null)
-            //        {
-            //            dataDetail.PayHeadId = PayheadId;
-            //            _mapper.Map(dataDetail, existingDetail); // Map changes to the existing entity
-            //            await _PayHeadDetail_DL.PayHeadCommanUpdate(existingDetail);
-            //        }
-            //    }
-
-
-                        var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
-
-                // var amountRecovere = employeeLoanPayment.Balance - employeeLoanRecovery.AmountRecovered;
-                // employeeLoanPayment.Balance = amountRecovere;
-
+                var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
                 employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
 
-                var resultloemployeeLoanDue = await _Loan_DL.LoanUpdateComman(employeeLoanDue);
+                var existingDuedata = existingDues.FirstOrDefault(x => x.EmployeeLoanDueId == dueDto.EmployeeLoanDueId);
 
+                if (existingDuedata != null)
+                {
+                    _mapper.Map(dueDto, existingDuedata);
+                    await _Loan_DL.LoanUpdateComman(existingDuedata);
+                }
+                else
+                {
+                    await _Loan_DL.CreateLoanComman(employeeLoanDue);
+                }
             }
-
-
-
-            //foreach (var PayHeadDetailData in PayHeadDetailfromdb)
-            //{
-            //    if (!obj_PayHeadCommanDto.payHeadDetailDto.Any(m => m.PayHeadDetailId == PayHeadDetailData.PayHeadDetailId))
-            //    {
-            //        await _PayHeadDetail_DL.DeletePayHeadDetail(PayHeadDetailData.PayHeadDetailId);
-            //    }
-            //}
+            foreach (var existingDue in existingDues)
+            {
+                if (!employeeLoanPaymentDto.EmployeeLoanDueFieldDtos.Any(d => d.EmployeeLoanDueId == existingDue.EmployeeLoanDueId))
+                {
+                    await _Loan_DL.LoanDeleteComman(existingDue.EmployeeLoanDueId);
+                }
+            }
 
             LoanResponse loanResponse = new LoanResponse();
-            if (resultemployeeLoanPayment != null )
-            {
-                loanResponse.IsSuccessfulLoan = true;
-            }
-            else
-            {
-                loanResponse.Errors = new List<string>();
-            }
+            loanResponse.IsSuccessfulLoan = resultemployeeLoanPayment != null;
+
             return loanResponse;
         }
 
-         
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
