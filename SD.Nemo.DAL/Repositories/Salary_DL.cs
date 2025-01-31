@@ -907,21 +907,21 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
-        //public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID , Guid EmployeeLoanDueId)
+        //public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid EmployeeLoanDueId)
         //{
-        //    Log.Information("Entering LoanPaymentAndDueList  in DAl from the database.");
+        //    Log.Information("Entering LoanPaymentAndDueList in DAL to fetch data from the database.");
+
         //    var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
-        //         .Include(Eb => Eb.EmployeeBasicDetail)
-        //        .Include(E => E.EmployeeLoanDues)
-        //         .Include(L => L.Loan)
+        //        .Include(eb => eb.EmployeeBasicDetail)
+        //        .Include(e => e.EmployeeLoanDues.Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId)) // Filter EmployeeLoanDues
+        //        .Include(l => l.Loan)
+        //        .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID); // Filter by EmployeeId
 
-        //        .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
-        //    Log.Information("Exiting GetAttendencesAsync in DAL", employeeLoanDue);
+        //    Log.Information("Exiting LoanPaymentAndDueList in DAL with data: {@EmployeeLoanDue}", employeeLoanDue);
         //    return employeeLoanDue;
-
         //}
+
+
 
         public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid EmployeeLoanDueId)
         {
@@ -929,14 +929,23 @@ namespace SD.Nemo.DAL.Repositories
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
                 .Include(eb => eb.EmployeeBasicDetail)
-                .Include(e => e.EmployeeLoanDues.Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId)) // Filter EmployeeLoanDues
                 .Include(l => l.Loan)
-                .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID); // Filter by EmployeeId
+                .Include(e => e.EmployeeLoanDues) // Include all dues first
+                .Where(x => x.EmployeeId == EmployeeID && x.EmployeeLoanDues.Any(due => due.EmployeeLoanDueId == EmployeeLoanDueId)) // Filter LoanPayments where the specific due exists
+                .Select(x => new EmployeeLoanPayment
+                {
+                    EmployeeLoanPaymentId = x.EmployeeLoanPaymentId,
+                    EmployeeId = x.EmployeeId,
+                    Balance = x.Balance,
+                    EmployeeBasicDetail = x.EmployeeBasicDetail,
+                    Loan = x.Loan,
+                    EmployeeLoanDues = x.EmployeeLoanDues.Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId).ToList() // Apply due filter
+                })
+                .FirstOrDefaultAsync(); // Now apply FirstOrDefaultAsync()
 
             Log.Information("Exiting LoanPaymentAndDueList in DAL with data: {@EmployeeLoanDue}", employeeLoanDue);
             return employeeLoanDue;
         }
-
 
 
 
