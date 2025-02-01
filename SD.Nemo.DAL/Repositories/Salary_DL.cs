@@ -928,6 +928,7 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Entering LoanPaymentAndDueList in DAL to fetch data from the database.");
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+                .AsNoTracking()  // Ensures fresh data is fetched every time
                 .Include(eb => eb.EmployeeBasicDetail)
                 .Include(l => l.Loan)
                 .Include(e => e.EmployeeLoanDues) // Include all dues first
