@@ -964,7 +964,43 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId , Guid? EmployeeID, string Month, string Year)
+        //public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId , Guid? EmployeeID, string Month, string Year)
+        //{
+        //    Log.Information("Entering LoanPaymentAndDueList in DAL to retrieve data from the database.");
+
+        //    // Convert the Month string to its numeric value
+        //    var monthNames = new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+        //    int parsedMonth = Array.IndexOf(monthNames, Month) + 1;
+        //    if (parsedMonth == 0)
+        //    {
+        //        throw new ArgumentException("Invalid month name provided.");
+        //    }
+
+        //    // Parse the Year to an integer
+        //    if (!int.TryParse(Year, out int parsedYear))
+        //    {
+        //        throw new ArgumentException("Invalid year provided.");
+        //    }
+
+        //    // Query the database with the additional filter for DueDate
+        //    var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+        //        .Include(eb => eb.EmployeeBasicDetail)
+        //        .Include(e => e.EmployeeLoanDues.Where(due =>
+        //            due.EmployeeLoanDueId == EmployeeLoanDueId &&
+        //            due.DueDate.HasValue &&
+        //            due.DueDate.Value.Month == parsedMonth &&
+        //            due.DueDate.Value.Year == parsedYear))
+        //        .Include(l => l.Loan)
+        //        .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
+
+        //    Log.Information("Exiting LoanPaymentAndDueList in DAL", employeeLoanDue);
+        //    return employeeLoanDue;
+        //}
+
+
+
+
+        public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId, Guid? EmployeeID, string Month, string Year)
         {
             Log.Information("Entering LoanPaymentAndDueList in DAL to retrieve data from the database.");
 
@@ -982,21 +1018,42 @@ namespace SD.Nemo.DAL.Repositories
                 throw new ArgumentException("Invalid year provided.");
             }
 
-            // Query the database with the additional filter for DueDate
+            // Query with proper filtering and AsNoTracking for fresh data
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
-                .Include(eb => eb.EmployeeBasicDetail)
-                .Include(e => e.EmployeeLoanDues.Where(due =>
-                    due.EmployeeLoanDueId == EmployeeLoanDueId &&
-                    due.DueDate.HasValue &&
-                    due.DueDate.Value.Month == parsedMonth &&
-                    due.DueDate.Value.Year == parsedYear))
-                .Include(l => l.Loan)
-                .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID);
+                .AsNoTracking() // Ensure fresh data is fetched every time
+                .Where(x => x.EmployeeId == EmployeeID &&
+                            x.EmployeeLoanDues.Any(d => d.EmployeeLoanDueId == EmployeeLoanDueId &&
+                                                        d.DueDate.HasValue &&
+                                                        d.DueDate.Value.Month == parsedMonth &&
+                                                        d.DueDate.Value.Year == parsedYear))
+                .Select(x => new EmployeeLoanPayment
+                {
+                    EmployeeLoanPaymentId = x.EmployeeLoanPaymentId,
+                    EmployeeId = x.EmployeeId,
+                    Balance = x.Balance,
+                    EmployeeBasicDetail = x.EmployeeBasicDetail,
+                    Loan = x.Loan,
+                    EmployeeLoanDues = x.EmployeeLoanDues
+                        .Where(d => d.EmployeeLoanDueId == EmployeeLoanDueId &&
+                                    d.DueDate.HasValue &&
+                                    d.DueDate.Value.Month == parsedMonth &&
+                                    d.DueDate.Value.Year == parsedYear)
+                        .Select(d => new EmployeeLoanDue
+                        {
+                            EmployeeLoanDueId = d.EmployeeLoanDueId,
+                            EmployeeLoanPayementId = d.EmployeeLoanPayementId,
+                            InstallmentAmountDue = d.InstallmentAmountDue,
+                            InterestAmountDue = d.InterestAmountDue,
+                            DueDate = d.DueDate,
+                            Remarks = d.Remarks
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
 
-            Log.Information("Exiting LoanPaymentAndDueList in DAL", employeeLoanDue);
+            Log.Information("Exiting LoanPaymentAndDueList in DAL with data: {@EmployeeLoanDue}", employeeLoanDue);
             return employeeLoanDue;
         }
-
 
 
 
