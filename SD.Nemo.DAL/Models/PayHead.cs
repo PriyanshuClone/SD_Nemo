@@ -16,8 +16,6 @@ namespace SD_Nemo_API.Data
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
         public string PayHeadFrequency { get; set; } = null!;
-
-
         public string PayHeadType { get; set; } = null!;
         public string? EligibilityMaxSalaryLimit { get; set; }
         public string? EligibilityMinSalaryLimit { get; set; }

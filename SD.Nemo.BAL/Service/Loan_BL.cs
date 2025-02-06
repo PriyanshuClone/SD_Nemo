@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Data;
@@ -20,12 +21,14 @@ namespace SD.Nemo.BAL.Service
 
         private readonly ILoan_DL _Loan_DL;
         private readonly IMapper _mapper;
+        private readonly ILogger<Loan_BL> _logger;
 
 
-        public Loan_BL(ILoan_DL Loan_DL, IMapper mapper)
+        public Loan_BL(ILoan_DL Loan_DL, IMapper mapper , ILogger<Loan_BL> logger)
         {
             _Loan_DL = Loan_DL;
             _mapper = mapper;
+            _logger = logger;
         }
         
         public async Task<LoanResponse> CreateLoanComman(EmployeeLoanPaymentDto obj_EmployeeLoanPaymentDto)
@@ -43,8 +46,6 @@ namespace SD.Nemo.BAL.Service
 
             }
 
-
-
             LoanResponse loanResponse = new LoanResponse();
             if (resultemployeeLoanPayment != null )
             {
@@ -57,7 +58,6 @@ namespace SD.Nemo.BAL.Service
             return loanResponse;
 
         }
-
 
 
         public async Task<LoanResponse> LoanUpdateComman(EmployeeLoanPaymentDto employeeLoanPaymentDto)
@@ -99,23 +99,6 @@ namespace SD.Nemo.BAL.Service
 
             return loanResponse;
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         public async Task<LoanResponse> CreateLoan(LoanDto obj_LoanDto)
         {
