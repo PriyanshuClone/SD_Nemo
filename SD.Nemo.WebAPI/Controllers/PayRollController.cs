@@ -188,6 +188,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadCommanList")]
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
         public List<PayHeadFieldResponseList> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
