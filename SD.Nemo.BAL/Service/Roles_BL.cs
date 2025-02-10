@@ -99,9 +99,9 @@ namespace SD.Nemo.BAL.Service
             return roleMasterResponseDto;
         }
 
-        public List<RoleRequestFieldDto> EmployeeRoleList()
+        public List<RoleRequestFieldDto> EmployeeRoleList(string Email )
         {
-            List<EmployeeRole> Rolefromdb = _roles_DL.EmployeeRoleList();
+            List<EmployeeRole> Rolefromdb = _roles_DL.EmployeeRoleList(Email);
             List<RoleRequestFieldDto> roleMasterDtos = _mapper.Map<List<RoleRequestFieldDto>>(Rolefromdb);
             return roleMasterDtos;
         }

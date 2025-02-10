@@ -80,14 +80,25 @@ namespace SD.Nemo.DAL.Repositories
             return employeeRole;
         }
 
-        public List<EmployeeRole> EmployeeRoleList()
+        //public List<EmployeeRole> EmployeeRoleList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeRoles.Include(R => R.Role)
+        //        .ToList();
+
+
+        //}
+
+        public List<EmployeeRole> EmployeeRoleList(string Email)
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeRoles.Include(R => R.Role)
-                .ToList();
+
+            var result = _SD_NemoDbContext.EmployeeRoles.Include(r => r.Role)
+                .Where(x => x.Email == Email).ToList();
+            return result;
 
 
         }
+
 
         public async Task<EmployeeRole> EmployeeRoleById(int EmployeeRoleById)
         {

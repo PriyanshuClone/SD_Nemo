@@ -198,9 +198,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeRoleList")]
-        public List<RoleRequestFieldDto> EmployeeRoleList()
+        public List<RoleRequestFieldDto> EmployeeRoleList(string Email)
         {
-            return _roles_BL.EmployeeRoleList();
+            return _roles_BL.EmployeeRoleList(Email);
         }
 
         [HttpGet("EmployeeRoleById")]
