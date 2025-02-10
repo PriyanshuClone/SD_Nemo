@@ -1,4 +1,6 @@
-﻿using SD.Nemo.BAL.DtoModels;
+﻿using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Org.BouncyCastle.Bcpg.OpenPgp;
+using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
@@ -24,7 +26,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<RoleMasterResponseDto> CreateEmployeeRole(EmployeeRoleDto UserForRoleDto);
 
-        List<RoleRequestFieldDto> EmployeeRoleList();
+        List<RoleRequestFieldDto> EmployeeRoleList(string Emial);
 
         Task<RoleRequestFieldDto> EmployeeRoleById(int EmployeeRoleById);
 

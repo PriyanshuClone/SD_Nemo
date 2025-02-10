@@ -24,7 +24,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole);
 
-        List<EmployeeRole> EmployeeRoleList();
+        List<EmployeeRole> EmployeeRoleList(string Email);
 
         Task<EmployeeRole> EmployeeRoleById(int EmployeeRoleById);
 
