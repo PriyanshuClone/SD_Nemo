@@ -30,6 +30,8 @@ namespace SD.Nemo.BAL.Service
             var employee = _mapper.Map<Employee>(userForRegistration);
 
             var Role = await _accountService_DL.RoleByAdmin("Admin");
+            var result = await _accountService_DL.Register(employee, userForRegistration.Password);
+
             if (Role != null)
             {
 
@@ -44,7 +46,6 @@ namespace SD.Nemo.BAL.Service
                 await _accountService_DL.CreateEmployeeRole(employeeRole);
             }
 
-            var result = await _accountService_DL.Register(employee, userForRegistration.Password);
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
 
 
