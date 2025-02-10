@@ -12,6 +12,8 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IAccountService_DL
     {
         Task<IdentityResult> Register(Employee tblEmployee, string Password);
+        Task<Role> RoleByAdmin(string value);
+        Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole);
 
         Task<Employee> getEmployeeByEmailAsync(string email);
         Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email);

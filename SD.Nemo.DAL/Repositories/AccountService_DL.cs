@@ -30,6 +30,23 @@ namespace SD.Nemo.DAL.Repositories
            return await _userManager.CreateAsync(tblEmployee, Password);
            
         }
+
+        public async Task<Role> RoleByAdmin(string value)
+        {
+            var result = await _SD_NemoDbContext.Roles
+                        .FirstOrDefaultAsync(u => u.RoleName == value);
+            return result;
+        }
+
+        public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(employeeRole);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeRole;
+        }
+
+
+
         public async Task<Employee> getEmployeeByEmailAsync(string email)
         {
             return await _userManager
