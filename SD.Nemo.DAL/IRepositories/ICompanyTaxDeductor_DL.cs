@@ -10,7 +10,7 @@ namespace SD.Nemo.DAL.IRepositories
     public interface ICompanyTaxDeductor_DL
     {
         Task<CompanyTaxDeductor> CreatCompanyTaxDeductor(CompanyTaxDeductor companyTaxDeductor);
-        List<CompanyTaxDeductor> CompanyTaxDeductorList();
+        List<CompanyTaxDeductor> CompanyTaxDeductorList(Guid BranchID);
         Task<CompanyTaxDeductor> CompanyTaxDeductorById(Guid guidCompanyId);
 
         Task<CompanyTaxDeductor> CompanyTaxDeductorUpdate(CompanyTaxDeductor companyTaxDeductor);

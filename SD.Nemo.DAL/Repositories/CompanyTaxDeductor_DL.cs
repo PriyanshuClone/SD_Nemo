@@ -31,14 +31,15 @@ namespace SD.Nemo.DAL.Repositories
             return companyTaxDeductor;
         }
 
-        public List<CompanyTaxDeductor> CompanyTaxDeductorList()
+        public List<CompanyTaxDeductor> CompanyTaxDeductorList(Guid branchID)
         {
             _logger.LogInformation("CompanyTaxDeductorList In DAl start here ..");
-            var result = _SD_NemoDbContext;
+            var result = _SD_NemoDbContext.CompanyTaxDeductors
+                .Where(x => x.CompanyBranchId == branchID).ToList();
 
             _logger.LogInformation("CompanyTaxDeductorList In DAl end here ..");
 
-            return result.CompanyTaxDeductors.ToList();
+            return result;
         }
 
         public async Task<CompanyTaxDeductor> CompanyTaxDeductorById(Guid guidCompanyId)
