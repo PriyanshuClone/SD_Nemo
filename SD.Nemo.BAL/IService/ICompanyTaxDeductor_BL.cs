@@ -12,7 +12,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<CompanyTaxDeductorResponseDto> CreatCompanyTaxDeductor(CompanyTaxDeductorDto UserForTaxDeductor);
 
-        List<CompanyTaxDeductorDto> CompanyTaxDeductorList();
+        List<CompanyTaxDeductorDto> CompanyTaxDeductorList(Guid BranchId);
 
         Task<CompanyTaxDeductorDto> CompanyTaxDeductorById(Guid guidCompanyTaxDeductorId);
 

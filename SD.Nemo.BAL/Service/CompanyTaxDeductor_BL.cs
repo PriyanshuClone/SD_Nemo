@@ -48,10 +48,10 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<CompanyTaxDeductorDto> CompanyTaxDeductorList()
+        public List<CompanyTaxDeductorDto> CompanyTaxDeductorList(Guid BranchId)
         {
             _logger.LogInformation("CompanyTaxDeductorList in BAl start here.. ");
-            List<CompanyTaxDeductor> Companyfromdb = _CompanyTaxDeductor_DL.CompanyTaxDeductorList();
+            List<CompanyTaxDeductor> Companyfromdb = _CompanyTaxDeductor_DL.CompanyTaxDeductorList(BranchId);
             List<CompanyTaxDeductorDto> companyTaxDeductorDtos = _mapper.Map<List<CompanyTaxDeductorDto>>(Companyfromdb);
             
             _logger.LogInformation("CompanyTaxDeductorList in BAl end here with response{companyTaxDeductorDtos}.. ", companyTaxDeductorDtos);

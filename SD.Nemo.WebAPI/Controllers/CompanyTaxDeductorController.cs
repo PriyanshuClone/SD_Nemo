@@ -43,10 +43,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("CompanyTaxDeductorList")]
-        public List<CompanyTaxDeductorDto> CompanyTaxDeductorList()
+        public List<CompanyTaxDeductorDto> CompanyTaxDeductorList(Guid branchID)
         {
             _Logger.LogInformation("CompanyTaxDeductorList in controller start here..");
-            var result= _CompanyTaxDeductor_BL.CompanyTaxDeductorList();
+            var result= _CompanyTaxDeductor_BL.CompanyTaxDeductorList(branchID);
 
             _Logger.LogInformation("CompanyTaxDeductorList in controller end here with Response {result}..", result);
 
