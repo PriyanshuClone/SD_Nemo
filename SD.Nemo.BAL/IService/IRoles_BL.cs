@@ -32,7 +32,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<RoleMasterResponseDto> EmployeeRoleUpdate(EmployeeRoleDto UserForRoleDto);
 
-        Task<bool> DeleteEmployeeRole(int EmployeeRoleById);
+        Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById);
 
         ////MenuRoleMapping............x.................................x............................................x..............................................x
         Task<MenuMasterResponseDto> CreateMenuRoleMapping(MenuRoleMappingDto UserForMenu);

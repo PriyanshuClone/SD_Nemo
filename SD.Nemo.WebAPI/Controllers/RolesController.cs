@@ -230,7 +230,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteEmployeeRole")]
-        public async Task<bool> DeleteEmployeeRole(int EmployeeRoleById)
+        public async Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById)
         {
             var RoleToDelete = await _roles_BL.DeleteEmployeeRole(EmployeeRoleById);
 
