@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Data;
@@ -13,9 +14,12 @@ namespace SD.Nemo.WebAPI.Controllers
     public class PayRollNewController : ControllerBase
     { 
         private readonly IPayRollNew_BL _PayRollNew_BL;
-         public PayRollNewController(IPayRollNew_BL PayRollNew_BL)
+        private readonly ILogger<PayRollNewController> _logger;
+         public PayRollNewController(IPayRollNew_BL PayRollNew_BL , ILogger<PayRollNewController> logger)
         {
             _PayRollNew_BL = PayRollNew_BL;
+            _logger = logger;
+
         }
 
         ///payheadcomman.........................x......................................x.....................................x........................................x....................x
@@ -83,14 +87,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
         [HttpGet("PayHeadCommanById")]
-
-        public List<PayHeadFieldResponseList> PayHeadCommanById(Guid guidPayHeadId)
-
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
+        public async  Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
         {
-            return _PayRollNew_BL.PayHeadCommanById(guidPayHeadId);
+            _logger.LogInformation(" PayHeadCommanById in controller request with Guid: {Guid}", guidPayHeadId);
+
+            var result =  await _PayRollNew_BL.PayHeadCommanById(guidPayHeadId);
+
+            _logger.LogInformation("PayHeadCommanById response: {Response}", JsonConvert.SerializeObject(result));
+            return result;
            
         }
 

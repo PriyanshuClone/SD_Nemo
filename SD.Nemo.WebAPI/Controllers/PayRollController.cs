@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
@@ -7,6 +8,7 @@ using SD_Nemo_API.Data;
 using Serilog;
 using System;
 using System.Collections.Immutable;
+using System.Text.Json;
 using System.Web.Http.Results;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -189,17 +191,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("PayHeadCommanList")]
         [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
-        public List<PayHeadFieldResponseList> PayHeadCommanList()
+        public async Task< List<PayHeadFieldResponseList>> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
-            var result = _PayRoll_BL.PayHeadCommanList();
-
-            _logger.LogInformation("PayHeadCommanList in controller end here..with response{result}", result);
-
+            var result =  await _PayRoll_BL.PayHeadCommanList();
+            _logger.LogInformation("PayHeadCommanList in controller end here..with response: {result}",JsonSerializer.Serialize(result));
             return result;
         }
 
-       
 
         /// PayHeadTemplate........................x..............x............x............x....
 
@@ -230,18 +229,13 @@ namespace SD.Nemo.WebAPI.Controllers
         
 
         [HttpGet("PayHeadTemplateCommanById")]
-
-        public List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
-
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
+        public async Task<List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-
             _logger.LogInformation("PayHeadTemplateCommanById in controller with Request{PayHeadTemplateId}", PayHeadTemplateId);
-            var result = _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
-
-            _logger.LogInformation("PayHeadTemplateCommanById in controller with Response{result}", result);
-
-            return result;
-           
+            var result = await _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            _logger.LogInformation("PayHeadTemplateCommanById Response: {@result}", result);
+            return result;        
         }
 
 
@@ -365,21 +359,29 @@ namespace SD.Nemo.WebAPI.Controllers
         //PayheadGroupComman...........................x.............................x.........................x..................x
        
         [HttpGet("PayHeadGroupCommanList")]
-        public List<PayHeadGroupDto> PayHeadGroupCommanList()
+        public  async Task<List<PayHeadGroupDto>> PayHeadGroupCommanList() 
         {
-            return _PayRoll_BL.PayHeadGroupCommanList();
+            _logger.LogInformation("PayHeadGroupCommanList in Controller start here..");
+            var result = await  _PayRoll_BL.PayHeadGroupCommanList();
+            _logger.LogInformation("PayHeadGroupCommanList in controller with Response{result}", JsonSerializer.Serialize(result));
+            return result;
         }
 
-        [HttpGet("PayHeadGroupCommanListByID")]
 
+
+        [HttpGet("PayHeadGroupCommanListByID")]
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
         public async Task<ActionResult<PayHeadGroupDto>> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId)
         {
+            _logger.LogInformation("PayHeadGroupCommanListByID in Controller start here with Request{guidpayHeadGroupBylId}..", guidpayHeadGroupBylId);
             var payHeadGroupDto = await _PayRoll_BL.PayHeadGroupCommanListByID(guidpayHeadGroupBylId);
             if (payHeadGroupDto == null)
             {
                 return NotFound("invalid Id");
             }
-            return (payHeadGroupDto);
+            _logger.LogInformation("PayHeadGroupCommanListByID request successful. Response: {@PayHeadGroupDto}", payHeadGroupDto);
+
+            return  Ok (payHeadGroupDto);
         }
 
 

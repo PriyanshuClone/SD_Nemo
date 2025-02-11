@@ -41,6 +41,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddDbContext<SD_NemoDbContext>(options =>
                 options.UseSqlServer(connectionString, t => t.CommandTimeout(180)));
 
+
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
             builder.Services.AddIdentity<Employee, IdentityRole>()

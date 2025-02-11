@@ -231,37 +231,28 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public List<PayHeadFieldResponseList> PayHeadCommanList()
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in BAl start here ...");
-            // Retrieve the raw PayHead data from the repository
-            var payHeads = _PayRoll_DL.PayHeadCommanList();
+            var payHeads =  await _PayRoll_DL.PayHeadCommanList();
 
-            // Group the data by PayHeadGroupName in the service layer
             var groupedData = payHeads
                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
-                .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName first
+                .OrderBy(group => group.Key.PayHeadGroupName) 
                 .ThenBy(group => group.Key.SerialNumber)
                 .Select(group =>
                 {
-                    // Use AutoMapper to map the first item in the group to the DTO
-                    var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());
-
-                    // Manually set properties from group.Key
+                    var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());              
                     dto.PayHeadGroupName = group.Key.PayHeadGroupName;
                     dto.SerialNumber = group.Key.SerialNumber;
                     dto.PayHeadName = group.Key.PayHeadName;
-
-                    // Map the details, slabs, and calculations
                     dto.payHeadDetailFieldDtos = group
                         .SelectMany(ph => ph.PayHeadDetails)
                         .Select(pd => _mapper.Map<PayHeadDetailFieldDto>(pd))
                         .ToList();
-
                     return dto;
                 })
                 .ToList();
-
             _logger.LogInformation("PayHeadCommanList in BAl end here ... with Response{groupedData}", groupedData);
             return groupedData;
         }
@@ -736,9 +727,9 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        public  async Task< List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-            List<PayHeadTemplate> payheadTemplaterequest = _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            List<PayHeadTemplate> payheadTemplaterequest =  await _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
             List<PayHeadTemplateCommanResponseByIdDto> payHeadTemplateCommanResponseByIdDtos = _mapper.Map<List<PayHeadTemplateCommanResponseByIdDto>>(payheadTemplaterequest);
             return payHeadTemplateCommanResponseByIdDtos;
         }
@@ -808,9 +799,9 @@ namespace SD.Nemo.BAL.Service
 
         //PayheadGroupCommman..............x.........................x............................x....................x
 
-        public List<PayHeadGroupDto> PayHeadGroupCommanList()
+        public async Task<List<PayHeadGroupDto>> PayHeadGroupCommanList()
         {
-            List<PayHeadGroup> PayHeadGroupfromdb = _PayRoll_DL.PayHeadGroupCommanList();
+            List<PayHeadGroup> PayHeadGroupfromdb = await  _PayRoll_DL.PayHeadGroupCommanList();
             List<PayHeadGroupDto> payHeadGroupDtos = _mapper.Map<List<PayHeadGroupDto>>(PayHeadGroupfromdb);
             return payHeadGroupDtos;
         }

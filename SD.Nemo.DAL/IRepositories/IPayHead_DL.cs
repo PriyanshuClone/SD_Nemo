@@ -14,7 +14,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<PayHead> CreatePayHeadCommon(PayHead payHead);
         Task<PayHead> PayHeadCommanUpdate(PayHead payHead);
 
-        List<PayHead> PayHeadCommanById(Guid PayheadId);
+        //List<PayHead> PayHeadCommanById(Guid PayheadId);
+
+        Task<List<PayHead>> PayHeadCommanById(Guid guidPayHeadId);
 
 
 
