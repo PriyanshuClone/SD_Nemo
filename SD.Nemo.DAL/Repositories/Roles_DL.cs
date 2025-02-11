@@ -115,7 +115,7 @@ namespace SD.Nemo.DAL.Repositories
             return roleMaster;
         }
 
-        public async Task<bool> DeleteEmployeeRole(int EmployeeRoleById)
+        public async Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById)
         {
             var RoleToDelet = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.Email == EmployeeRoleById.ToString());
             var result = _SD_NemoDbContext.EmployeeRoles.Remove(RoleToDelet);

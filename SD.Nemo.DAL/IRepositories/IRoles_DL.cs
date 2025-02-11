@@ -30,7 +30,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeRole> EmployeeRoleUpdate(EmployeeRole employeeRole);
 
-        Task<bool> DeleteEmployeeRole(int EmployeeRoleById);
+        Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById);
 
 
         //MenuRoleMapping................x................................x..............................x..........................x
