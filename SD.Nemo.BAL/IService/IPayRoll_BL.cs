@@ -98,19 +98,21 @@ namespace SD.Nemo.BAL.IService
         /// <summary>
         ///payheadCalCutaion.........................x................................x.......................................x....................................x
 
-        List<PayHeadFieldResponseList> PayHeadCommanList();
+        //List<PayHeadFieldResponseList> PayHeadCommanList();
 
         //Task<List<PayHeadFieldResponseList>> GetPayHeadDataAsync();
 
-
+        Task<List<PayHeadFieldResponseList>> PayHeadCommanList();
 
         ///// payheadtemplate.................x.................x................x..........x
 
 
         Task<PayHeadTemplateResponseDto> CreatePayHeadTemplateCommon(PayHeadTemplateCommonDto UserForPayHeadTemplateCommonDto);
 
-        List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
+        //List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
+
+        Task<List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
        // List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon();
         Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon();
 
@@ -132,8 +134,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId);
         //PayheadGroupComman..................x.....................x...............................x...................x
-        List<PayHeadGroupDto> PayHeadGroupCommanList();
+        //List<PayHeadGroupDto> PayHeadGroupCommanList();
 
+        Task<List<PayHeadGroupDto>> PayHeadGroupCommanList();
         Task<PayHeadGroupDto> PayHeadGroupCommanListByID(Guid guidpayHeadGroupById);
 
         ///// PayHeadGroupMapping..............x.......................x......................x..........x

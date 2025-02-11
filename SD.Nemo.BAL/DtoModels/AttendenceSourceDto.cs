@@ -20,5 +20,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required(ErrorMessage = "Location is required.")]
         public string Location { get; set; }
+
+        public int Status { get; set; }
     }
 }

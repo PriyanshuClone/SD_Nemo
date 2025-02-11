@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Data;
@@ -12,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
@@ -25,8 +27,9 @@ namespace SD.Nemo.BAL.Service
         private readonly IPayHead_DL _PayHead_DL;
         private readonly IPayHeadDetail_DL _PayHeadDetail_DL;
         private readonly IPayHeadCalculation_DL _PayHeadCalculation_DL;
+        private readonly ILogger<PayRollNew_BL> _logger;
 
-        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL, IPayHead_DL payHead_DL, IPayHeadDetail_DL payHeadDetail_DL, IPayHeadCalculation_DL payHeadCalculation_DL)
+        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL, IPayHead_DL payHead_DL, IPayHeadDetail_DL payHeadDetail_DL, IPayHeadCalculation_DL payHeadCalculation_DL , ILogger<PayRollNew_BL> logger)
         {
             _mapper = mapper;
             _PayHeadGroup_DL = PayHeadGroup_DL;
@@ -34,6 +37,7 @@ namespace SD.Nemo.BAL.Service
             _PayHead_DL = payHead_DL;
             _PayHeadDetail_DL = payHeadDetail_DL;
             _PayHeadCalculation_DL = payHeadCalculation_DL;
+            _logger = logger;
         }
 
 
@@ -537,10 +541,12 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<PayHeadFieldResponseList> PayHeadCommanById(Guid guidPayHeadId)
+        public  async Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
         {
-            List<PayHead> payheadrequest = _PayHead_DL.PayHeadCommanById(guidPayHeadId);
-            List<PayHeadFieldResponseList> payHeadFieldResponse = _mapper.Map<List<PayHeadFieldResponseList>>(payheadrequest);
+            _logger.LogInformation(" PayHeadCommanById in BAL start here with Request{Guid}", guidPayHeadId);
+            List<PayHead> payheadrequest =  await _PayHead_DL.PayHeadCommanById(guidPayHeadId);
+            List<PayHeadFieldResponseList> payHeadFieldResponse = _mapper.Map<List<PayHeadFieldResponseList>>(payheadrequest);       
+            _logger.LogInformation("PayHeadCommanById in BAL end here with Response: {Response}", JsonSerializer.Serialize(payHeadFieldResponse));
             return payHeadFieldResponse;
         }
 

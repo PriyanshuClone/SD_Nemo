@@ -9,6 +9,7 @@ using SD_Nemo_API.Data;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -143,10 +144,10 @@ namespace SD.Nemo.DAL.Repositories
 
         //payheadcalcuation..............x........................x.......................x..................................x.............................x
 
-        public List<PayHead> PayHeadCommanList()
+        public async Task<List<PayHead>> PayHeadCommanList()
         {
-            _logger.LogInformation("PayHeadCommanList in DAL start here ...");
-            var result = _SD_NemoDbContext.PayHeads
+            _logger.LogInformation("PayHeadCommanListAsync in DAL start here ...");
+            var result = await _SD_NemoDbContext.PayHeads
                 .AsNoTracking()
                 .Select(ph => new PayHead
                 {
@@ -154,11 +155,11 @@ namespace SD.Nemo.DAL.Repositories
                     SerialNumber = ph.SerialNumber,
                     PayHeadName = ph.PayHeadName,
                     PayHeadDisplayName = ph.PayHeadDisplayName,
-                    PayHeadFrequency=ph.PayHeadFrequency,
+                    PayHeadFrequency = ph.PayHeadFrequency,
                     PayHeadType = ph.PayHeadType,
-                    EligibilityMaxSalaryLimit= ph.EligibilityMaxSalaryLimit,
+                    EligibilityMaxSalaryLimit = ph.EligibilityMaxSalaryLimit,
                     EligibilityMinSalaryLimit = ph.EligibilityMinSalaryLimit,
-                    MinSalaryAmt =  ph.MinSalaryAmt,
+                    MinSalaryAmt = ph.MinSalaryAmt,
                     MaxSalaryAmt = ph.MaxSalaryAmt,
                     PayHeadMaxAmount = ph.PayHeadMaxAmount,
                     IsIncludeInCTC = ph.IsIncludeInCTC,
@@ -173,7 +174,7 @@ namespace SD.Nemo.DAL.Repositories
                         SerialNumber = ph.PayHeadGroup.SerialNumber,
                         PayHeadGroupName = ph.PayHeadGroup.PayHeadGroupName,
                         RoundedOff = ph.PayHeadGroup.RoundedOff,
-                        EffectiveDate= ph.PayHeadGroup.EffectiveDate,
+                        EffectiveDate = ph.PayHeadGroup.EffectiveDate,
                         Status = ph.PayHeadGroup.Status,
                     },
                     PayHeadDetails = ph.PayHeadDetails.Select(pd => new PayHeadDetail
@@ -184,16 +185,16 @@ namespace SD.Nemo.DAL.Repositories
 
                         PayHeadSlabs = pd.PayHeadSlabs.Select(slab => new PayHeadSlab
                         {
-                            PayHeadSlabId= slab.PayHeadSlabId,
+                            PayHeadSlabId = slab.PayHeadSlabId,
                             SlabCalculationType = slab.SlabCalculationType,
                             StartRange = slab.StartRange,
-                            EndRange= slab.EndRange,
-                            PayHeadSlabName= slab.PayHeadSlabName,  
-                            PayHeadSlabDisplayName= slab.PayHeadSlabDisplayName,
+                            EndRange = slab.EndRange,
+                            PayHeadSlabName = slab.PayHeadSlabName,
+                            PayHeadSlabDisplayName = slab.PayHeadSlabDisplayName,
                             SlabValue = slab.SlabValue,
                             PayHeadSlabMappings = slab.PayHeadSlabMappings.Select(map => new PayHeadSlabMapping
                             {
-                                PayHeadSlabMappingId= map.PayHeadSlabMappingId,
+                                PayHeadSlabMappingId = map.PayHeadSlabMappingId,
                                 PayHeadSlabId = map.PayHeadSlabId,
                                 PayHeadId = map.PayHeadId,
                                 PayHead = new PayHead
@@ -254,16 +255,12 @@ namespace SD.Nemo.DAL.Repositories
                             } : null
 
                         }).ToList()
-
                     }).ToList()
                 })
-                .ToList();
-
-            _logger.LogInformation("PayHeadCommanList in DAL end here ...");
-
+                .ToListAsync(); 
+            _logger.LogInformation("PayHeadCommanListAsync in DAL end here ...");
             return result;
         }
-
 
 
 
@@ -283,49 +280,99 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public List<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
-        {
-            return _SD_NemoDbContext.PayHeadTemplates.Where(x => x.PayHeadTemplateId == PayHeadTemplateId)
-               .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
-               .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)
-               .ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
-               .Include(T => T.PayHeadTemplateMappings)
-               .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
-               .ToList();
-        }
-
-
-        //public List<PayHeadTemplate> PayHeadTemplateListCommon()
+        //public List<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         //{
-        //    var result = _SD_NemoDbContext.PayHeadTemplates
-        //        .Include(t => t.PayHeadTemplateMappings)
-        //            .ThenInclude(pmt => pmt.PayHead)
-        //                .ThenInclude(ph => ph.PayHeadGroup)
-        //        .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)
-        //        .ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
-        //        .Include(t => t.PayHeadTemplateMappings)
-        //            .ThenInclude(ptd => ptd.PayHeadTemplateDetails)
-        //                .ThenInclude(ph => ph.PayHead)
-        //                    .ThenInclude(pg => pg.PayHeadGroup)
-        //        .ToList();
-
-        //    var groupedResult = result
-        //        .SelectMany(t => t.PayHeadTemplateMappings)
-        //                       //  .GroupBy(pmt => pmt.PayHead.PayHeadGroup.PayHeadGroupName)
-        //     .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
-
-        //        .Select(g => new
-        //        {
-        //            PayHeadGroupName = g.Key,
-        //            SerialNumber = g.Key,
-        //            PayHeadName = g.Key,
-        //            PayHeadTemplates = g.ToList()
-        //        })
-        //        .ToList();
-
-        //    // Optionally, map the groupedResult to DTO here if needed
-        //    return result; // or return groupedResult based on your requirement
+        //    return _SD_NemoDbContext.PayHeadTemplates.Where(x => x.PayHeadTemplateId == PayHeadTemplateId)
+        //       .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
+        //       .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)
+        //       .ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
+        //       .Include(T => T.PayHeadTemplateMappings)
+        //       .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
+        //       .ToList();
         //}
+
+
+        public async Task<List<PayHeadTemplate>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        {
+            var result = await _SD_NemoDbContext.PayHeadTemplates
+                .Where(x => x.PayHeadTemplateId == PayHeadTemplateId)
+                .Select(T => new PayHeadTemplate
+                {
+                    PayHeadTemplateId = T.PayHeadTemplateId,
+                    SerialNumber = T.SerialNumber,
+                    PayHeadTemplateName = T.PayHeadTemplateName,
+                    PayHeadTemplateDescription = T.PayHeadTemplateDescription,
+                    Status = T.Status,
+                    PayHeadTemplateMappings = T.PayHeadTemplateMappings.Select(pm => new PayHeadTemplateMapping
+                    {
+                        PayHeadTemplateMappingId = pm.PayHeadTemplateMappingId,
+                        PayHeadCalculationBasedOnFixedOrPercent = pm.PayHeadCalculationBasedOnFixedOrPercent,
+                        PayHeadValue = pm.PayHeadValue,
+                        PayHeadId = pm.PayHeadId,
+                        PayHeadTemplateId = pm.PayHeadTemplateId,
+                        PayHead = new PayHead
+                        {
+                            PayHeadId = pm.PayHead.PayHeadId,
+                            SerialNumber = pm.PayHead.SerialNumber,
+                            PayHeadName = pm.PayHead.PayHeadName,
+                            PayHeadDisplayName = pm.PayHead.PayHeadDisplayName,
+                            PayHeadFrequency = pm.PayHead.PayHeadFrequency,
+                            PayHeadType = pm.PayHead.PayHeadType,
+                            EligibilityMaxSalaryLimit = pm.PayHead.EligibilityMaxSalaryLimit,
+                            EligibilityMinSalaryLimit = pm.PayHead.EligibilityMinSalaryLimit,
+                            MinSalaryAmt = pm.PayHead.MinSalaryAmt,
+                            MaxSalaryAmt = pm.PayHead.MaxSalaryAmt,
+                            PayHeadMaxAmount = pm.PayHead.PayHeadMaxAmount,
+                            IsIncludeInCTC = pm.PayHead.IsIncludeInCTC,
+                            IsOverrideAtCompanyLevel = pm.PayHead.IsOverrideAtCompanyLevel,
+                            PayHeadMaxSalaryAmountAsPerCompany = pm.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
+                            IsOverrideAtEmployeeLevel = pm.PayHead.IsOverrideAtEmployeeLevel,
+                            PayHeadMaxSalaryAmountEmployee = pm.PayHead.PayHeadMaxSalaryAmountEmployee,
+                            Status = pm.PayHead.Status,
+                            PayHeadGroup = new PayHeadGroup
+                            {
+                                PayHeadGroupId = pm.PayHead.PayHeadGroup.PayHeadGroupId,
+                                SerialNumber = pm.PayHead.PayHeadGroup.SerialNumber,
+                                PayHeadGroupName = pm.PayHead.PayHeadGroup.PayHeadGroupName,
+                                RoundedOff = pm.PayHead.PayHeadGroup.RoundedOff,
+                                EffectiveDate = pm.PayHead.PayHeadGroup.EffectiveDate,
+                                Status = pm.PayHead.PayHeadGroup.Status
+                            },
+                            PayHeadDetails = pm.PayHead.PayHeadDetails.Select(Pd => new PayHeadDetail
+                            {
+                                PayHeadDetailId = Pd.PayHeadDetailId,
+                                CalculationType = Pd.CalculationType,
+                                PayHeadValue = Pd.PayHeadValue,
+                                PayHeadSlabs = Pd.PayHeadSlabs.Select(S => new PayHeadSlab
+                                {
+                                    PayHeadSlabId = S.PayHeadSlabId,
+                                    SlabCalculationType = S.SlabCalculationType,
+                                    StartRange = S.StartRange,
+                                    EndRange = S.EndRange,
+                                    PayHeadSlabName = S.PayHeadSlabName,
+                                    PayHeadSlabDisplayName = S.PayHeadSlabDisplayName,
+                                    SlabValue = S.SlabValue,
+                                    PayHeadSlabMappings = S.PayHeadSlabMappings.Select(M => new PayHeadSlabMapping
+                                    {
+                                        PayHeadSlabMappingId = M.PayHeadSlabMappingId,
+                                        PayHeadId = M.PayHeadId
+                                    }).ToList()
+                                }).ToList()
+                            }).ToList()
+                        },
+                        PayHeadTemplateDetails = pm.PayHeadTemplateDetails.Select(Pd => new PayHeadTemplateDetail
+                        {
+                            PayHeadTemplateDetailsId = Pd.PayHeadTemplateDetailsId,
+                            Status = Pd.Status,
+                            PayHeadTemplateId = Pd.PayHeadTemplateId,
+                            PayHeadTemplateMappingId = Pd.PayHeadTemplateMappingId,
+                            PayHeadId = Pd.PayHeadId,
+                            CustomFormulaId = Pd.CustomFormulaId
+                        }).ToList()
+                    }).ToList()
+                }).ToListAsync();
+            return result;
+        }
 
 
 
@@ -500,47 +547,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //public async Task<List<PayHeadTemplate>> PayHeadTemplateListCommonAsync()
-        //{
-        //    var groupedResult = await _SD_NemoDbContext.PayHeadTemplates
-        //        .AsNoTracking()
-        //        .SelectMany(t => t.PayHeadTemplateMappings)
-        //        .GroupBy(pmt => new
-        //        {
-        //            PayHeadGroupName = pmt.PayHead.PayHeadGroup.PayHeadGroupName,
-        //            SerialNumber = pmt.PayHead.SerialNumber,
-        //            PayHeadName = pmt.PayHead.PayHeadName
-        //        })
-        //        .Select(g => new PayHeadTemplateGroupedResponseDto
-        //        {
-        //            PayHeadGroupName = g.Key.PayHeadGroupName,
-        //            SerialNumber = g.Key.SerialNumber,
-        //            PayHeadName = g.Key.PayHeadName,
-        //            PayHeadTemplates = g.Select(pmt => new PayHeadTemplateMappingResponseDto
-        //            {
-        //                MappingId = pmt.MappingId,
-        //                PayHeadTemplateId = pmt.PayHeadTemplateId,
-        //                PayHeadName = pmt.PayHead.PayHeadName,
-        //                PayHeadGroupName = pmt.PayHead.PayHeadGroup.PayHeadGroupName,
-        //                PayHeadDetails = pmt.PayHead.PayHeadDetails.Select(detail => new PayHeadDetailResponseDto
-        //                {
-        //                    DetailId = detail.DetailId,
-        //                    PayHeadSlabs = detail.PayHeadSlabs.Select(slab => new PayHeadSlabResponseDto
-        //                    {
-        //                        SlabId = slab.SlabId,
-        //                        SlabMappings = slab.PayHeadSlabMappings.Select(mapping => new PayHeadSlabMappingResponseDto
-        //                        {
-        //                            MappingId = mapping.MappingId,
-        //                            PayHeadName = mapping.PayHead.PayHeadName
-        //                        }).ToList()
-        //                    }).ToList()
-        //                }).ToList()
-        //            }).ToList()
-        //        })
-        //        .ToListAsync();
-
-        //    return groupedResult;
-        //}
 
 
         public List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId)
@@ -695,20 +701,98 @@ namespace SD.Nemo.DAL.Repositories
         //PayheadGroupComman....................x.........................................x.....................................x................x
 
 
-        public List<PayHeadGroup> PayHeadGroupCommanList()
+        //public  List<PayHeadGroup> PayHeadGroupCommanList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.PayHeadGroups.Include(C => C.PayHeadGroupMappings).ThenInclude(Cb => Cb.companyBranch).ToList();
+        //}
+
+
+        public  async Task<List<PayHeadGroup>> PayHeadGroupCommanList()
         {
-            var result = _SD_NemoDbContext;
-            return result.PayHeadGroups.Include(C => C.PayHeadGroupMappings).ThenInclude(Cb => Cb.companyBranch).ToList();
+            _logger.LogInformation("PayHeadGroupCommanListAsync in DAL start here ...");
+
+            var result =   await _SD_NemoDbContext.PayHeadGroups
+                .AsNoTracking()
+                .Select(pg => new PayHeadGroup
+                {
+                    PayHeadGroupId = pg.PayHeadGroupId,
+                    SerialNumber = pg.SerialNumber,
+                    PayHeadGroupName = pg.PayHeadGroupName,
+                    RoundedOff = pg.RoundedOff,
+                    EffectiveDate = pg.EffectiveDate,
+                    Status = pg.Status,
+                    PayHeadGroupMappings = pg.PayHeadGroupMappings.Select(pm => new PayHeadGroupMapping
+                    {
+                        PayHeadGroupMappingId = pm.PayHeadGroupMappingId,
+                        PayHeadGroupId = pm.PayHeadGroupId,
+                        CompanyBranchId = pm.CompanyBranchId,
+                        Status = pm.Status,
+                        companyBranch = new CompanyBranch
+                        {
+                            Id = pm.companyBranch.Id,
+                            CurrencyId = pm.companyBranch.CurrencyId,
+                            CompanyId = pm.companyBranch.CompanyId,
+                            CompanyBranchName = pm.companyBranch.CompanyBranchName,
+                            Status = pm.companyBranch.Status,
+                        }
+                    }).ToList()
+                })
+                .ToListAsync();
+            _logger.LogInformation("PayHeadGroupCommanListAsync in DAL end here ...");
+            return result;
         }
+
+
+        //public async Task<PayHeadGroup> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId)
+        //{
+
+        //    var payHeadGroup = await _SD_NemoDbContext.PayHeadGroups.Include(P => P.PayHeadGroupMappings).ThenInclude(C => C.companyBranch).FirstOrDefaultAsync(x => x.PayHeadGroupId == guidpayHeadGroupBylId);
+
+        //    return payHeadGroup;
+
+        //}
+
 
         public async Task<PayHeadGroup> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId)
-        {
-
-            var payHeadGroup = await _SD_NemoDbContext.PayHeadGroups.Include(P => P.PayHeadGroupMappings).ThenInclude(C => C.companyBranch).FirstOrDefaultAsync(x => x.PayHeadGroupId == guidpayHeadGroupBylId);
-
+        { 
+            var payHeadGroup = await _SD_NemoDbContext.PayHeadGroups
+                .Where(x => x.PayHeadGroupId == guidpayHeadGroupBylId)
+                .Select(pg => new PayHeadGroup
+                {
+                    PayHeadGroupId = pg.PayHeadGroupId,
+                    SerialNumber = pg.SerialNumber,
+                    PayHeadGroupName = pg.PayHeadGroupName,
+                    RoundedOff = pg.RoundedOff,
+                    EffectiveDate = pg.EffectiveDate,
+                    Status = pg.Status,
+                    PayHeadGroupMappings = pg.PayHeadGroupMappings.Select(pm => new PayHeadGroupMapping
+                    {
+                        PayHeadGroupMappingId = pm.PayHeadGroupMappingId,
+                        PayHeadGroupId = pm.PayHeadGroupId,
+                        CompanyBranchId = pm.CompanyBranchId,
+                        Status = pm.Status,
+                        companyBranch = new CompanyBranch
+                        {
+                            Id = pm.companyBranch.Id,
+                            CurrencyId = pm.companyBranch.CurrencyId,
+                            CompanyId = pm.companyBranch.CompanyId,
+                            CompanyBranchName = pm.companyBranch.CompanyBranchName,
+                            Status = pm.companyBranch.Status,
+                        }
+                    }).ToList()
+                }) .FirstOrDefaultAsync();
             return payHeadGroup;
-
         }
+
+
+
+
+
+
+
+
+
 
 
 
