@@ -151,6 +151,18 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
+
+        public List<EmployeeLoanPayment> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
+        {
+            var result = _SD_NemoDbContext;
+            return result.EmployeeLoanPayments
+                  .Include(Eb => Eb.EmployeeBasicDetail)
+                  .Include(E => E.EmployeeLoanDues)
+                 .Include(L => L.Loan)
+                 .ThenInclude(P => P.PayHead)
+                  .Where(x => x.EmployeeId == EmployeeID).ToList();
+        }
+
         public async Task<EmployeeLoanPayment> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId)
         {
 

@@ -215,6 +215,13 @@ namespace SD.Nemo.BAL.Service
             return employeeLoanPaymentFieldResponses;
         }
 
+        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
+        {
+            List<EmployeeLoanPayment> EemployeeLoanRecoveryfromdb = _Loan_DL.EmployeeLoanPaymentListByEmployeeID(EmployeeID);
+            List<EmployeeLoanPaymentFieldResponse> employeeLoanPaymentFieldResponses = _mapper.Map<List<EmployeeLoanPaymentFieldResponse>>(EemployeeLoanRecoveryfromdb);
+            return employeeLoanPaymentFieldResponses;
+        }
+
         public async Task<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId)
         {
             var employeeLoanDueDtosrequest = await _Loan_DL.EmployeeLoanPaymentByID(guidEmployeeLoanPaymnetId);

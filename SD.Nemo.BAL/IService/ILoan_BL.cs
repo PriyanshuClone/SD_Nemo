@@ -38,6 +38,8 @@ namespace SD.Nemo.BAL.IService
 
 
         List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymnetList();
+        List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID);
+
 
         Task<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId);
 
