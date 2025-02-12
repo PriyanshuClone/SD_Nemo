@@ -43,6 +43,8 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeLaonDue...................x............................x.............................x..................................x
 
         List<EmployeeLoanPayment> EmployeeLoanPaymnetList();
+        List<EmployeeLoanPayment> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID);
+
         Task<EmployeeLoanPayment> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId);
 
         ////EmployeeLoanRecoveryDto.................x................x.........................x............................x.........x

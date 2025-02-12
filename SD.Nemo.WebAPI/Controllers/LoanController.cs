@@ -204,7 +204,11 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Loan_BL.EmployeeLoanPaymnetList();
         }
 
-
+        [HttpGet("EmployeeLoanPaymentListByEmployeeID")]
+        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeId)
+        {
+            return _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
+        }
 
         [HttpGet("EmployeeLoanPaymentByID")]
 
