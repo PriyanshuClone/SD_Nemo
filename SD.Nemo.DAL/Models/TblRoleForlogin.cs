@@ -13,6 +13,8 @@ namespace SD.Nemo.DAL.Models
         public string MenuDisplayName { get; set; }
         public string MenuPath { get; set; }
         public Guid? MenuParentId { get; set; }
+        public string? MenuIcon { get; set; }
+
         public TblRoleForlogin MenuParent { get; set; } // For parent menu details
         public string RoleName { get; set; } // From Role master
         public string RoleDisplayName { get; set; } // From Role master
