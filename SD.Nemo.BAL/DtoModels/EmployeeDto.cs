@@ -6,6 +6,8 @@
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
         public Guid? EmployeId { get; set; }
+        public string? EmployeePhoto { get; set; }
+
         public string? CompanyName { get; set; }
         public string? BranchName { get; set; }
         public string? EmployeeCode { get; set; }
