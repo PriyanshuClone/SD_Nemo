@@ -72,6 +72,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email)
         {
             var result = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e =>e.EmployeePersonalDetails)
                  .Include(e => e.Company)
                  .Include(e => e.CompanyBranch)
                  .Include(D => D.Department)
