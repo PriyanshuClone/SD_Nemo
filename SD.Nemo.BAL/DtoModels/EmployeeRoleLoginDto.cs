@@ -14,7 +14,6 @@ namespace SD.Nemo.BAL.DtoModels
         public string MenuDisplayName { get; set; }
         public string MenuPath { get; set; }
         public Guid? MenuParentId { get; set; }
-        public string? MenuIcon { get; set; }
 
         //public EmployeeRoleLoginDto MenuParent { get; set; }
         public string RoleName { get; set; } // From Role master

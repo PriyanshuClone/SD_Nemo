@@ -88,7 +88,6 @@ namespace SD.Nemo.BAL.Service
                     MenuDisplayName = roleData.MenuDisplayName,
                     MenuPath = roleData.MenuPath,
                     MenuParentId = roleData.MenuParentId,
-                    MenuIcon = roleData.MenuIcon,
                     RoleName = roleData.RoleName,
                     RoleDisplayName = roleData.RoleDisplayName,
 
