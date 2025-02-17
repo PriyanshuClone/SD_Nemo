@@ -100,7 +100,6 @@ namespace SD.Nemo.DAL.Repositories
                     MenuDisplayName = data.Menu.MenuDisplayName,
                     MenuPath = data.Menu.MenuPath,
                     MenuParentId = data.Menu.MenuParentId,
-                    MenuIcon = data.Menu.MenuIcon,
                     RoleName = data.RoleName, // Add RoleName
                     RoleDisplayName = data.RoleDisplayName, // Add RoleDisplayName
                     //MenuParent = data.Menu.MenuParentId != null

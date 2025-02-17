@@ -29,7 +29,6 @@ namespace SD.Nemo.DAL.Models
         public virtual MenuMaster MenuParent { get; set; }
 
         public string Remarks { get; set; }
-        public string? MenuIcon { get; set; }
 
         public int Status { get; set; }
 
