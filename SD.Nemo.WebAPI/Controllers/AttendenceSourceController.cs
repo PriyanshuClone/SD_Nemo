@@ -23,7 +23,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-
         [HttpPost]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {

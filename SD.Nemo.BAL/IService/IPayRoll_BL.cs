@@ -101,7 +101,7 @@ namespace SD.Nemo.BAL.IService
         //List<PayHeadFieldResponseList> PayHeadCommanList();
 
         //Task<List<PayHeadFieldResponseList>> GetPayHeadDataAsync();
-
+        Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
         Task<List<PayHeadFieldResponseList>> PayHeadCommanList();
 
         ///// payheadtemplate.................x.................x................x..........x
@@ -112,8 +112,10 @@ namespace SD.Nemo.BAL.IService
         //List<PayHeadTemplateCommanResponseByIdDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
 
-        Task<List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
-       // List<PayHeadTemplateCommanResponseDto> PayHeadTemplateListCommon();
+        //Task<List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
+
+        Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
+
         Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon();
 
         List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId);

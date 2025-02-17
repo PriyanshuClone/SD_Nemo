@@ -30,9 +30,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         //payheadcalculation..............x............................x....................x......................x....................................x.................x
 
-    
-        //List<PayHead> PayHeadCommanList();
 
+        //List<PayHead> PayHeadCommanList();
+        Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
         Task<List<PayHead>> PayHeadCommanList();
 
 

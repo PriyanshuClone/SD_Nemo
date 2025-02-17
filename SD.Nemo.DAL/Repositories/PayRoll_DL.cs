@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
@@ -279,6 +280,13 @@ namespace SD.Nemo.DAL.Repositories
             return payHeadTemplate;
         }
 
+        public async Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames()
+        {
+            var result = await _SD_NemoDbContext.PayHeadTemplates
+                         .Select(t => new PayHeadTemplate { PayHeadTemplateId = t.PayHeadTemplateId, PayHeadTemplateName = t.PayHeadTemplateName })
+                         .ToListAsync();
+            return result;
+        }
 
         //public List<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         //{
@@ -371,10 +379,19 @@ namespace SD.Nemo.DAL.Repositories
                         }).ToList()
                     }).ToList()
                 }).ToListAsync();
+            var groupedResult = result
+             .SelectMany(t => t.PayHeadTemplateMappings)
+             .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
+                    .Select(g => new
+                    {
+                        PayHeadGroupName = g.Key,
+                        SerialNumber = g.Key,
+                        PayHeadName = g.Key,
+                        PayHeadTemplates = g.ToList()
+                    })
+                    .ToList();
             return result;
         }
-
-
 
 
         public async Task<List<PayHeadTemplate>> PayHeadTemplateListCommon()
@@ -387,14 +404,11 @@ namespace SD.Nemo.DAL.Repositories
                     SerialNumber = t.SerialNumber,
                     PayHeadTemplateName = t.PayHeadTemplateName,
                     Status = t.Status,
-
                     PayHeadTemplateMappings = t.PayHeadTemplateMappings.Select(pmt => new PayHeadTemplateMapping
                     {
                         PayHeadTemplateMappingId = pmt.PayHeadTemplateMappingId,
                         PayHeadCalculationBasedOnFixedOrPercent = pmt.PayHeadCalculationBasedOnFixedOrPercent,
                         PayHeadValue = pmt.PayHeadValue,
-
-
                         PayHead = new PayHead
                         {
                             PayHeadId = pmt.PayHead.PayHeadId,
@@ -414,7 +428,6 @@ namespace SD.Nemo.DAL.Repositories
                             IsOverrideAtEmployeeLevel = pmt.PayHead.IsOverrideAtEmployeeLevel,
                             PayHeadMaxSalaryAmountEmployee = pmt.PayHead.PayHeadMaxSalaryAmountEmployee,
                             Status = pmt.PayHead.Status,
-
                             PayHeadGroup = new PayHeadGroup
                             {
                                 PayHeadGroupId = pmt.PayHead.PayHeadGroup.PayHeadGroupId,
@@ -422,8 +435,6 @@ namespace SD.Nemo.DAL.Repositories
                                 SerialNumber = pmt.PayHead.PayHeadGroup.SerialNumber,
                                 RoundedOff = pmt.PayHead.PayHeadGroup.RoundedOff,
                                 EffectiveDate = pmt.PayHead.PayHeadGroup.EffectiveDate,
-
-
                             },
                             PayHeadDetails = pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
                             {
@@ -440,13 +451,11 @@ namespace SD.Nemo.DAL.Repositories
                                     PayHeadSlabName = s.PayHeadSlabName,
                                     PayHeadSlabDisplayName = s.PayHeadSlabDisplayName,
                                     SlabValue = s.SlabValue,
-
                                     PayHeadSlabMappings = s.PayHeadSlabMappings.Select(sm => new PayHeadSlabMapping
                                     {
                                         PayHeadSlabMappingId = sm.PayHeadSlabMappingId,
                                         PayHeadSlabId = sm.PayHeadSlabId,
                                         PayHeadId = sm.PayHeadId,
-
                                         PayHead = new PayHead
                                         {
                                             PayHeadId = sm.PayHead.PayHeadId,
@@ -476,7 +485,6 @@ namespace SD.Nemo.DAL.Repositories
                             PayHeadTemplateDetailsId = ptd.PayHeadTemplateDetailsId,
                             PayHeadTemplateId = ptd.PayHeadTemplateId,
                             PayHeadTemplateMappingId = ptd.PayHeadTemplateMappingId,
-
                             PayHead = new PayHead
                             {
                                 PayHeadId = ptd.PayHead.PayHeadId,
@@ -496,7 +504,6 @@ namespace SD.Nemo.DAL.Repositories
                                 IsOverrideAtEmployeeLevel = ptd.PayHead.IsOverrideAtEmployeeLevel,
                                 PayHeadMaxSalaryAmountEmployee = ptd.PayHead.PayHeadMaxSalaryAmountEmployee,
                                 Status = ptd.PayHead.Status,
-
                                 PayHeadGroup = new PayHeadGroup
                                 {
                                     PayHeadGroupId = ptd.PayHead.PayHeadGroup.PayHeadGroupId,
