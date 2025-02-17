@@ -202,7 +202,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
         /// PayHeadTemplate........................x..............x............x............x....
 
-
+        [HttpGet("GetPayHeadTemplateIdsAndNames")]
+        public async Task<IActionResult> GetPayHeadTemplateIdsAndNames()
+        {
+            var templates = await _PayRoll_BL.GetPayHeadTemplateIdsAndNames();
+            var result = templates.Select(t => new { t.PayHeadTemplateId, t.PayHeadTemplateName }).ToList();
+            return Ok(result);
+        }
 
 
         [HttpPost("CreatePayHeadTemplateCommon")]
@@ -226,17 +232,22 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        
+
+
+    
 
         [HttpGet("PayHeadTemplateCommanById")]
         [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
-        public async Task<List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
             _logger.LogInformation("PayHeadTemplateCommanById in controller with Request{PayHeadTemplateId}", PayHeadTemplateId);
             var result = await _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
             _logger.LogInformation("PayHeadTemplateCommanById Response: {@result}", result);
-            return result;        
+            return result;
         }
+
+
+
 
 
 
