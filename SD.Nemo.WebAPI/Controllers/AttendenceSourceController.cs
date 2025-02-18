@@ -232,7 +232,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(master);
         }
 
-        [HttpGet("(GetAllHolidayMasterbyid)")]
+        [HttpGet("GetAllHolidayMasterbyid")]
         public async Task<ActionResult<HolidayMasterDto>> GetAllHolidayMasterbyid(Guid id)
         {
             var master = await _attendenceSource_BL.GetAllmasterbyid(id);
@@ -245,7 +245,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(master);
         }
 
-        [HttpPut("(UpdateHolidaymaster)")]
+        [HttpPut("UpdateHolidaymaster")]
         public async Task<IActionResult> UpdateHolidaymaster(Guid id, [FromBody] HolidayMasterDto masterdto)
         {
             if (id != masterdto.HolidayId)
@@ -253,9 +253,20 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest();
             }
 
-            await _attendenceSource_BL.UpdateHolidayMasterAsync(id, masterdto);
-            return NoContent();
+             await _attendenceSource_BL.UpdateHolidayMasterAsync(id, masterdto);
+            return Ok();
         }
+
+  
+
+
+
+
+
+
+
+
+
 
         [HttpDelete("DeleteHoliday")]
         public async Task<IActionResult> DeleteHolidayMaster(Guid id)
@@ -394,7 +405,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpGet("(GetAllLeaveMasterbyid)")]
+        [HttpGet("GetAllLeaveMasterbyid")]
         public async Task<ActionResult<HolidayMasterDto>> GetAllLeaveMasterbyid(int id)
         {
             var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
@@ -408,7 +419,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpPut("(Updateleavemaster)")]
+        [HttpPut("Updateleavemaster")]
         public async Task<IActionResult> Updateleavemaster(int id, [FromBody] Leavemasterdto masterdto)
         {
             if (id != masterdto.LeavetypeId)
@@ -496,7 +507,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("(GetAllLeaveSettingMasterbyid)")]
+        [HttpGet("GetAllLeaveSettingMasterbyid")]
         public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)
         {
             var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
@@ -511,7 +522,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpPut("(UpdateleaveSettingmaster)")]
+        [HttpPut("UpdateleaveSettingmaster")]
         public async Task<IActionResult> Updateleavemaster(int id, [FromBody] LeaveSettingmasterDto masterdto)
         {
             if (id != masterdto.LeaveSettingMasterId)
@@ -583,13 +594,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
-
-        
-
-
-
-
 
     }
 
