@@ -22,5 +22,7 @@ namespace SD.Nemo.DAL.Models
         [MaxLength(50)]
         public string HolidayType { get; set; }
 
+        public int status { get; set; }
+
     }
 }

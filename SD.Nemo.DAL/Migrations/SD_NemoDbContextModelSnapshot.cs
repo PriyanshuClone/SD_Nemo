@@ -3864,6 +3864,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("status")
+                        .HasColumnType("int");
+
                     b.HasKey("HolidayId");
 
                     b.ToTable("HolidayMasters");
