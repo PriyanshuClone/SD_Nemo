@@ -341,15 +341,12 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<RegularizationTypeMasterDto>>(movements);
         }
 
-
         //AttendanceRegularizationRequests
         //public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto)
         //{
         //    var Master = _mapper.Map<AttendanceRegularizationRequest>(Requestdto);
         //    await _attendence.AddRegularizationRequest(Master);
         //}
-
-
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
 
