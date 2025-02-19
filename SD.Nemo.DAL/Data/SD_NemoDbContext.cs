@@ -313,8 +313,15 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", "dbo");
             builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", "dbo");
             builder.Entity<MenuMaster>().ToTable("MenuMasters", "dbo");
+            builder.Entity<MenuMaster>().HasData(Menudata.Menus);
+
             builder.Entity<Role>().ToTable("Role", "dbo");
+            builder.Entity<Role>().HasData(Roledata.Roles);
+
+
             builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
+            builder.Entity<MenuRoleMapping>().HasData(MenuRoledata.MenuRoleMappings);
+
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
             builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");
             builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", "dbo");
