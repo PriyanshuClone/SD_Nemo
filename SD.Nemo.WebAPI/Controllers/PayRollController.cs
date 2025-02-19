@@ -956,6 +956,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return employeeLeavesTakenToDelete;
         }
+
+
+
+
+        [HttpGet("GetEmployeesWithTDS")]
+        public async Task<IActionResult> GetEmployeesWithTDS()
+        {
+            var employees = await _PayRoll_BL.GetEmployeesWithTDSAsync();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
     }
 }
 
