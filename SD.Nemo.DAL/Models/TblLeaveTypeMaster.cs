@@ -24,5 +24,7 @@ namespace SD.Nemo.DAL.Models
         public int PaidLeave { get; set; }
 
         public int Carryforward { get; set; }
+
+        public int Status { get; set; }
     }
 }

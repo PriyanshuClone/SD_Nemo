@@ -4746,6 +4746,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("RegularLeaveAccrual")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("LeaveSettingMasterId");
 
                     b.ToTable("LeaveSettingMasters", "dbo");
@@ -4774,6 +4777,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("PaidLeave")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("LeavetypeId");

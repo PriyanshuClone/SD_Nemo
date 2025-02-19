@@ -17,5 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
         public int PaidLeave { get; set; }
 
         public int Carryforward { get; set; }
+
+        public int Status { get; set; }
     }
 }

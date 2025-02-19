@@ -15,5 +15,6 @@ namespace SD.Nemo.BAL.DtoModels
         public string AccrualFrequency { get; set; }
         public int AccrualDay { get; set; }
         public int ProRatedAccrual { get; set; }
+        public int Status { get; set; }
     }
 }

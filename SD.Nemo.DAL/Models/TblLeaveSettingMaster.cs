@@ -24,5 +24,7 @@ namespace SD.Nemo.DAL.Models
 
         public int ProRatedAccrual { get; set; }
 
+        public int Status { get; set; }
+
     }
 }
