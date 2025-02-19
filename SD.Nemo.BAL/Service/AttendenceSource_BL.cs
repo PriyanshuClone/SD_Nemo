@@ -349,7 +349,6 @@ namespace SD.Nemo.BAL.Service
         //}
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
-
             if (requestDto.RequestType == "Leave")
             {
                 requestDto.RegularizationTypeName = "";

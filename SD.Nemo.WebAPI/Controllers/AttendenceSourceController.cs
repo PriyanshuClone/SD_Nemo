@@ -238,7 +238,6 @@ namespace SD.Nemo.WebAPI.Controllers
             var master = await _attendenceSource_BL.GetAllmasterbyid(id);
             if (master == null)
             {
-                //return NotFound("No employee movement records found.");
                 throw new KeyNotFoundException("No  records found.");
             }
 
@@ -252,30 +251,23 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest();
             }
-
              await _attendenceSource_BL.UpdateHolidayMasterAsync(id, masterdto);
-            return Ok();
+            return Ok(masterdto);
         }
-
-  
-
-
-
-
-
-
-
-
 
 
         [HttpDelete("DeleteHoliday")]
         public async Task<IActionResult> DeleteHolidayMaster(Guid id)
         {
             await _attendenceSource_BL.DeleteholidayMaster(id);
-            return NoContent();
+            return Ok(new { message = "Holiday record deleted successfully." });
         }
 
-        //RegularizationtypeMaster
+
+
+
+        //RegularizationtypeMaster=====
+
         [HttpPost("AddRegularizationTypeMaster")]
         public async Task<IActionResult> AddRegularizationTypeMaster([FromBody] RegularizationTypeMasterDto requestDto)
         {
