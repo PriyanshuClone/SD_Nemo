@@ -1340,5 +1340,37 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+        //=================================TDS===================================
+
+        public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
+        {
+            var result = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(e => e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS")))
+                .Select(e => new EmployeeCtc
+                {
+                    EmployeeCtcId = e.EmployeeCtcId,
+                    EmployeeId = e.EmployeeId,
+                    SerialNumber = e.SerialNumber,
+                    EffectiveDate = e.EffectiveDate,
+                    CtcAmount = e.CtcAmount,
+                    EmployeeCtcDetails = e.EmployeeCtcDetails
+                        .Where(d => d.PayHead.PayHeadName.Contains("TDS"))
+                        .Select(d => new EmployeeCtcDetail
+                        {
+                            EmployeeCtcDetailId = d.EmployeeCtcDetailId,
+                            PayHeadId = d.PayHeadId,
+                            PayHead = new PayHead
+                            {
+                                PayHeadId = d.PayHead.PayHeadId,
+                                PayHeadName = d.PayHead.PayHeadName
+                            },
+                            Value = d.Value
+                        }).ToList()
+                })
+                .ToListAsync();
+            return result;
+        }
     }
 }

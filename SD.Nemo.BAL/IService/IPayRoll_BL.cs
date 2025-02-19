@@ -191,5 +191,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
 
 
+        Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync();
+
     }
 }

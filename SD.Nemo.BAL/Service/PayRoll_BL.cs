@@ -1340,5 +1340,13 @@ namespace SD.Nemo.BAL.Service
             return employeeLeavesTakenToDelete != null;
         }
 
+
+        //=============TDS================================
+        public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
+        {
+            var result = await _PayRoll_DL.GetEmployeesWithTDSAsync();
+            return result;
+        }
+
     }
 }
