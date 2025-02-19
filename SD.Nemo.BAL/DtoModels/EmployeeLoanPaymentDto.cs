@@ -23,6 +23,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public decimal? InterestAmount { get; set; }
         public string? DeductFromSalary { get; set; }
+        public string EMICalculationBasis { get; set; }
+
         public int? Remarks { get; set; }
 
         public Guid EmployeeId { get; set; }

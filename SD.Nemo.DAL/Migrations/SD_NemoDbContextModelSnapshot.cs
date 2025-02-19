@@ -1184,6 +1184,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("DeductFromSalary")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("EMICalculationBasis")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("EMIEnddate")
                         .HasColumnType("datetime2");
 
@@ -3930,7 +3934,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("MenuDisplayName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
 
                     b.Property<string>("MenuName")
                         .IsRequired()

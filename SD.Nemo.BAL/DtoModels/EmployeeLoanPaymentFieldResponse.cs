@@ -24,6 +24,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? Balance { get; set; }
         public Guid LoanId { get; set; }
         public Loan Loan { get; set; }
+        public string EMICalculationBasis { get; set; }
 
         public int? Remarks { get; set; }
         public Guid EmployeeId { get; set; }

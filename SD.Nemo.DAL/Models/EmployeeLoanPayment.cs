@@ -42,7 +42,7 @@ namespace SD_Nemo_API.Data
         //[Precision(18, 2)]
         [ForeignKey(nameof(LoanId))]
         public Loan Loan { get; set; }
-
+        public string EMICalculationBasis { get; set; }
         public int? Remarks { get; set; }
 
         //public virtual Loan Loans { get; set; }
