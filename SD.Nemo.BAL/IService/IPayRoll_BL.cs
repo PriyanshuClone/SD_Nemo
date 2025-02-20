@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailId);
 
         // EmployeeCtc
-        
+
         Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto UserForEmployeeCtcComman);
 
         Task<EmployeeCtcResponseDto> CreateEmployeeCtc(EmployeeCtcRequestDto UserForEmployeeCtc);
@@ -193,5 +194,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync();
 
+        Task<List<TDSSalaryResponseDto>> GetEmployeeSalaryByYear(Guid employeeId, Guid financialYearId);
     }
 }

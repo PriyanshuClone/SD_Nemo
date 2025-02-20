@@ -958,8 +958,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
         [HttpGet("GetEmployeesWithTDS")]
         public async Task<IActionResult> GetEmployeesWithTDS()
         {
@@ -970,6 +968,34 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return Ok(employees);
         }
+
+
+        [HttpGet("GetEmployeeSalaryByYear")]
+        public async Task<ActionResult<TDSSalaryResponseDto>> GetEmployeeSalaryByYear(Guid employeeId, Guid financialYearId)
+        {
+            try
+            {
+                var salaries = await _PayRoll_BL.GetEmployeeSalaryByYear(employeeId, financialYearId);
+
+                if (salaries == null || salaries.Count == 0)
+                {
+                    return NotFound("No salary records found for the given employee and financial year.");
+                }
+
+                return Ok(salaries);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+           
+        }
+
+       
+
+
+
+
     }
 }
 
