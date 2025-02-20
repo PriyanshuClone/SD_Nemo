@@ -18,6 +18,7 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string? EmployeePanno { get; set; }
+        public string? TDSRegime { get; set; }
         public string? EmployeePfno { get; set; }
         public string? EmployeeUanno { get; set; }
         public string? EmployeeEsino { get; set; }
