@@ -239,9 +239,9 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("PayHeadTemplateCommanById")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-            _logger.LogInformation("PayHeadTemplateCommanById in controller with Request{PayHeadTemplateId}", PayHeadTemplateId);
+           
             var result = await _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
-            _logger.LogInformation("PayHeadTemplateCommanById Response: {@result}", result);
+           
             return result;
         }
 
