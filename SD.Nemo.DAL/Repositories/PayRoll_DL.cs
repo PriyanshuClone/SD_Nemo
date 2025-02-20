@@ -225,6 +225,7 @@ namespace SD.Nemo.DAL.Repositories
                     PayHeadTemplateId = t.PayHeadTemplateId,
                     SerialNumber = t.SerialNumber,
                     PayHeadTemplateName = t.PayHeadTemplateName,
+                    PayHeadTemplateDescription = t.PayHeadTemplateDescription,
                     Status = t.Status,
                     PayHeadTemplateMappings = t.PayHeadTemplateMappings.Select(pmt => new PayHeadTemplateMapping
                     {
