@@ -534,9 +534,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-      
-
         public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month)
         {
             var months = new[]
@@ -575,7 +572,7 @@ namespace SD.Nemo.DAL.Repositories
                 Month = s.Salary.Month,
                 SalaryYear = s.Salary.SalaryYear,
                 EmployeeId = s.Salary.EmployeeId,
-                FixedBasicValue = s.BasicValue // Add Basic value to a new property if needed
+                FixedBasicValue = s.BasicValue 
             }).ToList();
         }
 

@@ -1348,5 +1348,39 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
+
+        public async Task<List<TDSSalaryResponseDto>> GetEmployeeSalaryByYear(Guid employeeId, Guid financialYearId)
+        {
+            var financialYear = _PayRoll_DL.GetFinancialYearById(financialYearId);
+
+            if (financialYear == null)
+            {
+                throw new KeyNotFoundException($"FinancialYear with ID {financialYearId} not found.");
+            }
+
+            var yearMonthRange = _PayRoll_DL.GetYearMonthRange(financialYear.FinancialYearStarts, financialYear.FinancialYearEnds);
+
+            List<TDSSalaryResponseDto> allSalaries = new List<TDSSalaryResponseDto>();
+
+            foreach (var ym in yearMonthRange)
+            {
+                var salaries = await _PayRoll_DL.GetEmployeeDetailFixedSalary(employeeId, ym.Year, ym.Month);
+
+                if (salaries != null && salaries.Count > 0)
+                {
+                    allSalaries.AddRange(salaries.Select(s => new TDSSalaryResponseDto
+                    {
+                        SalaryID = s.SalaryID,
+                        Month = s.Month,
+                        SalaryYear = s.SalaryYear,
+                        EmployeeId = s.EmployeeId,
+                        Ammount= s.FixedBasicValue
+                    }));
+                }
+            }
+
+            return allSalaries;
+        }
+
     }
 }

@@ -252,6 +252,7 @@ namespace SD.Nemo.BAL.Service
         //BONUS CALCULATION...........................X....................X............................X.......................X...........................X........................X
 
 
+
         public async Task<BonusRuleResponse> CreateBonusEmployeeEligibiltyBulk(List<EmployeeEligibiltyDetailDto> employeeEligibiltyDetailDtos)
         {
             var employeeEligibiltyDetails = _mapper.Map<List<EmployeeEligibiltyDetail>>(employeeEligibiltyDetailDtos);
