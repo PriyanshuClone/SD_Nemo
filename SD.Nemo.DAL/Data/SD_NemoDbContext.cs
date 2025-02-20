@@ -320,6 +320,7 @@ namespace SD.Nemo.DAL.Data
 
 
             builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
+            builder.Entity<MenuRoleMapping>().HasData(MenuRoledata.MenuRoleMappings);
 
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
             builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");
