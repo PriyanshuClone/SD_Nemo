@@ -42,7 +42,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<PayHeadTemplate> CreatePayHeadTemplateCommon(PayHeadTemplate payHeadTemplate);
 
-        Task<List<PayHeadTemplate>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
+        Task<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
         // List<PayHeadTemplate> PayHeadTemplateListCommon();
         Task<List<PayHeadTemplate>> PayHeadTemplateListCommon();
 

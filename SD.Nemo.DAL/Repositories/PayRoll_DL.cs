@@ -201,16 +201,51 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<PayHeadTemplate>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
+       
+
+
+
+        public async Task<object> PayHeadTemplateCommanById(Guid payHeadTemplateId)
         {
-            var resilt = await _SD_NemoDbContext.PayHeadTemplates.Where(x => x.PayHeadTemplateId == PayHeadTemplateId)
-               .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
-               .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)
-               .ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
-               .Include(T => T.PayHeadTemplateMappings)
-               .ThenInclude(H => H.PayHeadTemplateDetails).ThenInclude(P => P.PayHead).ThenInclude(C => C.PayHeadGroup)
-               .ToListAsync();
-            return resilt;
+            var result = await _SD_NemoDbContext.PayHeadTemplates
+                .Include(t => t.PayHeadTemplateMappings)
+                    .ThenInclude(pmt => pmt.PayHead)
+                        .ThenInclude(ph => ph.PayHeadGroup)
+                .Include(t => t.PayHeadTemplateMappings)
+                    .ThenInclude(pmt => pmt.PayHead)
+                        .ThenInclude(ph => ph.PayHeadDetails)
+                            .ThenInclude(phd => phd.PayHeadSlabs)
+                                .ThenInclude(slab => slab.PayHeadSlabMappings)
+                                    .ThenInclude(mapping => mapping.PayHead)
+                .Include(t => t.PayHeadTemplateMappings)
+                    .ThenInclude(pmt => pmt.PayHeadTemplateDetails)
+                        .ThenInclude(detail => detail.PayHead)
+                            .ThenInclude(ph => ph.PayHeadGroup)
+                .FirstOrDefaultAsync(x => x.PayHeadTemplateId == payHeadTemplateId);
+
+            if (result == null)
+            {
+                return null; // Handle if not found
+            }
+
+            // ✅ Apply Grouping Clause
+            var groupedResult = result.PayHeadTemplateMappings
+                .GroupBy(pmt => new
+                {
+                    pmt.PayHead.PayHeadGroup.PayHeadGroupName,
+                    pmt.PayHead.SerialNumber,
+                    pmt.PayHead.PayHeadName
+                })
+                .Select(g => new
+                {
+                    PayHeadGroupName = g.Key.PayHeadGroupName,
+                    SerialNumber = g.Key.SerialNumber,
+                    PayHeadName = g.Key.PayHeadName,
+                    PayHeadTemplates = g.ToList() // Mapped PayHeadTemplateMappings
+                })
+                .ToList();
+
+            return groupedResult;
         }
 
 

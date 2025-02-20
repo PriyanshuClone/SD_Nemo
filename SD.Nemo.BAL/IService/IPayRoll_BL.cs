@@ -115,7 +115,7 @@ namespace SD.Nemo.BAL.IService
 
         //Task<List<PayHeadTemplateCommanResponseByIdDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
-        Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
+        Task<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
         Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon();
 
