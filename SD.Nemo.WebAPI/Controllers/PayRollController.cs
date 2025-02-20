@@ -237,7 +237,6 @@ namespace SD.Nemo.WebAPI.Controllers
     
 
         [HttpGet("PayHeadTemplateCommanById")]
-        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
             _logger.LogInformation("PayHeadTemplateCommanById in controller with Request{PayHeadTemplateId}", PayHeadTemplateId);
