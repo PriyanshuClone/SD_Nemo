@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid EmployeeId { get; set; }
         public string? EmployeePanno { get; set; }
+        public string? TDSRegime { get; set; }
+
         public string? EmployeePfno { get; set; }
         public string? EmployeeUanno { get; set; }
         public string? EmployeeEsino { get; set; }
