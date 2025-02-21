@@ -714,42 +714,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeCtcFieldResponse);
         }
 
-        [HttpPost("CreateEmployeeCtc")]
-        public async Task<IActionResult> CreateEmployeeCtc([FromBody] EmployeeCtcRequestDto employeeCtcRequestDto)
-        {
-            if (employeeCtcRequestDto == null || !ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _PayRoll_BL.CreateEmployeeCtc(employeeCtcRequestDto);
-
-            if (!result.IsSuccessfulEmployeeCtc)
-            {
-
-                return BadRequest(new EmployeeCtcResponseDto { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-        }
-
-        [HttpGet("EmployeeCtcList")]
-        public List<EmployeeCtcFieldResponse> EmployeeCtcList()
-        {
-            return _PayRoll_BL.EmployeeCtcList();
-        }
-
-
-        [HttpGet("EmployeeCtcById")]
-        public async Task<ActionResult<EmployeeCtcRequestDto>> EmployeeCtcById(Guid GuidEmployeeId)
-        {
-            var employeeCtcRequestDto = await _PayRoll_BL.EmployeeCtcById(GuidEmployeeId);
-            if (employeeCtcRequestDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeCtcRequestDto);
-        }
-
        
 
         [HttpPut("EmployeeCtcUpdateComman")]
@@ -772,9 +736,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-
         [HttpDelete("DeleteEmployeeCtc")]
         public async Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeId)
         {
@@ -783,62 +744,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return employeeCtcToDelete;
         }
 
-        // EmployeeCtcDetail
-
-        [HttpPost("CreateEmployeeCtcDetail")]
-        public async Task<IActionResult> CreateEmployeeCtcDetail([FromBody] EmployeeCtcDetailRequestDto employeeCtcDetailRequestDto)
-        {
-            if (employeeCtcDetailRequestDto == null || !ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _PayRoll_BL.CreateEmployeeCtcDetail(employeeCtcDetailRequestDto);
-
-            if (!result.IsSuccessfulEmployeeCtcDetail)
-            {
-
-                return BadRequest(new EmployeeCtcDetailResponseDto { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-        }
-
-      
-
-       
-
-        [HttpDelete("DeleteEmployeeCtcDetail")]
-        public async Task<bool> DeleteEmployeeCtcDetail(Guid GuidEmployeeId)
-        {
-            var employeeCtcDetailToDelete = await _PayRoll_BL.DeleteEmployeeCtcDetail(GuidEmployeeId);
-
-            return employeeCtcDetailToDelete;
-        }
 
 
-        // CtcCommon
-
-        //[HttpPost("CreateEmployeeCtcCommon")]
-        //public async Task<IActionResult> CreateEmployeeCtcCommon([FromBody] CtcCommon employeeCtcRequestDto)
-        //{
-        //    if (employeeCtcRequestDto == null || !ModelState.IsValid)
-        //    {
-        //        return BadRequest(ModelState);
-        //    }
-        //    var result = await _PayRoll_BL.CreateEmployeeCtcCommon(employeeCtcRequestDto);
-
-        //    //if (!result.IsSuccessfulEmployeeCtc)
-        //    //{
-
-        //    //    return BadRequest(new EmployeeCtcResponseDto { Errors = result.Errors });
-        //    //}
-
-        //    return StatusCode(200);
-        //}
-
-
-
-        // EmployeeAllowedLeaves
+        // EmployeeAllowedLeaves..............................x..........................x.................................x..................................x..................x
 
         [HttpPost("CreateEmployeeAllowedLeaves")]
         public async Task<IActionResult> CreateEmployeeAllowedLeaves([FromBody] EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto)

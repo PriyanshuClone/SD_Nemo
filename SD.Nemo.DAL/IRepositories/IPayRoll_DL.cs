@@ -143,36 +143,20 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailsId);
 
 
-        //EmployeeCtc
+        //EmployeeCtc....................x...........................x................................x....................................x................................x
         
          Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc);
-
-        Task<EmployeeCtc> CreateEmployeeCtc(EmployeeCtc employeeCtc);
-
-        List<EmployeeCtc> EmployeeCtcList();
-
-        Task<EmployeeCtc> EmployeeCtcById(Guid GuidEmployeeCtcId);
+        Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
+        Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
-        Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);
-
-
-        // EmployeeCtcDetail
-        Task<List<EmployeeCtcDetail>> CreateEmployeeCtcComman(List<EmployeeCtcDetail> employeeCtcDetail);
-
-        Task<EmployeeCtcDetail> CreateEmployeeCtcDetail(EmployeeCtcDetail employeeCtcDetail);
-
-       // List<EmployeeCtc> EmployeeCtcCommanList();
         Task<List<EmployeeCtc>> EmployeeCtcCommanList();
 
         Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById);
+        Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);
 
-        Task<List<EmployeeCtcDetail>> EmployeeCtcUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
-        Task<bool> DeleteEmployeeCtcDetail(Guid EmployeeId);
-
-        
         // Employee Allowed Leaves
 
         Task<EmployeeAllowedLeaves> CreateEmployeeAllowedLeaves(EmployeeAllowedLeaves employeeAllowedLeaves);
