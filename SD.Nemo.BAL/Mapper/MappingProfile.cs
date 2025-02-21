@@ -136,16 +136,14 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeCtcRequestDto, EmployeeCtc>();
             CreateMap<EmployeeCtcDetailRequestDto, EmployeeCtcDetail>();
-            CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
-
-            CreateMap<EmployeeCtcCommanDto, EmployeeCtc>();
-            CreateMap<EmployeeCtcCommanDto, List<EmployeeCtcDetail>>();
+            //CreateMap<EmployeeCtc, EmployeeCtcRequestDto>();
+            //CreateMap<EmployeeCtcCommanDto, EmployeeCtc>();
+            //CreateMap<EmployeeCtcCommanDto, List<EmployeeCtcDetail>>();
 
             CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>().ForMember(H => H.EmployeeCtcDetailFeildResponseDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
             CreateMap<EmployeeCtcDetail, EmployeeCtcDetailFeildResponseDto>();
 
-            CreateMap<CtcCommon, EmployeeCtcDetail>();
-            CreateMap<CtcCommon, EmployeeCtc>();
+            // PerquisitesHead Module Mapping......................x.............................x...........................x.......................................x
 
             CreateMap<PerquisitesHeadRequestDto, PerquisitesHead>();
             CreateMap<PerquisitesHead, PerquisitesHeadRequestDto>();
