@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
 using System;
@@ -19,7 +20,7 @@ namespace SD.Nemo.WebAPI.Controllers
     {
         private static IPayRoll_BL _PayRoll_BL;
         private readonly ILogger<PayRollController> _logger;
-        public PayRollController(IPayRoll_BL payroll_BL , ILogger<PayRollController> logger)
+        public PayRollController(IPayRoll_BL payroll_BL, ILogger<PayRollController> logger)
         {
             _PayRoll_BL = payroll_BL;
             _logger = logger;
@@ -31,7 +32,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger.LogInformation("Entering CreatePayHead in Controller with Request:{PayHeadDto}", obj_PayHeadDto);
             if (obj_PayHeadDto == null || !ModelState.IsValid)
                 return BadRequest();
-            _logger.LogInformation("Entering  _PayRoll_BL.CreatePayHead :{PayHeadDto}",obj_PayHeadDto);
+            _logger.LogInformation("Entering  _PayRoll_BL.CreatePayHead :{PayHeadDto}", obj_PayHeadDto);
             var result = await _PayRoll_BL.CreatePayHead(obj_PayHeadDto);
 
             if (!result.IsSuccessfulPayHead)
@@ -191,11 +192,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("PayHeadCommanList")]
         [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
-        public async Task< List<PayHeadFieldResponseList>> PayHeadCommanList()
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
-            var result =  await _PayRoll_BL.PayHeadCommanList();
-            _logger.LogInformation("PayHeadCommanList in controller end here..with response: {result}",JsonSerializer.Serialize(result));
+            var result = await _PayRoll_BL.PayHeadCommanList();
+            _logger.LogInformation("PayHeadCommanList in controller end here..with response: {result}", JsonSerializer.Serialize(result));
             return result;
         }
 
@@ -222,7 +223,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             if (!result.IsSuccessPayHeadTemplate)
             {
-               _logger.LogError("CreatePayHeadTemplateCommon failed. Errors: {@Errors}", result.Errors);
+                _logger.LogError("CreatePayHeadTemplateCommon failed. Errors: {@Errors}", result.Errors);
                 return BadRequest(new PayHeadTemplateResponseDto { Errors = result.Errors });
             }
 
@@ -234,14 +235,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-    
+
 
         [HttpGet("PayHeadTemplateCommanById")]
         public async Task<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-           
+
             var result = await _PayRoll_BL.PayHeadTemplateCommanById(PayHeadTemplateId);
-           
+
             return result;
         }
 
@@ -253,19 +254,19 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("PayHeadTemplateListCommon")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
         {
-            var result = await _PayRoll_BL.PayHeadTemplateListCommon(); 
+            var result = await _PayRoll_BL.PayHeadTemplateListCommon();
             return result;
         }
 
 
 
-     
 
 
 
-        
 
-       
+
+
+
 
 
 
@@ -367,12 +368,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
         //PayheadGroupComman...........................x.............................x.........................x..................x
-       
+
         [HttpGet("PayHeadGroupCommanList")]
-        public  async Task<List<PayHeadGroupDto>> PayHeadGroupCommanList() 
+        public async Task<List<PayHeadGroupDto>> PayHeadGroupCommanList()
         {
             _logger.LogInformation("PayHeadGroupCommanList in Controller start here..");
-            var result = await  _PayRoll_BL.PayHeadGroupCommanList();
+            var result = await _PayRoll_BL.PayHeadGroupCommanList();
             _logger.LogInformation("PayHeadGroupCommanList in controller with Response{result}", JsonSerializer.Serialize(result));
             return result;
         }
@@ -391,7 +392,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             _logger.LogInformation("PayHeadGroupCommanListByID request successful. Response: {@PayHeadGroupDto}", payHeadGroupDto);
 
-            return  Ok (payHeadGroupDto);
+            return Ok(payHeadGroupDto);
         }
 
 
@@ -576,7 +577,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("PayHeadGroupUpdate")]
         public async Task<ActionResult> PayHeadGroupUpdate([FromBody] PayHeadGroupCommanDto payHeadGroupComman)
         {
-            if (payHeadGroupComman.PayHeadGroupId == null || payHeadGroupComman.PayHeadGroupMappingId == null||!ModelState.IsValid)
+            if (payHeadGroupComman.PayHeadGroupId == null || payHeadGroupComman.PayHeadGroupMappingId == null || !ModelState.IsValid)
             {
                 return BadRequest();
             }
@@ -685,7 +686,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-       
+
 
 
         [HttpGet("EmployeeCtcCommanList")]
@@ -714,7 +715,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeCtcFieldResponse);
         }
 
-       
+
 
         [HttpPut("EmployeeCtcUpdateComman")]
         public async Task<ActionResult> EmployeeCtcUpdateComman([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
@@ -880,8 +881,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("GetEmployeeSalaryByYear")]
         public async Task<ActionResult<TDSSalaryResponseDto>> GetEmployeeSalaryByYear(Guid employeeId, Guid financialYearId)
         {
-            try
-            {
+            
                 var salaries = await _PayRoll_BL.GetEmployeeSalaryByYear(employeeId, financialYearId);
 
                 if (salaries == null || salaries.Count == 0)
@@ -890,20 +890,32 @@ namespace SD.Nemo.WebAPI.Controllers
                 }
 
                 return Ok(salaries);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
            
         }
 
-       
 
 
+
+        [HttpPut("UpdateEmployeeTds")]
+        public async Task<IActionResult> UpdateEmployeeTds([FromBody] UpdateEmployeeTdsDto request)
+        {
+            var updatedEmployee = await _PayRoll_BL.UpdateEmployeeTdsAsync(request);
+
+            var response = new
+            {
+                message = "TDS details updated successfully.",
+                data = updatedEmployee
+            };
+
+            return Ok(response);
+        }
 
 
     }
+
+
+
+
+
 }
 
-        

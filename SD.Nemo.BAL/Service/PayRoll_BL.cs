@@ -1314,5 +1314,15 @@ namespace SD.Nemo.BAL.Service
             return allSalaries;
         }
 
+
+
+        public async Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request)
+        {
+            var result = await _PayRoll_DL.UpdateEmployeeTdsAsync(request);
+            return result;
+        }
+
+
+
     }
 }

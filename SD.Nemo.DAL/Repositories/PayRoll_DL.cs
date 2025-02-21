@@ -1238,7 +1238,32 @@ namespace SD.Nemo.DAL.Repositories
             }).ToList();
         }
 
-     
+
+
+        public async Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request)
+        {
+            var employeeCtc = await _SD_NemoDbContext.EmployeeCtcs.FirstOrDefaultAsync(e => e.EmployeeCtcId == request.EmployeeCtcId);
+            if (employeeCtc == null)
+                throw new KeyNotFoundException("Employee CTC record not found.");
+
+            foreach (var detail in request.EmployeeCtcDetails)
+            {
+                var ctcDetail = await _SD_NemoDbContext.EmployeeCtcDetails.FirstOrDefaultAsync(d => d.EmployeeCtcDetailId == detail.EmployeeCtcDetailId);
+                if (ctcDetail != null)
+                {
+                    ctcDetail.Value = detail.Value; 
+                }
+            }
+
+            var statutoryIdentity = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.FirstOrDefaultAsync(s => s.EmployeeId == request.EmployeeId);
+            if (statutoryIdentity != null)
+            {
+                statutoryIdentity.TDSRegime = request.EmployeeStatutoryIdentity.TdsRegime;
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return request;
+        }
 
 
 
