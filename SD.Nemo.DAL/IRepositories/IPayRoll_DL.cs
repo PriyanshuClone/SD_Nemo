@@ -200,5 +200,12 @@ namespace SD.Nemo.DAL.IRepositories
 
         ////=======================================
         Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync();
+
+        UtilityFinancialYear GetFinancialYearById(Guid financialYearId);
+
+        List<(int Year, int Month)> GetYearMonthRange(string startingYearMonth, string endingYearMonth);
+
+
+        Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month);
     }
 }

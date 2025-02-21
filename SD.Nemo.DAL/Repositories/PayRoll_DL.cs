@@ -1195,5 +1195,89 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return result;
         }
+
+
+
+        public  UtilityFinancialYear GetFinancialYearById(Guid financialYearId)
+        {
+            var result =  _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefault(fy => fy.UtilityFinancialYearId == financialYearId);
+            return result;
+        }
+
+
+        public List<(int Year, int Month)> GetYearMonthRange(string startingYearMonth, string endingYearMonth)
+        {
+            var startParts = startingYearMonth.Split('-');
+            int startYear = int.Parse(startParts[0]);
+            int startMonth = int.Parse(startParts[1]);
+
+            var endParts = endingYearMonth.Split('-');
+            int endYear = int.Parse(endParts[0]);
+            int endMonth = int.Parse(endParts[1]);
+
+            var yearMonthList = new List<(int Year, int Month)>();
+
+            for (int year = startYear; year <= endYear; year++)
+            {
+                int monthStart = (year == startYear) ? startMonth : 1;
+                int monthEnd = (year == endYear) ? endMonth : 12;
+
+                for (int month = monthStart; month <= monthEnd; month++)
+                {
+                    yearMonthList.Add((year, month));
+                }
+            }
+
+            return yearMonthList;
+        }
+
+
+        public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month)
+        {
+            var months = new[]
+            {
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+            };
+
+            // Convert month integer to month name
+            string monthName = months[month - 1];
+            string yearString = year.ToString();
+
+            // Query the database
+            var salaries = await _SD_NemoDbContext.Salaries
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.EmployeeCtcDetail)
+                .Include(s => s.SalaryDetails)
+                    .ThenInclude(sd => sd.PayHead)
+                .Where(s => s.EmployeeId == employeeId &&
+                            s.Month == monthName &&
+                            s.SalaryYear == yearString)
+                .Select(s => new
+                {
+                    Salary = s,
+                    BasicValue = s.SalaryDetails
+                        .Where(sd => sd.EmployeeCtcDetail.PayHead.PayHeadName == "TDS")
+                        .Select(sd => sd.Amount)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            // Map the results to a DTO if needed
+            return salaries.Select(s => new FixedSalaryResponseModelDto
+            {
+                SalaryID = s.Salary.SalaryID,
+                Month = s.Salary.Month,
+                SalaryYear = s.Salary.SalaryYear,
+                EmployeeId = s.Salary.EmployeeId,
+                FixedBasicValue = s.BasicValue
+            }).ToList();
+        }
+
+     
+
+
+
+
     }
 }

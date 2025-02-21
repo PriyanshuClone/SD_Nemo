@@ -1031,7 +1031,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("EmployeeEsiDetails");
+                    b.ToTable("EmployeeEsiDetails", (string)null);
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
@@ -3026,7 +3026,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RegularizationTypeId");
 
-                    b.ToTable("AttendanceRegularizationRequests");
+                    b.ToTable("AttendanceRegularizationRequests", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
@@ -3871,12 +3871,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("status")
-                        .HasColumnType("int");
-
                     b.HasKey("HolidayId");
 
-                    b.ToTable("HolidayMasters");
+                    b.ToTable("HolidayMasters", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
@@ -5477,7 +5474,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("RegularizationTypeId");
 
-                    b.ToTable("RegularizationTypeMasters");
+                    b.ToTable("RegularizationTypeMasters", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>
@@ -5959,9 +5956,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("RegularLeaveAccrual")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
                     b.HasKey("LeaveSettingMasterId");
 
                     b.ToTable("LeaveSettingMasters", "dbo");
@@ -5990,9 +5984,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("PaidLeave")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("LeavetypeId");
