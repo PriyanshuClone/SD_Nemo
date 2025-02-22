@@ -196,7 +196,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames()
         {
             var result = await _SD_NemoDbContext.PayHeadTemplates
-                         .Select(t => new PayHeadTemplate { PayHeadTemplateId = t.PayHeadTemplateId, PayHeadTemplateName = t.PayHeadTemplateName })
+                         .Select(t => new PayHeadTemplate { PayHeadTemplateId = t.PayHeadTemplateId, PayHeadTemplateName = t.PayHeadTemplateName , Status = t.Status })
                          .ToListAsync();
             return result;
         }
