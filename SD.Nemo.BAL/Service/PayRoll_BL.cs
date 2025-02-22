@@ -1316,11 +1316,21 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request)
+        public async Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requestList)
         {
-            var result = await _PayRoll_DL.UpdateEmployeeTdsAsync(request);
+            if (requestList == null || !requestList.Any())
+                throw new ArgumentNullException(nameof(requestList), "Request list cannot be null or empty.");
+
+            var result = await _PayRoll_DL.UpdateEmployeeTdsAsync(requestList);
+
+            if (result == null || !result.Any())
+                throw new Exception("Failed to update Employee TDS details.");
+
             return result;
         }
+
+
+
 
 
 
