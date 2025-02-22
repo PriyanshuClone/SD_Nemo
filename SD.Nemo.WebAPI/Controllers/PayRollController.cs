@@ -895,20 +895,27 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [HttpPut("UpdateEmployeeTds")]
-        public async Task<IActionResult> UpdateEmployeeTds([FromBody] UpdateEmployeeTdsDto request)
+        public async Task<IActionResult> UpdateEmployeeTds([FromBody] List<UpdateEmployeeTdsDto> requestList)
         {
-            var updatedEmployee = await _PayRoll_BL.UpdateEmployeeTdsAsync(request);
+            if (requestList == null || !requestList.Any())
+                return BadRequest(new { message = "Request list cannot be empty." });
+
+            var updatedEmployees = await _PayRoll_BL.UpdateEmployeeTdsAsync(requestList);
 
             var response = new
             {
                 message = "TDS details updated successfully.",
-                data = updatedEmployee
+                data = updatedEmployees
             };
 
             return Ok(response);
         }
+
+
+
+
+
 
 
     }

@@ -192,6 +192,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month);
 
-        Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request);
+        //Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request);
+
+        Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requests);
     }
 }

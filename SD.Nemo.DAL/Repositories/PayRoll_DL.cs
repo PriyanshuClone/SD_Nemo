@@ -2,6 +2,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Org.BouncyCastle.Asn1.Ocsp;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -1158,7 +1159,7 @@ namespace SD.Nemo.DAL.Repositories
                 })
                 .ToListAsync();
             return result;
-        }
+        } 
 
 
 
@@ -1204,11 +1205,9 @@ namespace SD.Nemo.DAL.Repositories
         "July", "August", "September", "October", "November", "December"
             };
 
-            // Convert month integer to month name
             string monthName = months[month - 1];
             string yearString = year.ToString();
 
-            // Query the database
             var salaries = await _SD_NemoDbContext.Salaries
                 .Include(s => s.SalaryDetails)
                     .ThenInclude(sd => sd.EmployeeCtcDetail)
@@ -1227,7 +1226,6 @@ namespace SD.Nemo.DAL.Repositories
                 })
                 .ToListAsync();
 
-            // Map the results to a DTO if needed
             return salaries.Select(s => new FixedSalaryResponseModelDto
             {
                 SalaryID = s.Salary.SalaryID,
@@ -1239,33 +1237,46 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-        public async Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request)
+        public async Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requests)
         {
-            var employeeCtc = await _SD_NemoDbContext.EmployeeCtcs.FirstOrDefaultAsync(e => e.EmployeeCtcId == request.EmployeeCtcId);
-            if (employeeCtc == null)
-                throw new KeyNotFoundException("Employee CTC record not found.");
+            if (requests == null || requests.Count == 0)
+                throw new ArgumentException("No employee data provided.");
 
-            foreach (var detail in request.EmployeeCtcDetails)
+            foreach (var request in requests) 
             {
-                var ctcDetail = await _SD_NemoDbContext.EmployeeCtcDetails.FirstOrDefaultAsync(d => d.EmployeeCtcDetailId == detail.EmployeeCtcDetailId);
-                if (ctcDetail != null)
+                var employeeCtc = await _SD_NemoDbContext.EmployeeCtcs
+                    .FirstOrDefaultAsync(e => e.EmployeeCtcId == request.EmployeeCtcId);
+
+                if (employeeCtc == null)
+                    throw new KeyNotFoundException($"Employee CTC record not found for EmployeeId: {request.EmployeeId}");
+
+                foreach (var detail in request.EmployeeCtcDetails)
                 {
-                    ctcDetail.Value = detail.Value; 
+                    var ctcDetail = await _SD_NemoDbContext.EmployeeCtcDetails
+                        .FirstOrDefaultAsync(d => d.EmployeeCtcDetailId == detail.EmployeeCtcDetailId);
+
+                    if (ctcDetail != null)
+                    {
+                        ctcDetail.Value = detail.Value;
+                    }
+                }
+
+                var statutoryIdentity = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                .Where(s => s.EmployeeId == request.EmployeeId)
+                 .ToListAsync();  
+
+                foreach (var identity in statutoryIdentity)
+                {
+                    if (identity.Id == request.EmployeeStatutoryIdentity.EmployeeStatutoryIdentityNoId)
+                    {
+                        identity.TDSRegime = request.EmployeeStatutoryIdentity.TdsRegime;
+                    }
                 }
             }
 
-            var statutoryIdentity = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.FirstOrDefaultAsync(s => s.EmployeeId == request.EmployeeId);
-            if (statutoryIdentity != null)
-            {
-                statutoryIdentity.TDSRegime = request.EmployeeStatutoryIdentity.TdsRegime;
-            }
-
             await _SD_NemoDbContext.SaveChangesAsync();
-            return request;
+            return requests; 
         }
-
-
 
 
     }
