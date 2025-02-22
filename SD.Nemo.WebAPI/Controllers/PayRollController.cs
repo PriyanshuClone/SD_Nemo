@@ -207,7 +207,7 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetPayHeadTemplateIdsAndNames()
         {
             var templates = await _PayRoll_BL.GetPayHeadTemplateIdsAndNames();
-            var result = templates.Select(t => new { t.PayHeadTemplateId, t.PayHeadTemplateName }).ToList();
+            var result = templates.Select(t => new { t.PayHeadTemplateId, t.PayHeadTemplateName , t.Status }).ToList();
             return Ok(result);
         }
 
