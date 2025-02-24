@@ -1154,6 +1154,7 @@ namespace SD.Nemo.DAL.Repositories
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {                       
                         EmployeeId = e.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
                         EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
                         EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
                         Designation = new Designation
@@ -1277,46 +1278,58 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requests)
+        public async Task<bool> UpdateEmployeeTds(List<UpdateEmployeeTdsDto> dtos)
         {
-            if (requests == null || requests.Count == 0)
-                throw new ArgumentException("No employee data provided.");
-
-            foreach (var request in requests) 
+            using (var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync())
             {
-                var employeeCtc = await _SD_NemoDbContext.EmployeeCtcs
-                    .FirstOrDefaultAsync(e => e.EmployeeCtcId == request.EmployeeCtcId);
-
-                if (employeeCtc == null)
-                    throw new KeyNotFoundException($"Employee CTC record not found for EmployeeId: {request.EmployeeId}");
-
-                foreach (var detail in request.EmployeeCtcDetails)
+                try
                 {
-                    var ctcDetail = await _SD_NemoDbContext.EmployeeCtcDetails
-                        .FirstOrDefaultAsync(d => d.EmployeeCtcDetailId == detail.EmployeeCtcDetailId);
+                    var employeeCtcIds = dtos.Select(d => d.EmployeeCtcId).Distinct().ToList();
+                    var employeeCtcDetailIds = dtos.Select(d => d.EmployeeCtcDetailId).Distinct().ToList();
 
-                    if (ctcDetail != null)
+                    var ctcDetails = await _SD_NemoDbContext.EmployeeCtcDetails
+                        .Where(e => employeeCtcIds.Contains(e.EmployeeCtcId) && employeeCtcDetailIds.Contains(e.EmployeeCtcDetailId))
+                        .ToListAsync();
+
+                    foreach (var dto in dtos)
                     {
-                        ctcDetail.Value = detail.Value;
+                        var ctcDetail = ctcDetails.FirstOrDefault(e => e.EmployeeCtcId == dto.EmployeeCtcId && e.EmployeeCtcDetailId == dto.EmployeeCtcDetailId);
+                        if (ctcDetail != null)
+                        {
+                            ctcDetail.Value = dto.Value;
+                        }
                     }
+
+                    var employeeIds = dtos.Select(d => d.EmployeeId).Distinct().ToList();
+                    var statutoryIds = dtos.Select(d => d.EmployeeStatutoryIdentityNoId).Distinct().ToList();
+
+                    var statutoryIdentities = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                        .Where(e => employeeIds.Contains(e.EmployeeId) && statutoryIds.Contains(e.Id))
+                        .ToListAsync();
+
+                    foreach (var dto in dtos)
+                    {
+                        var statutoryIdentity = statutoryIdentities.FirstOrDefault(e => e.EmployeeId == dto.EmployeeId && e.Id == dto.EmployeeStatutoryIdentityNoId);
+                        if (statutoryIdentity != null)
+                        {
+                            statutoryIdentity.TDSRegime = dto.TdsRegime;
+                        }
+                    }
+
+                    await _SD_NemoDbContext.SaveChangesAsync();
+
+                    await transaction.CommitAsync();
+
+                    return true;
                 }
-
-                var statutoryIdentity = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
-                .Where(s => s.EmployeeId == request.EmployeeId)
-                 .ToListAsync();  
-
-                foreach (var identity in statutoryIdentity)
+                catch (Exception)
                 {
-                    if (identity.Id == request.EmployeeStatutoryIdentity.EmployeeStatutoryIdentityNoId)
-                    {
-                        identity.TDSRegime = request.EmployeeStatutoryIdentity.TdsRegime;
-                    }
+                    await transaction.RollbackAsync();
+                    throw; 
                 }
             }
-
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return requests; 
         }
+
 
 
     }
