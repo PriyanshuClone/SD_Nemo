@@ -1167,7 +1167,9 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeStatutoryIdentityNo = e.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                             .Select(st => new EmployeeStatutoryIdentityNo
                             {
-                                TDSRegime = st.TDSRegime
+                                TDSRegime = st.TDSRegime,
+                                EmployeePanno = st.EmployeePanno,
+
                             }).ToList()
                     },
 
