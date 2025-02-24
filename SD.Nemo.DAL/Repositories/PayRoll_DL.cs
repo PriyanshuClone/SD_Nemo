@@ -1132,10 +1132,18 @@ namespace SD.Nemo.DAL.Repositories
 
         //=================================TDS===================================
 
+
+
         public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
         {
             var result = await _SD_NemoDbContext.EmployeeCtcs
                 .Where(e => e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS")))
+                .Include(e => e.EmployeeBasicDetail) 
+                    .ThenInclude(emp => emp.Designation) 
+                .Include(e => e.EmployeeBasicDetail) 
+                    .ThenInclude(emp => emp.Department) 
+                .Include(e => e.EmployeeBasicDetail) 
+                    .ThenInclude(emp => emp.EmployeeStatutoryIdentityNo) 
                 .Select(e => new EmployeeCtc
                 {
                     EmployeeCtcId = e.EmployeeCtcId,
@@ -1143,6 +1151,27 @@ namespace SD.Nemo.DAL.Repositories
                     SerialNumber = e.SerialNumber,
                     EffectiveDate = e.EffectiveDate,
                     CtcAmount = e.CtcAmount,
+                    EmployeeBasicDetail = new EmployeeBasicDetail
+                    {                       
+                        EmployeeId = e.EmployeeBasicDetail.EmployeeId,
+                        EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
+                        Designation = new Designation
+                        {
+                            DesignationName = e.EmployeeBasicDetail.Designation.DesignationName
+                        },
+                        Department = new Department
+                        {
+                            DepartmentName = e.EmployeeBasicDetail.Department.DepartmentName
+                        },                
+                        EmployeeStatutoryIdentityNo = e.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                            .Select(st => new EmployeeStatutoryIdentityNo
+                            {
+                                TDSRegime = st.TDSRegime
+                            }).ToList()
+                    },
+
+                   
                     EmployeeCtcDetails = e.EmployeeCtcDetails
                         .Where(d => d.PayHead.PayHeadName.Contains("TDS"))
                         .Select(d => new EmployeeCtcDetail
@@ -1151,19 +1180,28 @@ namespace SD.Nemo.DAL.Repositories
                             PayHeadId = d.PayHeadId,
                             PayHead = new PayHead
                             {
-                                PayHeadId = d.PayHead.PayHeadId,
                                 PayHeadName = d.PayHead.PayHeadName
                             },
                             Value = d.Value
                         }).ToList()
                 })
                 .ToListAsync();
+
             return result;
-        } 
+        }
 
 
 
-        public  UtilityFinancialYear GetFinancialYearById(Guid financialYearId)
+
+
+
+
+
+
+
+
+
+        public UtilityFinancialYear GetFinancialYearById(Guid financialYearId)
         {
             var result =  _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefault(fy => fy.UtilityFinancialYearId == financialYearId);
             return result;
