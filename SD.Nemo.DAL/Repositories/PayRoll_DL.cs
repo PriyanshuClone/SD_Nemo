@@ -1168,6 +1168,7 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeStatutoryIdentityNo = e.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                             .Select(st => new EmployeeStatutoryIdentityNo
                             {
+                                Id = st.Id,
                                 TDSRegime = st.TDSRegime,
                                 EmployeePanno = st.EmployeePanno,
 
@@ -1297,6 +1298,7 @@ namespace SD.Nemo.DAL.Repositories
                         if (ctcDetail != null)
                         {
                             ctcDetail.Value = dto.Value;
+
                         }
                     }
 
