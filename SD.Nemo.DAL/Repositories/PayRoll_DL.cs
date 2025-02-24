@@ -1132,8 +1132,6 @@ namespace SD.Nemo.DAL.Repositories
 
         //=================================TDS===================================
 
-
-
         public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
         {
             var result = await _SD_NemoDbContext.EmployeeCtcs
@@ -1196,15 +1194,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
-
-
-
-
-
-
-
         public UtilityFinancialYear GetFinancialYearById(Guid financialYearId)
         {
             var result =  _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefault(fy => fy.UtilityFinancialYearId == financialYearId);
@@ -1253,7 +1242,7 @@ namespace SD.Nemo.DAL.Repositories
             var salaries = await _SD_NemoDbContext.Salaries
                 .Include(s => s.SalaryDetails)
                     .ThenInclude(sd => sd.EmployeeCtcDetail)
-                .Include(s => s.SalaryDetails)
+                //.Include(s => s.SalaryDetails)
                     .ThenInclude(sd => sd.PayHead)
                 .Where(s => s.EmployeeId == employeeId &&
                             s.Month == monthName &&
@@ -1261,7 +1250,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(s => new
                 {
                     Salary = s,
-                    BasicValue = s.SalaryDetails
+                    TDSValue = s.SalaryDetails
                         .Where(sd => sd.EmployeeCtcDetail.PayHead.PayHeadName == "TDS")
                         .Select(sd => sd.Amount)
                         .FirstOrDefault()
@@ -1274,7 +1263,7 @@ namespace SD.Nemo.DAL.Repositories
                 Month = s.Salary.Month,
                 SalaryYear = s.Salary.SalaryYear,
                 EmployeeId = s.Salary.EmployeeId,
-                FixedBasicValue = s.BasicValue
+                FixedBasicValue = s.TDSValue
             }).ToList();
         }
 
