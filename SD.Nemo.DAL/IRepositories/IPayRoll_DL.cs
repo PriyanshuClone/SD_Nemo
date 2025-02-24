@@ -194,6 +194,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request);
 
-        Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requests);
+
+        Task<bool> UpdateEmployeeTds(List<UpdateEmployeeTdsDto> dtos);
+        //Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requests);
     }
 }

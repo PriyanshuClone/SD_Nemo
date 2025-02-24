@@ -185,6 +185,8 @@ namespace SD.Nemo.BAL.IService
 
         //Task<UpdateEmployeeTdsDto> UpdateEmployeeTdsAsync(UpdateEmployeeTdsDto request);
 
-        Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requestList);
+
+        Task<bool> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requestList);
+        //Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requestList);
     }
 }
