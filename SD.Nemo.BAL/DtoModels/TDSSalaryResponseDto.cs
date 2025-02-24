@@ -9,16 +9,19 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class TDSSalaryResponseDto
     {
+
         public Guid SalaryID { get; set; }
+
+        public Guid? EmployeeId { get; set; }
         public string Month { get; set; }
         public string SalaryYear { get; set; }
 
-        public decimal Ammount { get; set; }
+        public decimal TDSAmmount { get; set; }
 
-        public Guid? EmployeeId { get; set; }
-        public EmployeeBasicDetail EmployeeBasicDetails { get; set; }
+        
+        //public EmployeeBasicDetail EmployeeBasicDetails { get; set; }
 
-        public Guid BranchId { get; set; }
-        public CompanyBranch CompanyBranchs { get; set; }
+        //public Guid BranchId { get; set; }
+        //public CompanyBranch CompanyBranchs { get; set; }
     }
 }

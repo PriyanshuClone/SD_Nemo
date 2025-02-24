@@ -1306,7 +1306,7 @@ namespace SD.Nemo.BAL.Service
                         Month = s.Month,
                         SalaryYear = s.SalaryYear,
                         EmployeeId = s.EmployeeId,
-                        Ammount= s.FixedBasicValue
+                        TDSAmmount= s.FixedBasicValue
                     }));
                 }
             }
