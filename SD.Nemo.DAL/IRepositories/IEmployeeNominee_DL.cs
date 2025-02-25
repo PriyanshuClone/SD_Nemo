@@ -20,6 +20,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeNominee> EmployeeNomineeUpdate(EmployeeNominee employeeNominee);
 
+        Task<List<EmployeeNominee>> EmployeeNomineeByemployeeId(Guid EmployeeId);
         Task<bool> DeleteemployeeNominee(Guid guidEmployeeNomineeById);
 
     }

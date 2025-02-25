@@ -73,6 +73,23 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [HttpGet("EmployeeNomineeByEmployeeId")]
+        public async Task<ActionResult<List<EmployeeNomineeDto>>> EmployeeNomineeByEmployeeId(Guid EmployeeId)
+        {
+            var employeeNomineeDtoList = await _EmployeeNomineeCommon_BL.EmployeeNomineeByemployeeId(EmployeeId);
+
+            if (employeeNomineeDtoList == null || !employeeNomineeDtoList.Any())
+            {
+                return NotFound("Invalid Employee ID or No Nominees Found.");
+            }
+            return Ok(employeeNomineeDtoList);
+        }
+
+
+
+
+
         [HttpPut("EmployeeNomineeUpdate")]
         public async Task<ActionResult> EmployeeNomineeUpdate([FromBody] EmployeeNomineeDto employeeNomineeDto)
         {

@@ -19,6 +19,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeNomineeDto> EmployeeNomineeById(Guid guidEmployeeNomineeById);
 
+        Task<List<EmployeeNomineeDto>> EmployeeNomineeByemployeeId(Guid EmployeeId);
         Task<EmployeeNomineeResponse> EmployeeNomineeUpdate(EmployeeNomineeDto UserForEmployeeNominee);
 
         Task<bool> DeleteemployeeNominee(Guid guidEmployeeNomineeById);
