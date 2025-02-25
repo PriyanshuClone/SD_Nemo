@@ -62,7 +62,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("EmployeeNomineeById")]
 
-        public async Task<ActionResult<EmployeeNomineeDto>> EmployeeNomineeById(Guid guidEmployeeNomineeById)
+        public async Task<ActionResult<EmployeeNomineeFIeldResponseDto>> EmployeeNomineeById(Guid guidEmployeeNomineeById)
         {
             var employeeNomineeDto = await _EmployeeNomineeCommon_BL.EmployeeNomineeById(guidEmployeeNomineeById);
             if (employeeNomineeDto == null)
@@ -75,7 +75,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeNomineeByEmployeeId")]
-        public async Task<ActionResult<List<EmployeeNomineeDto>>> EmployeeNomineeByEmployeeId(Guid EmployeeId)
+        public async Task<ActionResult<List<EmployeeNomineeFIeldResponseDto>>> EmployeeNomineeByEmployeeId(Guid EmployeeId)
         {
             var employeeNomineeDtoList = await _EmployeeNomineeCommon_BL.EmployeeNomineeByemployeeId(EmployeeId);
 

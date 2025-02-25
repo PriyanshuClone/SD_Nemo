@@ -77,17 +77,17 @@ namespace SD.Nemo.BAL.Service
             return employeeNomineeFIeldResponseDtos;
         }
 
-        public async Task<EmployeeNomineeDto> EmployeeNomineeById(Guid guidEmployeeNomineeById)
+        public async Task<EmployeeNomineeFIeldResponseDto> EmployeeNomineeById(Guid guidEmployeeNomineeById)
         {
             var employeeNomineeDto = await _EmployeeNominee_DL.EmployeeNomineeById(guidEmployeeNomineeById);
-            EmployeeNomineeDto employeeNomineeDto1 = _mapper.Map<EmployeeNomineeDto>(employeeNomineeDto);
+            EmployeeNomineeFIeldResponseDto employeeNomineeDto1 = _mapper.Map<EmployeeNomineeFIeldResponseDto>(employeeNomineeDto);
             return employeeNomineeDto1;
         }
 
-        public async Task<List<EmployeeNomineeDto>> EmployeeNomineeByemployeeId(Guid EmployeeId)
+        public async Task<List<EmployeeNomineeFIeldResponseDto>> EmployeeNomineeByemployeeId(Guid EmployeeId)
         {
-            var employeeNomineeList = await _EmployeeNominee_DL.EmployeeNomineeById(EmployeeId);
-            List<EmployeeNomineeDto> employeeNomineeDtoList = _mapper.Map<List<EmployeeNomineeDto>>(employeeNomineeList);
+            var employeeNomineeList = await _EmployeeNominee_DL.EmployeeNomineeByemployeeId(EmployeeId);
+            List<EmployeeNomineeFIeldResponseDto> employeeNomineeDtoList = _mapper.Map<List<EmployeeNomineeFIeldResponseDto>>(employeeNomineeList);
             return employeeNomineeDtoList;
         }
 
