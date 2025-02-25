@@ -53,13 +53,18 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         public async Task<List<EmployeeNominee>> EmployeeNomineeByemployeeId(Guid EmployeeId)
         {
-
-            var EemployeeNominee = await _SD_NemoDbContext.EmployeeNominees.
-                Where( e => e.EmployeeId == EmployeeId).ToListAsync();
-            return EemployeeNominee;
+            var employeeNominees = await _SD_NemoDbContext.EmployeeNominees
+                .Where(e => e.EmployeeId == EmployeeId)
+                .Include(e => e.EmployeeFamilyDetail) 
+                .Include(e => e.EmployeeNomineeType) .ToListAsync();         
+            return employeeNominees;
         }
+
+
+
 
 
 
