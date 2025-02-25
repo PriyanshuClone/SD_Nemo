@@ -1031,7 +1031,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("EmployeeEsiDetails", (string)null);
+                    b.ToTable("EmployeeEsiDetails");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
@@ -3026,7 +3026,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RegularizationTypeId");
 
-                    b.ToTable("AttendanceRegularizationRequests", (string)null);
+                    b.ToTable("AttendanceRegularizationRequests");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
@@ -3871,9 +3871,12 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("status")
+                        .HasColumnType("int");
+
                     b.HasKey("HolidayId");
 
-                    b.ToTable("HolidayMasters", (string)null);
+                    b.ToTable("HolidayMasters");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
@@ -4111,10 +4114,10 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("22444069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuDisplayName = "Supervisor",
-                            MenuName = "Supervisor",
+                            MenuDisplayName = "TDS",
+                            MenuName = "TDS",
                             MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuPath = "/employee/supervisor",
+                            MenuPath = "/employee/employeeTdsList",
                             Remarks = "Testing",
                             Status = 1
                         },
@@ -5474,7 +5477,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("RegularizationTypeId");
 
-                    b.ToTable("RegularizationTypeMasters", (string)null);
+                    b.ToTable("RegularizationTypeMasters");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>
@@ -5956,6 +5959,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("RegularLeaveAccrual")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("LeaveSettingMasterId");
 
                     b.ToTable("LeaveSettingMasters", "dbo");
@@ -5984,6 +5990,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("PaidLeave")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("LeavetypeId");
