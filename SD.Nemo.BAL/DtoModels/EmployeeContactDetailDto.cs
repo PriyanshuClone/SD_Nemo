@@ -12,7 +12,6 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid EmployeeContactDetailsId { get; set; }
         public Guid EmployeeId { get; set; }
-        public Guid? AddressId { get; set; }
         public string Email { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
