@@ -20,26 +20,34 @@ namespace SD.Nemo.DAL.Repositories
                 _SD_NemoDbContext = SD_NemoDbContext;
             }
 
-        public async Task<List<EmployeeAttendance>> CreateEmployeeAttendance(List<EmployeeAttendance> employeeAttendances)
+        public async Task<EmployeeAttendance> CreateEmployeeAttendance(EmployeeAttendance employeeAttendances)
         {
-            foreach (var Data in employeeAttendances)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
+              var result = await _SD_NemoDbContext.AddAsync(employeeAttendances);
                 _SD_NemoDbContext.SaveChanges();
-            }
+          
 
             return employeeAttendances;
         }
 
-       
+        public async Task<EmployeeAttendance> EmployeeAttendanceByEmployeeIdMonthAndYear(Guid EmployeeID ,string month , string Year )
+        {
 
-            public List<EmployeeAttendance> EmployeeAttendanceListByMonth(string Month)
-            {
+            var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.Include(Eb => Eb.EmployeeBasicDetail)
+             .FirstOrDefaultAsync(x => x.EmployeeId == EmployeeID && x.AttendanceMonth == month && x.AttendanceYear == Year); ;
+
+            return EmployeeAttendance;
+
+        }
+
+
+        public List<EmployeeAttendance> EmployeeAttendanceListByMonth(string Month)
+        {
                 var result = _SD_NemoDbContext;
                 return result.EmployeeAttendances.Where(X => X.AttendanceMonth == Month)
                 .Include(Eb => Eb.EmployeeBasicDetail)
                 .ToList();
-            }
+         }
+
 
             public async Task<EmployeeAttendance> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
             {
