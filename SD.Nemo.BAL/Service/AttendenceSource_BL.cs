@@ -95,12 +95,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //Employeemovement BAL code ----
-        //public async Task CreateMovementAsyncx(EmployeeMovementDto movementDto)
-        //{
-        //    var movement = _mapper.Map<EmployeeMovement>(movementDto);
-        //    await _attendence.CreateMovementAsync(movement);
-        //}
 
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {

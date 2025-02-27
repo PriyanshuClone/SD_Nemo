@@ -345,6 +345,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("EIDNumber")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -360,6 +363,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("TradeNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("isPfExpensesIncludeInCTC")
                         .HasColumnType("bit");
@@ -640,6 +646,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IBANNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Ifsccode")
                         .IsRequired()

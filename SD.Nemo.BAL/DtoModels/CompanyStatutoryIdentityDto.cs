@@ -28,6 +28,10 @@ namespace SD.Nemo.BAL.DtoModels
 
         public bool? isPfExpensesIncludeInCTC { get; set; }
         public bool? isPfExpensesOverridableAtEmployeeLevel { get; set; }
+
+        public string? TradeNumber { get; set; }
+
+        public string? EIDNumber { get; set; }
         public int Status { get; set; }
     }
 }

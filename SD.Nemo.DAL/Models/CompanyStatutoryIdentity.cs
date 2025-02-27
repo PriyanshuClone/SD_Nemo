@@ -32,6 +32,10 @@ namespace SD_Nemo_API.Data
         public bool? isPfExpensesIncludeInCTC { get; set; }
         public bool?   isPfExpensesOverridableAtEmployeeLevel { get; set; }
 
+        public string? TradeNumber { get; set; }
+
+        public string? EIDNumber { get; set; }
+
 
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }

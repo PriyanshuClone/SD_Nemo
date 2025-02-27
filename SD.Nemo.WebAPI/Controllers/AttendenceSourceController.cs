@@ -48,11 +48,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-
-
-
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
