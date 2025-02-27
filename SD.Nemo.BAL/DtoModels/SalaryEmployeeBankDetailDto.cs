@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string Ifsccode { get; set; } = null!;
         public string AccountHolderName { get; set; } = null!;
         public string BranchName { get; set; } = null!;
+
+        public string IBANNumber { get; set; }
         public string Status { get; set; } = null!;
 
     }

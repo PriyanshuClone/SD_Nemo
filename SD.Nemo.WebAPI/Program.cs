@@ -27,6 +27,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Data.SqlClient;
 using System.Text.RegularExpressions;
 using ServiceStack.Text;
+using System.Text.Json;
 
 
 namespace SD.Nemo.WebAPI
@@ -309,11 +310,18 @@ namespace SD.Nemo.WebAPI
             {
                 options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
                 options.JsonSerializerOptions.WriteIndented = true;
+
+
             });
 
 
-            //IHttpContextAccessor register
-            builder.Services.AddHttpContextAccessor();
+          
+
+
+
+
+        //IHttpContextAccessor register
+        builder.Services.AddHttpContextAccessor();
 
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -406,5 +414,9 @@ namespace SD.Nemo.WebAPI
 
             app.Run();
         }
+
+
+       
+
+        }
     }
-}

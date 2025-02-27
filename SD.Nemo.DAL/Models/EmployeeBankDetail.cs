@@ -27,6 +27,8 @@ namespace SD_Nemo_API.Data
         public string? BranchAddress { get; set; }
         public string Bank { get; set; } = null!;
         public string AccountType { get; set; } = null!;
+        public string? IBANNumber { get; set; }
+
         public string Status { get; set; } = null!;
         public string? PaymentType { get; set; }
         public string? CancelledCheque { get; set; }
