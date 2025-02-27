@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -25,27 +26,72 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
+        //{
+        //    var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
+        //    foreach (var Employee in employeeAttendanceList)
+        //    {
+        //        var PreviaouEmployeeData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(Employee.EmployeeId, Employee.AttendanceMonth, Employee.AttendanceYear);
+        //        if(PreviaouEmployeeData != null)
+        //        {
+        //            var EmployeeToDelet = await _EmployeeAttendance_DL.DeleteEmployeeAttendance(PreviaouEmployeeData.EmployeeAttendanceId);
+        //        }
+        //        var resultsemployeeAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(Employee);
+
+        //    }
+
+        //    EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto();
+        //    if (resultsemployeeAttendance != null)
+        //    {
+        //        employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
+        //    }
+        //    else
+        //    {
+        //        employeeAttendanceResponseDto.Errors = new List<string>();
+        //    }
+        //    return employeeAttendanceResponseDto;
+
+
+        //}
+
+
         public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
         {
             var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
 
+            EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto
+            {
+                IsSuccessfulEmployeeAttendenceDetail = false,
+                Errors = new List<string>() // Ensure Errors list is initialized
+            };
 
-            var resultsemployeeAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(employeeAttendanceList);
+            foreach (var employee in employeeAttendanceList)
+            {
+                var previousEmployeeData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(employee.EmployeeId, employee.AttendanceMonth, employee.AttendanceYear);
 
+                if (previousEmployeeData != null)
+                {
+                    await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousEmployeeData.EmployeeAttendanceId);
+                }
 
+                var createdAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(employee);
 
-            EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto();
-            if (resultsemployeeAttendance != null )
+                if (createdAttendance == null)
+                {
+                    employeeAttendanceResponseDto.Errors = employeeAttendanceResponseDto.Errors?.Concat(new List<string> { $"Failed to create attendance for EmployeeId: {employee.EmployeeId}" })
+                        ?? new List<string> { $"Failed to create attendance for EmployeeId: {employee.EmployeeId}" };
+                }
+            }
+
+            // If there are no errors, mark the response as successful
+            if (!employeeAttendanceResponseDto.Errors.Any())
             {
                 employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
             }
-            else
-            {
-                employeeAttendanceResponseDto.Errors = new List<string>();
-            }
-            return employeeAttendanceResponseDto;
 
+            return employeeAttendanceResponseDto;
         }
+
 
 
 
