@@ -1135,7 +1135,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
         {
             var result = await _SD_NemoDbContext.EmployeeCtcs
-                .Where(e => e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS")))
+                .Where(e => e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0))
                 .Include(e => e.EmployeeBasicDetail) 
                     .ThenInclude(emp => emp.Designation) 
                 .Include(e => e.EmployeeBasicDetail) 
@@ -1175,7 +1175,7 @@ namespace SD.Nemo.DAL.Repositories
 
                    
                     EmployeeCtcDetails = e.EmployeeCtcDetails
-                        .Where(d => d.PayHead.PayHeadName.Contains("TDS"))
+                        .Where(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
                         .Select(d => new EmployeeCtcDetail
                         {
                             EmployeeCtcDetailId = d.EmployeeCtcDetailId,
@@ -1300,12 +1300,13 @@ namespace SD.Nemo.DAL.Repositories
 
                     foreach (var dto in dtos)
                     {
-                        var statutoryIdentity = statutoryIdentities.FirstOrDefault(e => e.EmployeeId == dto.EmployeeId && e.Id == dto.EmployeeStatutoryIdentityNoId);
+                        var statutoryIdentity = statutoryIdentities.FirstOrDefault(e => e.EmployeeId == dto.EmployeeId && e.Id == dto.EmployeeStatutoryIdentityNoId);       
                         if (statutoryIdentity != null)
                         {
                             statutoryIdentity.TDSRegime = dto.TdsRegime;
                         }
                     }
+
 
                     await _SD_NemoDbContext.SaveChangesAsync();
 
