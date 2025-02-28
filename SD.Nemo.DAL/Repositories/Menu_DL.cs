@@ -28,8 +28,9 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<MenuMaster> MenuMasterList()
         {
-            var result = _SD_NemoDbContext;
-            return result.MenuMasters.ToList();
+            var result = _SD_NemoDbContext.MenuMasters.Include(p => p.MenuParent)
+                .ToList();
+            return result;
         }
 
         public async Task<MenuMaster> MenuMasterById(Guid MenuById)
