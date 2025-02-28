@@ -353,11 +353,13 @@ namespace SD.Nemo.WebAPI
                                          .AllowAnyHeader()
                                           .AllowAnyMethod());
 
-            
+
+            app.UseMiddleware<ResponseTimeMiddleware>();
 
             app.UseAuthentication();
 
             app.UseAuthorization();
+
             app.UseMiddleware<RequestLoggingMiddleware>();
             app.UseMiddleware<ExceptionMiddleware>();
 

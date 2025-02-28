@@ -35,7 +35,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<MenuMaster> MenuMasterById(Guid MenuById)
         {
 
-            var result = await _SD_NemoDbContext.MenuMasters.FirstOrDefaultAsync(x => x.MenuID == MenuById);
+            var result = await _SD_NemoDbContext.MenuMasters.Include(p =>  p.MenuParent)
+                .FirstOrDefaultAsync(x => x.MenuID == MenuById);
 
             return result;
 
