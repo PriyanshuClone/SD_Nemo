@@ -354,7 +354,6 @@ namespace SD.Nemo.WebAPI
                                           .AllowAnyMethod());
 
 
-            app.UseMiddleware<ResponseTimeMiddleware>();
 
             app.UseAuthentication();
 
