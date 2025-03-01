@@ -1154,6 +1154,7 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeId = e.EmployeeBasicDetail.EmployeeId,
                         EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
                         EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName= e.EmployeeBasicDetail.EmployeeMiddleName,
                         EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
                         Designation = new Designation
                         {

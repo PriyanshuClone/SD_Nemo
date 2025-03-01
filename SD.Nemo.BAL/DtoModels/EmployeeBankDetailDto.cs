@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string Bank { get; set; } = null!;
         public string AccountType { get; set; } = null!;
 
-        public string IBANNumber { get; set; }
+        public string? IBANNumber { get; set; }
         public string Status { get; set; } = null!;
         public string? PaymentType { get; set; }
         public string? CancelledCheque { get; set; }
