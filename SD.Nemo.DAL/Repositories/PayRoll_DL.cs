@@ -1154,8 +1154,12 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeId = e.EmployeeBasicDetail.EmployeeId,
                         EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
                         EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
-                        EmployeeMiddleName= e.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeMiddleName = string.IsNullOrWhiteSpace(e.EmployeeBasicDetail.EmployeeMiddleName) ? " " : e.EmployeeBasicDetail.EmployeeMiddleName, 
                         EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
+
+
+
+
                         Designation = new Designation
                         {
                             DesignationName = e.EmployeeBasicDetail.Designation.DesignationName
@@ -1192,6 +1196,9 @@ namespace SD.Nemo.DAL.Repositories
 
             return result;
         }
+
+
+
 
 
 
