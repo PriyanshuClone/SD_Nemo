@@ -596,6 +596,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<BankMasterDto, BankMaster>();
             CreateMap<BankMaster, BankMasterDto>();
+            CreateMap<BankMaster, BankMasterFieldResponseDto>();
+
 
 
         }
