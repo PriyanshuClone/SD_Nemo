@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -12,6 +13,9 @@ namespace SD.Nemo.BAL.DtoModels
     {
 
         public Guid Id { get; set; }
+        public Guid? BankMasterId { get; set; }
+
+       
         public Guid EmployeeId { get; set; }
         public string AccountNumber { get; set; }
         public string Ifsccode { get; set; } = null!;
