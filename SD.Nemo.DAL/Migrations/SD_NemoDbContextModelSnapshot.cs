@@ -624,14 +624,15 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Bank")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("BankMasterId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BranchAddress")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BranchName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CancelledCheque")
@@ -672,6 +673,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BankMasterId");
 
                     b.HasIndex("EmployeeId");
 
@@ -6247,11 +6250,17 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBankDetail", b =>
                 {
+                    b.HasOne("SD.Nemo.DAL.Models.BankMaster", "BankMaster")
+                        .WithMany()
+                        .HasForeignKey("BankMasterId");
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
                         .WithMany("EmployeeBankDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("BankMaster");
 
                     b.Navigation("EmployeeBasicDetail");
                 });

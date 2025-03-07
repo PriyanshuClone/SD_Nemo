@@ -48,21 +48,21 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<BankMasterDto> BankMasterList()
+        public List<BankMasterFieldResponseDto> BankMasterList()
         {
             _logger.LogInformation("BankMasterList in BAl start here..");
             List<BankMaster> Bankfromdb = _BankMaster_DL.BankMasterList();
-            List<BankMasterDto> bankMasterDtos = _mapper.Map<List<BankMasterDto>>(Bankfromdb);
+            List<BankMasterFieldResponseDto> bankMasterDtos = _mapper.Map<List<BankMasterFieldResponseDto>>(Bankfromdb);
             _logger.LogInformation("BankMasterList in BAl end here with response{bankMasterDtos}", bankMasterDtos);
 
             return bankMasterDtos;
         }
 
-        public async Task<BankMasterDto> BankMasterById(Guid BankMasterId)
+        public async Task<BankMasterFieldResponseDto> BankMasterById(Guid BankMasterId)
         {
             _logger.LogInformation("BankMasterId in BL start here.with Request{BankMasterId}", BankMasterId);
             var Bankrequest = await _BankMaster_DL.BankMasterById(BankMasterId);
-            BankMasterDto bankMasterDto = _mapper.Map<BankMasterDto>(Bankrequest);
+            BankMasterFieldResponseDto bankMasterDto = _mapper.Map<BankMasterFieldResponseDto>(Bankrequest);
             _logger.LogInformation("BankMasterId in BL end here.with Response{bankMasterDto}", bankMasterDto);
 
             return bankMasterDto;
