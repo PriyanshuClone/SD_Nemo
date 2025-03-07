@@ -40,7 +40,8 @@ namespace SD.Nemo.DAL.Repositories
 
             _logger.LogInformation("BankMasterList in DAl end here..");
 
-            return result.BankMasters.ToList();
+            return result.BankMasters.Include(C => C.Country).Include(S => S.State).Include(t => t.City).Include(C =>C.Currency)
+                .ToList();
 
 
         }
@@ -50,7 +51,8 @@ namespace SD.Nemo.DAL.Repositories
             _logger.LogInformation("BankMasterId in DAl start here..");
 
 
-            var bank = await _SD_NemoDbContext.BankMasters.FindAsync(BankMasterId);
+            var bank = await _SD_NemoDbContext.BankMasters.Include(C => C.Country).Include(S => S.State).Include(t => t.City).Include(C => C.Currency)
+               .FirstOrDefaultAsync(x => x.BankMasterId == BankMasterId);
 
             _logger.LogInformation("BankMasterId in DAl end here..");
 

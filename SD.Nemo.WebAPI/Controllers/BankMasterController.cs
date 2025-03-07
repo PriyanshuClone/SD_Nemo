@@ -40,7 +40,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("BankMasterList")]
-        public List<BankMasterDto> BankMasterList()
+        public List<BankMasterFieldResponseDto> BankMasterList()
         {
             _logger.LogInformation(" BankMasterList in controller start here..");
             var result = _BankMaster_BL.BankMasterList();
@@ -51,7 +51,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("BankMasterById")]
 
-        public async Task<ActionResult<BankMasterDto>> BankMasterById(Guid BankMasterId)
+        public async Task<ActionResult<BankMasterFieldResponseDto>> BankMasterById(Guid BankMasterId)
         {
             _logger.LogInformation("BankMasterById in controller with Request{BankMasterId}", BankMasterId);
             var BankMasterRequestDto = await _BankMaster_BL.BankMasterById(BankMasterId);

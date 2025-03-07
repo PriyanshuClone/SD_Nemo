@@ -11,9 +11,9 @@ namespace SD.Nemo.BAL.IService
     {
         Task<EmployeeBankDetailResponseDto> CreateBankMaster(BankMasterDto bankMasterDto);
 
-        List<BankMasterDto> BankMasterList();
+        List<BankMasterFieldResponseDto> BankMasterList();
 
-        Task<BankMasterDto> BankMasterById(Guid BankMasterId);
+        Task<BankMasterFieldResponseDto> BankMasterById(Guid BankMasterId);
 
         Task<EmployeeBankDetailResponseDto> UpdateBankMaster(BankMasterDto bankMasterDto);
 
