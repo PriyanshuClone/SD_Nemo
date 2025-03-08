@@ -23,7 +23,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string AccountHolderName { get; set; } = null!;
         public string BranchName { get; set; } = null!;
         public string? BranchAddress { get; set; }
-        public string Bank { get; set; } = null!;
+        public string? Bank { get; set; }
         public string AccountType { get; set; } = null!;
 
         public string IBANNumber { get; set; }
