@@ -594,6 +594,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<FixedSalaryResponseModelDto, TDSSalaryResponseDto>();
 
 
+            CreateMap<CompanySettings, CompanySettingsDTO>();
+            CreateMap<CompanySettingsDTO, CompanySettings>();
+
+
 
 
         }

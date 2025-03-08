@@ -261,6 +261,9 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddTransient<IBonus_BL, Bonus_BL>();
             builder.Services.AddTransient<IBonus_DL, Bonus_DL>();
 
+            builder.Services.AddScoped<ICompanySettingDAL, CompanySettingDAL>();
+            builder.Services.AddScoped<ICompanySettingsBAL, CompanySettingsBAL>();
+
 
 
             //start code custom validation

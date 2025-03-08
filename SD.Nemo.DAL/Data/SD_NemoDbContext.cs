@@ -132,8 +132,10 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BonusRuleRate> BonusRuleRates { get; set; }
         public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
+        public DbSet<CompanySettings> CompanySetting { get; set; }
 
-        
+
+
 
 
 
