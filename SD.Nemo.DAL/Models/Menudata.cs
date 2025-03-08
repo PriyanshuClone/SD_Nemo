@@ -95,7 +95,7 @@ namespace SD.Nemo.DAL.Models
             //Rimbursement
             CreateMenu(Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f"), "Reimbursement", "Reimbursement", "/reimbursement", "Testing", 1, null),
             CreateMenu(Guid.Parse("b478a86d-ec26-4a63-94b2-0beb8b5be8dc"), "Reimbursement MIS", "MIS Report", "/reimbursement/mis-report", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
-            CreateMenu(Guid.Parse("b557182d-0b0e-4119-b177-153a22ef9b3a"), "reimbursementLimit", "Reimbersament Limit", "/reimbursement/ReimbursementLimitComponen", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
+            CreateMenu(Guid.Parse("b557182d-0b0e-4119-b177-153a22ef9b3a"), "reimbursementLimit", "Reimbersament Limit", "/reimbursement/ReimbursementLimitComponent", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
             CreateMenu(Guid.Parse("4a7c9836-103d-4f48-ae19-b5d0cc4ce313"), "reimbursementType", "Reimberment Type", "/reimbursement/reimbursement-list", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
             CreateMenu(Guid.Parse("94fe850f-d059-48f2-8c2d-6833d256962b"), "Approval", "Approval", "/reimbursement/ApproveReimbusementRequest", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
             CreateMenu(Guid.Parse("f310197b-f0fd-4e96-bc3d-0e3cfae31029"), "FinancialDashboard", "Finacial Dashboard", "/reimbursement/finance-dashboard", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),

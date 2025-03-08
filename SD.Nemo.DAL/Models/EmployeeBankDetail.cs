@@ -18,14 +18,18 @@ namespace SD_Nemo_API.Data
 
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public Guid? BankMasterId { get; set; }
+
+        [ForeignKey(nameof(BankMasterId))]
+        public BankMaster? BankMaster { get; set; }
         [Required]
         public string AccountNumber { get; set; }
         public string Ifsccode { get; set; } = null!;
         public string? MicrCode { get; set; }
         public string AccountHolderName { get; set; } = null!;
-        public string BranchName { get; set; } = null!;
+        public string? BranchName { get; set; } 
         public string? BranchAddress { get; set; }
-        public string Bank { get; set; } = null!;
+        public string? Bank { get; set; }
         public string AccountType { get; set; } = null!;
         public string? IBANNumber { get; set; }
 

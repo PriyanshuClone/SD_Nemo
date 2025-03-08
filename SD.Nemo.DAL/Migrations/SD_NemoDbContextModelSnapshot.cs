@@ -642,14 +642,15 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Bank")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("BankMasterId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BranchAddress")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("BranchName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CancelledCheque")
@@ -690,6 +691,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BankMasterId");
 
                     b.HasIndex("EmployeeId");
 
@@ -3085,6 +3088,74 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AttendenceSources", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BankMaster", b =>
+                {
+                    b.Property<Guid>("BankMasterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BankMasterId");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BankCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BankName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("CityId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CountryId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CurrencyId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ShortBankName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("StateId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SwiftCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("BankMasterId");
+
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("CountryId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("StateId");
+
+                    b.ToTable("BankMasters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusCalculation", b =>
                 {
                     b.Property<Guid>("BonusCalculationId")
@@ -4566,7 +4637,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuDisplayName = "Reimbersament Limit",
                             MenuName = "reimbursementLimit",
                             MenuParentId = new Guid("a02167e2-a61e-44a1-8310-e0a08a71888f"),
-                            MenuPath = "/reimbursement/ReimbursementLimitComponen",
+                            MenuPath = "/reimbursement/ReimbursementLimitComponent",
                             Remarks = "Testing",
                             Status = 1
                         },
@@ -6247,11 +6318,17 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBankDetail", b =>
                 {
+                    b.HasOne("SD.Nemo.DAL.Models.BankMaster", "BankMaster")
+                        .WithMany()
+                        .HasForeignKey("BankMasterId");
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
                         .WithMany("EmployeeBankDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("BankMaster");
 
                     b.Navigation("EmployeeBasicDetail");
                 });
@@ -6945,6 +7022,41 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("LeaveTypeMaster");
 
                     b.Navigation("RegularizationTypeMasters");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BankMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.Location", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Location", "Country")
+                        .WithMany()
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.Location", "State")
+                        .WithMany()
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("City");
+
+                    b.Navigation("Country");
+
+                    b.Navigation("Currency");
+
+                    b.Navigation("State");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusCalculation", b =>

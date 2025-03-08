@@ -132,7 +132,10 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BonusRuleRate> BonusRuleRates { get; set; }
         public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
+
+        public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<CompanySettings> CompanySetting { get; set; }
+
 
 
 
@@ -347,6 +350,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", "dbo");
             builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", "dbo");
             builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
+            builder.Entity<BankMaster>().ToTable("BankMasters", "dbo");
+
 
 
 

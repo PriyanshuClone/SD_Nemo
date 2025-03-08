@@ -1,10 +1,13 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.BAL.Utilities;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+
 
 namespace SD.Nemo.BAL.DtoModels
 {
@@ -13,7 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid EmployeeLoanDueId { get; set; }
 
-        public string? DueDate { get; set; }
+        public DateTime? DueDate { get; set; }
         public decimal? InterestAmountDue { get; set; }
 
         public decimal? InstallmentAmountDue { get; set; }
