@@ -226,7 +226,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeBankDetail> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
         {
-            var employeeBankDetail = _SD_NemoDbContext.EmployeeBankDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var employeeBankDetail = _SD_NemoDbContext.EmployeeBankDetails.Include(B =>B.BankMaster)
+                .Where(x => x.EmployeeId == EmployeeId).ToList();
             return employeeBankDetail;
         }
 

@@ -255,7 +255,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeBankDetailListByEmployeeId")]
-        public List<EmployeeBankDetailDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
+        public List<EmployeeBankDetailFieldDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
         {
             return _employeeService_BL.EmployeeBankDetailListByEmployeeId(EmployeeId);
         }

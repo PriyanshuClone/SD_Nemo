@@ -259,10 +259,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<EmployeeBankDetailDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
+        public List<EmployeeBankDetailFieldDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId)
         {
             List<EmployeeBankDetail> EmployeebankDetailFromdb = _employeeService_DL.EmployeeBankDetailListByEmployeeId(EmployeeId);
-            List<EmployeeBankDetailDto> employeeBankDetailDto = _mapper.Map<List<EmployeeBankDetailDto>>(EmployeebankDetailFromdb);
+            List<EmployeeBankDetailFieldDto> employeeBankDetailDto = _mapper.Map<List<EmployeeBankDetailFieldDto>>(EmployeebankDetailFromdb);
             return employeeBankDetailDto;
         }
 
