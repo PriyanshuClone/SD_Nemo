@@ -67,7 +67,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeBankDetail(Guid GuidEmployeeBankDetailsId);
 
-        List<EmployeeBankDetailDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId);
+        List<EmployeeBankDetailFieldDto> EmployeeBankDetailListByEmployeeId(Guid EmployeeId);
 
 
 
