@@ -598,6 +598,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BankMaster, BankMasterDto>();
             CreateMap<BankMaster, BankMasterFieldResponseDto>();
 
+            CreateMap<CompanySettings, CompanySettingsDTO>();
+            CreateMap<CompanySettingsDTO, CompanySettings>();
+
+
 
 
         }

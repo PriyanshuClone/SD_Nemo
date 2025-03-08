@@ -28,8 +28,21 @@ namespace SD_Nemo_API.Data
 
         public string Industry { get; set; }
         public string DateFormat { get; set; }
-        public int Status { get; set; }
+
         public string DateFieldSeperator { get; set; }
+
+        [MaxLength(10)]
+        public string TimeFormat { get; set; }
+
+        [MaxLength(20)]
+        public string TimeDisplayFormat { get; set; }
+
+        [MaxLength(100)]
+        public string Timezone { get; set; }
+
+        public bool AdjustForDST { get; set; }
+        public int Status { get; set; }
+       
         //public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
     }
 }
