@@ -17,6 +17,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PrimaryMobileNo { get; set; }
         public string SecondaryMobileNo { get; set; } = null!;
         public string? WorkPhoneNo { get; set; }
+        public string? FloorNumber { get; set; }
+        public string? SeatingType { get; set; }
         public int ExtensionNo { get; set; }
         public int Status { get; set; }
 

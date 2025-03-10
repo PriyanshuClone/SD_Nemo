@@ -34,9 +34,13 @@ namespace SD_Nemo_API.Data
         public virtual Employee Employee { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
-        public string SecondaryMobileNo { get; set; } = null!;
+        public string? SecondaryMobileNo { get; set; }
         public string? WorkPhoneNo { get; set; }
-        public int ExtensionNo { get; set; }
+        public string? FloorNumber { get; set; }
+        public string? SeatingType { get; set; }
+
+
+        public int? ExtensionNo { get; set; }
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }

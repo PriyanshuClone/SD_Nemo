@@ -779,8 +779,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("ExtensionNo")
+                    b.Property<int?>("ExtensionNo")
                         .HasColumnType("int");
+
+                    b.Property<string>("FloorNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -795,8 +798,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("PrimaryMobileNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SeatingType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SecondaryMobileNo")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
