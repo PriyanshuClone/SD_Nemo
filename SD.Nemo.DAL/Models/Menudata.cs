@@ -40,6 +40,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee193"),"NomineeType","Nominee Type","/master/nomineeType", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee194"),"MinimunWages","Minimun Wages","/master/minimumWages", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee195"),"MinimumWagesCategory","Minimum Wages Category","/master/minimumWagesCategory", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
+           CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee196"),"BankMaster","Bank","/master/bankMasterList", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
+
            //Employee
            CreateMenu( Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c"),"Employee","Employee","/employee", "Testing", 1,null),
            CreateMenu( Guid.Parse("22244069-4752-4c14-af1c-000beeb4f11c"),"List","List","/employee/employeesList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),

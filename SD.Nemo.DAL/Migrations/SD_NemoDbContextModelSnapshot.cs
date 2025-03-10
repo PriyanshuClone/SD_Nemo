@@ -4169,6 +4169,16 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee196"),
+                            MenuDisplayName = "Bank",
+                            MenuName = "BankMaster",
+                            MenuParentId = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee184"),
+                            MenuPath = "/master/bankMasterList",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
                             MenuDisplayName = "Employee",
                             MenuName = "Employee",
@@ -4880,6 +4890,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("22488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee195"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("20488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee196"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new

@@ -34,6 +34,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenuRole(Guid.Parse("21488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee193"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
            CreateMenuRole(Guid.Parse("23488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee194"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
            CreateMenuRole(Guid.Parse("22488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee195"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("20488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee196"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+
            //Employee
            CreateMenuRole(Guid.Parse("24488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
            CreateMenuRole(Guid.Parse("25488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("22244069-4752-4c14-af1c-000beeb4f11c"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
