@@ -299,7 +299,24 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-       
+
+        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
+        {
+            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReports
+                              select new EmployeeExtensionReport
+                              {
+                                  EmployeeId = e.EmployeeId,
+                                  EmployeeName = e.EmployeeName,
+                                  CompanyName = e.CompanyName,
+                                  DepartmentName = e.DepartmentName,
+                                  DesignationName = e.DesignationName,
+                                  PrimaryMobileNo = e.PrimaryMobileNo,
+                                  ManagerName = e.ManagerName
+                              }).ToListAsync();
+
+            return data;
+        }
+
     }
 
 }

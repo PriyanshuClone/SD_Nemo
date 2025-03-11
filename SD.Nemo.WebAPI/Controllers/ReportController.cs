@@ -157,5 +157,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Report_BL.ReimbursementRequestListByType(type, startDate, endDate);
         }
 
+        [HttpGet("GetEmployeeExtensionReport")]
+        public async Task<IActionResult> GetEmployeeExtensionReport()
+        {
+            var data = await _Report_BL.GetEmployeeExtensionReportAsync();
+            return Ok(data);
+        }
+
     }
 }

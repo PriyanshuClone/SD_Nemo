@@ -41,6 +41,8 @@ namespace SD.Nemo.BAL.IService
         Task<Form3AReportDto> GetForm3AReportsdetailasync(Guid EmployeeId);
 
         List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
+        Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
+
 
 
     }

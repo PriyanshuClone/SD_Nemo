@@ -304,7 +304,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-       
+        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
+        {
+            return await _Report_DL.GetEmployeeExtensionReportAsync();
+        }
 
     }
 }
