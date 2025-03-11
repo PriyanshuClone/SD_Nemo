@@ -27,6 +27,8 @@ namespace SD_Nemo_API.Data
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public DateTime EffectiveDate { get; set; }
         public decimal? CtcAmount { get; set; }
+        public decimal? MonthlyCtcAmount { get; set; }
+
         public int Status { get; set; }
         //    public DateTime DtRecordInsertedOn { get; set; }
         //    public Guid GuidRecordInsertedBy { get; set; }

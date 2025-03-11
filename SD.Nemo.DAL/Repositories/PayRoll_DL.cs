@@ -876,7 +876,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(ctc => new EmployeeCtc
                 {
                     EmployeeCtcId = ctc.EmployeeCtcId, // From EmployeeCtc table
-                    CtcAmount = ctc.CtcAmount, // Example column
+                    CtcAmount = ctc.CtcAmount, 
+                    MonthlyCtcAmount = ctc.MonthlyCtcAmount,// Example column
                     EffectiveDate = ctc.EffectiveDate, // Example column
                     Status = ctc.Status,
 

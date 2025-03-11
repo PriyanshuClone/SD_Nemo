@@ -17,6 +17,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeId { get; set; }
         public DateTime EffectiveDate { get; set; }
         public decimal? CtcAmount { get; set; }
+        public decimal? MonthlyCtcAmount { get; set; }
+
         public int Status { get; set; }
     }
 }
