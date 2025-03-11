@@ -21,6 +21,8 @@ namespace SD.Nemo.BAL.DtoModels
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public DateTime EffectiveDate { get; set; }
         public decimal? CtcAmount { get; set; }
+        public decimal? MonthlyCtcAmount { get; set; }
+
         public int Status { get; set; }
        
         public  ICollection<EmployeeCtcDetailFeildResponseDto> EmployeeCtcDetailFeildResponseDtos { get; set; }

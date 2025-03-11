@@ -898,6 +898,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("MonthlyCtcAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid?>("PayHeadTemplateId")
                         .IsRequired()
                         .HasColumnType("uniqueidentifier");
