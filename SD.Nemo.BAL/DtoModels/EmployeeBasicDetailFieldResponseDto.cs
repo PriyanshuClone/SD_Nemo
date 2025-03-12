@@ -11,8 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class EmployeeBasicDetailFieldResponseDto
     {
         public Guid EmployeeId { get; set; }
+        public string? Group { get; set; }
 
-        public Guid? ManagerId { get; set; }
         public string? EmployeeCode { get; set; }
         public string CompanyName { get; set; }
         public Guid DesignationId { get; set; }
@@ -24,6 +24,7 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? DateOfJoining { get; set; }
         public DateTime? DateOfExit { get; set; }
         public int Status { get; set; }
+        public Guid? ManagerId { get; set; }
 
         public virtual EmployeeBasicDetail Manager { get; set; }
         public Guid CompanyId { get; set; }
