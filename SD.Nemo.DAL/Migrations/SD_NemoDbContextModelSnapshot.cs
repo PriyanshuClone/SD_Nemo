@@ -782,8 +782,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int?>("ExtensionNo")
-                        .HasColumnType("int");
+                    b.Property<string>("ExtensionNo")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FloorNumber")
                         .HasColumnType("nvarchar(max)");

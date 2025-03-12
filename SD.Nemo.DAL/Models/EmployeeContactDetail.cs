@@ -40,7 +40,7 @@ namespace SD_Nemo_API.Data
         public string? SeatingType { get; set; }
 
 
-        public int? ExtensionNo { get; set; }
+        public string? ExtensionNo { get; set; }
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
