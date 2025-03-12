@@ -20,6 +20,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string? FloorNumber { get; set; }
         public string? SeatingType { get; set; }
         public string ExtensionNo { get; set; }
+        public string? Remark { get; set; }
+
         public int Status { get; set; }
 
     }
