@@ -839,6 +839,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool?>("EmergencyContactNumber")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("EmployeeFamilyId")
                         .HasColumnType("uniqueidentifier");
 
@@ -854,6 +857,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("PrimaryMobileNo")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remark")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecondaryMobileNo")
