@@ -23,6 +23,8 @@ namespace SD_Nemo_API.Data
         public string PrimaryMobileNo { get; set; } = null!;
         public string? SecondaryMobileNo { get; set; }
         public string? WorkPhoneNo { get; set; }
+        public bool? EmergencyContactNumber { get; set; }
+        public string? Remark { get; set; }
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
