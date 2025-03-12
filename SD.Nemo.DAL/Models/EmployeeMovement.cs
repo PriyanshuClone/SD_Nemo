@@ -31,7 +31,20 @@ namespace SD.Nemo.DAL.Models
         [StringLength(3)]
         public string MovementType { get; set; }
 
-        [Required]
-        public DateTime MovementTime { get; set; }
+        //[Required]
+        //public DateTime MovementTime { get; set; }
+
+
+        private DateTime _movementTime;
+
+        [NotMapped]
+        public DateTime MovementTime
+        {
+            get => DateTimeOffset.FromUnixTimeSeconds(MovementTimeUnix).UtcDateTime;
+            set => MovementTimeUnix = new DateTimeOffset(value).ToUnixTimeSeconds();
+        }
+
+        [Column("MovementTime")]
+        public long MovementTimeUnix { get; set; }
     }
 }
