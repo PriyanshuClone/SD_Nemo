@@ -24,14 +24,13 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
         }
 
-
-        [AllowAnonymous]
         [HttpPost("CreateCompany")]
         public async Task<IActionResult> CreateCompany([FromBody] CompanyRequestDto obj_CompanyRequestDto)
         {
             _logger.LogInformation("CreateCompany in controller with Request{CompanyRequestDto}", obj_CompanyRequestDto);
             if (obj_CompanyRequestDto == null || !ModelState.IsValid) 
                 return BadRequest();
+
             _logger.LogInformation("CreateCompany called in Bal method ..");
             var result = await _companyService_BL.CreateCompany(obj_CompanyRequestDto);
 
@@ -40,6 +39,7 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 _logger.LogError("failed data {result}..", result);
                 return StatusCode(500, new CompanyResponseDto { Errors = result.Errors });
+               // return BadRequest(new CompanyResponseDto { Errors = result.Errors });
             }
             else
             {
@@ -64,9 +64,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return result;
         }
 
-
-        [AllowAnonymous]
         [HttpGet("CompanyById")]
+
         public async Task<ActionResult<CompanyResponseFiledDto>> CompanyById(Guid guidCompanyId)
         {
             _logger.LogInformation("CompanyById in Controller start here with {guidCompanyId}", guidCompanyId);
@@ -83,7 +82,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("CompanyUpdate")]
         public async Task<ActionResult> CompanyUpdate([FromBody] CompanyRequestDto companyRequestDto)
         {
@@ -102,10 +100,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-        [AllowAnonymous]
         [HttpDelete("DeleteCompany")]
-       public async Task<bool> DeleteCompany(Guid guidCompanyId)
+        public async Task<bool> DeleteCompany(Guid guidCompanyId)
         {
             _logger.LogInformation("DeleteCompany in controller start here..with id {guidCompanyId}", guidCompanyId);
 
