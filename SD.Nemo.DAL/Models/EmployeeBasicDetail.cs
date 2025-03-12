@@ -42,6 +42,8 @@ namespace SD_Nemo_API.Data
         public string? EmployeeCode { get; set; }
 
         public string? PayCode { get; set; }
+        public string? Group { get; set; }
+
 
         //public Guid? GuidUserId { get; set; }
         public Guid DesignationId { get; set; }

@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
         // this table also used in Employeattandece List and ByID Api
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
+        public string? Group { get; set; }
+
         public Guid DesignationId { get; set; }
         public Designation Designation { get; set; }
         public Guid DepartmentId { get; set; }
