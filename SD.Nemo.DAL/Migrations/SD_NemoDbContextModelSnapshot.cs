@@ -819,6 +819,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("PrimaryMobileNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SeatingType")
                         .HasColumnType("nvarchar(max)");
 
