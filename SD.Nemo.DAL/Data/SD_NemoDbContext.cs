@@ -135,7 +135,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BankMaster> BankMasters { get; set; }
 
 
-        public DbSet<EmployeeExtensionReport> EmployeeExtensionReports { get; set; }
 
 
 
@@ -371,7 +370,6 @@ namespace SD.Nemo.DAL.Data
 
 
 
-            builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReports", "dbo");
 
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
 

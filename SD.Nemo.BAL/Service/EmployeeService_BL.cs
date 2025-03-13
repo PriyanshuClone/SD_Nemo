@@ -230,6 +230,12 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<object>> GetFamilyDetailsAsync(Guid employeeId)
+        {
+            return await _employeeService_DL.GetFamilyDetailsAsync(employeeId);
+        }
+
+
         //// Employe Bank Detail.................x......x...........x..............x......x.........x..
 
 

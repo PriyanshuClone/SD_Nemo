@@ -190,6 +190,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return _employeeService_BL.EmployeeFamilyConatctDetailListbyEmployeeFamilyId(EmployeeFamilyId);
         }
 
+        [HttpGet("GetFamilyDetailsbyemployeeId")]
+        public async Task<IActionResult> GetFamilyDetails(Guid employeeId)
+        {
+            var result = await _employeeService_BL.GetFamilyDetailsAsync(employeeId);
+
+            if (!result.Any())
+                return NotFound("No family details found for the given EmployeeId.");
+
+            return Ok(result);
+        }
 
         [HttpGet("EmployeeFamilyContactDetailById")]
 
@@ -226,9 +236,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         //// Employe Bank Detail.................x......x...........x..............x......x.........x..
 
-         
+
 
         [HttpPost("CreateEmployeeBankDetail")]
         public async Task<IActionResult> CreateEmployeeBankDetail([FromBody] EmployeeBankDetailDto obj_EmployeeBankDetailDto)
