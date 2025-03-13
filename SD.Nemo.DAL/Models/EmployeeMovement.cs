@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -14,14 +15,11 @@ namespace SD.Nemo.DAL.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("MovementID")]
-        public Guid MovementID { get; set; }
-   
+        public Guid MovementID { get; set; }  
         public Guid EmployeeId { get; set; }
 
         [ForeignKey(nameof(EmployeeId))]
         public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
-
-        
         public Guid SourceID { get; set; }
 
         [ForeignKey(nameof(SourceID))]
@@ -34,8 +32,7 @@ namespace SD.Nemo.DAL.Models
         //[Required]
         //public DateTime MovementTime { get; set; }
 
-
-        private DateTime _movementTime;
+        ////private DateTime _movementTime;
 
         [NotMapped]
         public DateTime MovementTime

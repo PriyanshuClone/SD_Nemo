@@ -28,6 +28,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto UserForEmployeeCtcComman);
 
+        Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos);
+
         Task<EmployeeCtcResponseDto> EmployeeCtcUpdateComman(EmployeeCtcCommanDto UserForEmployeeCtcCommanDto);
 
         Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList();
