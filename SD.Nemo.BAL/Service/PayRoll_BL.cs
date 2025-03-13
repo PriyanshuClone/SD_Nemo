@@ -1107,7 +1107,17 @@ namespace SD.Nemo.BAL.Service
             _logger.LogInformation("Entering CreateMultipleEmployeeCtc in Business Layer with data: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
 
             var employeeCtcs = _mapper.Map<List<EmployeeCtc>>(obj_EmployeeCtcCommanDtos.Select(dto => dto.employeeCtcRequestDto));
+
+            foreach (var employeeCtc in employeeCtcs)
+            {
+                if (string.IsNullOrEmpty(employeeCtc.CreatedBy))
+                {
+                    employeeCtc.CreatedBy = "System";  
+                    employeeCtc.ModifiedBy = "System";
+                }
+            }
             var employeeCtcDetailsList = _mapper.Map<List<EmployeeCtcDetail>>(obj_EmployeeCtcCommanDtos.SelectMany(dto => dto.employeeCtcDetailRequestDtos));
+
 
             var resultEmployeeCtcs = await _PayRoll_DL.CreateMultipleEmployeeCtc(employeeCtcs);
 
