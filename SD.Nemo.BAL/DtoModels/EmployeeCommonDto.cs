@@ -24,7 +24,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid DepartmentId { get; set; }
 
         public string? PayCode { get; set; }
-        public string? Group { get; set; }
+        public string? GroupLeader { get; set; }
 
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
