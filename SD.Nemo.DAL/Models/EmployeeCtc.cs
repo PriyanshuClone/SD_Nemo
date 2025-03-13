@@ -26,6 +26,8 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public DateTime EffectiveDate { get; set; }
+
+        [Column(TypeName = "decimal(18,6)")]
         public decimal? CtcAmount { get; set; }
         public decimal? MonthlyCtcAmount { get; set; }
 

@@ -20,6 +20,8 @@ namespace SD_Nemo_API.Data
         public Guid PayHeadId { get; set; }
         [ForeignKey(nameof(PayHeadId))]
         public PayHead PayHead { get; set; }
+
+        [Column(TypeName = "decimal(18,6)")]
         public decimal Value { get; set; }
         public int Status { get; set; }
         //    public DateTime DtRecordInsertedOn { get; set; }
