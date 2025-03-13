@@ -206,6 +206,38 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+        public async Task<List<object>> GetFamilyDetailsAsync(Guid employeeId)
+        {
+            var result = await _SD_NemoDbContext.EmployeeFamilyDetails
+                .Where(f => f.EmployeeId == employeeId)
+                .Select(f => new
+                {
+                    f.EmployeeFamilyId,
+                    f.MemberName,
+                    f.MemberRelation,
+                    f.MemberDob,
+                    f.EmployeeId,
+                    f.Status,
+                    ContactDetails = _SD_NemoDbContext.EmployeeFamilyContactDetails
+                        .Where(c => c.EmployeeFamilyId == f.EmployeeFamilyId && c.Status == 1)
+                        .Select(c => new
+                        {
+                            c.Id,
+                            c.WorkEmailId,
+                            c.PersonalEmailId,
+                            c.PrimaryMobileNo,
+                            c.SecondaryMobileNo,
+                            c.WorkPhoneNo,
+                            c.EmergencyContactNumber,
+                            c.Remark,
+                            c.Status
+                        }).ToList()
+                })
+                .ToListAsync();
+
+            return result.Cast<object>().ToList(); // Convert to object list for generic return
+        }
+
 
         //// Employe Bank Contact Detail.................x......x...........x..............x......x.........x..
 

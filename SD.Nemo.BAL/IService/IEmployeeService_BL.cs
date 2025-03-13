@@ -51,7 +51,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteEmployeeFamilyContactDetail(Guid GuidEmployeeContactDetailsFamilyId);
         List<EmployeeContactDetailsFamilyDto> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
-
+        Task<List<object>> GetFamilyDetailsAsync(Guid employeeId);
 
         //// Employe bank Contact Detail.................x......x...........x..............x......x.........x..
 

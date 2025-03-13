@@ -69,6 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeeContactDetailsFamily> EmployeeFamilyConatctDetailListbyEmployeeFamilyId(Guid EmployeeFamilyId);
 
 
+        Task<List<object>> GetFamilyDetailsAsync(Guid employeeId);
 
         //// Employe Bank Contact Detail.................x......x...........x..............x......x.........x..
 
