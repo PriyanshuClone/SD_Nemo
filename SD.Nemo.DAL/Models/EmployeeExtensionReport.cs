@@ -12,22 +12,22 @@ namespace SD.Nemo.DAL.Models
     public class EmployeeExtensionReport
     {
         public Guid EmployeeId { get; set; }
-        public string EmployeeCode { get; set; }
+        public string? EmployeeCode { get; set; }
         public string? EmployeeName { get; set; }
         public string? FatherName { get; set; }
         public string? GroupLeader { get; set; }
 
-        public string CompanyName { get; set; }
-        public string CompanyBranchName { get; set; }
+        public string? CompanyName { get; set; }
+        public string? CompanyBranchName { get; set; }
         public DateTime? DateOfJoining { get; set; }
         public string? EmployeeDob { get; set; }
-        public string GenderId { get; set; }
+        public string? GenderId { get; set; }
         public string? MaritalStatus { get; set; }
         public string EmployeeNationality { get; set; } 
         public string? EmployeeBloodGroup { get; set; }
-        public string DepartmentName { get; set; }
-        public string DesignationName { get; set; }
-        public string Email { get; set; }
+        public string? DepartmentName { get; set; }
+        public string? DesignationName { get; set; }
+        public string? Email { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
         public string? SecondaryMobileNo { get; set; }
