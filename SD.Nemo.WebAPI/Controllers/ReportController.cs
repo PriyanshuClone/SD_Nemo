@@ -164,5 +164,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+        [HttpGet("GetMenPowerReport")]
+        public async Task<IActionResult> GetMenPowerReport()
+        {
+            var data = await _Report_BL.GetMenPowerReport();
+            return Ok(data);
+        }
+
     }
 }

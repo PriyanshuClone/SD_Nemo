@@ -161,7 +161,7 @@ namespace SD.Nemo.DAL.Repositories
                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
                  .Include(B => B.EmployeeBankDetail)
                  .Include(A => A.EmployeeAttendance)
-               //  .Include(C => C.CompanyBranch)
+                 //  .Include(C => C.CompanyBranch)
                  .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
                  .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
                 .Include(Sl => Sl.SalaryLoanRecoveries)
@@ -178,7 +178,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeContactDetails
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D =>D.Department)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
                    .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
@@ -199,12 +199,12 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-        public List<EmployeeNominee>EmployeeNomnieDetailReport()
+        public List<EmployeeNominee> EmployeeNomnieDetailReport()
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeNominees
                 .Include(Nt => Nt.EmployeeNomineeType)
-                .Include(F =>F.EmployeeFamilyDetail).ThenInclude(Fd => Fd.EmployeeContactDetailsFamilies)
+                .Include(F => F.EmployeeFamilyDetail).ThenInclude(Fd => Fd.EmployeeContactDetailsFamilies)
                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
@@ -219,22 +219,22 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeFamilyDetails
-                  .Include(Fd =>Fd.EmployeeContactDetailsFamilies)
+                  .Include(Fd => Fd.EmployeeContactDetailsFamilies)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Company)
 
-              
+
                 .ToList();
         }
 
 
 
-        public async Task<List<Salary>> EpfReport(string? EstablishmentID,  string AttendanceMonth)
+        public async Task<List<Salary>> EpfReport(string? EstablishmentID, string AttendanceMonth)
         {
             return await _SD_NemoDbContext.Salaries
-                .Where(x => x.Month == AttendanceMonth )
+                .Where(x => x.Month == AttendanceMonth)
                 .Include(E => E.EmployeeBasicDetail)
                    .ThenInclude(ctc => ctc.EmployeeCtcs)
                     .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
@@ -307,11 +307,48 @@ namespace SD.Nemo.DAL.Repositories
                               {
                                   EmployeeId = e.EmployeeId,
                                   EmployeeName = e.EmployeeName,
-                                  CompanyName = e.CompanyName,
+                                  EmployeeCode = e.EmployeeCode,
                                   DepartmentName = e.DepartmentName,
                                   DesignationName = e.DesignationName,
+                                  FloorNumber = e.FloorNumber,
+                                  SeatingType = e.SeatingType,
+                                  GroupLeader = e.GroupLeader,
+                                  ExtensionNo = e.ExtensionNo,
+                                  WorkPhoneNo = e.WorkPhoneNo,
                                   PrimaryMobileNo = e.PrimaryMobileNo,
-                                  ManagerName = e.ManagerName
+                                  EmergencyContactNumber = e.EmergencyContactNumber,
+                                  EmployeeBloodGroup = e.EmployeeBloodGroup,
+                                  Email = e.Email,
+                                
+                              }).ToListAsync();
+
+            return data;
+        }
+
+        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+        {
+            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReports
+                              select new EmployeeExtensionReport
+                              {
+                                  EmployeeId = e.EmployeeId,
+                                  EmployeeName = e.EmployeeName,
+                                  EmployeeCode = e.EmployeeCode,
+                                  CompanyName = e.CompanyName,
+                                  CompanyBranchName = e.CompanyBranchName,
+                                  FatherName = e.FatherName,
+                                  EmployeeUanno = e.EmployeeUanno,
+                                  EmployeeEsino = e.EmployeeEsino,
+                                  EmployeeDob = e.EmployeeDob,
+                                  DateOfJoining = e.DateOfJoining,
+                                  DepartmentName = e.DepartmentName,
+                                  DesignationName = e.DesignationName,
+                                  ManagerName = e.ManagerName,
+                                  EmployeeQualification = e.EmployeeQualification,
+                                  ProfessionaleQualification = e.ProfessionaleQualification,
+                                  PreviousExperience = e.PreviousExperience,
+                                  ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+                                  TotalExperience = e.TotalExperience,  
+                                  
                               }).ToListAsync();
 
             return data;

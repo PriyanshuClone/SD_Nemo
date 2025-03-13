@@ -14,6 +14,9 @@ namespace SD.Nemo.DAL.Models
         public Guid EmployeeId { get; set; }
         public string EmployeeCode { get; set; }
         public string? EmployeeName { get; set; }
+        public string? FatherName { get; set; }
+        public string? GroupLeader { get; set; }
+
         public string CompanyName { get; set; }
         public string CompanyBranchName { get; set; }
         public DateTime? DateOfJoining { get; set; }
@@ -31,13 +34,25 @@ namespace SD.Nemo.DAL.Models
         public string? WorkPhoneNo { get; set; }
         public string? FloorNumber { get; set; }
         public string? SeatingType { get; set; }
-        public int? ExtensionNo { get; set; }
+        public string? ExtensionNo { get; set; }
+        public string? EmployeePfno { get; set; }
+        public string? EmployeeUanno { get; set; }
+        public string? EmployeeEsino { get; set; }
+        public string? EmployeePanno { get; set; }
         public DateTime? DateOfExit { get; set; }
         public string? ManagerCode { get; set; }
         public string? ManagerName { get; set; }
-        public string? FatherName { get; set; } 
+        public string? EmergencyContactNumber { get; set; }
+        public string? EmployeeQualification { get; set; }
 
-        public string? FatherMobileNo { get; set; } = null!;
+        public string? ProfessionaleQualification { get; set; }
+
+        public string? PreviousExperience { get; set; }
+        public string? ExperinceWithCurrentCompany { get; set; }
+
+        public string? TotalExperience { get; set; }
+
+
 
     }
 }
