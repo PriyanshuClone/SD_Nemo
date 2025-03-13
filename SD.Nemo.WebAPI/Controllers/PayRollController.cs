@@ -695,6 +695,9 @@ namespace SD.Nemo.WebAPI.Controllers
             if (obj_EmployeeCtcCommanDtos == null || !ModelState.IsValid)
                 return BadRequest();
 
+       
+
+
             var result = await _PayRoll_BL.CreateMultipleEmployeeCtc(obj_EmployeeCtcCommanDtos);
 
             if (!result.IsSuccessfulEmployeeCtc)
