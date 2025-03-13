@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class Report_BL :IReport_BL
+    public class Report_BL : IReport_BL
     {
 
         private readonly IReport_DL _Report_DL;
@@ -143,9 +143,9 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID,  string AttendanceMonth)
+        public async Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth)
         {
-            var employeeDetailsFromDb = await _Report_DL.EpfReport(EstablishmentID,  AttendanceMonth);
+            var employeeDetailsFromDb = await _Report_DL.EpfReport(EstablishmentID, AttendanceMonth);
             var salaryEmployeeDetailsFieldDtos = _mapper.Map<List<SalaryReportFieldDto>>(employeeDetailsFromDb);
             return salaryEmployeeDetailsFieldDtos;
         }
@@ -307,6 +307,11 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
         {
             return await _Report_DL.GetEmployeeExtensionReportAsync();
+        }
+
+        public async Task<List<EmployeeExtensionReport>> GetMenPowerReport()
+        {
+            return await _Report_DL.GetMenPowerReportAsync();
         }
 
     }

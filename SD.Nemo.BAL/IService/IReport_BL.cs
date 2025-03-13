@@ -42,6 +42,8 @@ namespace SD.Nemo.BAL.IService
 
         List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
         Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
+        Task<List<EmployeeExtensionReport>> GetMenPowerReport();
+
 
 
 
