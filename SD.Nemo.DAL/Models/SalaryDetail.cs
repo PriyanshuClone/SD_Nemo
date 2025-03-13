@@ -15,6 +15,8 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("SalaryDetailId")]
         public Guid SalaryDetailId { get; set; }
+
+        [Column(TypeName = "decimal(18,6)")]
         public decimal Amount { get; set; }
 
         public Guid SalaryID { get; set; }

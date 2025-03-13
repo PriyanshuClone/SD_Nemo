@@ -895,7 +895,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal?>("CtcAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<DateTime>("EffectiveDate")
                         .HasColumnType("datetime2");
@@ -962,7 +962,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Value")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,6)");
 
                     b.HasKey("EmployeeCtcDetailId");
 
@@ -5982,7 +5982,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnName("SalaryDetailId");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
