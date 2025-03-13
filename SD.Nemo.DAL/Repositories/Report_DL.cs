@@ -302,7 +302,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
         {
-            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReports
+            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
                               select new EmployeeExtensionReport
                               {
                                   EmployeeId = e.EmployeeId,
@@ -319,7 +319,7 @@ namespace SD.Nemo.DAL.Repositories
                                   EmergencyContactNumber = e.EmergencyContactNumber,
                                   EmployeeBloodGroup = e.EmployeeBloodGroup,
                                   Email = e.Email,
-                                
+
                               }).ToListAsync();
 
             return data;
@@ -327,7 +327,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
         {
-            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReports
+            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
                               select new EmployeeExtensionReport
                               {
                                   EmployeeId = e.EmployeeId,
