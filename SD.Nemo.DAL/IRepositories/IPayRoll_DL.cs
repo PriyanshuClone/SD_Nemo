@@ -146,12 +146,16 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeCtc....................x...........................x................................x....................................x................................x
         
          Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc);
+
+        Task<List<EmployeeCtc>> CreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs);
+
         Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
         Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
         Task<List<EmployeeCtc>> EmployeeCtcCommanList();
+
 
         Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById);
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);
