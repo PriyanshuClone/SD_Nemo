@@ -727,7 +727,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EmployeeMiddleName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Group")
+                    b.Property<string>("GroupLeader")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("ManagerId")
@@ -2356,9 +2356,6 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid?>("ParentLocationId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("PinCode")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
