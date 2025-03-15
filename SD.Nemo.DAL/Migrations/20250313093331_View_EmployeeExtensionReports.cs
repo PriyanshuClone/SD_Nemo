@@ -55,7 +55,7 @@ namespace SD.Nemo.DAL.Migrations
               (SELECT TOP 1 EF.MemberName 
               FROM EmployeeFamilyDetailes EF
               WHERE EF.EmployeeId = E.EmployeeId
-              AND EF.MemberName = 'Father'
+              AND EF.MemberRelation = 'Father'
               AND EF.Status = 1) AS FatherName,
 
             (SELECT TOP 1 EFC.PrimaryMobileNo
