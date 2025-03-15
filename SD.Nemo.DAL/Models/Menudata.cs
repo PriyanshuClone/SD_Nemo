@@ -71,6 +71,10 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("d6769139-c09e-4284-9083-9f79740c118a"),"Contact","Contact","/employee/contactListReport", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
            CreateMenu( Guid.Parse("d7769139-c09e-4284-9083-9f79740c118a"),"Family","Family","/employee/familyDetailReport", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
            CreateMenu( Guid.Parse("d8769139-c09e-4284-9083-9f79740c118a"),"Nominee","Nominee","/employee/nomineeDetailReport", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
+           CreateMenu( Guid.Parse("d9769139-c09e-4284-9083-9f79740c118a"),"ExtensionReport","Extension","/payRoll/extensionReport", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
+           CreateMenu( Guid.Parse("d2769139-c09e-4284-9083-9f79740c118a"),"ManpowerReport","Manpower","/payRoll/manpowerReport", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
+
+
 
 
             //Loan
