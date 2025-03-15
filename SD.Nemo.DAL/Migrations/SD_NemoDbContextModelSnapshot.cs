@@ -3622,11 +3622,9 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeExtensionReport", b =>
                 {
                     b.Property<string>("CompanyBranchName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompanyName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("DateOfExit")
@@ -3636,25 +3634,27 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DepartmentName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DesignationName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmergencyContactNumber")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeBloodGroup")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeCode")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeDob")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeEsino")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("EmployeeId")
@@ -3667,10 +3667,22 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ExtensionNo")
-                        .HasColumnType("int");
+                    b.Property<string>("EmployeePanno")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FatherMobileNo")
+                    b.Property<string>("EmployeePfno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeQualification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeUanno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExperinceWithCurrentCompany")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExtensionNo")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FatherName")
@@ -3680,7 +3692,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GenderId")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GroupLeader")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ManagerCode")
@@ -3695,7 +3709,13 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("PersonalEmailId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PreviousExperience")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PrimaryMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProfessionaleQualification")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SeatingType")
@@ -3704,10 +3724,13 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SecondaryMobileNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TotalExperience")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("WorkPhoneNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.ToView("EmployeeExtensionReports", "dbo");
+                    b.ToView("EmployeeExtensionReport", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
@@ -4585,6 +4608,26 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("d9769139-c09e-4284-9083-9f79740c118a"),
+                            MenuDisplayName = "Extension",
+                            MenuName = "ExtensionReport",
+                            MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
+                            MenuPath = "/payRoll/extensionReport",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("d2769139-c09e-4284-9083-9f79740c118a"),
+                            MenuDisplayName = "Manpower",
+                            MenuName = "ManpowerReport",
+                            MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
+                            MenuPath = "/payRoll/manpowerReport",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("adc1ec46-6c68-410a-b198-a128ab856b31"),
                             MenuDisplayName = "Loan",
                             MenuName = "Loan",
@@ -5211,6 +5254,18 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("47488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("d8769139-c09e-4284-9083-9f79740c118a"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("47388b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("d9769139-c09e-4284-9083-9f79740c118a"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("47288b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("d2769139-c09e-4284-9083-9f79740c118a"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
