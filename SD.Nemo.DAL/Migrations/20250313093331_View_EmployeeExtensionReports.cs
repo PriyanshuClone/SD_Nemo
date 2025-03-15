@@ -125,13 +125,9 @@ namespace SD.Nemo.DAL.Migrations
         LEFT JOIN 
             EmployeeContactDetailes EC ON E.EmployeeId = EC.EmployeeId
         LEFT JOIN 
-             EmployeeStatutoryIdentityNos ES ON E.EmployeeId = EC.EmployeeId
-	    LEFT JOIN 
-            EmployeeEducationDetails EE ON E.EmployeeId = EC.EmployeeId
-	    LEFT JOIN 
-            PfPreviousEmployeeDetails PE ON E.EmployeeId = EC.EmployeeId
+             EmployeeStatutoryIdentityNos ES ON E.EmployeeId = ES.EmployeeId
         LEFT JOIN 
-            EmployeePersonalDetails EP ON E.EmployeeId = EC.EmployeeId;
+            EmployeePersonalDetails EP ON E.EmployeeId = EP.EmployeeId;
         ");
 
         }
