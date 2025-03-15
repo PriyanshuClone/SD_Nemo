@@ -308,6 +308,7 @@ namespace SD.Nemo.DAL.Repositories
                                   EmployeeId = e.EmployeeId,
                                   EmployeeName = e.EmployeeName,
                                   EmployeeCode = e.EmployeeCode,
+                                  CompanyBranchName = e.CompanyBranchName,
                                   DepartmentName = e.DepartmentName,
                                   DesignationName = e.DesignationName,
                                   FloorNumber = e.FloorNumber,
