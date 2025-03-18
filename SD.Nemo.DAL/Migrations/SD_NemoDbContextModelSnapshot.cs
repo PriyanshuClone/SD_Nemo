@@ -3818,8 +3818,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("MovementTime")
-                        .HasColumnType("datetime2");
+                    b.Property<long>("MovementTimeUnix")
+                        .HasColumnType("bigint")
+                        .HasColumnName("MovementTime");
 
                     b.Property<string>("MovementType")
                         .IsRequired()
