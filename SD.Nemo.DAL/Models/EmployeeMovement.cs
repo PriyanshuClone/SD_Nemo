@@ -31,9 +31,6 @@ namespace SD.Nemo.DAL.Models
 
         //[Required]
         //public DateTime MovementTime { get; set; }
-
-        ////private DateTime _movementTime;
-
         [NotMapped]
         public DateTime MovementTime
         {
