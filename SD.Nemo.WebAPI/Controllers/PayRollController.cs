@@ -687,6 +687,32 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpPost("CreateMultipleEmployeeCtc")]
+        public async Task<IActionResult> CreateMultipleEmployeeCtc([FromBody] List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
+        {
+            Log.Information("Entering CreateMultipleEmployeeCtc in Controller with Request: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
+
+            if (obj_EmployeeCtcCommanDtos == null || !ModelState.IsValid)
+                return BadRequest();
+
+       
+
+
+            var result = await _PayRoll_BL.CreateMultipleEmployeeCtc(obj_EmployeeCtcCommanDtos);
+
+            if (!result.IsSuccessfulEmployeeCtc)
+            {
+                Log.Error("Failed to create multiple Employee CTC records. Errors: {@Errors}", result.Errors);
+                return BadRequest(new EmployeeCtcResponseDto { Errors = result.Errors });
+            }
+
+            Log.Information("Successfully created multiple Employee CTC records.");
+            return StatusCode(200);
+        }
+
+
+
+
 
 
         [HttpGet("EmployeeCtcCommanList")]

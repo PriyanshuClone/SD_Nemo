@@ -23,6 +23,9 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
             _logger = logger;
         }
+
+
+
         public async Task<Company> CreateCompany(Company company)
         {
             _logger.LogInformation("CreateCompany in DAl start here...");

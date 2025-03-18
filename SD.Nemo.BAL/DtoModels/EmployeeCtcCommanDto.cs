@@ -14,6 +14,5 @@ namespace SD.Nemo.BAL.DtoModels
         public IEnumerable<EmployeeCtcDetailRequestDto> employeeCtcDetailRequestDtos { get; set; }
 
 
-
     }
 }

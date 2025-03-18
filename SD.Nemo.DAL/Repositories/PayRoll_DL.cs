@@ -820,9 +820,24 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.AddAsync(employeeCtc);
             await _SD_NemoDbContext.SaveChangesAsync();
             Log.Information("Exiting CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
-
             return employeeCtc;
         }
+
+
+
+
+        public async Task<List<EmployeeCtc>> CreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
+        {
+            Log.Information("Entering CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
+            await _SD_NemoDbContext.AddRangeAsync(employeeCtcs); 
+            await _SD_NemoDbContext.SaveChangesAsync();
+            Log.Information("Exiting CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
+            return employeeCtcs;
+        }
+
+
+
+
 
         public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
@@ -1155,6 +1170,7 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeId = e.EmployeeBasicDetail.EmployeeId,
                         EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
                         EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = string.IsNullOrWhiteSpace(e.EmployeeBasicDetail.EmployeeMiddleName) ? " " : e.EmployeeBasicDetail.EmployeeMiddleName, 
                         EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
                         Designation = new Designation
                         {
@@ -1170,11 +1186,9 @@ namespace SD.Nemo.DAL.Repositories
                                 Id = st.Id,
                                 TDSRegime = st.TDSRegime,
                                 EmployeePanno = st.EmployeePanno,
-
                             }).ToList()
                     },
-
-                   
+               
                     EmployeeCtcDetails = e.EmployeeCtcDetails
                         .Where(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
                         .Select(d => new EmployeeCtcDetail
@@ -1189,9 +1203,11 @@ namespace SD.Nemo.DAL.Repositories
                         }).ToList()
                 })
                 .ToListAsync();
-
             return result;
         }
+
+
+
 
 
 
@@ -1227,7 +1243,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return yearMonthList;
         }
-
 
         public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month)
         {
@@ -1269,6 +1284,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         public async Task<bool> UpdateEmployeeTds(List<UpdateEmployeeTdsDto> dtos)
         {
             using (var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync())
@@ -1277,11 +1293,9 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     var employeeCtcIds = dtos.Select(d => d.EmployeeCtcId).Distinct().ToList();
                     var employeeCtcDetailIds = dtos.Select(d => d.EmployeeCtcDetailId).Distinct().ToList();
-
                     var ctcDetails = await _SD_NemoDbContext.EmployeeCtcDetails
                         .Where(e => employeeCtcIds.Contains(e.EmployeeCtcId) && employeeCtcDetailIds.Contains(e.EmployeeCtcDetailId))
                         .ToListAsync();
-
                     foreach (var dto in dtos)
                     {
                         var ctcDetail = ctcDetails.FirstOrDefault(e => e.EmployeeCtcId == dto.EmployeeCtcId && e.EmployeeCtcDetailId == dto.EmployeeCtcDetailId);
@@ -1291,7 +1305,6 @@ namespace SD.Nemo.DAL.Repositories
 
                         }
                     }
-
                     var employeeIds = dtos.Select(d => d.EmployeeId).Distinct().ToList();
                     var statutoryIds = dtos.Select(d => d.EmployeeStatutoryIdentityNoId).Distinct().ToList();
 
@@ -1307,8 +1320,6 @@ namespace SD.Nemo.DAL.Repositories
                             statutoryIdentity.TDSRegime = dto.TdsRegime;
                         }
                     }
-
-
                     await _SD_NemoDbContext.SaveChangesAsync();
 
                     await transaction.CommitAsync();
