@@ -348,12 +348,77 @@ namespace SD.Nemo.DAL.Repositories
                                   ProfessionaleQualification = e.ProfessionaleQualification,
                                   PreviousExperience = e.PreviousExperience,
                                   ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
-                                  TotalExperience = e.TotalExperience,  
-                                  
+                                  TotalExperience = e.TotalExperience,
+
                               }).ToListAsync();
 
             return data;
         }
+
+
+        public async Task<List<PFAndESIReport>> GetEmployeePFReport()
+        {
+            var data = await (from e in _SD_NemoDbContext.PFAndESIReport
+                              select new PFAndESIReport
+                              {
+                                  SalaryId  = e.SalaryId,
+                                  EmployeeId = e.EmployeeId,
+                                  EmployeeCode = e.EmployeeCode,
+                                  EmployeeName = e.EmployeeName,
+                                  CompanyBranchName = e.CompanyBranchName,
+                                  DepartmentName = e.DepartmentName,
+                                  DesignationName =e.DesignationName,
+                                  EmployeeUanno = e.EmployeeUanno,
+                                  EmployeeEsino = e.EmployeeEsino,
+                                  EmployeePfno =e.EmployeePfno,
+                                  EmployeePanno = e.EmployeePanno,
+                                  SalaryMonth =e.SalaryMonth,
+                                  SalaryYear = e.SalaryYear,
+                                  BasicAmount =e.BasicAmount,
+                                  EmployeePF = e.EmployeerPF,
+                                  EmployeerPF = e.EmployeerPF,
+                                  EPS = e.EPS,
+                                  PFAdmin = e.PFAdmin,
+                                  EDLI = e.EDLI,
+                                  VPF = e.VPF,
+                                  TotalPFContribution = e.TotalPFContribution
+
+
+                              }).ToListAsync();
+
+            return data;
+        }
+
+
+        public async Task<List<PFAndESIReport>> GetESIReport()
+        {
+            var data = await (from e in _SD_NemoDbContext.PFAndESIReport
+                              select new PFAndESIReport
+                              {
+                                  SalaryId = e.SalaryId,
+                                  EmployeeId = e.EmployeeId,
+                                  EmployeeCode = e.EmployeeCode,
+                                  EmployeeName = e.EmployeeName,
+                                  CompanyBranchName = e.CompanyBranchName,
+                                  DepartmentName = e.DepartmentName,
+                                  DesignationName = e.DesignationName,
+                                  EmployeeUanno = e.EmployeeUanno,
+                                  EmployeeEsino = e.EmployeeEsino,
+                                  EmployeePfno = e.EmployeePfno,
+                                  EmployeePanno = e.EmployeePanno,
+                                  SalaryMonth = e.SalaryMonth,
+                                  SalaryYear = e.SalaryYear,
+                                  BasicAmount = e.BasicAmount,
+                                  EmployeeESI =e.EmployeeESI,
+                                  EmployeerESI = e.EmployeerESI,
+                                  TotalESIContribution = e.TotalESIContribution,
+
+                              }).ToListAsync();
+
+            return data;
+        }
+
+
 
     }
 

@@ -5733,6 +5733,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("PayHeadTemplateMappings", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.PFAndESIReport", b =>
+                {
+                    b.ToView("PFAndESIReport", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.PfPreviousEmployeeDetail", b =>
                 {
                     b.Property<Guid>("PfPreviousEmployeeDetailId")
