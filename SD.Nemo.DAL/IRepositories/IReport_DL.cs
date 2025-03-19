@@ -43,6 +43,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
         Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync();
+        Task<List<PFAndESIReport>> GetEmployeePFReport();
+        Task<List<PFAndESIReport>> GetESIReport();
 
 
 

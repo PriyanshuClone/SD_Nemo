@@ -314,5 +314,15 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetMenPowerReportAsync();
         }
 
+        public async Task<List<PFAndESIReport>> GetEmployeePFReport()
+        {
+            return await _Report_DL.GetEmployeePFReport();
+        }
+
+        public async Task<List<PFAndESIReport>> GetESIReport()
+        {
+            return await _Report_DL.GetESIReport();
+        }
+
     }
 }

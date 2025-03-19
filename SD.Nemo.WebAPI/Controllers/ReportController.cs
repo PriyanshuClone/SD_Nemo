@@ -38,7 +38,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-       
+
 
 
         [HttpGet("TableReportList")]
@@ -48,7 +48,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-       
+
 
         [HttpGet]
         [Route("GetAllTableColumns")]
@@ -115,7 +115,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("EpfReport")]
         public async Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth)
         {
-            return await _Report_BL.EpfReport(EstablishmentID,  AttendanceMonth);
+            return await _Report_BL.EpfReport(EstablishmentID, AttendanceMonth);
         }
 
 
@@ -168,6 +168,20 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetMenPowerReport()
         {
             var data = await _Report_BL.GetMenPowerReport();
+            return Ok(data);
+        }
+
+        [HttpGet("GetEmployeePFReport")]
+        public async Task<IActionResult> GetEmployeePFReport()
+        {
+            var data = await _Report_BL.GetEmployeePFReport();
+            return Ok(data);
+        }
+
+        [HttpGet("GetESIReport")]
+        public async Task<IActionResult> GetESIReport()
+        {
+            var data = await _Report_BL.GetESIReport();
             return Ok(data);
         }
 
