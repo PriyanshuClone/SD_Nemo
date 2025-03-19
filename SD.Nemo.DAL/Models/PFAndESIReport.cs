@@ -21,21 +21,21 @@ namespace SD.Nemo.DAL.Models
         public string? PAN { get; set; }
         public string? SalaryMonth { get; set; }
         public string? SalaryYear { get; set; }
-        public string? Basic_Amount { get; set; }
+        public decimal? Basic_Amount { get; set; }
 
-        public string? PF_EE_Amount { get; set; }
+        public decimal? PF_EE_Amount { get; set; }
 
-        public string? PF_ER_Amount { get; set; }
+        public decimal? PF_ER_Amount { get; set; }
 
-        public string? EPS_Amount { get; set; }
-        public string? PF_Admin { get; set; }
+        public decimal? EPS_Amount { get; set; }
+        public decimal? PF_Admin { get; set; }
 
-        public string? EDLI_Amount { get; set; }
-        public string? VPF_Amount { get; set; }
-        public string? TotalPFContribution { get; set; }
-        public string? ESI_EE { get; set; }
-        public string? ESI_ER { get; set; }
-        public string? TotalESIContribution { get; set; }
+        public decimal? EDLI_Amount { get; set; }
+        public decimal? VPF_Amount { get; set; }
+        public decimal? TotalPFContribution { get; set; }
+        public decimal? ESI_EE { get; set; }
+        public decimal? ESI_ER { get; set; }
+        public decimal? TotalESIContribution { get; set; }
 
 
 
