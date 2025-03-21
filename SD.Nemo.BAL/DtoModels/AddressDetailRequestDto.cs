@@ -15,7 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         [Required]
         public Guid EmployeeId { get; set; }
-      
+        public string? AddressType { get; set; }
+
         public string? AddressLine { get; set; }
         public string? PinCode { get; set; }
 
