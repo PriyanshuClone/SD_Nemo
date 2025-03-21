@@ -20,7 +20,8 @@ namespace SD.Nemo.DAL.Models
         public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-      
+        public string? AddressType { get; set; }
+
         public string? AddressLine { get; set; }
         public string? PinCode { get; set; }
 

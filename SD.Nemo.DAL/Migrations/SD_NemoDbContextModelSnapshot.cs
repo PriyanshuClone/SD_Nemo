@@ -2972,6 +2972,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("AddressLine")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("AddressType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid?>("CityId")
                         .IsRequired()
                         .HasColumnType("uniqueidentifier");
@@ -5735,6 +5738,78 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PFAndESIReport", b =>
                 {
+                    b.Property<decimal?>("Basic_Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BranchName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DepartmentName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DesignationName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("EDLI_Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("EPS_Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ESI")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("ESI_EE")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ESI_ER")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("EmployeeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PAN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PF")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PF_Admin")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PF_EE_Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PF_ER_Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("SalaryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SalaryMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SalaryYear")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TotalESIContribution")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TotalPFContribution")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UAN")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("VPF_Amount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.ToView("PFAndESIReport", "dbo");
                 });
 

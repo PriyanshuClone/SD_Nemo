@@ -16,6 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
         [Required]
         public Guid EmployeeId { get; set; }
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public string? AddressType { get; set; }
 
         public Guid? CountryId { get; set; }
 
