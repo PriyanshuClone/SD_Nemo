@@ -2440,6 +2440,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EligibilityMinSalaryLimit")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IncludeInSalarySlip")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("IsIncludeInCTC")
                         .HasColumnType("nvarchar(max)");
 
