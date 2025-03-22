@@ -39,7 +39,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteEmployeeLoanPayment(Guid guidEmployeeLoanPaymentId);
 
+        Task<EmployeeLoanPayment> EmployeeLoandueByID(Guid EmployeeLoanDueId);
 
+        //, Guid guidEmployeeLoanPaymentId
         //EmployeeLaonDue...................x............................x.............................x..................................x
 
         List<EmployeeLoanPayment> EmployeeLoanPaymnetList();

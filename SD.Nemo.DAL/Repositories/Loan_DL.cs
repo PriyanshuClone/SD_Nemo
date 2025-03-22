@@ -4,6 +4,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -181,7 +182,67 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-       
+        public async Task<EmployeeLoanPayment> EmployeeLoandueByID(Guid EmployeeLoanDueId)
+
+        {
+
+
+            var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
+
+                .AsNoTracking() 
+                .Where(x => x.EmployeeLoanDues.Any(d => d.EmployeeLoanDueId == EmployeeLoanDueId ))
+
+                .Select(x => new EmployeeLoanPayment
+
+                {
+
+                    EmployeeLoanPaymentId = x.EmployeeLoanPaymentId,
+
+                    EmployeeId = x.EmployeeId,
+
+                    Balance = x.Balance,
+
+                    EmployeeBasicDetail = x.EmployeeBasicDetail,
+
+                    Loan = x.Loan,
+
+                    EmployeeLoanDues = x.EmployeeLoanDues
+
+                        .Where(d => d.EmployeeLoanDueId == EmployeeLoanDueId )
+
+                        .Select(d => new EmployeeLoanDue
+
+                        {
+
+                            EmployeeLoanDueId = d.EmployeeLoanDueId,
+
+                            EmployeeLoanPayementId = d.EmployeeLoanPayementId,
+
+                            InstallmentAmountDue = d.InstallmentAmountDue,
+
+                            InterestAmountDue = d.InterestAmountDue,
+
+                            DueDate = d.DueDate,
+
+                            Remarks = d.Remarks
+
+                        })
+
+                        .ToList()
+
+                })
+
+                .FirstOrDefaultAsync();
+
+
+            return employeeLoanDue;
+
+        }
+
+
+
+
+
 
         ////EmployeeLoanRecoveryDto,.........................x...............x.....................x............................x.......x
 

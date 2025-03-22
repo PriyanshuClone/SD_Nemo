@@ -34,6 +34,8 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeLoanPaymentResponse> EmployeeLoanPaymentUpdate(EmployeeLoanPaymentDto UserForEmployeeLoanPayment);
 
         Task<bool> DeleteEmployeeLoanPayment(Guid guidEmployeeLoanPaymentId);
+
+        Task<EmployeeLoanPaymentFieldResponse> EmployeeLoandueByID(Guid EmployeeLoanDueId);
         //EmployeeloanDue................x....................x.....................x...........................x...........................x
 
 
