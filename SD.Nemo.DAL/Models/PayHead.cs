@@ -29,6 +29,8 @@ namespace SD_Nemo_API.Data
         public string? IsOverrideAtEmployeeLevel { get; set; }
         public string? PayHeadMaxSalaryAmountEmployee { get; set; }
 
+        public string? IncludeInSalarySlip { get; set; }
+
         public Guid PayHeadGroupId { get; set; }
 
         [ForeignKey(nameof(PayHeadGroupId))]

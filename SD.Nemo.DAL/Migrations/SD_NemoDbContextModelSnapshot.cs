@@ -2431,6 +2431,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EligibilityMinSalaryLimit")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IncludeInSalarySlip")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("IsIncludeInCTC")
                         .HasColumnType("nvarchar(max)");
 
@@ -3854,8 +3857,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("MovementTime")
-                        .HasColumnType("datetime2");
+                    b.Property<long>("MovementTimeUnix")
+                        .HasColumnType("bigint")
+                        .HasColumnName("MovementTime");
 
                     b.Property<string>("MovementType")
                         .IsRequired()
