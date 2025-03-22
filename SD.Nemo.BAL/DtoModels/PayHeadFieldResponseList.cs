@@ -33,6 +33,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string PayHeadMaxSalaryAmountAsPerCompany { get; set; } = null!;
 
         public string? IncludeInSalarySlip { get; set; }
+
         public string? IsOverrideAtEmployeeLevel { get; set; }
         public string? PayHeadMaxSalaryAmountEmployee { get; set; }
 
