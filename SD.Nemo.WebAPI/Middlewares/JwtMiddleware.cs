@@ -1,7 +1,9 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.AspNet.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL;
 using SD.Nemo.BAL.Utilities;
+using SD.Nemo.DAL.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 
@@ -17,7 +19,7 @@ namespace SD.Nemo.WebAPI.Middlewares
             _jwtOptions = jwtOptions.Value;
         }
 
-        public async Task Invoke(HttpContext context, IJwtUtils jwtUtils)
+        public async Task Invoke(HttpContext context, IJwtUtils jwtUtils, IUserProvider userProvider)
         {
             var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
             var userId = jwtUtils.ValidateToken(token);
@@ -33,6 +35,7 @@ namespace SD.Nemo.WebAPI.Middlewares
             {
                 // attach user to context on successful jwt validation
                 context.Items["UserEmail"] = userId;
+                userProvider.SetCurrentUser(userId);
             }
 
             await _next(context);

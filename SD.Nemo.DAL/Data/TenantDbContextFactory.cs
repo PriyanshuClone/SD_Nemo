@@ -10,11 +10,13 @@ namespace SD.Nemo.DAL.Data
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly string _connectionString;
         public readonly ITenantProvider _tenantProvider;
-        public TenantDbContextFactory(IHttpContextAccessor httpContextAccessor, IConfiguration configuration, ITenantProvider tenantProvider)
+        public readonly IUserProvider _userProvider;
+        public TenantDbContextFactory(IHttpContextAccessor httpContextAccessor, IConfiguration configuration, ITenantProvider tenantProvider, IUserProvider userProvider)
         {
+            _userProvider = userProvider;
+            _tenantProvider = tenantProvider;
             _httpContextAccessor = httpContextAccessor;
             _connectionString = configuration.GetConnectionString("SD_Nemo_DB_Connection");
-            _tenantProvider = tenantProvider;   
         }
 
         public SD_NemoDbContext CreateDbContext()
@@ -26,9 +28,9 @@ namespace SD.Nemo.DAL.Data
            // var userEmail = _httpContextAccessor.HttpContext?.Items["UserEmail"] as string ?? "anonymous@user.com";
 
             //var schema = _httpContextAccessor.HttpContext?.Items["TenantSchema"] as string ;
-            var userEmail = _httpContextAccessor.HttpContext?.Items["UserEmail"] as string ;
+           // var userEmail = _httpContextAccessor.HttpContext?.Items["UserEmail"] as string ;
 
-            var context = new SD_NemoDbContext(builder.Options, _tenantProvider, userEmail);
+            var context = new SD_NemoDbContext(builder.Options, _tenantProvider, _userProvider);
 
             builder.ReplaceService<IModelCacheKeyFactory, CustomModelCacheKeyFactory>(); // Ensure Model Caching Works
 

@@ -35,6 +35,7 @@ namespace SD.Nemo.WebAPI
            
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+            builder.Services.AddScoped<IUserProvider, UserProvider>();
             builder.Services.AddDbContextFactory<SD_NemoDbContext>((serviceProvider, options) =>
             {
                 options.UseSqlServer(connectionString);

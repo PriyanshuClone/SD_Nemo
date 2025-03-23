@@ -14,11 +14,14 @@ namespace SD.Nemo.DAL.Data
         private readonly string _currentUserEmail;
         public  readonly string __currentSchema;
         public readonly ITenantProvider _tenantProvider;
-        public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, ITenantProvider tenantProvider, string userEmail = "anonymous@user.com") : base(options)
+        public readonly IUserProvider _userProvider;
+        public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, ITenantProvider tenantProvider, IUserProvider userProvider) : base(options)
         {
-            _currentUserEmail = userEmail;
+            _userProvider = userProvider;
             _tenantProvider = tenantProvider;
-            __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+            _currentUserEmail = _userProvider.GetCurrentUser();
+           __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+
         }
         public DbSet<Employee> Employees { get; set; }
         public new DbSet<Role> Roles { get; set; }

@@ -19,7 +19,7 @@ namespace SD.Nemo.DAL.Data
 
             builder.UseSqlServer(connectionString);
 
-            return new SD_NemoDbContext(builder.Options, null, "");
+            return new SD_NemoDbContext(builder.Options, null, null);
         }
     }
 }
