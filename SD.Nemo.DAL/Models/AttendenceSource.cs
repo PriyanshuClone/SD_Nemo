@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class AttendenceSource
+    public class AttendenceSource : BaseClass
     {
         [Key]
         public Guid SourceID { get; set; }

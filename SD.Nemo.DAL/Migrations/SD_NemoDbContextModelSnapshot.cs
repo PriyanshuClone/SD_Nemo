@@ -17,6 +17,7 @@ namespace SD.Nemo.DAL.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("dbo")
                 .HasAnnotation("ProductVersion", "6.0.20")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
@@ -46,7 +47,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasDatabaseName("RoleNameIndex")
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("AspNetRoles", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -71,7 +72,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("RoleClaims", (string)null);
+                    b.ToTable("RoleClaims", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -96,7 +97,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("EmployeeClaims", (string)null);
+                    b.ToTable("EmployeeClaims", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
@@ -118,7 +119,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("EmployeeLogins", (string)null);
+                    b.ToTable("EmployeeLogins", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
@@ -133,7 +134,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
+                    b.ToTable("AspNetUserRoles", "dbo");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
@@ -152,7 +153,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
+                    b.ToTable("AspNetUserTokens", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
@@ -1081,7 +1082,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("EmployeeEsiDetails");
+                    b.ToTable("EmployeeEsiDetails", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
@@ -3076,7 +3077,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RegularizationTypeId");
 
-                    b.ToTable("AttendanceRegularizationRequests");
+                    b.ToTable("AttendanceRegularizationRequests", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
@@ -3085,10 +3086,24 @@ namespace SD.Nemo.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -3466,7 +3481,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("CompanyId");
 
-                    b.ToTable("CompanySetting");
+                    b.ToTable("CompanySetting", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Currency", b =>
@@ -4082,7 +4097,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RoleID");
 
-                    b.ToTable("EmployeeRoles", (string)null);
+                    b.ToTable("EmployeeRoles", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
@@ -4159,7 +4174,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("HolidayId");
 
-                    b.ToTable("HolidayMasters");
+                    b.ToTable("HolidayMasters", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
@@ -5885,7 +5900,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("RegularizationTypeId");
 
-                    b.ToTable("RegularizationTypeMasters");
+                    b.ToTable("RegularizationTypeMasters", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>

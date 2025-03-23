@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
+using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Repositories;
 
 namespace SD.Nemo.DAL.Data
 {
@@ -8,7 +10,7 @@ namespace SD.Nemo.DAL.Data
     {
         public SD_NemoDbContext CreateDbContext(string[] args)
         {
-            var schema = args.Length > 0 ? args[0] : "dbo"; // Default schema if none is provided
+            var schema = args?.Length > 0 ? args[0] : "dbo"; // Default schema if none is provided
 
             IConfigurationRoot configuration = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).
                 AddJsonFile(@Directory.GetCurrentDirectory() + "/../SD.Nemo.WebAPI/appsettings.json").Build();
@@ -19,7 +21,12 @@ namespace SD.Nemo.DAL.Data
 
             builder.UseSqlServer(connectionString);
 
-            return new SD_NemoDbContext(builder.Options, null, null);
+            ITenantProvider tenantProvider = new TenantProvider();
+            tenantProvider.SetCurrentTenant(schema);
+
+            IUserProvider? userService = new UserProvider();
+
+            return new SD_NemoDbContext(builder.Options, tenantProvider, userService);
         }
     }
 }
