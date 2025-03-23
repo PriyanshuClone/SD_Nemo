@@ -4,73 +4,59 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
     public class AccountService_DL : IAccountService_DL
     {
         private readonly UserManager<Employee> _userManager;
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly RoleManager<IdentityRole> _roleManager;
 
-        public AccountService_DL(UserManager<Employee> userManager, SD_NemoDbContext SD_NemoDbContext,
+        public AccountService_DL(UserManager<Employee> userManager, ITenantDbContextFactory dbContextFactory,
             RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _roleManager = roleManager;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<IdentityResult> Register(Employee tblEmployee, string Password)
         {
-           return await _userManager.CreateAsync(tblEmployee, Password);
+            using var _SD_NemoDbContext = GetDbContext();
+            return await _userManager.CreateAsync(tblEmployee, Password);
            
         }
-
         public async Task<Role> RoleByAdmin(string value)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.Roles
                         .FirstOrDefaultAsync(u => u.RoleName == value);
             return result;
         }
-
         public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeRole);
             _SD_NemoDbContext.SaveChanges();
             return employeeRole;
         }
-
-
-
         public async Task<Employee> getEmployeeByEmailAsync(string email)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             return await _userManager
                 .FindByEmailAsync(email);
 
         }
         public async Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             return await _userManager.CheckPasswordAsync(tblEmployee, Password);
         }
 
-       
-
-
-
-        //public async Task<EmployeeBasicDetail> getEmployeeBasicData(string Email)
-        //{
-        //    return await _SD_NemoDbContext.EmployeeBasicDetails
-        //        .Include(E => E.EmployeeContactDetails.Where(x => x.Email == Email));
-
-        //}
-
         public async Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Include(e =>e.EmployeePersonalDetails)
                  .Include(e => e.Company)
@@ -84,6 +70,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var menus = await _SD_NemoDbContext.EmployeeRoles
                 .Where(er => er.Email == email)
                 .SelectMany(er => er.Role.MenuRoleMappings)
@@ -101,16 +88,7 @@ namespace SD.Nemo.DAL.Repositories
                     MenuPath = data.Menu.MenuPath,
                     MenuParentId = data.Menu.MenuParentId,
                     RoleName = data.RoleName, // Add RoleName
-                    RoleDisplayName = data.RoleDisplayName, // Add RoleDisplayName
-                    //MenuParent = data.Menu.MenuParentId != null
-                    //    ? new TblRoleForlogin
-                    //    {
-                    //        MenuID = data.Menu.MenuParent.MenuID,
-                    //        MenuName = data.Menu.MenuParent.MenuName,
-                    //        MenuDisplayName = data.Menu.MenuParent.MenuDisplayName,
-                    //        MenuPath = data.Menu.MenuParent.MenuPath
-                    //    }
-                    //    : null
+                    RoleDisplayName = data.RoleDisplayName // Add RoleDisplayName               
                 })
                 .Distinct()
                 .ToListAsync();
@@ -118,36 +96,16 @@ namespace SD.Nemo.DAL.Repositories
             return menus;
         }
 
-
-
-
-        //public async Task<List<MenuMaster>> getEmployeeRoleandMenuData(string email)
-        //{
-        //    var result = await _SD_NemoDbContext.EmployeeRoles
-        //        .Where(er => er.Email == email)
-        //        .Include(er => er.Role.MenuRoleMappings) // Include MenuRoleMappings
-        //        .ThenInclude(mrm => mrm.MenuMaster)     // Include MenuMaster
-        //        .SelectMany(er => er.Role.MenuRoleMappings.Select(mrm => mrm.MenuMaster)) // Flatten menus
-        //        .Include(menu => menu.MenuParent)      // Include parent menus if they exist
-        //        .Distinct()
-        //        .ToListAsync();
-        //    return result;
-        //}
-
-
-       
-
-
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeContactDetail);
             _SD_NemoDbContext.SaveChanges();
             return employeeContactDetail;
         }
-
-
         public async Task<bool> AssignEmployeeRole(string email, string role)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var user = _SD_NemoDbContext.Employees.FirstOrDefault(x => x.Email.ToLower() == email.ToLower());
             if (user != null)
             {
@@ -161,27 +119,23 @@ namespace SD.Nemo.DAL.Repositories
                return  true;
             }
             return false;
-        }
-
-
-    
+        }    
          public async Task<Employee> GetUserByEmailAsync(string email)
          {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.Employees.FirstOrDefaultAsync(u => u.Email == email);
             return result;
          }
-
-
-
         public async Task AddUserAsync(Employee employee)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             await _SD_NemoDbContext.Employees.AddAsync(employee);
             await _SD_NemoDbContext.SaveChangesAsync();
         }
 
-
         public async Task UpdateUserAsync(Employee user)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var existingUser = await _SD_NemoDbContext.Employees
                                   .FirstOrDefaultAsync(u => u.Email == user.Email);
 
@@ -193,7 +147,6 @@ namespace SD.Nemo.DAL.Repositories
                 await _SD_NemoDbContext.SaveChangesAsync();
             }
         }
-
 
     }
 }

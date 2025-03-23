@@ -1,5 +1,4 @@
-namespace WebApi.Authorization;
-
+namespace SD.Nemo.BAL.Utilities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL;
@@ -10,35 +9,17 @@ using System.Text;
 
 public interface IJwtUtils
 {
-    //public string GenerateToken(TblEmployee user);
     public string? ValidateToken(string token);
 }
 
-public class JwtUtils : IJwtUtils
+public class JwtUtils_old : IJwtUtils
 {
     private readonly JwtOptions _jwtOptions;
 
-    public JwtUtils(IOptions<JwtOptions> jwtOptions) //IOptions<AppSettings> appSettings
+    public JwtUtils_old(IOptions<JwtOptions> jwtOptions) //IOptions<AppSettings> appSettings
     {
         _jwtOptions = jwtOptions.Value;
     }
-
-    //public string GenerateToken(TblEmployee user)
-    //{
-    //    generate token that is valid for 7 days
-
-    //   var tokenHandler = new JwtSecurityTokenHandler();
-    //   var key = Encoding.ASCII.GetBytes("SprintDigitechSecretKey");
-    //    var tokenDescriptor = new SecurityTokenDescriptor
-    //    {
-    //        Subject = new ClaimsIdentity(new[] { new Claim("email", user.Email.ToString()) }),
-    //        Expires = DateTime.UtcNow.AddDays(7),
-    //        SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-    //    };
-    //    var token = tokenHandler.CreateToken(tokenDescriptor);
-    //    return tokenHandler.WriteToken(token);
-    //}
-
     private string GenerateToken(Employee employee)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
@@ -77,8 +58,8 @@ public class JwtUtils : IJwtUtils
             {
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(key),
-                ValidateIssuer = true,
-                ValidateAudience = true,
+                ValidateIssuer = false,
+                ValidateAudience = false,
                 // set clockskew to zero so tokens expire exactly at token expiration time (instead of 5 minutes later)
                 ClockSkew = TimeSpan.Zero
             }, out SecurityToken validatedToken);

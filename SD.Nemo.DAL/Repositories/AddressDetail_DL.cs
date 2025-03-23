@@ -2,12 +2,6 @@
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
-using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -15,9 +9,9 @@ namespace SD.Nemo.DAL.Repositories
     {
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public AddressDetail_DL (SD_NemoDbContext SD_NemoDbContext)
+        public AddressDetail_DL (ITenantDbContextFactory tenantDbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _SD_NemoDbContext = tenantDbContextFactory.CreateDbContext();
         }
         public async Task<AddressDetail> CreateAddressDetail(AddressDetail tblAddressDetail)
         {
