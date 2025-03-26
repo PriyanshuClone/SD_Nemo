@@ -5756,6 +5756,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("EDLI_Amount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("EPF_Wages")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("EPS_Amount")
                         .HasColumnType("decimal(18,2)");
 
@@ -5776,6 +5779,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("EmployeeName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("MonthlySalaryAmount")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PAN")
                         .HasColumnType("nvarchar(max)");
