@@ -96,6 +96,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationProofs { get; set; }
         public DbSet<PfPreviousEmployeeDetail> PfPreviousEmployeeDetails { get; set; }
 
+        public DbSet<PFAndESIReport> PFAndESIReport { get; set; }
+
         public DbSet<EmployeeExtensionReport> EmployeeExtensionReport { get; set; }
         public DbSet<EmployeeReport> EmployeeReports { get; set; } // This will be mapped to the view
 
@@ -372,7 +374,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", "dbo");
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", "dbo");
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
 
