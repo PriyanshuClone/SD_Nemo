@@ -224,7 +224,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeLoandueByID")]
-
         public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoandueByID(Guid EmployeeLoanDueId)
         {
             var EmployeeLoanPaymentById = await _Loan_BL.EmployeeLoandueByID(EmployeeLoanDueId);
@@ -241,8 +240,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         ////EmployeeLoanRecovery...........x....................x.......................x...................x.................x
-
-
 
         [HttpPost("CreateEmployeeLoanRecovery")]
         public async Task<IActionResult> CreateEmployeeLoanRecovery([FromBody] EmployeeLoanRecoveryDto obj_EmployeeLoanRecoveryDto)
@@ -261,6 +258,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
 
         }
+
+
+
 
         [HttpGet("EmployeeLoanRecoveryDtoList")]
         public List<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryDtoList()

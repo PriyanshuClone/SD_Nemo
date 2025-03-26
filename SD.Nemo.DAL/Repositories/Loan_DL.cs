@@ -159,10 +159,13 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeeLoanPayments
                   .Include(Eb => Eb.EmployeeBasicDetail)
                   .Include(E => E.EmployeeLoanDues)
+                   //.ThenInclude(D => D.EmployeeLoanRecoveries)
                  .Include(L => L.Loan)
                  .ThenInclude(P => P.PayHead)
                   .Where(x => x.EmployeeId == EmployeeID).ToList();
         }
+
+
 
         public async Task<EmployeeLoanPayment> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId)
         {
@@ -185,7 +188,6 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeLoanPayment> EmployeeLoandueByID(Guid EmployeeLoanDueId)
 
         {
-
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
 
