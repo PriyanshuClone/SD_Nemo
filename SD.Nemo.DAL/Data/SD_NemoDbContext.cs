@@ -153,12 +153,12 @@ namespace SD.Nemo.DAL.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
 
-            builder.Entity<HolidayMaster>()
-           .Property(h => h.Date)
-           .HasConversion(
-               v => v.ToDateTime(TimeOnly.MinValue), 
-               v => DateOnly.FromDateTime(v)        
-           );
+           // builder.Entity<HolidayMaster>()
+           //.Property(h => h.Date)
+           //.HasConversion(
+           //v => v.ToDateTime(TimeOnly.MinValue),
+           //v => DateOnly.FromDateTime(v)
+           //);
 
        
 
