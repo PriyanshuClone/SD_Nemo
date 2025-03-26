@@ -24,6 +24,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? MonthlySalaryAmount { get; set; }
 
         public decimal? Basic_Amount { get; set; }
+        public decimal? NCP_Days { get; set; }
 
         public decimal? EPF_Wages { get; set; }
 
