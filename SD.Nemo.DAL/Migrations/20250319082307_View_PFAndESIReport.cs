@@ -28,7 +28,9 @@ SELECT
 	ES.EmployeeEsino AS ESI,
     S.Month As SalaryMonth,
 	S.SalaryYear As SalaryYear,
+    S.MonthlySalaryAmount,
  
+
 	(SELECT SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
@@ -36,6 +38,47 @@ SELECT
        AND PH.PayHeadName = 'Basic'
     ) AS Basic_Amount,
  
+
+
+    CASE 
+        WHEN 
+            (SELECT EPD.EmployeeContributionCalculate 
+             FROM EmployeePfDetails EPD 
+             WHERE EPD.EmployeeId = E.EmployeeId) = 'Full' 
+        THEN 
+            (SELECT SD.Amount 
+             FROM SalaryDetails SD
+             JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
+             WHERE SD.SalaryID = S.SalaryID 
+               AND PH.PayHeadName = 'Basic')
+        WHEN 
+            (SELECT EPD.EmployeeContributionCalculate 
+             FROM EmployeePfDetails EPD 
+             WHERE EPD.EmployeeId = E.EmployeeId) = 'Max'
+        THEN 
+            CASE 
+                WHEN 
+                    (SELECT SD.Amount 
+                     FROM SalaryDetails SD
+                     JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
+                     WHERE SD.SalaryID = S.SalaryID 
+                       AND PH.PayHeadName = 'Basic') > 15000 
+                THEN 15000
+                ELSE 
+                    (SELECT SD.Amount 
+                     FROM SalaryDetails SD
+                     JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
+                     WHERE SD.SalaryID = S.SalaryID 
+                       AND PH.PayHeadName = 'Basic')
+            END
+        ELSE NULL
+    END AS EPF_Wages,
+
+
+
+
+
+
 	(SELECT SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId

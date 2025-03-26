@@ -21,7 +21,11 @@ namespace SD.Nemo.DAL.Models
         public string? PAN { get; set; }
         public string? SalaryMonth { get; set; }
         public string? SalaryYear { get; set; }
+        public decimal? MonthlySalaryAmount { get; set; }
+
         public decimal? Basic_Amount { get; set; }
+
+        public decimal? EPF_Wages { get; set; }
 
         public decimal? PF_EE_Amount { get; set; }
 
