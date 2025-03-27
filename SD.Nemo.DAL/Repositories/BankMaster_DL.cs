@@ -14,15 +14,17 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class BankMaster_DL : IBankMaster_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<BankMaster_DL> _logger;
-        public BankMaster_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<BankMaster_DL> logger)
+        public BankMaster_DL(ITenantDbContextFactory dbContextFactory, ILogger<BankMaster_DL> logger)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _logger = logger;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<BankMaster> CreateBankMaster(BankMaster bankMaster)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("CreateBankMaster in DAl start here..");
             var result = await _SD_NemoDbContext.AddAsync(bankMaster);
             _SD_NemoDbContext.SaveChanges();
@@ -34,6 +36,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<BankMaster> BankMasterList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("BankMasterList in DAl start here..");
 
             var result = _SD_NemoDbContext;
@@ -48,6 +51,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BankMaster> BankMasterById(Guid BankMasterId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("BankMasterId in DAl start here..");
 
 
@@ -61,6 +65,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<BankMaster> UpdateBankMaster(BankMaster bank)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("UpdateBankMaster in DAl start here..");
 
             _SD_NemoDbContext.Entry(bank).State = EntityState.Modified;
@@ -73,6 +78,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteBankMaster(Guid BankMasterId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DeleteBankMaster in DAl start here..");
 
             var BankToDelet = await _SD_NemoDbContext.BankMasters.FirstOrDefaultAsync(x => x.BankMasterId == BankMasterId);

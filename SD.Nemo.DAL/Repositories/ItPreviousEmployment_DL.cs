@@ -13,14 +13,15 @@ namespace SD.Nemo.DAL.Repositories
     public class ItPreviousEmployment_DL : IItPreviousEmployment_DL
 
     {
-
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public ItPreviousEmployment_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public ItPreviousEmployment_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<ItPreviousEmployment> CreateItPreviousEmployment(ItPreviousEmployment itPreviousEmployment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(itPreviousEmployment);
             _SD_NemoDbContext.SaveChanges();
             return itPreviousEmployment;
@@ -28,6 +29,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItPreviousEmployment> ItPreviousEmploymentList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ItPreviousEmployments.Include(U => U.UtilityFinancialYear).ToList();
         }
@@ -35,6 +37,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItPreviousEmployment> ItPreviousEmploymentListByEmployeeId(Guid EmployeeId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var itPreviousEmployment = _SD_NemoDbContext.ItPreviousEmployments.Include(U => U.UtilityFinancialYear).Where(x => x.EmployeeId == EmployeeId).ToList();
             return itPreviousEmployment;
         }
@@ -42,7 +45,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<ItPreviousEmployment> ItPreviousEmploymentById(Guid guidItPreviousEmployment)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var itPreviousEmployment = await _SD_NemoDbContext.ItPreviousEmployments.Include(U => U.UtilityFinancialYear).FirstOrDefaultAsync(x => x.Id == guidItPreviousEmployment);
 
             return itPreviousEmployment;
@@ -50,6 +53,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<ItPreviousEmployment> ItPreviousEmploymentUpdate(ItPreviousEmployment itPreviousEmployment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(itPreviousEmployment).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return itPreviousEmployment;
@@ -57,6 +61,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteItPreviousEmployment(Guid guidItPreviousEmployment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var itPreviousEmploymentToDelet = await _SD_NemoDbContext.ItPreviousEmployments.FirstOrDefaultAsync(x => x.Id == guidItPreviousEmployment);
             var result = _SD_NemoDbContext.ItPreviousEmployments.Remove(itPreviousEmploymentToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

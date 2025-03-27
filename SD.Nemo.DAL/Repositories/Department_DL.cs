@@ -13,17 +13,18 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Department_DL : IDepartment_DL
     {
-
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<Department_DL> _logger;
-        public Department_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<Department_DL> logger)
+        public Department_DL(ITenantDbContextFactory dbContextFactory, ILogger<Department_DL> logger)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _logger = logger;
 
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<Department> CreateDepartment(Department department)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("CreateDepartment  in DAL start here..");
             var result = await _SD_NemoDbContext.AddAsync(department);
             _SD_NemoDbContext.SaveChanges();
@@ -34,6 +35,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Department> DepartmentList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DepartmentList  in DAL start here..");
 
             var result = _SD_NemoDbContext;
@@ -46,7 +48,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Department> DepartmentById(Guid guidDepartmentById)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DepartmentById  in DAL start here..");
             var department = await _SD_NemoDbContext.Departments.FindAsync(guidDepartmentById);
 
@@ -57,6 +59,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Department> DepartmentUpdate(Department department)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DepartmentUpdate  in DAL start here..");
 
             _SD_NemoDbContext.Entry(department).State = EntityState.Modified;
@@ -69,6 +72,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteDepartment(Guid guidDepartmentById)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DeleteDepartment  in DAL start here..");
 
             var DepartmentToDelet = await _SD_NemoDbContext.Departments.FirstOrDefaultAsync(x => x.DepartmentId == guidDepartmentById);

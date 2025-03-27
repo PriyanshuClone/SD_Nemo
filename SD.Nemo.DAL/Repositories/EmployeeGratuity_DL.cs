@@ -14,13 +14,15 @@ namespace SD.Nemo.DAL.Repositories
     public class EmployeeGratuity_DL : IEmployeeGratuity_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public EmployeeGratuity_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public EmployeeGratuity_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<EmployeeGratuity> CreateEmployeeGratuity(EmployeeGratuity employeeGratuity)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeGratuity);
             _SD_NemoDbContext.SaveChanges();
             return employeeGratuity;
@@ -28,13 +30,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeGratuity> EmployeeGratuityList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeGratuities.ToList();
         }
 
         public async Task<EmployeeGratuity> EmployeeGratuityById(Guid guidEmployeeGratuityId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeGratuity = await _SD_NemoDbContext.EmployeeGratuities.FindAsync(guidEmployeeGratuityId);
           
             return employeeGratuity;
@@ -42,6 +45,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<EmployeeGratuity> EmployeeGratuityUpdate(EmployeeGratuity employeeGratuity)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeGratuity).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeGratuity;
@@ -49,6 +53,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeGratuity(Guid guidEmployeeGratuityId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var EmployeeGratuityToDelet = await _SD_NemoDbContext.EmployeeGratuities.FirstOrDefaultAsync(x => x.Id == guidEmployeeGratuityId);
             var result = _SD_NemoDbContext.EmployeeGratuities.Remove(EmployeeGratuityToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

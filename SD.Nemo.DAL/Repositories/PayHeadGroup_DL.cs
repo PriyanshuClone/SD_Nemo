@@ -12,13 +12,15 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class PayHeadGroup_DL: IPayHeadGroup_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public PayHeadGroup_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public PayHeadGroup_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<PayHeadGroup> CreatePayheadGroupComman(PayHeadGroup payHeadGroup)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(payHeadGroup);
             _SD_NemoDbContext.SaveChanges();
             return payHeadGroup;

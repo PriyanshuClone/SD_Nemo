@@ -13,86 +13,23 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class BonusRule_DL : IBonusRule_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public BonusRule_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public BonusRule_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<BonusRule> CreateBonusRule(BonusRule employeeGratuity)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeGratuity);
             _SD_NemoDbContext.SaveChanges();
             return employeeGratuity;
         }
 
-        //public List<BonusRule> BonusRuleList()
-        //{
-
-        //    var result = _SD_NemoDbContext;
-        //    return result.BonusRules
-        //         .Include(B => B.CompanyBranch)
-        //        .Include(D => D.Designation)
-        //        .Include(d => d.Department)
-        //        .Include(w => w.MinimumWagesCategory)
-        //        .ToList();
-
-
-        //    // First Case-------------------------------------------------------------------------
-
-        //    //var result = _SD_NemoDbContext.BonusRules.Select(br => new BonusRule
-        //    //{
-        //    //    Id = br.Id,
-        //    //    BonusRuleLimit = br.BonusRuleLimit,
-        //    //    CompanyBranchID = br.CompanyBranchID,
-        //    //    CompanyBranch = br.CompanyBranch,
-        //    //    MinimumWagesCategoryId = br.MinimumWagesCategoryId,
-        //    //    MinimumWagesCategory = br.MinimumWagesCategory,
-        //    //    DepartmentId = br.DepartmentId,
-        //    //    Department = br.Department,
-        //    //    DesignationId = br.DesignationId,
-        //    //    Designation = br.Designation,
-        //    //    Status = br.Status
-        //    //}).ToList();
-
-        //    // Second Case-------------------------------------------------------------------------
-
-
-        //    //var result = _SD_NemoDbContext.BonusRules
-        //    //            .AsNoTracking() // Disable tracking for better performance
-        //    // .Select(br => new BonusRule
-        //    // {
-        //    //          Id = br.Id,
-        //    //          BonusRuleLimit = br.BonusRuleLimit,
-        //    //          CompanyBranchID = br.CompanyBranchID,
-        //    //          CompanyBranch = br.CompanyBranch != null ? new CompanyBranch
-        //    //          {
-        //    //                   // Map required properties here, handling null values if necessary
-        //    //                   // Example: CompanyBranchName = br.CompanyBranch?.CompanyBranchName
-        //    //          } : null,
-        //    //          MinimumWagesCategoryId = br.MinimumWagesCategoryId,
-        //    //          MinimumWagesCategory = br.MinimumWagesCategory != null ? new MinimumWagesCategory
-        //    //          {
-        //    //                  // Map required properties
-        //    //          } : null,
-        //    //         DepartmentId = br.DepartmentId,
-        //    //         Department = br.Department != null ? new Department
-        //    //         {
-        //    //                // Map required properties
-        //    //         } : null,
-        //    //          DesignationId = br.DesignationId,
-        //    //         Designation = br.Designation != null ? new Designation
-        //    //         {
-        //    //                // Map required properties
-        //    //         } : null,
-        //    //         Status = br.Status
-        //    // }).ToList();
-
-        //    // return result;
-
-        //}
-
         public List<BonusRule> BonusRuleList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = (from br in _SD_NemoDbContext.BonusRules
 
                           join cb in _SD_NemoDbContext.CompanyBranches
@@ -169,6 +106,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BonusRule> BonusRuleById(Guid guidBonusRuleId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await (from br in _SD_NemoDbContext.BonusRules
 
                                 join cb in _SD_NemoDbContext.CompanyBranches
@@ -241,29 +179,9 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-
-
-
-
-
-
-        //public async Task<BonusRule> BonusRuleById(Guid guidBonusRuleId)
-        //{
-
-        //    var bonusRule = await _SD_NemoDbContext.BonusRules
-        //        .Include(B => B.CompanyBranch)
-        //        .Include(D => D.Designation).Include(d => d.Department)
-        //        .Include(w => w.MinimumWagesCategory)
-        //    .FirstOrDefaultAsync(x => x.Id == guidBonusRuleId);
-        //    return bonusRule;
-
-        //}
-
-
-
         public List<BonusRule> BonusRuleCommanById(Guid guidBonusRuleId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             return _SD_NemoDbContext.BonusRules.Where(x => x.Id == guidBonusRuleId)
                  .AsNoTracking()
                    .Include(B => B.CompanyBranch)
@@ -275,6 +193,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BonusRule> BonusRuleUpdate(BonusRule bonusRule)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(bonusRule).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return bonusRule;
@@ -282,6 +201,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteBonusRule(Guid guidBonusRuleId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var bonusRuleToDelet = await _SD_NemoDbContext.BonusRules.FirstOrDefaultAsync(x => x.Id == guidBonusRuleId);
             var result = _SD_NemoDbContext.BonusRules.Remove(bonusRuleToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

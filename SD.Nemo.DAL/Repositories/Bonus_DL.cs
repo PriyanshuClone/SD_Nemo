@@ -13,13 +13,15 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Bonus_DL : IBonus_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public Bonus_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public Bonus_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<BonusParameter> CreateBonusParameter(BonusParameter bonusParameter)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(bonusParameter);
             _SD_NemoDbContext.SaveChanges();
             return bonusParameter;
@@ -27,6 +29,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<BonusParameter> BonusParameterList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.BonusParameters
                 .ToList();
@@ -34,7 +37,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BonusParameter> BonusParameterById(Guid guidBonusParameterId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var bonus = await _SD_NemoDbContext.BonusParameters
                                .FirstOrDefaultAsync(x => x.BonusParameterId == guidBonusParameterId);
             return bonus;
@@ -42,6 +45,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<BonusParameter> BonusParameterUpdate(BonusParameter bonusParameter)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(bonusParameter).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return bonusParameter;
@@ -49,6 +53,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteBonusParameter(Guid guidBonusParameterId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var bonusToDelet = await _SD_NemoDbContext.BonusParameters.FirstOrDefaultAsync(x => x.BonusParameterId == guidBonusParameterId);
             var result = _SD_NemoDbContext.BonusParameters.Remove(bonusToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -69,6 +74,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeEligibiltyDetail> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetail employeeEligibiltyDetail)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeEligibiltyDetail);
             _SD_NemoDbContext.SaveChanges();
             return employeeEligibiltyDetail;
@@ -80,6 +86,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeEligibiltyDetails.Include(B => B.EmployeeBasicDetail).Include(F=>F.utilityFinancialYear)
                 .ToList();
@@ -87,7 +94,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var bonus = await _SD_NemoDbContext.EmployeeEligibiltyDetails.FindAsync(BonusEligibiltyDetailId);
 
             return bonus;
@@ -95,6 +102,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetail employeeEligibiltyDetail)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeEligibiltyDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeEligibiltyDetail;
@@ -102,244 +110,17 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var bonusToDelet = await _SD_NemoDbContext.EmployeeEligibiltyDetails.FirstOrDefaultAsync(x => x.EmployeeEligibiltyDetailId == BonusEligibiltyDetailId);
             var result = _SD_NemoDbContext.EmployeeEligibiltyDetails.Remove(bonusToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
-
-
-
-
-
-        //GetEmployeeDetails Standard code case check 1 --------------------------x----------------------------x------------------------x------------------------------------x
-
-
-        //public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
-        //{
-        //    var totalAttendanceDays = await _SD_NemoDbContext.EmployeeAttendances
-        //        .Where(ea => ea.EmployeeId == employeeId &&
-        //                     (ea.AttendanceYear + "-" + ea.AttendanceMonth)
-        //                        .CompareTo($"{startYear}-{startMonth:D2}") >= 0 &&
-        //                     (ea.AttendanceYear + "-" + ea.AttendanceMonth)
-        //                        .CompareTo($"{endYear}-{endMonth:D2}") <= 0)
-        //        .SumAsync(ea => ea.TotalDaysPayable);
-
-        //    var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
-        //        .Include(ecd => ecd.PayHead)
-        //        .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
-        //                      ecd.PayHead.PayHeadName == "basic")
-        //        .Select(ecd => ecd.Value)
-        //        .FirstOrDefaultAsync();
-
-        //    var employee = await _SD_NemoDbContext.EmployeeBasicDetails
-        //        .Include(e => e.Department)
-        //        .Include(e => e.Designation)
-        //        .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
-
-        //    if (employee == null)
-        //    {
-        //        return null; // Or handle error.
-        //    }
-
-        //    return new EmployeeDetailsResponseModelDto
-        //    {
-        //        EmployeeId = employee.EmployeeId,
-        //        EmployeeCode = employee.EmployeeCode,
-        //        EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
-        //        DepartmentName = employee.Department?.DepartmentName,
-        //        DesignationName = employee.Designation?.DesignationName,
-        //        TotalAttendanceDays = (int)totalAttendanceDays,
-        //        FixedSalary = fixedSalary
-        //    };
-        //}
-
-        //GetEmployeeDetails Standard code case check 2 --------------------------x----------------------------x------------------------x------------------------------------x
-
-        //public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
-        //{
-        //    // Month-to-number mapping
-        //    var monthToNumber = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
-        //    {
-        //           { "January", 1 }, { "February", 2 }, { "March", 3 }, { "April", 4 },
-        //           { "May", 5 }, { "June", 6 }, { "July", 7 }, { "August", 8 },
-        //           { "September", 9 }, { "October", 10 }, { "November", 11 }, { "December", 12 }
-        //    };
-
-        //    // Fetch attendance data and filter using year and month ranges
-        //    var totalAttendanceDays = await _SD_NemoDbContext.EmployeeAttendances
-        //        .Where(ea => ea.EmployeeId == employeeId &&
-        //                     ea.AttendanceYear != null &&
-        //                     monthToNumber.ContainsKey(ea.AttendanceMonth) &&
-        //                     (
-        //                         // Convert AttendanceYear and AttendanceMonth to a comparable date format
-        //                         (Convert.ToInt32(ea.AttendanceYear) > startYear ||
-        //                          (Convert.ToInt32(ea.AttendanceYear) == startYear &&
-        //                           monthToNumber[ea.AttendanceMonth] >= startMonth)) &&
-        //                         (Convert.ToInt32(ea.AttendanceYear) < endYear ||
-        //                          (Convert.ToInt32(ea.AttendanceYear) == endYear &&
-        //                           monthToNumber[ea.AttendanceMonth] <= endMonth))
-        //                     ))
-        //        .SumAsync(ea => ea.TotalDaysPayable);
-
-        //    // Fetch "basic" salary for the employee
-        //    var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
-        //        .Include(ecd => ecd.PayHead)
-        //        .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
-        //                      ecd.PayHead.PayHeadName == "basic")
-        //        .Select(ecd => ecd.Value)
-        //        .FirstOrDefaultAsync();
-
-        //    // Fetch basic employee details
-        //    var employee = await _SD_NemoDbContext.EmployeeBasicDetails
-        //        .Include(e => e.Department)
-        //        .Include(e => e.Designation)
-        //        .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
-
-        //    if (employee == null)
-        //    {
-        //        return null; // Or handle the error
-        //    }
-
-        //    return new EmployeeDetailsResponseModelDto
-        //    {
-        //        EmployeeId = employee.EmployeeId,
-        //        EmployeeCode = employee.EmployeeCode,
-        //        EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
-        //        DepartmentName = employee.Department?.DepartmentName,
-        //        DesignationName = employee.Designation?.DesignationName,
-        //        TotalAttendanceDays = (int)totalAttendanceDays,
-        //        FixedSalary = fixedSalary
-        //    };
-        //}
-
-        //GetEmployeeDetails Standard code case check 3 --------------------------x----------------------------x------------------------x------------------------------------x
-
-
-        //    public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
-        //    {
-        //        // Month-to-number mapping
-        //        var monthToNumber = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
-        //{
-        //    { "January", 1 }, { "February", 2 }, { "March", 3 }, { "April", 4 },
-        //    { "May", 5 }, { "June", 6 }, { "July", 7 }, { "August", 8 },
-        //    { "September", 9 }, { "October", 10 }, { "November", 11 }, { "December", 12 }
-        //};
-
-        //        // Fetch data from the database and filter in-memory
-        //        var attendanceRecords = await _SD_NemoDbContext.EmployeeAttendances
-        //            .Where(ea => ea.EmployeeId == employeeId && ea.AttendanceYear != null && monthToNumber.ContainsKey(ea.AttendanceMonth))
-        //            .AsNoTracking()
-        //            .ToListAsync();
-
-        //        var filteredAttendance = attendanceRecords
-        //            .Where(ea =>
-        //            {
-        //                int year = Convert.ToInt32(ea.AttendanceYear);
-        //                int month = monthToNumber[ea.AttendanceMonth];
-
-        //                return (year > startYear || (year == startYear && month >= startMonth)) &&
-        //                       (year < endYear || (year == endYear && month <= endMonth));
-        //            })
-        //            .Sum(ea => ea.TotalDaysPayable);
-
-        //        // Fetch "basic" salary for the employee
-        //        var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
-        //            .Include(ecd => ecd.PayHead)
-        //            .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
-        //                          ecd.PayHead.PayHeadName == "basic")
-        //            .Select(ecd => ecd.Value)
-        //            .FirstOrDefaultAsync();
-
-        //        // Fetch basic employee details
-        //        var employee = await _SD_NemoDbContext.EmployeeBasicDetails
-        //            .Include(e => e.Department)
-        //            .Include(e => e.Designation)
-        //            .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
-
-        //        if (employee == null)
-        //        {
-        //            return null; // Or handle the error
-        //        }
-
-        //        return new EmployeeDetailsResponseModelDto
-        //        {
-        //            EmployeeId = employee.EmployeeId,
-        //            EmployeeCode = employee.EmployeeCode,
-        //            EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
-        //            DepartmentName = employee.Department?.DepartmentName,
-        //            DesignationName = employee.Designation?.DesignationName,
-        //            TotalAttendanceDays = (int)filteredAttendance,
-        //            FixedSalary = fixedSalary
-        //        };
-        //    }
-
-        //GetEmployeeDetails Standard code case check 4 --------------------------x----------------------------x------------------------x------------------------------------x
-
-        //    public async Task<EmployeeDetailsResponseModelDto> GetEmployeeDetails(Guid employeeId, int startYear, int startMonth, int endYear, int endMonth)
-        //    {
-        //        // Define a mapping of month names to numbers
-        //        var months = new[]
-        //        {
-        //    "January", "February", "March", "April", "May", "June",
-        //    "July", "August", "September", "October", "November", "December"
-        //};
-
-        //        // Fetch records from the database
-        //        var attendanceRecords = await _SD_NemoDbContext.EmployeeAttendances
-        //            .Where(ea => ea.EmployeeId == employeeId && ea.AttendanceYear != null && months.Contains(ea.AttendanceMonth))
-        //            .AsNoTracking()
-        //            .ToListAsync();
-
-        //        // Filter the records in-memory
-        //        var filteredAttendance = attendanceRecords
-        //            .Where(ea =>
-        //            {
-        //                // Convert AttendanceYear and AttendanceMonth to integers
-        //                int year = int.TryParse(ea.AttendanceYear, out var y) ? y : 0;
-        //                int month = Array.IndexOf(months, ea.AttendanceMonth) + 1;
-
-        //                // Apply the date range filtering
-        //                return (year > startYear || (year == startYear && month >= startMonth)) &&
-        //                       (year < endYear || (year == endYear && month <= endMonth));
-        //            })
-        //            .Sum(ea => ea.TotalDaysPayable);
-
-        //        // Fetch "basic" salary for the employee
-        //        var fixedSalary = await _SD_NemoDbContext.EmployeeCtcDetails
-        //            .Include(ecd => ecd.PayHead)
-        //            .Where(ecd => ecd.EmployeeCtc.EmployeeId == employeeId &&
-        //                          ecd.PayHead.PayHeadName == "basic")
-        //            .Select(ecd => ecd.Value)
-        //            .FirstOrDefaultAsync();
-
-        //        // Fetch basic employee details
-        //        var employee = await _SD_NemoDbContext.EmployeeBasicDetails
-        //            .Include(e => e.Department)
-        //            .Include(e => e.Designation)
-        //            .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
-
-        //        if (employee == null)
-        //        {
-        //            return null; // Or handle the error
-        //        }
-
-        //        return new EmployeeDetailsResponseModelDto
-        //        {
-        //            EmployeeId = employee.EmployeeId,
-        //            EmployeeCode = employee.EmployeeCode,
-        //            EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Trim(),
-        //            DepartmentName = employee.Department?.DepartmentName,
-        //            DesignationName = employee.Designation?.DesignationName,
-        //            TotalAttendanceDays = (int)filteredAttendance,
-        //            FixedSalary = fixedSalary
-        //        };
-        //    }
-
         //GetEmployeeDetails Standard code case check 5 --------------------------x----------------------------x------------------------x------------------------------------x
         public async Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
 
         {
+            using var _SD_NemoDbContext = GetDbContext();
             // Define a mapping of month names to numbers
             var months = new[]
             {
@@ -422,6 +203,7 @@ namespace SD.Nemo.DAL.Repositories
         //BonusRuleList--------------------------------------------------------------------------------------------------------------------------------------------------------------
         public List<BonusRule> BonusRuleList(Guid companyBranchId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = (from br in _SD_NemoDbContext.BonusRules
 
                           join cb in _SD_NemoDbContext.CompanyBranches
@@ -489,6 +271,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeEligibiltyDetail>> CreateBonusEmployeeEligibiltyBulk(List<EmployeeEligibiltyDetail> employeeEligibiltyDetails)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             foreach (var Data in employeeEligibiltyDetails)
             {
                 var result = await _SD_NemoDbContext.AddAsync(Data);
@@ -501,6 +284,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public UtilityFinancialYear GetFinancialYearById(Guid financialYearId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             // Retrieve the financial year from the database
             return _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefault(fy => fy.UtilityFinancialYearId == financialYearId);
         }
@@ -508,6 +292,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<(int Year, int Month)> GetYearMonthRange(string startingYearMonth, string endingYearMonth)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var startParts = startingYearMonth.Split('-');
             int startYear = int.Parse(startParts[0]);
             int startMonth = int.Parse(startParts[1]);
@@ -539,6 +324,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var months = new[]
             {
         "January", "February", "March", "April", "May", "June",
@@ -586,7 +372,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
         {
-           
+            using var _SD_NemoDbContext = GetDbContext();
             return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
                 .AsNoTracking()
                   .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
@@ -599,6 +385,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailDynamicSalary(Guid employeeId, int year, int month)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var months = new[]
             {
         "January", "February", "March", "April", "May", "June",
@@ -647,6 +434,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var bonus = await _SD_NemoDbContext.MinimumWages
                 .FirstOrDefaultAsync(x => x.LocationId == LocationId);
 
@@ -657,6 +445,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task AddBonusCalculationAsync(BonusCalculation bonusCalculation)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             await _SD_NemoDbContext.BonusCalculations.AddAsync(bonusCalculation);
             await _SD_NemoDbContext.SaveChangesAsync();
         }

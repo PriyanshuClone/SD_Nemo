@@ -12,27 +12,30 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class CompanySettingDAL : ICompanySettingDAL
     {
-        private readonly SD_NemoDbContext _context;
+        private readonly ITenantDbContextFactory _context;
 
-        public CompanySettingDAL(SD_NemoDbContext context)
+        public CompanySettingDAL(ITenantDbContextFactory dbContextFactory)
         {
-            _context = context; 
+            _context = dbContextFactory;
         }
-
+        private SD_NemoDbContext GetDbContext() => _context.CreateDbContext();
 
         public async Task<List<CompanySettings>> GetAllCompanySettingsAsync()
         {
+            using var _context = GetDbContext();
             return await _context.CompanySetting.ToListAsync();
         }
 
         public async Task<CompanySettings> GetCompanySettingsByIdAsync(Guid CompanySettingsId)
         {
+            using var _context = GetDbContext();
             return await _context.CompanySetting.FindAsync(CompanySettingsId);
         }
 
 
         public async Task<List<CompanySettings>> GetCompanySettingsByCompanyIdAsync(Guid companyId)
         {
+            using var _context = GetDbContext();
             return await _context.CompanySetting
                 .Where(cs => cs.CompanyId == companyId)
                 .ToListAsync();
@@ -40,6 +43,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> InsertCompanySettingsAsync(CompanySettings settings)
         {
+            using var _context = GetDbContext();
             try
             {
                 settings.CreatedAt = DateTime.UtcNow;
@@ -55,6 +59,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> UpdateCompanySettingsAsync(CompanySettings settings)
         {
+            using var _context = GetDbContext();
             try
             {
                 var existingSettings = await _context.CompanySetting.FindAsync(settings.CompanySettingsId);
@@ -79,6 +84,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompanySettingsAsync(Guid CompanySettingsId)
         {
+            using var _context = GetDbContext();
             try
             {
                 var settings = await _context.CompanySetting.FindAsync(CompanySettingsId);

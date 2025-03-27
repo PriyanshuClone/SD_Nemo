@@ -12,13 +12,15 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class UtilityFinancialYear_DL: IUtilityFinancialYear_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public UtilityFinancialYear_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public UtilityFinancialYear_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<UtilityFinancialYear> CreateUtilityFinancialYear(UtilityFinancialYear utilityFinancialYear)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(utilityFinancialYear);
             _SD_NemoDbContext.SaveChanges();
             return utilityFinancialYear;
@@ -26,13 +28,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<UtilityFinancialYear> UtilityFinancialYeartList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.UtilityFinancialYears.ToList();
         }
 
         public async Task<UtilityFinancialYear> UtilityFinancialYearById(Guid guidutilityFinancialYear)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var utilityFinancialYear = await _SD_NemoDbContext.UtilityFinancialYears.FindAsync(guidutilityFinancialYear);
 
             return utilityFinancialYear;
@@ -40,6 +43,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<UtilityFinancialYear> UtilityFinancialYearUpdate(UtilityFinancialYear utilityFinancialYear)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(utilityFinancialYear).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return utilityFinancialYear;
@@ -47,6 +51,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteUtilityFinancialYear(Guid guidutilityFinancialYear)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var DeleteUtilityFinancialYearToDelet = await _SD_NemoDbContext.UtilityFinancialYears.FirstOrDefaultAsync(x => x.UtilityFinancialYearId == guidutilityFinancialYear);
             var result = _SD_NemoDbContext.UtilityFinancialYears.Remove(DeleteUtilityFinancialYearToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

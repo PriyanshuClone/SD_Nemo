@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using SD.Nemo.DAL.Models;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class TblUtilityFinancialYear
+    public partial class TblUtilityFinancialYear: BaseClass
     {
         //public TblUtilityFinancialYear()
         //{

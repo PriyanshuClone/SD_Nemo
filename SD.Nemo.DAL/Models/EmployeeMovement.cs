@@ -1,16 +1,10 @@
-﻿using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Text.Json.Serialization;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class EmployeeMovement
+    public class EmployeeMovement: BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

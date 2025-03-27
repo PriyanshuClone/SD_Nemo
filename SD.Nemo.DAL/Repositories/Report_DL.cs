@@ -13,20 +13,22 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Report_DL : IReport_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public Report_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public Report_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
-
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public List<Department> DepartmentReportList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.Departments.ToList();
         }
 
         public List<Designation> DesignationReportList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.Designations.ToList();
         }
@@ -34,6 +36,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeBasicDetail> EmployeeReportList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeBasicDetails.ToList();
         }
@@ -56,17 +59,16 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<string> TableReportList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var tableNames = _SD_NemoDbContext.Model.GetEntityTypes()
                 .Select(t => t.GetTableName())
                 .ToList();
             return tableNames;
         }
 
-
-
-
         public async Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var columnData = new Dictionary<string, List<string>>();
             var tables = _SD_NemoDbContext.Model.GetEntityTypes()
                              .Select(t => t.GetTableName())
@@ -98,14 +100,9 @@ namespace SD.Nemo.DAL.Repositories
             return columnData;
         }
 
-
-
-
-
-
-
         public async Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var columnData = new Dictionary<string, List<string>>();
 
             using (var connection = _SD_NemoDbContext.Database.GetDbConnection())
@@ -133,12 +130,9 @@ namespace SD.Nemo.DAL.Repositories
             return columnData;
         }
 
-
-
-
-
         public async Task<IEnumerable<EmployeeReport>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             return await _SD_NemoDbContext.EmployeeReports
                 .Where(e => employeeIds.Contains(e.EmployeeId)
                             && departmentIds.Contains(e.DepartmentId)
@@ -146,13 +140,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
-
-
-
-
-
         public List<Salary> SalaryReportList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             return _SD_NemoDbContext.Salaries
                 .AsNoTracking()
                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(Ds => Ds.Designation)
@@ -172,10 +162,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-
-
         public List<EmployeeContactDetail> EmployeeContactdetailReport()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeContactDetails
                 .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
@@ -189,6 +178,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeEducationDetail> EmployeeEducationDetailReport()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeEducationDetails
                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
@@ -201,6 +191,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeNominee> EmployeeNomnieDetailReport()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeNominees
                 .Include(Nt => Nt.EmployeeNomineeType)
@@ -213,10 +204,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-
-
         public List<EmployeeFamilyDetail> EmployeeFamilyDetailReport()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeFamilyDetails
                   .Include(Fd => Fd.EmployeeContactDetailsFamilies)
@@ -229,10 +219,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-
-
         public async Task<List<Salary>> EpfReport(string? EstablishmentID, string AttendanceMonth)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             return await _SD_NemoDbContext.Salaries
                 .Where(x => x.Month == AttendanceMonth)
                 .Include(E => E.EmployeeBasicDetail)
@@ -247,10 +236,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
-
-
         public async Task<List<EmployeeBasicDetail>> GetForm11ReportsDetailsAsync(Guid branchId, string month)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var form11EmployeeBasicDetails = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Include(e => e.EmployeeFamilyDetails)
                 .Include(e => e.EmployeePersonalDetails)
@@ -268,10 +256,9 @@ namespace SD.Nemo.DAL.Repositories
             return form11EmployeeBasicDetails;
         }
 
-
-
         public async Task<EmployeeBasicDetail> GetForm3AReportsdetailasync(Guid EmployeeId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var form3Aemployeebasicdetail = await _SD_NemoDbContext.EmployeeBasicDetails
               .Include(e => e.EmployeeFamilyDetails)
             .Include(e => e.EmployeePersonalDetails)
@@ -287,9 +274,9 @@ namespace SD.Nemo.DAL.Repositories
             return form3Aemployeebasicdetail;
         }
 
-
         public List<ReimbursementRequest> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ReimbursementRequests.Where(T => T.ReimburshmentMasterId == type && T.DateOfRequest >= startDate
                         && T.DateOfRequest <= endDate)
@@ -299,9 +286,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-
         public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
                               select new EmployeeExtensionReport
                               {
@@ -328,6 +315,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
                               select new EmployeeExtensionReport
                               {
@@ -355,9 +343,9 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var data = await (from e in _SD_NemoDbContext.PFAndESIReport
                               select new PFAndESIReport
                               {
@@ -389,9 +377,9 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-
         public async Task<List<PFAndESIReport>> GetESIReport()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var data = await (from e in _SD_NemoDbContext.PFAndESIReport
                               select new PFAndESIReport
                               {
@@ -417,8 +405,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return data;
         }
-
-
 
     }
 

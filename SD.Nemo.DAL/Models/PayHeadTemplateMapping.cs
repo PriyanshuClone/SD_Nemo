@@ -1,16 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using SD_Nemo_API.Data;
-using SD.Nemo.DAL.Migrations;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class PayHeadTemplateMapping
+    public class PayHeadTemplateMapping: BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

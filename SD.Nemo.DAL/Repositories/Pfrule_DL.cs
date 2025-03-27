@@ -13,13 +13,15 @@ namespace SD.Nemo.DAL.Repositories
     public class Pfrule_DL: IPfrule_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public Pfrule_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public Pfrule_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<Pfrule> CreatePfrule(Pfrule pfrule)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(pfrule);
             _SD_NemoDbContext.SaveChanges();
             return pfrule;
@@ -27,13 +29,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Pfrule> PfruleList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.Pfrules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).ToList();
         }
 
         public async Task<Pfrule> PfruleById(Guid GuidPfrule)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var pfrule = await _SD_NemoDbContext.Pfrules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidPfrule);
 
             return pfrule;
@@ -41,6 +44,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Pfrule> PfruleByUpdate(Pfrule pfrule)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(pfrule).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return pfrule;
@@ -48,6 +52,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeletePfrule(Guid GuidPfrule)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var pfruleToDelet = await _SD_NemoDbContext.Pfrules.FirstOrDefaultAsync(x => x.Id == GuidPfrule);
             var result = _SD_NemoDbContext.Pfrules.Remove(pfruleToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

@@ -1,9 +1,6 @@
-﻿using SD.Nemo.DAL.Models;
-using SD.Nemo.DAL.Repositories;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using SD.Nemo.DAL.Models;
 
 namespace SD_Nemo_API.Data
 {

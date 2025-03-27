@@ -1,6 +1,4 @@
 ﻿using SD.Nemo.DAL.Models;
-using System;
-using System.Collections.Generic;
 
 namespace SD_Nemo_API.Data
 {

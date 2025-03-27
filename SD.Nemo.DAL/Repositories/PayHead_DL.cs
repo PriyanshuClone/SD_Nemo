@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -14,16 +15,17 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class PayHead_DL : IPayHead_DL
     {
-
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<PayHead_DL> _logger;
-        public PayHead_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<PayHead_DL> logger)
+        public PayHead_DL(ITenantDbContextFactory dbContextFactory, ILogger<PayHead_DL> logger)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _logger = logger;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<PayHead> CreatePayHeadCommon(PayHead payHead)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(payHead);
             _SD_NemoDbContext.SaveChanges();
             return payHead;
@@ -31,6 +33,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<PayHead> PayHeadCommanUpdate(PayHead payHead)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(payHead).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return payHead;
@@ -38,6 +41,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<PayHead>> PayHeadCommanById(Guid guidPayHeadId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext.PayHeads.Where(x => x.PayHeadId == guidPayHeadId)
                  .AsNoTracking()
                 .Include(G => G.PayHeadGroup)

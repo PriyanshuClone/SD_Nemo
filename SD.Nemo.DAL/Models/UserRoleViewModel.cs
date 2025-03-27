@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SD.Nemo.DAL.Models
+﻿namespace SD.Nemo.DAL.Models
 {
-    public class UserRoleViewModel
+    public class UserRoleViewModel: BaseClass
     {
         public int CounterId { get; set; }
         public string ApplicationUserId { get; set; }

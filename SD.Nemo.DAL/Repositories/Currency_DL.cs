@@ -14,16 +14,17 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Currency_DL : ICurrency_DL
     {
-
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<Currency_DL> _Logger;
-        public Currency_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<Currency_DL> Logger )
+        public Currency_DL(ITenantDbContextFactory dbContextFactory, ILogger<Currency_DL> Logger )
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _Logger = Logger;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<Currency> CreateCurrency(Currency currency)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation(" CreateCurrency in DAL start here..");
             try
             {
@@ -44,6 +45,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Currency> CurrencyList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation(" CurrencyList in DAl start here..");
             var result = _SD_NemoDbContext;
             _Logger.LogInformation(" CurrencyList in DAl end here..");
@@ -53,7 +55,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Currency> CurrencyById(Guid guidCurrencyId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation(" CurrencyById in Dl start here ..");
             var CurrencyGroup = await _SD_NemoDbContext.Currencies.FindAsync(guidCurrencyId);
 
@@ -63,6 +65,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Currency> CurrencyUpdate(Currency currency)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation(" CurrencyUpdate in Dl start here ..");
 
             _SD_NemoDbContext.Entry(currency).State = EntityState.Modified;
@@ -74,6 +77,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCurrency(Guid guidCurrencyId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("DeleteCurrency in Dl start here ..");
 
             var CurrencyGroupToDelet = await _SD_NemoDbContext.Currencies.FirstOrDefaultAsync(x => x.Id == guidCurrencyId);

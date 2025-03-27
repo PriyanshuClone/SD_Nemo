@@ -15,13 +15,15 @@ namespace SD.Nemo.DAL.Repositories
     {
 
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public CustomFormula_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public CustomFormula_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<CustomFormula> CreateCustomFormula(CustomFormula customFormula)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             try
             {
                 var result = await _SD_NemoDbContext.AddAsync(customFormula);
@@ -36,13 +38,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<CustomFormula> CustomFormulaList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.CustomFormulas.ToList();
         }
 
         public async Task<CustomFormula> CustomFormulaById(Guid guidCustomFormulaId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var CustomFormuladto = await _SD_NemoDbContext.CustomFormulas.FindAsync(guidCustomFormulaId);
 
             return CustomFormuladto;
@@ -50,6 +53,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<CustomFormula> CustomFormulaUpdate(CustomFormula customFormula)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(customFormula).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return customFormula;
@@ -57,6 +61,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeletecustomFormula(Guid guidCustomFormulaId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var customFormulaToDelet = await _SD_NemoDbContext.CustomFormulas.FirstOrDefaultAsync(x => x.CustomFormulaId == guidCustomFormulaId);
             var result = _SD_NemoDbContext.CustomFormulas.Remove(customFormulaToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

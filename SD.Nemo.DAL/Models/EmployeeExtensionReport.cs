@@ -1,15 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SD.Nemo.DAL.Models
+﻿namespace SD.Nemo.DAL.Models
 {
-    
-    public class EmployeeExtensionReport
+
+    public class EmployeeExtensionReport: BaseClass
     {
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }

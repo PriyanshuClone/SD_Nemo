@@ -13,16 +13,17 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Designation_DL : IDesignation_DL
     {
-
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<Designation_DL> _logger;
-        public Designation_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<Designation_DL> logger)
+        public Designation_DL(ITenantDbContextFactory dbContextFactory, ILogger<Designation_DL> logger)
         {
-            _SD_NemoDbContext = SD_NemoDbContext; 
+            _dbContextFactory = dbContextFactory;
             _logger = logger;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<Designation> CreateDesignation(Designation designation)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("CreateDesignation in DAl start here..");
             var result = await _SD_NemoDbContext.AddAsync(designation);
             _SD_NemoDbContext.SaveChanges();
@@ -34,6 +35,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Designation> DesignationList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DesignationList in DAl start here..");
 
             var result = _SD_NemoDbContext;
@@ -47,6 +49,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Designation> DesignationById(Guid guidDesignationId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DesignationById in DAl start here..");
 
 
@@ -59,6 +62,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Designation> DesignationUpdate(Designation designation)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DesignationUpdate in DAl start here..");
 
             _SD_NemoDbContext.Entry(designation).State = EntityState.Modified;
@@ -71,6 +75,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteDesignation(Guid guidDesignationId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DeleteDesignation in DAl start here..");
 
             var DesignationToDelet = await _SD_NemoDbContext.Designations.FirstOrDefaultAsync(x => x.Id == guidDesignationId);

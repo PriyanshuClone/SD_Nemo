@@ -13,13 +13,15 @@ namespace SD.Nemo.DAL.Repositories
     public class EmployeeNomineeType_DL : IEmployeeNomineeType_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public EmployeeNomineeType_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public EmployeeNomineeType_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<EmployeeNomineeType> CreateEmployeeNomineeCommon(EmployeeNomineeType employeeNomineeType)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeNomineeType);
             _SD_NemoDbContext.SaveChanges();
             return employeeNomineeType;
@@ -34,6 +36,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeNomineeType> CreateEmployeeNomineeTypeDto(EmployeeNomineeType employeeNomineeType)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeNomineeType);
             _SD_NemoDbContext.SaveChanges();
             return employeeNomineeType;
@@ -41,13 +44,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeNomineeType> EmployeeNomineeTypeList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeNomineeTypes.ToList();
         }
 
         public async Task<EmployeeNomineeType> EmployeeNomineeTypeById(Guid guidEmployeeNomineeTypeById)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeNomineeType = await _SD_NemoDbContext.EmployeeNomineeTypes.FindAsync(guidEmployeeNomineeTypeById);
 
             return employeeNomineeType;
@@ -55,6 +59,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<EmployeeNomineeType> EmployeeNomineeTypeUpdate(EmployeeNomineeType employeeNomineeType)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeNomineeType).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeNomineeType;
@@ -62,6 +67,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeNomineeType(Guid guidEmployeeNomineeTypeById)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeNomineeTypeToDelet = await _SD_NemoDbContext.EmployeeNomineeTypes.FirstOrDefaultAsync(x => x.EmployeeNomineeTypeId == guidEmployeeNomineeTypeById);
             var result = _SD_NemoDbContext.EmployeeNomineeTypes.Remove(employeeNomineeTypeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

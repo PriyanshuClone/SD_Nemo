@@ -13,13 +13,15 @@ namespace SD.Nemo.DAL.Repositories
     public class Esirule_DL : IEsirule_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public Esirule_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public Esirule_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<Esirule> CreateEsirule(Esirule esirule)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(esirule);
             _SD_NemoDbContext.SaveChanges();
             return esirule;
@@ -27,13 +29,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Esirule> EsiruleList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.Esirules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).ToList();
         }
 
         public async Task<Esirule> EsiruleById(Guid GuidEsiruleById)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var esiruledto = await _SD_NemoDbContext.Esirules.Include(C => C.Company).Include(Cb => Cb.CompanyBranch).FirstOrDefaultAsync(x => x.Id == GuidEsiruleById); 
 
             return esiruledto;
@@ -41,6 +44,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Esirule> EsiruleByUpdate(Esirule esilrule)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(esilrule).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return esilrule;
@@ -48,6 +52,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEsirule(Guid GuidEsiruleById)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var esilruleToDelet = await _SD_NemoDbContext.Esirules.FirstOrDefaultAsync(x => x.Id == GuidEsiruleById);
             var result = _SD_NemoDbContext.Esirules.Remove(esilruleToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

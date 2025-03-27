@@ -12,15 +12,15 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class LocationType_DL : ILocationType_DL
     {
-
-
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public LocationType_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public LocationType_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<LocationType> CreateLocationType(LocationType locationType)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             try
             {
                 var result = await _SD_NemoDbContext.AddAsync(locationType);
@@ -35,13 +35,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<LocationType> LocationTypeList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.LocationTypes.ToList();
         }
 
         public async Task<LocationType> LocationTypeById(Guid guidLocationTypeId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var LocationTypedto = await _SD_NemoDbContext.LocationTypes.FindAsync(guidLocationTypeId);
            
             return LocationTypedto;
@@ -49,6 +50,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<LocationType> LocationTypeUpdate(LocationType locationType)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(locationType).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return locationType;
@@ -56,6 +58,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteLocationType(int guidLocationTypeId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var LocationTypeToDelet = await _SD_NemoDbContext.LocationTypes.FirstOrDefaultAsync(x => x.Id == guidLocationTypeId);
             var result = _SD_NemoDbContext.LocationTypes.Remove(LocationTypeToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

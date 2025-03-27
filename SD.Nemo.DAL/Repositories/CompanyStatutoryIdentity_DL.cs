@@ -14,15 +14,17 @@ namespace SD.Nemo.DAL.Repositories
     public class CompanyStatutoryIdentity_DL : ICompanyStatutoryIdentity_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<CompanyStatutoryIdentity_DL> _Logger;
-        public CompanyStatutoryIdentity_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<CompanyStatutoryIdentity_DL> Logger)
+        public CompanyStatutoryIdentity_DL(ITenantDbContextFactory dbContextFactory, ILogger<CompanyStatutoryIdentity_DL> Logger)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _Logger = Logger;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<CompanyStatutoryIdentity> CreateCompanyStatutoryIdentity(CompanyStatutoryIdentity companyStatutoryIdentity)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("CreateCompanyStatutoryIdentity in DAl start here..");
             var result = await _SD_NemoDbContext.AddAsync(companyStatutoryIdentity);
             _SD_NemoDbContext.SaveChanges();
@@ -33,6 +35,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<CompanyStatutoryIdentity> CompanyStatutoryList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("CompanyStatutoryList in DAl start here..");
 
             var result = _SD_NemoDbContext;
@@ -46,6 +49,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<CompanyStatutoryIdentity> CompanyStatutoryListByCompanyBranchId(Guid CompanyBranchId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("CompanyStatutoryList in DAl start here..");
 
             var companyStatutory = _SD_NemoDbContext.CompanyStatutoryIdentities.Where(x => x.CompanyBranchId == CompanyBranchId).ToList();
@@ -58,6 +62,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyStatutoryIdentity> CompanyStatutoryById(Guid guidCompanyId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("CompanyStatutoryById in DAl start here..");
 
             var company = await _SD_NemoDbContext.CompanyStatutoryIdentities.FindAsync(guidCompanyId);
@@ -69,6 +74,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<CompanyStatutoryIdentity> CompanyStatutoryUpdate(CompanyStatutoryIdentity companyStatutoryIdentity)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("CompanyStatutoryUpdate in DAl start here..");
 
             _SD_NemoDbContext.Entry(companyStatutoryIdentity).State = EntityState.Modified;
@@ -81,6 +87,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompanyStatutory(Guid Id)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _Logger.LogInformation("DeleteCompanyStatutory in DAl start here..");
 
             var CompanyStatutoryToDelet = await _SD_NemoDbContext.CompanyStatutoryIdentities.FirstOrDefaultAsync(x => x.Id == Id);

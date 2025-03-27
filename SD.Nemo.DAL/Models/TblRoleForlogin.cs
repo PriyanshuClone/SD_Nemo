@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SD.Nemo.DAL.Models
+﻿namespace SD.Nemo.DAL.Models
 {
-    public class TblRoleForlogin
+    public class TblRoleForlogin: BaseClass
     {
         public Guid MenuID { get; set; }
         public string MenuName { get; set; }

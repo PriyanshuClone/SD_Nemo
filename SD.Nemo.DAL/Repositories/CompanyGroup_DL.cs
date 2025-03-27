@@ -15,15 +15,17 @@ namespace SD.Nemo.DAL.Repositories
     public class CompanyGroup_DL : ICompanyGroup_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        private readonly ITenantDbContextFactory _dbContextFactory;
         private readonly ILogger<CompanyGroup_DL> _logger;
-        public CompanyGroup_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<CompanyGroup_DL> logger)
+        public CompanyGroup_DL(ITenantDbContextFactory dbContextFactory, ILogger<CompanyGroup_DL> logger)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
             _logger = logger;   
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<CompanyGroup> CreateCompanyGroup(CompanyGroup companyGroup)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("CreateCompanyGroup DAL method called.");
             try
             {
@@ -43,6 +45,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<CompanyGroup> CompanyGroupList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation($" start here in DL{nameof(CompanyGroupList)}");
             var result = _SD_NemoDbContext;
 
@@ -52,7 +55,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<CompanyGroup> CompanyGroupById(Guid guidCompanyGroupId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("start here in  CompanyGroupById DAl method ....");
             var companyGroup = await _SD_NemoDbContext.CompanyGroups.FindAsync(guidCompanyGroupId);
             
@@ -62,6 +65,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<CompanyGroup> CompanyGroupUpdate(CompanyGroup companyGroup)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("CompanyGroupUpdate in DAL start here..");
             _SD_NemoDbContext.Entry(companyGroup).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -72,6 +76,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteCompanyGroup(Guid guidCompanyGroupId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _logger.LogInformation("DeleteCompanyGroup  start here ..");
             var companyGroupToDelet = await _SD_NemoDbContext.CompanyGroups.FirstOrDefaultAsync(x => x.Id == guidCompanyGroupId);
             var result = _SD_NemoDbContext.CompanyGroups.Remove(companyGroupToDelet);

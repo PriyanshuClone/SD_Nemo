@@ -13,13 +13,15 @@ namespace SD.Nemo.DAL.Repositories
     public class ItInvestment_DL : IItInvestment_DL
     {
 
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public ItInvestment_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public ItInvestment_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<ItInvestmentSection> CreateItInvestmentSection(ItInvestmentSection itInvestmentSection)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(itInvestmentSection);
             _SD_NemoDbContext.SaveChanges();
             return itInvestmentSection;
@@ -27,13 +29,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItInvestmentSection> ItInvestmentSectionList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ItInvestmentSections.ToList();
         }
 
         public async Task<ItInvestmentSection> ItInvestmentSectionById(Guid guidItInvestmentSectionId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var itInvestmentSection = await _SD_NemoDbContext.ItInvestmentSections.FindAsync(guidItInvestmentSectionId);
    
             return itInvestmentSection;
@@ -41,6 +44,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<ItInvestmentSection> ItInvestmentSectionUpdate(ItInvestmentSection itInvestmentSection)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(itInvestmentSection).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return itInvestmentSection;
@@ -48,6 +52,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteitInvestmentSection(Guid guidItInvestmentSectionId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var ItInvestmentSectionToDelet = await _SD_NemoDbContext.ItInvestmentSections.FirstOrDefaultAsync(x => x.Id == guidItInvestmentSectionId);
             var result = _SD_NemoDbContext.ItInvestmentSections.Remove(ItInvestmentSectionToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -56,9 +61,9 @@ namespace SD.Nemo.DAL.Repositories
 
         ////ItInvestmentOption...............x..............x...................x...............x...........x
 
-
         public async Task<ItInvestmentOption> CreateItInvestmentOption(ItInvestmentOption itInvestmentOption)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(itInvestmentOption);
             _SD_NemoDbContext.SaveChanges();
             return itInvestmentOption;
@@ -66,13 +71,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItInvestmentOption> ItInvestmentOptionList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ItInvestmentOptions.ToList();
         }
 
         public async Task<ItInvestmentOption> ItInvestmentOptionById(Guid ItInvestmentOptionId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var itInvestmentOption = await _SD_NemoDbContext.ItInvestmentOptions.FindAsync(ItInvestmentOptionId);
 
             return itInvestmentOption;
@@ -80,6 +86,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<ItInvestmentOption> ItInvestmentOptionUpdate(ItInvestmentOption itInvestmentOption)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(itInvestmentOption).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return itInvestmentOption;
@@ -87,20 +94,18 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteitInvestmentOption(Guid ItInvestmentOptionId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var itInvestmentOptionToDelet = await _SD_NemoDbContext.ItInvestmentOptions.FirstOrDefaultAsync(x => x.Id == ItInvestmentOptionId);
             var result = _SD_NemoDbContext.ItInvestmentOptions.Remove(itInvestmentOptionToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
 
-
-
         ////ItInvestmentAmount............x............x................x...............x.............x..........x
-
-
 
         public async Task<ItInvestmentAmount> CreateItInvestmentAmount(ItInvestmentAmount itInvestmentAmount)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(itInvestmentAmount);
             _SD_NemoDbContext.SaveChanges();
             return itInvestmentAmount;
@@ -108,13 +113,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItInvestmentAmount> ItInvestmentAmountList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ItInvestmentAmounts.ToList();
         }
 
         public async Task<ItInvestmentAmount> ItInvestmentAmountById(Guid ItInvestmentAmountId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var itInvestmentAmount = await _SD_NemoDbContext.ItInvestmentAmounts.FindAsync(ItInvestmentAmountId);
 
             return itInvestmentAmount;
@@ -122,6 +128,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<ItInvestmentAmount> ItInvestmentAmountUpdate(ItInvestmentAmount itInvestmentAmount)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(itInvestmentAmount).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return itInvestmentAmount;
@@ -129,20 +136,18 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteitInvestmentAmount(Guid ItInvestmentAmountId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var ItInvestmentAmountToDelet = await _SD_NemoDbContext.ItInvestmentAmounts.FirstOrDefaultAsync(x => x.Id == ItInvestmentAmountId);
             var result = _SD_NemoDbContext.ItInvestmentAmounts.Remove(ItInvestmentAmountToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
 
-
-
         ////ItOtherSourcesOfIncomeHeadDto............x............x................x...............x.............x..........x
-
-
 
         public async Task<ItOtherSourcesOfIncomeHead> CreateItOtherSourcesOfIncomeHead(ItOtherSourcesOfIncomeHead otherSourcesOfIncomeHead)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(otherSourcesOfIncomeHead);
             _SD_NemoDbContext.SaveChanges();
             return otherSourcesOfIncomeHead;
@@ -150,13 +155,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItOtherSourcesOfIncomeHead> ItOtherSourcesOfIncomeHeadList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ItOtherSourcesOfIncomeHeads.ToList();
         }
 
         public async Task<ItOtherSourcesOfIncomeHead> ItOtherSourcesOfIncomeHeadById(Guid ItOtherSourcesOfIncomeHeadId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var itOtherSourcesOfIncomeHead = await _SD_NemoDbContext.ItOtherSourcesOfIncomeHeads.FindAsync(ItOtherSourcesOfIncomeHeadId);
 
             return itOtherSourcesOfIncomeHead;
@@ -164,6 +170,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<ItOtherSourcesOfIncomeHead> ItOtherSourcesOfIncomeHeadUpdate(ItOtherSourcesOfIncomeHead otherSourcesOfIncomeHead)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(otherSourcesOfIncomeHead).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return otherSourcesOfIncomeHead;
@@ -171,20 +178,18 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteItOtherSourcesOfIncomeHead(Guid ItOtherSourcesOfIncomeHeadId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var ItOtherSourcesOfIncomeHeadToDelet = await _SD_NemoDbContext.ItOtherSourcesOfIncomeHeads.FirstOrDefaultAsync(x => x.Id == ItOtherSourcesOfIncomeHeadId);
             var result = _SD_NemoDbContext.ItOtherSourcesOfIncomeHeads.Remove(ItOtherSourcesOfIncomeHeadToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
 
-
-
         ////ItOtherSourcesOfIncomeAmount............x............x................x...............x.............x..........x
-
-
 
         public async Task<ItOtherSourcesOfIncomeAmount> CreateItOtherSourcesOfIncomeAmount(ItOtherSourcesOfIncomeAmount otherSourcesOfIncomeAmount)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(otherSourcesOfIncomeAmount);
             _SD_NemoDbContext.SaveChanges();
             return otherSourcesOfIncomeAmount;
@@ -192,13 +197,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ItOtherSourcesOfIncomeAmount> ItOtherSourcesOfIncomeAmountList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.ItOtherSourcesOfIncomeAmounts.ToList();
         }
 
         public async Task<ItOtherSourcesOfIncomeAmount> ItOtherSourcesOfIncomeAmountById(Guid ItOtherSourcesOfIncomeAmountId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var itOtherSourcesOfIncomeAmount = await _SD_NemoDbContext.ItOtherSourcesOfIncomeAmounts.FindAsync(ItOtherSourcesOfIncomeAmountId);
 
             return itOtherSourcesOfIncomeAmount;
@@ -206,6 +212,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<ItOtherSourcesOfIncomeAmount> ItOtherSourcesOfIncomeAmountUpdate(ItOtherSourcesOfIncomeAmount otherSourcesOfIncomeAmount)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(otherSourcesOfIncomeAmount).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return otherSourcesOfIncomeAmount;
@@ -213,6 +220,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteItOtherSourcesOfIncomeAmount(Guid ItOtherSourcesOfIncomeAmountId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var ItOtherSourcesOfIncomeAmountToDelet = await _SD_NemoDbContext.ItOtherSourcesOfIncomeAmounts.FirstOrDefaultAsync(x => x.Id == ItOtherSourcesOfIncomeAmountId);
             var result = _SD_NemoDbContext.ItOtherSourcesOfIncomeAmounts.Remove(ItOtherSourcesOfIncomeAmountToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();

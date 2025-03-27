@@ -1,16 +1,9 @@
-﻿using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Org.BouncyCastle.Utilities;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class BonusParameter
+    public class BonusParameter: BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

@@ -1,12 +1,10 @@
-﻿using SD.Nemo.DAL.Models;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using SD.Nemo.DAL.Models;
 
 namespace SD_Nemo_API.Data
 {
-    public partial class EmployeeReimbursement
+    public partial class EmployeeReimbursement: BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
