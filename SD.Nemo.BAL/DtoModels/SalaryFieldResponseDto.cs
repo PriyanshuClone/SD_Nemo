@@ -15,7 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string Month { get; set; }
         public string? SalaryYear { get; set; }
         public decimal? MonthlySalaryAmount { get; set; }
-
+        public decimal? MonthlySalaryDeduction { get; set; }
+        public decimal? MonthlySalaryNetAmount { get; set; }
         public Guid? EmployeeId { get; set; }
       
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
