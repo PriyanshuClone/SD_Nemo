@@ -29,6 +29,11 @@ namespace SD.Nemo.DAL.Repositories
             var data = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Include(e => e.EmployeeContactDetails)
                .Include(e => e.AddressDetailes)
+               .ThenInclude(a => a.City)   // Include City
+        .Include(e => e.AddressDetailes)
+            .ThenInclude(a => a.State)  // Include State
+        .Include(e => e.AddressDetailes)
+            .ThenInclude(a => a.Country)
                .Include(e => e.EmployeeFamilyDetails).ThenInclude(d => d.EmployeeContactDetailsFamilies) 
                 .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
             return data;

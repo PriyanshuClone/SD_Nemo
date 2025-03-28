@@ -26,13 +26,7 @@ namespace SD.Nemo.BAL.Service
       
 
 
-        //public async Task<EmployeeSelfDTO> GetEmployeeById(Guid employeeId)
-        //{
-
-        //    var EmployeeSelfDTO = await _employeeSelfService_DL.GetEmployeeById(employeeId);
-        //    EmployeeSelfDTO selfservices = _mapper.Map<EmployeeSelfDTO>(EmployeeSelfDTO);
-        //    return selfservices;
-        //}
+      
 
 
 
@@ -44,7 +38,6 @@ namespace SD.Nemo.BAL.Service
             {
                 return null; 
             }
-
             EmployeeSelfDTO employeeDTO = new EmployeeSelfDTO
             {
                 EmployeeFirstName = employeeEntity.EmployeeFirstName,
@@ -53,9 +46,9 @@ namespace SD.Nemo.BAL.Service
                 PrimaryMobileNo = employeeEntity.EmployeeContactDetails.Select(c => c.PrimaryMobileNo).FirstOrDefault(),
                 AddressLine = employeeEntity.AddressDetailes.Select(c => c.AddressLine).FirstOrDefault(),
                 PinCode = employeeEntity.AddressDetailes.Select(c => c.PinCode).FirstOrDefault(),
-                City = employeeEntity.AddressDetailes.Select(c => c.CityId.ToString()) .FirstOrDefault(),
-                Country = employeeEntity.AddressDetailes.Select(c => c.CountryId.ToString()).FirstOrDefault(),
-                State = employeeEntity.AddressDetailes.Select(c => c.StateId.ToString()).FirstOrDefault()
+                City = employeeEntity.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
+                Country = employeeEntity.AddressDetailes.Select(c => c.Country != null ? c.Country.LocationName : null).FirstOrDefault(),
+                State = employeeEntity.AddressDetailes.Select(c => c.State != null ? c.State.LocationName : null).FirstOrDefault()
             };
 
             return employeeDTO;
