@@ -281,6 +281,21 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("EmployeeLoanRecoverydueById")]
+
+        public async Task<ActionResult<EmployeeLoanRecoveryFieldResponse>> EmployeeLoanRecoverydueById(Guid guiddueid)
+        {
+            var EmployeeLoanRecoverytById = await _Loan_BL.EmployeeLoanRecoverydueById(guiddueid);
+            if (EmployeeLoanRecoverytById == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (EmployeeLoanRecoverytById);
+        }
+
+
+
+
         [HttpPut("EmployeeLoanRecoveryUpdate")]
         public async Task<ActionResult> EmployeeLoanRecoveryUpdate([FromBody] EmployeeLoanRecoveryDto employeeLoanRecoveryDto)
         {

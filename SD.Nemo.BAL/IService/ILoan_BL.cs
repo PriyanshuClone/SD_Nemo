@@ -53,6 +53,7 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryDtoList();
 
         Task<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId);
+        Task<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoverydueById(Guid guiddueid);
 
         Task<EmployeeLoanRecoveryResponse> EmployeeLoanRecoveryUpdate(EmployeeLoanRecoveryDto UserForEmployeeLoanRecovery);
 
