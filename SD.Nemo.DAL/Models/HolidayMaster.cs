@@ -16,13 +16,26 @@ namespace SD.Nemo.DAL.Models
         [Required]
         [MaxLength(100)] 
         public string HolidayName { get; set; }
+        //[Required]
+        //public DateTime Date { get; set; }
         [Required]
-        public DateTime Date { get; set; }
+        public long Date { get; set; }
+
+        [NotMapped]
+        public DateTime DateTimeValue
+        {
+            get => DateTimeOffset.FromUnixTimeSeconds(Date).UtcDateTime;
+            set => Date = new DateTimeOffset(value).ToUnixTimeSeconds();
+        }
+
+
         [Required]
         [MaxLength(50)]
         public string HolidayType { get; set; }
-
         public int status { get; set; }
+
+
+       
 
     }
 }

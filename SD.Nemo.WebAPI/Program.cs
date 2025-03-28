@@ -266,6 +266,8 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddScoped<ICompanySettingDAL, CompanySettingDAL>();
             builder.Services.AddScoped<ICompanySettingsBAL, CompanySettingsBAL>();
 
+            builder.Services.AddScoped<IEmployeeSelfService_DL, EmployeeSelfService_DL>();
+            builder.Services.AddScoped<IEmployeeSelfservice_BL, EmpployeeSelfService_BL>();
 
 
             //start code custom validation

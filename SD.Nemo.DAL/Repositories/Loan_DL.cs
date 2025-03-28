@@ -159,7 +159,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.EmployeeLoanPayments
                   .Include(Eb => Eb.EmployeeBasicDetail)
                   .Include(E => E.EmployeeLoanDues)
-                   //.ThenInclude(D => D.EmployeeLoanRecoveries)
+                 .ThenInclude(D => D.EmployeeLoanRecoveries)
                  .Include(L => L.Loan)
                  .ThenInclude(P => P.PayHead)
                   .Where(x => x.EmployeeId == EmployeeID).ToList();
@@ -191,8 +191,8 @@ namespace SD.Nemo.DAL.Repositories
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
 
-                .AsNoTracking() 
-                .Where(x => x.EmployeeLoanDues.Any(d => d.EmployeeLoanDueId == EmployeeLoanDueId ))
+                .AsNoTracking()
+                .Where(x => x.EmployeeLoanDues.Any(d => d.EmployeeLoanDueId == EmployeeLoanDueId))
 
                 .Select(x => new EmployeeLoanPayment
 
@@ -210,7 +210,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     EmployeeLoanDues = x.EmployeeLoanDues
 
-                        .Where(d => d.EmployeeLoanDueId == EmployeeLoanDueId )
+                        .Where(d => d.EmployeeLoanDueId == EmployeeLoanDueId)
 
                         .Select(d => new EmployeeLoanDue
 
@@ -246,7 +246,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        ////EmployeeLoanRecoveryDto,.........................x...............x.....................x............................x.......x
+        //EmployeeLoanRecoveryDto,.........................x...............x.....................x............................x.......x
 
 
 
@@ -280,6 +280,23 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanPayment;
 
         }
+
+
+        public async Task<EmployeeLoanRecovery> EmployeeLoanRecoverydueById(Guid guiddueid)
+        {
+
+            var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanRecoveries
+                .Include(C => C.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment)
+                 .ThenInclude(E => E.EmployeeBasicDetail)
+                 .Include(E => E.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment).ThenInclude(E => E.Loan)
+                // .Include(C => C.EmployeeLoanPayment).ThenInclude(E => E.EmployeeBasicDetail)
+                .FirstOrDefaultAsync(x => x.EmployeeLoanDueId == guiddueid);
+            return employeeLoanPayment;
+
+        }
+
+
+
 
 
         public async Task<EmployeeLoanRecovery> EmployeeLoanRecoveryUpdate(EmployeeLoanRecovery employeeLoanRecovery)

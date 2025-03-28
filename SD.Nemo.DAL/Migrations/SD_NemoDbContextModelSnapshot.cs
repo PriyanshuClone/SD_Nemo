@@ -1086,7 +1086,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("EmployeeEsiDetails");
+                    b.ToTable("EmployeeEsiDetails", (string)null);
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeFamilyDetail", b =>
@@ -2445,9 +2445,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EligibilityMinSalaryLimit")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("IncludeInSalarySlip")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("IsIncludeInCTC")
                         .HasColumnType("nvarchar(max)");
 
@@ -3084,7 +3081,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("RegularizationTypeId");
 
-                    b.ToTable("AttendanceRegularizationRequests");
+                    b.ToTable("AttendanceRegularizationRequests", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
@@ -3474,7 +3471,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("CompanyId");
 
-                    b.ToTable("CompanySetting");
+                    b.ToTable("CompanySetting", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Currency", b =>
@@ -4167,7 +4164,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("HolidayId");
 
-                    b.ToTable("HolidayMasters");
+                    b.ToTable("HolidayMasters", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
@@ -5902,7 +5899,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("RegularizationTypeId");
 
-                    b.ToTable("RegularizationTypeMasters");
+                    b.ToTable("RegularizationTypeMasters", (string)null);
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimbursementRequest", b =>
