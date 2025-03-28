@@ -6182,6 +6182,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("MonthlySalaryAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("MonthlySalaryDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("SalaryYear")
                         .HasColumnType("nvarchar(max)");
 

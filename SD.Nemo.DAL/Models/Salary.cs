@@ -24,6 +24,10 @@ namespace SD.Nemo.DAL.Models
         public string Month { get; set; }
         public string? SalaryYear { get; set; }
         public decimal? MonthlySalaryAmount { get; set; }
+        public decimal? MonthlySalaryDeduction { get; set; }
+        public decimal? MonthlySalaryNetAmount { get; set; }
+
+
 
         public Guid BranchId { get; set; }
         [ForeignKey(nameof(BranchId))]
