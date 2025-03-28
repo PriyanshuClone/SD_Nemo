@@ -74,6 +74,11 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(ManagerId))]
         public virtual EmployeeBasicDetail Manager { get; set; }
 
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+        [ForeignKey(nameof(MinimumWagesCategoryId))]
+        public  MinimumWagesCategory? MinimumWagesCategory { get; set; }
+
         public int Status { get; set; }
 
 

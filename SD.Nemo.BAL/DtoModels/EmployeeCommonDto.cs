@@ -32,6 +32,8 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? DateOfJoining { get; set; }
 
         public DateTime? DateOfExit { get; set; }
+        public Guid? MinimumWagesCategoryId { get; set; }
+
         public Guid? ManagerId { get; set; }
 
         public int Status { get; set; }

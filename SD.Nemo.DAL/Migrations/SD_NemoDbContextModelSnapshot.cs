@@ -751,6 +751,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid?>("ManagerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("MinimumWagesCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -775,6 +778,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("DesignationId");
 
                     b.HasIndex("ManagerId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
 
                     b.ToTable("EmployeeBasicDetailes", "dbo");
                 });
@@ -5783,6 +5788,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("MonthlySalaryAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("NCP_Days")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("PAN")
                         .HasColumnType("nvarchar(max)");
 
@@ -6635,6 +6643,10 @@ namespace SD.Nemo.DAL.Migrations
                         .WithMany()
                         .HasForeignKey("ManagerId");
 
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "MinimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId");
+
                     b.Navigation("Company");
 
                     b.Navigation("CompanyBranch");
@@ -6644,6 +6656,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Designation");
 
                     b.Navigation("Manager");
+
+                    b.Navigation("MinimumWagesCategory");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeContactDetail", b =>
