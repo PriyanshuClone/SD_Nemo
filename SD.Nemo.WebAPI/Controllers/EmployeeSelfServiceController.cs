@@ -53,5 +53,27 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok("Employee updated successfully.");
         }
 
+
+        [HttpPut("UpdateEmployeeFamily")]
+        public async Task<IActionResult> UpdateEmployeeFamily([FromBody] EmployeeFamilyUpdateDTO model)
+        {
+            if (model == null || model.EmployeeId == Guid.Empty || model.employeefamilyid == Guid.Empty)
+            {
+                return BadRequest("Invalid input data.");
+            }
+
+            var result = await _employeeSelfservice_BL.UpdateEmployeeFamilyDetails(model);
+
+            if (result)
+            {
+                return Ok(new { message = "Employee family details updated successfully." });
+            }
+            else
+            {
+                return NotFound(new { message = "Employee or family member not found." });
+            }
+        }
+
+
     }
 }

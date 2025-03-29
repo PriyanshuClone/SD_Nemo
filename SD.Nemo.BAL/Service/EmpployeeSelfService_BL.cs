@@ -73,8 +73,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
         public async Task<bool> UpdateEmployee(UpdateEmployeeDTO model)
         {
             var employee = await _employeeSelfService_DL.GetEmployeeById(model.EmployeeId);
@@ -103,6 +101,42 @@ namespace SD.Nemo.BAL.Service
 
             return await _employeeSelfService_DL.UpdateEmployee(employee);
         }
+
+
+
+        public async Task<bool> UpdateEmployeeFamilyDetails(EmployeeFamilyUpdateDTO model)
+        {
+            var employee = await _employeeSelfService_DL.GetEmployeeById(model.EmployeeId);
+            if (employee == null)
+            {
+                return false;
+            }
+
+            var familyDetail = employee.EmployeeFamilyDetails
+                .FirstOrDefault(f => f.EmployeeFamilyId == model.employeefamilyid);
+            if (familyDetail != null)
+            {
+                familyDetail.MemberName = model.MemberName;
+                familyDetail.MemberRelation = model.MemberRelation;
+
+                var familyContact = familyDetail.EmployeeContactDetailsFamilies
+                    .FirstOrDefault(fc => fc.Id == model.employeefamilcontactid);
+
+                if (familyContact != null)
+                {
+                    familyContact.PersonalEmailId = model.MemberEmailId;
+                    familyContact.PrimaryMobileNo = model.MemberPhoneNo;
+                }
+            }
+            else
+            {
+                return false;
+            }
+
+            return await _employeeSelfService_DL.UpdateEmployee(employee);
+        }
+
+
 
 
 

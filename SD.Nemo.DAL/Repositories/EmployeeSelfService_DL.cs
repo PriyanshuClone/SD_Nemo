@@ -50,12 +50,9 @@ namespace SD.Nemo.DAL.Repositories
     
 
 
-        //public async Task<EmployeeFamilyDetail> GetEmployeeFamilyByIdAsync(Guid employeeId)
-        //{
-        //    return await SD_NemoDbContext.EmployeeFamilyDetail
-        //        .Include(f => f.EmployeeContactDetailsFamilies)
-        //        .FirstOrDefaultAsync(f => f.EmployeeId == employeeId);
-        //}
+
+
+      
 
 
 
