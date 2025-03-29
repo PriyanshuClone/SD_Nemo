@@ -14,6 +14,6 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeBasicDetail> GetEmployeeById(Guid employeeId);
 
-        //Task<bool> UpdateEmployee(EmployeeBasicDetail employee);
+        Task<bool> UpdateEmployee(EmployeeBasicDetail employee);
     }
 }
