@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
@@ -32,6 +33,23 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(employee);
         }
+
+        //[HttpPut("UpdateEmployee")]
+        //public async Task<IActionResult> UpdateEmployee([FromBody] UpdateEmployeeDTO model)
+        //{
+        //    if (model == null || model.EmployeeId == Guid.Empty)
+        //    {
+        //        return BadRequest("Invalid data.");
+        //    }
+
+        //    var result = await _employeeSelfservice_BL.UpdateEmployee(model);
+        //    if (!result)
+        //    {
+        //        return NotFound("Employee not found.");
+        //    }
+
+        //    return Ok("Employee updated successfully.");
+        //}
 
     }
 }

@@ -13,5 +13,7 @@ namespace SD.Nemo.BAL.IService
     {
 
         Task<EmployeeSelfDTO> GetEmployeeById(Guid employeeId);
+
+        //Task<bool> UpdateEmployee(UpdateEmployeeDTO model);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -23,12 +24,6 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
-      
-
-
-      
-
-
 
         public async Task<EmployeeSelfDTO> GetEmployeeById(Guid employeeId)
         {
@@ -40,20 +35,66 @@ namespace SD.Nemo.BAL.Service
             }
             EmployeeSelfDTO employeeDTO = new EmployeeSelfDTO
             {
+                employeeId = employeeEntity .EmployeeId,
                 EmployeeFirstName = employeeEntity.EmployeeFirstName,
                 EmployeeLastName = employeeEntity.EmployeeLastName,
-                Email = employeeEntity.EmployeeContactDetails.Select(c => c.Email).FirstOrDefault(),
+                EmployeeContactDetailsId = employeeEntity.EmployeeContactDetails.Select(c => c.EmployeeContactDetailsId).FirstOrDefault(),
+                Email = employeeEntity.EmployeeContactDetails.Select(c => c.PersonalEmailId).FirstOrDefault(),
                 PrimaryMobileNo = employeeEntity.EmployeeContactDetails.Select(c => c.PrimaryMobileNo).FirstOrDefault(),
+
+                AddressId = employeeEntity.AddressDetailes.Select(c => c.Id).FirstOrDefault(),
                 AddressLine = employeeEntity.AddressDetailes.Select(c => c.AddressLine).FirstOrDefault(),
                 PinCode = employeeEntity.AddressDetailes.Select(c => c.PinCode).FirstOrDefault(),
                 City = employeeEntity.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
                 Country = employeeEntity.AddressDetailes.Select(c => c.Country != null ? c.Country.LocationName : null).FirstOrDefault(),
-                State = employeeEntity.AddressDetailes.Select(c => c.State != null ? c.State.LocationName : null).FirstOrDefault()
+                State = employeeEntity.AddressDetailes.Select(c => c.State != null ? c.State.LocationName : null).FirstOrDefault(),
+
+
+                EmployeeFamilyId = employeeEntity.EmployeeFamilyDetails.Select(c => c.EmployeeFamilyId).FirstOrDefault(),
+                MemberName = employeeEntity .EmployeeFamilyDetails.Select(c => c.MemberName).FirstOrDefault(),
+                MemberRelation = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberRelation).FirstOrDefault(),
+
+                contctfamilyId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.Id).FirstOrDefault(),
+
+                MemberEmailId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.PersonalEmailId).FirstOrDefault(),
+                MemberPhoneNo = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.PrimaryMobileNo).FirstOrDefault(),
+
+                EmployeePersonalDetailsId = employeeEntity.EmployeePersonalDetails.Select(c => c.EmployeePersonalDetailsId).FirstOrDefault(),
+                EmployeePhoto = employeeEntity.EmployeePersonalDetails.Select(c => c.EmployeePhoto).FirstOrDefault(),
             };
 
             return employeeDTO;
         }
 
+
+        //public async Task<bool> UpdateEmployee(UpdateEmployeeDTO model)
+        //{
+        //    var employee = await _employeeSelfService_DL.GetEmployeeById(model.EmployeeId);
+        //    if (employee == null)
+        //    {
+        //        return false; 
+        //    }
+
+        //    employee.EmployeeFirstName = model.EmployeeFirstName;
+        //    employee.EmployeeLastName = model.EmployeeLastName;
+        //    var contactDetail = employee.EmployeeContactDetails.FirstOrDefault();
+        //    if (contactDetail != null)
+        //    {
+        //        contactDetail.Email = model.Email;
+        //        contactDetail.PrimaryMobileNo = model.PrimaryMobileNo;
+        //    }
+        //    var address = employee.AddressDetailes.FirstOrDefault();
+        //    if (address != null)
+        //    {
+        //        address.AddressLine = model.AddressLine;
+        //        address.PinCode = model.PinCode;
+        //        address.CityId = model.CityId;
+        //        address.StateId = model.StateId;
+        //        address.CountryId = model.CountryId;
+        //    }
+
+        //    return await _employeeSelfService_DL.UpdateEmployee(employee);
+        //}
 
 
 
