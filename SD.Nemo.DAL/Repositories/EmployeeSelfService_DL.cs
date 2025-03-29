@@ -27,19 +27,25 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeBasicDetail> GetEmployeeById(Guid employeeId)
         {
             var data = await _SD_NemoDbContext.EmployeeBasicDetails
+                 .Include (e => e.EmployeePersonalDetails)
                 .Include(e => e.EmployeeContactDetails)
                .Include(e => e.AddressDetailes)
-               .ThenInclude(a => a.City)   // Include City
-        .Include(e => e.AddressDetailes)
-            .ThenInclude(a => a.State)  // Include State
-        .Include(e => e.AddressDetailes)
-            .ThenInclude(a => a.Country)
+               .ThenInclude(a => a.City)  
+               .Include(e => e.AddressDetailes)
+               .ThenInclude(a => a.State)  
+              .Include(e => e.AddressDetailes)
+              .ThenInclude(a => a.Country)
                .Include(e => e.EmployeeFamilyDetails).ThenInclude(d => d.EmployeeContactDetailsFamilies) 
                 .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
             return data;
         }
 
-
+        //public async Task<bool> UpdateEmployee(EmployeeBasicDetail employee)
+        //{
+        //    _SD_NemoDbContext.EmployeeBasicDetails.Update(employee);
+        //    var data = await _SD_NemoDbContext.SaveChangesAsync() > 0;
+        //    return data;
+        //}
 
 
     }
