@@ -56,6 +56,8 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeeLoanRecovery> EmployeeLoanRecoveryDtoList();
         Task<EmployeeLoanRecovery> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId);
 
+        Task<EmployeeLoanRecovery> EmployeeLoanRecoverydueById(Guid guiddueid);
+
         Task<EmployeeLoanRecovery> EmployeeLoanRecoveryUpdate(EmployeeLoanRecovery employeeLoanRecovery);
 
         Task<bool> DeleteEmployeeLoanRecovery(Guid guidEmployeeLoanRecoveryId);

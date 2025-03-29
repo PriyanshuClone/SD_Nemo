@@ -15,15 +15,7 @@ namespace SD.Nemo.DAL.Migrations
                 table: "PayHeads",
                 type: "nvarchar(max)",
                 nullable: true);
-
-            migrationBuilder.AlterColumn<long>(
-                name: "MovementTime",
-                schema: "dbo",
-                table: "EmployeeMovements",
-                type: "bigint",
-                nullable: false,
-                oldClrType: typeof(DateTime),
-                oldType: "datetime2");
+      
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
@@ -33,14 +25,7 @@ namespace SD.Nemo.DAL.Migrations
                 schema: "dbo",
                 table: "PayHeads");
 
-            migrationBuilder.AlterColumn<DateTime>(
-                name: "MovementTime",
-                schema: "dbo",
-                table: "EmployeeMovements",
-                type: "datetime2",
-                nullable: false,
-                oldClrType: typeof(long),
-                oldType: "bigint");
+           
         }
     }
 }

@@ -232,6 +232,16 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+
+
+
+
+
+
+
+
         public async Task<EmployeeLoanPaymentFieldResponse> EmployeeLoandueByID(Guid EmployeeLoanDueId)
         {
             var employeeLoanDueDtosrequest = await _Loan_DL.EmployeeLoandueByID( EmployeeLoanDueId);
@@ -247,8 +257,15 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeLoanRecoveryResponse> CreateEmployeeLoanRecovery(EmployeeLoanRecoveryDto obj_EmployeeLoanRecoveryDto)
         {
+
             var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(obj_EmployeeLoanRecoveryDto);
             EmployeeLoanRecoveryResponse employeeLoanRecoveryResponse = new EmployeeLoanRecoveryResponse();
+
+            var loanDetails = await _Loan_DL.EmployeeLoandueByID(employeeLoanRecovery.EmployeeLoanDueId);
+
+
+            var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
+            await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
             await _Salary_DL.UpdateColumnLoanDue(employeeLoanRecovery.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
             var result = await _Loan_DL.CreateEmployeeLoanRecovery(employeeLoanRecovery);
             if (result != null)
@@ -265,6 +282,15 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+
+
+
+
+
+
+
+
         public List<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoveryDtoList()
         {
             List<EmployeeLoanRecovery> EemployeeLoanRecoveryfromdb = _Loan_DL.EmployeeLoanRecoveryDtoList();
@@ -278,6 +304,17 @@ namespace SD.Nemo.BAL.Service
             EmployeeLoanRecoveryFieldResponse employeeLoanRecoveryField = _mapper.Map<EmployeeLoanRecoveryFieldResponse>(employeeLoanRecoveryDtosrequest);
             return employeeLoanRecoveryField;
         }
+
+
+        public async Task<EmployeeLoanRecoveryFieldResponse> EmployeeLoanRecoverydueById(Guid guiddueid)
+        {
+            var employeeLoanRecoveryDtosrequest = await _Loan_DL.EmployeeLoanRecoverydueById(guiddueid);
+            EmployeeLoanRecoveryFieldResponse employeeLoanRecoveryField = _mapper.Map<EmployeeLoanRecoveryFieldResponse>(employeeLoanRecoveryDtosrequest);
+            return employeeLoanRecoveryField;
+        }
+
+
+
 
         public async Task<EmployeeLoanRecoveryResponse> EmployeeLoanRecoveryUpdate(EmployeeLoanRecoveryDto employeeLoanRecoveryDto)
         {
@@ -304,6 +341,6 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-
+       
     }
 }
