@@ -45,9 +45,15 @@ namespace SD.Nemo.BAL.Service
                 AddressId = employeeEntity.AddressDetailes.Select(c => c.Id).FirstOrDefault(),
                 AddressLine = employeeEntity.AddressDetailes.Select(c => c.AddressLine).FirstOrDefault(),
                 PinCode = employeeEntity.AddressDetailes.Select(c => c.PinCode).FirstOrDefault(),
-                City = employeeEntity.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
+
+                CountryId = employeeEntity.AddressDetailes.Select(c => c.CountryId).FirstOrDefault(),
                 Country = employeeEntity.AddressDetailes.Select(c => c.Country != null ? c.Country.LocationName : null).FirstOrDefault(),
+
+                StateId = employeeEntity.AddressDetailes.Select(c => c.StateId).FirstOrDefault(),
                 State = employeeEntity.AddressDetailes.Select(c => c.State != null ? c.State.LocationName : null).FirstOrDefault(),
+
+                CityId = employeeEntity.AddressDetailes.Select(c => c.CityId).FirstOrDefault(),
+                City = employeeEntity.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
 
 
                 EmployeeFamilyId = employeeEntity.EmployeeFamilyDetails.Select(c => c.EmployeeFamilyId).FirstOrDefault(),
@@ -67,34 +73,36 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task<bool> UpdateEmployee(UpdateEmployeeDTO model)
-        //{
-        //    var employee = await _employeeSelfService_DL.GetEmployeeById(model.EmployeeId);
-        //    if (employee == null)
-        //    {
-        //        return false; 
-        //    }
 
-        //    employee.EmployeeFirstName = model.EmployeeFirstName;
-        //    employee.EmployeeLastName = model.EmployeeLastName;
-        //    var contactDetail = employee.EmployeeContactDetails.FirstOrDefault();
-        //    if (contactDetail != null)
-        //    {
-        //        contactDetail.Email = model.Email;
-        //        contactDetail.PrimaryMobileNo = model.PrimaryMobileNo;
-        //    }
-        //    var address = employee.AddressDetailes.FirstOrDefault();
-        //    if (address != null)
-        //    {
-        //        address.AddressLine = model.AddressLine;
-        //        address.PinCode = model.PinCode;
-        //        address.CityId = model.CityId;
-        //        address.StateId = model.StateId;
-        //        address.CountryId = model.CountryId;
-        //    }
 
-        //    return await _employeeSelfService_DL.UpdateEmployee(employee);
-        //}
+        public async Task<bool> UpdateEmployee(UpdateEmployeeDTO model)
+        {
+            var employee = await _employeeSelfService_DL.GetEmployeeById(model.EmployeeId);
+            if (employee == null)
+            {
+                return false;
+            }
+
+            employee.EmployeeFirstName = model.EmployeeFirstName;
+            employee.EmployeeLastName = model.EmployeeLastName;
+            var contactDetail = employee.EmployeeContactDetails.FirstOrDefault();
+            if (contactDetail != null)
+            {
+                contactDetail.PersonalEmailId = model.Email;
+                contactDetail.PrimaryMobileNo = model.PrimaryMobileNo;
+            }
+            var address = employee.AddressDetailes.FirstOrDefault();
+            if (address != null)
+            {
+                address.AddressLine = model.AddressLine;
+                address.PinCode = model.PinCode;
+                address.CityId = model.CityId;
+                address.StateId = model.StateId;
+                address.CountryId = model.CountryId;
+            }
+
+            return await _employeeSelfService_DL.UpdateEmployee(employee);
+        }
 
 
 

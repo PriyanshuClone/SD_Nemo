@@ -34,22 +34,24 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employee);
         }
 
-        //[HttpPut("UpdateEmployee")]
-        //public async Task<IActionResult> UpdateEmployee([FromBody] UpdateEmployeeDTO model)
-        //{
-        //    if (model == null || model.EmployeeId == Guid.Empty)
-        //    {
-        //        return BadRequest("Invalid data.");
-        //    }
 
-        //    var result = await _employeeSelfservice_BL.UpdateEmployee(model);
-        //    if (!result)
-        //    {
-        //        return NotFound("Employee not found.");
-        //    }
 
-        //    return Ok("Employee updated successfully.");
-        //}
+        [HttpPut("UpdateEmployee")]
+        public async Task<IActionResult> UpdateEmployee([FromBody] UpdateEmployeeDTO model)
+        {
+            if (model == null || model.EmployeeId == Guid.Empty)
+            {
+                return BadRequest("Invalid data.");
+            }
+
+            var result = await _employeeSelfservice_BL.UpdateEmployee(model);
+            if (!result)
+            {
+                return NotFound("Employee not found.");
+            }
+
+            return Ok("Employee updated successfully.");
+        }
 
     }
 }

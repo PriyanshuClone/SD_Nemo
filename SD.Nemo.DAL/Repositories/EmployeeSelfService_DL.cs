@@ -40,12 +40,32 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-        //public async Task<bool> UpdateEmployee(EmployeeBasicDetail employee)
+        public async Task<bool> UpdateEmployee(EmployeeBasicDetail employee)
+        {
+            _SD_NemoDbContext.EmployeeBasicDetails.Update(employee);
+            var data = await _SD_NemoDbContext.SaveChangesAsync() > 0;
+            return data;
+        }
+
+    
+
+
+        //public async Task<EmployeeFamilyDetail> GetEmployeeFamilyByIdAsync(Guid employeeId)
         //{
-        //    _SD_NemoDbContext.EmployeeBasicDetails.Update(employee);
-        //    var data = await _SD_NemoDbContext.SaveChangesAsync() > 0;
-        //    return data;
+        //    return await SD_NemoDbContext.EmployeeFamilyDetail
+        //        .Include(f => f.EmployeeContactDetailsFamilies)
+        //        .FirstOrDefaultAsync(f => f.EmployeeId == employeeId);
         //}
+
+
+
+
+
+
+
+
+
+
 
 
     }
