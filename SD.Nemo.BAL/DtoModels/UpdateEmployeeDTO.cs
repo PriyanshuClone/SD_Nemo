@@ -31,7 +31,7 @@ namespace SD.Nemo.BAL.DtoModels
 
     }
 
-    public class EmployeeFamilyUpdateDTO
+    public class EmployeeFamilyUpdatedDTO
     {
         public Guid EmployeeId { get; set; }
         public Guid employeefamilyid { get; set; }
