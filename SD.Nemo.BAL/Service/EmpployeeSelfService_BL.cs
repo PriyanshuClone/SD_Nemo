@@ -104,7 +104,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<bool> UpdateEmployeeFamilyDetails(EmployeeFamilyUpdateDTO model)
+        public async Task<bool> UpdateEmployeeFamilyDetails(EmployeeFamilyUpdatedDTO model)
         {
             var employee = await _employeeSelfService_DL.GetEmployeeById(model.EmployeeId);
             if (employee == null)

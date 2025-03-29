@@ -16,6 +16,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> UpdateEmployee(UpdateEmployeeDTO model);
 
-        Task<bool> UpdateEmployeeFamilyDetails(EmployeeFamilyUpdateDTO model);
+        Task<bool> UpdateEmployeeFamilyDetails(EmployeeFamilyUpdatedDTO model);
     }
 }

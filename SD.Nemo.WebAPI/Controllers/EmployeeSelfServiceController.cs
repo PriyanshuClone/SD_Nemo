@@ -55,7 +55,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("UpdateEmployeeFamily")]
-        public async Task<IActionResult> UpdateEmployeeFamily([FromBody] EmployeeFamilyUpdateDTO model)
+        public async Task<IActionResult> UpdateEmployeeFamily([FromBody] EmployeeFamilyUpdatedDTO model)
         {
             if (model == null || model.EmployeeId == Guid.Empty || model.employeefamilyid == Guid.Empty)
             {

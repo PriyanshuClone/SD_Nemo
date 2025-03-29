@@ -620,7 +620,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<UpdateEmployeeDTO, EmployeeBasicDetail>();
 
-            CreateMap<EmployeeFamilyUpdateDTO, EmployeeBasicDetail>();
+            CreateMap<EmployeeFamilyUpdatedDTO, EmployeeBasicDetail>();
 
 
         }
