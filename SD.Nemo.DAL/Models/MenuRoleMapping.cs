@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class MenuRoleMapping: BaseClass
+    public class MenuRoleMapping
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
