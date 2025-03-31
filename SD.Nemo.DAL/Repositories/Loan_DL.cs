@@ -191,6 +191,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeLoanPayment> EmployeeLoandueByID(Guid EmployeeLoanDueId)
 
         {
+            using var _SD_NemoDbContext = GetDbContext();
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
 
@@ -287,6 +288,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanRecovery> EmployeeLoanRecoverydueById(Guid guiddueid)
         {
+            using var _SD_NemoDbContext = GetDbContext();
 
             var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanRecoveries
                 .Include(C => C.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment)
