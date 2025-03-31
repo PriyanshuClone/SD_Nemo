@@ -1,10 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
-using AutoMapper;
-using SD.Nemo.BAL;
-using Microsoft.AspNetCore.Authorization;
 
 namespace SD.Nemo.WebAPI.Controllers
 {

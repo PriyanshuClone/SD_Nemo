@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Serilog.Events;
 using Serilog;
-using System.Text;
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class A_TracingController : ControllerBase

@@ -1,0 +1,79 @@
+namespace SD.Nemo.BAL.Utilities;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using SD.Nemo.BAL;
+using SD.Nemo.DAL.Models;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+public interface IJwtUtils
+{
+    public string? ValidateToken(string token);
+}
+
+public class JwtUtils_old : IJwtUtils
+{
+    private readonly JwtOptions _jwtOptions;
+
+    public JwtUtils_old(IOptions<JwtOptions> jwtOptions) //IOptions<AppSettings> appSettings
+    {
+        _jwtOptions = jwtOptions.Value;
+    }
+    private string GenerateToken(Employee employee)
+    {
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
+        var claims = new List<Claim>()
+            {
+                new Claim(JwtRegisteredClaimNames.Email , employee.Email),
+               // new Claim(JwtRegisteredClaimNames.Sub , employee.Id),
+               // new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName)
+            };
+
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Audience = _jwtOptions.Audience,
+            Issuer = _jwtOptions.Issuer,
+            Subject = new ClaimsIdentity(claims),
+            Expires = DateTime.UtcNow.AddDays(1),
+            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),
+                                                              SecurityAlgorithms.HmacSha256)
+        };
+
+        var token = tokenHandler.CreateToken(tokenDescriptor);
+        return tokenHandler.WriteToken(token);
+    }
+
+    public string? ValidateToken(string token)
+    {
+        if (token == null)
+            return null;
+
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
+        try
+        {
+            tokenHandler.ValidateToken(token, new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                // set clockskew to zero so tokens expire exactly at token expiration time (instead of 5 minutes later)
+                ClockSkew = TimeSpan.Zero
+            }, out SecurityToken validatedToken);
+
+            var jwtToken = (JwtSecurityToken)validatedToken;
+            var userId = jwtToken.Claims.First(x => x.Type == "email").Value;
+
+            // return user id from JWT token if validation successful
+            return userId;
+        }
+        catch
+        {
+            // return null if validation fails
+            return null;
+        }
+    }
+}
