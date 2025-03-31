@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class MenuMaster: BaseClass
+    public class MenuMaster
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
