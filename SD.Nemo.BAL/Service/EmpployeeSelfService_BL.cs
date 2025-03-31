@@ -98,6 +98,12 @@ namespace SD.Nemo.BAL.Service
                 address.StateId = model.StateId;
                 address.CountryId = model.CountryId;
             }
+            var employeepersonal = employee.EmployeePersonalDetails.FirstOrDefault();
+            if(employeepersonal != null)
+            {
+                employeepersonal.EmployeePhoto = model.EmployeePhoto;
+
+            }
 
             return await _employeeSelfService_DL.UpdateEmployee(employee);
         }

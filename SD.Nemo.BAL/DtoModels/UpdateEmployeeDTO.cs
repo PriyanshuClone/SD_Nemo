@@ -16,6 +16,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string Email { get; set; }
         public string PrimaryMobileNo { get; set; }
 
+        public Guid EmployeePersonalDetailsId { get; set; }
+
+        public string? EmployeePhoto { get; set; }
+
         public Guid CityId { get; set; }
         public Guid StateId { get; set; }
         public Guid CountryId { get; set; }
@@ -40,5 +44,6 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid employeefamilcontactid { get; set; }
         public string? MemberEmailId { get; set; }
         public string? MemberPhoneNo { get; set; }
+
     }
 }
