@@ -1078,6 +1078,27 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
+
+
+        public async Task<bool> UpdateModeLoanDue(Guid id, string? newValue)
+        {
+            var entity = await _SD_NemoDbContext.EmployeeLoanDues.FirstOrDefaultAsync(e => e.EmployeeLoanDueId == id);
+            if (entity == null)
+            {
+                return false; // Entity not found
+            }
+
+            // Update the specific column
+            entity.ModeOfPayment = newValue;
+
+            // Save changes
+            _SD_NemoDbContext.Entry(entity).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+
         public async Task<bool> UpdateColumnLoanDue(Guid id, string? newValue)
         {
             var entity = await _SD_NemoDbContext.EmployeeLoanDues.FirstOrDefaultAsync(e => e.EmployeeLoanDueId == id);

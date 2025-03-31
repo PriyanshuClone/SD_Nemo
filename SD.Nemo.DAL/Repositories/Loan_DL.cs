@@ -15,14 +15,15 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class Loan_DL : ILoan_DL
     {
-        private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public Loan_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly ITenantDbContextFactory _dbContextFactory;
+        public Loan_DL(ITenantDbContextFactory dbContextFactory)
         {
-            _SD_NemoDbContext = SD_NemoDbContext;
+            _dbContextFactory = dbContextFactory;
         }
-
+        private SD_NemoDbContext GetDbContext() => _dbContextFactory.CreateDbContext();
         public async Task<EmployeeLoanPayment> CreateLoanComman(EmployeeLoanPayment loanPayment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(loanPayment);
             _SD_NemoDbContext.SaveChanges();
             return loanPayment;
@@ -30,6 +31,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanDue> CreateLoanComman(EmployeeLoanDue employeeLoanDue)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeLoanDue);
             _SD_NemoDbContext.SaveChanges();
             return employeeLoanDue;
@@ -37,6 +39,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeLoanPayment;
@@ -44,6 +47,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanDue> LoanUpdateComman(EmployeeLoanDue employeeLoanDue)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeLoanDue).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeLoanDue;
@@ -52,6 +56,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanDue> LoanDeleteComman(Guid EmployeeLoanDueId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanDues.FindAsync(EmployeeLoanDueId);
 
             if (employeeLoanDue == null)
@@ -66,13 +71,11 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-
-
-
         //Loan.........................................................x..............................................................x............................................................x
 
         public async Task<Loan> CreateLoan(Loan loan)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(loan);
             _SD_NemoDbContext.SaveChanges();
             return loan;
@@ -80,13 +83,14 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<Loan> LoanList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.Loans.Include(P => P.PayHead).ToList();
         }
 
         public async Task<Loan> LoanById(Guid LoanId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var Loandto = await _SD_NemoDbContext.Loans.Include(C => C.PayHead).FirstOrDefaultAsync(x => x.LoanId == LoanId);
 
             return Loandto;
@@ -94,6 +98,7 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Loan> LoanUpdate(Loan loan)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(loan).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return loan;
@@ -101,29 +106,26 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteLoan(Guid guidLoanId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var loanToDelet = await _SD_NemoDbContext.Loans.FirstOrDefaultAsync(x => x.LoanId == guidLoanId);
             var result = _SD_NemoDbContext.Loans.Remove(loanToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
 
-
-
         ///EmployeeLoanPayment..............x............x........................x......................x.................x
-
-
 
         public async Task<EmployeeLoanPayment> CreateEmployeeLoanPayment(EmployeeLoanPayment employeeLoanPayment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeLoanPayment);
             _SD_NemoDbContext.SaveChanges();
             return employeeLoanPayment;
         }
 
-       
-
         public async Task<EmployeeLoanPayment> EmployeeLoanPaymentUpdate(EmployeeLoanPayment  employeeLoanPayment)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeLoanPayment;
@@ -131,17 +133,18 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeLoanPayment(Guid guidEmployeeLoanPaymentId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeLoanPaymentToDelet = await _SD_NemoDbContext.EmployeeLoanPayments.FirstOrDefaultAsync(x => x.EmployeeLoanPaymentId == guidEmployeeLoanPaymentId);
             var result = _SD_NemoDbContext.EmployeeLoanPayments.Remove(employeeLoanPaymentToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
 
-
         //EmployeeLoanDue..................x...........................x............................x................................x.............................x
 
         public List<EmployeeLoanPayment> EmployeeLoanPaymnetList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeLoanPayments
                   .Include(Eb => Eb.EmployeeBasicDetail)
@@ -152,9 +155,9 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-
         public List<EmployeeLoanPayment> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeLoanPayments
                   .Include(Eb => Eb.EmployeeBasicDetail)
@@ -169,7 +172,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanPayment> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymnetId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
                  .Include(Eb => Eb.EmployeeBasicDetail)
                  .Include(L => L.Loan)
@@ -248,10 +251,9 @@ namespace SD.Nemo.DAL.Repositories
 
         //EmployeeLoanRecoveryDto,.........................x...............x.....................x............................x.......x
 
-
-
         public async Task<EmployeeLoanRecovery> CreateEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecovery)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = await _SD_NemoDbContext.AddAsync(employeeLoanRecovery);
             _SD_NemoDbContext.SaveChanges();
             return employeeLoanRecovery;
@@ -259,6 +261,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeLoanRecovery> EmployeeLoanRecoveryDtoList()
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var result = _SD_NemoDbContext;
             return result.EmployeeLoanRecoveries
                  .Include(C => C.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment)
@@ -269,7 +272,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanRecovery> EmployeeLoanRecoveryById(Guid guidEmployeeLoanRecoveryId)
         {
-
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeLoanPayment = await _SD_NemoDbContext.EmployeeLoanRecoveries
                 .Include(C => C.EmployeeLoanDue).ThenInclude(T => T.EmployeeLoanPayment)
                  .ThenInclude(E => E.EmployeeBasicDetail)
@@ -301,6 +304,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeLoanRecovery> EmployeeLoanRecoveryUpdate(EmployeeLoanRecovery employeeLoanRecovery)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             _SD_NemoDbContext.Entry(employeeLoanRecovery).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeLoanRecovery;
@@ -308,6 +312,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteEmployeeLoanRecovery(Guid guidEmployeeLoanRecoveryId)
         {
+            using var _SD_NemoDbContext = GetDbContext();
             var employeeLoanRecoveryToDelet = await _SD_NemoDbContext.EmployeeLoanRecoveries.FirstOrDefaultAsync(x => x.EmployeeLoanRecoveryId == guidEmployeeLoanRecoveryId);
             var result = _SD_NemoDbContext.EmployeeLoanRecoveries.Remove(employeeLoanRecoveryToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
