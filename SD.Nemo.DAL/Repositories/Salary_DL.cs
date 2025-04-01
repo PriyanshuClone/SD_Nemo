@@ -777,6 +777,7 @@ namespace SD.Nemo.DAL.Repositories
                                     InstallmentAmountDue = due.InstallmentAmountDue,
                                     InterestAmountDue = due.InterestAmountDue,
                                     DueDate = due.DueDate,
+                                    ModeOfPayment = due.ModeOfPayment,
                                     Remarks = due.Remarks,
                                     EmployeeLoanPayementId = due.EmployeeLoanPayementId,
                                 }).ToList()
