@@ -139,6 +139,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<CompanySettings> CompanySetting { get; set; }
 
+        public DbSet<LeaveApply> LeaveApplys { get; set; }
+
 
 
 
@@ -355,6 +357,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
             builder.Entity<BankMaster>().ToTable("BankMasters", "dbo");
 
+            builder.Entity<LeaveApply>().ToTable("LeaveApplys", "dbo");
 
 
 

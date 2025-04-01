@@ -326,8 +326,44 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        ////leaveappy
+        /// <summary>
+        public async Task AddLeaveApply(LeaveApply apply)
+        {
+            await _context.LeaveApplys.AddAsync(apply);
+            await _context.SaveChangesAsync();
+        }
 
-        
+        public async Task<List<LeaveApply>> GetAllLeaveApplications()
+        {
+            var data= await _context.LeaveApplys
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.LeaveSettingMaster)
+                .Include(x => x.LeaveTypeMaster)
+                .ToListAsync();
+            return data;
+        }
+
+
+        public async Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId)
+        {
+            var data =  await _context.LeaveApplys
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.LeaveSettingMaster)
+                .Include(x => x.LeaveTypeMaster)
+                .FirstOrDefaultAsync(x => x.LeaveApplyId == LeaveApplyId);
+            return data;
+        }
+
+
+
+
+      
+
+
+
+
+
 
 
 
