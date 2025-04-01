@@ -73,7 +73,14 @@ namespace SD.Nemo.DAL.IRepositories
         //leave Request
         Task AddLeaveRequestAsync(LeaveRequestStatus status);
 
-    
+
+        //leaveapply
+        Task AddLeaveApply(LeaveApply apply);
+        Task<List<LeaveApply>> GetAllLeaveApplications();
+        Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId);
+
+
+
 
     }
 }

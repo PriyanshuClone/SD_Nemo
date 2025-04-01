@@ -579,6 +579,38 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
+
+        [HttpPost("AddLeaveApply")]
+        public async Task<IActionResult> AddLeaveApply([FromBody] LeaveapplyDto leaveDto)
+        {
+            if (leaveDto == null)
+                return BadRequest("Invalid leave application data");
+
+            await _attendenceSource_BL.AddleaveApply(leaveDto);
+            return Ok("Leave application submitted successfully.");
+        }
+
+
+
+        [HttpGet("GetAllLeaveApply")]
+        public async Task<IActionResult> GetAllLeaveApply()
+        {
+            var leaveApplications = await _attendenceSource_BL.GetAllLeaveApply();
+            return Ok(leaveApplications);
+        }
+
+
+        [HttpGet("LeaveApplyId")]
+        public async Task<IActionResult> GetLeaveById(Guid LeaveApplyId)
+        {
+            var leaveApplication = await _attendenceSource_BL.GetAllLeaveApply(LeaveApplyId);
+            if (leaveApplication == null)
+                return NotFound("Leave application not found.");
+
+            return Ok(leaveApplication);
+        }
+
     }
 
 }

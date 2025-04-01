@@ -135,6 +135,23 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
         public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<CompanySettings> CompanySetting { get; set; }
+
+
+        public DbSet<LeaveApply> LeaveApplys { get; set; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
@@ -331,6 +348,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
             builder.Entity<BankMaster>().ToTable("BankMasters", "dbo");
 
+            builder.Entity<LeaveApply>().ToTable("LeaveApplys", "dbo");
 
 
 
