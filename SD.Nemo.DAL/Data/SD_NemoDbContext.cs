@@ -1,22 +1,27 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
-using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
-using System.Reflection.Emit;
 
 namespace SD.Nemo.DAL.Data
 {
     public class SD_NemoDbContext : IdentityDbContext<Employee>
     {
-        private string _currentUserEmail;
-        public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, IUserResolverService? userService) :base(options)
+        private readonly string _currentUserEmail;
+        public  readonly string __currentSchema;
+        public readonly ITenantProvider _tenantProvider;
+        public readonly IUserProvider _userProvider;
+        public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, ITenantProvider tenantProvider, IUserProvider userProvider) : base(options)
         {
-            _currentUserEmail = !string.IsNullOrEmpty(userService.GetUserEmail()) ? userService.GetUserEmail() : "Anonymous";
+            _userProvider = userProvider;
+            _tenantProvider = tenantProvider;
+            _currentUserEmail = _userProvider.GetCurrentUser();
+           __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+
         }
         public DbSet<Employee> Employees { get; set; }
         public new DbSet<Role> Roles { get; set; }
@@ -43,7 +48,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeAttendance> EmployeeAttendances { get; set; }
         public DbSet<PayHead> PayHeads { get; set; }
         public DbSet<PayHeadDetail> PayHeadDetails { get; set; }
-
         public DbSet<PayHeadTemplate> PayHeadTemplates { get; set; }
         public DbSet<PayHeadTemplateDetail> PayHeadTemplateDetails { get; set; }
         public DbSet<EmployeeMonthlyPay> EmployeeMonthlyPays { get; set; }
@@ -75,7 +79,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<LocationType> LocationTypes { get; set; }
         public DbSet<Location> Locations { get; set; }
         public DbSet<MinimumWagesCategory> MinimumWagesCategories { get; set; }
-
         public DbSet<MinimumWages> MinimumWages { get; set; }
         public DbSet<Currency> Currencies { get; set; }
         public DbSet<PayHeadGroup> PayHeadGroups { get; set; }
@@ -88,19 +91,16 @@ namespace SD.Nemo.DAL.Data
         public DbSet<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
         public DbSet<EmployeeLoanDue> EmployeeLoanDues { get; set; }
         public DbSet<MenuMaster> MenuMasters { get; set; }
-       // public DbSet<Role> RoleMasters { get; set; }
         public DbSet<MenuRoleMapping> MenuRoleMappings { get; set; }
         public DbSet<PayHeadSlab> PayHeadSlabs { get; set; }
         public DbSet<PayHeadSlabMapping> PayHeadSlabMappings { get; set; }
         public DbSet<SalaryFreezing> SalaryFreezings { get; set; }
         public DbSet<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationProofs { get; set; }
         public DbSet<PfPreviousEmployeeDetail> PfPreviousEmployeeDetails { get; set; }
-
         public DbSet<PFAndESIReport> PFAndESIReport { get; set; }
 
         public DbSet<EmployeeExtensionReport> EmployeeExtensionReport { get; set; }
         public DbSet<EmployeeReport> EmployeeReports { get; set; } // This will be mapped to the view
-
         public DbSet<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
         public DbSet<EmployeeCtc> EmployeeCtcs { get; set; }
         public DbSet<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
@@ -121,23 +121,21 @@ namespace SD.Nemo.DAL.Data
         public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }
         public DbSet<ReimburshmentMaster> ReimburshmentMasters { get; set; }
         public DbSet<ReimburshmentLimits> ReimburshmentLimits { get; set; }
-
         public DbSet<TblAttendenceModuleSetup> AttendenceModuleSetups { get; set; }
         public DbSet<Weeklyoff> Weeklyoffs { get; set; }
         public DbSet<TblLeaveTypeMaster> LeaveTypeMasters { get; set; }
         public DbSet<TblLeaveSettingMaster> LeaveSettingMasters { get; set; }
         public DbSet<ReimbursementRequest> ReimbursementRequests { get; set; }
         public DbSet<ReimbursementRequestStatus> ReimbursementRequestStatuses { get; set; }
-
         public DbSet<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
         public DbSet<BranchAddressDetail> BranchAddressDetails { get; set; }
         public DbSet<BonusParameter> BonusParameters { get; set; }
         public DbSet<BonusRuleRate> BonusRuleRates { get; set; }
         public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
-
         public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<CompanySettings> CompanySetting { get; set; }
+
 
         public DbSet<LeaveApply> LeaveApplys { get; set; }
 
@@ -153,8 +151,11 @@ namespace SD.Nemo.DAL.Data
 
 
 
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+            builder.HasDefaultSchema(__currentSchema); // Apply __currentSchema dynamically
 
            // builder.Entity<HolidayMaster>()
            //.Property(h => h.Date)
@@ -163,18 +164,17 @@ namespace SD.Nemo.DAL.Data
            //v => DateOnly.FromDateTime(v)
            //);
 
-       
 
-
-
-            base.OnModelCreating(builder);
             // Customize the ASP.NET Identity model and override the defaults if needed.
             // For example, you can rename the ASP.NET Identity table names and more.
             // Add your customizations after calling base.OnModelCreating(builder
             // 
-            builder.Entity<Employee>().ToTable("Employees", "dbo");
-            builder.Entity<Role>().ToTable("Roles", "dbo");
-            builder.Entity<EmployeeRole>().ToTable("EmployeeRoles");
+
+            base.OnModelCreating(builder);
+
+            builder.Entity<Employee>().ToTable("Employees", __currentSchema);
+            builder.Entity<Role>().ToTable("Roles", __currentSchema);
+            builder.Entity<EmployeeRole>().ToTable("EmployeeRoles", __currentSchema);
             builder.Entity<EmployeeRole>(entity =>
             {
                 entity.HasKey(k => new { k.Email, k.RoleID });
@@ -192,18 +192,15 @@ namespace SD.Nemo.DAL.Data
                       .HasForeignKey(e => e.RoleID);
             });
 
-
             builder.Entity<IdentityUserLogin<string>>().ToTable("EmployeeLogins");
             builder.Entity<IdentityUserClaim<string>>().ToTable("EmployeeClaims");
             builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
-
-            builder.Entity<CompanyGroup>().ToTable("CompanyGroups", "dbo");
-
-            builder.Entity<Company>().ToTable("Companies", "dbo");
-            builder.Entity<CompanyBranch>().ToTable("CompanyBranches", "dbo");
-            builder.Entity<CompanyBranchContactDetail>().ToTable("CompanyBranchContactDetailes", "dbo");
-            builder.Entity<EmployeeBasicDetail>().ToTable("EmployeeBasicDetailes", "dbo");
-            builder.Entity<EmployeeContactDetail>().ToTable("EmployeeContactDetailes", "dbo");
+            builder.Entity<CompanyGroup>().ToTable("CompanyGroups", __currentSchema);
+            builder.Entity<Company>().ToTable("Companies", __currentSchema);
+            builder.Entity<CompanyBranch>().ToTable("CompanyBranches", __currentSchema);
+            builder.Entity<CompanyBranchContactDetail>().ToTable("CompanyBranchContactDetailes", __currentSchema);
+            builder.Entity<EmployeeBasicDetail>().ToTable("EmployeeBasicDetailes", __currentSchema);
+            builder.Entity<EmployeeContactDetail>().ToTable("EmployeeContactDetailes", __currentSchema);
             builder.Entity<EmployeeContactDetail>(entity =>
             {
 
@@ -216,61 +213,60 @@ namespace SD.Nemo.DAL.Data
                
             });
 
+            builder.Entity<AddressDetail>().ToTable("AddressDetailes", __currentSchema);
+            builder.Entity<EmployeeContactDetailsFamily>().ToTable("EmployeeFamilyContactDetailes", __currentSchema);
+            builder.Entity<EmployeeBankDetail>().ToTable("EmployeeBankDetailes", __currentSchema);
+            builder.Entity<EmployeeFamilyDetail>().ToTable("EmployeeFamilyDetailes", __currentSchema);
+            builder.Entity<CompanyStatutoryIdentity>().ToTable("CompanyStatutoryIdentities", __currentSchema);
+            builder.Entity<Designation>().ToTable("Designations", __currentSchema);
+            builder.Entity<EmployeeEducationDetail>().ToTable("EmployeeEducationDetails", __currentSchema);
+            builder.Entity<EmployeePersonalDetail>().ToTable("EmployeePersonalDetails", __currentSchema);
+            builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", __currentSchema);
+            builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", __currentSchema);
+            builder.Entity<PayHead>().ToTable("PayHeads", __currentSchema);
+            builder.Entity<PayHeadDetail>().ToTable("PayHeadDetails", __currentSchema);
 
-            builder.Entity<AddressDetail>().ToTable("AddressDetailes", "dbo");
-            builder.Entity<EmployeeContactDetailsFamily>().ToTable("EmployeeFamilyContactDetailes", "dbo");
-            builder.Entity<EmployeeBankDetail>().ToTable("EmployeeBankDetailes", "dbo");
-            builder.Entity<EmployeeFamilyDetail>().ToTable("EmployeeFamilyDetailes", "dbo");
-            builder.Entity<CompanyStatutoryIdentity>().ToTable("CompanyStatutoryIdentities", "dbo");
-            builder.Entity<Designation>().ToTable("Designations", "dbo");
-            builder.Entity<EmployeeEducationDetail>().ToTable("EmployeeEducationDetails", "dbo");
-            builder.Entity<EmployeePersonalDetail>().ToTable("EmployeePersonalDetails", "dbo");
-            builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", "dbo");
-            builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", "dbo");
-            builder.Entity<PayHead>().ToTable("PayHeads", "dbo");
-            builder.Entity<PayHeadDetail>().ToTable("PayHeadDetails", "dbo");
-
-            builder.Entity<PayHeadTemplate>().ToTable("PayHeadTemplates", "dbo");
-            builder.Entity<PayHeadTemplateDetail>().ToTable("PayHeadTemplateDetails", "dbo");
-            builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", "dbo");
-            builder.Entity<EmployeeStatutoryIdentityNo>().ToTable("EmployeeStatutoryIdentityNos", "dbo");
-            builder.Entity<CompanyTaxDeductor>().ToTable("CompanyTaxDeductors", "dbo");
-            builder.Entity<UtilityFinancialYear>().ToTable("UtilityFinancialYears", "dbo");
-            builder.Entity<ItPreviousEmployment>().ToTable("ItPreviousEmployments", "dbo");
-            builder.Entity<EmployeeNominee>().ToTable("EmployeeNominees", "dbo");
-            builder.Entity<EmployeeNomineeType>().ToTable("EmployeeNomineeTypes", "dbo");
-            builder.Entity<Esirule>().ToTable("Esirules", "dbo");
-            builder.Entity<Pfrule>().ToTable("Pfrules", "dbo");
-            builder.Entity<Department>().ToTable("Departments", "dbo");
-            builder.Entity<Loan>().ToTable("Loans", "dbo");
-            builder.Entity<EmployeeLoanPayment>().ToTable("EmployeeLoanPayments", "dbo");
-            builder.Entity<EmployeeLoanRecovery>().ToTable("EmployeeLoanRecoveries", "dbo");
-            builder.Entity<ItInvestmentSection>().ToTable("ItInvestmentSections", "dbo");
-            builder.Entity<ItInvestmentOption>().ToTable("ItInvestmentOptions", "dbo");
-            builder.Entity<ItInvestmentAmount>().ToTable("ItInvestmentAmounts", "dbo");
-            builder.Entity<ItOtherSourcesOfIncomeHead>().ToTable("ItOtherSourcesOfIncomeHeads", "dbo");
-            builder.Entity<ItOtherSourcesOfIncomeAmount>().ToTable("ItOtherSourcesOfIncomeAmounts", "dbo");
-            builder.Entity<LabourWelfare>().ToTable("LabourWelfares", "dbo");
-            builder.Entity<EmployeeVpfDetail>().ToTable("EmployeeVpfDetails", "dbo");
-            builder.Entity<EmployeePfDetail>().ToTable("EmployeePfDetails", "dbo");
-            builder.Entity<ProfessionalTax>().ToTable("ProfessionalTaxes", "dbo");
-            builder.Entity<ProfessionalTaxSlab>().ToTable("ProfessionalTaxSlabs", "dbo");
-            builder.Entity<EmployeeCtc>().ToTable("EmployeeCtcs", "dbo");
-            builder.Entity<EmployeeCtcDetail>().ToTable("EmployeeCtcDetails", "dbo");
-            builder.Entity<LeavesType>().ToTable("LeavesTypes", "dbo");
-            builder.Entity<LeavesPolicy>().ToTable("LeavesPolicies", "dbo");
-            builder.Entity<EmployeeAllowedLeaves>().ToTable("EmployeeAllowedLeaves", "dbo");
-            builder.Entity<EmployeeLeavesTaken>().ToTable("EmployeeLeavesTakens", "dbo");
-            builder.Entity<ReimbursementsHead>().ToTable("ReimbursementsHeads", "dbo");
-            builder.Entity<EmployeeReimbursement>().ToTable("EmployeeReimbursements", "dbo");
-            builder.Entity<PerquisitesHead>().ToTable("PerquisitesHeads", "dbo");
-            builder.Entity<EmployeePerquisite>().ToTable("EmployeePerquisites", "dbo");
-            builder.Entity<ItHouseRent>().ToTable("ItHouseRents", "dbo");
-            builder.Entity<ItHomeLoanRepayment>().ToTable("ItHomeLoanRepayments", "dbo");
-            builder.Entity<ItRentalIncome>().ToTable("ItRentalIncomes", "dbo");
-            builder.Entity<GratuityRule>().ToTable("GratuityRules", "dbo");
-            builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", "dbo");
-            builder.Entity<BonusRule>().ToTable("BonusRules", "dbo");
+            builder.Entity<PayHeadTemplate>().ToTable("PayHeadTemplates", __currentSchema);
+            builder.Entity<PayHeadTemplateDetail>().ToTable("PayHeadTemplateDetails", __currentSchema);
+            builder.Entity<EmployeeMonthlyPay>().ToTable("EmployeeMonthlyPays", __currentSchema);
+            builder.Entity<EmployeeStatutoryIdentityNo>().ToTable("EmployeeStatutoryIdentityNos", __currentSchema);
+            builder.Entity<CompanyTaxDeductor>().ToTable("CompanyTaxDeductors", __currentSchema);
+            builder.Entity<UtilityFinancialYear>().ToTable("UtilityFinancialYears", __currentSchema);
+            builder.Entity<ItPreviousEmployment>().ToTable("ItPreviousEmployments", __currentSchema);
+            builder.Entity<EmployeeNominee>().ToTable("EmployeeNominees", __currentSchema);
+            builder.Entity<EmployeeNomineeType>().ToTable("EmployeeNomineeTypes", __currentSchema);
+            builder.Entity<Esirule>().ToTable("Esirules", __currentSchema);
+            builder.Entity<Pfrule>().ToTable("Pfrules", __currentSchema);
+            builder.Entity<Department>().ToTable("Departments", __currentSchema);
+            builder.Entity<Loan>().ToTable("Loans", __currentSchema);
+            builder.Entity<EmployeeLoanPayment>().ToTable("EmployeeLoanPayments", __currentSchema);
+            builder.Entity<EmployeeLoanRecovery>().ToTable("EmployeeLoanRecoveries", __currentSchema);
+            builder.Entity<ItInvestmentSection>().ToTable("ItInvestmentSections", __currentSchema);
+            builder.Entity<ItInvestmentOption>().ToTable("ItInvestmentOptions", __currentSchema);
+            builder.Entity<ItInvestmentAmount>().ToTable("ItInvestmentAmounts", __currentSchema);
+            builder.Entity<ItOtherSourcesOfIncomeHead>().ToTable("ItOtherSourcesOfIncomeHeads", __currentSchema);
+            builder.Entity<ItOtherSourcesOfIncomeAmount>().ToTable("ItOtherSourcesOfIncomeAmounts", __currentSchema);
+            builder.Entity<LabourWelfare>().ToTable("LabourWelfares", __currentSchema);
+            builder.Entity<EmployeeVpfDetail>().ToTable("EmployeeVpfDetails", __currentSchema);
+            builder.Entity<EmployeePfDetail>().ToTable("EmployeePfDetails", __currentSchema);
+            builder.Entity<ProfessionalTax>().ToTable("ProfessionalTaxes", __currentSchema);
+            builder.Entity<ProfessionalTaxSlab>().ToTable("ProfessionalTaxSlabs", __currentSchema);
+            builder.Entity<EmployeeCtc>().ToTable("EmployeeCtcs", __currentSchema);
+            builder.Entity<EmployeeCtcDetail>().ToTable("EmployeeCtcDetails", __currentSchema);
+            builder.Entity<LeavesType>().ToTable("LeavesTypes", __currentSchema);
+            builder.Entity<LeavesPolicy>().ToTable("LeavesPolicies", __currentSchema);
+            builder.Entity<EmployeeAllowedLeaves>().ToTable("EmployeeAllowedLeaves", __currentSchema);
+            builder.Entity<EmployeeLeavesTaken>().ToTable("EmployeeLeavesTakens", __currentSchema);
+            builder.Entity<ReimbursementsHead>().ToTable("ReimbursementsHeads", __currentSchema);
+            builder.Entity<EmployeeReimbursement>().ToTable("EmployeeReimbursements", __currentSchema);
+            builder.Entity<PerquisitesHead>().ToTable("PerquisitesHeads", __currentSchema);
+            builder.Entity<EmployeePerquisite>().ToTable("EmployeePerquisites", __currentSchema);
+            builder.Entity<ItHouseRent>().ToTable("ItHouseRents", __currentSchema);
+            builder.Entity<ItHomeLoanRepayment>().ToTable("ItHomeLoanRepayments", __currentSchema);
+            builder.Entity<ItRentalIncome>().ToTable("ItRentalIncomes", __currentSchema);
+            builder.Entity<GratuityRule>().ToTable("GratuityRules", __currentSchema);
+            builder.Entity<EmployeeGratuity>().ToTable("EmployeeGratuities", __currentSchema);
+            builder.Entity<BonusRule>().ToTable("BonusRules", __currentSchema);
             builder.Entity<BonusRule>(entity =>
             {
                 entity.Property(e => e.CompanyBranchID);
@@ -306,30 +302,25 @@ namespace SD.Nemo.DAL.Data
 
             });
 
-
-
-            builder.Entity<LocationType>().ToTable("LocationTypes", "dbo");
-            builder.Entity<Location>().ToTable("Locations", "dbo");
-            builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", "dbo");
-            builder.Entity<MinimumWages>().ToTable("MinimumWages", "dbo");
-            builder.Entity<Currency>().ToTable("Currencies", "dbo");
-            builder.Entity<PayHeadGroup>().ToTable("PayHeadGroups", "dbo");
-            builder.Entity<PayHeadGroupMapping>().ToTable("PayHeadGroupMappings", "dbo");
-            builder.Entity<CustomFormula>().ToTable("CustomFormulas", "dbo");
-            builder.Entity<PayHeadCalculation>().ToTable("PayHeadCalculations", "dbo");
-            builder.Entity<Salary>().ToTable("Salaries", "dbo");
-            builder.Entity<PayHeadTemplateMapping>().ToTable("PayHeadTemplateMappings", "dbo");
-            builder.Entity<SalaryDetail>().ToTable("SalaryDetails", "dbo");
-            builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", "dbo");
-            builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", "dbo");
-            builder.Entity<MenuMaster>().ToTable("MenuMasters", "dbo");
+            builder.Entity<LocationType>().ToTable("LocationTypes", __currentSchema);
+            builder.Entity<Location>().ToTable("Locations", __currentSchema);
+            builder.Entity<MinimumWagesCategory>().ToTable("MinimumWagesCategories", __currentSchema);
+            builder.Entity<MinimumWages>().ToTable("MinimumWages", __currentSchema);
+            builder.Entity<Currency>().ToTable("Currencies", __currentSchema);
+            builder.Entity<PayHeadGroup>().ToTable("PayHeadGroups", __currentSchema);
+            builder.Entity<PayHeadGroupMapping>().ToTable("PayHeadGroupMappings", __currentSchema);
+            builder.Entity<CustomFormula>().ToTable("CustomFormulas", __currentSchema);
+            builder.Entity<PayHeadCalculation>().ToTable("PayHeadCalculations", __currentSchema);
+            builder.Entity<Salary>().ToTable("Salaries", __currentSchema);
+            builder.Entity<PayHeadTemplateMapping>().ToTable("PayHeadTemplateMappings", __currentSchema);
+            builder.Entity<SalaryDetail>().ToTable("SalaryDetails", __currentSchema);
+            builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", __currentSchema);
+            builder.Entity<EmployeeLoanDue>().ToTable("EmployeeLoanDues", __currentSchema);
+            builder.Entity<MenuMaster>().ToTable("MenuMasters", __currentSchema);
             builder.Entity<MenuMaster>().HasData(Menudata.Menus);
-
-            builder.Entity<Role>().ToTable("Role", "dbo");
+            builder.Entity<Role>().ToTable("Role", __currentSchema);
             builder.Entity<Role>().HasData(Roledata.Roles);
-
-
-            builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", "dbo");
+            builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", __currentSchema);
             builder.Entity<MenuRoleMapping>().HasData(MenuRoledata.MenuRoleMappings);
 
             builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
@@ -415,9 +406,9 @@ namespace SD.Nemo.DAL.Data
             {
                 if (entity.State == EntityState.Added)
                 {
-                    ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
+                    ((BaseClass)entity.Entity).CreatedDate = DateTime.UtcNow;
                     ((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
-                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.UtcNow;
                     ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
                     break;
                 }
@@ -425,7 +416,7 @@ namespace SD.Nemo.DAL.Data
                 {
                     Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
                     Entry((BaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
-                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
+                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.UtcNow;
                     ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
                     break;
                 }
@@ -434,121 +425,7 @@ namespace SD.Nemo.DAL.Data
         }
 
     }
-}
-
-
-
-
-
-
-
-
-
-
-
-    //    public void AddCreatedByOrUpdatedBy()
-    //    {
-
-    //        var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
-    //        foreach (var entity in entities)
-    //        {
-    //            if (entity.State == EntityState.Added)
-    //            {
-    //                ((BaseClass)entity.Entity).CreatedDate = DateTime.Now;
-    //                //((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
-    //                ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-    //                //((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
-    //                break;
-    //            }
-    //            else if (entity.State == EntityState.Modified)
-    //            {
-    //                //Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
-    //                Entry((BaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
-    //                ((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-    //            }
-    //                       //((BaseClass)entity.Entity).ModifiedDate = DateTime.Now;
-    //            //((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
-    //        }
-    //        //return base.SaveChanges();
-    //    }
-
-    //    }
-    ////public override int SaveChanges(bool acceptAllChangesOnSuccess)
-    ////{
-    ////    OnBeforeSaving();
-    ////    return base.SaveChanges(acceptAllChangesOnSuccess);
-    ////}
-
-    ////public override async Task<int> SaveChangesAsync(
-    ////   bool acceptAllChangesOnSuccess,
-    ////   CancellationToken cancellationToken = default(CancellationToken)
-    ////)
-    ////{
-    ////    OnBeforeSaving();
-    ////    return (await base.SaveChangesAsync(acceptAllChangesOnSuccess,
-    ////                  cancellationToken));
-    ////}
-    ////        ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
-    ////        break;
-    ////    }
-
-    ////}
-
-    ////private void OnBeforeSaving()
-    ////{
-    ////    var entries = ChangeTracker.Entries();
-    ////    var utcNow = DateTime.UtcNow;
-
-    ////    foreach (var entry in entries)
-    ////    {
-    ////        // for entities that inherit from BaseEntity,
-    ////        // set UpdatedOn / CreatedOn appropriately
-    ////        if (entry.Entity is BaseEntity trackable)
-    ////        {
-    ////            switch (entry.State)
-    ////            {
-    ////                case EntityState.Modified:
-    ////                    // set the updated date to "now"
-    ////                    trackable.ModifiedDate = utcNow;
-
-    ////                    // mark property as "don't touch"
-    ////                    // we don't want to update on a Modify operation
-    ////                    entry.Property("CreatedOn").IsModified = false;
-    ////                    break;
-
-    ////                case EntityState.Added:
-    ////                    // set both updated and created date to "now"
-    ////                    trackable.CreatedDate = utcNow;
-    ////                    trackable.ModifiedDate = utcNow;
-    ////                    break;
-    ////            }
-    ////        }
-    ////    }
-    ////}
-
-
-    //public override int SaveChanges()
-    //{
-    //    var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseEntity && (x.State == EntityState.Added || x.State == EntityState.Modified));
-    //    var currentUsername = HttpContext.Connection.RemoteIpAddress != null && HttpContext.Current.User != null
-    //        ? HttpContext.Current.User.Identity.Name
-    //        : "Anonymous";
-    //    foreach (var entity in entities)
-    //    {
-    //        if (entity.State == EntityState.Added)
-    //        {
-    //            ((BaseEntity)entity.Entity).CreatedDate = DateTime.Now;
-    //            ((BaseEntity)entity.Entity).CreatedBy = currentUsername;
-    //        }
-    //        else if (entity.State == EntityState.Modified)
-    //        {
-    //            ((BaseEntity)entity.Entity).ModifiedDate = DateTime.Now;
-    //            ((BaseEntity)entity.Entity).ModifiedBy = currentUsername;
-    //        }
-
-    //    }
-    //    return base.SaveChanges();
-        
+}        
     
 
 

@@ -1,8 +1,6 @@
 ﻿using System.Diagnostics;
-using Microsoft.AspNetCore.Http;
-using System.Threading.Tasks;
 
-namespace SD.Nemo.WebAPI.Global_handling
+namespace SD.Nemo.WebAPI.Middlewares
 {
     public class ResponseTimeMiddleware
     {

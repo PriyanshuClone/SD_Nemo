@@ -1,16 +1,13 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
-using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
-using SD_Nemo_API.Data;
 using Serilog;
-using static SD.Nemo.BAL.Service.AttendenceSource_BL;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class AttendenceSourceController : ControllerBase

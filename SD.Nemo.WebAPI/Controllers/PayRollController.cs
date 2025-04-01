@@ -1,19 +1,14 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
-using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
-using SD_Nemo_API.Data;
 using Serilog;
-using System;
-using System.Collections.Immutable;
 using System.Text.Json;
-using System.Web.Http.Results;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class PayRollController : ControllerBase

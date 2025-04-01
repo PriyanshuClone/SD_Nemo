@@ -410,6 +410,7 @@ namespace SD.Nemo.DAL.Repositories
                                   PAN = e.PAN,
                                   SalaryMonth = e.SalaryMonth,
                                   SalaryYear = e.SalaryYear,
+                                  MonthlySalaryAmount = e.MonthlySalaryAmount,
                                   Basic_Amount = e.Basic_Amount,
                                   ESI_EE = e.ESI_EE,
                                   ESI_ER = e.ESI_ER,

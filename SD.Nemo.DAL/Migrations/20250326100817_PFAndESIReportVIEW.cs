@@ -127,6 +127,13 @@ SELECT
        AND PH.PayHeadName = 'VPF'
     ) AS VPF_Amount,
 	  (
+         (SELECT SD.Amount 
+     FROM SalaryDetails SD
+     JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
+     WHERE SD.SalaryID = S.SalaryID 
+       AND PH.PayHeadName = 'VPF') 
+    
+         +
         (SELECT SD.Amount 
          FROM SalaryDetails SD
          JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
