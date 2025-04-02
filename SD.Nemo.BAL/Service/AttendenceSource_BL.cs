@@ -494,29 +494,39 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //manager Approvel Screen
+   
+
+
+
+
+
+
         public async Task<List<ManagerApprovelDto>> GetManagerApprovel()
         {
-
             var attendanceRequests = await _attendence.GetManagerApprovel();
 
             if (attendanceRequests == null || !attendanceRequests.Any())
             {
                 throw new Exception("No Records found");
             }
+
             var managerApprovals = attendanceRequests.Select(a => new ManagerApprovelDto
             {
                 RegularizationRequestId = a.RegularizationRequestId,
-                EmployeeId = a.EmployeeBasicDetails.EmployeeId, 
-                EmployeeFirstName = a.EmployeeBasicDetails.EmployeeFirstName, 
-                EmployeeMiddleName = a.EmployeeBasicDetails.EmployeeMiddleName, 
-                EmployeeLastName = a.EmployeeBasicDetails.EmployeeLastName, 
+                EmployeeId = a.EmployeeBasicDetails.EmployeeId,
+                EmployeeFirstName = a.EmployeeBasicDetails.EmployeeFirstName,
+                EmployeeMiddleName = a.EmployeeBasicDetails.EmployeeMiddleName,
+                EmployeeLastName = a.EmployeeBasicDetails.EmployeeLastName,
                 RegularizationTypeName = a.RegularizationTypeMasters.RegularizationTypeName,
                 DateOfRegularization = a.DateOfRegularization,
                 ReasonForRegularization = a.ReasonForRegularization,
                 RegularizationTypeId = a.RegularizationTypeId,
                 ApproverStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
-                                .FirstOrDefault()?.ApproverStatus ?? 0,
+                                    .FirstOrDefault()?.ApproverStatus ?? 0,
+
+             
+                ManagerId = a.EmployeeBasicDetails.Manager?.EmployeeId,
+
                 Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
                 {
                     EmployeeId = a.EmployeeBasicDetails.Manager.EmployeeId,
@@ -594,10 +604,91 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
+
+        ///leave Apply
+
+        public async Task AddleaveApply(LeaveapplyDto dto)
+        {
+
+            var leave = _mapper.Map<LeaveApply>(dto);
+
+            if (leave.LeaveSettingMasterId == 0)
+            {
+                leave.LeaveSettingMasterId = null;
+            }
+
+            if (string.IsNullOrEmpty(leave.RequestStatus))
+            {
+                leave.RequestStatus = "Pending";
+            }
+            await _attendence.AddLeaveApply(leave);
+        }
+
+
+
+        public async Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply()
+        {
+            var leave = await _attendence.GetAllLeaveApplications();
+            var leavedto = _mapper.Map<IEnumerable<LeaveapplyDto>>(leave);
+    
+            return leavedto;
+        }
+
+
+        public async Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId)
+        {
+            var attendence = await _attendence.GetLeaveApplicationById(LeaveApplyId);
+            if (attendence == null)
+            {
+                return null;
+
+            }
        
+            return _mapper.Map<LeaveapplyDto>(attendence);
+        }
+
+
+        public async Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId)
+        {
+            var leaveApplications = await _attendence.GetEmployeeLeaveDetails(employeeId);
+
+            if (leaveApplications == null || !leaveApplications.Any())
+            {
+                return new List<LeaveapplyResponseDto>();
+            }
+
+            var leaveDtos = new List<LeaveapplyResponseDto>();
+
+            foreach (var leave in leaveApplications) 
+            {
+                if (leave.LeaveTypeMaster != null) 
+                {
+                    leaveDtos.Add(new LeaveapplyResponseDto
+                    {
+                        EmployeeId = leave.EmployeeId,
+                        StartDate = leave.Startdate,
+                        EndDate = leave.Enddate,
+                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
+                        RequestStatus = leave.RequestStatus,
+                        LeaveTypeId = leave.LeaveTypeMaster.LeavetypeId,
+                        LeaveTypeName = leave.LeaveTypeMaster.LeavetypeName
+                    });
+                }
+            }
+
+            return leaveDtos;
+        }
+
+
 
 
 
 
     }
+
+
+
+
+
 }
+

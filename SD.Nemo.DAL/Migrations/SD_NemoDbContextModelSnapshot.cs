@@ -7721,6 +7721,33 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHead");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.TblLeaveSettingMaster", "LeaveSettingMaster")
+                        .WithMany()
+                        .HasForeignKey("LeaveSettingMasterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.TblLeaveTypeMaster", "LeaveTypeMaster")
+                        .WithMany()
+                        .HasForeignKey("LeavetypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetails");
+
+                    b.Navigation("LeaveSettingMaster");
+
+                    b.Navigation("LeaveTypeMaster");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveRequestStatus", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")

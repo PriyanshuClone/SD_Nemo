@@ -78,7 +78,12 @@ namespace SD.Nemo.BAL.IService
         //leave request status
         Task AddLeaveRequestAsync(LeaveStatusRequestDto dto);
 
-        
+        //leaveapply
+        Task AddleaveApply(LeaveapplyDto dto);
+        Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
+        Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
+        Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
+
 
     }
 }
