@@ -93,5 +93,56 @@ namespace SD.Nemo.WebAPI.Controllers
             return BankMasterToDelet;
 
         }
+
+        //Annual Component...............x....................x..............................x............................x.............................x................x
+        [HttpPost("CreateAnnualComponet")]
+        public async Task<IActionResult> CreateAnnualComponet([FromBody] AnnualComponentsDto obj_AnnualComponentsDto)
+        {
+
+            if (obj_AnnualComponentsDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _BankMaster_BL.CreateAnnualComponet(obj_AnnualComponentsDto);
+
+
+            if (!result.IsSuccessfulEmployeeBankDetail)
+            {
+                return BadRequest(new EmployeeBankDetailResponseDto { Errors = result.Errors });
+            }
+
+            return Ok(result);
+
+        }
+
+        [HttpGet("AnnualComponetList")]
+        public List<AnnualComponentsResponseDto> AnnualComponetList()
+        {
+            var result = _BankMaster_BL.AnnualComponetList();
+
+            return result;
+        }
+
+        [HttpDelete("DeleteAnnualComponet")]
+        public async Task<bool> DeleteAnnualComponet(Guid AnnualComponentsId)
+        {
+            var AnnualComponentToDelet = await _BankMaster_BL.DeleteAnnualComponet(AnnualComponentsId);
+
+
+            return AnnualComponentToDelet;
+
+        }
+
+
+        [HttpGet("GetEmployeesForAnnualComponnt")]
+        public async Task<IActionResult> GetEmployeesForAnnualComponnt()
+        {
+            var employees = await _BankMaster_BL.GetEmployeesForAnnualComponnt();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
+
+
     }
 }

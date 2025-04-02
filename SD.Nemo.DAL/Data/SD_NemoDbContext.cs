@@ -152,6 +152,10 @@ namespace SD.Nemo.DAL.Data
 
 
 
+        public DbSet<AnnualComponents> AnnualComponents { get; set; }
+
+
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
@@ -347,6 +351,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", "dbo");
             builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
             builder.Entity<BankMaster>().ToTable("BankMasters", "dbo");
+            builder.Entity<AnnualComponents>().ToTable("AnnualComponents", "dbo");
 
             builder.Entity<LeaveApply>().ToTable("LeaveApplys", "dbo");
 
