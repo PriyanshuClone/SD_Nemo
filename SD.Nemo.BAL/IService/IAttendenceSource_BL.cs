@@ -82,7 +82,7 @@ namespace SD.Nemo.BAL.IService
         Task AddleaveApply(LeaveapplyDto dto);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
-
+        Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
 
 
     }

@@ -610,17 +610,21 @@ namespace SD.Nemo.BAL.Service
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
 
-
             var leave = _mapper.Map<LeaveApply>(dto);
 
+            if (leave.LeaveSettingMasterId == 0)
+            {
+                leave.LeaveSettingMasterId = null;
+            }
 
             if (string.IsNullOrEmpty(leave.RequestStatus))
             {
                 leave.RequestStatus = "Pending";
             }
             await _attendence.AddLeaveApply(leave);
-
         }
+
+
 
         public async Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply()
         {
@@ -639,9 +643,40 @@ namespace SD.Nemo.BAL.Service
                 return null;
 
             }
-
-         
+       
             return _mapper.Map<LeaveapplyDto>(attendence);
+        }
+
+
+        public async Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId)
+        {
+            var leaveApplications = await _attendence.GetEmployeeLeaveDetails(employeeId);
+
+            if (leaveApplications == null || !leaveApplications.Any())
+            {
+                return new List<LeaveapplyResponseDto>();
+            }
+
+            var leaveDtos = new List<LeaveapplyResponseDto>();
+
+            foreach (var leave in leaveApplications) 
+            {
+                if (leave.LeaveTypeMaster != null) 
+                {
+                    leaveDtos.Add(new LeaveapplyResponseDto
+                    {
+                        EmployeeId = leave.EmployeeId,
+                        StartDate = leave.Startdate,
+                        EndDate = leave.Enddate,
+                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
+                        RequestStatus = leave.RequestStatus,
+                        LeaveTypeId = leave.LeaveTypeMaster.LeavetypeId,
+                        LeaveTypeName = leave.LeaveTypeMaster.LeavetypeName
+                    });
+                }
+            }
+
+            return leaveDtos;
         }
 
 
@@ -649,7 +684,11 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
     }
+
+
+
+
+
 }
+
