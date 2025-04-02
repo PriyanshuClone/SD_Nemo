@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,5 +19,15 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeBankDetailResponseDto> UpdateBankMaster(BankMasterDto bankMasterDto);
 
         Task<bool> DeleteBankMaster(Guid BankMasterId);
+        //Annual Component...............x....................x..............................x............................x.............................x................x
+
+
+        Task<EmployeeBankDetailResponseDto> CreateAnnualComponet(AnnualComponentsDto annualComponentsDto);
+        List<AnnualComponentsResponseDto> AnnualComponetList();
+        Task<bool> DeleteAnnualComponet(Guid AnnualComponentsId);
+        Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt();
+
+
+
     }
 }

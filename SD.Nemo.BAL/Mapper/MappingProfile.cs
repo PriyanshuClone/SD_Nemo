@@ -610,6 +610,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<CompanySettings, CompanySettingsDTO>();
             CreateMap<CompanySettingsDTO, CompanySettings>();
 
+            CreateMap<AnnualComponents, AnnualComponentsDto>();
+            CreateMap<AnnualComponentsDto, AnnualComponents>();
+            CreateMap<AnnualComponents, AnnualComponentsResponseDto> ();
 
 
 

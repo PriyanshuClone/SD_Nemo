@@ -17,5 +17,17 @@ namespace SD.Nemo.DAL.IRepositories
         Task<BankMaster> UpdateBankMaster(BankMaster bankMaster);
 
         Task<bool> DeleteBankMaster(Guid BankMasterId);
+        //Annual Component...............x....................x..............................x............................x.............................x................x
+
+
+        Task<AnnualComponents> CreateAnnualComponet(AnnualComponents annual);
+
+        List<AnnualComponents> AnnualComponetList();
+        Task<bool> DeleteAnnualComponet(Guid AnnualComponentsId);
+
+        Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt();
+
+
+
     }
 }
