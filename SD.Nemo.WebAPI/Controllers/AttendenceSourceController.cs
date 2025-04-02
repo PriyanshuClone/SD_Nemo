@@ -591,8 +591,9 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest("Invalid leave application data");
 
             await _attendenceSource_BL.AddleaveApply(leaveDto);
-            return Ok("Leave application submitted successfully.");
+            return Ok(new { message = "Leave application submitted successfully" });
         }
+
 
 
 
@@ -602,6 +603,8 @@ namespace SD.Nemo.WebAPI.Controllers
             var leaveApplications = await _attendenceSource_BL.GetAllLeaveApply();
             return Ok(leaveApplications);
         }
+
+
 
 
         [HttpGet("LeaveApplyId")]
@@ -614,6 +617,27 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(leaveApplication);
         }
 
+
+        [HttpGet("GetEmployeeLeaveDetails")]
+        public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
+        {
+            if (employeeId == Guid.Empty)
+            {
+                return BadRequest("Invalid Employee ID.");
+            }
+
+            var leaveDetails = await _attendenceSource_BL.GetEmployeeLeaveDetails(employeeId);
+
+            if (leaveDetails == null || !leaveDetails.Any())
+            {
+                return NotFound("No leave records found for the given Employee ID.");
+            }
+
+            return Ok(leaveDetails);
+        }
     }
 
+
 }
+
+

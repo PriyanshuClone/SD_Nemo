@@ -79,8 +79,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<LeaveApply>> GetAllLeaveApplications();
         Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId);
 
-
-
+        Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId);
 
     }
 }
