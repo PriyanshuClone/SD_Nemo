@@ -106,7 +106,7 @@ namespace SD.Nemo.BAL.Service
         //Annual Component...............x....................x..............................x............................x.............................x................x
 
 
-        public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponet(AnnualComponentsDto obj_AnnualComponents)
+        public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(AnnualComponentsDto obj_AnnualComponents)
         {
             var bank = _mapper.Map<AnnualComponents>(obj_AnnualComponents);
             var result = await _BankMaster_DL.CreateAnnualComponet(bank);
@@ -125,7 +125,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<AnnualComponentsResponseDto> AnnualComponetList()
+        public List<AnnualComponentsResponseDto> AnnualComponentList()
         {
             List<AnnualComponents> Bankfromdb = _BankMaster_DL.AnnualComponetList();
             List<AnnualComponentsResponseDto> bankMasterDtos = _mapper.Map<List<AnnualComponentsResponseDto>>(Bankfromdb);
@@ -134,7 +134,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<bool> DeleteAnnualComponet(Guid AnnualComponentsId)
+        public async Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId)
         {
             var bankToDelet = await _BankMaster_DL.DeleteAnnualComponet(AnnualComponentsId);
 
@@ -142,7 +142,7 @@ namespace SD.Nemo.BAL.Service
             return bankToDelet != null;
 
         }
-        public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt()
+        public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent()
         {
             var result = await _BankMaster_DL.GetEmployeesForAnnualComponnt();
             return result;
