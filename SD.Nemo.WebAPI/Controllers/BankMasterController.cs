@@ -95,13 +95,13 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         //Annual Component...............x....................x..............................x............................x.............................x................x
-        [HttpPost("CreateAnnualComponet")]
-        public async Task<IActionResult> CreateAnnualComponet([FromBody] AnnualComponentsDto obj_AnnualComponentsDto)
+        [HttpPost("CreateAnnualComponent")]
+        public async Task<IActionResult> CreateAnnualComponent([FromBody] AnnualComponentsDto obj_AnnualComponentsDto)
         {
 
             if (obj_AnnualComponentsDto == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _BankMaster_BL.CreateAnnualComponet(obj_AnnualComponentsDto);
+            var result = await _BankMaster_BL.CreateAnnualComponent(obj_AnnualComponentsDto);
 
 
             if (!result.IsSuccessfulEmployeeBankDetail)
@@ -113,18 +113,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("AnnualComponetList")]
-        public List<AnnualComponentsResponseDto> AnnualComponetList()
+        [HttpGet("AnnualComponentList")]
+        public List<AnnualComponentsResponseDto> AnnualComponentList()
         {
-            var result = _BankMaster_BL.AnnualComponetList();
+            var result = _BankMaster_BL.AnnualComponentList();
 
             return result;
         }
 
-        [HttpDelete("DeleteAnnualComponet")]
-        public async Task<bool> DeleteAnnualComponet(Guid AnnualComponentsId)
+        [HttpDelete("DeleteAnnualComponent")]
+        public async Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId)
         {
-            var AnnualComponentToDelet = await _BankMaster_BL.DeleteAnnualComponet(AnnualComponentsId);
+            var AnnualComponentToDelet = await _BankMaster_BL.DeleteAnnualComponent(AnnualComponentsId);
 
 
             return AnnualComponentToDelet;
@@ -132,10 +132,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("GetEmployeesForAnnualComponnt")]
-        public async Task<IActionResult> GetEmployeesForAnnualComponnt()
+        [HttpGet("GetEmployeesForAnnualComponent")]
+        public async Task<IActionResult> GetEmployeesForAnnualComponent()
         {
-            var employees = await _BankMaster_BL.GetEmployeesForAnnualComponnt();
+            var employees = await _BankMaster_BL.GetEmployeesForAnnualComponent();
             if (employees == null)
             {
                 return NotFound("No employees found with TDS deduction.");
