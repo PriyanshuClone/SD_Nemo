@@ -805,6 +805,22 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeDocuments")]
+        public IActionResult GetEmployeeDocuments(Guid employeeId)
+        {
+           
+                var documents = _employeeService_BL.GetEmployeeDocuments(employeeId);
+
+                if (documents == null || documents.Count == 0)
+                {
+                    return NotFound("No documents found for the given EmployeeId.");
+                }
+
+                return Ok(documents);
+            }
+           
+        }
     }
 
-}
+

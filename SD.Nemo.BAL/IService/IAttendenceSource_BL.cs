@@ -84,6 +84,7 @@ namespace SD.Nemo.BAL.IService
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
         Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
 
+        Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc();
 
     }
 }

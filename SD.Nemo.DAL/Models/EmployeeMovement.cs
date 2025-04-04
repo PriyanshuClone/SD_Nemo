@@ -26,7 +26,7 @@ namespace SD.Nemo.DAL.Models
         public virtual AttendenceSource AttendanceSources { get; set; }
 
         [Required]
-        [StringLength(3)]
+        [StringLength(30)]
         public string MovementType { get; set; }
 
         //[Required]

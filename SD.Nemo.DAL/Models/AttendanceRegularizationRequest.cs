@@ -40,8 +40,5 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(LeaveSettingMasterId))]
         public virtual TblLeaveSettingMaster LeaveSettingMaster { get; set; }
 
-
-
-
     }
 }

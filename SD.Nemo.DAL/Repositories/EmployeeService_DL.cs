@@ -354,6 +354,10 @@ namespace SD.Nemo.DAL.Repositories
             return employeeEducationDetail;
         }
 
+
+
+
+
         public List<EmployeeEducationDetail> EmployeeEducationDetailList()
         {
             var result = _SD_NemoDbContext;
@@ -464,6 +468,7 @@ namespace SD.Nemo.DAL.Repositories
             return employeeIdentificationProof;
         }
 
+
         public List<EmployeeIdentificationProof> EmployeeIdentificationDetailList()
         {
             var result = _SD_NemoDbContext.EmployeeIdentificationProofs.ToList();
@@ -473,6 +478,12 @@ namespace SD.Nemo.DAL.Repositories
             }
             return result;
         }
+
+
+
+
+
+
 
         public List<EmployeeIdentificationProof> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId)
         {
@@ -665,6 +676,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+        public List<EmployeeBasicDetail> GetEmployeeDocumentsbyEmployeeId(Guid EmployeeId)
+        {
+            var PfpreiviousEmployeeDetail = _SD_NemoDbContext.EmployeeBasicDetails
+                                           .Include(x => x.EmployeeEducationDetails)
+                                           .Include( x=> x.EmployeeIdentificationProofs)  
+                                           .Include(x => x.EmployeeFamilyDetails).ThenInclude(x => x.EmployeeFamilyIdentificationProofs)
+                                    .Where(x => x.EmployeeId == EmployeeId).ToList();
+            return PfpreiviousEmployeeDetail;
+        }
 
 
 

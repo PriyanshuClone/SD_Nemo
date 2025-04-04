@@ -117,6 +117,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+       
 
         public async Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -128,6 +129,13 @@ namespace SD.Nemo.BAL.Service
         {
             var movements = await _attendence.GetAllMovementsAsync();
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
+        }
+
+
+        public async Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc()
+        {
+            var movements = await _attendence.GetAllMovementsAsyncc();
+            return _mapper.Map<List<Employeeselfmomentdto>>(movements);
         }
 
 
@@ -589,6 +597,7 @@ namespace SD.Nemo.BAL.Service
             Rejected = 2
         }
 
+
         public async Task AddLeaveRequestAsync(LeaveStatusRequestDto dto)
         {
             if (Enum.IsDefined(typeof(LeaveRequestStatusEnum), dto.ApproverStatus))
@@ -603,6 +612,8 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("Invalid leave request status value");
             }
         }
+
+
 
 
         ///leave Apply
