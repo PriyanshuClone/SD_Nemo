@@ -12,6 +12,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class SalaryFieldResponseDto
     {
         public Guid SalaryID { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
+
         public string Month { get; set; }
         public string? SalaryYear { get; set; }
         public decimal? MonthlySalaryAmount { get; set; }

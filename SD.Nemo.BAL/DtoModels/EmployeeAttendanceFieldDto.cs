@@ -10,6 +10,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class EmployeeAttendanceFieldDto
     {
         public Guid EmployeeAttendanceId { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
+
         public string? AttendanceYear { get; set; }
 
         public string? AttendanceMonth { get; set; }
