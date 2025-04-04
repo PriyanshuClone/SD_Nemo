@@ -81,5 +81,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId);
 
+
+        Task<List<EmployeeMovement>> GetAllMovementsAsyncc();
+
     }
 }

@@ -204,7 +204,6 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId);
 
-
-
+        List<EmployeeBasicDetail> GetEmployeeDocumentsbyEmployeeId(Guid EmployeeId);
     }
 }

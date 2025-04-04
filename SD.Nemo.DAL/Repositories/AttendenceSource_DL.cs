@@ -82,6 +82,11 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+   
+
+
+
+
         public async Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
             return await _context.EmployeeMovements
@@ -97,6 +102,18 @@ namespace SD.Nemo.DAL.Repositories
                                         .Include(em => em.AttendanceSources)
                                         .ToListAsync();
         }
+
+
+        public async Task<List<EmployeeMovement>> GetAllMovementsAsyncc()
+        {
+            return await _context.EmployeeMovements
+                                        .Include(em => em.EmployeeBasicDetails)
+                                        .ToListAsync();
+        }
+
+
+
+
 
         //Employee movement Register
         public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
@@ -326,8 +343,12 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-        ////leaveappy
-        /// <summary>
+
+
+
+
+
+        //leaveappy
         public async Task AddLeaveApply(LeaveApply apply)
         {
             await _context.LeaveApplys.AddAsync(apply);
@@ -407,9 +428,6 @@ namespace SD.Nemo.DAL.Repositories
                 .FirstOrDefaultAsync(x => x.LeaveApplyId == LeaveApplyId);
             return data;
         }
-
-
-  
 
 
         public async Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId)

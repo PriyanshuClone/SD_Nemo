@@ -117,9 +117,25 @@ namespace SD.Nemo.WebAPI.Controllers
                 await _attendenceSource_BL.CreateMovementAsync(movementDto);
                 return new JsonResult(new { Message = "Movement created successfully." });
             }
-            
-        
-    
+
+
+
+        [HttpPost("CreateMovementEss")]
+        public async Task<IActionResult> CreateMovement([FromBody] EmployeeMovementDto movementDto)
+        {
+            if (movementDto == null)
+            {
+                return BadRequest("Movement data is required.");
+            }
+
+            await _attendenceSource_BL.CreateMovementAsync(movementDto);
+            return new JsonResult(new { Message = "Movement created successfully." });
+        }
+
+
+
+
+
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -153,7 +169,21 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(movements);
         }
 
-       
+
+        [HttpGet("GetAllMovementss")]
+
+        public async Task<ActionResult<IEnumerable<Employeeselfmomentdto>>> GetAllMovementsAsyncc()
+        {
+            var movements = await _attendenceSource_BL.GetAllMovementsAsyncc();
+            if (movements == null || !movements.Any())
+            {
+                throw new KeyNotFoundException("No  records found.");
+            }
+            return Ok(movements);
+        }
+
+
+
 
         //GetEmployeeRegisterMovements
 
@@ -567,7 +597,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //leave request Status
-
         [HttpPost("CreateLeaveRequestStatus")]
         public async Task<IActionResult> CreateLeaveRequestAsync([FromBody] LeaveStatusRequestDto dto)
         {
