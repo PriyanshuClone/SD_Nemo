@@ -810,6 +810,7 @@ namespace SD.Nemo.BAL.Service
             var documentList = result.Select(emp => new EmployeeDocumentImagesDto
             {
                 EmployeeId = emp.EmployeeId,
+                CreatedDate = emp.CreatedDate,
 
                 EmployeeMarksheetImages = emp.EmployeeEducationDetails?
                                             .Where(e => !string.IsNullOrEmpty(e.EmployeeMarksheetImage))
