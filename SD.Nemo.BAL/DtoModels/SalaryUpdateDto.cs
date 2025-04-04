@@ -10,6 +10,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class SalaryUpdateDto
     {
         public Guid SalaryID { get; set; }
+        public Guid UtilityFinancialYearId { get; set; }
 
         public Guid? EmployeeId { get; set; }
 
