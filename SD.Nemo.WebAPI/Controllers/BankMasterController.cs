@@ -96,7 +96,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //Annual Component...............x....................x..............................x............................x.............................x................x
         [HttpPost("CreateAnnualComponent")]
-        public async Task<IActionResult> CreateAnnualComponent([FromBody] AnnualComponentsDto obj_AnnualComponentsDto)
+        public async Task<IActionResult> CreateAnnualComponent([FromBody] List<AnnualComponentsDto> obj_AnnualComponentsDto)
         {
 
             if (obj_AnnualComponentsDto == null || !ModelState.IsValid)

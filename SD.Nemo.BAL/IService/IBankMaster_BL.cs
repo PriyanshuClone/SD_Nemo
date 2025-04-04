@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.IService
         //Annual Component...............x....................x..............................x............................x.............................x................x
 
 
-        Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(AnnualComponentsDto annualComponentsDto);
+        Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(List<AnnualComponentsDto> annualComponentsDto);
         List<AnnualComponentsResponseDto> AnnualComponentList();
         Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId);
         Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent();

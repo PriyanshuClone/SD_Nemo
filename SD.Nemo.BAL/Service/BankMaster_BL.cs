@@ -106,23 +106,53 @@ namespace SD.Nemo.BAL.Service
         //Annual Component...............x....................x..............................x............................x.............................x................x
 
 
-        public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(AnnualComponentsDto obj_AnnualComponents)
+        //public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(List<AnnualComponentsDto> obj_AnnualComponents)
+        //{
+        //    foreach (var obj in obj_AnnualComponents)
+        //    {
+        //        var bank = _mapper.Map<AnnualComponents>(obj);
+        //        var result = await _BankMaster_DL.CreateAnnualComponet(bank);
+        //    }
+        //    EmployeeBankDetailResponseDto bankDetailResponseDto = new EmployeeBankDetailResponseDto();
+        //    if (result != null)
+        //    {
+        //        bankDetailResponseDto.IsSuccessfulEmployeeBankDetail = true;
+        //    }
+        //    else
+        //    {
+        //        bankDetailResponseDto.Errors = new List<string>();
+        //    }
+
+        //    return bankDetailResponseDto;
+
+        //}
+
+        public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(List<AnnualComponentsDto> obj_AnnualComponents)
         {
-            var bank = _mapper.Map<AnnualComponents>(obj_AnnualComponents);
-            var result = await _BankMaster_DL.CreateAnnualComponet(bank);
-            EmployeeBankDetailResponseDto bankDetailResponseDto = new EmployeeBankDetailResponseDto();
-            if (result != null)
+            var response = new EmployeeBankDetailResponseDto();
+            response.Errors = new List<string>();
+
+            var tasks = obj_AnnualComponents.Select(async obj =>
             {
-                bankDetailResponseDto.IsSuccessfulEmployeeBankDetail = true;
-            }
-            else
+                
+                    var bank = _mapper.Map<AnnualComponents>(obj);
+                    return await _BankMaster_DL.CreateAnnualComponet(bank);
+                
+               
+            }).ToList();
+
+            var results = await Task.WhenAll(tasks);
+
+            if (results.Any(r => r != null))
             {
-                bankDetailResponseDto.Errors = new List<string>();
+                response.IsSuccessfulEmployeeBankDetail = true;
             }
 
-            return bankDetailResponseDto;
-
+            return response;
         }
+
+
+
 
 
         public List<AnnualComponentsResponseDto> AnnualComponentList()
