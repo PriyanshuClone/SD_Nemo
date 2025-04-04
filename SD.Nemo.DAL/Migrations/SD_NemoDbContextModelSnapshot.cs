@@ -613,7 +613,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("TotalDaysPayable")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("UtilityFinancialYearId")
+                    b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal?>("WeekOffDays")
@@ -6346,7 +6346,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SalaryYear")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("UtilityFinancialYearId")
+                    b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("SalaryID");
@@ -6761,9 +6761,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
                         .WithMany()
-                        .HasForeignKey("UtilityFinancialYearId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UtilityFinancialYearId");
 
                     b.Navigation("EmployeeBasicDetail");
 
@@ -8077,9 +8075,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
                         .WithMany()
-                        .HasForeignKey("UtilityFinancialYearId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UtilityFinancialYearId");
 
                     b.Navigation("CompanyBranch");
 
