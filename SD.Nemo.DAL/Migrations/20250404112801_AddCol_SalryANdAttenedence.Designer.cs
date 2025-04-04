@@ -12,8 +12,8 @@ using SD.Nemo.DAL.Data;
 namespace SD.Nemo.DAL.Migrations
 {
     [DbContext(typeof(SD_NemoDbContext))]
-    [Migration("20250404050700_AddCol_EmployeeAttendence")]
-    partial class AddCol_EmployeeAttendence
+    [Migration("20250404112801_AddCol_SalryANdAttenedence")]
+    partial class AddCol_SalryANdAttenedence
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -615,7 +615,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("TotalDaysPayable")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("UtilityFinancialYearId")
+                    b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal?>("WeekOffDays")
@@ -6348,6 +6348,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SalaryYear")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("SalaryID");
 
                     b.HasIndex("BranchId");
@@ -6357,6 +6360,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeBankDetailId");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("UtilityFinancialYearId");
 
                     b.ToTable("Salaries", "dbo");
                 });
@@ -6758,9 +6763,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
                         .WithMany()
-                        .HasForeignKey("UtilityFinancialYearId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UtilityFinancialYearId");
 
                     b.Navigation("EmployeeBasicDetail");
 
@@ -8072,6 +8075,10 @@ namespace SD.Nemo.DAL.Migrations
                         .WithMany("Salaries")
                         .HasForeignKey("EmployeeId");
 
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId");
+
                     b.Navigation("CompanyBranch");
 
                     b.Navigation("EmployeeAttendance");
@@ -8079,6 +8086,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBankDetail");
 
                     b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("UtilityFinancialYear");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.SalaryDetail", b =>
