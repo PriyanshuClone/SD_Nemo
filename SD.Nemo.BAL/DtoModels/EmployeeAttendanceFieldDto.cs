@@ -15,6 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string? AttendanceYear { get; set; }
 
         public string? AttendanceMonth { get; set; }
+        public decimal? WorkingDays { get; set; }
+
         public decimal? PresentDays { get; set; }
         public decimal? AbsentDays { get; set; }
         public decimal? Holidays { get; set; }
