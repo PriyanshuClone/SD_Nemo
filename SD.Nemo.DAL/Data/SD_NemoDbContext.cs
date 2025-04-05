@@ -140,6 +140,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<LeaveApply> LeaveApplys { get; set; }
 
 
+        public DbSet<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
+
+
 
 
 
@@ -355,6 +358,7 @@ namespace SD.Nemo.DAL.Data
 
             builder.Entity<LeaveApply>().ToTable("LeaveApplys", "dbo");
 
+            builder.Entity<EmployeeleaveDetail>().ToTable("EmployeeleaveDetails", "dbo");
 
 
 

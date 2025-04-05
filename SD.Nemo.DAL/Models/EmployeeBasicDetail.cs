@@ -117,6 +117,9 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<PfPreviousEmployeeDetail> PfPreviousEmployeeDetails { get; set; }
         public virtual ICollection<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
 
+        public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
+   
+
 
 
         //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }

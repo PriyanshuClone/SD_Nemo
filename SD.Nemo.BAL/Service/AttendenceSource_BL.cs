@@ -693,13 +693,76 @@ namespace SD.Nemo.BAL.Service
 
 
 
+   
+
+        public async Task AddLeaveDetail(EmployeeleavedetailDto dto)
+        {
+            var leave = new EmployeeleaveDetail
+            {
+                EmployeeId = dto.EmployeeId,
+                UtilityFinancialYearId = dto.UtilityFinancialYearId,
+                LeavetypeId = dto.LeavetypeId,
+                TotalEntitlement = dto.TotalEntitlement,
+                TotalEcumulated = dto.TotalEcumulated,
+                Availed = dto.Availed,
+                TotalAvailable = dto.TotalAvailable,
+                TotalApplied = dto.TotalApplied,
+            };
+
+            await _attendence.Addleavedetails(leave);
+        }
+
+
+        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails()
+        {
+            var data = await _attendence.GetAllLeavedetails();
+
+            return data.Select(x => new EmployeeleavedetailResponseDto
+            {
+                EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                EmployeeId = x.EmployeeId,
+                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                UtilityFinancialYearId = x.UtilityFinancialYearId,
+                LeavetypeId = x.LeavetypeId,
+                LeaveTypeName = x.TblLeaveTypeMaster?.LeavetypeName,
+                TotalEntitlement = x.TotalEntitlement,
+                TotalEcumulated = x.TotalEcumulated,
+                Availed = x.Availed,
+                TotalAvailable = x.TotalAvailable,
+                TotalApplied = x.TotalApplied,
+            }).ToList();
+        }
+
+        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid)
+        {
+            var data = await _attendence.GetAllLeavedetailsbyEmployeeid(Employeeid);
+
+            return data.Select(x => new EmployeeleavedetailResponseDto
+            {
+                EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                EmployeeId = x.EmployeeId,
+                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                UtilityFinancialYearId = x.UtilityFinancialYearId,
+                LeavetypeId = x.LeavetypeId,
+                LeaveTypeName = x.TblLeaveTypeMaster?.LeavetypeName,
+                TotalEntitlement = x.TotalEntitlement,
+                TotalEcumulated = x.TotalEcumulated,
+                Availed = x.Availed,
+                TotalAvailable = x.TotalAvailable,
+                TotalApplied = x.TotalApplied,
+
+            }).ToList();
+        }
+
+
 
 
     }
 
-
-
-
-
 }
+
+
+
+
+
 
