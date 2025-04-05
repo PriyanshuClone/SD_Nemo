@@ -15,7 +15,7 @@ namespace SD.Nemo.BAL.DtoModels
             public int? LeavetypeId { get; set; }
 
             public decimal? TotalEntitlement { get; set; }
-            public decimal? TotalEcumulated { get; set; }
+            public decimal? TotalAccumulated { get; set; }
             public decimal? Availed { get; set; }
             public decimal? TotalAvailable { get; set; }
             public decimal? TotalApplied { get; set; }
@@ -33,7 +33,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? LeaveTypeName { get; set; }
 
         public decimal? TotalEntitlement { get; set; }
-        public decimal? TotalEcumulated { get; set; }
+        public decimal? TotalAccumulated { get; set; }
         public decimal? Availed { get; set; }
         public decimal? TotalAvailable { get; set; }
         public decimal? TotalApplied { get; set; }
