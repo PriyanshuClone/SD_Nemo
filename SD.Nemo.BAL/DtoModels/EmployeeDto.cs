@@ -9,6 +9,7 @@
         public string? EmployeePhoto { get; set; }
 
         public string? CompanyName { get; set; }
+        public Guid? BranchID { get; set; }
         public string? BranchName { get; set; }
         public string? EmployeeCode { get; set; }
         public string? DepartmentName { get; set; }
