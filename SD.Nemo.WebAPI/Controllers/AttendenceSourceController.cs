@@ -667,7 +667,7 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> AddLeaveDetails(EmployeeleavedetailDto dto)
         {
             await _attendenceSource_BL.AddLeaveDetail(dto);
-            return Ok("Leave detail added successfully.");
+            return Ok(new { message = "Leave detail added successfully." });
         }
 
         [AllowAnonymous]
@@ -677,6 +677,9 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.GetAllLeaveDetails();
             return Ok(result);
         }
+
+
+
 
 
         [AllowAnonymous]
