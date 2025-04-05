@@ -15,6 +15,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public Guid? UtilityFinancialYearId { get; set; }
+        [ForeignKey(nameof(UtilityFinancialYearId))]
+        public UtilityFinancialYear? UtilityFinancialYear { get; set; }
         public decimal? Bonus { get; set; }
         public decimal? PujaBonus { get; set; }
         public decimal? LeaveEncashment { get; set; }

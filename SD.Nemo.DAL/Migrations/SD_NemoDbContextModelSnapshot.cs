@@ -3097,6 +3097,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("Statust")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal?>("VehicleRunningMaintenance")
                         .HasColumnType("decimal(18,2)");
 
@@ -3106,6 +3109,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("AnnualComponentsId");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("UtilityFinancialYearId");
 
                     b.ToTable("AnnualComponents", "dbo");
                 });
@@ -7455,7 +7460,13 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId");
+
                     b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("UtilityFinancialYear");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendanceRegularizationRequest", b =>

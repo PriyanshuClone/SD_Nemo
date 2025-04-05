@@ -13,7 +13,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid AnnualComponentsId { get; set; }
         public Guid EmployeeId { get; set; }
-
+        public Guid? UtilityFinancialYearId { get; set; }
+      
         public decimal? Bonus { get; set; }
         public decimal? PujaBonus { get; set; }
         public decimal? LeaveEncashment { get; set; }
