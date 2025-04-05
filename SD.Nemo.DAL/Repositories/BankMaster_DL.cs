@@ -104,7 +104,9 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
 
 
-            return result.AnnualComponents.Include(C => C.EmployeeBasicDetail).ThenInclude(S => S.Department)
+            return result.AnnualComponents
+                .Include(C => C.EmployeeBasicDetail).ThenInclude(S => S.Department)
+                .Include(f => f.UtilityFinancialYear)
                 .ToList();
 
 
@@ -133,10 +135,10 @@ namespace SD.Nemo.DAL.Repositories
                                     .ThenInclude(emp => emp.Department)
 
                 //.Include(e => e.EmployeeBasicDetail)
-                //                    .ThenInclude(emp => emp.Designation)
+                //.ThenInclude(emp => emp.Designation)
 
                 //.Include(e => e.EmployeeBasicDetail)
-                //    .ThenInclude(emp => emp.EmployeeStatutoryIdentityNo)
+                //.ThenInclude(emp => emp.EmployeeStatutoryIdentityNo)
                 .Select(e => new EmployeeCtc
                 {
                     EmployeeCtcId = e.EmployeeCtcId,
