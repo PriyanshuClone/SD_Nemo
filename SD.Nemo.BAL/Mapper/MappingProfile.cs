@@ -632,7 +632,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<LeaveApply, LeaveapplyDto>();
             CreateMap<LeaveapplyDto, LeaveApply>();
 
+            
 
+
+            CreateMap<EmployeeleaveDetail, EmployeeleavedetailDto>();
+            CreateMap<EmployeeleavedetailDto, EmployeeleaveDetail>();
 
 
         }

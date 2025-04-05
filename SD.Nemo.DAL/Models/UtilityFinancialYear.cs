@@ -29,7 +29,7 @@ namespace SD_Nemo_API.Data
         public string FinancialYearEnds { get; set; }
         public int Status { get; set; }
 
-        //public virtual ICollection<TblItHomeLoanRepayment> TblItHomeLoanRepayments { get; set; }
+        public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
         //public virtual ICollection<TblItHouseRent> TblItHouseRents { get; set; }
         //public virtual ICollection<TblItInvestmentAmount> TblItInvestmentAmounts { get; set; }
         //public virtual ICollection<TblItOtherSourcesOfIncomeAmount> TblItOtherSourcesOfIncomeAmounts { get; set; }

@@ -443,9 +443,34 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //Employeeleavedeyail 
 
+        public async Task Addleavedetails(EmployeeleaveDetail leavedetail)
+        {
+            await _context.EmployeeleaveDetails.AddAsync(leavedetail);
+            await _context.SaveChangesAsync();
+        }
 
+        public async Task<List<EmployeeleaveDetail>> GetAllLeavedetails()
+        {
+            var data = await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail)
+                .Include(x => x.UtilityFinancialYear)
+                .Include(x => x.TblLeaveTypeMaster)
+                .ToListAsync();
+            return data;
+        }
 
+        public async Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid)
+        {
+            var data = await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail)
+                .Include(x => x.UtilityFinancialYear)
+                .Include(x => x.TblLeaveTypeMaster)
+             .Where(x => x.EmployeeId == Employeeid)
+               .ToListAsync();
+            return data;
+        }
 
 
 

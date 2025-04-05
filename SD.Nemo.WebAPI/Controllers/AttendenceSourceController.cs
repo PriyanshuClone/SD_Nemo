@@ -661,8 +661,32 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(leaveDetails);
         }
-    }
 
+        [AllowAnonymous]
+        [HttpPost("AddLeaveDetails")]
+        public async Task<IActionResult> AddLeaveDetails(EmployeeleavedetailDto dto)
+        {
+            await _attendenceSource_BL.AddLeaveDetail(dto);
+            return Ok("Leave detail added successfully.");
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetAllLeavesDetails")]
+        public async Task<IActionResult> GetAllLeavesDetails()
+        {
+            var result = await _attendenceSource_BL.GetAllLeaveDetails();
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllLeavesDetailsbyemployeeid")]
+        public async Task<IActionResult> GetAllLeavesDetailsbyemployeeid(Guid Employeeid)
+        {
+            var result = await _attendenceSource_BL.GetAllLeavedetailsbyEmployeeid(Employeeid);
+            return Ok(result);
+        }
+    }
 
 }
 
