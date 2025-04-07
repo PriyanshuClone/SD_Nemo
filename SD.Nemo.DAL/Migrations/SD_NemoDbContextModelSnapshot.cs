@@ -4305,6 +4305,11 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("HolidayYear")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<int>("status")
                         .HasColumnType("int");
 
@@ -7790,17 +7795,17 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeleaveDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeleaveDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SD.Nemo.DAL.Models.TblLeaveTypeMaster", "TblLeaveTypeMaster")
-                        .WithMany()
+                        .WithMany("EmployeeleaveDetails")
                         .HasForeignKey("LeavetypeId");
 
                     b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
-                        .WithMany()
+                        .WithMany("EmployeeleaveDetails")
                         .HasForeignKey("UtilityFinancialYearId");
 
                     b.Navigation("EmployeeBasicDetail");
@@ -8300,6 +8305,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeStatutoryIdentityNo");
 
+                    b.Navigation("EmployeeleaveDetails");
+
                     b.Navigation("LeaveRequestStatuses");
 
                     b.Navigation("LeaveTypeMasters");
@@ -8341,6 +8348,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.PayHeadTemplate", b =>
                 {
                     b.Navigation("PayHeadTemplateMappings");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
+                {
+                    b.Navigation("EmployeeleaveDetails");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
@@ -8402,6 +8414,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
                 {
                     b.Navigation("Weeklyoffs");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
+                {
+                    b.Navigation("EmployeeleaveDetails");
                 });
 #pragma warning restore 612, 618
         }
