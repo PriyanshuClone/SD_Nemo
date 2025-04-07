@@ -14,6 +14,7 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 
 namespace SD.Nemo.BAL.Service
 {
@@ -295,16 +296,49 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddholidayMaster(Master);
         }
 
-        public async Task<HolidayMasterDto> GetAllmasterbyid(Guid id)
+        public async Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllmasterbyid(id);
             if (attendence == null)
             {
                 return null;
             }
-            return _mapper.Map<HolidayMasterDto>(attendence);
+            return _mapper.Map<HolidayMasterResponseDto>(attendence);
         }
-        public async Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync()
+
+        public async Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync()
+        {
+            var Master = await _attendence.GetAlHolidayMAsterAsync();
+
+            var holidayGroups = Master
+                .GroupBy(h => h.HolidayType)
+                .Select(g => new
+                {
+                    HolidayType = g.Key,
+                    Count = g.Count(),
+                    Holidays = g.ToList()
+                })
+                .ToList();
+
+            int totalHolidayCount = Master.Count();
+            var MasterDto = new List<HolidayMasterResponseDto>();
+            foreach (var group in holidayGroups)
+            {
+                foreach (var holiday in group.Holidays)
+                {
+                    var holidayDto = _mapper.Map<HolidayMasterResponseDto>(holiday);
+                    holidayDto.HolidayTypeCount = group.Count;
+                    holidayDto.TotalHolidayCount = totalHolidayCount;
+                    MasterDto.Add(holidayDto);
+                }
+            }
+
+            return MasterDto;
+        }
+
+
+
+        public async Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsyncc()
         {
             var Master = await _attendence.GetAlHolidayMAsterAsync();
             var Masterdto = _mapper.Map<IEnumerable<HolidayMasterDto>>(Master);

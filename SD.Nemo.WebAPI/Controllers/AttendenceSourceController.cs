@@ -231,6 +231,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         // Employee master
 
+        [AllowAnonymous]
         [HttpPost("CreateHolidayMaster")]
         public async Task<ActionResult> AddHolidayMaster([FromBody] HolidayMasterDto masterDto)
         {
@@ -242,6 +243,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = masterDto.HolidayId }, masterDto);
         }
 
+
+
+        [AllowAnonymous]
         [HttpGet("GetAllHolidayMaster")]
         public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster()
         {
