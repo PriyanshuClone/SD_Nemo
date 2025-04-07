@@ -78,7 +78,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpGet("lastWithDeductions/{employeeId}")]
+        [HttpGet("GetLastSalaryWithDeductionsByEmployeeID")]
         public async Task<IActionResult> GetLastSalaryWithDeductions(Guid employeeId)
         {
             var result = await _employeeSelfservice_BL.GetLastSalaryWithDeductionDetailsAsync(employeeId);
