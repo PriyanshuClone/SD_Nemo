@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -47,12 +48,29 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-    
+
+
+        public async Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId)
+        {
+            var salary = await _SD_NemoDbContext.Salaries
+                .Where(s => s.EmployeeId == employeeId)
+                .OrderByDescending(s => s.CreatedDate)
+                .FirstOrDefaultAsync();
+
+            if (salary == null)
+                return (null, null);
+
+            var deductionDetails = await _SD_NemoDbContext.SalaryDetails
+                .Where(sd => sd.SalaryID == salary.SalaryID)
+                .Include(sd => sd.PayHead)
+                .Where(sd => sd.PayHead.PayHeadType == "Deduction")
+                .ToListAsync();
+
+            return (salary, deductionDetails);
+        }
 
 
 
-
-      
 
 
 

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -13,14 +14,14 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class EmpployeeSelfService_BL :IEmployeeSelfservice_BL
+    public class EmpployeeSelfService_BL : IEmployeeSelfservice_BL
     {
-         private readonly IEmployeeSelfService_DL _employeeSelfService_DL;
+        private readonly IEmployeeSelfService_DL _employeeSelfService_DL;
         private readonly IMapper _mapper;
 
         public EmpployeeSelfService_BL(IEmployeeSelfService_DL employeeSelfService_DL, IMapper mapper)
         {
-            _employeeSelfService_DL = employeeSelfService_DL;   
+            _employeeSelfService_DL = employeeSelfService_DL;
             _mapper = mapper;
         }
 
@@ -31,11 +32,11 @@ namespace SD.Nemo.BAL.Service
 
             if (employeeEntity == null)
             {
-                return null; 
+                return null;
             }
             EmployeeSelfDTO employeeDTO = new EmployeeSelfDTO
             {
-                employeeId = employeeEntity .EmployeeId,
+                employeeId = employeeEntity.EmployeeId,
                 EmployeeFirstName = employeeEntity.EmployeeFirstName,
                 EmployeeLastName = employeeEntity.EmployeeLastName,
                 EmployeeContactDetailsId = employeeEntity.EmployeeContactDetails.Select(c => c.EmployeeContactDetailsId).FirstOrDefault(),
@@ -57,7 +58,7 @@ namespace SD.Nemo.BAL.Service
 
 
                 EmployeeFamilyId = employeeEntity.EmployeeFamilyDetails.Select(c => c.EmployeeFamilyId).FirstOrDefault(),
-                MemberName = employeeEntity .EmployeeFamilyDetails.Select(c => c.MemberName).FirstOrDefault(),
+                MemberName = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberName).FirstOrDefault(),
                 MemberRelation = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberRelation).FirstOrDefault(),
 
                 contctfamilyId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.Id).FirstOrDefault(),
@@ -99,7 +100,7 @@ namespace SD.Nemo.BAL.Service
                 address.CountryId = model.CountryId;
             }
             var employeepersonal = employee.EmployeePersonalDetails.FirstOrDefault();
-            if(employeepersonal != null)
+            if (employeepersonal != null)
             {
                 employeepersonal.EmployeePhoto = model.EmployeePhoto;
 
@@ -143,6 +144,12 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+        public async Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId)
+        {
+            return await _employeeSelfService_DL.GetLastSalaryWithDeductionDetailsAsync(employeeId);
+        }
 
 
 

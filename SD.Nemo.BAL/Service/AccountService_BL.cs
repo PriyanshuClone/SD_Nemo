@@ -55,8 +55,8 @@ namespace SD.Nemo.BAL.Service
         {
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
             var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
-            var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
-            var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+           // var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+            //var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
 
 
 
@@ -70,36 +70,36 @@ namespace SD.Nemo.BAL.Service
                     Email = employee.Email,
                     FirstName = employee.FirstName,
                     LastName = employee.LastName,
-                    EmployeId = employeeBasicData?.EmployeeId,
-                    EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
-                    CompanyName = employeeBasicData?.Company.CompanyName,
-                    BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
-                    BranchID = employeeBasicData?.CompanyBranch.Id,
-                    EmployeeCode = employeeBasicData?.EmployeeCode,
-                    DepartmentName = employeeBasicData?.Department.DepartmentName,
-                    DesignationName = employeeBasicData?.Designation.DesignationName
+                    //EmployeId = employeeBasicData?.EmployeeId,
+                    //EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
+                    //CompanyName = employeeBasicData?.Company.CompanyName,
+                    //BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
+                    //BranchID = employeeBasicData?.CompanyBranch.Id,
+                    //EmployeeCode = employeeBasicData?.EmployeeCode,
+                    //DepartmentName = employeeBasicData?.Department.DepartmentName,
+                    //DesignationName = employeeBasicData?.Designation.DesignationName
 
 
                 };
 
-                var employeeRoleLoginDtoList = employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
-                {
-                    MenuID = roleData.MenuID,
-                    MenuName = roleData.MenuName,
-                    MenuDisplayName = roleData.MenuDisplayName,
-                    MenuPath = roleData.MenuPath,
-                    MenuParentId = roleData.MenuParentId,
-                    RoleName = roleData.RoleName,
-                    RoleDisplayName = roleData.RoleDisplayName,
+                //var employeeRoleLoginDtoList = employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
+                //{
+                //    MenuID = roleData.MenuID,
+                //    MenuName = roleData.MenuName,
+                //    MenuDisplayName = roleData.MenuDisplayName,
+                //    MenuPath = roleData.MenuPath,
+                //    MenuParentId = roleData.MenuParentId,
+                //    RoleName = roleData.RoleName,
+                //    RoleDisplayName = roleData.RoleDisplayName,
 
-                }).ToList();
+                //}).ToList();
 
 
 
                 LoginResponseDto loginResponseDto = new LoginResponseDto
                 {
                     Employee = employeeDto,
-                    employeeRoleLoginDtos = employeeRoleLoginDtoList,
+                   // employeeRoleLoginDtos = employeeRoleLoginDtoList,
                     Token = token
                 };
                 return loginResponseDto;
