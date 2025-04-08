@@ -147,21 +147,17 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<LastSalaryWithDeductionsDto> GetLastSalaryWithDeductionsAsync(Guid employeeId)
+        public async Task<SalaryFieldResponseDto> GetLastSalaryWithDeductionsAsync(Guid employeeId)
         {
             var salary = await _employeeSelfService_DL.GetLastSalaryByEmployeeIdAsync(employeeId);
             if (salary == null) return null;
 
+            var dto = _mapper.Map<SalaryFieldResponseDto>(salary);
+
             var deductionDetails = await _employeeSelfService_DL.GetDeductionDetailsBySalaryIdAsync(salary.SalaryID);
+            dto.SalaryDetailFieldDtos = _mapper.Map<List<SalaryDetailFieldDto>>(deductionDetails);
 
-            var salaryDto = _mapper.Map<SalaryDto>(salary);
-            var deductionDtoList = _mapper.Map<List<SalaryDetailDto>>(deductionDetails);
-
-            return new LastSalaryWithDeductionsDto
-            {
-                Salary = salaryDto,
-                DeductionDetails = deductionDtoList
-            };
+            return dto;
         }
 
         public async Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId)
