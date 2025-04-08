@@ -28,7 +28,6 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId);
         Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent();
 
-        Task<(Salary salary, List<SalaryDetail> deductionDetails)> LastSalaryWithDeductions(Guid employeeId);
 
 
 

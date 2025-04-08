@@ -2901,6 +2901,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("UtilityFinancialYearId");
 
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2927,6 +2930,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("UtilityFinancialYearId");
+
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("UtilityFinancialYears", "dbo");
                 });
@@ -7396,6 +7401,15 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("ProfessionalTax");
+                });
+
+            modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId");
+
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("SD.Nemo.BAL.DtoModels.EmployeePerquisite", b =>

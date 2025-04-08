@@ -19,15 +19,12 @@ namespace SD.Nemo.BAL.Service
         private readonly IBankMaster_DL _BankMaster_DL;
         private readonly IMapper _mapper;
         private readonly ILogger<BankMaster_BL> _logger;
-        private readonly IEmployeeSelfService_DL _employeeSelfService_DL;
 
 
 
-        public BankMaster_BL(IBankMaster_DL bankMaster_DL, IMapper mapper, ILogger<BankMaster_BL> logger, IEmployeeSelfService_DL employeeSelfService_DL)
+        public BankMaster_BL(IBankMaster_DL bankMaster_DL, IMapper mapper, ILogger<BankMaster_BL> logger)
         {
             _BankMaster_DL = bankMaster_DL;
-            _employeeSelfService_DL = employeeSelfService_DL;
-
             _mapper = mapper;
             _logger = logger;
         }
@@ -182,10 +179,7 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
-        public async Task<(Salary salary, List<SalaryDetail> deductionDetails)> LastSalaryWithDeductions(Guid employeeId)
-        {
-            return await _employeeSelfService_DL.GetLastSalaryWithDeductionDetailsAsync(employeeId);
-        }
+       
 
     }
 }
