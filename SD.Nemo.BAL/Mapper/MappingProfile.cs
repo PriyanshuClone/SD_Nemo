@@ -518,8 +518,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
 
-            CreateMap<HolidayMaster, HolidayMasterResponseDto>();
-            CreateMap<HolidayMasterResponseDto, HolidayMaster>();
+            //CreateMap<HolidayMaster, HolidayMasterResponseDto>();
+            //CreateMap<HolidayMasterResponseDto, HolidayMaster>();
 
             //createmap<holidaymaster, holidaymasterdto>();
             //createmap<holidaymasterdto, holidaymaster>();
@@ -532,7 +532,12 @@ namespace SD.Nemo.BAL.Mapper
                        opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()));
 
 
+            CreateMap<HolidayMaster, HolidayMasterResponseDto>()
+                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime));
 
+            CreateMap<HolidayMasterResponseDto, HolidayMaster>()
+            .ForMember(dest => dest.Date,
+                       opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()));
 
             CreateMap<AttendanceRegularizationRequest, AttendanceRegularizationRequestsDto>();
             CreateMap<AttendanceRegularizationRequestsDto, AttendanceRegularizationRequest>();

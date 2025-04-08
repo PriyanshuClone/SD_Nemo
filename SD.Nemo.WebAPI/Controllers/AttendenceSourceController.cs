@@ -258,6 +258,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(master);
         }
 
+        [AllowAnonymous]
         [HttpGet("GetAllHolidayMasterbyid")]
         public async Task<ActionResult<HolidayMasterDto>> GetAllHolidayMasterbyid(Guid id)
         {
