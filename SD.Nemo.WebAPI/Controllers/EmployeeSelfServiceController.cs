@@ -78,10 +78,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpGet("GetLastSalaryWithDeductionsByEmployeeID")]
-        public async Task<IActionResult> GetLastSalaryWithDeductions(Guid employeeId)
+        [HttpGet("LastSalaryWithDeductions")]
+        public async Task<IActionResult> LastSalaryWithDeductions(Guid employeeId)
         {
-            var result = await _employeeSelfservice_BL.GetLastSalaryWithDeductionDetailsAsync(employeeId);
+            var result = await _employeeSelfservice_BL.LastSalaryWithDeductions(employeeId);
 
             if (result.salary == null)
                 return NotFound($"Salary not found for Employee ID {employeeId}.");

@@ -147,7 +147,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId)
+        public async Task<(Salary salary, List<SalaryDetail> deductionDetails)> LastSalaryWithDeductions(Guid employeeId)
         {
             return await _employeeSelfService_DL.GetLastSalaryWithDeductionDetailsAsync(employeeId);
         }
