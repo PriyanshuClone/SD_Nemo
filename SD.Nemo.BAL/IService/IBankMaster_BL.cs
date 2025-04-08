@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,9 @@ namespace SD.Nemo.BAL.IService
         List<AnnualComponentsResponseDto> AnnualComponentList();
         Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId);
         Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent();
+
+        Task<(Salary salary, List<SalaryDetail> deductionDetails)> LastSalaryWithDeductions(Guid employeeId);
+
 
 
 
