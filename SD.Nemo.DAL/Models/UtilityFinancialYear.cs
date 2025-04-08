@@ -25,6 +25,11 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("UtilityFinancialYearId")]
         public Guid UtilityFinancialYearId { get; set; }
+
+        public Guid? CompanyId { get; set; }
+
+        [ForeignKey(nameof(CompanyId))]
+        public Company? Company { get; set; }
         public string FinancialYearStarts { get; set; }
         public string FinancialYearEnds { get; set; }
         public int Status { get; set; }
