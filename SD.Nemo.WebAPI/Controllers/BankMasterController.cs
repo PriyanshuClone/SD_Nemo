@@ -143,6 +143,17 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employees);
         }
 
+        [HttpGet("LastSalaryWithDeductions")]
+        public async Task<IActionResult> LastSalaryWithDeductions(Guid employeeId)
+        {
+            var result = await _BankMaster_BL.LastSalaryWithDeductions(employeeId);
+
+            if (result.salary == null)
+                return NotFound($"Salary not found for Employee ID {employeeId}.");
+
+            return Ok(result);
+        }
+
 
     }
 }
