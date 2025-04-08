@@ -82,9 +82,8 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetLastSalaryWithDeductions([FromQuery] Guid employeeId)
         {
             var result = await _employeeSelfservice_BL.GetLastSalaryWithDeductionsAsync(employeeId);
-
             if (result == null)
-                return NotFound("No salary data found.");
+                return NotFound($"Salary not found for Employee ID {employeeId}.");
 
             return Ok(result);
         }
