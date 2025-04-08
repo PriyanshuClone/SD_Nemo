@@ -17,8 +17,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> UpdateEmployee(EmployeeBasicDetail employee);
 
-        Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId);
-
+        Task<Salary> GetLastSalaryByEmployeeIdAsync(Guid employeeId);
+        Task<List<SalaryDetail>> GetDeductionDetailsBySalaryIdAsync(Guid salaryId);
         Task<string> GetStartFinancialYearAsync(Guid utilityFinancialYearId);
 
         Task<List<Salary>> GetSalariesForEmployeeFromDateAsync(Guid employeeId, DateTime fromDate);
