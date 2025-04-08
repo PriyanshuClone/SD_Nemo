@@ -50,23 +50,20 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId)
+        public async Task<Salary> GetLastSalaryByEmployeeIdAsync(Guid employeeId)
         {
-            var salary = await _SD_NemoDbContext.Salaries
+            return await _SD_NemoDbContext.Salaries
                 .Where(s => s.EmployeeId == employeeId)
                 .OrderByDescending(s => s.CreatedDate)
                 .FirstOrDefaultAsync();
+        }
 
-            if (salary == null)
-                return (null, null);
-
-            var deductionDetails = await _SD_NemoDbContext.SalaryDetails
-                .Where(sd => sd.SalaryID == salary.SalaryID)
+        public async Task<List<SalaryDetail>> GetDeductionDetailsBySalaryIdAsync(Guid salaryId)
+        {
+            return await _SD_NemoDbContext.SalaryDetails
                 .Include(sd => sd.PayHead)
-                .Where(sd => sd.PayHead.PayHeadType == "Deduction")
+                .Where(sd => sd.SalaryID == salaryId && sd.PayHead.PayHeadType == "Deduction")
                 .ToListAsync();
-
-            return (salary, deductionDetails);
         }
 
 
