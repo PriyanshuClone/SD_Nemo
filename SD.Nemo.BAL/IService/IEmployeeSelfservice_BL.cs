@@ -18,7 +18,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> UpdateEmployeeFamilyDetails(EmployeeFamilyUpdatedDTO model);
 
-        Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId);
+        Task<(Salary salary, List<SalaryDetail> deductionDetails)> LastSalaryWithDeductions(Guid employeeId);
 
         Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId);
     }
