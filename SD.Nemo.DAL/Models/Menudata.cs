@@ -47,6 +47,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22244069-4752-4c14-af1c-000beeb4f11c"),"List","List","/employee/employeesList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22344069-4752-4c14-af1c-000beeb4f11c"),"CTC","CTC","/employee/employeeCTC", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22444069-4752-4c14-af1c-000beeb4f11c"),"TDS","TDS","/employee/employeeTdsList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),"AnnualComponent","AnnualComponent","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+
            //Bonus
            CreateMenu( Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc3"),"Bonus","Bonus","/bonus", "Testing", 1,null),
            CreateMenu( Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc4"),"Configuration","Configuration","/bonus/bonus-list", "Testing", 1,Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc3")),

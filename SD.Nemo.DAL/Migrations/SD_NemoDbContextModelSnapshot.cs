@@ -4557,6 +4557,16 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("22544069-4752-4c14-af1c-000beeb4f11c"),
+                            MenuDisplayName = "AnnualComponent",
+                            MenuName = "AnnualComponent",
+                            MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
+                            MenuPath = "/employee/employeeAnnualBonus",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("8fd3abad-5d17-485a-b192-c91521820bc3"),
                             MenuDisplayName = "Bonus",
                             MenuName = "Bonus",
@@ -5299,6 +5309,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("27488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("22444069-4752-4c14-af1c-000beeb4f11c"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("27188b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("22544069-4752-4c14-af1c-000beeb4f11c"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
