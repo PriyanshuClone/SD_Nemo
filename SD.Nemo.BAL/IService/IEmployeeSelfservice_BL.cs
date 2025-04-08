@@ -20,6 +20,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<(Salary salary, List<SalaryDetail> deductionDetails)> GetLastSalaryWithDeductionDetailsAsync(Guid employeeId);
 
-
+        Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId);
     }
 }
