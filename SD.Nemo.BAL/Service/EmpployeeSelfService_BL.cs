@@ -8,6 +8,7 @@ using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -151,6 +152,27 @@ namespace SD.Nemo.BAL.Service
             return await _employeeSelfService_DL.GetLastSalaryWithDeductionDetailsAsync(employeeId);
         }
 
+        public async Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId)
+        {
+            var startYearString = await _employeeSelfService_DL.GetStartFinancialYearAsync(utilityFinancialYearId);
+
+            if (string.IsNullOrWhiteSpace(startYearString) ||
+                !DateTime.TryParseExact(startYearString, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startDate))
+            {
+                return null;
+            }
+
+            var salaries = await _employeeSelfService_DL.GetSalariesForEmployeeFromDateAsync(employeeId, startDate);
+
+            var result = new SalarySummaryDto
+            {
+                TotalGrossSalary = salaries.Sum(s => s.MonthlySalaryAmount ?? 0),
+                TotalDeductions = salaries.Sum(s => s.MonthlySalaryDeduction ?? 0),
+                TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0)
+            };
+
+            return result;
+        }
 
 
     }

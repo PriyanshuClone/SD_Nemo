@@ -71,7 +71,20 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<string> GetStartFinancialYearAsync(Guid utilityFinancialYearId)
+        {
+            return await _SD_NemoDbContext.UtilityFinancialYears
+                .Where(fy => fy.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(fy => fy.FinancialYearStarts)
+                .FirstOrDefaultAsync();
+        }
 
+        public async Task<List<Salary>> GetSalariesForEmployeeFromDateAsync(Guid employeeId, DateTime fromDate)
+        {
+            return await _SD_NemoDbContext.Salaries
+                .Where(s => s.EmployeeId == employeeId && s.CreatedDate >= fromDate && s.CreatedDate <= DateTime.Today)
+                .ToListAsync();
+        }
 
 
 
