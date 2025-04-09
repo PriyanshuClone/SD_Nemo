@@ -73,6 +73,7 @@ namespace SD.Nemo.BAL.Service
                     EmployeId = employeeBasicData?.EmployeeId,
                     EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
                     CompanyName = employeeBasicData?.Company.CompanyName,
+                    CompanyId = employeeBasicData?.Company.CompanyId,
                     BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
                     BranchID = employeeBasicData?.CompanyBranch.Id,
                     EmployeeCode = employeeBasicData?.EmployeeCode,
