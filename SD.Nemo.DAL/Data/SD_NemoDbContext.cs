@@ -141,22 +141,8 @@ namespace SD.Nemo.DAL.Data
 
 
         public DbSet<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         public DbSet<AnnualComponents> AnnualComponents { get; set; }
-
+        public DbSet<EmployeeLoanRequest> employeeLoanRequests { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -359,6 +345,9 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<LeaveApply>().ToTable("LeaveApplys", "dbo");
 
             builder.Entity<EmployeeleaveDetail>().ToTable("EmployeeleaveDetails", "dbo");
+
+
+            builder.Entity<EmployeeLoanRequest>().ToTable("EmployeeLoanRequests", "dbo");
 
 
 

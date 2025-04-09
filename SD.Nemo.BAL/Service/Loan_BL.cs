@@ -340,9 +340,50 @@ namespace SD.Nemo.BAL.Service
             var EmployeeLoanRecoveryToDelet = await _Loan_DL.DeleteEmployeeLoanRecovery(guidEmployeeLoanRecoveryId);
             return EmployeeLoanRecoveryToDelet != null;
 
+        }
+
+
+        ///Requestloan----------------------------------------
+        public async Task<EmployeeLoanPaymentResponse> CreateEmployeeLoanRequest(EmployeeloanReqestDto Requestdto)
+        {
+            var employeeLoanPayment = _mapper.Map<EmployeeLoanRequest>(Requestdto);
+            var result = await _Loan_DL.CreateEmployeeLoanrequest(employeeLoanPayment);
+            EmployeeLoanPaymentResponse employeeLoanPaymentResponse = new EmployeeLoanPaymentResponse();
+            if (result != null)
+            {
+                employeeLoanPaymentResponse.IsSuccessfulEmployeeLoanPaymentResponse = true;
+            }
+            else
+            {
+                employeeLoanPaymentResponse.Errors = new List<string>();
+            }
+            return employeeLoanPaymentResponse;
 
         }
 
-       
+
+        public List<EmployeeloanResponseDto> EmployeeLoanRequestList()
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = _Loan_DL.EmployeeLoanrequestList();
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos =_mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+        public List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = _Loan_DL.EmployeeLoanrequestListByEmployeeID(EmployeeID);
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos = _mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+
+
+
+
+
     }
 }
