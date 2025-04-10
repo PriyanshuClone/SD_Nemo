@@ -422,8 +422,8 @@ namespace SD.Nemo.DAL.Repositories
 
                             PayHeadGroup = new PayHeadGroup
                             {
-
                                 PayHeadGroupId = sd.PayHead.PayHeadGroup.PayHeadGroupId,
+                                SerialNumber = sd.PayHead.SerialNumber,
                                 PayHeadGroupName = sd.PayHead.PayHeadGroup.PayHeadGroupName,
                                 RoundedOff = sd.PayHead.PayHeadGroup.RoundedOff,
                                 EffectiveDate = sd.PayHead.PayHeadGroup.EffectiveDate,
@@ -436,6 +436,7 @@ namespace SD.Nemo.DAL.Repositories
                            // CTC = sd.EmployeeCtcDetail.CTC
                             EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
                             Value = sd.EmployeeCtcDetail.Value,
+                            PayHeadId = sd.EmployeeCtcDetail.PayHeadId,
                             Status = sd.EmployeeCtcDetail.Status,
                         }
                     }).ToList(),
