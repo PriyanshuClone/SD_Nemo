@@ -330,6 +330,15 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            return await _Report_DL.GetSalaryDetail();
+        }
+
+
+       
+
+
 
     }
 }

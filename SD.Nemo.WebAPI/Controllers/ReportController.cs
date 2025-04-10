@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -76,7 +77,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpGet("SalaryReportList")]
         public List<SalaryReportFieldDto> SalaryReportList()
         {
@@ -192,6 +193,18 @@ namespace SD.Nemo.WebAPI.Controllers
             var summaries = await _Report_BL.GetSalarySummaries();
             return Ok(summaries);
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetSalaryDetail")]
+        public async Task<IActionResult> GetSalaryDetail()
+        {
+            var summaries = await _Report_BL.GetSalaryDetail();
+            return Ok(summaries);
+        }
+
+
+
 
 
 

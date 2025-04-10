@@ -48,6 +48,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
+        Task<List<SalarybranchDto>> GetSalaryDetail();
+
 
     }
 }

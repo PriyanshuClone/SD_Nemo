@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -150,7 +151,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         public List<Salary> SalaryReportList()
         {
             return _SD_NemoDbContext.Salaries
@@ -167,10 +167,40 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(Sl => Sl.SalaryLoanRecoveries)
                 .ThenInclude(El => El.EmployeeLoanRecovery)
                 .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
-
-
                 .ToList();
         }
+
+
+
+
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            var result = await _SD_NemoDbContext.Salaries
+                .GroupBy(s => new
+                {
+                    s.BranchId,
+                  
+                })
+                .Select(g => new SalarybranchDto
+                {
+                     BranchId = g.Key.BranchId,
+                    Salaries = g.Select(s => new Branchdto
+                    {
+                        Month = s.Month,
+                        SalaryYear = s.SalaryYear
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            return result;
+        }
+
+
+
+
+
+
+
 
 
 
