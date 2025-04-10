@@ -9,6 +9,7 @@ namespace SD.Nemo.DAL.Models
     public class SalarybranchDto
     {
             public Guid BranchId { get; set; }
+
             public List<Branchdto> Salaries { get; set; }
         }
 

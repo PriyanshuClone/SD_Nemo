@@ -151,55 +151,244 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<Salary> SalaryReportList()
+
+        //public List<Salary> SalaryReportList()
+        //{
+        //    return _SD_NemoDbContext.Salaries
+        //        .AsNoTracking()
+        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(Ds => Ds.Designation)
+        //          .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(C => C.Company)
+        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+        //         .Include(B => B.EmployeeBankDetail)
+        //         .Include(A => A.EmployeeAttendance)
+        //         //  .Include(C => C.CompanyBranch)
+        //         .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+        //         .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+        //        .Include(Sl => Sl.SalaryLoanRecoveries)
+        //        .ThenInclude(El => El.EmployeeLoanRecovery)
+        //        .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
+
+
+        //        .ToList();
+        //}
+
+
+
+        public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
-            return _SD_NemoDbContext.Salaries
-                .AsNoTracking()
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(Ds => Ds.Designation)
-                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(C => C.Company)
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                 .Include(B => B.EmployeeBankDetail)
-                 .Include(A => A.EmployeeAttendance)
-                 //  .Include(C => C.CompanyBranch)
-                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-                .Include(Sl => Sl.SalaryLoanRecoveries)
-                .ThenInclude(El => El.EmployeeLoanRecovery)
-                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
-                .ToList();
-        }
+            return await _SD_NemoDbContext.Salaries
 
+                .Where(s =>
+            s.EmployeeBasicDetail.CompanyBranch.Id == branchId && // ✅ Required
+            (string.IsNullOrEmpty(month) || s.Month == month) &&
+            (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
+            (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
+            (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId)
+                )
 
-
-
-        public async Task<List<SalarybranchDto>> GetSalaryDetail()
-        {
-            var result = await _SD_NemoDbContext.Salaries
-                .GroupBy(s => new
+                .Select(s => new Salary
                 {
-                    s.BranchId,
-                  
-                })
-                .Select(g => new SalarybranchDto
-                {
-                     BranchId = g.Key.BranchId,
-                    Salaries = g.Select(s => new Branchdto
+                    SalaryID = s.SalaryID,
+                    EmployeeId = s.EmployeeId,
+                    BranchId = s.BranchId,
+                    Month = s.Month,
+                    SalaryYear = s.SalaryYear,
+                    MonthlySalaryAmount = s.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = s.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+
+
+                    EmployeeBasicDetail = new EmployeeBasicDetail
                     {
-                        Month = s.Month,
-                        SalaryYear = s.SalaryYear
+                        EmployeeId = s.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = s.EmployeeBasicDetail.EmployeeCode,
+                        PayCode = s.EmployeeBasicDetail.PayCode,
+                        EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+                        DateOfJoining = s.EmployeeBasicDetail.DateOfJoining,
+                        GroupLeader = s.EmployeeBasicDetail.GroupLeader,
+
+                        Designation = new Designation
+                        {
+                            Id = s.EmployeeBasicDetail.DesignationId,
+                            DesignationName = s.EmployeeBasicDetail.Designation.DesignationName
+                        },
+                        Department = new Department
+                        {
+                            DepartmentId = s.EmployeeBasicDetail.DepartmentId,
+                            DepartmentName = s.EmployeeBasicDetail.Department.DepartmentName
+                        },
+                        Company = new Company
+                        {
+                            CompanyId = s.EmployeeBasicDetail.Company.CompanyId,
+                            CompanyName = s.EmployeeBasicDetail.Company.CompanyName
+                        },
+                        CompanyBranch = new CompanyBranch
+                        {
+                            Id = s.EmployeeBasicDetail.CompanyBranch.Id,
+                            CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
+                        }
+                    },
+
+                    EmployeeBankDetail = new EmployeeBankDetail
+                    {
+                        Id = s.EmployeeBankDetailId,
+                        Bank = s.EmployeeBankDetail.Bank,
+                        AccountNumber = s.EmployeeBankDetail.AccountNumber,
+                        Ifsccode = s.EmployeeBankDetail.Ifsccode,
+                        AccountType = s.EmployeeBankDetail.AccountType,
+                        IBANNumber = s.EmployeeBankDetail.IBANNumber,
+                        AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
+                        BranchAddress = s.EmployeeBankDetail.BranchAddress,
+                        BranchName = s.EmployeeBankDetail.BranchName
+                    },
+
+                    EmployeeAttendance = new EmployeeAttendance
+                    {
+                        EmployeeAttendanceId = s.EmployeeAttendanceId,
+                        AttendanceMonth = s.EmployeeAttendance.AttendanceMonth,
+                        AttendanceYear = s.EmployeeAttendance.AttendanceYear,
+                        PresentDays = s.EmployeeAttendance.PresentDays,
+                        Holidays = s.EmployeeAttendance.Holidays,
+                        WeekOffDays = s.EmployeeAttendance.WeekOffDays,
+                        CompOffDays = s.EmployeeAttendance.CompOffDays,
+                        LeavesAvailed = s.EmployeeAttendance.LeavesAvailed,
+                        AbsentDays = s.EmployeeAttendance.AbsentDays,
+                        TotalDaysPayable = s.EmployeeAttendance.TotalDaysPayable
+                    },
+
+                    SalaryDetails = s.SalaryDetails.Select(sd => new SalaryDetail
+                    {
+                        SalaryDetailId = sd.SalaryDetailId,
+                        PayHeadId = sd.PayHeadId,
+                        Amount = sd.Amount,
+                        PayHead = new PayHead
+                        {
+                            PayHeadId = sd.PayHead.PayHeadId,
+                            SerialNumber = sd.PayHead.SerialNumber,
+                            PayHeadName = sd.PayHead.PayHeadName,
+                            PayHeadDisplayName = sd.PayHead.PayHeadDisplayName,
+                            PayHeadFrequency = sd.PayHead.PayHeadFrequency,
+                            PayHeadType = sd.PayHead.PayHeadType,
+                            EligibilityMaxSalaryLimit = sd.PayHead.EligibilityMaxSalaryLimit,
+                            EligibilityMinSalaryLimit = sd.PayHead.EligibilityMinSalaryLimit,
+                            MinSalaryAmt = sd.PayHead.MaxSalaryAmt,
+                            MaxSalaryAmt = sd.PayHead.MaxSalaryAmt,
+                            PayHeadMaxAmount = sd.PayHead.PayHeadMaxAmount,
+                            IsIncludeInCTC = sd.PayHead.IsIncludeInCTC,
+                            IsOverrideAtCompanyLevel = sd.PayHead.IsOverrideAtCompanyLevel,
+                            PayHeadMaxSalaryAmountAsPerCompany = sd.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
+                            IsOverrideAtEmployeeLevel = sd.PayHead.IsOverrideAtEmployeeLevel,
+                            PayHeadMaxSalaryAmountEmployee = sd.PayHead.PayHeadMaxSalaryAmountEmployee,
+                            Status = sd.PayHead.Status,
+
+                            PayHeadGroup = new PayHeadGroup
+                            {
+                                PayHeadGroupId = sd.PayHead.PayHeadGroup.PayHeadGroupId,
+                                SerialNumber = sd.PayHead.SerialNumber,
+                                PayHeadGroupName = sd.PayHead.PayHeadGroup.PayHeadGroupName,
+                                RoundedOff = sd.PayHead.PayHeadGroup.RoundedOff,
+                                EffectiveDate = sd.PayHead.PayHeadGroup.EffectiveDate
+                            }
+                        },
+                        EmployeeCtcDetail = new EmployeeCtcDetail
+                        {
+                            EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
+                            Value = sd.EmployeeCtcDetail.Value,
+                            PayHeadId = sd.EmployeeCtcDetail.PayHeadId,
+                            Status = sd.EmployeeCtcDetail.Status,
+                        }
+                    }).ToList(),
+
+                    SalaryLoanRecoveries = s.SalaryLoanRecoveries.Select(lr => new SalaryLoanRecovery
+                    {
+                        SalaryLoanRecoveryId = lr.SalaryLoanRecoveryId,
+                        EmployeeLoanRecoveryId = lr.EmployeeLoanRecoveryId,
+
+                        EmployeeLoanRecovery = new EmployeeLoanRecovery
+                        {
+                            EmployeeLoanRecoveryId = lr.EmployeeLoanRecoveryId,
+                            ModeOfPayment = lr.EmployeeLoanRecovery.ModeOfPayment,
+                            AmountRecovered = lr.EmployeeLoanRecovery.AmountRecovered,
+                            InstrumentTransactionNo = lr.EmployeeLoanRecovery.InstrumentTransactionNo,
+                            TransactionSource = lr.EmployeeLoanRecovery.TransactionSource,
+                            Remarks = lr.EmployeeLoanRecovery.Remarks,
+                            DateOfReceipt = lr.EmployeeLoanRecovery.DateOfReceipt,
+
+                            EmployeeLoanDue = new EmployeeLoanDue
+                            {
+                                EmployeeLoanDueId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanDueId,
+                                InstallmentAmountDue = lr.EmployeeLoanRecovery.EmployeeLoanDue.InstallmentAmountDue,
+                                InterestAmountDue = lr.EmployeeLoanRecovery.EmployeeLoanDue.InterestAmountDue,
+                                DueDate = lr.EmployeeLoanRecovery.EmployeeLoanDue.DueDate,
+                                ModeOfPayment = lr.EmployeeLoanRecovery.EmployeeLoanDue.ModeOfPayment,
+                                Remarks = lr.EmployeeLoanRecovery.EmployeeLoanDue.Remarks,
+                                EmployeeLoanPayementId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayementId,
+
+                                EmployeeLoanPayment = new EmployeeLoanPayment
+                                {
+                                    EmployeeLoanPaymentId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EmployeeLoanPaymentId,
+                                    LoanAmount = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount,
+                                    InterestAmount = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.InterestAmount,
+                                    DeductFromSalary = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DeductFromSalary,
+                                    InstallmentAmount = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.InstallmentAmount,
+                                    LoanTenure = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanTenure,
+                                    DateofPayment = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment,
+                                    EMIStartdate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EMIStartdate,
+                                    EMIEnddate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EMIEnddate,
+                                    Balance = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Balance,
+                                    Remarks = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Remarks,
+
+                                    Loan = new Loan
+                                    {
+                                        LoanId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.LoanId,
+                                        LoanName = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.LoanName,
+                                        InterestType = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestType,
+                                        InterestRate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestRate,
+
+
+                                        PayHead = new PayHead
+                                        {
+                                            PayHeadId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.PayHead.PayHeadId,
+                                            PayHeadName = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.PayHead.PayHeadName
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }).ToList()
                 })
                 .ToListAsync();
 
-            return result;
         }
+    
 
 
 
 
 
+         public async Task<List<SalarybranchDto>> GetSalaryDetail()
+         {
+            var result = await _SD_NemoDbContext.Salaries
+            .GroupBy(s => new
+            {
+                s.BranchId,
 
+            })
+            .Select(g => new SalarybranchDto
+            {
+                BranchId = g.Key.BranchId,
+                Salaries = g.Select(s => new Branchdto
+                {
+                    Month = s.Month,
+                    SalaryYear = s.SalaryYear
+                }).ToList()
+            })
+            .ToListAsync();
+            return result;
+         }
 
 
 
