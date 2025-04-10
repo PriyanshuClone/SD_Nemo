@@ -185,5 +185,15 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetSalarySummaries")]
+        public async Task<IActionResult> GetSalarySummaries()
+        {
+            var summaries = await _Report_BL.GetSalarySummaries();
+            return Ok(summaries);
+        }
+
+
+
     }
 }

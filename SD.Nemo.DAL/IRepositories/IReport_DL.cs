@@ -46,6 +46,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
 
+        Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
 
     }
