@@ -10,7 +10,7 @@ namespace SD.Nemo.DAL.Migrations
         {
             migrationBuilder.Sql(@"
        CREATE VIEW PFAndESIReport AS
-SELECT 
+    SELECT 
     S.SalaryID,
     E.EmployeeId,
     E.EmployeeCode,
@@ -31,14 +31,13 @@ SELECT
     S.MonthlySalaryAmount,
  
 
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'Basic'
     ) AS Basic_Amount,
  
-
 
     CASE 
         WHEN 
@@ -74,53 +73,44 @@ SELECT
         ELSE NULL
     END AS EPF_Wages,
 
-
-        (SELECT EA.AbsentDays 
+        (SELECT Top (1) EA.AbsentDays 
          FROM EmployeeAttendances EA
          WHERE EA.EmployeeId = E.EmployeeId
          AND EA.AttendanceYear = S.SalaryYear
          AND EA.AttendanceMonth = S.Month
         ) AS NCP_Days,
 
-
-
-
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'PF_EE'
     ) AS PF_EE_Amount,
- 
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'PF_ER'
     ) AS PF_ER_Amount,
- 
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'EPS'
     ) AS EPS_Amount,
- 
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'PF_Admin'
     ) AS PF_Admin,
- 
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'EDLI'
     ) AS EDLI_Amount,
- 
-	(SELECT SD.Amount 
+	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
@@ -132,7 +122,6 @@ SELECT
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'VPF') 
-    
          +
         (SELECT SD.Amount 
          FROM SalaryDetails SD
@@ -146,21 +135,18 @@ SELECT
          WHERE SD.SalaryID = S.SalaryID 
            AND PH.PayHeadName = 'PF_ER')
     ) AS TotalPFContribution,
- 
 	(SELECT SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'ESI_EE'
     ) AS ESI_EE,
- 
 	(SELECT SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'ESI_ER'
     ) AS ESI_ER,
- 
 	(
 	(SELECT SD.Amount 
      FROM SalaryDetails SD
@@ -168,7 +154,6 @@ SELECT
      WHERE SD.SalaryID = S.SalaryID 
        AND PH.PayHeadName = 'ESI_EE' ) 
 	+
- 
 	(SELECT SD.Amount 
      FROM SalaryDetails SD
      JOIN PayHeads PH ON SD.PayHeadId = PH.PayHeadId
@@ -176,7 +161,6 @@ SELECT
        AND PH.PayHeadName = 'ESI_ER' ) 
 	) AS TotalESIContribution
 
- 
  
 FROM 
     Salaries S
