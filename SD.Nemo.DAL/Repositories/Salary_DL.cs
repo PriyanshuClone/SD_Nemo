@@ -306,6 +306,9 @@ namespace SD.Nemo.DAL.Repositories
                     BranchId = s.BranchId,
                     Month = s.Month,
                     SalaryYear = s.SalaryYear,
+                    MonthlySalaryAmount = s.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = s.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
 
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {
@@ -396,7 +399,10 @@ namespace SD.Nemo.DAL.Repositories
                     {
                         SalaryDetailId = sd.SalaryDetailId,
                         SalaryID = sd.SalaryID,
+                        PayHeadId = sd.PayHeadId,   
                         Amount = sd.Amount,
+                        EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
+
                         PayHead = new PayHead
                         {
 

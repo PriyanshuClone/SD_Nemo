@@ -99,14 +99,19 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-        public List<SalaryReportFieldDto> SalaryReportList()
+        public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
-            List<Salary> Salaryfromdb = _Report_DL.SalaryReportList();
+             List <Salary> Salaryfromdb =  await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
             return salaryFieldResponseDtos;
         }
+
+        //public List<SalaryReportFieldDto> SalaryReportList()
+        //{
+        //    List<Salary> Salaryfromdb = _Report_DL.SalaryReportList();
+        //    List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
+        //    return salaryFieldResponseDtos;
+        //}
 
 
         public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()

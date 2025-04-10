@@ -76,12 +76,19 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
         [HttpGet("SalaryReportList")]
-        public List<SalaryReportFieldDto> SalaryReportList()
+        public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
-            return _Report_BL.SalaryReportList();
+            var result = await _Report_BL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
+            return Ok(result);
         }
+
+
+        //[HttpGet("SalaryReportList")]
+        //public List<SalaryReportFieldDto> SalaryReportList()
+        //{
+        //    return _Report_BL.SalaryReportList();
+        //}
 
 
         [HttpGet("EmployeeContactdetailReport")]
