@@ -178,7 +178,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
             return await _SD_NemoDbContext.Salaries
-
+            .AsNoTracking()
                 .Where(s =>
             s.EmployeeBasicDetail.CompanyBranch.Id == branchId && // ✅ Required
             (string.IsNullOrEmpty(month) || s.Month == month) &&
