@@ -423,6 +423,52 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
+        //{
+        //    var result = await _SD_NemoDbContext.Salaries
+        //        .Select(s => new SalarySummaryDTO
+        //        {
+        //            EmployeeId = s.EmployeeId,
+        //            EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+        //            EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+        //            Month = s.Month,
+        //            SalaryYear = s.SalaryYear
+        //        })
+        //        .Distinct()
+        //        .ToListAsync();
+
+        //    return result;
+        //}
+
+        public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
+        {
+            var result = await _SD_NemoDbContext.Salaries
+                .GroupBy(s => new
+                {
+                    s.EmployeeId,
+                    s.EmployeeBasicDetail.EmployeeFirstName,
+                    s.EmployeeBasicDetail.EmployeeLastName
+                })
+                .Select(g => new SalarySummaryDTO
+                {
+                    EmployeeId = g.Key.EmployeeId,
+                    EmployeeFirstName = g.Key.EmployeeFirstName,
+                    EmployeeLastName = g.Key.EmployeeLastName,
+                    Salaries = g.Select(s => new MonthYearDTO
+                    {
+                        Month = s.Month,
+                        SalaryYear = s.SalaryYear
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            return result;
+        }
+
+
+
+
+
     }
 
 }

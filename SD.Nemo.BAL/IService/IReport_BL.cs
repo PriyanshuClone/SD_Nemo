@@ -45,8 +45,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeExtensionReport>> GetMenPowerReport();
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
-
-
+        Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
     }
 }
