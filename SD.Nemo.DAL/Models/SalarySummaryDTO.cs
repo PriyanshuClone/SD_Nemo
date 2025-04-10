@@ -6,14 +6,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    //public class SalarySummaryDTO
-    //{
-    //    public Guid? EmployeeId { get; set; }
-    //    public string EmployeeFirstName { get; set; } = null!;
-    //    public string? EmployeeLastName { get; set; }
-    //    public string Month { get; set; }
-    //    public string SalaryYear { get; set; }
-    //}
+   
 
     public class SalarySummaryDTO
     {
