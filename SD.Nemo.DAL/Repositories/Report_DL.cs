@@ -151,7 +151,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<Salary> SalaryReportList()
 
         //public List<Salary> SalaryReportList()
         //{
@@ -179,43 +178,6 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
             return await _SD_NemoDbContext.Salaries
-                .AsNoTracking()
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(Ds => Ds.Designation)
-                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(C => C.Company)
-                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                 .Include(B => B.EmployeeBankDetail)
-                 .Include(A => A.EmployeeAttendance)
-                 //  .Include(C => C.CompanyBranch)
-                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-                .Include(Sl => Sl.SalaryLoanRecoveries)
-                .ThenInclude(El => El.EmployeeLoanRecovery)
-                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
-                .ToList();
-        }
-
-
-
-
-        public async Task<List<SalarybranchDto>> GetSalaryDetail()
-        {
-            var result = await _SD_NemoDbContext.Salaries
-                .GroupBy(s => new
-                {
-                    s.BranchId,
-                  
-                })
-                .Select(g => new SalarybranchDto
-                {
-                     BranchId = g.Key.BranchId,
-                    Salaries = g.Select(s => new Branchdto
-                    {
-                        Month = s.Month,
-                        SalaryYear = s.SalaryYear
-                    }).ToList()
-                })
-                .ToListAsync();
 
                 .Where(s =>
             s.EmployeeBasicDetail.CompanyBranch.Id == branchId && // ✅ Required
@@ -246,7 +208,7 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
                         EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
                         DateOfJoining = s.EmployeeBasicDetail.DateOfJoining,
-                        GroupLeader = s.EmployeeBasicDetail.GroupLeader, 
+                        GroupLeader = s.EmployeeBasicDetail.GroupLeader,
 
                         Designation = new Designation
                         {
@@ -386,7 +348,7 @@ namespace SD.Nemo.DAL.Repositories
                                         InterestType = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestType,
                                         InterestRate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestRate,
 
-            return result;
+
                                         PayHead = new PayHead
                                         {
                                             PayHeadId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.PayHead.PayHeadId,
@@ -399,15 +361,34 @@ namespace SD.Nemo.DAL.Repositories
                     }).ToList()
                 })
                 .ToListAsync();
+
         }
+    
 
 
 
 
 
+         public async Task<List<SalarybranchDto>> GetSalaryDetail()
+         {
+            var result = await _SD_NemoDbContext.Salaries
+            .GroupBy(s => new
+            {
+                s.BranchId,
 
-
-
+            })
+            .Select(g => new SalarybranchDto
+            {
+                BranchId = g.Key.BranchId,
+                Salaries = g.Select(s => new Branchdto
+                {
+                    Month = s.Month,
+                    SalaryYear = s.SalaryYear
+                }).ToList()
+            })
+            .ToListAsync();
+            return result;
+         }
 
 
 
