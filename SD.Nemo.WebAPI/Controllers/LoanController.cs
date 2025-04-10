@@ -211,6 +211,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
         }
 
+
+
         [HttpGet("EmployeeLoanPaymentByID")]
 
         public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId)
@@ -222,6 +224,10 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (EmployeeLoanPaymentById);
         }
+
+
+
+
 
 
         [HttpGet("EmployeeLoandueByID")]
@@ -317,6 +323,48 @@ namespace SD.Nemo.WebAPI.Controllers
             return EmployeeLoanRecoveryToDelet;
 
         }
+
+
+        ///employeeloanrequest---- <summary>
+
+
+        [AllowAnonymous]
+        [HttpPost("CreateEmployeeLoanRequest")]
+        public async Task<IActionResult> CreateEmployeeLoanRequest([FromBody] EmployeeloanReqestDto Requestdto)
+        {
+            if (Requestdto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Loan_BL.CreateEmployeeLoanRequest(Requestdto);
+
+
+            if (!result.IsSuccessfulEmployeeLoanPaymentResponse)
+            {
+
+                return BadRequest(new EmployeeLoanPaymentResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("EmployeeLoanRequestList")]
+        public List<EmployeeloanResponseDto> EmployeeLoanRequestList()
+        {
+            return _Loan_BL.EmployeeLoanRequestList();
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("EmployeeLoanrequestListByEmployeeID")]
+        public List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
+        {
+            return _Loan_BL.EmployeeLoanrequestListByEmployeeID(EmployeeID);
+        }
+
+
 
 
     }

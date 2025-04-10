@@ -329,5 +329,21 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetESIReport();
         }
 
+        public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
+        {
+            return await _Report_DL.GetSalarySummaries();
+        }
+
+
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            return await _Report_DL.GetSalaryDetail();
+        }
+
+
+       
+
+
+
     }
 }

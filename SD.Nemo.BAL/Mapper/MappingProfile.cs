@@ -401,6 +401,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeLoanDueDto, EmployeeLoanDue>();
             CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
 
+
+            CreateMap<EmployeeloanReqestDto, EmployeeLoanRequest>();
+            CreateMap<EmployeeLoanRequest, EmployeeloanReqestDto>();
+
+
             CreateMap<LoanCommanDto, EmployeeLoanPayment>();
 
             CreateMap<LoanCommanDto, EmployeeLoanDue>();
@@ -414,6 +419,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryFieldResponse>();
+
+            CreateMap<EmployeeLoanRequest, EmployeeloanResponseDto>();
+            CreateMap<EmployeeLoanRequest, EmployeeloanResponseDto>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail));
+        
+
 
             //Report Module Mapping .....................x.................................x.........................................x................................x............x
 
@@ -521,7 +531,7 @@ namespace SD.Nemo.BAL.Mapper
             //CreateMap<HolidayMaster, HolidayMasterResponseDto>();
             //CreateMap<HolidayMasterResponseDto, HolidayMaster>();
 
-            //createmap<holidaymaster, holidaymasterdto>();
+            //createmap<holidaymaster, holidaymasterdto>(); 
             //createmap<holidaymasterdto, holidaymaster>();
 
             CreateMap<HolidayMaster, HolidayMasterDto>()

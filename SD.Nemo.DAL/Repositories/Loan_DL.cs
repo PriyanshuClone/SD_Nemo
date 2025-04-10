@@ -322,5 +322,39 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //Loanrequest///
+        public async Task<EmployeeLoanRequest> CreateEmployeeLoanrequest(EmployeeLoanRequest employeeLoanRequest)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var result = await _SD_NemoDbContext.AddAsync(employeeLoanRequest);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeLoanRequest;
+        }
+
+        public List<EmployeeLoanRequest> EmployeeLoanrequestList()
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var result = _SD_NemoDbContext;
+            return result.employeeLoanRequests
+                  .Include(Eb => Eb.EmployeeBasicDetail)
+                 .Include(L => L.Loan)
+                 .ThenInclude(P => P.PayHead)
+                .ToList();
+        }
+
+
+        public List<EmployeeLoanRequest> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            return _SD_NemoDbContext.employeeLoanRequests
+                                     .Include (Eb => Eb.EmployeeBasicDetail)
+                                       .Include(L => L.Loan)
+                                          .ThenInclude(P => P.PayHead)
+                                    .Where(x => x.EmployeeId == EmployeeID)
+                                    .ToList();
+        }
+
+
+
     }
 }

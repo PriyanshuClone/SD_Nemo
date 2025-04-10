@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -150,6 +151,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public List<Salary> SalaryReportList()
 
         //public List<Salary> SalaryReportList()
         //{
@@ -178,6 +180,42 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _SD_NemoDbContext.Salaries
                 .AsNoTracking()
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(Ds => Ds.Designation)
+                  .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(C => C.Company)
+                 .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+                 .Include(B => B.EmployeeBankDetail)
+                 .Include(A => A.EmployeeAttendance)
+                 //  .Include(C => C.CompanyBranch)
+                 .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
+                 .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                .Include(Sl => Sl.SalaryLoanRecoveries)
+                .ThenInclude(El => El.EmployeeLoanRecovery)
+                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
+                .ToList();
+        }
+
+
+
+
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            var result = await _SD_NemoDbContext.Salaries
+                .GroupBy(s => new
+                {
+                    s.BranchId,
+                  
+                })
+                .Select(g => new SalarybranchDto
+                {
+                     BranchId = g.Key.BranchId,
+                    Salaries = g.Select(s => new Branchdto
+                    {
+                        Month = s.Month,
+                        SalaryYear = s.SalaryYear
+                    }).ToList()
+                })
+                .ToListAsync();
 
                 .Where(s =>
             s.EmployeeBasicDetail.CompanyBranch.Id == branchId && // ✅ Required
@@ -348,6 +386,7 @@ namespace SD.Nemo.DAL.Repositories
                                         InterestType = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestType,
                                         InterestRate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestRate,
 
+            return result;
                                         PayHead = new PayHead
                                         {
                                             PayHeadId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.PayHead.PayHeadId,
@@ -361,6 +400,13 @@ namespace SD.Nemo.DAL.Repositories
                 })
                 .ToListAsync();
         }
+
+
+
+
+
+
+
 
 
 
@@ -612,6 +658,52 @@ namespace SD.Nemo.DAL.Repositories
 
             return data;
         }
+
+
+
+        //public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
+        //{
+        //    var result = await _SD_NemoDbContext.Salaries
+        //        .Select(s => new SalarySummaryDTO
+        //        {
+        //            EmployeeId = s.EmployeeId,
+        //            EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+        //            EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+        //            Month = s.Month,
+        //            SalaryYear = s.SalaryYear
+        //        })
+        //        .Distinct()
+        //        .ToListAsync();
+
+        //    return result;
+        //}
+
+        public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
+        {
+            var result = await _SD_NemoDbContext.Salaries
+                .GroupBy(s => new
+                {
+                    s.EmployeeId,
+                    s.EmployeeBasicDetail.EmployeeFirstName,
+                    s.EmployeeBasicDetail.EmployeeLastName
+                })
+                .Select(g => new SalarySummaryDTO
+                {
+                    EmployeeId = g.Key.EmployeeId,
+                    EmployeeFirstName = g.Key.EmployeeFirstName,
+                    EmployeeLastName = g.Key.EmployeeLastName,
+                    Salaries = g.Select(s => new MonthYearDTO
+                    {
+                        Month = s.Month,
+                        SalaryYear = s.SalaryYear
+                    }).ToList()
+                })
+                .ToListAsync();
+
+            return result;
+        }
+
+
 
 
 
