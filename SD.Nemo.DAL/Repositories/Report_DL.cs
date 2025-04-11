@@ -395,22 +395,24 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<SalarybranchDto>> GetSalaryDetail()
         {
             var result = await _SD_NemoDbContext.Salaries
-                .GroupBy(s => s.BranchId)
-                .Select(g => new SalarybranchDto
-                {
-                    BranchId = g.Key,
-                    Salaries = g
-                        .Select(s => new { s.Month, s.SalaryYear })
-                        .Distinct() // Removes duplicates
-                        .Select(x => new Branchdto
-                        {
-                            Month = x.Month,
-                            SalaryYear = x.SalaryYear
-                        })
-                        .ToList()
-                })
-                .ToListAsync();
+            .GroupBy(s => new
+            {
+                s.BranchId,
+                s.CompanyBranch.CompanyBranchName,
 
+            })
+            .Select(g => new SalarybranchDto
+            {
+                BranchId = g.Key.BranchId,
+                BranchName = g.Key.CompanyBranchName,
+
+                Salaries = g.Select(s => new Branchdto
+                {
+                    Month = s.Month,
+                    SalaryYear = s.SalaryYear
+                }).ToList()
+            })
+            .ToListAsync();
             return result;
         }
 
@@ -668,22 +670,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
-        //{
-        //    var result = await _SD_NemoDbContext.Salaries
-        //        .Select(s => new SalarySummaryDTO
-        //        {
-        //            EmployeeId = s.EmployeeId,
-        //            EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
-        //            EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
-        //            Month = s.Month,
-        //            SalaryYear = s.SalaryYear
-        //        })
-        //        .Distinct()
-        //        .ToListAsync();
-
-        //    return result;
-        //}
 
         public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
         {
