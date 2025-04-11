@@ -126,6 +126,23 @@ namespace SD.Nemo.DAL.Models
 
 
 
+
+           // EmployeeSelfService
+           CreateMenu(Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576"), "EmployeeSelfService", "Employee Self Service", "/employeeSelfService", "Testing", 1, null),
+           CreateMenu(Guid.Parse("a81b9bd6-14a4-4e72-9781-a465aabb3576"), "Dashboard", "Dashboard", "/employeeSelfService/dashboard", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a82b9bd6-14a4-4e72-9781-a465aabb3576"), "MyProfile", "My Profile", "/employeeSelfService/addEmployeeProfileInfo", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a83b9bd6-14a4-4e72-9781-a465aabb3576"), "LeaveManagement", "Leave Management", "/employeeSelfService/leave-management", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a84b9bd6-14a4-4e72-9781-a465aabb3576"), "Attendance", "Attendance", "/employeeSelfService/attendance", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a85b9bd6-14a4-4e72-9781-a465aabb3576"), "PaySummary", "PaySummary", "/employeeSelfService/salary&Tax", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a86b9bd6-14a4-4e72-9781-a465aabb3576"), "SalaryAdvance", "Salary Advance", "/employeeSelfService/salaryAdvance", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a87b9bd6-14a4-4e72-9781-a465aabb3576"), "EmployeeDirectory", "Employee Directory", "/employeeSelfService/directory", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"), "Documents", "Documents", "/employeeSelfService/documents", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"), "Settings", "Settings", "/employeeSelfService/settings", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"), "Help", "Help", "/employeeSelfService/help", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+
+
+
+
            //Setting
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),"Settings","Settings","/company", "Testing", 1,null),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),"Companygroup","Companygroup","/company/companyGroup", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),

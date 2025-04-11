@@ -5262,6 +5262,115 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Employee Self Service",
+                            MenuName = "EmployeeSelfService",
+                            MenuPath = "/employeeSelfService",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a81b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Dashboard",
+                            MenuName = "Dashboard",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/dashboard",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a82b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "My Profile",
+                            MenuName = "MyProfile",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/addEmployeeProfileInfo",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a83b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Leave Management",
+                            MenuName = "LeaveManagement",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/leave-management",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a84b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Attendance",
+                            MenuName = "Attendance",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/attendance",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a85b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "PaySummary",
+                            MenuName = "PaySummary",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/salary&Tax",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a86b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Salary Advance",
+                            MenuName = "SalaryAdvance",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/salaryAdvance",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a87b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Employee Directory",
+                            MenuName = "EmployeeDirectory",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/directory",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a89b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Documents",
+                            MenuName = "Documents",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/documents",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a90b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Settings",
+                            MenuName = "Settings",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/settings",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("a91b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Help",
+                            MenuName = "Help",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/help",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             MenuDisplayName = "Settings",
                             MenuName = "Settings",
@@ -5791,6 +5900,72 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("80488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91188b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91288b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a81b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91388b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a82b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a83b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91588b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a84b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91688b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a85b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91788b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a86b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91888b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a87b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("91988b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a89b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92088b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a90b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92188b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a91b9bd6-14a4-4e72-9781-a465aabb3576"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
