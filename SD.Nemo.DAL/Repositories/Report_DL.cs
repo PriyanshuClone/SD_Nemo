@@ -369,26 +369,52 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-         public async Task<List<SalarybranchDto>> GetSalaryDetail()
-         {
-            var result = await _SD_NemoDbContext.Salaries
-            .GroupBy(s => new
-            {
-                s.BranchId,
+         //public async Task<List<SalarybranchDto>> GetSalaryDetail()
+         //{
+         //   var result = await _SD_NemoDbContext.Salaries
+         //   .GroupBy(s => new
+         //   {
+         //       s.BranchId,
 
-            })
-            .Select(g => new SalarybranchDto
-            {
-                BranchId = g.Key.BranchId,
-                Salaries = g.Select(s => new Branchdto
+         //   })
+         //   .Select(g => new SalarybranchDto
+         //   {
+         //       BranchId = g.Key.BranchId,
+         //       Salaries = g.Select(s => new Branchdto
+         //       {
+         //           Month = s.Month,
+         //           SalaryYear = s.SalaryYear
+         //       }).ToList()
+         //   })
+         //   .ToListAsync();
+         //   return result;
+         //}
+
+
+
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            var result = await _SD_NemoDbContext.Salaries
+                .GroupBy(s => s.BranchId)
+                .Select(g => new SalarybranchDto
                 {
-                    Month = s.Month,
-                    SalaryYear = s.SalaryYear
-                }).ToList()
-            })
-            .ToListAsync();
+                    BranchId = g.Key,
+                    Salaries = g
+                        .Select(s => new { s.Month, s.SalaryYear })
+                        .Distinct() // Removes duplicates
+                        .Select(x => new Branchdto
+                        {
+                            Month = x.Month,
+                            SalaryYear = x.SalaryYear
+                        })
+                        .ToList()
+                })
+                .ToListAsync();
+
             return result;
-         }
+        }
+
+
 
 
 
