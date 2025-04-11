@@ -367,54 +367,60 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        //{
+        //    var result = await _SD_NemoDbContext.Salaries
+        //    .GroupBy(s => new
+        //    {
+        //        s.BranchId,
+        //        s.CompanyBranch.CompanyBranchName,
 
+        //    })
+        //    .Select(g => new SalarybranchDto
+        //    {
+        //        BranchId = g.Key.BranchId,
+        //        BranchName = g.Key.CompanyBranchName,
 
-         //public async Task<List<SalarybranchDto>> GetSalaryDetail()
-         //{
-         //   var result = await _SD_NemoDbContext.Salaries
-         //   .GroupBy(s => new
-         //   {
-         //       s.BranchId,
-
-         //   })
-         //   .Select(g => new SalarybranchDto
-         //   {
-         //       BranchId = g.Key.BranchId,
-         //       Salaries = g.Select(s => new Branchdto
-         //       {
-         //           Month = s.Month,
-         //           SalaryYear = s.SalaryYear
-         //       }).ToList()
-         //   })
-         //   .ToListAsync();
-         //   return result;
-         //}
-
-
+        //        Salaries = g.Select(s => new Branchdto
+        //        {
+        //            Month = s.Month,
+        //            SalaryYear = s.SalaryYear
+        //        }).ToList()
+        //    })
+        //    .ToListAsync();
+        //    return result;
+        //}
 
         public async Task<List<SalarybranchDto>> GetSalaryDetail()
         {
             var result = await _SD_NemoDbContext.Salaries
-            .GroupBy(s => new
-            {
-                s.BranchId,
-                s.CompanyBranch.CompanyBranchName,
-
-            })
-            .Select(g => new SalarybranchDto
-            {
-                BranchId = g.Key.BranchId,
-                BranchName = g.Key.CompanyBranchName,
-
-                Salaries = g.Select(s => new Branchdto
+                .GroupBy(s => new
                 {
-                    Month = s.Month,
-                    SalaryYear = s.SalaryYear
-                }).ToList()
-            })
-            .ToListAsync();
+                    s.BranchId,
+                    s.CompanyBranch.CompanyBranchName
+                })
+                .Select(g => new SalarybranchDto
+                {
+                    BranchId = g.Key.BranchId,
+                    BranchName = g.Key.CompanyBranchName,
+
+                    Salaries = g
+                        .Select(s => new { s.Month, s.SalaryYear })
+                        .Distinct()
+                        .Select(x => new Branchdto
+                        {
+                            Month = x.Month,
+                            SalaryYear = x.SalaryYear
+                        })
+                        .ToList()
+                })
+                .ToListAsync();
+
             return result;
         }
+
+
+
 
 
 
