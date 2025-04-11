@@ -118,6 +118,23 @@ namespace SD.Nemo.DAL.Models
            CreateMenuRole(Guid.Parse("80488b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("8b35e287-cc2d-438a-b2e6-eeb45f233c70"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
 
 
+
+
+           //AttendenceSource And Leave
+           CreateMenuRole(Guid.Parse("91188b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91288b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a81b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91388b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a82b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91488b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a83b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91588b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a84b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91688b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a85b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91788b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a86b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91888b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a87b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("91988b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("92088b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+           CreateMenuRole(Guid.Parse("92188b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+
+
+
            
            //Setting
            CreateMenuRole(Guid.Parse("81488b66-6c5b-46fe-f2d3-08dd49ca0c67"), Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
