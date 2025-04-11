@@ -160,15 +160,20 @@ namespace SD.Nemo.BAL.Service
             return dto;
         }
 
+
         public async Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId)
         {
             var startYearString = await _employeeSelfService_DL.GetStartFinancialYearAsync(utilityFinancialYearId);
 
-            if (string.IsNullOrWhiteSpace(startYearString) ||
-                !DateTime.TryParseExact(startYearString, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startDate))
-            {
+            if (string.IsNullOrWhiteSpace(startYearString) || !startYearString.Contains('-'))
                 return null;
-            }
+
+            var parts = startYearString.Split('-');
+            if (parts.Length != 2 || !int.TryParse(parts[0], out int startYear) || !int.TryParse(parts[1], out int startMonth))
+                return null;
+
+            // Create a DateTime to use as a filter from the start of that month
+            var startDate = new DateTime(startYear, startMonth, 1);
 
             var salaries = await _employeeSelfService_DL.GetSalariesForEmployeeFromDateAsync(employeeId, startDate);
 
@@ -176,11 +181,35 @@ namespace SD.Nemo.BAL.Service
             {
                 TotalGrossSalary = salaries.Sum(s => s.MonthlySalaryAmount ?? 0),
                 TotalDeductions = salaries.Sum(s => s.MonthlySalaryDeduction ?? 0),
-                TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0)
+                TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0),
+                
             };
 
             return result;
         }
+
+
+        //public async Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId)
+        //{
+        //    var startYearString = await _employeeSelfService_DL.GetStartFinancialYearAsync(utilityFinancialYearId);
+
+        //    if (string.IsNullOrWhiteSpace(startYearString) ||
+        //        !DateTime.TryParseExact(startYearString, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startDate))
+        //    {
+        //        return null;
+        //    }
+
+        //    var salaries = await _employeeSelfService_DL.GetSalariesForEmployeeFromDateAsync(employeeId, startDate);
+
+        //    var result = new SalarySummaryDto
+        //    {
+        //        TotalGrossSalary = salaries.Sum(s => s.MonthlySalaryAmount ?? 0),
+        //        TotalDeductions = salaries.Sum(s => s.MonthlySalaryDeduction ?? 0),
+        //        TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0)
+        //    };
+
+        //    return result;
+        //}
 
 
     }
