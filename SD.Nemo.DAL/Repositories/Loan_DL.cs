@@ -380,7 +380,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeLoanRequest>> GetLoanRequestsByManagerIdAsync(Guid managerId)
         {
             using var _SD_NemoDbContext = GetDbContext();
-            var laonRequests = await _SD_NemoDbContext.employeeLoanRequests             
+            var laonRequests = await _SD_NemoDbContext.employeeLoanRequests  
+                 .Include(r => r.Loan)
                 .Include(r => r.EmployeeBasicDetail) 
                 .Where(r => r.EmployeeBasicDetail.ManagerId == managerId && r.RequestStatus == "Pending" )
                 .ToListAsync();
