@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -58,6 +59,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid LoanId { get; set; }
 
+        public Loan Loan { get; set; }  
         public EmployeeBasicDetailRequestDto EmployeeBasicDetailRequest { get; set; }
 
     }

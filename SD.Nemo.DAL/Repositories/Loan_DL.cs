@@ -391,8 +391,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeLoanRequest> GetLoanRequestByIdAsync(Guid requestId)
         {
             using var _SD_NemoDbContext = GetDbContext();
-
             var loanRequest = await _SD_NemoDbContext.employeeLoanRequests
+                 .Include (r =>r.Loan)
                 .Include(r => r.EmployeeBasicDetail)
                 .FirstOrDefaultAsync(r => r.EmployeeLoanRequestId == requestId);
 
