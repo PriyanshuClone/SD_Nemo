@@ -381,7 +381,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        ///manager/
         [AllowAnonymous]
 
         [HttpGet("GetLoanRequestsByManager")]
