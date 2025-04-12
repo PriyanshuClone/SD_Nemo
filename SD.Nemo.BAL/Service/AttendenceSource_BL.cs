@@ -791,6 +791,29 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)
+        {
+            return await _attendence.UpdateColumnLeaveRequest(id, status);
+        }
+
+
+
+
+        public async Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId)
+        {
+            List<LeaveApply> employeeLoanRequestsFromDb = await _attendence.GetleaveRequestsByManagerIdAsync(managerId);
+            List<LeaveapplyResponseDto> employeeLoanResponseDtos = _mapper.Map<List<LeaveapplyResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+
+
+
+
+
+
     }
 
 }

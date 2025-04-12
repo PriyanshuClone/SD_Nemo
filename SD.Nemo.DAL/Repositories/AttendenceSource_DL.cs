@@ -443,6 +443,33 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<bool> UpdateColumnLeaveRequest(Guid id, string? newValue)
+        {
+            var entity = await _context.LeaveApplys
+                .FirstOrDefaultAsync(e => e.LeaveApplyId == id);
+
+            if (entity == null)
+            {
+                return false;
+            }
+
+            entity.RequestStatus = newValue;
+            _context.LeaveApplys.Update(entity);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+        public async Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId)
+        {
+            var laonRequests = await _context.LeaveApplys
+                .Include(r => r.EmployeeBasicDetails)
+                .Where(r => r.EmployeeBasicDetails.ManagerId == managerId && r.RequestStatus == "Pending")
+                .ToListAsync();
+            return laonRequests;
+        }
+
         //Employeeleavedeyail 
 
         public async Task Addleavedetails(EmployeeleaveDetail leavedetail)
