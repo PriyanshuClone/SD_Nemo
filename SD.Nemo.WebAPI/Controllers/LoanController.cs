@@ -366,6 +366,39 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpPut("UpdateLoanRequestStatus")]
+        public async Task<IActionResult> UpdateLoanRequestStatus(Guid id, [FromBody] string status)
+        {
+            bool updated = await _Loan_BL.UpdateLoanRequestStatusAsync(id, status);
+
+            if (!updated)
+            {
+                return NotFound(new { message = "Loan request not found or update failed." });
+            }
+
+            return Ok(new { message = "Loan request status updated successfully." });
+        }
+
+
+
+        [AllowAnonymous]
+
+        [HttpGet("GetLoanRequestsByManager")]
+        public async Task<IActionResult> GetLoanRequestsByManager(Guid managerId)
+        {
+            var result = await _Loan_BL.GetLoanRequestsByManagerIdAsync(managerId);
+
+            if (result == null || !result.Any())
+            {
+                return NotFound(new { message = "No pending loan requests found for this manager." });
+            }
+
+            return Ok(result);
+        }
+
+
+
 
     }
 }

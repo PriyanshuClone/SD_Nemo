@@ -657,10 +657,10 @@ namespace SD.Nemo.BAL.Service
 
             var leave = _mapper.Map<LeaveApply>(dto);
 
-            if (leave.LeaveSettingMasterId == 0)
-            {
-                leave.LeaveSettingMasterId = null;
-            }
+            //if (leave.LeaveSettingMasterId == 0)
+            //{
+            //    leave.LeaveSettingMasterId = null;
+            //}
 
             if (string.IsNullOrEmpty(leave.RequestStatus))
             {

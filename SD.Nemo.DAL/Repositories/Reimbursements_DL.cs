@@ -271,9 +271,10 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(r => r.EmployeeBasicDetail) // To get Employee details
                 .Where(r => r.EmployeeBasicDetail.ManagerId == managerId)
                 .ToListAsync();
-
             return reimbursementRequests;
         }
+
+
 
         public async Task<List<ReimbursementRequestStatus>> GetApprovedListbyManagerId(Guid managerId)
         {

@@ -65,5 +65,9 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeloanResponseDto> EmployeeLoanRequestList();
         List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID);
 
+        Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
+
+        Task<List<EmployeeloanResponseDto>> GetLoanRequestsByManagerIdAsync(Guid managerId);
+
     }
 }

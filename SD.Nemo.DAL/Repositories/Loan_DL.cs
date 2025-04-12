@@ -355,6 +355,35 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<bool> UpdateColumnLoanRequest(Guid id, string? newValue)
+        {
+            using var _SD_NemoDbContext = GetDbContext(); 
+
+            var entity = await _SD_NemoDbContext.employeeLoanRequests.FirstOrDefaultAsync(e => e.EmployeeLoanRequestId == id);
+            if (entity == null)
+            {
+                return false;
+            }
+
+            entity.RequestStatus = newValue;
+            _SD_NemoDbContext.Entry(entity).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+
+        public async Task<List<EmployeeLoanRequest>> GetLoanRequestsByManagerIdAsync(Guid managerId)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var laonRequests = await _SD_NemoDbContext.employeeLoanRequests             
+                .Include(r => r.EmployeeBasicDetail) 
+                .Where(r => r.EmployeeBasicDetail.ManagerId == managerId && r.RequestStatus == "Pending" )
+                .ToListAsync();
+            return laonRequests;
+        }
+
+
 
     }
 }
