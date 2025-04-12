@@ -73,6 +73,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> UpdateColumnLoanRequest(Guid id, string? newValue);
         Task<List<EmployeeLoanRequest>> GetLoanRequestsByManagerIdAsync(Guid managerId);
 
+        Task<EmployeeLoanRequest> GetLoanRequestByIdAsync(Guid requestId);
 
 
     }

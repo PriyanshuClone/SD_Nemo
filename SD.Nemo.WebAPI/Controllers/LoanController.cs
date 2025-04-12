@@ -397,6 +397,24 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetLoanRequestById")]
+        public async Task<IActionResult> GetLoanRequestById(Guid requestId)
+        {
+            var result = await _Loan_BL.GetLoanRequestByIdAsync(requestId);
+
+            if (result == null)
+            {
+                return NotFound("Loan request not found.");
+            }
+
+            return Ok(result);
+        }
+
+
+
+
+
 
 
 
