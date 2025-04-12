@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Ocsp;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -355,6 +356,9 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+
         public async Task<bool> UpdateColumnLoanRequest(Guid id, string? newValue)
         {
             using var _SD_NemoDbContext = GetDbContext(); 
@@ -382,6 +386,19 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return laonRequests;
         }
+
+
+        public async Task<EmployeeLoanRequest> GetLoanRequestByIdAsync(Guid requestId)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+
+            var loanRequest = await _SD_NemoDbContext.employeeLoanRequests
+                .Include(r => r.EmployeeBasicDetail)
+                .FirstOrDefaultAsync(r => r.EmployeeLoanRequestId == requestId);
+
+            return loanRequest;
+        }
+
 
 
 

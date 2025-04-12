@@ -69,5 +69,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeloanResponseDto>> GetLoanRequestsByManagerIdAsync(Guid managerId);
 
+        Task<EmployeeloanResponseDto> GetLoanRequestByIdAsync(Guid requestId);
+
     }
 }

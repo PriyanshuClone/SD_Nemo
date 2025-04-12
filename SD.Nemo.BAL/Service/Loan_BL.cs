@@ -399,6 +399,17 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<EmployeeloanResponseDto> GetLoanRequestByIdAsync(Guid requestId)
+        {
+            var employeeLoanRequestFromDb = await _Loan_DL.GetLoanRequestByIdAsync(requestId);
+
+            var employeeLoanResponseDto = _mapper.Map<EmployeeloanResponseDto>(employeeLoanRequestFromDb);
+
+            return employeeLoanResponseDto;
+        }
+
+
+
 
 
 
