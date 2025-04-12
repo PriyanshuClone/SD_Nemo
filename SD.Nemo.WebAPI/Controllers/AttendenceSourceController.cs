@@ -684,9 +684,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-
         [AllowAnonymous]
         [HttpGet("GetAllLeavesDetailsbyemployeeid")]
         public async Task<IActionResult> GetAllLeavesDetailsbyemployeeid(Guid Employeeid)
@@ -694,6 +691,39 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.GetAllLeavedetailsbyEmployeeid(Employeeid);
             return Ok(result);
         }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateLoanRequestStatus")]
+        public async Task<IActionResult> UpdateLoanRequestStatus(Guid id, [FromBody] string status)
+        {
+            bool updated = await _attendenceSource_BL.UpdateLoanRequestStatusAsync(id, status);
+
+            if (!updated)
+            {
+                return NotFound(new { message = "Loan request not found or update failed." });
+            }
+
+            return Ok(new { message = "Loan request status updated successfully." });
+        }
+
+
+        ///manager/
+        [AllowAnonymous]
+
+        [HttpGet("GetLoanRequestsByManager")]
+        public async Task<IActionResult> GetLoanRequestsByManager(Guid managerId)
+        {
+            var result = await _attendenceSource_BL.GetleaveRequestsByManagerIdAsync(managerId);
+
+            if (result == null || !result.Any())
+            {
+                return NotFound(new { message = "No pending loan requests found for this manager." });
+            }
+
+            return Ok(result);
+        }
+
     }
 
 }
