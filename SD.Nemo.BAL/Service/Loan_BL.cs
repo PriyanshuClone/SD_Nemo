@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -379,6 +380,22 @@ namespace SD.Nemo.BAL.Service
             return employeeLoanResponseDtos;
         }
 
+
+
+
+        public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)
+        {
+            return await _Loan_DL.UpdateColumnLoanRequest(id, status);
+        }
+
+
+        public async Task<List<EmployeeloanResponseDto>> GetLoanRequestsByManagerIdAsync(Guid managerId)
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = await _Loan_DL.GetLoanRequestsByManagerIdAsync(managerId);
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos = _mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
 
 
 
