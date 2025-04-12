@@ -694,8 +694,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpPut("UpdateLoanRequestStatus")]
-        public async Task<IActionResult> UpdateLoanRequestStatus(Guid id, [FromBody] string status)
+        [HttpPut("UpdateleaveApplyRequestStatus")]
+        public async Task<IActionResult> UpdateleaveApplyRequestStatus(Guid id, [FromBody] string status)
         {
             bool updated = await _attendenceSource_BL.UpdateLoanRequestStatusAsync(id, status);
 
@@ -711,8 +711,8 @@ namespace SD.Nemo.WebAPI.Controllers
         ///manager/
         [AllowAnonymous]
 
-        [HttpGet("GetLoanRequestsByManager")]
-        public async Task<IActionResult> GetLoanRequestsByManager(Guid managerId)
+        [HttpGet("GetleaveApplyRequestsByManager")]
+        public async Task<IActionResult> GetleaveApplyRequestsByManager(Guid managerId)
         {
             var result = await _attendenceSource_BL.GetleaveRequestsByManagerIdAsync(managerId);
 
