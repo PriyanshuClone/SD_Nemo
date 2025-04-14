@@ -464,7 +464,9 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId)
         {
             var laonRequests = await _context.LeaveApplys
+                .AsNoTracking()
                 .Include(r => r.EmployeeBasicDetails)
+                .Include (x => x.LeaveTypeMaster)
                 .Where(r => r.EmployeeBasicDetails.ManagerId == managerId && r.RequestStatus == "Pending")
                 .ToListAsync();
             return laonRequests;
