@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
@@ -115,6 +116,21 @@ namespace SD.Nemo.BAL.Service
                 return loginResponseDto;
             }
         }
+
+
+
+
+
+        public async Task<IdentityResult> ChangePasswordAsync(string Email, string currentPassword, string newPassword)
+        {
+            var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
+            if (employee == null) throw new Exception("User not found.");
+            return await _accountService_DL.ChangePasswordAsync(employee, currentPassword, newPassword);
+        }
+
+
+
+
 
 
         //public async Task<List<EmployeeRoleLoginDto>> GetMenusByEmailAsync(string email)

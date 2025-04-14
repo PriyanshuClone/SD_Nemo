@@ -27,9 +27,10 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<IdentityResult> Register(Employee tblEmployee, string Password)
         {
-           return await _userManager.CreateAsync(tblEmployee, Password);
-           
+            return await _userManager.CreateAsync(tblEmployee, Password);
+
         }
+
 
         public async Task<Role> RoleByAdmin(string value)
         {
@@ -47,6 +48,18 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+
+
+        public async Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword)
+        {
+            return await _userManager.ChangePasswordAsync(employee, currentPassword, newPassword);
+        }
+
+
+
+
+
         public async Task<Employee> getEmployeeByEmailAsync(string email)
         {
             return await _userManager
@@ -58,16 +71,8 @@ namespace SD.Nemo.DAL.Repositories
             return await _userManager.CheckPasswordAsync(tblEmployee, Password);
         }
 
-       
 
 
-
-        //public async Task<EmployeeBasicDetail> getEmployeeBasicData(string Email)
-        //{
-        //    return await _SD_NemoDbContext.EmployeeBasicDetails
-        //        .Include(E => E.EmployeeContactDetails.Where(x => x.Email == Email));
-
-        //}
 
         public async Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email)
         {
