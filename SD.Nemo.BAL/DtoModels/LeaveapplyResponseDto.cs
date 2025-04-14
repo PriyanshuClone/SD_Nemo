@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,13 +12,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid LeaveApplyId { get; set; }
 
-        public Guid EmployeeId { get; set; }
-
-        public string EmployeeFirstName { get; set; } = null!;
-        public string? EmployeeLastName { get; set; }
-
-        public string? EmployeeCode { get; set; }
-        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+      
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
@@ -27,8 +22,8 @@ namespace SD.Nemo.BAL.DtoModels
         public int LeaveTypeId { get; set; }
         public string LeaveTypeName { get; set; }
 
-        public LeavesType LeavesType { get; set; }
-
-
+        public virtual TblLeaveSettingMaster LeaveSettingMaster { get; set; }
+        public Guid EmployeeId { get; set; }
+        public virtual EmployeeBasicDetail EmployeeBasicDetail { get; set; }
     }
 }
