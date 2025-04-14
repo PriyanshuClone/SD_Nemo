@@ -573,6 +573,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<LeaveStatusRequestDto, LeaveRequestStatus>();
 
 
+            CreateMap<LeaveApply, LeaveapplyResponseDto>();
+            CreateMap<LeaveapplyResponseDto, LeaveApply>();
+
+
             // Reimburshment Mapping..............................................x.................................x............................................x
             CreateMap<ReimbursementsHeadRequestDto, ReimbursementsHead>();
             CreateMap<ReimbursementsHead, ReimbursementsHeadRequestDto>();
