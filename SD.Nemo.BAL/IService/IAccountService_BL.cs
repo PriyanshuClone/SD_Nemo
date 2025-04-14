@@ -1,4 +1,5 @@
-﻿using SD.Nemo.BAL.DtoModels;
+﻿using Microsoft.AspNetCore.Identity;
+using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,8 @@ namespace SD.Nemo.BAL.IService
     {
         Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration);
         Task<LoginResponseDto> Login(LoginRequestDto userForLogin);
+
+        Task<IdentityResult> ChangePasswordAsync(string Email, string currentPassword, string newPassword);
         Task<bool> AssignRole(RoleRequestDto roleRequestDto);
 
         Task<RegistrationResponseDto> EmployeeRegisterWithContactID(EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto);

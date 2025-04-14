@@ -64,6 +64,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
+        [HttpPost("ChangePassword")]
+        public async Task<IActionResult> ChangePassword(string Email, string currentPassword, string newPassword)
+        {
+            var result = await _accountService_BL.ChangePasswordAsync(Email, currentPassword, newPassword);
+            if (result.Succeeded)
+                return Ok("Password changed successfully.");
+            return BadRequest(result.Errors);
+        }
+
 
         [AllowAnonymous]
         [HttpPost("google-login")]
