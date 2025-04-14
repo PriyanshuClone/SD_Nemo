@@ -8,6 +8,10 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class LeaveapplyResponseDto
     {
+
+
+        public Guid LeaveApplyId { get; set; }
+
         public Guid EmployeeId { get; set; }
 
         public DateTime StartDate { get; set; }
