@@ -636,8 +636,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
+        
         [HttpGet("LeaveApplyId")]
         public async Task<IActionResult> GetLeaveById(Guid LeaveApplyId)
         {
@@ -647,6 +646,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(leaveApplication);
         }
+
+
+
+
+
+
+
+
 
 
         [HttpGet("GetEmployeeLeaveDetails")]
@@ -715,14 +722,23 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetleaveApplyRequestsByManager(Guid managerId)
         {
             var result = await _attendenceSource_BL.GetleaveRequestsByManagerIdAsync(managerId);
-
-            if (result == null || !result.Any())
-            {
-                return NotFound(new { message = "No pending loan requests found for this manager." });
-            }
-
             return Ok(result);
         }
+
+
+
+
+        [AllowAnonymous]
+
+        [HttpGet("GetAllleaveAction")]
+        public async Task<IActionResult> GetAllLeaveAction()
+        {
+            var result = await _attendenceSource_BL.GetAllLeaveAction();
+            return Ok(result);
+        }
+
+
+
 
     }
 

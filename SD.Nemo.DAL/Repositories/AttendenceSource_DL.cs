@@ -344,10 +344,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
-
-
         //leaveappy
         public async Task AddLeaveApply(LeaveApply apply)
         {
@@ -366,57 +362,17 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<LeaveApply>> GetAllLeaveAction()
+        {
+            var data = await _context.LeaveApplys
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.LeaveSettingMaster)
+                .Include(x => x.LeaveTypeMaster)
+                 .Where(x => x.RequestStatus == "Approved")
+                .ToListAsync();
+            return data;
+        }
 
-
-        //public async Task<List<LeaveApply>> GetAllLeaveApplications()
-        //{
-        //    var result = await (from br in _context.LeaveApplys
-
-        //                        join cb in _context.EmployeeBasicDetails
-        //                            on br.EmployeeId equals cb.EmployeeId into cbGroup
-        //                        from cb in cbGroup.DefaultIfEmpty() // Left join with EmployeeBasicDetails
-
-        //                        join mwc in _context.LeaveSettingMasters
-        //                            on br.LeaveSettingMasterId equals mwc.LeaveSettingMasterId into mwcGroup
-        //                        from mwc in mwcGroup.DefaultIfEmpty() // Left join with LeaveSettingMasters
-
-        //                        join dept in _context.LeaveTypeMasters
-        //                            on br.LeavetypeId equals dept.LeavetypeId into deptGroup
-        //                        from dept in deptGroup.DefaultIfEmpty() // Left join with LeaveTypeMasters
-
-        //                        select new LeaveApply
-        //                        {
-        //                            LeaveApplyId = br.LeaveApplyId,
-        //                            Startdate = br.Startdate,
-        //                            Enddate = br.Enddate,
-        //                            Description = br.Description,
-        //                            RequestStatus = br.RequestStatus,
-
-        //                            EmployeeId = br.EmployeeId,
-        //                            EmployeeBasicDetails = cb != null ? new EmployeeBasicDetail
-        //                            {
-        //                                EmployeeId = cb.EmployeeId,
-        //                                EmployeeFirstName = cb.EmployeeFirstName,
-        //                                EmployeeLastName = cb.EmployeeLastName,
-        //                            } : null,
-
-        //                            LeaveSettingMasterId = br.LeaveSettingMasterId ?? 0,
-        //                            LeaveSettingMaster = mwc != null ? new TblLeaveSettingMaster
-        //                            {
-        //                                LeaveSettingMasterId = br.LeaveSettingMasterId ?? 0,
-        //                            } : null,
-
-        //                            LeavetypeId = br.LeavetypeId,
-        //                            LeaveTypeMaster = dept != null ? new TblLeaveTypeMaster
-        //                            {
-        //                                LeavetypeId = dept.LeavetypeId,
-        //                                LeavetypeName = dept.LeavetypeName
-        //                            } : null,
-
-        //                        }).ToListAsync(); 
-
-        //    return result;
-        //}
 
 
         public async Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId)
@@ -459,6 +415,9 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
+
+
+
 
 
         public async Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId)

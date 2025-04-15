@@ -93,5 +93,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> UpdateColumnLeaveRequest(Guid id, string? newValue);
         Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId);
 
+        Task<List<LeaveApply>> GetAllLeaveAction();
+
     }
 }
