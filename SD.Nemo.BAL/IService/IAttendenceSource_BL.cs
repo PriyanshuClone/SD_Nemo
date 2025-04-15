@@ -95,5 +95,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
 
         Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);
+
+        Task<List<LeaveapplyResponseDto>> GetAllLeaveAction();
     }
 }

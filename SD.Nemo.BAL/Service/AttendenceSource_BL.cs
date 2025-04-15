@@ -680,6 +680,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+
+
         public async Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId)
         {
             var attendence = await _attendence.GetLeaveApplicationById(LeaveApplyId);
@@ -805,6 +809,14 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+        public async Task<List<LeaveapplyResponseDto>> GetAllLeaveAction()
+        {
+            List<LeaveApply> employeeLoanRequestsFromDb = await _attendence.GetAllLeaveAction();
+            List<LeaveapplyResponseDto> employeeLoanResponseDtos = _mapper.Map<List<LeaveapplyResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
 
 
     }
