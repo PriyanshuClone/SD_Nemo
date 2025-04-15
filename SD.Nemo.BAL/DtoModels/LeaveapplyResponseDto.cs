@@ -19,11 +19,11 @@ namespace SD.Nemo.BAL.DtoModels
         public int TotalDays { get; set; }
         public string RequestStatus { get; set; }
 
-        public int LeaveTypeId { get; set; }
         public string LeaveTypeName { get; set; }
+        public int LeaveTypeId { get; set; }
 
-        public virtual TblLeaveSettingMaster LeaveSettingMaster { get; set; }
+        public virtual TblLeaveTypeMaster LeaveTypeMaster { get; set; }
         public Guid EmployeeId { get; set; }
-        public virtual EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
     }
 }
