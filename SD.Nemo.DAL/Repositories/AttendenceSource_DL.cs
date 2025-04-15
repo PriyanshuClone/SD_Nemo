@@ -362,16 +362,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<LeaveApply>> GetAllLeaveAction()
-        {
-            var data = await _context.LeaveApplys
-                .Include(x => x.EmployeeBasicDetails)
-                .Include(x => x.LeaveSettingMaster)
-                .Include(x => x.LeaveTypeMaster)
-                 .Where(x => x.RequestStatus == "Approved")
-                .ToListAsync();
-            return data;
-        }
+      
 
 
 
@@ -430,6 +421,22 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return laonRequests;
         }
+
+
+
+
+        public async Task<List<LeaveApply>> GetAllLeaveAction()
+        {
+            var data = await _context.LeaveApplys
+                 .AsNoTracking()
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.LeaveTypeMaster)
+                 .Where(x => x.RequestStatus == "Approved")
+                .ToListAsync();
+            return data;
+        }
+
+
 
         //Employeeleavedeyail 
 
