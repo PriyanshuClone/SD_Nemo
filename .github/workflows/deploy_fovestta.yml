@@ -33,8 +33,7 @@ jobs:
         run: echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Run EF Core Migrations
-        working-directory: SD.Nemo.WebAPI
-        run: dotnet ef database update --project SD.Nemo.WebAPI.csproj
+        run: dotnet ef database update --project SD.Nemo.DAL/SD.Nemo.DAL.csproj --startup-project SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj
 
 
       - name: dotnet publish
