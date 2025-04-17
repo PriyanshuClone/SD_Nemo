@@ -50,6 +50,9 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
                    .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Company)
                    .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeContactDetails)
+                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeStatutoryIdentityNo)
+                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeBankDetails)
+
                   .AsNoTracking()
 
                 .ToList();
