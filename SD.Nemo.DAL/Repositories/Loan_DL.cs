@@ -401,6 +401,17 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<EmployeeLoanRequest>> GetAllLoanAction()
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var data = await _SD_NemoDbContext.employeeLoanRequests
+                  .Include(r => r.Loan)
+                .Include(x => x.EmployeeBasicDetail)               
+                 .Where(x => x.RequestStatus == "Approved")
+                .ToListAsync();
+            return data;
+        }
+
 
 
     }

@@ -413,6 +413,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpGet("GetAllloanAction")]
+        public async Task<IActionResult> GetAllloanAction()
+        {
+            var result = await _Loan_BL.GetAllLoanAction();
+            return Ok(result);
+        }
 
 
 
