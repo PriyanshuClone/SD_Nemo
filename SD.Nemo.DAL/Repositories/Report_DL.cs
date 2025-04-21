@@ -339,7 +339,7 @@ namespace SD.Nemo.DAL.Repositories
                                     EMIStartdate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EMIStartdate,
                                     EMIEnddate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EMIEnddate,
                                     Balance = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Balance,
-                                    Remarks = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Remarks,
+                                    LoanStatus = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanStatus,
 
                                     Loan = new Loan
                                     {

@@ -1273,6 +1273,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("LoanId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("LoanStatus")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("LoanTenure")
                         .HasColumnType("int");
 
@@ -1282,9 +1285,6 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<int?>("Remarks")
-                        .HasColumnType("int");
 
                     b.HasKey("EmployeeLoanPaymentId");
 
@@ -4412,8 +4412,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("Enddate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("LeaveSettingMasterId")
-                        .IsRequired()
+                    b.Property<int>("LeaveSettingMasterId")
                         .HasColumnType("int");
 
                     b.Property<int>("LeavetypeId")
