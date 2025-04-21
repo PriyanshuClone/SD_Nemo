@@ -25,7 +25,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? DeductFromSalary { get; set; }
         public string EMICalculationBasis { get; set; }
 
-        public int? Remarks { get; set; }
+        public string? LoanStatus { get; set; }
 
         public Guid EmployeeId { get; set; }
 
