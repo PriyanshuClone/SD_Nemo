@@ -74,6 +74,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeLoanRequest>> GetLoanRequestsByManagerIdAsync(Guid managerId);
 
         Task<EmployeeLoanRequest> GetLoanRequestByIdAsync(Guid requestId);
+        Task<List<EmployeeLoanRequest>> GetAllLoanAction();
 
 
     }

@@ -410,6 +410,14 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<EmployeeloanResponseDto>> GetAllLoanAction()
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = await _Loan_DL.GetAllLoanAction();
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos = _mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
 
 
 
