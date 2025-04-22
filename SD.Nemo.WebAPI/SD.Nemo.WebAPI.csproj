@@ -16,7 +16,7 @@
     <None Remove="Authorization\**" />
     <None Remove="logs\**" />
   </ItemGroup>
-  <ItemGroup>
+
     <!-- Use compatible versions of Azure packages -->
     <PackageReference Include="Azure.Identity" Version="1.8.0" />
     <PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.3.0" />
