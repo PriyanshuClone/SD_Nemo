@@ -366,22 +366,10 @@ namespace SD.Nemo.WebAPI
 
             // Ensure middleware is added before other middlewares
             app.UseMiddleware<ResponseMetricsMiddleware>();
-            // Configure CORS for production
-            var corsOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
-            if (corsOrigins == null || corsOrigins.Length == 0)
-            {
-                corsOrigins = new[]
-                {
-                    "https://kind-desert-0ea15bb00.6.azurestaticapps.net", // Your Azure frontend
-                    "http://localhost:4200" // For local development
-                };
-            }
 
-app.UseCors(builder => builder
-    .WithOrigins(corsOrigins)
-    .AllowAnyHeader()
-    .AllowAnyMethod()
-    .AllowCredentials());
+            app.UseCors(option => option.AllowAnyOrigin()
+                                         .AllowAnyHeader()
+                                          .AllowAnyMethod());
 
 
 
