@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -30,27 +30,22 @@ namespace SD.Nemo.WebAPI
     {
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
-            var environment = builder.Environment;
-
-            // Add Azure Key Vault configuration in production
-            if (environment.IsProduction())
+                        // Add to beginning of Main method
+            var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            
+            // Configure JWT from Key Vault in production
+            if (environment == Environments.Production)
             {
                 builder.Configuration.AddAzureKeyVault(
                     new Uri($"https://{builder.Configuration["KeyVaultName"]}.vault.azure.net/"),
                     new DefaultAzureCredential());
             }
-
-            var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? 
-                throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
-
-            // Configure CORS
-            var corsOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? 
-                new[] { "https://kind-desert-0ea15bb00.6.azurestaticapps.net" };
-
+            
+            // Enhanced CORS configuration
+            var corsOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy("CorsPolicy", policy =>
+                options.AddPolicy("ProductionCors", policy =>
                 {
                     policy.WithOrigins(corsOrigins)
                           .AllowAnyHeader()
@@ -58,48 +53,59 @@ namespace SD.Nemo.WebAPI
                           .AllowCredentials();
                 });
             });
-
-            // Configure Serilog
-            Log.Logger = new LoggerConfiguration()
-                .ReadFrom.Configuration(builder.Configuration)
-                .Enrich.FromLogContext()
-                .CreateLogger();
-
-            builder.Host.UseSerilog();
-
-            // Rest of your service configurations...
+            
+            // In the app configuration section
+            if (app.Environment.IsProduction())
+            {
+                app.UseHsts();
+                app.UseCors("ProductionCors");
+                
+                // Disable detailed errors in production
+                app.UseExceptionHandler("/error");
+            }
+            else
+            {
+                app.UseCors("DevelopmentCors");
+            }
+            var builder = WebApplication.CreateBuilder(args);
+            var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
+           
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<IUserProvider, UserProvider>();
-            
-            // DbContext configuration
             builder.Services.AddDbContextFactory<SD_NemoDbContext>((serviceProvider, options) =>
             {
                 options.UseSqlServer(connectionString);
-                options.ReplaceService<IModelCacheKeyFactory, CustomModelCacheKeyFactory>();
+                options.ReplaceService<IModelCacheKeyFactory, CustomModelCacheKeyFactory>(); // Register custom cache key factory
             });
 
+            // Use factory-based DbContext creation
             builder.Services.AddScoped<ITenantDbContextFactory, TenantDbContextFactory>();
 
-            // Authentication configuration
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
+
+            builder.Services.AddIdentity<Employee, IdentityRole>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
+
+            // Adding Authentication
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
+            })// Adding Jwt Bearer
             .AddJwtBearer(options =>
             {
                 options.SaveToken = true;
-                options.RequireHttpsMetadata = !environment.IsDevelopment();
+                options.RequireHttpsMetadata = false;
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
-                    ValidAudience = builder.Configuration["ApiSetting:JwtOptions:Audience"],
-                    ValidIssuer = builder.Configuration["ApiSetting:JwtOptions:Issuer"],
-                    IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.ASCII.GetBytes(builder.Configuration["ApiSetting:JwtOptions:Secret"]))
+                    ValidAudience = builder.Configuration.GetSection("ApiSetting:JwtOptions:Audience").Value,
+                    ValidIssuer = builder.Configuration.GetSection("ApiSetting:JwtOptions:Issuer").Value,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(builder.Configuration.GetSection("ApiSetting:JwtOptions:Secret").Value))
                 };
             });
 
@@ -334,38 +340,38 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddControllers();
 
             // builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
-             builder.Services.AddControllers()
-                .AddJsonOptions(options =>
-                {
-                    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
-                    options.JsonSerializerOptions.WriteIndented = true;
-                });
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+                options.JsonSerializerOptions.WriteIndented = true;
 
-            // Swagger configuration
+
+            });
+
+            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "SD Nemo API", Version = "v1" });
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "My API", Version = "v1" });
 
-                var securityScheme = new OpenApiSecurityScheme
+                // 🔹 Add JWT Authentication
+                var jwtSecurityScheme = new OpenApiSecurityScheme
                 {
-                    Name = "JWT Authentication",
-                    Description = "Enter JWT Bearer token",
+                    Name = "Authorization",
+                    Description = "Enter 'Bearer {token}'",
                     In = ParameterLocation.Header,
                     Type = SecuritySchemeType.Http,
                     Scheme = "bearer",
                     BearerFormat = "JWT",
                     Reference = new OpenApiReference
                     {
-                        Id = "Bearer",
-                        Type = ReferenceType.SecurityScheme
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
                     }
                 };
-                c.AddSecurityDefinition("Bearer", securityScheme);
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    { securityScheme, new[] { "Bearer" } }
-                });
+
+                c.AddSecurityDefinition("Bearer", jwtSecurityScheme);
+
                 // Add a Custom Header (e.g., X-Custom-Header)
                 c.OperationFilter<EnforceHeaderOperationFilter>();
 
@@ -397,9 +403,7 @@ namespace SD.Nemo.WebAPI
 
             // Ensure middleware is added before other middlewares
             app.UseMiddleware<ResponseMetricsMiddleware>();
-            app.UseSerilogRequestLogging();
-            app.UseHttpsRedirection();
-            app.UseCors("CorsPolicy");
+            
 
 
 
