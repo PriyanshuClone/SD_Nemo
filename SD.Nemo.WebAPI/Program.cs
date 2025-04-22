@@ -30,6 +30,43 @@ namespace SD.Nemo.WebAPI
     {
         public static void Main(string[] args)
         {
+                        // Add to beginning of Main method
+            var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            
+            // Configure JWT from Key Vault in production
+            if (environment == Environments.Production)
+            {
+                builder.Configuration.AddAzureKeyVault(
+                    new Uri($"https://{builder.Configuration["KeyVaultName"]}.vault.azure.net/"),
+                    new DefaultAzureCredential());
+            }
+            
+            // Enhanced CORS configuration
+            var corsOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("ProductionCors", policy =>
+                {
+                    policy.WithOrigins(corsOrigins)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials();
+                });
+            });
+            
+            // In the app configuration section
+            if (app.Environment.IsProduction())
+            {
+                app.UseHsts();
+                app.UseCors("ProductionCors");
+                
+                // Disable detailed errors in production
+                app.UseExceptionHandler("/error");
+            }
+            else
+            {
+                app.UseCors("DevelopmentCors");
+            }
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
            
@@ -366,10 +403,7 @@ namespace SD.Nemo.WebAPI
 
             // Ensure middleware is added before other middlewares
             app.UseMiddleware<ResponseMetricsMiddleware>();
-
-            app.UseCors(option => option.AllowAnyOrigin()
-                                         .AllowAnyHeader()
-                                          .AllowAnyMethod());
+            
 
 
 
