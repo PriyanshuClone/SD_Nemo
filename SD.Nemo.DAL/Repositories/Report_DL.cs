@@ -391,33 +391,7 @@ namespace SD.Nemo.DAL.Repositories
         //    return result;
         //}
 
-        public async Task<List<SalarybranchDto>> GetSalaryDetail()
-        {
-            var result = await _SD_NemoDbContext.Salaries
-                .GroupBy(s => new
-                {
-                    s.BranchId,
-                    s.CompanyBranch.CompanyBranchName
-                })
-                .Select(g => new SalarybranchDto
-                {
-                    BranchId = g.Key.BranchId,
-                    BranchName = g.Key.CompanyBranchName,
-
-                    Salaries = g
-                        .Select(s => new { s.Month, s.SalaryYear })
-                        .Distinct()
-                        .Select(x => new Branchdto
-                        {
-                            Month = x.Month,
-                            SalaryYear = x.SalaryYear
-                        })
-                        .ToList()
-                })
-                .ToListAsync();
-
-            return result;
-        }
+       
 
 
 
@@ -703,6 +677,33 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            var result = await _SD_NemoDbContext.Salaries
+                .GroupBy(s => new
+                {
+                    s.BranchId,
+                    s.CompanyBranch.CompanyBranchName
+                })
+                .Select(g => new SalarybranchDto
+                {
+                    BranchId = g.Key.BranchId,
+                    BranchName = g.Key.CompanyBranchName,
+
+                    Salaries = g
+                        .Select(s => new { s.Month, s.SalaryYear })
+                        .Distinct()
+                        .Select(x => new Branchdto
+                        {
+                            Month = x.Month,
+                            SalaryYear = x.SalaryYear
+                        })
+                        .ToList()
+                })
+                .ToListAsync();
+
+            return result;
+        }
 
 
 

@@ -18,7 +18,7 @@ namespace SD.Nemo.BAL.IService
         //List<SalaryFieldResponseDto> SalaryList();
         Task<SalaryFieldResponseDto> SalaryByMonth(string Month);
 
-        Task<List<SalaryFieldResponseDto>> SalaryList();
+        Task<List<SalaryFieldResponseDto>> SalaryList(Guid? branchId, string? month, string? year);
 
 
         Task<SalaryFieldResponseDto> SalaryById(Guid guidSalaryId);
