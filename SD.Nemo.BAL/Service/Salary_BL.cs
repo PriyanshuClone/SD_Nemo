@@ -610,6 +610,12 @@ namespace SD.Nemo.BAL.Service
 
                             await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
                             await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
+                           if (newBalance == 0)
+                           {
+                            var LoanStatus = "Closed";
+                            await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
+
+                           }
 
                             var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
 

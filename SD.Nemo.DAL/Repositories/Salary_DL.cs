@@ -1090,6 +1090,23 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<bool> UpdateColumnLoanPaymentStatus(Guid id, string? newValue)
+        {
+            var entity = await _SD_NemoDbContext.EmployeeLoanPayments.FirstOrDefaultAsync(e => e.EmployeeLoanPaymentId == id);
+            if (entity == null)
+            {
+                return false; // Entity not found
+            }
+
+            // Update the specific column
+            entity.LoanStatus = newValue;
+
+            // Save changes
+            _SD_NemoDbContext.Entry(entity).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return true;
+        }
 
 
 

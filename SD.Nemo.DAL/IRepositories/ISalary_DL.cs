@@ -66,6 +66,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> UpdateColumnLoanDue(Guid id, string? newValue);
 
+        Task<bool> UpdateColumnLoanPaymentStatus(Guid id, string? newValue);
 
 
 
