@@ -46,11 +46,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        //[HttpGet("SalaryList")]
-        //public List<SalaryFieldResponseDto> SalaryList()
-        //{
-        //    return _Salary_BL.SalaryList();
-        //}
+        
 
         [HttpGet("SalaryByMonth")]
 
@@ -67,9 +63,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("SalaryList")]
-        public async Task<List<SalaryFieldResponseDto>> SalaryList()
+        public async Task<List<SalaryFieldResponseDto>> SalaryList(Guid? branchId, string? month, string? year)
         {
-            return await _Salary_BL.SalaryList();
+            return await _Salary_BL.SalaryList(branchId, month, year);
         }
 
 
