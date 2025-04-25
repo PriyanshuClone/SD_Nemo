@@ -279,6 +279,7 @@ namespace SD.Nemo.DAL.Repositories
                             PayHeadMaxAmount = sd.PayHead.PayHeadMaxAmount,
                             IsIncludeInCTC = sd.PayHead.IsIncludeInCTC,
                             IsOverrideAtCompanyLevel = sd.PayHead.IsOverrideAtCompanyLevel,
+                            IncludeInSalarySlip = sd.PayHead.IncludeInSalarySlip,
                             PayHeadMaxSalaryAmountAsPerCompany = sd.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
                             IsOverrideAtEmployeeLevel = sd.PayHead.IsOverrideAtEmployeeLevel,
                             PayHeadMaxSalaryAmountEmployee = sd.PayHead.PayHeadMaxSalaryAmountEmployee,

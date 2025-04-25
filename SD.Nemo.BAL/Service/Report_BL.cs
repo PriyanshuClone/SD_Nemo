@@ -103,8 +103,39 @@ namespace SD.Nemo.BAL.Service
         {
              List <Salary> Salaryfromdb =  await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
+
+            foreach (var salaryDto in salaryFieldResponseDtos)
+            {
+                var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
+                    .GroupBy(detail => new
+                    {
+                        detail.PayHead.PayHeadGroup.PayHeadGroupName,
+                        detail.PayHead.SerialNumber,
+                        detail.PayHead.PayHeadName
+                    })
+                    .OrderBy(group => group.Key.PayHeadGroupName)
+                    .ThenBy(group => group.Key.SerialNumber)
+                    .Select(group => new SalaryDetailFieldDto
+                    {
+                        PayHead = group.First().PayHead,
+                        PayHeadId = group.First().PayHeadId,
+                        SalaryID = group.First().SalaryID,
+                        EmployeeCtcDetail = group.First().EmployeeCtcDetail,
+                        EmployeeCtcDetailId = group.First().EmployeeCtcDetailId,
+                        Amount = group.Sum(detail => detail.Amount),
+                        SalaryDetailId = Guid.NewGuid()
+                    }).ToList();
+
+                // Replace original with grouped results
+                salaryDto.SalaryDetailFieldDtos = groupedSalaryDetails;
+            }
+
             return salaryFieldResponseDtos;
         }
+
+
+
+
 
         //public List<SalaryReportFieldDto> SalaryReportList()
         //{
