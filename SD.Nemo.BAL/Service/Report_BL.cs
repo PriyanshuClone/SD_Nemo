@@ -110,7 +110,7 @@ namespace SD.Nemo.BAL.Service
                     .GroupBy(detail => new
                     {
                         detail.PayHead.PayHeadGroup.PayHeadGroupName,
-                        detail.PayHead.SerialNumber,
+                        detail.PayHead.PayHeadGroup.SerialNumber,
                         detail.PayHead.PayHeadName
                     })
                     .OrderBy(group => group.Key.PayHeadGroupName)
