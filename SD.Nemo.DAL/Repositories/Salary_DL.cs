@@ -584,7 +584,7 @@ namespace SD.Nemo.DAL.Repositories
                             PayHeadGroup = new PayHeadGroup
                             {
                                 PayHeadGroupId = sd.PayHead.PayHeadGroup.PayHeadGroupId,
-                                SerialNumber = sd.PayHead.SerialNumber,
+                                SerialNumber = sd.PayHead.PayHeadGroup.SerialNumber,
                                 PayHeadGroupName = sd.PayHead.PayHeadGroup.PayHeadGroupName,
                                 RoundedOff = sd.PayHead.PayHeadGroup.RoundedOff,
                                 EffectiveDate = sd.PayHead.PayHeadGroup.EffectiveDate,
