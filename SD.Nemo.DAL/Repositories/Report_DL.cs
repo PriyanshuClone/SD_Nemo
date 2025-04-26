@@ -184,8 +184,9 @@ namespace SD.Nemo.DAL.Repositories
             (string.IsNullOrEmpty(month) || s.Month == month) &&
             (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
             (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
-            (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId)
-                )
+            (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId))
+            .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName) 
+                 
 
                 .Select(s => new Salary
                 {
