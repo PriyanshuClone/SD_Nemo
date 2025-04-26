@@ -107,7 +107,8 @@ namespace SD.Nemo.BAL.Service
             foreach (var salaryDto in salaryFieldResponseDtos)
             {
                 var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
-                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber)
+                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber) 
+                   .ThenBy(d => d.PayHead.SerialNumber)
                    .ToList();
 
                 // Replace original with grouped results
