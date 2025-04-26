@@ -106,28 +106,12 @@ namespace SD.Nemo.BAL.Service
 
             foreach (var salaryDto in salaryFieldResponseDtos)
             {
-                var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
-                    .GroupBy(detail => new
-                    {
-                        detail.PayHead.PayHeadGroup.PayHeadGroupName,
-                        detail.PayHead.PayHeadGroup.SerialNumber,
-                        detail.PayHead.PayHeadName
-                    })
-                    .OrderBy(group => group.Key.PayHeadGroupName)
-                    .ThenBy(group => group.Key.SerialNumber)
-                    .Select(group => new SalaryDetailFieldDto
-                    {
-                        PayHead = group.First().PayHead,
-                        PayHeadId = group.First().PayHeadId,
-                        SalaryID = group.First().SalaryID,
-                        EmployeeCtcDetail = group.First().EmployeeCtcDetail,
-                        EmployeeCtcDetailId = group.First().EmployeeCtcDetailId,
-                        Amount = group.Sum(detail => detail.Amount),
-                        SalaryDetailId = Guid.NewGuid()
-                    }).ToList();
+                var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
+                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber)
+                   .ToList();
 
                 // Replace original with grouped results
-                salaryDto.SalaryDetailFieldDtos = groupedSalaryDetails;
+                salaryDto.SalaryDetailFieldDtos = sortedSalaryDetails;
             }
 
             return salaryFieldResponseDtos;
