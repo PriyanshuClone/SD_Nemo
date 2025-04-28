@@ -49,10 +49,10 @@ namespace SD.Nemo.BAL.Service
             return locationResponse;
         }
 
-        public List<LocationDto> LocationList()
+        public List<LocationResponseDto> LocationList()
         {
             List<Location> Locationfromdb = _Location_DL.LocationList();
-            List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(Locationfromdb);
+            List<LocationResponseDto> locationDtos = _mapper.Map<List<LocationResponseDto>>(Locationfromdb);
             return locationDtos;
         }
 

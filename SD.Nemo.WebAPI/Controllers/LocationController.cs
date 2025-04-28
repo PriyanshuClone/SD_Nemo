@@ -40,7 +40,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("LocationList")]
-        public List<LocationDto> LocationList()
+        public List<LocationResponseDto> LocationList()
         {
             return _Location_BL.LocationList();
         }
