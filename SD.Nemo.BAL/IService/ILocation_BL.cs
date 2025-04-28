@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.IService
     {
         Task<LocationResponse> CreateLocation(LocationDto UserForLocationDto);
 
-        List<LocationDto> LocationList();
+        List<LocationResponseDto> LocationList();
 
 
         List<LocationDto> LocationListByTypeId(int LocationTypeId);
