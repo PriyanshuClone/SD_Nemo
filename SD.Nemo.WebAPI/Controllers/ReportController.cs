@@ -210,7 +210,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(summaries);
         }
 
-
+        [HttpGet("GetEmployeeLoanReport")]
+        public async Task<IActionResult> GetEmployeeLoanReport(Guid? branchId = null, int? month = null, int? year = null)
+        {
+            var result = await _Report_BL.GetEmployeeLoanReportAsync(branchId, month, year);
+            return Ok(result);
+        }
 
 
 

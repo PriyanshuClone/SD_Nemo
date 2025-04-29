@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.DAL.Repositories.Report_DL;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -703,9 +704,77 @@ namespace SD.Nemo.DAL.Repositories
                         .ToList()
                 })
                 .ToListAsync();
-
             return result;
         }
+
+
+
+
+
+
+        public async Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null)
+        {
+            var query = from loanPay in _SD_NemoDbContext.EmployeeLoanPayments
+                        join emp in _SD_NemoDbContext.EmployeeBasicDetails on loanPay.EmployeeId equals emp.EmployeeId
+                        join loan in _SD_NemoDbContext.Loans on loanPay.LoanId equals loan.LoanId
+                        join loanDue in _SD_NemoDbContext.EmployeeLoanDues on loanPay.EmployeeLoanPaymentId equals loanDue.EmployeeLoanPayementId
+                        where loanPay.LoanStatus == "Open"
+                        select new { loanPay, emp, loan, loanDue };
+
+            // Filter by BranchId if provided
+            if (branchId.HasValue)
+            {
+                query = query.Where(x => x.emp.CompanyBranchId == branchId.Value);
+            }
+
+            // Filter by DueDate Month and Year if provided
+            if (month.HasValue && year.HasValue)
+            {
+                query = query.Where(x => x.loanDue.DueDate.HasValue &&
+                                         x.loanDue.DueDate.Value.Month == month.Value &&
+                                         x.loanDue.DueDate.Value.Year == year.Value);
+            }
+
+            // Project the result into DTO
+            var report = await query.Select(x => new EmployeeLoanReportDto
+            {
+                EmployeeLoanPaymentId = x.loanPay.EmployeeLoanPaymentId,
+                EmployeeId = x.emp.EmployeeId,
+                EmployeeName = x.emp.EmployeeFirstName + " " +
+                               (string.IsNullOrEmpty(x.emp.EmployeeMiddleName) ? "" : x.emp.EmployeeMiddleName + " ") +
+                               x.emp.EmployeeLastName,
+                LoanId = x.loan.LoanId,
+                LoanName = x.loan.LoanName,
+                LoanAmount = x.loanPay.LoanAmount,
+                Balance = x.loanPay.Balance,
+                EmployeeLoanDueId = x.loanDue.EmployeeLoanDueId,
+                DueDate = x.loanDue.DueDate,
+                InstallmentAmountDue = x.loanDue.InstallmentAmountDue,
+                ModeOfPayment = x.loanDue.ModeOfPayment,
+                Remarks = x.loanDue.Remarks,
+                RecoverdAmount = _SD_NemoDbContext.EmployeeLoanRecoveries
+                    .Where(r => r.EmployeeLoanDueId == x.loanDue.EmployeeLoanDueId)
+                    .Sum(r => (decimal?)r.AmountRecovered) ?? 0,
+                LoanStatus = x.loanPay.LoanStatus
+            }).ToListAsync();
+
+            return report;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

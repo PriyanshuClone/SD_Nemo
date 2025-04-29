@@ -356,8 +356,11 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetSalaryDetail();
         }
 
+        public async Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null)
+        {
+            return await _Report_DL.GetEmployeeLoanReportAsync(branchId, month, year);
+        }
 
-       
 
 
 
