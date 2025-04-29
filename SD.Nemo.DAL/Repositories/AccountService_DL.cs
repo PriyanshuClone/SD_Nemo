@@ -87,6 +87,17 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+
+        public async Task<Company?> getCompanyGroupData(string Email)
+        {
+            var result = await _SD_NemoDbContext.Companies
+                .Include(e => e.CompanyGroup)
+                // .Include(e => e.CompanyBranch)
+                .FirstOrDefaultAsync(e => e.CompanyGroup.Email == Email);
+            return result;
+        }
+
+
         public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
         {
             var menus = await _SD_NemoDbContext.EmployeeRoles

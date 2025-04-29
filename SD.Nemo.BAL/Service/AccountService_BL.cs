@@ -117,30 +117,135 @@ namespace SD.Nemo.BAL.Service
         //    }
         //}
 
+        // Important Alogrithem To Exicute ---------------x----------------------------------------x------------------------------------------x------------------x
+
+        //public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
+        //{
+        //    var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
+        //    if (employee == null)
+        //    {
+        //        return new LoginResponseDto
+        //        {
+        //            Errors = "Invalid Username or Password"
+        //        };
+        //    }
+
+        //    var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+        //    if (!isValid)
+        //    {
+        //        return new LoginResponseDto
+        //        {
+        //            Errors = "Invalid Username or Password"
+        //        };
+        //    }
+
+        //    // Safe to continue
+        //    var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+        //    var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+
+        //    if(employeeBasicData == null)
+        //    {
+        //        var CompanyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
+               
+        //    }
+
+        //    var token = GenerateToken(employee);
+
+        //    EmployeeDto employeeDto = new EmployeeDto
+        //    {
+        //        Email = employee.Email,
+        //        FirstName = employee.FirstName,
+        //        LastName = employee.LastName,
+        //        EmployeId = employeeBasicData?.EmployeeId ,
+        //        EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
+        //        CompanyName = employeeBasicData?.Company?.CompanyName,
+        //        CompanyId = employeeBasicData?.Company?.CompanyId,
+        //        BranchName = employeeBasicData?.CompanyBranch?.CompanyBranchName,
+        //        BranchID = employeeBasicData?.CompanyBranch?.Id,
+        //        EmployeeCode = employeeBasicData?.EmployeeCode,
+        //        DepartmentName = employeeBasicData?.Department?.DepartmentName,
+        //        DesignationName = employeeBasicData?.Designation?.DesignationName
+        //    };
+
+
+
+
+        //    var employeeRoleLoginDtoList = employeeRoleData?
+        //        .Select(roleData => new EmployeeRoleLoginDto
+        //        {
+        //            MenuID = roleData.MenuID,
+        //            MenuName = roleData.MenuName,
+        //            MenuDisplayName = roleData.MenuDisplayName,
+        //            MenuPath = roleData.MenuPath,
+        //            MenuParentId = roleData.MenuParentId,
+        //            RoleName = roleData.RoleName,
+        //            RoleDisplayName = roleData.RoleDisplayName,
+        //        }).ToList() ?? new List<EmployeeRoleLoginDto>();
+
+        //    return new LoginResponseDto
+        //    {
+        //        Employee = employeeDto,
+        //        employeeRoleLoginDtos = employeeRoleLoginDtoList,
+        //        Token = token
+        //    };
+        //}
+
+
+
+
+
 
         public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
         {
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto
-                {
-                    Errors = "Invalid Username or Password"
-                };
+                return new LoginResponseDto { Errors = "Invalid Username or Password" };
             }
 
             var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
             if (!isValid)
             {
-                return new LoginResponseDto
-                {
-                    Errors = "Invalid Username or Password"
-                };
+                return new LoginResponseDto { Errors = "Invalid Username or Password" };
             }
 
-            // Safe to continue
             var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
             var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+
+            string? companyName = null;
+            Guid? companyId = null;
+            string? TenantSchema = null;
+            string? branchName = null;
+            Guid? branchId = null;
+
+            Guid? employeeId = null;
+            string? employeePhoto = null;
+            string? employeeCode = null;
+            string? departmentName = null;
+            string? designationName = null;
+
+            if (employeeBasicData != null)
+            {
+                companyName = employeeBasicData.Company?.CompanyName;
+                companyId = employeeBasicData.Company?.CompanyId;
+                TenantSchema = employeeBasicData.Company?.TenantSchema;
+                branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
+                branchId = employeeBasicData.CompanyBranch?.Id;
+                employeeId = employeeBasicData.EmployeeId;
+                employeePhoto = employeeBasicData.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto;
+                employeeCode = employeeBasicData.EmployeeCode;
+                departmentName = employeeBasicData.Department?.DepartmentName;
+                designationName = employeeBasicData.Designation?.DesignationName;
+            }
+            else
+            {
+                var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
+                companyName = companyGroupData?.CompanyName;
+                companyId = companyGroupData?.CompanyId;
+                TenantSchema = companyGroupData?.TenantSchema;
+                //branchName = companyGroupData?.CompanyBranch?.CompanyBranchName;
+                //branchId = companyGroupData?.CompanyBranch?.Id;
+            }
 
             var token = GenerateToken(employee);
 
@@ -149,15 +254,16 @@ namespace SD.Nemo.BAL.Service
                 Email = employee.Email,
                 FirstName = employee.FirstName,
                 LastName = employee.LastName,
-                EmployeId = employeeBasicData?.EmployeeId,
-                EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
-                CompanyName = employeeBasicData?.Company?.CompanyName,
-                CompanyId = employeeBasicData?.Company?.CompanyId,
-                BranchName = employeeBasicData?.CompanyBranch?.CompanyBranchName,
-                BranchID = employeeBasicData?.CompanyBranch?.Id,
-                EmployeeCode = employeeBasicData?.EmployeeCode,
-                DepartmentName = employeeBasicData?.Department?.DepartmentName,
-                DesignationName = employeeBasicData?.Designation?.DesignationName
+                EmployeId = employeeId,
+                EmployeePhoto = employeePhoto,
+                CompanyName = companyName,
+                CompanyId = companyId,
+                TenantSchema = TenantSchema,
+                BranchName = branchName,
+                BranchID = branchId,
+                EmployeeCode = employeeCode,
+                DepartmentName = departmentName,
+                DesignationName = designationName
             };
 
             var employeeRoleLoginDtoList = employeeRoleData?
@@ -179,8 +285,6 @@ namespace SD.Nemo.BAL.Service
                 Token = token
             };
         }
-
-
 
 
 
