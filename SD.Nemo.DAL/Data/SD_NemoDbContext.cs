@@ -189,6 +189,18 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<IdentityUserClaim<string>>().ToTable("EmployeeClaims");
             builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
             builder.Entity<CompanyGroup>().ToTable("CompanyGroups", __currentSchema);
+            builder.Entity<CompanyGroup>(entity =>
+            {
+
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.CompanyGroups)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+               
+            });
+
             builder.Entity<Company>().ToTable("Companies", __currentSchema);
             builder.Entity<CompanyBranch>().ToTable("CompanyBranches", __currentSchema);
             builder.Entity<CompanyBranchContactDetail>().ToTable("CompanyBranchContactDetailes", __currentSchema);

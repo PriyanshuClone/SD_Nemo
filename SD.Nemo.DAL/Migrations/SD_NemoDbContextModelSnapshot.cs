@@ -206,6 +206,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("TenantSchema")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TimeDisplayFormat")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -3501,6 +3504,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(256)");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -3512,6 +3518,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email");
 
                     b.ToTable("CompanyGroups", "dbo");
                 });
@@ -8001,6 +8009,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("State");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.CompanyGroup", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
+                        .WithMany("CompanyGroups")
+                        .HasForeignKey("Email")
+                        .HasPrincipalKey("Email")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.CompanySettings", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.Company", "Company")
@@ -8658,6 +8677,8 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Employee", b =>
                 {
+                    b.Navigation("CompanyGroups");
+
                     b.Navigation("EmployeeContactDetailes");
 
                     b.Navigation("EmployeeRoles");

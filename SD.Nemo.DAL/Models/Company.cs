@@ -12,7 +12,6 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("CompanyId")]
         public Guid CompanyId { get; set; }
-        //public Guid Id { get; set; }
 
 
         [Required]
@@ -20,6 +19,8 @@ namespace SD_Nemo_API.Data
         public string CompanyName { get; set; }
 
         public string CompanyCode { get; set; }
+
+        public string? TenantSchema { get; set; }
 
         public Guid CompanyGroupId { get; set; }
 
