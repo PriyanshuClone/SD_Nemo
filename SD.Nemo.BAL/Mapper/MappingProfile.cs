@@ -49,6 +49,10 @@ namespace SD.Nemo.BAL.Mapper
 
             //CompanyModule Mapping......................x.............................x.......................x.......................................x
 
+            CreateMap<CompanyWithGroupRegitrationDto, CompanyGroup>();
+            CreateMap<CompanyWithGroupRegitrationDto, Company>();
+
+
             CreateMap<CompanyGroupDto, CompanyGroup>();
             CreateMap<CompanyGroup, CompanyGroupDto>();
 
