@@ -9,6 +9,8 @@ namespace SD.Nemo.BAL.IService
 {
     public interface ICompanyService_BL
     {
+        Task<CompanyResponseDto> CreatCompanyRegitration(CompanyWithGroupRegitrationDto UserForCompany);
+
         Task<CompanyResponseDto> CreateCompany(CompanyRequestDto UserForCompany);
 
         List<CompanyResponseFiledDto> CompanyList();

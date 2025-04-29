@@ -18,7 +18,12 @@ namespace SD.Nemo.DAL.Models
         [Required]
         //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
         public string CompanyGroupName { get; set; }
-     
+
+        public string? Email { get; set; }
+
+        [ForeignKey(nameof(Email))]
+        public virtual Employee? Employee { get; set; }
+
         public int Status { get; set; }
     }
 }
