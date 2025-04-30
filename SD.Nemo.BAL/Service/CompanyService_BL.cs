@@ -41,14 +41,29 @@ namespace SD.Nemo.BAL.Service
             {
                 var companyGroup = _mapper.Map<CompanyGroup>(obj_CompanyRequestDto);
 
+                var company = _mapper.Map<Company>(obj_CompanyRequestDto);
+
+
+                var companyrequest = await _companyService_DL.CompanyById(obj_CompanyRequestDto.CompanyId);
+                if (companyrequest != null && obj_CompanyRequestDto.CompanyId == companyrequest.CompanyId)
+                {
+                    var UpdateComppanyGroup = await _CompanyGroup_DL.CompanyGroupUpdate(companyGroup);
+                    company.CompanyGroupId = UpdateComppanyGroup.Id;
+
+                    var UpdateCompany = await _companyService_DL.CompanyUpdate(company);
+
+                }
+
                 _logger.LogInformation("Calling DAL to create company group.");
                 var resultComppanyGroup = await _CompanyGroup_DL.CreateCompanyGroup(companyGroup);
 
-                var company = _mapper.Map<Company>(obj_CompanyRequestDto);
-                company.CompanyGroupId = resultComppanyGroup.Id;
-                _logger.LogInformation("called  CreateCompany method in DAl...");
-                var result = await _companyService_DL.CreateCompany(company);
+                    company.CompanyGroupId = resultComppanyGroup.Id;
+                    _logger.LogInformation("called  CreateCompany method in DAl...");
+                 var result = await _companyService_DL.CreateCompany(company);
 
+                
+
+                
                 if (result != null && resultComppanyGroup != null)
                 {
                     _logger.LogInformation("Company created successfully. Result: {@Result}", result);
