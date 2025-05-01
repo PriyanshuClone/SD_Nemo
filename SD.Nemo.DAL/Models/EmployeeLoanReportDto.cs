@@ -11,6 +11,7 @@ namespace SD.Nemo.DAL.Models
 
         public Guid EmployeeLoanPaymentId { get; set; }
         public Guid EmployeeId { get; set; }
+        public string EmployeeCode { get; set; }
         public string? EmployeeName { get; set; }
 
         public Guid LoanId { get; set; }
