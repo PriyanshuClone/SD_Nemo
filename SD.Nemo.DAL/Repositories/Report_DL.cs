@@ -740,6 +740,7 @@ namespace SD.Nemo.DAL.Repositories
             {
                 EmployeeLoanPaymentId = x.loanPay.EmployeeLoanPaymentId,
                 EmployeeId = x.emp.EmployeeId,
+                EmployeeCode = x.emp.EmployeeCode,
                 EmployeeName = x.emp.EmployeeFirstName + " " +
                                (string.IsNullOrEmpty(x.emp.EmployeeMiddleName) ? "" : x.emp.EmployeeMiddleName + " ") +
                                x.emp.EmployeeLastName,
