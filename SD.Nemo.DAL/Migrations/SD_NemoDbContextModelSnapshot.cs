@@ -4983,6 +4983,26 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("de778a2c-349d-4345-ba10-2e09658c4358"),
+                            MenuDisplayName = "Loan Supervisor",
+                            MenuName = "LoanSupervisor",
+                            MenuParentId = new Guid("adc1ec46-6c68-410a-b198-a128ab856b31"),
+                            MenuPath = "/loan/loanSupervisor",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("de788a2c-349d-4345-ba10-2e09658c4358"),
+                            MenuDisplayName = "Loan Report",
+                            MenuName = "LoanReport",
+                            MenuParentId = new Guid("adc1ec46-6c68-410a-b198-a128ab856b31"),
+                            MenuPath = "/loan/loanManagement",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("98adc918-bb66-4f65-8652-ac0c02fcc577"),
                             MenuDisplayName = "Income Tax",
                             MenuName = "IncomeTax",
@@ -5733,6 +5753,18 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("51488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("de768a2c-349d-4345-ba10-2e09658c4358"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("51188b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("de778a2c-349d-4345-ba10-2e09658c4358"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("51288b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("de788a2c-349d-4345-ba10-2e09658c4358"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new

@@ -79,6 +79,10 @@ namespace SD.Nemo.DAL.Models
             CreateMenuRole(Guid.Parse("49488b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("934d66ea-ddb6-4ccc-a416-a302951cb6ae"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
             CreateMenuRole(Guid.Parse("50488b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("fc79a019-bd0c-45d9-907c-2c50034926bf"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
             CreateMenuRole(Guid.Parse("51488b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("de768a2c-349d-4345-ba10-2e09658c4358"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+            CreateMenuRole(Guid.Parse("51188b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("de778a2c-349d-4345-ba10-2e09658c4358"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+            CreateMenuRole(Guid.Parse("51288b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("de788a2c-349d-4345-ba10-2e09658c4358"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+
+
 
             //IncomeTax
             CreateMenuRole(Guid.Parse("52488b66-6c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("98adc918-bb66-4f65-8652-ac0c02fcc577"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
