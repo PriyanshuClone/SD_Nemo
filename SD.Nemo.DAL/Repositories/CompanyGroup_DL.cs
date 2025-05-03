@@ -41,6 +41,50 @@ namespace SD.Nemo.DAL.Repositories
             }
         }
 
+
+        //public async Task<CompanyGroup> CreateCompanyGroup(CompanyGroup companyGroup)
+        //{
+        //    _logger.LogInformation("CreateCompanyGroup DAL method called.");
+
+        //    using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+        //    try
+        //    {
+        //        // Insert into the dynamic schema (default schema from DbContext)
+        //        await _SD_NemoDbContext.AddAsync(companyGroup);
+        //        await _SD_NemoDbContext.SaveChangesAsync();
+
+        //        // Insert into Bubna schema via raw SQL
+        //        var sql = @"INSERT INTO Bubna.CompanyGroup (CompanyGroupId, CompanyGroupName, Email, Status)
+        //            VALUES (@p0, @p1, @p2, @p3, @p4)";
+
+        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+        //            companyGroup.Id,
+        //            companyGroup.CompanyGroupName,
+        //            companyGroup.Email,
+        //            companyGroup.Status
+        //        );
+
+        //        await transaction.CommitAsync();
+
+        //        _logger.LogInformation("CompanyGroup entity successfully added to both schemas.");
+        //        return companyGroup;
+        //    }
+        //    catch (Exception exp)
+        //    {
+        //        await transaction.RollbackAsync();
+        //        _logger.LogError("An exception occurred in CreateCompanyGroup DAL method: {Error}", exp.Message);
+        //        throw;
+        //    }
+        //}
+
+
+
+
+
+
+
+
         public List<CompanyGroup> CompanyGroupList()
         {
             _logger.LogInformation($" start here in DL{nameof(CompanyGroupList)}");

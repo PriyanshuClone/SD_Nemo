@@ -22,7 +22,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpPost("CreatCompanyRegitration")]
         public async Task<IActionResult> CreatCompanyRegitration([FromBody] CompanyWithGroupRegitrationDto obj_CompanyRequestDto)
         {
