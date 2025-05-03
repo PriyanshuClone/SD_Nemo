@@ -5,7 +5,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class RegistrationRequestDto
     {
         public string? FirstName { get; set; }
-        public string? LastName { get; set;
+        public string? LastName { get; set; }
         public string? TenantSchema { get; set; }
 
 
