@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
@@ -87,6 +88,65 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
+        //public async Task<IdentityResult> Register(Employee tblEmployee, string password, string schemaName)
+        //{
+        //    using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+        //    try
+        //    {
+        //        var result = await _userManager.CreateAsync(tblEmployee, password);
+
+        //        if (!result.Succeeded)
+        //        {
+        //            await transaction.RollbackAsync();
+        //            return result;
+        //        }
+
+        //        // ✅ Validate the schema name before using it
+        //        if (!Regex.IsMatch(schemaName, @"^[a-zA-Z0-9_]+$"))
+        //            throw new ArgumentException("Invalid schema name.");
+
+        //        // Inject validated schema name
+        //        var tableName = $"{schemaName}.Employees";
+
+        //        var sql = $@"
+        //    INSERT INTO {tableName} 
+        //        (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+        //         PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+        //         TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount)
+        //    VALUES 
+        //        (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+        //         @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16)";
+
+        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+        //            tblEmployee.Id,
+        //            tblEmployee.FirstName,
+        //            tblEmployee.LastName,
+        //            tblEmployee.UserName,
+        //            tblEmployee.NormalizedUserName,
+        //            tblEmployee.Email,
+        //            tblEmployee.NormalizedEmail,
+        //            tblEmployee.EmailConfirmed,
+        //            tblEmployee.PasswordHash,
+        //            tblEmployee.SecurityStamp,
+        //            tblEmployee.ConcurrencyStamp,
+        //            tblEmployee.PhoneNumber,
+        //            tblEmployee.PhoneNumberConfirmed,
+        //            tblEmployee.TwoFactorEnabled,
+        //            tblEmployee.LockoutEnd,
+        //            tblEmployee.LockoutEnabled,
+        //            tblEmployee.AccessFailedCount
+        //        );
+
+        //        await transaction.CommitAsync();
+        //        return result;
+        //    }
+        //    catch (Exception)
+        //    {
+        //        await transaction.RollbackAsync();
+        //        throw;
+        //    }
+        //}
 
 
 
