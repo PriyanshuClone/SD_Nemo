@@ -228,7 +228,7 @@ namespace SD.Nemo.BAL.Service
             {
                 companyName = employeeBasicData.Company?.CompanyName;
                 companyId = employeeBasicData.Company?.CompanyId;
-                TenantSchema = employeeBasicData.Company?.TenantSchema;
+               // TenantSchema = employeeBasicData.Company?.TenantSchema;
                 branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
                 branchId = employeeBasicData.CompanyBranch?.Id;
                 employeeId = employeeBasicData.EmployeeId;
@@ -242,7 +242,7 @@ namespace SD.Nemo.BAL.Service
                 var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
                 companyName = companyGroupData?.CompanyName;
                 companyId = companyGroupData?.CompanyId;
-                TenantSchema = companyGroupData?.TenantSchema;
+               // TenantSchema = companyGroupData?.TenantSchema;
                 //branchName = companyGroupData?.CompanyBranch?.CompanyBranchName;
                 //branchId = companyGroupData?.CompanyBranch?.Id;
             }

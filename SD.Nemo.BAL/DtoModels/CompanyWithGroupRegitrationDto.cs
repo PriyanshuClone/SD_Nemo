@@ -28,9 +28,6 @@ namespace SD.Nemo.BAL.DtoModels
 
         public string CompanyCode { get; set; }
 
-        public string? TenantSchema { get; set; }
-
-      
 
         public string Industry { get; set; }
         public string DateFormat { get; set; }
