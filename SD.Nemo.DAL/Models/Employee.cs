@@ -12,6 +12,7 @@ namespace SD.Nemo.DAL.Models
     {
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
+        public string? TenantSchema { get; set; }
         public virtual ICollection<CompanyGroup> CompanyGroups { get; set; }
 
         public virtual ICollection<EmployeeRole> EmployeeRoles { get; set; }

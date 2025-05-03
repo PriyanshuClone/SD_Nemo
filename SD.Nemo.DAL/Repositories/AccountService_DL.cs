@@ -32,6 +32,67 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        //public async Task<IdentityResult> Register(Employee tblEmployee, string password)
+        //{
+        //    using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+        //    try
+        //    {
+        //        // Primary insert using Identity
+        //        var result = await _userManager.CreateAsync(tblEmployee, password);
+
+        //        if (!result.Succeeded)
+        //        {
+        //            await transaction.RollbackAsync();
+        //            return result;
+        //        }
+
+        //        // Secondary insert into Bubna schema using raw SQL
+        //        var sql = @"INSERT INTO Bubna.Employees (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+        //                                        PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+        //                                        TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
+        //            VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 
+        //                    @p6, @p7, @p8, @p9, @p10, 
+        //                    @p11, @p12, @p13, @p14 , @p15, @p16)";
+
+        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+        //            tblEmployee.Id,
+        //            tblEmployee.FirstName,
+        //            tblEmployee.LastName,
+        //            tblEmployee.UserName,
+        //            tblEmployee.NormalizedUserName,
+        //            tblEmployee.Email,
+        //            tblEmployee.NormalizedEmail,
+        //            tblEmployee.EmailConfirmed,
+        //            tblEmployee.PasswordHash,
+        //            tblEmployee.SecurityStamp,
+        //            tblEmployee.ConcurrencyStamp,
+        //            tblEmployee.PhoneNumber,
+        //            tblEmployee.PhoneNumberConfirmed,
+        //            tblEmployee.TwoFactorEnabled,
+        //            tblEmployee.LockoutEnd,
+        //            tblEmployee.LockoutEnabled,
+        //            tblEmployee.AccessFailedCount
+        //        );
+
+        //        await transaction.CommitAsync();
+        //        return result;
+        //    }
+        //    catch (Exception)
+        //    {
+        //        await transaction.RollbackAsync();
+        //        throw; // or return IdentityResult.Failed(...)
+        //    }
+        //}
+
+
+
+
+
+
+
+
         public async Task<Role> RoleByAdmin(string value)
         {
             var result = await _SD_NemoDbContext.Roles

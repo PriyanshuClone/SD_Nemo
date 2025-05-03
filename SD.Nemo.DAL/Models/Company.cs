@@ -20,7 +20,6 @@ namespace SD_Nemo_API.Data
 
         public string CompanyCode { get; set; }
 
-        public string? TenantSchema { get; set; }
 
         public Guid CompanyGroupId { get; set; }
 

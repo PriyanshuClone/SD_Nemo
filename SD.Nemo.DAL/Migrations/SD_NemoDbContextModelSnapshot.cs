@@ -206,9 +206,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("TenantSchema")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("TimeDisplayFormat")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -3666,6 +3663,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TenantSchema")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
