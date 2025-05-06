@@ -104,7 +104,7 @@ namespace SD.Nemo.DAL.Repositories
         {
 
 
-            var sql = $"SELECT * FROM [{schema}].[Roles] WHERE RoleName = @p0";
+            var sql = $"SELECT * FROM [{schema}].[Role] WHERE RoleName = @p0";
             var result = await _SD_NemoDbContext.Roles
                             .FromSqlRaw(sql, value)
                             .FirstOrDefaultAsync();
