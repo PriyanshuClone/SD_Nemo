@@ -29,6 +29,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
             _jwtOptions = jwtOptions.Value;
         }
+        //this is Updated code of registration
 
         [AllowAnonymous]
         [HttpPost("Registration")]
