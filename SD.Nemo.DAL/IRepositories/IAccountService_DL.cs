@@ -11,9 +11,9 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IAccountService_DL
     {
-        Task<IdentityResult> Register(Employee tblEmployee, string Password);
-        Task<Role> RoleByAdmin(string value);
-        Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole);
+        Task<IdentityResult> Register(Employee tblEmployee, string Password , string schema);
+        Task<Role> RoleByAdmin(string value, string schema);
+        Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema);
 
         Task<Employee> getEmployeeByEmailAsync(string email);
         Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email);
@@ -31,7 +31,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password);
         Task<bool> AssignEmployeeRole(string email, string role);
-
+        Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password);
         Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail);
 
     }
