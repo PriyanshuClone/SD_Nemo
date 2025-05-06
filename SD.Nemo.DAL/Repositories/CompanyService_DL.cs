@@ -88,7 +88,7 @@ namespace SD.Nemo.DAL.Repositories
         //    }
         //}
 
-        public async Task<Company> CreateCompany(Company company, string schema)
+        public async Task<Company> CreateCompanyRegistration(Company company, string schema)
         {
             _logger.LogInformation("CreateCompany in DAL started...");
 
