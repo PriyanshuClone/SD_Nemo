@@ -26,146 +26,135 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
             _roleManager = roleManager;
         }
-        public async Task<IdentityResult> Register(Employee tblEmployee, string Password)
-        {
-            return await _userManager.CreateAsync(tblEmployee, Password);
+        //public async Task<IdentityResult> Register(Employee tblEmployee, string Password)
+        //{
+        //    return await _userManager.CreateAsync(tblEmployee, Password);
 
+        //}
+
+
+
+
+
+
+        public async Task<IdentityResult> Register(Employee tblEmployee, string password, string schemaName)
+        {
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var result = await _userManager.CreateAsync(tblEmployee, password);
+
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return result;
+                }
+
+                // ✅ Validate the schema name before using it
+                if (!Regex.IsMatch(schemaName, @"^[a-zA-Z0-9_]+$"))
+                    throw new ArgumentException("Invalid schema name.");
+
+                // Inject validated schema name
+                var tableName = $"{schemaName}.Employees";
+
+                var sql = $@"
+            INSERT INTO {tableName} 
+                (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+                 PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount)
+            VALUES 
+                (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    tblEmployee.Id,
+                    tblEmployee.FirstName,
+                    tblEmployee.LastName,
+                    tblEmployee.UserName,
+                    tblEmployee.NormalizedUserName,
+                    tblEmployee.Email,
+                    tblEmployee.NormalizedEmail,
+                    tblEmployee.EmailConfirmed,
+                    tblEmployee.PasswordHash,
+                    tblEmployee.SecurityStamp,
+                    tblEmployee.ConcurrencyStamp,
+                    tblEmployee.PhoneNumber,
+                    tblEmployee.PhoneNumberConfirmed,
+                    tblEmployee.TwoFactorEnabled,
+                    tblEmployee.LockoutEnd,
+                    tblEmployee.LockoutEnabled,
+                    tblEmployee.AccessFailedCount
+                );
+
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
 
-
-        //public async Task<IdentityResult> Register(Employee tblEmployee, string password)
-        //{
-        //    using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
-
-        //    try
-        //    {
-        //        // Primary insert using Identity
-        //        var result = await _userManager.CreateAsync(tblEmployee, password);
-
-        //        if (!result.Succeeded)
-        //        {
-        //            await transaction.RollbackAsync();
-        //            return result;
-        //        }
-
-        //        // Secondary insert into Bubna schema using raw SQL
-        //        var sql = @"INSERT INTO Bubna.Employees (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-        //                                        PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-        //                                        TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
-        //            VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 
-        //                    @p6, @p7, @p8, @p9, @p10, 
-        //                    @p11, @p12, @p13, @p14 , @p15, @p16)";
-
-        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-        //            tblEmployee.Id,
-        //            tblEmployee.FirstName,
-        //            tblEmployee.LastName,
-        //            tblEmployee.UserName,
-        //            tblEmployee.NormalizedUserName,
-        //            tblEmployee.Email,
-        //            tblEmployee.NormalizedEmail,
-        //            tblEmployee.EmailConfirmed,
-        //            tblEmployee.PasswordHash,
-        //            tblEmployee.SecurityStamp,
-        //            tblEmployee.ConcurrencyStamp,
-        //            tblEmployee.PhoneNumber,
-        //            tblEmployee.PhoneNumberConfirmed,
-        //            tblEmployee.TwoFactorEnabled,
-        //            tblEmployee.LockoutEnd,
-        //            tblEmployee.LockoutEnabled,
-        //            tblEmployee.AccessFailedCount
-        //        );
-
-        //        await transaction.CommitAsync();
-        //        return result;
-        //    }
-        //    catch (Exception)
-        //    {
-        //        await transaction.RollbackAsync();
-        //        throw; // or return IdentityResult.Failed(...)
-        //    }
-        //}
-
-
-        //public async Task<IdentityResult> Register(Employee tblEmployee, string password, string schemaName)
-        //{
-        //    using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
-
-        //    try
-        //    {
-        //        var result = await _userManager.CreateAsync(tblEmployee, password);
-
-        //        if (!result.Succeeded)
-        //        {
-        //            await transaction.RollbackAsync();
-        //            return result;
-        //        }
-
-        //        // ✅ Validate the schema name before using it
-        //        if (!Regex.IsMatch(schemaName, @"^[a-zA-Z0-9_]+$"))
-        //            throw new ArgumentException("Invalid schema name.");
-
-        //        // Inject validated schema name
-        //        var tableName = $"{schemaName}.Employees";
-
-        //        var sql = $@"
-        //    INSERT INTO {tableName} 
-        //        (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-        //         PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-        //         TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount)
-        //    VALUES 
-        //        (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-        //         @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16)";
-
-        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-        //            tblEmployee.Id,
-        //            tblEmployee.FirstName,
-        //            tblEmployee.LastName,
-        //            tblEmployee.UserName,
-        //            tblEmployee.NormalizedUserName,
-        //            tblEmployee.Email,
-        //            tblEmployee.NormalizedEmail,
-        //            tblEmployee.EmailConfirmed,
-        //            tblEmployee.PasswordHash,
-        //            tblEmployee.SecurityStamp,
-        //            tblEmployee.ConcurrencyStamp,
-        //            tblEmployee.PhoneNumber,
-        //            tblEmployee.PhoneNumberConfirmed,
-        //            tblEmployee.TwoFactorEnabled,
-        //            tblEmployee.LockoutEnd,
-        //            tblEmployee.LockoutEnabled,
-        //            tblEmployee.AccessFailedCount
-        //        );
-
-        //        await transaction.CommitAsync();
-        //        return result;
-        //    }
-        //    catch (Exception)
-        //    {
-        //        await transaction.RollbackAsync();
-        //        throw;
-        //    }
-        //}
-
-
-
-
-
-
-        public async Task<Role> RoleByAdmin(string value)
+        public async Task<Role> RoleByAdmin( string value , string schema)
         {
+
+
+            var sql = $"SELECT * FROM [{schema}].[Roles] WHERE RoleName = @p0";
             var result = await _SD_NemoDbContext.Roles
-                        .FirstOrDefaultAsync(u => u.RoleName == value);
+                            .FromSqlRaw(sql, value)
+                            .FirstOrDefaultAsync();
+
             return result;
         }
 
-        public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole)
+        //public async Task<Role> RoleByAdmin(string value)
+        //{
+        //    var result = await _SD_NemoDbContext.Roles
+        //                .FirstOrDefaultAsync(u => u.RoleName == value);
+        //    return result;
+        //}
+
+
+
+
+        //public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole)
+        //{
+        //    var result = await _SD_NemoDbContext.AddAsync(employeeRole);
+        //    _SD_NemoDbContext.SaveChanges();
+        //    return employeeRole;
+        //}
+
+
+        public async Task<EmployeeRole> CreateEmployeeRole( EmployeeRole employeeRole , string schema)
         {
-            var result = await _SD_NemoDbContext.AddAsync(employeeRole);
-            _SD_NemoDbContext.SaveChanges();
+            // 1. Check if schema exists
+            var schemaExists = await _SD_NemoDbContext
+                .Database.ExecuteSqlRawAsync($@"
+            IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0)
+                SELECT 1
+            ELSE
+                THROW 50000, 'Schema not found.', 1;",
+                    schema);
+
+            // 2. Insert into the correct schema dynamically
+            var sql = $@"
+        INSERT INTO [{schema}].[EmployeeRole]
+            (EmployeeRoleId, EmployeeId, RoleId, AssignedDate)
+        VALUES
+            (@p0, @p1, @p2, @p3);";
+
+            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                employeeRole.RoleID,
+                employeeRole.Email
+               
+            );
+
             return employeeRole;
         }
+
 
 
 
@@ -272,7 +261,62 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
-       
+
+
+        public async Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password)
+        {
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                // Primary insert using Identity
+                var result = await _userManager.CreateAsync(tblEmployee, password);
+
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return result;
+                }
+
+                // Secondary insert into Bubna schema using raw SQL
+                var sql = @"INSERT INTO Bubna.Employees (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+                                                PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+                                                TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
+                    VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 
+                            @p6, @p7, @p8, @p9, @p10, 
+                            @p11, @p12, @p13, @p14 , @p15, @p16)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    tblEmployee.Id,
+                    tblEmployee.FirstName,
+                    tblEmployee.LastName,
+                    tblEmployee.UserName,
+                    tblEmployee.NormalizedUserName,
+                    tblEmployee.Email,
+                    tblEmployee.NormalizedEmail,
+                    tblEmployee.EmailConfirmed,
+                    tblEmployee.PasswordHash,
+                    tblEmployee.SecurityStamp,
+                    tblEmployee.ConcurrencyStamp,
+                    tblEmployee.PhoneNumber,
+                    tblEmployee.PhoneNumberConfirmed,
+                    tblEmployee.TwoFactorEnabled,
+                    tblEmployee.LockoutEnd,
+                    tblEmployee.LockoutEnabled,
+                    tblEmployee.AccessFailedCount
+                );
+
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                throw; // or return IdentityResult.Failed(...)
+            }
+        }
+
+
 
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)

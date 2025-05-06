@@ -11,7 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
     public interface ICompanyGroup_DL
     {
 
-        Task<CompanyGroup> CreateCompanyGroup(CompanyGroup company);
+        Task<CompanyGroup> CreateCompanyGroup(CompanyGroup company , string Scheam);
         List<CompanyGroup> CompanyGroupList();
         Task<CompanyGroup> CompanyGroupById(Guid guidCompanyGroupId);
 

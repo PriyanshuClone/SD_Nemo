@@ -30,8 +30,8 @@ namespace SD.Nemo.BAL.Service
         {
             var employee = _mapper.Map<Employee>(userForRegistration);
 
-            var Role = await _accountService_DL.RoleByAdmin("Admin");
-            var result = await _accountService_DL.Register(employee, userForRegistration.Password);
+            var Role = await _accountService_DL.RoleByAdmin("Admin", employee.TenantSchema);
+            var result = await _accountService_DL.Register(employee, userForRegistration.Password , employee.TenantSchema);
 
             if (Role != null)
             {
@@ -44,7 +44,7 @@ namespace SD.Nemo.BAL.Service
                 };
 
                 var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-                await _accountService_DL.CreateEmployeeRole(employeeRole);
+                await _accountService_DL.CreateEmployeeRole(employeeRole , employee.TenantSchema);
             }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
@@ -448,7 +448,7 @@ namespace SD.Nemo.BAL.Service
             var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userForEmployeeRegistrationWithContactRequestDto);
 
 
-            var result = await _accountService_DL.Register(employee, userForEmployeeRegistrationWithContactRequestDto.Password);
+            var result = await _accountService_DL.EmployeerRegister(employee, userForEmployeeRegistrationWithContactRequestDto.Password);
             employeeContactDetail.Email = employee.Email;
             var resulte = await _accountService_DL.CreateEmployeeContact(employeeContactDetail);
 
