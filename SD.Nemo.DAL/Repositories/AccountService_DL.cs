@@ -62,10 +62,10 @@ namespace SD.Nemo.DAL.Repositories
             INSERT INTO {tableName} 
                 (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
                  PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount)
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
             VALUES 
                 (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16)";
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16,@p17)";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
                     tblEmployee.Id,
@@ -84,7 +84,9 @@ namespace SD.Nemo.DAL.Repositories
                     tblEmployee.TwoFactorEnabled,
                     tblEmployee.LockoutEnd,
                     tblEmployee.LockoutEnabled,
-                    tblEmployee.AccessFailedCount
+                    tblEmployee.AccessFailedCount,
+                    tblEmployee.TenantSchema
+
                 );
 
                 await transaction.CommitAsync();
@@ -284,7 +286,7 @@ namespace SD.Nemo.DAL.Repositories
                                                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
                     VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 
                             @p6, @p7, @p8, @p9, @p10, 
-                            @p11, @p12, @p13, @p14 , @p15, @p16)";
+                            @p11, @p12, @p13, @p14 , @p15, @p16,@p17)";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
                     tblEmployee.Id,
@@ -303,7 +305,8 @@ namespace SD.Nemo.DAL.Repositories
                     tblEmployee.TwoFactorEnabled,
                     tblEmployee.LockoutEnd,
                     tblEmployee.LockoutEnabled,
-                    tblEmployee.AccessFailedCount
+                    tblEmployee.AccessFailedCount,
+                    tblEmployee.TenantSchema
                 );
 
                 await transaction.CommitAsync();
