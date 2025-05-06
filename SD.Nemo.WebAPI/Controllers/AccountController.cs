@@ -65,6 +65,23 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [AllowAnonymous]
+        [HttpGet("GetEmployeeLoginDetail")]
+        public async Task<IActionResult> GetEmployeeLoginDetail([FromQuery] string email)
+        {
+            var result = await _accountService_BL.EmployeeLoginDetail(email);
+
+            if (result == null)
+            {
+                
+                return BadRequest(new { message = "We did not find your email ID in the system." });
+
+            }
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
         [HttpPost("ChangePassword")]
         public async Task<IActionResult> ChangePassword(string Email, string currentPassword, string newPassword)
         {
