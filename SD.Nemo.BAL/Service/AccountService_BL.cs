@@ -209,12 +209,99 @@ namespace SD.Nemo.BAL.Service
                 return new LoginResponseDto { Errors = "Invalid Username or Password" };
             }
 
+           // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+           // var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+
+            //string? TenantSchema = null;
+
+            //string? companyName = null;
+            //Guid? companyId = null;
+            //string? branchName = null;
+            //Guid? branchId = null;
+
+            //Guid? employeeId = null;
+            //string? employeePhoto = null;
+            //string? employeeCode = null;
+            //string? departmentName = null;
+            //string? designationName = null;
+
+            //if (employeeBasicData != null)
+            //{
+            //    companyName = employeeBasicData.Company?.CompanyName;
+            //    companyId = employeeBasicData.Company?.CompanyId;
+            //    branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
+            //    branchId = employeeBasicData.CompanyBranch?.Id;
+            //    employeeId = employeeBasicData.EmployeeId;
+            //    employeePhoto = employeeBasicData.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto;
+            //    employeeCode = employeeBasicData.EmployeeCode;
+            //    departmentName = employeeBasicData.Department?.DepartmentName;
+            //    designationName = employeeBasicData.Designation?.DesignationName;
+            //}
+            //else
+            //{
+            //    var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
+            //    companyName = companyGroupData?.CompanyName;
+            //    companyId = companyGroupData?.CompanyId;
+            //    //branchName = companyGroupData?.CompanyBranch?.CompanyBranchName;
+            //    //branchId = companyGroupData?.CompanyBranch?.Id;
+            //}
+
+            var token = GenerateToken(employee);
+
+            EmployeeDto employeeDto = new EmployeeDto
+            {
+                Email = employee.Email,
+                TenantSchema = employee.TenantSchema,
+
+                //FirstName = employee.FirstName,
+                //LastName = employee.LastName,
+                //EmployeId = employeeId,
+                //EmployeePhoto = employeePhoto,
+                //CompanyName = companyName,
+                //CompanyId = companyId,
+                //BranchName = branchName,
+                //BranchID = branchId,
+                //EmployeeCode = employeeCode,
+                //DepartmentName = departmentName,
+                //DesignationName = designationName
+            };
+
+            //var employeeRoleLoginDtoList = employeeRoleData?
+            //    .Select(roleData => new EmployeeRoleLoginDto
+            //    {
+            //        MenuID = roleData.MenuID,
+            //        MenuName = roleData.MenuName,
+            //        MenuDisplayName = roleData.MenuDisplayName,
+            //        MenuPath = roleData.MenuPath,
+            //        MenuParentId = roleData.MenuParentId,
+            //        RoleName = roleData.RoleName,
+            //        RoleDisplayName = roleData.RoleDisplayName,
+            //    }).ToList() ?? new List<EmployeeRoleLoginDto>();
+
+            return new LoginResponseDto
+            {
+                Employee = employeeDto,
+               // employeeRoleLoginDtos = employeeRoleLoginDtoList,
+                Token = token
+            };
+        }
+
+
+
+        public async Task<EmployeeLoginResponseDto> EmployeeLoginDetail(string Email)
+        {
+            var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
+            if (employee == null)
+            {
+                return null; // Or throw an exception, or return an error DTO depending on your convention
+            }
+
             var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
             var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
 
             string? companyName = null;
             Guid? companyId = null;
-            string? TenantSchema = null;
+            string? tenantSchema = null;
             string? branchName = null;
             Guid? branchId = null;
 
@@ -228,7 +315,6 @@ namespace SD.Nemo.BAL.Service
             {
                 companyName = employeeBasicData.Company?.CompanyName;
                 companyId = employeeBasicData.Company?.CompanyId;
-               // TenantSchema = employeeBasicData.Company?.TenantSchema;
                 branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
                 branchId = employeeBasicData.CompanyBranch?.Id;
                 employeeId = employeeBasicData.EmployeeId;
@@ -242,29 +328,8 @@ namespace SD.Nemo.BAL.Service
                 var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
                 companyName = companyGroupData?.CompanyName;
                 companyId = companyGroupData?.CompanyId;
-               // TenantSchema = companyGroupData?.TenantSchema;
-                //branchName = companyGroupData?.CompanyBranch?.CompanyBranchName;
-                //branchId = companyGroupData?.CompanyBranch?.Id;
+                // Optionally assign branch name and ID if available in group data
             }
-
-            var token = GenerateToken(employee);
-
-            EmployeeDto employeeDto = new EmployeeDto
-            {
-                Email = employee.Email,
-                FirstName = employee.FirstName,
-                LastName = employee.LastName,
-                EmployeId = employeeId,
-                EmployeePhoto = employeePhoto,
-                CompanyName = companyName,
-                CompanyId = companyId,
-                TenantSchema = TenantSchema,
-                BranchName = branchName,
-                BranchID = branchId,
-                EmployeeCode = employeeCode,
-                DepartmentName = departmentName,
-                DesignationName = designationName
-            };
 
             var employeeRoleLoginDtoList = employeeRoleData?
                 .Select(roleData => new EmployeeRoleLoginDto
@@ -278,14 +343,27 @@ namespace SD.Nemo.BAL.Service
                     RoleDisplayName = roleData.RoleDisplayName,
                 }).ToList() ?? new List<EmployeeRoleLoginDto>();
 
-            return new LoginResponseDto
+            var responseDto = new EmployeeLoginResponseDto
             {
-                Employee = employeeDto,
-                employeeRoleLoginDtos = employeeRoleLoginDtoList,
-                Token = token
-            };
-        }
+                Email = employee.Email,
+                TenantSchema = employee.TenantSchema,
 
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                EmployeId = employeeId,
+                EmployeePhoto = employeePhoto,
+                CompanyName = companyName,
+                CompanyId = companyId,
+                BranchName = branchName,
+                BranchID = branchId,
+                EmployeeCode = employeeCode,
+                DepartmentName = departmentName,
+                DesignationName = designationName,
+                employeeRoleLoginDtos = employeeRoleLoginDtoList
+            };
+
+            return responseDto;
+        }
 
 
 

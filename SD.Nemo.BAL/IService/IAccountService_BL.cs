@@ -14,6 +14,8 @@ namespace SD.Nemo.BAL.IService
         Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration);
         Task<LoginResponseDto> Login(LoginRequestDto userForLogin);
 
+        Task<EmployeeLoginResponseDto> EmployeeLoginDetail(string Email);
+
         Task<IdentityResult> ChangePasswordAsync(string Email, string currentPassword, string newPassword);
         Task<bool> AssignRole(RoleRequestDto roleRequestDto);
 

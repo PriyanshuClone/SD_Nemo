@@ -6,7 +6,7 @@
         public string? Errors { get; set; }
 
         public EmployeeDto? Employee { get; set; }
-        public ICollection<EmployeeRoleLoginDto?> employeeRoleLoginDtos { get; set; }
+       // public ICollection<EmployeeRoleLoginDto?> employeeRoleLoginDtos { get; set; }
 
     }
 }
