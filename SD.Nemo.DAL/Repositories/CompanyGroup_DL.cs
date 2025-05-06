@@ -79,7 +79,7 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
-        public async Task<CompanyGroup> CreateCompanyGroup( CompanyGroup companyGroup, string schema)
+        public async Task<CompanyGroup> CreateCompanyGroupRegistration( CompanyGroup companyGroup, string schema)
         {
             _logger.LogInformation("CreateCompanyGroup DAL method called.");
 

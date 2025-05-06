@@ -55,11 +55,11 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 _logger.LogInformation("Calling DAL to create company group.");
-                var resultComppanyGroup = await _CompanyGroup_DL.CreateCompanyGroup(companyGroup, Scheam);
+                var resultComppanyGroup = await _CompanyGroup_DL.CreateCompanyGroupRegistration(companyGroup, Scheam);
 
                     company.CompanyGroupId = resultComppanyGroup.Id;
                     _logger.LogInformation("called  CreateCompany method in DAl...");
-                 var result = await _companyService_DL.CreateCompany(company, Scheam);
+                 var result = await _companyService_DL.CreateCompanyRegistration(company, Scheam);
 
                 
 
