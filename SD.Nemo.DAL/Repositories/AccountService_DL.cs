@@ -284,7 +284,7 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
                 // Secondary insert into Bubna schema using raw SQL
-                var sql = @"INSERT INTO Bubna.Employees (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+                var sql = @"INSERT INTO dbo.Employees (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
                                                 PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
                                                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
                     VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 
