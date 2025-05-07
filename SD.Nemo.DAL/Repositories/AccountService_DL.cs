@@ -130,6 +130,42 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
+        public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema)
+        {
+            // 1. Check if schema exists (using ExecuteScalarAsync extension method recommended earlier)
+            var schemaCheckSql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
+            var schemaExists = await _SD_NemoDbContext.Database.ExecuteScalarAsync<int>(schemaCheckSql, schema);
+            if (schemaExists == 0)
+                throw new Exception($"Schema '{schema}' does not exist.");
+
+            // 2. Fill system-generated fields
+            employeeRole.CreatedDate = DateTime.UtcNow;
+            employeeRole.ModifiedDate = DateTime.UtcNow;
+            employeeRole.CreatedBy = "System"; // or pass user ID/email from session
+            employeeRole.ModifiedBy = "System";
+
+            // 3. Insert using raw SQL
+            var sql = $@"
+        INSERT INTO [{schema}].[EmployeeRoles]
+        ( Email, RoleId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+        VALUES
+        (@p0, @p1, @p2, @p3, @p4, @p5);";
+
+            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                employeeRole.Email,
+                employeeRole.RoleID,
+                employeeRole.CreatedBy,
+                employeeRole.CreatedDate,
+                employeeRole.ModifiedBy,
+                employeeRole.ModifiedDate
+            );
+
+            return employeeRole;
+        }
+
+
+
+
         public async Task<EmployeeRole> CreateEmployeeRole( EmployeeRole employeeRole , string schema)
         {
             // 1. Check if schema exists
@@ -143,9 +179,9 @@ namespace SD.Nemo.DAL.Repositories
 
             // 2. Insert into the correct schema dynamically
             var sql = $@"
-        INSERT INTO [{schema}].[EmployeeRole]
-            (EmployeeRoleId, EmployeeId, RoleId, AssignedDate)
-        VALUES
+             INSERT INTO [{schema}].[EmployeeRole]
+             (EmployeeRoleId, EmployeeId, RoleId, AssignedDate)
+             VALUES
             (@p0, @p1, @p2, @p3);";
 
             await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
