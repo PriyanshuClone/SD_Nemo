@@ -91,28 +91,31 @@ namespace SD.Nemo.DAL.Repositories
                 await _SD_NemoDbContext.AddAsync(companyGroup);
                 await _SD_NemoDbContext.SaveChangesAsync();
 
-                // 2. Validate if the given schema exists
-                var schemaCheckSql = @"SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
-                var schemaExists = await _SD_NemoDbContext.Database
-                    .ExecuteScalarAsync<int>(schemaCheckSql, new[] { schema });
-
-                if (schemaExists == 0)
-                {
-                    throw new Exception($"Schema '{schema}' does not exist.");
-                }
+               
 
                 // 3. Insert into the specified schema using raw SQL
+                companyGroup.CreatedDate = DateTime.UtcNow;
+                companyGroup.ModifiedDate = DateTime.UtcNow;
+                companyGroup.CreatedBy = "System"; // or pass user ID/email from session
+                companyGroup.ModifiedBy = "System";
+
+
                 var insertSql = $@"
-            INSERT INTO [{schema}].[CompanyGroup]
-                (CompanyGroupId, CompanyGroupName, Email, Status)
+            INSERT INTO [{schema}].[CompanyGroups]
+                (CompanyGroupId, CompanyGroupName, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate, Email)
             VALUES
-                (@p0, @p1, @p2, @p3);";
+                (@p0, @p1, @p2, @p3, @p4, @p5, @p6,@p7);";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(insertSql,
                     companyGroup.Id,
                     companyGroup.CompanyGroupName,
-                    companyGroup.Email,
-                    companyGroup.Status
+                    companyGroup.Status,
+                    companyGroup.CreatedBy,
+                    companyGroup.CreatedDate,
+                    companyGroup.ModifiedBy,
+                    companyGroup.ModifiedDate,
+                    companyGroup.Email
+
                 );
 
                 await transaction.CommitAsync();

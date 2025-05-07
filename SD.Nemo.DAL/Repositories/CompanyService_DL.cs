@@ -96,24 +96,26 @@ namespace SD.Nemo.DAL.Repositories
 
             try
             {
-                // 1. Validate schema existence
-                var schemaCheckSql = @"SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
-                var schemaExists = await _SD_NemoDbContext.Database.ExecuteScalarAsync<int>(schemaCheckSql, schema);
-
-                if (schemaExists == 0)
-                {
-                    throw new Exception($"Schema '{schema}' does not exist.");
-                }
+                
 
                 // 2. Insert into current schema (via EF)
                 await _SD_NemoDbContext.Companies.AddAsync(company);
                 await _SD_NemoDbContext.SaveChangesAsync();
 
+                
+
+                // 3. Insert into the specified schema using raw SQL
+                company.CreatedDate = DateTime.UtcNow;
+                company.ModifiedDate = DateTime.UtcNow;
+                company.CreatedBy = "System"; // or pass user ID/email from session
+                company.ModifiedBy = "System";
+
+
                 // 3. Raw SQL insert into dynamic schema
                 var sql = $@"
-            INSERT INTO [{schema}].[Company] 
-            (CompanyId, CompanyName, CompanyCode, CompanyGroupId, Industry, DateFormat, DateFieldSeperator, TimeFormat, TimeDisplayFormat, Timezone, AdjustForDST, Status) 
-            VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11)";
+            INSERT INTO [{schema}].[Companies] 
+            (CompanyId, CompanyName, CompanyCode, CompanyGroupId, Industry, DateFormat, DateFieldSeperator, TimeFormat, TimeDisplayFormat, Timezone, AdjustForDST, Status,CreatedDate, ModifiedDate, CreatedBy, ModifiedBy) 
+            VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15)";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
                     company.CompanyId,
@@ -127,7 +129,12 @@ namespace SD.Nemo.DAL.Repositories
                     company.TimeDisplayFormat,
                     company.Timezone,
                     company.AdjustForDST,
-                    company.Status
+                    company.Status,
+                     company.CreatedDate,
+                     company.ModifiedDate,
+                     company.CreatedBy,
+                     company.ModifiedBy
+
                 );
 
                 await transaction.CommitAsync();
