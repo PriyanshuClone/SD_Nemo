@@ -166,39 +166,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<EmployeeRole> CreateEmployeeRole( EmployeeRole employeeRole , string schema)
-        {
-            // 1. Check if schema exists
-            var schemaExists = await _SD_NemoDbContext
-                .Database.ExecuteSqlRawAsync($@"
-            IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0)
-                SELECT 1
-            ELSE
-                THROW 50000, 'Schema not found.', 1;",
-                    schema);
-
-            // 2. Insert into the correct schema dynamically
-            var sql = $@"
-             INSERT INTO [{schema}].[EmployeeRole]
-             (EmployeeRoleId, EmployeeId, RoleId, AssignedDate)
-             VALUES
-            (@p0, @p1, @p2, @p3);";
-
-            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-                employeeRole.RoleID,
-                employeeRole.Email
-               
-            );
-
-            return employeeRole;
-        }
-
-
-
-
-
-
-
         public async Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword)
         {
             return await _userManager.ChangePasswordAsync(employee, currentPassword, newPassword);

@@ -22,6 +22,8 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
         }
 
+
+        [AllowAnonymous]
         [HttpPost("CreateCompanyGroup")]
         public async Task<IActionResult> CreateCompanyGroup([FromBody] CompanyGroupDto obj_CompanyGroupDto)
         {
