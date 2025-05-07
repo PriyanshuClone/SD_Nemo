@@ -11,6 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class CompanyWithGroupRegitrationDto
     {
+        public string? Scheam { get; set; }
+
         public Guid Id { get; set; }
 
         public string CompanyGroupName { get; set; }

@@ -33,7 +33,7 @@ namespace SD.Nemo.BAL.Service
             _logger = logger;
         }
 
-        public async Task<CompanyResponseDto> CreatCompanyRegitration(CompanyWithGroupRegitrationDto obj_CompanyRequestDto, string Scheam)
+        public async Task<CompanyResponseDto> CreatCompanyRegitration(CompanyWithGroupRegitrationDto obj_CompanyRequestDto)
         {
             _logger.LogInformation("CreateCompany called in Bal method ..{CompanyRequestDto}", obj_CompanyRequestDto);
             CompanyResponseDto companyResponseDto = new CompanyResponseDto();
@@ -55,11 +55,11 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 _logger.LogInformation("Calling DAL to create company group.");
-                var resultComppanyGroup = await _CompanyGroup_DL.CreateCompanyGroupRegistration(companyGroup, Scheam);
+                var resultComppanyGroup = await _CompanyGroup_DL.CreateCompanyGroupRegistration(companyGroup, obj_CompanyRequestDto.Scheam);
 
                     company.CompanyGroupId = resultComppanyGroup.Id;
                     _logger.LogInformation("called  CreateCompany method in DAl...");
-                 var result = await _companyService_DL.CreateCompanyRegistration(company, Scheam);
+                 var result = await _companyService_DL.CreateCompanyRegistration(company, obj_CompanyRequestDto.Scheam);
 
                 
 

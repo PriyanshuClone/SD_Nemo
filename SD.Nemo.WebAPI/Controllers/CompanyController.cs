@@ -24,14 +24,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("CreatCompanyRegitration")]
-        public async Task<IActionResult> CreatCompanyRegitration([FromBody] CompanyWithGroupRegitrationDto obj_CompanyRequestDto , string Scheam)
+        public async Task<IActionResult> CreatCompanyRegitration([FromBody] CompanyWithGroupRegitrationDto obj_CompanyRequestDto)
         {
             _logger.LogInformation("CreateCompany in controller with Request{CompanyRequestDto}", obj_CompanyRequestDto);
             if (obj_CompanyRequestDto == null || !ModelState.IsValid)
                 return BadRequest();
 
             _logger.LogInformation("CreateCompany called in Bal method ..");
-            var result = await _companyService_BL.CreatCompanyRegitration(obj_CompanyRequestDto, Scheam);
+            var result = await _companyService_BL.CreatCompanyRegitration(obj_CompanyRequestDto);
 
 
             if (!result.IsSuccessfulCompanyCreate)
