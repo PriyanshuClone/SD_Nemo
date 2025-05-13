@@ -1,11 +1,14 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -18,13 +21,17 @@ namespace SD.Nemo.DAL.Repositories
         private readonly UserManager<Employee> _userManager;
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ILogger<AccountService_DL> _logger;
+
 
         public AccountService_DL(UserManager<Employee> userManager, SD_NemoDbContext SD_NemoDbContext,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager, ILogger<AccountService_DL> logger)
         {
             _userManager = userManager;
             _SD_NemoDbContext = SD_NemoDbContext;
             _roleManager = roleManager;
+            _logger = logger;
+
         }
         //public async Task<IdentityResult> Register(Employee tblEmployee, string Password)
         //{
@@ -39,8 +46,56 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<IdentityResult> Register(Employee tblEmployee, string password, string schemaName)
         {
-            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            // Validate schema name
+            if (string.IsNullOrWhiteSpace(schemaName))
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = "Schema name cannot be empty."
+                });
 
+            if (schemaName.Length > 128)
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = "Schema name cannot exceed 128 characters."
+                });
+
+            if (!Regex.IsMatch(schemaName, @"^[a-zA-Z][a-zA-Z0-9_]*$"))
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = "Schema name must start with a letter and can only contain letters, numbers, and underscores."
+                });
+
+            // Check for SQL Server reserved words
+            var reservedWords = new[] { "dbo", "guest", "sys", "information_schema" };
+            if (reservedWords.Contains(schemaName.ToLower()))
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = $"Schema name '{schemaName}' is a reserved word."
+                });
+
+            // Add prefix to avoid conflicts
+            //schemaName = $"tenant_{schemaName}";
+
+            // First, create the schema
+            try
+            {
+                await CreateAndMigrateSchema(schemaName);
+            }
+            catch (Exception ex)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "SchemaCreationFailed",
+                    Description = $"Failed to create schema: {ex.Message}"
+                });
+            }
+
+            // Then, register the user in a separate transaction
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
             try
             {
                 var result = await _userManager.CreateAsync(tblEmployee, password);
@@ -51,21 +106,17 @@ namespace SD.Nemo.DAL.Repositories
                     return result;
                 }
 
-                // ✅ Validate the schema name before using it
-                if (!Regex.IsMatch(schemaName, @"^[a-zA-Z0-9_]+$"))
-                    throw new ArgumentException("Invalid schema name.");
-
                 // Inject validated schema name
-                var tableName = $"{schemaName}.Employees";
+                var tableName = $"[{schemaName}].[Employees]";
 
                 var sql = $@"
             INSERT INTO {tableName} 
                 (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
                  PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount,TenantSchema)
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
             VALUES 
                 (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16,@p17)";
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
                     tblEmployee.Id,
@@ -86,16 +137,19 @@ namespace SD.Nemo.DAL.Repositories
                     tblEmployee.LockoutEnabled,
                     tblEmployee.AccessFailedCount,
                     tblEmployee.TenantSchema
-
                 );
 
                 await transaction.CommitAsync();
                 return result;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                throw;
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "UserRegistrationFailed",
+                    Description = $"Failed to register user: {ex.Message}"
+                });
             }
         }
 
@@ -380,6 +434,735 @@ namespace SD.Nemo.DAL.Repositories
                 await _SD_NemoDbContext.SaveChangesAsync();
             }
         }
+
+
+
+
+        public async Task<bool> CreateAndMigrateSchema(string schemaName)
+        {
+            _logger.LogInformation("Starting schema creation and migration for {SchemaName}", schemaName);
+
+            // Validate schema name
+            if (string.IsNullOrWhiteSpace(schemaName))
+                throw new ArgumentException("Schema name cannot be empty.");
+
+            if (schemaName.Length > 128)
+                throw new ArgumentException("Schema name cannot exceed 128 characters.");
+
+            if (!Regex.IsMatch(schemaName, @"^[a-zA-Z][a-zA-Z0-9_]*$"))
+                throw new ArgumentException("Schema name must start with a letter and can only contain letters, numbers, and underscores.");
+
+            // Check for SQL Server reserved words
+            var reservedWords = new[] { "dbo", "guest", "sys", "information_schema" };
+            if (reservedWords.Contains(schemaName.ToLower()))
+                throw new ArgumentException($"Schema name '{schemaName}' is a reserved word.");
+
+
+
+            var connection = _SD_NemoDbContext.Database.GetDbConnection();
+            await connection.OpenAsync();
+
+            using var dbTransaction = await connection.BeginTransactionAsync();
+            try
+            {
+                // Check if schema already exists
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
+                    var param = command.CreateParameter();
+                    param.ParameterName = "@p0";
+                    param.Value = schemaName;
+                    command.Parameters.Add(param);
+
+                    var schemaExists = Convert.ToInt32(await command.ExecuteScalarAsync());
+                    if (schemaExists > 0)
+                    {
+                        _logger.LogWarning("Schema {SchemaName} already exists. Dropping and recreating.", schemaName);
+                        await CleanupSchema(schemaName, connection, dbTransaction);
+                    }
+                }
+
+                // Create new schema with proper permissions
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = $"CREATE SCHEMA [{schemaName}] AUTHORIZATION dbo";
+                    await command.ExecuteNonQueryAsync();
+                    _logger.LogInformation("Created schema {SchemaName}", schemaName);
+                }
+
+                // Grant permissions separately
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = $"GRANT SELECT, INSERT, UPDATE, DELETE, ALTER ON SCHEMA::[{schemaName}] TO dbo";
+                    await command.ExecuteNonQueryAsync();
+                    _logger.LogInformation("Granted permissions on schema {SchemaName}", schemaName);
+                }
+
+                // Get all tables from dbo schema
+                List<string> tables;
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = @"
+                        SELECT TABLE_NAME 
+                        FROM INFORMATION_SCHEMA.TABLES 
+                        WHERE TABLE_SCHEMA = 'dbo' 
+                        AND TABLE_TYPE = 'BASE TABLE'
+                        ORDER BY CASE 
+                            WHEN TABLE_NAME IN ('Companies', 'CompanyBranches', 'Departments', 'Designations') THEN 1
+                            WHEN TABLE_NAME IN ('Employees', 'EmployeeRoles', 'EmployeeBasicDetails') THEN 2
+                            ELSE 3
+                        END";
+                    using var reader = await command.ExecuteReaderAsync();
+                    tables = new List<string>();
+                    while (await reader.ReadAsync())
+                    {
+                        tables.Add(reader.GetString(0));
+                    }
+                }
+
+                //List<string> tables;
+                //using (var command = connection.CreateCommand())
+                //{
+                //    command.Transaction = dbTransaction;
+                //    command.CommandText = @"
+                //SELECT TABLE_NAME 
+                //FROM INFORMATION_SCHEMA.TABLES 
+                //WHERE TABLE_SCHEMA = 'dbo' 
+                //  AND TABLE_TYPE = 'BASE TABLE'
+                //  AND TABLE_NAME IN ('Employees', 'CompanyGroups', 'Companies', 'Currencies', 'CompanyBranches')
+                //ORDER BY CASE 
+                //    WHEN TABLE_NAME = 'Employees' THEN 1
+                //    WHEN TABLE_NAME = 'CompanyGroups' THEN 2
+                //    WHEN TABLE_NAME = 'Companies' THEN 3
+                //    WHEN TABLE_NAME = 'Currencies' THEN 4
+                //    WHEN TABLE_NAME = 'CompanyBranches' THEN 5
+                //    ELSE 6
+                //END";
+
+                //    using var reader = await command.ExecuteReaderAsync();
+                //    tables = new List<string>();
+                //    while (await reader.ReadAsync())
+                //    {
+                //        tables.Add(reader.GetString(0));
+                //    }
+                //}
+
+
+                // Create tables in new schema
+                foreach (var table in tables)
+                {
+                    Debug.WriteLine(table);
+                    try
+                    {
+                        _logger.LogInformation("Creating table {TableName} in schema {SchemaName}", table, schemaName);
+
+                        // Get table creation script from dbo schema
+                        string createTableScript;
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $@"
+                                SELECT 
+                                    CASE 
+                                        WHEN OBJECT_DEFINITION(OBJECT_ID('dbo.{table}')) IS NULL 
+                                        THEN (
+                                            SELECT 'CREATE TABLE [' + @schemaName + '].[' + @tableName + '] (' + 
+                                            CHAR(13) + CHAR(10) + 
+                                            STUFF((
+                                                SELECT CHAR(13) + CHAR(10) + '    ' + QUOTENAME(c.name) + ' ' + 
+                                                    CASE WHEN t.name IN ('varchar', 'nvarchar', 'char', 'nchar') 
+                                                        THEN t.name + '(' + 
+                                                            CASE WHEN c.max_length = -1 THEN 'MAX' 
+                                                                ELSE CAST(c.max_length AS VARCHAR) 
+                                                            END + ')'
+                                                        WHEN t.name IN ('decimal', 'numeric') 
+                                                            THEN t.name + '(' + CAST(c.precision AS VARCHAR) + ',' + CAST(c.scale AS VARCHAR) + ')'
+                                                        ELSE t.name 
+                                                    END + ' ' +
+                                                    CASE WHEN c.is_nullable = 1 THEN 'NULL' ELSE 'NOT NULL' END +
+                                                    CASE WHEN ROW_NUMBER() OVER (ORDER BY c.column_id) < COUNT(*) OVER () THEN ',' ELSE '' END
+                                                FROM sys.columns c
+                                                JOIN sys.types t ON c.user_type_id = t.user_type_id
+                                                WHERE c.object_id = OBJECT_ID('dbo.' + @tableName)
+                                                ORDER BY c.column_id
+                                                FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') +
+                                            CHAR(13) + CHAR(10) + ')'
+                                        )
+                                        ELSE OBJECT_DEFINITION(OBJECT_ID('dbo.{table}'))
+                                    END";
+
+                            var schemaParam = command.CreateParameter();
+                            schemaParam.ParameterName = "@schemaName";
+                            schemaParam.Value = schemaName;
+                            command.Parameters.Add(schemaParam);
+
+                            var tableParam = command.CreateParameter();
+                            tableParam.ParameterName = "@tableName";
+                            tableParam.Value = table;
+                            command.Parameters.Add(tableParam);
+
+                            var result = await command.ExecuteScalarAsync();
+                            createTableScript = result?.ToString();
+                        }
+
+                        if (string.IsNullOrEmpty(createTableScript))
+                        {
+                            _logger.LogWarning("Could not generate creation script for table {TableName}", table);
+                            continue;
+                        }
+
+                        // Replace schema name in the script
+                        createTableScript = createTableScript.Replace("[dbo].", $"[{schemaName}].");
+                        createTableScript = createTableScript.Replace("dbo.", $"{schemaName}.");
+
+                        // Log the script for debugging
+                        _logger.LogDebug("Generated script for table {TableName}: {Script}", table, createTableScript);
+
+                        // Execute the modified script
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = createTableScript;
+                            try
+                            {
+                                await command.ExecuteNonQueryAsync();
+                                _logger.LogInformation("Successfully created table {TableName} in schema {SchemaName}", table, schemaName);
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogError(ex, "Failed to execute script for table {TableName}. Script: {Script}", table, createTableScript);
+                                throw;
+                            }
+                        }
+
+                        // Migrate primary key and alternate key indexes and constraints
+
+
+                        await GenerateAndApplyKeyConstraintsAsync(
+                            connection,
+                            dbTransaction,
+                            table,
+                            schemaName,
+                            _logger);
+
+
+
+
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to create table {TableName} in schema {SchemaName}", table, schemaName);
+                        await CleanupSchema(schemaName, connection, dbTransaction);
+                        throw;
+                    }
+                }
+
+                // 3) NOW INSERT FOREIGN-KEY CREATION HERE, before you commit
+
+
+                _logger.LogInformation("Creating foreign key constraints in schema {SchemaName}", schemaName);
+
+                List<string> foreignKeyScripts = new();
+
+                using (var fkCommand = connection.CreateCommand())
+                {
+                    fkCommand.Transaction = dbTransaction;
+                    fkCommand.CommandText = @"
+        SELECT 
+            'ALTER TABLE [' + @NewSchema + '].[' + fkTab.name + '] ADD CONSTRAINT [' + fk.name + '] FOREIGN KEY ([' + col.name + ']) REFERENCES [' + @NewSchema + '].[' + pkTab.name + ']([' + pkCol.name + '])' 
+            AS ForeignKeyScript
+        FROM sys.foreign_keys fk
+        INNER JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
+        INNER JOIN sys.tables fkTab ON fkTab.object_id = fk.parent_object_id
+        INNER JOIN sys.columns col ON col.column_id = fkc.parent_column_id AND col.object_id = fkTab.object_id
+        INNER JOIN sys.tables pkTab ON pkTab.object_id = fkc.referenced_object_id
+        INNER JOIN sys.columns pkCol ON pkCol.column_id = fkc.referenced_column_id AND pkCol.object_id = pkTab.object_id
+        INNER JOIN sys.schemas fkSchema ON fkTab.schema_id = fkSchema.schema_id
+        WHERE fkSchema.name = 'dbo'";
+
+                    var schemaParam = fkCommand.CreateParameter();
+                    schemaParam.ParameterName = "@NewSchema";
+                    schemaParam.Value = schemaName;
+                    fkCommand.Parameters.Add(schemaParam);
+
+                    using var reader = await fkCommand.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        foreignKeyScripts.Add(reader.GetString(0));
+                    }
+                }
+
+                foreach (var fkScript in foreignKeyScripts)
+                {
+                    _logger.LogDebug("Executing foreign key script: {Script}", fkScript);
+
+                    using (var command = connection.CreateCommand())
+                    {
+                        command.Transaction = dbTransaction;
+                        command.CommandText = fkScript;
+
+                        try
+                        {
+                            await command.ExecuteNonQueryAsync();
+                            _logger.LogInformation("Successfully executed foreign key script.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Failed to apply foreign key constraint. Script: {Script}", fkScript);
+                            throw;
+                        }
+                    }
+                }
+
+
+
+                // Migrate data for specific tables
+                var tablesToMigrate = new[] { "Role", "MenuMasters", "MenuRoleMappings" };
+                foreach (var table in tablesToMigrate)
+                {
+                    try
+                    {
+                        // Get columns from both schemas
+                        List<string> sourceColumns;
+                        List<string> targetColumns;
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $@"
+                                SELECT COLUMN_NAME 
+                                FROM INFORMATION_SCHEMA.COLUMNS 
+                                WHERE TABLE_SCHEMA = 'dbo' 
+                                AND TABLE_NAME = '{table}'
+                                ORDER BY ORDINAL_POSITION";
+
+                            using var reader = await command.ExecuteReaderAsync();
+                            sourceColumns = new List<string>();
+                            while (await reader.ReadAsync())
+                            {
+                                sourceColumns.Add(reader.GetString(0));
+                            }
+                        }
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $@"
+                                SELECT COLUMN_NAME 
+                                FROM INFORMATION_SCHEMA.COLUMNS 
+                                WHERE TABLE_SCHEMA = '{schemaName}' 
+                                AND TABLE_NAME = '{table}'
+                                ORDER BY ORDINAL_POSITION";
+
+                            using var reader = await command.ExecuteReaderAsync();
+                            targetColumns = new List<string>();
+                            while (await reader.ReadAsync())
+                            {
+                                targetColumns.Add(reader.GetString(0));
+                            }
+                        }
+
+                        // Find common columns
+                        var commonColumns = sourceColumns.Intersect(targetColumns, StringComparer.OrdinalIgnoreCase).ToList();
+
+                        if (!commonColumns.Any())
+                        {
+                            _logger.LogWarning("No common columns found between source and target tables for {TableName}", table);
+                            continue;
+                        }
+
+                        // Log column differences
+                        var missingColumns = sourceColumns.Except(targetColumns, StringComparer.OrdinalIgnoreCase).ToList();
+                        if (missingColumns.Any())
+                        {
+                            _logger.LogWarning("Columns missing in target table {TableName}: {MissingColumns}",
+                                table, string.Join(", ", missingColumns));
+                        }
+
+                        var extraColumns = targetColumns.Except(sourceColumns, StringComparer.OrdinalIgnoreCase).ToList();
+                        if (extraColumns.Any())
+                        {
+                            _logger.LogWarning("Extra columns in target table {TableName}: {ExtraColumns}",
+                                table, string.Join(", ", extraColumns));
+                        }
+
+                        // Create insert script with only common columns
+                        var columnList = string.Join(", ", commonColumns.Select(c => $"[{c}]"));
+                        var insertScript = $@"
+                            INSERT INTO [{schemaName}].[{table}] ({columnList})
+                            SELECT {columnList} 
+                            FROM [dbo].[{table}]";
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = insertScript;
+                            var rowsAffected = await command.ExecuteNonQueryAsync();
+                            _logger.LogInformation("Migrated {RowCount} rows for table {TableName}", rowsAffected, table);
+                        }
+
+                        // Verify data migration
+                        int sourceCount, targetCount;
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $"SELECT COUNT(*) FROM [dbo].[{table}]";
+                            sourceCount = Convert.ToInt32(await command.ExecuteScalarAsync());
+                        }
+
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $"SELECT COUNT(*) FROM [{schemaName}].[{table}]";
+                            targetCount = Convert.ToInt32(await command.ExecuteScalarAsync());
+                        }
+
+                        if (sourceCount != targetCount)
+                        {
+                            _logger.LogWarning("Data migration count mismatch for table {TableName}. Source: {SourceCount}, Target: {TargetCount}",
+                                table, sourceCount, targetCount);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to migrate data for table {TableName} to schema {SchemaName}", table, schemaName);
+                        await CleanupSchema(schemaName, connection, dbTransaction);
+                        throw;
+                    }
+                }
+
+
+                await dbTransaction.CommitAsync();
+                _logger.LogInformation("Successfully created and migrated schema {SchemaName}", schemaName);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await dbTransaction.RollbackAsync();
+                _logger.LogError(ex, "Failed to create and migrate schema {SchemaName}", schemaName);
+                throw new Exception($"Failed to create and migrate schema {schemaName}: {ex.Message}", ex);
+            }
+            finally
+            {
+                await connection.CloseAsync();
+            }
+        }
+
+
+
+
+
+
+
+
+
+        private async Task CleanupSchema(string schemaName, System.Data.Common.DbConnection connection, System.Data.Common.DbTransaction transaction)
+        {
+            try
+            {
+
+                var dropConstraintsSql = @"
+            SELECT 
+                'ALTER TABLE [' + OBJECT_SCHEMA_NAME(parent_object_id) + '].[' + OBJECT_NAME(parent_object_id) + '] DROP CONSTRAINT [' + name + ']' AS DropStatement
+            FROM sys.foreign_keys
+            WHERE OBJECT_SCHEMA_NAME(parent_object_id) = @SchemaName OR OBJECT_SCHEMA_NAME(referenced_object_id) = @SchemaName";
+
+                var dropStatements = new List<string>();
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = transaction;
+                    command.CommandText = dropConstraintsSql;
+
+                    var schemaParam = command.CreateParameter();
+                    schemaParam.ParameterName = "@SchemaName";
+                    schemaParam.Value = schemaName;
+                    command.Parameters.Add(schemaParam);
+
+                    using var reader = await command.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        dropStatements.Add(reader.GetString(0));
+                    }
+                }
+
+                foreach (var stmt in dropStatements)
+                {
+                    using var dropCommand = connection.CreateCommand();
+                    dropCommand.Transaction = transaction;
+                    dropCommand.CommandText = stmt;
+                    await dropCommand.ExecuteNonQueryAsync();
+                }
+
+                // Step 2: Drop all tables in the schema
+                var tables = new List<string>();
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = transaction;
+                    command.CommandText = $"SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = @SchemaName";
+
+                    var schemaParam = command.CreateParameter();
+                    schemaParam.ParameterName = "@SchemaName";
+                    schemaParam.Value = schemaName;
+                    command.Parameters.Add(schemaParam);
+
+                    using var reader = await command.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        tables.Add(reader.GetString(0));
+                    }
+                }
+
+                foreach (var table in tables)
+                {
+                    using var dropTableCommand = connection.CreateCommand();
+                    dropTableCommand.Transaction = transaction;
+                    dropTableCommand.CommandText = $"DROP TABLE [{schemaName}].[{table}]";
+                    await dropTableCommand.ExecuteNonQueryAsync();
+                }
+
+                // Step 3: Drop the schema
+                using (var dropSchemaCommand = connection.CreateCommand())
+                {
+                    dropSchemaCommand.Transaction = transaction;
+                    dropSchemaCommand.CommandText = $"DROP SCHEMA [{schemaName}]";
+                    await dropSchemaCommand.ExecuteNonQueryAsync();
+                }
+
+
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cleanup schema {SchemaName}", schemaName);
+                throw;
+            }
+        }
+
+
+
+
+        public async Task<bool> SynchronizeAllSchemas()
+        {
+            _logger.LogInformation("Starting synchronization of all schemas");
+
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // Get all schemas except dbo
+                var schemas = await _SD_NemoDbContext.Set<string>()
+                    .FromSqlRaw("SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME != 'dbo'")
+                    .ToListAsync();
+
+                // Get all tables from dbo schema
+                var dboTables = await _SD_NemoDbContext.Set<string>()
+                    .FromSqlRaw("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo'")
+                    .ToListAsync();
+
+                foreach (var schema in schemas)
+                {
+                    _logger.LogInformation("Synchronizing schema: {SchemaName}", schema);
+
+                    // Get existing tables in the schema
+                    var existingTables = await _SD_NemoDbContext.Set<string>()
+                        .FromSqlRaw($"SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '{schema}'")
+                        .ToListAsync();
+
+                    // Create missing tables
+                    foreach (var table in dboTables)
+                    {
+                        try
+                        {
+                            if (!existingTables.Contains(table))
+                            {
+                                _logger.LogInformation("Creating missing table {TableName} in schema {SchemaName}", table, schema);
+
+                                // Get table creation script from dbo schema
+                                var createTableScript = await _SD_NemoDbContext.Set<string>()
+                                    .FromSqlRaw($@"SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.{table}'))")
+                                    .FirstOrDefaultAsync();
+
+                                if (createTableScript != null)
+                                {
+                                    // Replace schema name in the script
+                                    createTableScript = createTableScript.Replace("[dbo].", $"[{schema}].");
+                                    createTableScript = createTableScript.Replace("dbo.", $"{schema}.");
+
+                                    // Execute the modified script
+                                    await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(createTableScript);
+
+                                    // Migrate indexes and constraints
+                                    // await MigrateIndexesAndConstraints(schema, table, _SD_NemoDbContext.Database.GetDbConnection(), null);
+                                }
+                            }
+                            else
+                            {
+                                _logger.LogInformation("Updating structure of table {TableName} in schema {SchemaName}", table, schema);
+
+                                // Compare and update table structure
+                                var dboColumns = await _SD_NemoDbContext.Set<string>()
+                                    .FromSqlRaw($"SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = '{table}'")
+                                    .ToListAsync();
+
+                                var schemaColumns = await _SD_NemoDbContext.Set<string>()
+                                    .FromSqlRaw($"SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{schema}' AND TABLE_NAME = '{table}'")
+                                    .ToListAsync();
+
+                                // Add missing columns
+                                foreach (var column in dboColumns)
+                                {
+                                    if (!schemaColumns.Contains(column))
+                                    {
+                                        _logger.LogInformation("Adding missing column {ColumnName} to table {TableName} in schema {SchemaName}",
+                                            column, table, schema);
+
+                                        var columnDefinition = await _SD_NemoDbContext.Set<string>()
+                                            .FromSqlRaw($@"SELECT 
+                                                'ALTER TABLE [{schema}].[{table}] ADD ' + 
+                                                QUOTENAME(COLUMN_NAME) + ' ' + 
+                                                DATA_TYPE + 
+                                                CASE 
+                                                    WHEN CHARACTER_MAXIMUM_LENGTH IS NOT NULL 
+                                                    THEN '(' + CAST(CHARACTER_MAXIMUM_LENGTH AS VARCHAR) + ')' 
+                                                    ELSE '' 
+                                                END + 
+                                                CASE WHEN IS_NULLABLE = 'NO' THEN ' NOT NULL' ELSE ' NULL' END
+                                            FROM INFORMATION_SCHEMA.COLUMNS 
+                                            WHERE TABLE_SCHEMA = 'dbo' 
+                                            AND TABLE_NAME = '{table}' 
+                                            AND COLUMN_NAME = '{column}'")
+                                            .FirstOrDefaultAsync();
+
+                                        if (columnDefinition != null)
+                                        {
+                                            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(columnDefinition);
+                                        }
+                                    }
+                                }
+
+                                // Update indexes and constraints
+                                // await MigrateIndexesAndConstraints(schema, table, _SD_NemoDbContext.Database.GetDbConnection(), null);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Failed to synchronize table {TableName} in schema {SchemaName}", table, schema);
+                            throw;
+                        }
+                    }
+                }
+
+                await transaction.CommitAsync();
+                _logger.LogInformation("Successfully synchronized all schemas");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Failed to synchronize schemas");
+                throw new Exception("Failed to synchronize schemas", ex);
+            }
+        }
+
+
+
+
+
+        private async Task GenerateAndApplyKeyConstraintsAsync(
+    DbConnection connection,
+    DbTransaction dbTransaction,
+    string table,
+    string schemaName,
+    ILogger _logger)
+        {
+            var constraintScripts = new List<string>();
+
+            // Common logic for PK and AK constraints
+            var constraintQuery = @"
+    SELECT 
+        'ALTER TABLE [' + @SchemaName + '].[' + t.name + '] ADD CONSTRAINT [' + i.name + ']' +
+        CASE 
+            WHEN i.is_primary_key = 1 THEN ' PRIMARY KEY'
+            WHEN i.is_unique = 1 THEN ' UNIQUE'
+            ELSE ''
+        END +
+        CASE i.type
+            WHEN 1 THEN ' CLUSTERED'
+            WHEN 2 THEN ' NONCLUSTERED'
+            ELSE ''
+        END +
+        ' (' +
+        STUFF((
+            SELECT ', [' + c.name + ']'
+            FROM sys.index_columns ic
+            INNER JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+            WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id
+            ORDER BY ic.key_ordinal
+            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') +
+        ');' AS ConstraintScript
+    FROM sys.tables t
+    INNER JOIN sys.schemas s ON t.schema_id = s.schema_id
+    INNER JOIN sys.indexes i ON t.object_id = i.object_id
+    WHERE 
+        (i.is_primary_key = 1 OR i.is_unique = 1)
+        AND s.name = 'dbo'
+        AND t.name = @TableName;";
+
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.Transaction = dbTransaction;
+                cmd.CommandText = constraintQuery;
+
+                var schemaParam = cmd.CreateParameter();
+                schemaParam.ParameterName = "@SchemaName";
+                schemaParam.Value = schemaName;
+                cmd.Parameters.Add(schemaParam);
+
+                var tableParam = cmd.CreateParameter();
+                tableParam.ParameterName = "@TableName";
+                tableParam.Value = table;
+                cmd.Parameters.Add(tableParam);
+
+                using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    constraintScripts.Add(reader.GetString(0));
+                }
+            }
+
+            if (constraintScripts.Count == 0)
+            {
+                _logger.LogWarning("No PK or AK scripts found for table {TableName}", table);
+                return;
+            }
+
+            foreach (var script in constraintScripts)
+            {
+                _logger.LogDebug("Executing constraint script for {TableName}: {Script}", table, script);
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = script;
+                    try
+                    {
+                        await command.ExecuteNonQueryAsync();
+                        _logger.LogInformation("Constraint applied for table {TableName}", table);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to apply constraint for table {TableName}. Script: {Script}", table, script);
+                        throw;
+                    }
+                }
+            }
+        }
+
+
+
 
 
     }

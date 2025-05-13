@@ -29,9 +29,15 @@ namespace SD.Nemo.BAL.Service
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
         {
             var employee = _mapper.Map<Employee>(userForRegistration);
+            var schemaName = employee.TenantSchema;
 
-            var Role = await _accountService_DL.RoleByAdmin("Admin", employee.TenantSchema);
-            var result = await _accountService_DL.Register(employee, userForRegistration.Password , employee.TenantSchema);
+            // Add prefix to avoid conflicts
+            schemaName = $"tenant_{schemaName}";
+
+
+            var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
+
+            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
             if (Role != null)
             {
@@ -40,11 +46,11 @@ namespace SD.Nemo.BAL.Service
                 {
                     Email = employee.Email,
                     RoleID = Role.RoleID,
-                    
+
                 };
 
                 var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-                await _accountService_DL.CreateEmployeeRole(employeeRole , employee.TenantSchema);
+                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
             }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
@@ -146,7 +152,7 @@ namespace SD.Nemo.BAL.Service
         //    if(employeeBasicData == null)
         //    {
         //        var CompanyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
-               
+
         //    }
 
         //    var token = GenerateToken(employee);
