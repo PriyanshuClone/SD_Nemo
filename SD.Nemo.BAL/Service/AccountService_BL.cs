@@ -32,8 +32,7 @@ namespace SD.Nemo.BAL.Service
             var schemaName = employee.TenantSchema;
 
             // Add prefix to avoid conflicts
-            schemaName = $"tenant_{schemaName}";
-
+            //schemaName = $"tenant_{schemaName}";
 
             var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
 
