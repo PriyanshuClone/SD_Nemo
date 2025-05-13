@@ -15,6 +15,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Role> RoleByAdmin(string value, string schema);
         Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema);
 
+        Task<bool> CreateAndMigrateSchema(string schemaName);
+        Task<bool> SynchronizeAllSchemas();
+
         Task<Employee> getEmployeeByEmailAsync(string email);
         Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email);
         Task<Company?> getCompanyGroupData(string Email);
