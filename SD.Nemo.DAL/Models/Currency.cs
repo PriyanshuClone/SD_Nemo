@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class Currency
+    public class Currency : BaseClass
     {
 
         [Key]
