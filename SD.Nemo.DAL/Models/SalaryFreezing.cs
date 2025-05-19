@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class SalaryFreezing
+    public class SalaryFreezing : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

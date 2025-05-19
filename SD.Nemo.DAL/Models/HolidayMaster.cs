@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class HolidayMaster
+    public class HolidayMaster : BaseClass 
     {
         [Key] 
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

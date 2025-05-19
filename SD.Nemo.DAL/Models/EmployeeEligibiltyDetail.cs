@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class EmployeeEligibiltyDetail
+    public class EmployeeEligibiltyDetail : BaseClass
     {
 
         [Key]

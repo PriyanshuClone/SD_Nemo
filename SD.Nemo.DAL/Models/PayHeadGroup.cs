@@ -10,7 +10,7 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class PayHeadGroup
+    public class PayHeadGroup : BaseClass 
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

@@ -10,7 +10,7 @@ using Org.BouncyCastle.Utilities;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class BonusParameter
+    public class BonusParameter : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

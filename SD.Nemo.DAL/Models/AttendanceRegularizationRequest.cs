@@ -9,7 +9,7 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class AttendanceRegularizationRequest
+    public class AttendanceRegularizationRequest : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

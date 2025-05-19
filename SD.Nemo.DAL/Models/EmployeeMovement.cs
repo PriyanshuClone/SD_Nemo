@@ -10,7 +10,7 @@ using System.Text.Json.Serialization;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class EmployeeMovement
+    public class EmployeeMovement : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

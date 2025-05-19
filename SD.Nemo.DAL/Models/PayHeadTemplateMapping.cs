@@ -10,7 +10,7 @@ using SD.Nemo.DAL.Migrations;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class PayHeadTemplateMapping
+    public class PayHeadTemplateMapping : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
