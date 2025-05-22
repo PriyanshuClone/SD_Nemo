@@ -180,6 +180,13 @@ namespace SD.Nemo.BAL.Service
                         {
                             const string revertRemark = "Unpaid";
                             await _Salary_DL.UpdateColumnLoanDue(loanDue.EmployeeLoanDueId, revertRemark);
+
+                            if (updatedBalance != 0)
+                            {
+                                var LoanStatus = "Open";
+                                await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
+
+                            }
                         }
                     }
 
@@ -571,6 +578,12 @@ namespace SD.Nemo.BAL.Service
                     foreach (var due in loanDetails.EmployeeLoanDues)
                     {
                         await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, "Unpaid");
+                        if (revertBalance != 0)
+                        {
+                            var LoanStatus = "Open";
+                            await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
+
+                        }
                     }
                 }
 
