@@ -672,17 +672,18 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     fkCommand.Transaction = dbTransaction;
                     fkCommand.CommandText = @"
-        SELECT 
-            'ALTER TABLE [' + @NewSchema + '].[' + fkTab.name + '] ADD CONSTRAINT [' + fk.name + '] FOREIGN KEY ([' + col.name + ']) REFERENCES [' + @NewSchema + '].[' + pkTab.name + ']([' + pkCol.name + '])' 
-            AS ForeignKeyScript
-        FROM sys.foreign_keys fk
-        INNER JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
-        INNER JOIN sys.tables fkTab ON fkTab.object_id = fk.parent_object_id
-        INNER JOIN sys.columns col ON col.column_id = fkc.parent_column_id AND col.object_id = fkTab.object_id
-        INNER JOIN sys.tables pkTab ON pkTab.object_id = fkc.referenced_object_id
-        INNER JOIN sys.columns pkCol ON pkCol.column_id = fkc.referenced_column_id AND pkCol.object_id = pkTab.object_id
-        INNER JOIN sys.schemas fkSchema ON fkTab.schema_id = fkSchema.schema_id
-        WHERE fkSchema.name = 'dbo'";
+SELECT 
+    'ALTER TABLE [' + @NewSchema + '].[' + fkTab.name + '] ADD CONSTRAINT [' + fk.name + '] FOREIGN KEY ([' + col.name + ']) REFERENCES [' + @NewSchema + '].[' + pkTab.name + ']([' + pkCol.name + '])' +
+    CASE WHEN fk.delete_referential_action_desc = 'CASCADE' THEN ' ON DELETE CASCADE' ELSE '' END
+    AS ForeignKeyScript
+FROM sys.foreign_keys fk
+INNER JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
+INNER JOIN sys.tables fkTab ON fkTab.object_id = fk.parent_object_id
+INNER JOIN sys.columns col ON col.column_id = fkc.parent_column_id AND col.object_id = fkTab.object_id
+INNER JOIN sys.tables pkTab ON pkTab.object_id = fkc.referenced_object_id
+INNER JOIN sys.columns pkCol ON pkCol.column_id = fkc.referenced_column_id AND pkCol.object_id = pkTab.object_id
+INNER JOIN sys.schemas fkSchema ON fkTab.schema_id = fkSchema.schema_id
+WHERE fkSchema.name = 'dbo'"; // Use only base schema
 
                     var schemaParam = fkCommand.CreateParameter();
                     schemaParam.ParameterName = "@NewSchema";
@@ -717,6 +718,63 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
+
+
+
+
+                //        _logger.LogInformation("Creating foreign key constraints in schema {SchemaName}", schemaName);
+
+                //        List<string> foreignKeyScripts = new();
+
+                //        using (var fkCommand = connection.CreateCommand())
+                //        {
+                //            fkCommand.Transaction = dbTransaction;
+                //            fkCommand.CommandText = @"
+                //SELECT 
+                //    'ALTER TABLE [' + @NewSchema + '].[' + fkTab.name + '] ADD CONSTRAINT [' + fk.name + '] FOREIGN KEY ([' + col.name + ']) REFERENCES [' + @NewSchema + '].[' + pkTab.name + ']([' + pkCol.name + '])' 
+                //    AS ForeignKeyScript
+                //FROM sys.foreign_keys fk
+                //INNER JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
+                //INNER JOIN sys.tables fkTab ON fkTab.object_id = fk.parent_object_id
+                //INNER JOIN sys.columns col ON col.column_id = fkc.parent_column_id AND col.object_id = fkTab.object_id
+                //INNER JOIN sys.tables pkTab ON pkTab.object_id = fkc.referenced_object_id
+                //INNER JOIN sys.columns pkCol ON pkCol.column_id = fkc.referenced_column_id AND pkCol.object_id = pkTab.object_id
+                //INNER JOIN sys.schemas fkSchema ON fkTab.schema_id = fkSchema.schema_id
+                //WHERE fkSchema.name = 'dbo'";
+
+                //            var schemaParam = fkCommand.CreateParameter();
+                //            schemaParam.ParameterName = "@NewSchema";
+                //            schemaParam.Value = schemaName;
+                //            fkCommand.Parameters.Add(schemaParam);
+
+                //            using var reader = await fkCommand.ExecuteReaderAsync();
+                //            while (await reader.ReadAsync())
+                //            {
+                //                foreignKeyScripts.Add(reader.GetString(0));
+                //            }
+                //        }
+
+                //        foreach (var fkScript in foreignKeyScripts)
+                //        {
+                //            _logger.LogDebug("Executing foreign key script: {Script}", fkScript);
+
+                //            using (var command = connection.CreateCommand())
+                //            {
+                //                command.Transaction = dbTransaction;
+                //                command.CommandText = fkScript;
+
+                //                try
+                //                {
+                //                    await command.ExecuteNonQueryAsync();
+                //                    _logger.LogInformation("Successfully executed foreign key script.");
+                //                }
+                //                catch (Exception ex)
+                //                {
+                //                    _logger.LogError(ex, "Failed to apply foreign key constraint. Script: {Script}", fkScript);
+                //                    throw;
+                //                }
+                //            }
+                //        }
 
 
 
