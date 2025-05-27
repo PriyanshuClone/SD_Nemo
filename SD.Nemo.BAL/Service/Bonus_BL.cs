@@ -604,5 +604,16 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+        // Bonus Report -----------------------------------------------------
+
+        public List<DepartmentBonusReportDto> GetDepartmentBonusReport()
+        {
+            return _Bonus_DL.GetDepartmentBonusReport();
+        }
+
+
+
     }
 }

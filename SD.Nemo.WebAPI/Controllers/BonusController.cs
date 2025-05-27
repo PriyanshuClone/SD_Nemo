@@ -322,6 +322,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        // Bonus Reprt ---------------------------------------------------------------------------
+
+        [HttpGet("DepartmentBonusReport")]
+        public IActionResult GetDepartmentBonusReport()
+        {
+            var result = _bonus_BL.GetDepartmentBonusReport();
+            if (result == null || !result.Any())
+                return NotFound("No bonus data found.");
+
+            return Ok(result);
+        }
+
+
+
 
 
 
