@@ -71,5 +71,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteBonusFreezing(Guid bonuFreezingID);
 
 
+        List<DepartmentBonusReportDto> GetDepartmentBonusReport();
     }
 }

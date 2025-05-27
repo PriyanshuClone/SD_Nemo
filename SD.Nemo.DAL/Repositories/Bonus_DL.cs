@@ -727,6 +727,31 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        // Bonus Report -----------------------------------------------
+
+        public List<DepartmentBonusReportDto> GetDepartmentBonusReport()
+        {
+            var data = _SD_NemoDbContext.BonusCalculations
+                .Include(b => b.EmployeeEligibiltyDetail)
+                    .ThenInclude(e => e.EmployeeBasicDetail)
+                        .ThenInclude(emp => emp.Department) // Assuming navigation exists
+                .Where(b => b.Status == 1) // Optional filter
+                .ToList();
+
+            var grouped = data
+                .GroupBy(b => b.EmployeeEligibiltyDetail.EmployeeBasicDetail.Department.DepartmentName)
+                .Select(g => new DepartmentBonusReportDto
+                {
+                    DepartmentName = g.Key,
+                    EmployeeCount = g.Select(x => x.EmployeeEligibiltyDetail.EmployeeId).Distinct().Count(),
+                    TotalBonusValue = g.Sum(x => x.BonusCalculationValue ?? 0)
+                })
+                .ToList();
+
+            return grouped;
+        }
+
+
 
     }
 }

@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -71,6 +72,8 @@ namespace SD.Nemo.BAL.IService
         Task<BonusRuleResponse> BonusFreezingUpdate(BonusFreezingDto UserForBonusParameterDtoDto);
 
         Task<bool> DeleteBonusFreezing(Guid bonuFreezingID);
+
+        List<DepartmentBonusReportDto> GetDepartmentBonusReport();
 
 
     }
