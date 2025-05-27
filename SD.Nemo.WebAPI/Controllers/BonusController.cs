@@ -261,6 +261,63 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpPost("CreateBonusFreezing")]
+        public async Task<IActionResult> CreateBonusFreezing([FromBody] BonusFreezingDto obj_BonusFreezingDto)
+        {
+            if (obj_BonusFreezingDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _bonus_BL.CreateBonusFreezing(obj_BonusFreezingDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new BonusRuleResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("BonusFreezingList")]
+        public List<BonusFreezingDto> BonusFreezingList()
+        {
+            return _bonus_BL.BonusFreezingList();
+        }
+
+        [HttpGet("BonusFreezingById")]
+
+        public async Task<ActionResult<BonusFreezingDto>> BonusFreezingById(Guid bonuFreezingID)
+        {
+            var bonus = await _bonus_BL.BonusFreezingById(bonuFreezingID);
+            if (bonus == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (bonus);
+        }
+
+
+        [HttpPut("BonusFreezingUpdate")]
+        public async Task<ActionResult> BonusFreezingUpdate([FromBody] BonusFreezingDto bonusFreezingDto)
+        {
+            if (bonusFreezingDto.BonusFreezingId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _bonus_BL.BonusFreezingUpdate(bonusFreezingDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteBonusFreezing")]
+        public async Task<bool> DeleteBonusFreezing(Guid bonuFreezingID)
+        {
+            var bonusToDelet = await _bonus_BL.DeleteBonusFreezing(bonuFreezingID);
+
+            return bonusToDelet;
+
+        }
 
 
 

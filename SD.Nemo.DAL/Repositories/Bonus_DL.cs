@@ -58,7 +58,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-       
+
 
 
 
@@ -553,7 +553,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-      
+
 
         public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month)
         {
@@ -604,11 +604,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
         {
-           
+
             return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
                 .AsNoTracking()
                   .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
-              
+
                .ToList();
 
 
@@ -629,7 +629,7 @@ namespace SD.Nemo.DAL.Repositories
 
             // Query the database
             var salaries = await _SD_NemoDbContext.Salaries
-                .Include(s => s.CompanyBranch).ThenInclude(ba =>ba.BranchAddressDetails)
+                .Include(s => s.CompanyBranch).ThenInclude(ba => ba.BranchAddressDetails)
                 .Include(s => s.EmployeeBasicDetail)
 
                 .Include(s => s.SalaryDetails)
@@ -678,6 +678,54 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.BonusCalculations.AddAsync(bonusCalculation);
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+
+
+
+
+        //BonusFreezing -------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+        public async Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusFreezing)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(bonusFreezing);
+            _SD_NemoDbContext.SaveChanges();
+            return bonusFreezing;
+        }
+
+        public List<BonusFreezing> BonusFreezingList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.BonusFreezings
+                .ToList();
+        }
+
+        public async Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID)
+        {
+
+            var bonus = await _SD_NemoDbContext.BonusFreezings
+                               .FirstOrDefaultAsync(x => x.BonusFreezingId == bonuFreezingID);
+            return bonus;
+
+        }
+        public async Task<BonusFreezing> BonusFreezingUpdate(BonusFreezing bonusFreezing)
+        {
+            _SD_NemoDbContext.Entry(bonusFreezing).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return bonusFreezing;
+        }
+
+        public async Task<bool> DeleteBonusFreezing(Guid bonuFreezingID)
+        {
+            var bonusToDelet = await _SD_NemoDbContext.BonusFreezings.FirstOrDefaultAsync(x => x.BonusFreezingId == bonuFreezingID);
+            var result = _SD_NemoDbContext.BonusFreezings.Remove(bonusToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
 
 
     }
