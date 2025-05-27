@@ -34,5 +34,8 @@ namespace SD.Nemo.DAL.Models
 
         public int Status { get; set; }
 
+
+        public virtual ICollection<BonusCalculation> BonusCalculations { get; set; }
+
     }
 }

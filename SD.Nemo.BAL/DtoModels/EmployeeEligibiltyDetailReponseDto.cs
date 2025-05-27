@@ -22,10 +22,10 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid BonusRuleId { get; set; }
         public Guid UtilityFinancialYearId { get; set; }
-        public UtilityFinancialYear utilityFinancialYear { get; set; }
 
         public int Status { get; set; }
 
+        public decimal TotalBonusCalculationValue { get; set; }
 
     }
 }

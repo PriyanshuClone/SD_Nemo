@@ -26,7 +26,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeEligibiltyDetail> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetail bonusRuleRate);
-        List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList();
+        List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList(Guid BranchID, Guid FinancialYearID);
+        Task<List<BonusCalculation>> BonusCalculationDetailOFEmployee(Guid employeeEligibilityDetailId);
+
         Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
 
         Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetail bonusRuleRate);

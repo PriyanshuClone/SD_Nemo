@@ -78,11 +78,28 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList()
+        public List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList(Guid branchId, Guid financialYearId)
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeEligibiltyDetails.Include(B => B.EmployeeBasicDetail).Include(F=>F.utilityFinancialYear)
+            return _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(e => e.utilityFinancialYear)
+                .Include(e => e.EmployeeBasicDetail) // Only if needed
+                .Include(e => e.BonusCalculations) // Navigation property required
+                .Where(e => e.utilityFinancialYear.UtilityFinancialYearId == financialYearId &&
+                            e.EmployeeBasicDetail.CompanyBranchId == branchId)
                 .ToList();
+        }
+
+
+
+
+        public async Task<List<BonusCalculation>> BonusCalculationDetailOFEmployee(Guid employeeEligibilityDetailId)
+        {
+            return await _SD_NemoDbContext.BonusCalculations
+                .Where(b => b.EmployeeEligibiltyDetailId == employeeEligibilityDetailId)
+                .OrderBy(b => b.Month.Value.Year)
+                .ThenBy(b => b.Month.Value.Month)
+                .ToListAsync();
         }
 
         public async Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
