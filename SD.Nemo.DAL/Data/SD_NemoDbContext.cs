@@ -143,6 +143,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
         public DbSet<AnnualComponents> AnnualComponents { get; set; }
         public DbSet<EmployeeLoanRequest> employeeLoanRequests { get; set; }
+        public DbSet<BonusFreezing> BonusFreezings { get; set; }
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -328,38 +330,39 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<MenuRoleMapping>().ToTable("MenuRoleMappings", __currentSchema);
             builder.Entity<MenuRoleMapping>().HasData(MenuRoledata.MenuRoleMappings);
 
-            builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", "dbo");
-            builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", "dbo");
-            builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", "dbo");
-            builder.Entity<EmployeeFamilyIdentificationProof>().ToTable("EmployeeFamilyIdentificationProofs", "dbo");
-            builder.Entity<PfPreviousEmployeeDetail>().ToTable("PfPreviousEmployeeDetails", "dbo");
-            builder.Entity<AttendenceSource>().ToTable("AttendenceSources", "dbo");
-            builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", "dbo");
-            builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", "dbo");
-            builder.Entity<ReimburshmentLimits>().ToTable("ReimburshmentLimits", "dbo");
-            builder.Entity<TblAttendenceModuleSetup>().ToTable("AttendenceModuleSetups", "dbo");
-            builder.Entity<Weeklyoff>().ToTable("Weeklyoffs", "dbo");
-            builder.Entity<TblLeaveTypeMaster>().ToTable("LeaveTypeMasters", "dbo");
-            builder.Entity<TblLeaveSettingMaster>().ToTable("LeaveSettingMasters", "dbo");
+            builder.Entity<PayHeadSlab>().ToTable("PayHeadSlabs", __currentSchema);
+            builder.Entity<PayHeadSlabMapping>().ToTable("PayHeadSlabMappings", __currentSchema);
+            builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", __currentSchema);
+            builder.Entity<EmployeeFamilyIdentificationProof>().ToTable("EmployeeFamilyIdentificationProofs", __currentSchema);
+            builder.Entity<PfPreviousEmployeeDetail>().ToTable("PfPreviousEmployeeDetails", __currentSchema);
+            builder.Entity<AttendenceSource>().ToTable("AttendenceSources", __currentSchema);
+            builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", __currentSchema);
+            builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", __currentSchema);
+            builder.Entity<ReimburshmentLimits>().ToTable("ReimburshmentLimits", __currentSchema);
+            builder.Entity<TblAttendenceModuleSetup>().ToTable("AttendenceModuleSetups", __currentSchema);
+            builder.Entity<Weeklyoff>().ToTable("Weeklyoffs", __currentSchema);
+            builder.Entity<TblLeaveTypeMaster>().ToTable("LeaveTypeMasters", __currentSchema);
+            builder.Entity<TblLeaveSettingMaster>().ToTable("LeaveSettingMasters", __currentSchema);
          
 
-            builder.Entity<ReimbursementRequest>().ToTable("ReimbursementRequests", "dbo");
-            builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", "dbo");
-            builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", "dbo");
-            builder.Entity<BranchAddressDetail>().ToTable("BranchAddressDetails", "dbo");
-            builder.Entity<BonusParameter>().ToTable("BonusParameters", "dbo");
-            builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", "dbo");
-            builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", "dbo");
-            builder.Entity<BonusCalculation>().ToTable("BonusCalculations", "dbo");
-            builder.Entity<BankMaster>().ToTable("BankMasters", "dbo");
-            builder.Entity<AnnualComponents>().ToTable("AnnualComponents", "dbo");
+            builder.Entity<ReimbursementRequest>().ToTable("ReimbursementRequests", __currentSchema);
+            builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", __currentSchema);
+            builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", __currentSchema);
+            builder.Entity<BranchAddressDetail>().ToTable("BranchAddressDetails", __currentSchema);
+            builder.Entity<BonusParameter>().ToTable("BonusParameters", __currentSchema);
+            builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", __currentSchema);
+            builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", __currentSchema);
+            builder.Entity<BonusCalculation>().ToTable("BonusCalculations", __currentSchema);
+            builder.Entity<BankMaster>().ToTable("BankMasters", __currentSchema);
+            builder.Entity<AnnualComponents>().ToTable("AnnualComponents", __currentSchema);
 
-            builder.Entity<LeaveApply>().ToTable("LeaveApplys", "dbo");
+            builder.Entity<LeaveApply>().ToTable("LeaveApplys", __currentSchema);
 
-            builder.Entity<EmployeeleaveDetail>().ToTable("EmployeeleaveDetails", "dbo");
+            builder.Entity<EmployeeleaveDetail>().ToTable("EmployeeleaveDetails", __currentSchema);
 
 
-            builder.Entity<EmployeeLoanRequest>().ToTable("EmployeeLoanRequests", "dbo");
+            builder.Entity<EmployeeLoanRequest>().ToTable("EmployeeLoanRequests", __currentSchema);
+            builder.Entity<BonusFreezing>().ToTable("BonusFreezings", __currentSchema);
 
 
 

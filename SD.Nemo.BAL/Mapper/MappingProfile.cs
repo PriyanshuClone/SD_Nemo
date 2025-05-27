@@ -627,12 +627,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeEligibiltyDetailDto, EmployeeEligibiltyDetail>();
             CreateMap<EmployeeEligibiltyDetail, EmployeeEligibiltyDetailReponseDto>();
 
+            CreateMap<BonusFreezingDto, BonusFreezing>();
+            CreateMap<BonusFreezing, BonusFreezingDto>();
 
 
             CreateMap<EmployeeDetailsResponseModelDto, EmployeeBonusEligibiltyRequestDto>();
             CreateMap<FixedSalaryResponseModelDto, FixedSalaryResponseDto>();
 
             CreateMap<BonusCalculationDto, BonusCalculation>();
+            CreateMap<BonusCalculation, BonusCalculationDto>();
 
 
             CreateMap<FixedSalaryResponseModelDto, TDSSalaryResponseDto>();
