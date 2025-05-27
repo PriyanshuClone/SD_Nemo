@@ -28,7 +28,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<BonusRuleResponse> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetailDto UserForEmployeeEligibiltyDetailDto);
 
-        List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList();
+        List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList(Guid BranchID, Guid FinancialYearID);
+        Task<List<BonusCalculationDto>> BonusCalculationDetailOFEmployee(Guid employeeEligibilityDetailId);
 
         Task<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
 
