@@ -93,7 +93,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("BonusEmployeeEligibiltyList")]
         public List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList(Guid BranchID, Guid FinancialYearID)
         {
-            return _bonus_BL.BonusEmployeeEligibiltyList(BranchID , FinancialYearID);
+            return _bonus_BL.BonusEmployeeEligibiltyList(BranchID, FinancialYearID);
         }
 
 
@@ -255,6 +255,16 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
         //------------------------- important code  end----------------------------------------------------------------
+
+        //-------------------------Bonus Freezing ---------------------------------------------------------------------
+
+
+
+
+
+
+
+
 
 
 
