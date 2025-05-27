@@ -81,6 +81,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList(Guid branchId, Guid financialYearId)
         {
             return _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .AsNoTracking()
                 .Include(e => e.EmployeeBasicDetail)
                 .Include(e => e.utilityFinancialYear)
                 .Include(e => e.EmployeeBasicDetail) // Only if needed
