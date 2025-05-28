@@ -35,6 +35,7 @@ namespace SD.Nemo.DAL.Models
         public string Timezone { get; set; }
 
         public bool AdjustForDST { get; set; }
+      
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

@@ -730,7 +730,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
+   public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
     Guid? BranchID,
     Guid? DepartmetId,
     Guid? DesignationID,
@@ -806,6 +806,14 @@ namespace SD.Nemo.DAL.Repositories
                         Status = b.Status,
                     }).ToList(),
 
+
+                    EmployeePfDetails = e.EmployeePfDetails.Select(c => new EmployeePfDetail
+                    {
+                        EmployeeContributionCalculate = c.EmployeeContributionCalculate,
+                        EmployerContributionCalculate = c.EmployerContributionCalculate,
+                        PfCalculationOn  = c.PfCalculationOn
+
+                    }).ToList(),
                     // Employee Loan Payments and related entities (filter dues by AttendanceMonth and Year)
                     EmployeeLoanPayments = e.EmployeeLoanPayments
                         .Select(lp => new EmployeeLoanPayment
