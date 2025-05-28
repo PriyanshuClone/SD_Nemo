@@ -44,6 +44,7 @@ namespace SD.Nemo.BAL.DtoModels
         
         public ICollection<SalaryLoanPaymentFieldDto> SalaryLoanPaymentFieldDtos { get; set; }
 
+        //pfdetails
         public ICollection<EmployeePfDetail> EmployeePfDetails { get; set; }
 
 
