@@ -26,6 +26,7 @@ namespace SD.Nemo.BAL.DtoModels
 
 
 
+
         // Employee Ctc
 
         public ICollection<SalaryEmployeeCtcFieldDto> SalaryEmployeeCtcFieldDtos { get; set; }
@@ -42,6 +43,9 @@ namespace SD.Nemo.BAL.DtoModels
         //EmployeeLoanPayment
         
         public ICollection<SalaryLoanPaymentFieldDto> SalaryLoanPaymentFieldDtos { get; set; }
+
+        public ICollection<EmployeePfDetail> EmployeePfDetails { get; set; }
+
 
     }
 }

@@ -809,6 +809,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     EmployeePfDetails = e.EmployeePfDetails.Select(c => new EmployeePfDetail
                     {
+                        Id = c.Id,
                         EmployeeContributionCalculate = c.EmployeeContributionCalculate,
                         EmployerContributionCalculate = c.EmployerContributionCalculate,
                         PfCalculationOn  = c.PfCalculationOn
