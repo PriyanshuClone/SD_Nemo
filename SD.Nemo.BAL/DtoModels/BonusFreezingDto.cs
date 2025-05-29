@@ -19,15 +19,14 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? BonusPayRunDate { get; set; }
         public DateTime? FreezeDate { get; set; }
 
+        public ICollection<CompanyRequestDto> CompanyRequestDtos { get; set; }
 
         public Guid CompanyId { get; set; }
 
-        public string CompanyName { get; set; }
- 
+        public ICollection<CompanyBrachRequestDto> companyBrachRequestDtos { get; set; }
+
+
         public Guid CompanyBranchId { get; set; }
-
-        public string CompanyBranchName { get; set; }
-
 
 
         public Guid UtilityFinancialYearId { get; set; }
