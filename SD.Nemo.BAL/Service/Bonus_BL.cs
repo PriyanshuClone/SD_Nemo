@@ -573,6 +573,9 @@ namespace SD.Nemo.BAL.Service
             return bonusParameterDtos;
         }
 
+
+
+
         public async Task<BonusFreezingDto> BonusFreezingById(Guid bonuFreezingID)
         {
             var bonusRuleDto = await _Bonus_DL.BonusFreezingById(bonuFreezingID);
