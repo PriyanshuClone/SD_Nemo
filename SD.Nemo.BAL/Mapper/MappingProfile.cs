@@ -673,6 +673,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeleaveDetail, EmployeeleavedetailDto>();
             CreateMap<EmployeeleavedetailDto, EmployeeleaveDetail>();
 
+            CreateMap<BonusFreezing, BonusFreezingDto>()
+                .ForMember(dest => dest.CompanyName, opt => opt.MapFrom(src => src.Company.CompanyName))
+                .ForMember(dest => dest.CompanyBranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
+
 
         }
     }

@@ -702,9 +702,12 @@ namespace SD.Nemo.DAL.Repositories
               .Include(x => x.Company)
               .Include(x => x.CompanyBranch)
               .ToList();
-             return data;
-            
+            return data;
         }
+
+
+
+
 
         public async Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID)
         {
