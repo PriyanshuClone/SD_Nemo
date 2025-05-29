@@ -697,9 +697,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<BonusFreezing> BonusFreezingList()
         {
-            var result = _SD_NemoDbContext;
-            return result.BonusFreezings
-                .ToList();
+
+            var data = _SD_NemoDbContext.BonusFreezings
+              .Include(x => x.Company)
+              .Include(x => x.CompanyBranch)
+              .ToList();
+             return data;
+            
         }
 
         public async Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID)

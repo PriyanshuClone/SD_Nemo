@@ -279,6 +279,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet("BonusFreezingList")]
         public List<BonusFreezingDto> BonusFreezingList()
         {

@@ -22,11 +22,13 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid CompanyId { get; set; }
 
-       
-
+        public string CompanyName { get; set; }
+ 
         public Guid CompanyBranchId { get; set; }
 
-       
+        public string CompanyBranchName { get; set; }
+
+
 
         public Guid UtilityFinancialYearId { get; set; }
       
