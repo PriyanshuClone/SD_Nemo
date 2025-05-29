@@ -24,11 +24,6 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid CompanyBranchId { get; set; }
         public string CompanyBranchName { get; set; }
-        public ICollection<CompanyRequestDto> CompanyRequestDtos { get; set; }
-
-
-        public ICollection<CompanyBrachRequestDto> companyBrachRequestDtos { get; set; }
-
 
 
 
