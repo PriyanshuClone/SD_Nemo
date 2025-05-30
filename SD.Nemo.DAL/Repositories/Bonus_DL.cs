@@ -713,6 +713,8 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var bonus = await _SD_NemoDbContext.BonusFreezings
+                               .Include(x => x.Company)
+                               .Include(x => x.CompanyBranch)
                                .FirstOrDefaultAsync(x => x.BonusFreezingId == bonuFreezingID);
             return bonus;
 
