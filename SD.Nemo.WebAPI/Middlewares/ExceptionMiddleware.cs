@@ -93,8 +93,8 @@ namespace SD.Nemo.WebAPI.Middlewares
                         statusCode = HttpStatusCode.BadRequest;
                         errorResponse = new
                         {
-                            Message = "Invalid Foreign Key provided.",
-                            DetailedError = "The referenced key is missing or does not match.",
+                            Message = "This record cannot be deleted because it is still linked to other records.",
+                            DetailedError = sqlEx.Message,
                             Controller = controllerName,
                             Action = actionName,
                             ErrorType = "ForeignKeyViolation",
@@ -118,11 +118,52 @@ namespace SD.Nemo.WebAPI.Middlewares
                     }
                     break;
 
+
+
                 case DbUpdateException dbEx:
                     statusCode = HttpStatusCode.BadRequest;
-                    errorResponse = new { Message = "Error while updating the database.", DetailedError = dbEx.InnerException?.Message ?? dbEx.Message, Controller = controllerName, Action = actionName, ErrorType = "DbUpdateException", dbEx.Source };
-                    Log.Error(dbEx, "Database update error in {Controller}/{Action}", controllerName, actionName);
-                    break;
+                    string dbErrorMessage = dbEx.InnerException?.Message ?? dbEx.Message;
+
+                    if (dbErrorMessage.Contains("REFERENCE constraint", StringComparison.OrdinalIgnoreCase) ||
+                        dbErrorMessage.Contains("DELETE statement conflicted", StringComparison.OrdinalIgnoreCase))
+                    {
+                        errorResponse = new
+                        {
+                            Message = "This record cannot be deleted because it is still linked to other records.",
+                            DetailedError = dbErrorMessage,
+                            Controller = controllerName,
+                            Action = actionName,
+                            ErrorType = "ForeignKeyViolation",
+                            dbEx.Source
+                        };
+                        Log.Error(dbEx, "Foreign key violation in {Controller}/{Action}", controllerName, actionName);
+                        break;
+                    }
+                    else
+                    {
+                        errorResponse = new
+                        {
+                            Message = "Error while updating the database.",
+                            DetailedError = dbErrorMessage,
+                            Controller = controllerName,
+                            Action = actionName,
+                            ErrorType = "DbUpdateException",
+                            dbEx.Source
+                        };
+                        Log.Error(dbEx, "Database update error in {Controller}/{Action}", controllerName, actionName);
+                        break;
+                    }
+
+
+
+
+                //case DbUpdateException dbEx:
+                //    statusCode = HttpStatusCode.BadRequest;
+                //    errorResponse = new { Message = "Error while updating the database.", DetailedError = dbEx.InnerException?.Message ?? dbEx.Message, Controller = controllerName, Action = actionName, ErrorType = "DbUpdateException", dbEx.Source };
+                //    Log.Error(dbEx, "Database update error in {Controller}/{Action}", controllerName, actionName);
+                //    break;
+
+
                 case TimeoutException timeoutEx:
                     statusCode = HttpStatusCode.RequestTimeout;
                     errorResponse = new { Message = "The request timed out. Please try again later.", DetailedError = timeoutEx.Message, Controller = controllerName, Action = actionName, ErrorType = "TimeoutException", timeoutEx.Source };
