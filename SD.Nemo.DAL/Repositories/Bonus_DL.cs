@@ -719,6 +719,15 @@ namespace SD.Nemo.DAL.Repositories
             return bonus;
 
         }
+
+
+     
+
+
+
+
+
+
         public async Task<BonusFreezing> BonusFreezingUpdate(BonusFreezing bonusFreezing)
         {
             _SD_NemoDbContext.Entry(bonusFreezing).State = EntityState.Modified;
