@@ -32,6 +32,8 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<CompanyStatutoryIdentity> CompanyStatutoryIdentities { get; set; }
         public virtual ICollection<BranchAddressDetail> BranchAddressDetails { get; set; }
 
+        public virtual ICollection<BonusFreezing> BonusFreezings { get; set; }
+
 
 
         //public DateTime RecordInsertedOn { get; set; }

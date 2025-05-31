@@ -87,7 +87,6 @@ namespace SD.Nemo.BAL.Service
 
         //}
 
-
         public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
         {
             List<EmployeeCommonDto> createdEmployees = new List<EmployeeCommonDto>();

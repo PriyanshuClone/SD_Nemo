@@ -42,6 +42,9 @@ namespace SD_Nemo_API.Data
 
         public bool AdjustForDST { get; set; }
         public int Status { get; set; }
+
+        public virtual ICollection<BonusFreezing> BonusFreezings { get; set; }
+
        
         //public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
     }
