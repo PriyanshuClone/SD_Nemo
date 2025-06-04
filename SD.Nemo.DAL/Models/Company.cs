@@ -29,6 +29,7 @@ namespace SD_Nemo_API.Data
         public string Industry { get; set; }
         public string DateFormat { get; set; }
 
+        public string Companylogo{ get; set; }
         public string DateFieldSeperator { get; set; }
 
         [MaxLength(10)]
