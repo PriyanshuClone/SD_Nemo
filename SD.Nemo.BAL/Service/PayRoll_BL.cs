@@ -1141,14 +1141,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
-
-
-
-
-
-
         public async Task<EmployeeCtcResponseDto> EmployeeCtcUpdateComman(EmployeeCtcCommanDto employeeCtcCommanDto)
         {
             var employeeCtc = _mapper.Map<EmployeeCtc>(employeeCtcCommanDto.employeeCtcRequestDto);

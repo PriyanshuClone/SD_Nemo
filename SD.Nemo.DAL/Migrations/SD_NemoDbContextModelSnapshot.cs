@@ -177,6 +177,10 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Companylogo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -7805,7 +7809,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeePfDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeePfDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8326,13 +8330,13 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusFreezing", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
-                        .WithMany()
+                        .WithMany("BonusFreezings")
                         .HasForeignKey("CompanyBranchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.Company", "Company")
-                        .WithMany()
+                        .WithMany("BonusFreezings")
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -9039,8 +9043,15 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("AttendenceModuleSetups");
                 });
 
+            modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
+                {
+                    b.Navigation("BonusFreezings");
+                });
+
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
                 {
+                    b.Navigation("BonusFreezings");
+
                     b.Navigation("BranchAddressDetails");
 
                     b.Navigation("CompanyBranchContactDetails");
@@ -9071,6 +9082,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeMovements");
 
                     b.Navigation("EmployeePersonalDetails");
+
+                    b.Navigation("EmployeePfDetails");
 
                     b.Navigation("EmployeeStatutoryIdentityNo");
 
