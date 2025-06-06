@@ -1369,6 +1369,36 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<Guid?> APIEmployeeExists(string employeeCode)
+        {
+            var employeeId = await _PayRoll_DL.APIEmployeeExists(employeeCode);
+            return employeeId;
+        }
+
+
+
+
+        public async Task<Guid?> EmployeeCTCExist(Guid employeeId)
+        {
+            var data = await _PayRoll_DL.EmployeeCTCExist(employeeId);
+            return data;
+        }
+
+
+
+        public async Task<string> InactiveCurrentCTC(Guid employeeCtcId)
+        {
+            var result = await _PayRoll_DL.InactiveCurrentCTC(employeeCtcId);
+
+            if (result)
+            {
+                return "CTC marked as inactive successfully.";
+            }
+            else
+            {
+                return "No active CTC found to mark as inactive.";
+            }
+        }
 
 
     }

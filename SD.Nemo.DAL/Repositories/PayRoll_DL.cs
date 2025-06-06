@@ -12,6 +12,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -1333,6 +1334,50 @@ namespace SD.Nemo.DAL.Repositories
                 }
             }
         }
+
+
+        public async Task<Guid?> APIEmployeeExists(string employeeCode)
+        {
+            var employeeId = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Where(e => e.EmployeeCode == employeeCode && e.Status == 1)
+                .Select(e => (Guid?)e.EmployeeId)
+                .FirstOrDefaultAsync();
+
+            return employeeId;
+        }
+
+
+
+
+        public async Task<Guid?> EmployeeCTCExist(Guid employeeId)
+        {
+            var ctc = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(c => c.EmployeeId == employeeId && c.Status == 1)
+                .Select(e => (Guid?) e.EmployeeCtcId)
+                .FirstOrDefaultAsync();
+
+            return ctc;
+        }
+
+
+
+
+        public async Task<bool> InactiveCurrentCTC(Guid employeeCtcId)
+        {
+            var ctcRecord = await _SD_NemoDbContext.EmployeeCtcs
+                .FirstOrDefaultAsync(e => e.EmployeeCtcId == employeeCtcId && e.Status == 1);
+
+            if (ctcRecord != null)
+            {
+                ctcRecord.Status = 0;
+                _SD_NemoDbContext.EmployeeCtcs.Update(ctcRecord);
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return true;
+            }
+
+            return false; 
+        }
+
 
 
 
