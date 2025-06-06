@@ -42,6 +42,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+
+
+
+
         [HttpGet("PayHeadList")]
         public List<PayHeadDto> PayHeadList()
         {
@@ -934,11 +939,60 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("CheckEmployee")]
+        public async Task<IActionResult> CheckEmployee(string employeeCode)
+        {
+
+            var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
+
+
+            if (employeeId == Guid.Empty)
+            {
+                return BadRequest("Either employee has not been defined or that has been set to inactive.");
+            }
+            return Ok(new { EmployeeId = employeeId });
+        }
+
+
+       
+
+
+        [AllowAnonymous]
+        [HttpGet("employeectccheck")]
+        public async Task<IActionResult> employeectccheck(Guid employeeId)
+        {
+
+            var data = await _PayRoll_BL.EmployeeCTCExist(employeeId);
+
+
+            if (data == Guid.Empty)
+            {
+                return BadRequest("Either ctc has not been defined or that has been set to inactive.");
+            }
+            return Ok(new { Employeectcid = data });
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("inactive-ctc")]
+        public async Task<IActionResult> InactiveCurrentCTC([FromBody] Guid employeeCtcId)
+        {
+            var resultMessage = await _PayRoll_BL.InactiveCurrentCTC(employeeCtcId);
+
+            if (resultMessage.Contains("successfully"))
+            {
+                return Ok(new { message = resultMessage });
+            }
+            else
+            {
+                return BadRequest(new { message = resultMessage });
+            }
+        }
+
+
     }
-
-
-
-
 
 }
 
