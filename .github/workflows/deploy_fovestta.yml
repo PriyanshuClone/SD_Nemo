@@ -62,7 +62,7 @@ jobs:
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'fovestta'
-          slot-name: 'Production'
+          app-name: 'Backenda'
+          slot-name: 'production'
           package: .
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_D43F242F4A8E42E38E7179A8D4BE8230 }}
