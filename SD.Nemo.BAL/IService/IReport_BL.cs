@@ -27,8 +27,9 @@ namespace SD.Nemo.BAL.IService
 
 
 
+        Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId);
 
-        List<SalaryReportFieldDto> SalaryReportList();
+        //List<SalaryReportFieldDto> SalaryReportList();
 
         List<EmployeeContactDetailReportDto> EmployeeContactdetailReport();
         List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport();
@@ -45,7 +46,11 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeExtensionReport>> GetMenPowerReport();
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
+        Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
+        Task<List<SalarybranchDto>> GetSalaryDetail();
+
+        Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null);
 
 
     }

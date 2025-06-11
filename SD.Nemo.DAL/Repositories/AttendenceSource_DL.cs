@@ -82,6 +82,11 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+   
+
+
+
+
         public async Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
             return await _context.EmployeeMovements
@@ -97,6 +102,18 @@ namespace SD.Nemo.DAL.Repositories
                                         .Include(em => em.AttendanceSources)
                                         .ToListAsync();
         }
+
+
+        public async Task<List<EmployeeMovement>> GetAllMovementsAsyncc()
+        {
+            return await _context.EmployeeMovements
+                                        .Include(em => em.EmployeeBasicDetails)
+                                        .ToListAsync();
+        }
+
+
+
+
 
         //Employee movement Register
         public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
@@ -326,8 +343,8 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-        ////leaveappy
-        /// <summary>
+
+        //leaveappy
         public async Task AddLeaveApply(LeaveApply apply)
         {
             await _context.LeaveApplys.AddAsync(apply);
@@ -336,13 +353,17 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<LeaveApply>> GetAllLeaveApplications()
         {
-            var data= await _context.LeaveApplys
+            var data = await _context.LeaveApplys
                 .Include(x => x.EmployeeBasicDetails)
                 .Include(x => x.LeaveSettingMaster)
                 .Include(x => x.LeaveTypeMaster)
                 .ToListAsync();
             return data;
         }
+
+
+      
+
 
 
         public async Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId)
@@ -356,16 +377,95 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId)
+        {
+            var data = await _context.LeaveApplys
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.LeaveSettingMaster)
+                .Include(x => x.LeaveTypeMaster)
+                .Where(x => x.EmployeeId == employeeId) 
+                .ToListAsync(); 
+
+            return data;
+        }
 
 
-      
+        public async Task<bool> UpdateColumnLeaveRequest(Guid id, string? newValue)
+        {
+            var entity = await _context.LeaveApplys
+                .FirstOrDefaultAsync(e => e.LeaveApplyId == id);
+
+            if (entity == null)
+            {
+                return false;
+            }
+
+            entity.RequestStatus = newValue;
+            _context.LeaveApplys.Update(entity);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
 
 
 
 
 
+        public async Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId)
+        {
+            var laonRequests = await _context.LeaveApplys
+                .AsNoTracking()
+                .Include(r => r.EmployeeBasicDetails)
+                .Include (x => x.LeaveTypeMaster)
+                .Where(r => r.EmployeeBasicDetails.ManagerId == managerId && r.RequestStatus == "Pending")
+                .ToListAsync();
+            return laonRequests;
+        }
 
 
+
+
+        public async Task<List<LeaveApply>> GetAllLeaveAction()
+        {
+            var data = await _context.LeaveApplys
+                 .AsNoTracking()
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.LeaveTypeMaster)
+                 .Where(x => x.RequestStatus == "Approved")
+                .ToListAsync();
+            return data;
+        }
+
+
+
+        //Employeeleavedeyail 
+
+        public async Task Addleavedetails(EmployeeleaveDetail leavedetail)
+        {
+            await _context.EmployeeleaveDetails.AddAsync(leavedetail);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<EmployeeleaveDetail>> GetAllLeavedetails()
+        {
+            var data = await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail)
+                .Include(x => x.UtilityFinancialYear)
+                .Include(x => x.TblLeaveTypeMaster)
+                .ToListAsync();
+            return data;
+        }
+
+        public async Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid)
+        {
+            var data = await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail)
+                .Include(x => x.UtilityFinancialYear)
+                .Include(x => x.TblLeaveTypeMaster)
+             .Where(x => x.EmployeeId == Employeeid)
+               .ToListAsync();
+            return data;
+        }
 
 
     }

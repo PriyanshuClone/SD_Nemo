@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -32,10 +32,11 @@ namespace SD.Nemo.WebAPI
         {
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
-           
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<IUserProvider, UserProvider>();
+
+
             builder.Services.AddDbContextFactory<SD_NemoDbContext>((serviceProvider, options) =>
             {
                 options.UseSqlServer(connectionString);
@@ -69,6 +70,7 @@ namespace SD.Nemo.WebAPI
                     ValidAudience = builder.Configuration.GetSection("ApiSetting:JwtOptions:Audience").Value,
                     ValidIssuer = builder.Configuration.GetSection("ApiSetting:JwtOptions:Issuer").Value,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(builder.Configuration.GetSection("ApiSetting:JwtOptions:Secret").Value))
+
                 };
             });
 
@@ -335,6 +337,8 @@ namespace SD.Nemo.WebAPI
 
                 c.AddSecurityDefinition("Bearer", jwtSecurityScheme);
 
+
+
                 // Add a Custom Header (e.g., X-Custom-Header)
                 c.OperationFilter<EnforceHeaderOperationFilter>();
 
@@ -383,7 +387,7 @@ namespace SD.Nemo.WebAPI
             app.UseMiddleware<RequestLoggingMiddleware>();
             app.UseMiddleware<ExceptionMiddleware>();
             // Add tenant resolution middleware
-           
+
 
             // Enable compression globally
             app.UseResponseCompression();
@@ -407,9 +411,5 @@ namespace SD.Nemo.WebAPI
 
             app.Run();
         }
-
-
-       
-
         }
     }

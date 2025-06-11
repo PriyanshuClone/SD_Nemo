@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class EmployeeEligibiltyDetail
+    public class EmployeeEligibiltyDetail : BaseClass
     {
 
         [Key]
@@ -33,6 +33,9 @@ namespace SD.Nemo.DAL.Models
         public UtilityFinancialYear utilityFinancialYear { get; set; }
 
         public int Status { get; set; }
+
+
+        public virtual ICollection<BonusCalculation> BonusCalculations { get; set; }
 
     }
 }

@@ -4,6 +4,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 
 namespace SD.Nemo.BAL.Mapper
 {
@@ -47,6 +48,10 @@ namespace SD.Nemo.BAL.Mapper
 
 
             //CompanyModule Mapping......................x.............................x.......................x.......................................x
+
+            CreateMap<CompanyWithGroupRegitrationDto, CompanyGroup>();
+            CreateMap<CompanyWithGroupRegitrationDto, Company>();
+
 
             CreateMap<CompanyGroupDto, CompanyGroup>();
             CreateMap<CompanyGroup, CompanyGroupDto>();
@@ -372,6 +377,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<LocationDto, Location>();
             CreateMap<Location, LocationDto>();
+            CreateMap<Location, LocationResponseDto>();
+
 
             CreateMap<MinimumWagesCategoryDto, MinimumWagesCategory>();
             CreateMap<MinimumWagesCategory, MinimumWagesCategoryDto>();
@@ -400,6 +407,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeLoanDueDto, EmployeeLoanDue>();
             CreateMap<EmployeeLoanDue, EmployeeLoanDueFieldDto>();
 
+
+            CreateMap<EmployeeloanReqestDto, EmployeeLoanRequest>();
+            CreateMap<EmployeeLoanRequest, EmployeeloanReqestDto>();
+
+
             CreateMap<LoanCommanDto, EmployeeLoanPayment>();
 
             CreateMap<LoanCommanDto, EmployeeLoanDue>();
@@ -413,6 +425,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeLoanRecoveryDto, EmployeeLoanRecovery>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryDto>();
             CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoveryFieldResponse>();
+
+            CreateMap<EmployeeLoanRequest, EmployeeloanResponseDto>();
+            CreateMap<EmployeeLoanRequest, EmployeeloanResponseDto>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail));
+        
+
 
             //Report Module Mapping .....................x.................................x.........................................x................................x............x
 
@@ -507,6 +524,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovement, EmployeeMovementDto>();
             CreateMap<EmployeeMovementDto, EmployeeMovement>();
 
+            CreateMap<EmployeeMovement, Employeeselfmomentdto>();
+            CreateMap<Employeeselfmomentdto, EmployeeMovement>();
+
 
             CreateMap<EmployeeMovement, EmployeeMovemenetRegisterDto>();
             CreateMap<EmployeeMovemenetRegisterDto, EmployeeMovement>();
@@ -514,13 +534,24 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
 
-            //CreateMap<HolidayMaster, HolidayMasterDto>();
-            //CreateMap<HolidayMasterDto, HolidayMaster>();
+            //CreateMap<HolidayMaster, HolidayMasterResponseDto>();
+            //CreateMap<HolidayMasterResponseDto, HolidayMaster>();
+
+            //createmap<holidaymaster, holidaymasterdto>(); 
+            //createmap<holidaymasterdto, holidaymaster>();
 
             CreateMap<HolidayMaster, HolidayMasterDto>()
             .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime));
 
             CreateMap<HolidayMasterDto, HolidayMaster>()
+            .ForMember(dest => dest.Date,
+                       opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()));
+
+
+            CreateMap<HolidayMaster, HolidayMasterResponseDto>()
+                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime));
+
+            CreateMap<HolidayMasterResponseDto, HolidayMaster>()
             .ForMember(dest => dest.Date,
                        opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()));
 
@@ -546,6 +577,10 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<LeaveRequestStatus, LeaveStatusRequestDto>();
             CreateMap<LeaveStatusRequestDto, LeaveRequestStatus>();
+
+
+            CreateMap<LeaveApply, LeaveapplyResponseDto>();
+            CreateMap<LeaveapplyResponseDto, LeaveApply>();
 
 
             // Reimburshment Mapping..............................................x.................................x............................................x
@@ -592,12 +627,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeEligibiltyDetailDto, EmployeeEligibiltyDetail>();
             CreateMap<EmployeeEligibiltyDetail, EmployeeEligibiltyDetailReponseDto>();
 
+            CreateMap<BonusFreezingDto, BonusFreezing>();
+            CreateMap<BonusFreezing, BonusFreezingDto>();
 
 
             CreateMap<EmployeeDetailsResponseModelDto, EmployeeBonusEligibiltyRequestDto>();
             CreateMap<FixedSalaryResponseModelDto, FixedSalaryResponseDto>();
 
             CreateMap<BonusCalculationDto, BonusCalculation>();
+            CreateMap<BonusCalculation, BonusCalculationDto>();
 
 
             CreateMap<FixedSalaryResponseModelDto, TDSSalaryResponseDto>();
@@ -610,6 +648,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<CompanySettings, CompanySettingsDTO>();
             CreateMap<CompanySettingsDTO, CompanySettings>();
 
+            CreateMap<AnnualComponents, AnnualComponentsDto>();
+            CreateMap<AnnualComponentsDto, AnnualComponents>();
+            CreateMap<AnnualComponents, AnnualComponentsResponseDto> ();
 
 
 
@@ -626,7 +667,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<LeaveApply, LeaveapplyDto>();
             CreateMap<LeaveapplyDto, LeaveApply>();
 
+            
 
+
+            CreateMap<EmployeeleaveDetail, EmployeeleavedetailDto>();
+            CreateMap<EmployeeleavedetailDto, EmployeeleaveDetail>();
+
+            CreateMap<BonusFreezing, BonusFreezingDto>()
+                .ForMember(dest => dest.CompanyName, opt => opt.MapFrom(src => src.Company.CompanyName))
+                .ForMember(dest => dest.CompanyBranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
 
         }

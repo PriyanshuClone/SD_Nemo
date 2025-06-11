@@ -19,6 +19,9 @@ namespace SD.Nemo.DAL.Models
         public Guid? EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        public Guid? UtilityFinancialYearId { get; set; }
+        [ForeignKey(nameof(UtilityFinancialYearId))]
+        public UtilityFinancialYear? UtilityFinancialYear { get; set; }
 
         [Required]
         public string Month { get; set; }

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Primitives;
 using Org.BouncyCastle.Utilities;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
@@ -107,7 +108,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-      
+
 
         //best Code ------------------------------------------------------------------------------------------
         //public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid FinanciaYearID, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
@@ -211,11 +212,32 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList()
+        public List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList(Guid branchId, Guid financialYearId)
         {
-            List<EmployeeEligibiltyDetail> Bonusfromdb = _Bonus_DL.BonusEmployeeEligibiltyList();
-            List<EmployeeEligibiltyDetailReponseDto> employeeEligibiltyDetailDtos = _mapper.Map<List<EmployeeEligibiltyDetailReponseDto>>(Bonusfromdb);
-            return employeeEligibiltyDetailDtos;
+            var employeeEligibilities = _Bonus_DL.BonusEmployeeEligibiltyList(branchId, financialYearId);
+
+            var dtoList = new List<EmployeeEligibiltyDetailReponseDto>();
+
+            foreach (var emp in employeeEligibilities)
+            {
+                var dto = _mapper.Map<EmployeeEligibiltyDetailReponseDto>(emp);
+                // dto.EmployeeName = emp.EmployeeBasicDetail?.Name;
+
+                // ✅ Sum of BonusCalculationValue from navigation property
+                dto.TotalBonusCalculationValue = emp.BonusCalculations?.Sum(b => b.BonusCalculationValue ?? 0) ?? 0;
+
+                dtoList.Add(dto);
+            }
+
+            return dtoList;
+        }
+
+
+
+        public async Task<List<BonusCalculationDto>> BonusCalculationDetailOFEmployee(Guid employeeEligibilityDetailId)
+        {
+            var data = await _Bonus_DL.BonusCalculationDetailOFEmployee(employeeEligibilityDetailId);
+            return _mapper.Map<List<BonusCalculationDto>>(data);
         }
 
         public async Task<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId)
@@ -517,6 +539,83 @@ namespace SD.Nemo.BAL.Service
             EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto = _mapper.Map<EmployeeEligibiltyDetailDto>(bonusDto);
             return employeeEligibiltyDetailDto;
         }
+
+
+
+
+
+
+
+
+        //BonusFreezing ---------------------------------------------------------------------------------------------------------------------------
+
+        public async Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto obj_BonusDto)
+        {
+            var bonusRule = _mapper.Map<BonusFreezing>(obj_BonusDto);
+            var result = await _Bonus_DL.CreateBonusFreezing(bonusRule);
+            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
+            if (result != null)
+            {
+                bonusRuleResponse.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                bonusRuleResponse.Errors = new List<string>();
+            }
+            return bonusRuleResponse;
+
+        }
+
+        public List<BonusFreezingDto> BonusFreezingList()
+        {
+            List<BonusFreezing> BonusRulefromdb = _Bonus_DL.BonusFreezingList();
+            List<BonusFreezingDto> bonusParameterDtos = _mapper.Map<List<BonusFreezingDto>>(BonusRulefromdb);
+            return bonusParameterDtos;
+        }
+
+
+
+
+        public async Task<BonusFreezingDto> BonusFreezingById(Guid bonuFreezingID)
+        {
+            var bonusRuleDto = await _Bonus_DL.BonusFreezingById(bonuFreezingID);
+            BonusFreezingDto bonusParameterDto = _mapper.Map<BonusFreezingDto>(bonusRuleDto);
+            return bonusParameterDto;
+        }
+
+        public async Task<BonusRuleResponse> BonusFreezingUpdate(BonusFreezingDto bonusRuleDto)
+        {
+            BonusFreezing bonusRule = _mapper.Map<BonusFreezing>(bonusRuleDto);
+
+            var result = await _Bonus_DL.BonusFreezingUpdate(bonusRule);
+            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
+            if (result != null)
+            {
+                bonusRuleResponse.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                bonusRuleResponse.Errors = new List<string>();
+            }
+            return bonusRuleResponse;
+        }
+
+        public async Task<bool> DeleteBonusFreezing(Guid bonuFreezingID)
+        {
+            var BonusToDelet = await _Bonus_DL.DeleteBonusFreezing(bonuFreezingID);
+            return BonusToDelet != null;
+        }
+
+
+
+
+        // Bonus Report -----------------------------------------------------
+
+        public List<DepartmentBonusReportDto> GetDepartmentBonusReport()
+        {
+            return _Bonus_DL.GetDepartmentBonusReport();
+        }
+
 
 
     }

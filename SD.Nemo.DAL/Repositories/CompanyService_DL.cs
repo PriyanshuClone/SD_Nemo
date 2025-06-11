@@ -43,6 +43,119 @@ namespace SD.Nemo.DAL.Repositories
             }
         }
 
+        //public async Task<Company> CreateCompany(Company company)
+        //{
+        //    _logger.LogInformation("CreateCompany in DAL started...");
+
+        //    using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+        //    try
+        //    {
+        //        // Primary insert into current tenant schema
+        //        await _SD_NemoDbContext.Companies.AddAsync(company);
+        //        await _SD_NemoDbContext.SaveChangesAsync();
+
+        //        // Raw SQL insert into Bubna.Company
+        //        var sql = @"INSERT INTO Bubna.Company 
+        //            (CompanyId, CompanyName, CompanyCode, CompanyGroupId, Industry, DateFormat, DateFieldSeperator, TimeFormat, TimeDisplayFormat, Timezone, AdjustForDST, Status) 
+        //            VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6,@p7,@p8,@p9,@p10,@p11,)";
+
+        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+        //            company.CompanyId,
+        //            company.CompanyName,
+        //            company.CompanyCode,
+        //            company.CompanyGroupId,
+        //            company.Industry,
+        //            company.DateFormat,
+        //            company.DateFieldSeperator,
+        //            company.TimeFormat,
+        //            company.TimeDisplayFormat,
+        //            company.Timezone,
+        //            company.AdjustForDST,
+        //            company.Status
+        //        );
+
+        //        await transaction.CommitAsync();
+
+        //        _logger.LogInformation("Company successfully created in both schemas.");
+        //        return company;
+        //    }
+        //    catch (Exception exp)
+        //    {
+        //        await transaction.RollbackAsync();
+        //        _logger.LogError("Error occurred while creating company. Exception: {ExceptionMessage}", exp.Message);
+        //        throw;
+        //    }
+        //}
+
+        public async Task<Company> CreateCompanyRegistration(Company company, string schema)
+        {
+            _logger.LogInformation("CreateCompany in DAL started...");
+
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                
+
+                // 2. Insert into current schema (via EF)
+                await _SD_NemoDbContext.Companies.AddAsync(company);
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                
+
+                // 3. Insert into the specified schema using raw SQL
+                company.CreatedDate = DateTime.UtcNow;
+                company.ModifiedDate = DateTime.UtcNow;
+                company.CreatedBy = "System"; // or pass user ID/email from session
+                company.ModifiedBy = "System";
+
+
+                // 3. Raw SQL insert into dynamic schema
+                var sql = $@"
+            INSERT INTO [{schema}].[Companies] 
+            (CompanyId, CompanyName, CompanyCode, CompanyGroupId, Industry, DateFormat, DateFieldSeperator, TimeFormat, TimeDisplayFormat, Timezone, AdjustForDST, Status,CreatedDate, ModifiedDate, CreatedBy, ModifiedBy) 
+            VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    company.CompanyId,
+                    company.CompanyName,
+                    company.CompanyCode,
+                    company.CompanyGroupId,
+                    company.Industry,
+                    company.DateFormat,
+                    company.DateFieldSeperator,
+                    company.TimeFormat,
+                    company.TimeDisplayFormat,
+                    company.Timezone,
+                    company.AdjustForDST,
+                    company.Status,
+                     company.CreatedDate,
+                     company.ModifiedDate,
+                     company.CreatedBy,
+                     company.ModifiedBy
+
+                );
+
+                await transaction.CommitAsync();
+
+                _logger.LogInformation("Company successfully created in both schemas.");
+                return company;
+            }
+            catch (Exception exp)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError("Error occurred while creating company. Exception: {ExceptionMessage}", exp.Message);
+                throw;
+            }
+        }
+
+
+
+
+
+
+
         //public List<Company> CompanyList()
         //{
         //    _logger.LogInformation("CompanyList in DAl start here..");

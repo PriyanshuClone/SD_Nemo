@@ -63,6 +63,19 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteEmployeeLoanRecovery(Guid guidEmployeeLoanRecoveryId);
 
 
+        /////EmployeeloanRequest---------------------------------------------------------
+        Task<EmployeeLoanRequest> CreateEmployeeLoanrequest(EmployeeLoanRequest employeeLoanRequest);
+
+        List<EmployeeLoanRequest> EmployeeLoanrequestList();
+        List<EmployeeLoanRequest> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID);
+
+
+        Task<bool> UpdateColumnLoanRequest(Guid id, string? newValue);
+        Task<List<EmployeeLoanRequest>> GetLoanRequestsByManagerIdAsync(Guid managerId);
+
+        Task<EmployeeLoanRequest> GetLoanRequestByIdAsync(Guid requestId);
+        Task<List<EmployeeLoanRequest>> GetAllLoanAction();
+
 
     }
 }

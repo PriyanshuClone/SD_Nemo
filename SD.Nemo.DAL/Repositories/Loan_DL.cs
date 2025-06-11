@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Ocsp;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -320,6 +321,97 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+        //Loanrequest///
+        public async Task<EmployeeLoanRequest> CreateEmployeeLoanrequest(EmployeeLoanRequest employeeLoanRequest)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var result = await _SD_NemoDbContext.AddAsync(employeeLoanRequest);
+            _SD_NemoDbContext.SaveChanges();
+            return employeeLoanRequest;
+        }
+
+        public List<EmployeeLoanRequest> EmployeeLoanrequestList()
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var result = _SD_NemoDbContext;
+            return result.employeeLoanRequests
+                  .Include(Eb => Eb.EmployeeBasicDetail)
+                 .Include(L => L.Loan)
+                 .ThenInclude(P => P.PayHead)
+                .ToList();
+        }
+
+
+        public List<EmployeeLoanRequest> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            return _SD_NemoDbContext.employeeLoanRequests
+                                     .Include (Eb => Eb.EmployeeBasicDetail)
+                                       .Include(L => L.Loan)
+                                          .ThenInclude(P => P.PayHead)
+                                    .Where(x => x.EmployeeId == EmployeeID)
+                                    .ToList();
+        }
+
+
+
+
+
+        public async Task<bool> UpdateColumnLoanRequest(Guid id, string? newValue)
+        {
+            using var _SD_NemoDbContext = GetDbContext(); 
+
+            var entity = await _SD_NemoDbContext.employeeLoanRequests.FirstOrDefaultAsync(e => e.EmployeeLoanRequestId == id);
+            if (entity == null)
+            {
+                return false;
+            }
+
+            entity.RequestStatus = newValue;
+            _SD_NemoDbContext.Entry(entity).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+
+        public async Task<List<EmployeeLoanRequest>> GetLoanRequestsByManagerIdAsync(Guid managerId)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var laonRequests = await _SD_NemoDbContext.employeeLoanRequests  
+                 .Include(r => r.Loan)
+                .Include(r => r.EmployeeBasicDetail) 
+                .Where(r => r.EmployeeBasicDetail.ManagerId == managerId && r.RequestStatus == "Pending" )
+                .ToListAsync();
+            return laonRequests;
+        }
+
+
+        public async Task<EmployeeLoanRequest> GetLoanRequestByIdAsync(Guid requestId)
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var loanRequest = await _SD_NemoDbContext.employeeLoanRequests
+                 .Include (r =>r.Loan)
+                .Include(r => r.EmployeeBasicDetail)
+                .FirstOrDefaultAsync(r => r.EmployeeLoanRequestId == requestId);
+
+            return loanRequest;
+        }
+
+
+        public async Task<List<EmployeeLoanRequest>> GetAllLoanAction()
+        {
+            using var _SD_NemoDbContext = GetDbContext();
+            var data = await _SD_NemoDbContext.employeeLoanRequests
+                  .Include(r => r.Loan)
+                .Include(x => x.EmployeeBasicDetail)               
+                 .Where(x => x.RequestStatus == "Approved")
+                .ToListAsync();
+            return data;
+        }
+
 
 
     }

@@ -25,7 +25,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest();
             var result = await _EmployeeCommon_BL.CreateEmployeeCommon(obj_EmployeeCommonDto);
 
-
             if (!result.IsSuccessfulEmployeeCommon)
             {
 
@@ -44,23 +43,45 @@ namespace SD.Nemo.WebAPI.Controllers
             return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
         }
 
+        //[HttpPost("PostEmployeeBulkInsertion")]
+        //public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] EmployeeCommonDto obj_EmployeeCommonDto)
+        //{
+        //    if (obj_EmployeeCommonDto == null || !ModelState.IsValid)
+        //        return BadRequest();
+        //    var result = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(obj_EmployeeCommonDto);
+
+
+        //    if (!result.IsSuccessfulEmployeeCommon)
+        //    {
+
+        //        return BadRequest(new EmployeeCommonResponse { Errors = result.Errors });
+        //    }
+
+        //    return StatusCode(200);
+
+        //}
+
+
+
         [HttpPost("PostEmployeeBulkInsertion")]
-        public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] EmployeeCommonDto obj_EmployeeCommonDto)
+        public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] List<EmployeeCommonDto> employeeList)
         {
-            if (obj_EmployeeCommonDto == null || !ModelState.IsValid)
+            if (employeeList == null || !ModelState.IsValid)
                 return BadRequest();
-            var result = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(obj_EmployeeCommonDto);
 
+            var resultList = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(employeeList);
 
-            if (!result.IsSuccessfulEmployeeCommon)
-            {
-
-                return BadRequest(new EmployeeCommonResponse { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-
+            return Ok(resultList); 
         }
+
+
+
+
+
+
+
+
+
 
         [HttpPost("CreateEmployeeContactDetail")]
         public async Task<IActionResult> CreateEmployeeContactDetail([FromBody] EmployeeContactDetailDto obj_EmployeeContactDetailDto)

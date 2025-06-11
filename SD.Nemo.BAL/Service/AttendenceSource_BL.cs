@@ -14,6 +14,7 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 
 namespace SD.Nemo.BAL.Service
 {
@@ -117,6 +118,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+       
 
         public async Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -128,6 +130,13 @@ namespace SD.Nemo.BAL.Service
         {
             var movements = await _attendence.GetAllMovementsAsync();
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
+        }
+
+
+        public async Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc()
+        {
+            var movements = await _attendence.GetAllMovementsAsyncc();
+            return _mapper.Map<List<Employeeselfmomentdto>>(movements);
         }
 
 
@@ -287,16 +296,49 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddholidayMaster(Master);
         }
 
-        public async Task<HolidayMasterDto> GetAllmasterbyid(Guid id)
+        public async Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllmasterbyid(id);
             if (attendence == null)
             {
                 return null;
             }
-            return _mapper.Map<HolidayMasterDto>(attendence);
+            return _mapper.Map<HolidayMasterResponseDto>(attendence);
         }
-        public async Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync()
+
+        public async Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync()
+        {
+            var Master = await _attendence.GetAlHolidayMAsterAsync();
+
+            var holidayGroups = Master
+                .GroupBy(h => h.HolidayType)
+                .Select(g => new
+                {
+                    HolidayType = g.Key,
+                    Count = g.Count(),
+                    Holidays = g.ToList()
+                })
+                .ToList();
+
+            int totalHolidayCount = Master.Count();
+            var MasterDto = new List<HolidayMasterResponseDto>();
+            foreach (var group in holidayGroups)
+            {
+                foreach (var holiday in group.Holidays)
+                {
+                    var holidayDto = _mapper.Map<HolidayMasterResponseDto>(holiday);
+                    holidayDto.HolidayTypeCount = group.Count;
+                    holidayDto.TotalHolidayCount = totalHolidayCount;
+                    MasterDto.Add(holidayDto);
+                }
+            }
+
+            return MasterDto;
+        }
+
+
+
+        public async Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsyncc()
         {
             var Master = await _attendence.GetAlHolidayMAsterAsync();
             var Masterdto = _mapper.Map<IEnumerable<HolidayMasterDto>>(Master);
@@ -589,6 +631,7 @@ namespace SD.Nemo.BAL.Service
             Rejected = 2
         }
 
+
         public async Task AddLeaveRequestAsync(LeaveStatusRequestDto dto)
         {
             if (Enum.IsDefined(typeof(LeaveRequestStatusEnum), dto.ApproverStatus))
@@ -605,22 +648,28 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
         ///leave Apply
 
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
 
-
             var leave = _mapper.Map<LeaveApply>(dto);
 
+            //if (leave.LeaveSettingMasterId == 0)
+            //{
+            //    leave.LeaveSettingMasterId = null;
+            //}
 
             if (string.IsNullOrEmpty(leave.RequestStatus))
             {
                 leave.RequestStatus = "Pending";
             }
             await _attendence.AddLeaveApply(leave);
-
         }
+
+
 
         public async Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply()
         {
@@ -631,6 +680,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+
+
         public async Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId)
         {
             var attendence = await _attendence.GetLeaveApplicationById(LeaveApplyId);
@@ -639,17 +692,139 @@ namespace SD.Nemo.BAL.Service
                 return null;
 
             }
-
-         
+       
             return _mapper.Map<LeaveapplyDto>(attendence);
+        }
+
+
+        public async Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId)
+        {
+            var leaveApplications = await _attendence.GetEmployeeLeaveDetails(employeeId);
+
+            if (leaveApplications == null || !leaveApplications.Any())
+            {
+                return new List<LeaveapplyResponseDto>();
+            }
+
+            var leaveDtos = new List<LeaveapplyResponseDto>();
+
+            foreach (var leave in leaveApplications) 
+            {
+                if (leave.LeaveTypeMaster != null) 
+                {
+                    leaveDtos.Add(new LeaveapplyResponseDto
+                    {
+                        EmployeeId = leave.EmployeeId,
+                        StartDate = leave.Startdate,
+                        EndDate = leave.Enddate,
+                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
+                        RequestStatus = leave.RequestStatus,
+                        LeaveTypeId = leave.LeaveTypeMaster.LeavetypeId,
+                        LeaveTypeName = leave.LeaveTypeMaster.LeavetypeName
+                    });
+                }
+            }
+
+            return leaveDtos;
+        }
+
+
+
+        public async Task AddLeaveDetail(EmployeeleavedetailDto dto)
+        {
+            var leave = new EmployeeleaveDetail
+            {
+                EmployeeId = dto.EmployeeId,
+                UtilityFinancialYearId = dto.UtilityFinancialYearId,
+                LeavetypeId = dto.LeavetypeId,
+                TotalEntitlement = dto.TotalEntitlement,
+                TotalEcumulated = dto.TotalAccumulated,
+                Availed = dto.Availed,
+                TotalAvailable = dto.TotalAvailable,
+                TotalApplied = dto.TotalApplied,
+            };
+
+            await _attendence.Addleavedetails(leave);
+        }
+
+
+        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails()
+        {
+            var data = await _attendence.GetAllLeavedetails();
+
+            return data.Select(x => new EmployeeleavedetailResponseDto
+            {
+                EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                EmployeeId = x.EmployeeId,
+                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                UtilityFinancialYearId = x.UtilityFinancialYearId,
+                LeavetypeId = x.LeavetypeId,
+                LeaveTypeName = x.TblLeaveTypeMaster?.LeavetypeName,
+                TotalEntitlement = x.TotalEntitlement,
+                TotalAccumulated = x.TotalEcumulated,
+                Availed = x.Availed,
+                TotalAvailable = x.TotalAvailable,
+                TotalApplied = x.TotalApplied,
+            }).ToList();
+        }
+
+        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid)
+        {
+            var data = await _attendence.GetAllLeavedetailsbyEmployeeid(Employeeid);
+
+            return data.Select(x => new EmployeeleavedetailResponseDto
+            {
+                EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                EmployeeId = x.EmployeeId,
+                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                UtilityFinancialYearId = x.UtilityFinancialYearId,
+                LeavetypeId = x.LeavetypeId,
+                LeaveTypeName = x.TblLeaveTypeMaster?.LeavetypeName,
+                TotalEntitlement = x.TotalEntitlement,
+                TotalAccumulated = x.TotalEcumulated,
+                Availed = x.Availed,
+                TotalAvailable = x.TotalAvailable,
+                TotalApplied = x.TotalApplied,
+
+            }).ToList();
         }
 
 
 
 
+        public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)
+        {
+            return await _attendence.UpdateColumnLeaveRequest(id, status);
+        }
 
 
+
+
+        public async Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId)
+        {
+            List<LeaveApply> employeeLoanRequestsFromDb = await _attendence.GetleaveRequestsByManagerIdAsync(managerId);
+            List<LeaveapplyResponseDto> employeeLoanResponseDtos = _mapper.Map<List<LeaveapplyResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+
+        public async Task<List<LeaveapplyResponseDto>> GetAllLeaveAction()
+        {
+            List<LeaveApply> employeeLoanRequestsFromDb = await _attendence.GetAllLeaveAction();
+            List<LeaveapplyResponseDto> employeeLoanResponseDtos = _mapper.Map<List<LeaveapplyResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
 
 
     }
+
 }
+
+
+
+
+
+

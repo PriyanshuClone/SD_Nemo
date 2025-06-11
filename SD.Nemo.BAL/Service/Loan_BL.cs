@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -267,6 +268,12 @@ namespace SD.Nemo.BAL.Service
             var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
             await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
             await _Salary_DL.UpdateModeLoanDue(employeeLoanRecovery.EmployeeLoanDueId, employeeLoanRecovery.ModeOfPayment);
+            if (newBalance == 0)
+            {
+                var LoanStatus = "Closed";
+                await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
+
+            }
 
             await _Salary_DL.UpdateColumnLoanDue(employeeLoanRecovery.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
             var result = await _Loan_DL.CreateEmployeeLoanRecovery(employeeLoanRecovery);
@@ -340,9 +347,85 @@ namespace SD.Nemo.BAL.Service
             var EmployeeLoanRecoveryToDelet = await _Loan_DL.DeleteEmployeeLoanRecovery(guidEmployeeLoanRecoveryId);
             return EmployeeLoanRecoveryToDelet != null;
 
+        }
+
+
+        ///Requestloan----------------------------------------
+        public async Task<EmployeeLoanPaymentResponse> CreateEmployeeLoanRequest(EmployeeloanReqestDto Requestdto)
+        {
+            var employeeLoanPayment = _mapper.Map<EmployeeLoanRequest>(Requestdto);
+            var result = await _Loan_DL.CreateEmployeeLoanrequest(employeeLoanPayment);
+            EmployeeLoanPaymentResponse employeeLoanPaymentResponse = new EmployeeLoanPaymentResponse();
+            if (result != null)
+            {
+                employeeLoanPaymentResponse.IsSuccessfulEmployeeLoanPaymentResponse = true;
+            }
+            else
+            {
+                employeeLoanPaymentResponse.Errors = new List<string>();
+            }
+            return employeeLoanPaymentResponse;
 
         }
 
-       
+
+        public List<EmployeeloanResponseDto> EmployeeLoanRequestList()
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = _Loan_DL.EmployeeLoanrequestList();
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos =_mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+        public List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = _Loan_DL.EmployeeLoanrequestListByEmployeeID(EmployeeID);
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos = _mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+
+
+        public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)
+        {
+            return await _Loan_DL.UpdateColumnLoanRequest(id, status);
+        }
+
+
+        public async Task<List<EmployeeloanResponseDto>> GetLoanRequestsByManagerIdAsync(Guid managerId)
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = await _Loan_DL.GetLoanRequestsByManagerIdAsync(managerId);
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos = _mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+
+        public async Task<EmployeeloanResponseDto> GetLoanRequestByIdAsync(Guid requestId)
+        {
+            var employeeLoanRequestFromDb = await _Loan_DL.GetLoanRequestByIdAsync(requestId);
+
+            var employeeLoanResponseDto = _mapper.Map<EmployeeloanResponseDto>(employeeLoanRequestFromDb);
+
+            return employeeLoanResponseDto;
+        }
+
+
+
+        public async Task<List<EmployeeloanResponseDto>> GetAllLoanAction()
+        {
+            List<EmployeeLoanRequest> employeeLoanRequestsFromDb = await _Loan_DL.GetAllLoanAction();
+            List<EmployeeloanResponseDto> employeeLoanResponseDtos = _mapper.Map<List<EmployeeloanResponseDto>>(employeeLoanRequestsFromDb);
+
+            return employeeLoanResponseDtos;
+        }
+
+
+
+
     }
 }

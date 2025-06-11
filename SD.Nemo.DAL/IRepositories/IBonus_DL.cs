@@ -18,7 +18,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteBonusParameter(Guid guidBonusParameterId);
 
-      
+
 
 
 
@@ -26,7 +26,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeEligibiltyDetail> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetail bonusRuleRate);
-        List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList();
+        List<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyList(Guid BranchID, Guid FinancialYearID);
+        Task<List<BonusCalculation>> BonusCalculationDetailOFEmployee(Guid employeeEligibilityDetailId);
+
         Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
 
         Task<EmployeeEligibiltyDetail> BonusEmployeeEligibiltyUpdate(EmployeeEligibiltyDetail bonusRuleRate);
@@ -55,5 +57,20 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId);
 
+
+
+
+        //Bonus Freezing ------------------------------------------------------------------------------------
+
+        Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusParameter);
+        List<BonusFreezing> BonusFreezingList();
+        Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID);
+
+        Task<BonusFreezing> BonusFreezingUpdate(BonusFreezing bonusParameter);
+
+        Task<bool> DeleteBonusFreezing(Guid bonuFreezingID);
+
+
+        List<DepartmentBonusReportDto> GetDepartmentBonusReport();
     }
 }

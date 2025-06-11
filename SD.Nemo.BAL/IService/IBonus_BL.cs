@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +29,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<BonusRuleResponse> CreateBonusEmployeeEligibilty(EmployeeEligibiltyDetailDto UserForEmployeeEligibiltyDetailDto);
 
-        List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList();
+        List<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyList(Guid BranchID, Guid FinancialYearID);
+        Task<List<BonusCalculationDto>> BonusCalculationDetailOFEmployee(Guid employeeEligibilityDetailId);
 
         Task<EmployeeEligibiltyDetailReponseDto> BonusEmployeeEligibiltyById(Guid BonusEligibiltyDetailId);
 
@@ -38,7 +40,7 @@ namespace SD.Nemo.BAL.IService
 
 
 
-        Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid BonusParameterId,  Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
+        Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid BonusParameterId, Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
 
 
         //BONUS CALCULATION...........................X....................X............................X.......................X...........................X........................X
@@ -47,7 +49,7 @@ namespace SD.Nemo.BAL.IService
 
         List<YearMonthDto> GetFormattedYearMonthRange(Guid financialYearId);
 
-      //  Task<List<EmployeeSalaryDto>> GetFormattedYearMonthRangeAsync(Guid financialYearId);
+        //  Task<List<EmployeeSalaryDto>> GetFormattedYearMonthRangeAsync(Guid financialYearId);
 
 
         Task<List<FixedSalaryResponseDto>> GetEmployeeDetailFixedSalaryAsync(Guid employeeId, int year, int month);
@@ -56,6 +58,22 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<List<FixedSalaryResponseDto>> GetEmployeeDetaildynamicSalaryAsync(Guid employeeId, int year, int month);
+
+
+
+
+        // Bonus FreeeZing ---------------------------------------------------------------------------------------------------
+        Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto UserForBonusParameterDtoDto);
+
+        List<BonusFreezingDto> BonusFreezingList();
+
+        Task<BonusFreezingDto> BonusFreezingById(Guid bonuFreezingID);
+
+        Task<BonusRuleResponse> BonusFreezingUpdate(BonusFreezingDto UserForBonusParameterDtoDto);
+
+        Task<bool> DeleteBonusFreezing(Guid bonuFreezingID);
+
+        List<DepartmentBonusReportDto> GetDepartmentBonusReport();
 
 
     }

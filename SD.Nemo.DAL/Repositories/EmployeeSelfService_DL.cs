@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -47,13 +48,40 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-    
+
+
+        public async Task<Salary> GetLastSalaryByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.Salaries
+                .Where(s => s.EmployeeId == employeeId)
+                .OrderByDescending(s => s.CreatedDate)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<List<SalaryDetail>> GetDeductionDetailsBySalaryIdAsync(Guid salaryId)
+        {
+            return await _SD_NemoDbContext.SalaryDetails
+                .Include(sd => sd.PayHead)
+                .Where(sd => sd.SalaryID == salaryId && sd.PayHead.PayHeadType == "Deduction")
+                .ToListAsync();
+        }
 
 
 
+        public async Task<string> GetStartFinancialYearAsync(Guid utilityFinancialYearId)
+        {
+            return await _SD_NemoDbContext.UtilityFinancialYears
+                .Where(fy => fy.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(fy => fy.FinancialYearStarts)
+                .FirstOrDefaultAsync();
+        }
 
-      
-
+        public async Task<List<Salary>> GetSalariesForEmployeeFromDateAsync(Guid employeeId, DateTime fromDate)
+        {
+            return await _SD_NemoDbContext.Salaries
+                .Where(s => s.EmployeeId == employeeId && s.CreatedDate >= fromDate && s.CreatedDate <= DateTime.Today)
+                .ToListAsync();
+        }
 
 
 

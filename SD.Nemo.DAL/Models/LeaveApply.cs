@@ -29,7 +29,7 @@ namespace SD.Nemo.DAL.Models
         public string Description { get; set; }
 
 
-        public int? LeaveSettingMasterId { get; set; }
+        public int  LeaveSettingMasterId { get; set; }
         [ForeignKey(nameof(LeaveSettingMasterId))]
         public virtual TblLeaveSettingMaster LeaveSettingMaster { get; set; }
 

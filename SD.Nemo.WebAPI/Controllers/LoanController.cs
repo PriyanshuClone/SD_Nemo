@@ -195,6 +195,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return EmployeeLoanPaymentToDelet;
 
         }
+
         //EmployeeLoanDue...............x........................x...........................x...............................x
 
 
@@ -211,6 +212,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
         }
 
+
+
         [HttpGet("EmployeeLoanPaymentByID")]
 
         public async Task<ActionResult<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId)
@@ -222,6 +225,10 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (EmployeeLoanPaymentById);
         }
+
+
+
+
 
 
         [HttpGet("EmployeeLoandueByID")]
@@ -317,6 +324,106 @@ namespace SD.Nemo.WebAPI.Controllers
             return EmployeeLoanRecoveryToDelet;
 
         }
+
+
+        ///employeeloanrequest---- <summary>
+
+
+        [AllowAnonymous]
+        [HttpPost("CreateEmployeeLoanRequest")]
+        public async Task<IActionResult> CreateEmployeeLoanRequest([FromBody] EmployeeloanReqestDto Requestdto)
+        {
+            if (Requestdto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Loan_BL.CreateEmployeeLoanRequest(Requestdto);
+
+
+            if (!result.IsSuccessfulEmployeeLoanPaymentResponse)
+            {
+
+                return BadRequest(new EmployeeLoanPaymentResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("EmployeeLoanRequestList")]
+        public List<EmployeeloanResponseDto> EmployeeLoanRequestList()
+        {
+            return _Loan_BL.EmployeeLoanRequestList();
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("EmployeeLoanrequestListByEmployeeID")]
+        public List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
+        {
+            return _Loan_BL.EmployeeLoanrequestListByEmployeeID(EmployeeID);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateLoanRequestStatus")]
+        public async Task<IActionResult> UpdateLoanRequestStatus(Guid id, [FromBody] string status)
+        {
+            bool updated = await _Loan_BL.UpdateLoanRequestStatusAsync(id, status);
+
+            if (!updated)
+            {
+                return NotFound(new { message = "Loan request not found or update failed." });
+            }
+
+            return Ok(new { message = "Loan request status updated successfully." });
+        }
+
+
+        ///manager/
+        [AllowAnonymous]
+
+        [HttpGet("GetLoanRequestsByManager")]
+        public async Task<IActionResult> GetLoanRequestsByManager(Guid managerId)
+        {
+            var result = await _Loan_BL.GetLoanRequestsByManagerIdAsync(managerId);
+
+            if (result == null || !result.Any())
+            {
+                return NotFound(new { message = "No pending loan requests found for this manager." });
+            }
+
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetLoanRequestById")]
+        public async Task<IActionResult> GetLoanRequestById(Guid requestId)
+        {
+            var result = await _Loan_BL.GetLoanRequestByIdAsync(requestId);
+
+            if (result == null)
+            {
+                return NotFound("Loan request not found.");
+            }
+
+            return Ok(result);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllloanAction")]
+        public async Task<IActionResult> GetAllloanAction()
+        {
+            var result = await _Loan_BL.GetAllLoanAction();
+            return Ok(result);
+        }
+
+
+
 
 
     }

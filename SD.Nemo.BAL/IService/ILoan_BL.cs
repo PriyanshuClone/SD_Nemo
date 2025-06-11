@@ -59,5 +59,19 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteEmployeeLoanRecovery(Guid guidEmployeeLoanRecoveryId);
 
+
+        //employeeloanrequest----
+        Task<EmployeeLoanPaymentResponse> CreateEmployeeLoanRequest(EmployeeloanReqestDto Requestdto);
+        List<EmployeeloanResponseDto> EmployeeLoanRequestList();
+        List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID);
+
+        Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
+
+        Task<List<EmployeeloanResponseDto>> GetLoanRequestsByManagerIdAsync(Guid managerId);
+
+        Task<EmployeeloanResponseDto> GetLoanRequestByIdAsync(Guid requestId);
+
+        Task<List<EmployeeloanResponseDto>> GetAllLoanAction();
+
     }
 }

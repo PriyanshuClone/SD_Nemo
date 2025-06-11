@@ -180,7 +180,7 @@ namespace SD.Nemo.BAL.IService
         List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId);
 
 
-
+        List<EmployeeDocumentImagesDto> GetEmployeeDocuments(Guid employeeId);
 
 
 

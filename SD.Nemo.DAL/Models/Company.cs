@@ -12,7 +12,6 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("CompanyId")]
         public Guid CompanyId { get; set; }
-        //public Guid Id { get; set; }
 
 
         [Required]
@@ -20,6 +19,7 @@ namespace SD_Nemo_API.Data
         public string CompanyName { get; set; }
 
         public string CompanyCode { get; set; }
+
 
         public Guid CompanyGroupId { get; set; }
 
@@ -42,6 +42,9 @@ namespace SD_Nemo_API.Data
 
         public bool AdjustForDST { get; set; }
         public int Status { get; set; }
+
+        public virtual ICollection<BonusFreezing> BonusFreezings { get; set; }
+
        
         //public virtual ICollection<CompanyBranch> CompanyBranchs { get; set; }
     }

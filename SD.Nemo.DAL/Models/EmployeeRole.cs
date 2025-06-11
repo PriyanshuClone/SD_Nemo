@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class EmployeeRole
+    public class EmployeeRole : BaseClass
     {
         //[Key]
         //[DatabaseGenerated(DatabaseGeneratedOption.Identity)]

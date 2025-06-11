@@ -799,6 +799,51 @@ namespace SD.Nemo.BAL.Service
 
 
 
+  
+
+
+
+        public List<EmployeeDocumentImagesDto> GetEmployeeDocuments(Guid employeeId)
+        {
+            var result = _employeeService_DL.GetEmployeeDocumentsbyEmployeeId(employeeId);
+
+            var documentList = result.Select(emp => new EmployeeDocumentImagesDto
+            {
+                EmployeeId = emp.EmployeeId,
+                CreatedDate = emp.CreatedDate,
+
+                EmployeeMarksheetImages = emp.EmployeeEducationDetails?
+                                            .Where(e => !string.IsNullOrEmpty(e.EmployeeMarksheetImage))
+                                            .Select(e => e.EmployeeMarksheetImage).ToList() ?? new List<string?>(),
+
+                EmployeeQualification = emp.EmployeeEducationDetails?
+                                            .Where(e => !string.IsNullOrEmpty(e.EmployeeQualification))
+                                            .Select(e => e.EmployeeQualification).ToList() ?? new List<string?>(),
+
+                EmployeeIdentificationImages = emp.EmployeeIdentificationProofs?
+                                            .Where(p => !string.IsNullOrEmpty(p.EmployeeIdentificationProofImage))
+                                            .Select(p => p.EmployeeIdentificationProofImage).ToList() ?? new List<string?>(),
+
+                EmployeeIdentificationType = emp.EmployeeIdentificationProofs?
+                                            .Where(p => !string.IsNullOrEmpty(p.EmployeeIdentificationType))
+                                            .Select(p => p.EmployeeIdentificationType).ToList() ?? new List<string?>(),
+
+                EmployeeFamilyIdentificationType = emp.EmployeeFamilyDetails?
+                                            .SelectMany(f => f.EmployeeFamilyIdentificationProofs)
+                                            .Where(f => !string.IsNullOrEmpty(f.EmployeeFamilyIdentificationType))
+                                            .Select(f => f.EmployeeFamilyIdentificationType).ToList() ?? new List<string?>(),
+
+                EmployeeFamilyIdentificationProofImage = emp.EmployeeFamilyDetails?
+                                            .SelectMany(f => f.EmployeeFamilyIdentificationProofs)
+                                            .Where(f => !string.IsNullOrEmpty(f.EmployeeFamilyIdentificationProofImage))
+                                            .Select(f => f.EmployeeFamilyIdentificationProofImage).ToList() ?? new List<string?>()
+
+            }).ToList();
+
+            return documentList;
+        }
+
+
 
 
 

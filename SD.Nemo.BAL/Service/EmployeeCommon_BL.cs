@@ -63,29 +63,56 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<EmployeeCommonResponse> PostEmployeeBulkInsertion(EmployeeCommonDto obj_EmployeeCommonDto)
+        //public async Task<EmployeeCommonResponse> PostEmployeeBulkInsertion(EmployeeCommonDto obj_EmployeeCommonDto)
+        //{
+        //    var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
+        //    var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
+
+
+        //    var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
+        //    employeePersonalDetail.EmployeeId = results.EmployeeId;
+        //    var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
+
+
+        //    EmployeeCommonResponse employeeCommonResponse = new EmployeeCommonResponse();
+        //    if (results != null || result != null)
+        //    {
+        //        employeeCommonResponse.IsSuccessfulEmployeeCommon = true;
+        //    }
+        //    else
+        //    {
+        //        employeeCommonResponse.Errors = new List<string>();
+        //    }
+        //    return employeeCommonResponse;
+
+        //}
+
+        public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
         {
-            var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
-            var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
+            List<EmployeeCommonDto> createdEmployees = new List<EmployeeCommonDto>();
 
-
-            var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
-            employeePersonalDetail.EmployeeId = results.EmployeeId;
-            var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
-
-
-            EmployeeCommonResponse employeeCommonResponse = new EmployeeCommonResponse();
-            if (results != null || result != null)
+            foreach (var emp in employeeList)
             {
-                employeeCommonResponse.IsSuccessfulEmployeeCommon = true;
-            }
-            else
-            {
-                employeeCommonResponse.Errors = new List<string>();
-            }
-            return employeeCommonResponse;
+                var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
+                var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
 
+                var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
+                employeePersonalDetail.EmployeeId = results.EmployeeId;
+                var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
+
+                emp.EmployeeId = results.EmployeeId;
+                createdEmployees.Add(emp);
+            }
+
+            return createdEmployees;
         }
+
+
+
+
+
+
+
 
 
         public async Task<EmployeeContactDetailResponseDto> CreateEmployeeContactDetail(EmployeeContactDetailDto obj_EmployeeContactDetailDto)

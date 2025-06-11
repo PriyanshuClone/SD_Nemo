@@ -12,6 +12,7 @@ namespace SD.Nemo.DAL.IRepositories
     public interface ICompanyService_DL
     {
         Task<Company>CreateCompany(Company company);
+        Task<Company> CreateCompanyRegistration(Company company, string schema);
         List<Company> CompanyList();
         Task<Company> CompanyById(Guid guidCompanyId);
 

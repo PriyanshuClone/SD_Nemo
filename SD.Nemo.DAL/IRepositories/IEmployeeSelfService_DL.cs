@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,5 +16,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeBasicDetail> GetEmployeeById(Guid employeeId);
 
         Task<bool> UpdateEmployee(EmployeeBasicDetail employee);
+
+        Task<Salary> GetLastSalaryByEmployeeIdAsync(Guid employeeId);
+        Task<List<SalaryDetail>> GetDeductionDetailsBySalaryIdAsync(Guid salaryId);
+        Task<string> GetStartFinancialYearAsync(Guid utilityFinancialYearId);
+
+        Task<List<Salary>> GetSalariesForEmployeeFromDateAsync(Guid employeeId, DateTime fromDate);
     }
 }

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 using static SD.Nemo.BAL.Service.AttendenceSource_BL;
 
 namespace SD.Nemo.BAL.IService
@@ -38,8 +39,9 @@ namespace SD.Nemo.BAL.IService
 
         // holiday Master
         Task AddholidayMaster(HolidayMasterDto masterDto);
-        Task<HolidayMasterDto> GetAllmasterbyid(Guid id);
-        Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();
+        Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id);
+        Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync();
+        //Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();
         Task UpdateHolidayMasterAsync(Guid id, HolidayMasterDto holidatmasterdto);
         Task DeleteholidayMaster(Guid id);
 
@@ -82,8 +84,18 @@ namespace SD.Nemo.BAL.IService
         Task AddleaveApply(LeaveapplyDto dto);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
+        Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
 
+        Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc();
 
+        Task AddLeaveDetail(EmployeeleavedetailDto dto);
+        Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails();
+        Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
 
+        Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
+
+        Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);
+
+        Task<List<LeaveapplyResponseDto>> GetAllLeaveAction();
     }
 }

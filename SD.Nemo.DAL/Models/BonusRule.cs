@@ -9,7 +9,7 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class BonusRule
+    public class BonusRule : BaseClass
     {
 
         [Key]

@@ -26,7 +26,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Loan Loan { get; set; }
         public string EMICalculationBasis { get; set; }
 
-        public int? Remarks { get; set; }
+        public string? LoanStatus { get; set; }
         public Guid EmployeeId { get; set; }
         public EmployeeBasicDetailRequestDto EmployeeBasicDetailRequest { get; set; }
         public ICollection<EmployeeLoanDueFieldDto> EmployeeLoanDueFieldDtos { get; set; }

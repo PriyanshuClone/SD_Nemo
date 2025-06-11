@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid LoanId { get; set; }
         public Loan Loan { get; set; }
 
-        public int? Remarks { get; set; }
+        public string? LoanStatus { get; set; }
 
         //EmployeeLoanDue
 

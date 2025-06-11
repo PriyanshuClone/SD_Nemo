@@ -36,7 +36,8 @@ namespace SD.Nemo.DAL.Repositories
         public List<Location> LocationList()
         {
             var result = _SD_NemoDbContext;
-            return result.Locations.ToList();
+            return result.Locations.Include(l=>l.LocationType)
+                .ToList();
         }
 
 

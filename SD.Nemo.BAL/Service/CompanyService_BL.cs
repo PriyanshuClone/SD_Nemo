@@ -19,16 +19,75 @@ namespace SD.Nemo.BAL.Service
     {
 
         private readonly ICompanyService_DL _companyService_DL;
+        private readonly ICompanyGroup_DL _CompanyGroup_DL;
+
         private readonly IMapper _mapper;
         private readonly ILogger<CompanyService_BL> _logger;
 
 
-        public CompanyService_BL(ICompanyService_DL companyService_DL, IMapper mapper, ILogger<CompanyService_BL> logger)
+        public CompanyService_BL(ICompanyService_DL companyService_DL, ICompanyGroup_DL CompanyGroup_DL, IMapper mapper, ILogger<CompanyService_BL> logger)
         {
             _companyService_DL = companyService_DL;
+            _CompanyGroup_DL = CompanyGroup_DL;
             _mapper = mapper;
             _logger = logger;
         }
+
+        public async Task<CompanyResponseDto> CreatCompanyRegitration(CompanyWithGroupRegitrationDto obj_CompanyRequestDto)
+        {
+            _logger.LogInformation("CreateCompany called in Bal method ..{CompanyRequestDto}", obj_CompanyRequestDto);
+            CompanyResponseDto companyResponseDto = new CompanyResponseDto();
+            try
+            {
+                var companyGroup = _mapper.Map<CompanyGroup>(obj_CompanyRequestDto);
+
+                var company = _mapper.Map<Company>(obj_CompanyRequestDto);
+
+
+                var companyrequest = await _companyService_DL.CompanyById(obj_CompanyRequestDto.CompanyId);
+                if (companyrequest != null && obj_CompanyRequestDto.CompanyId == companyrequest.CompanyId)
+                {
+                    var UpdateComppanyGroup = await _CompanyGroup_DL.CompanyGroupUpdate(companyGroup);
+                    company.CompanyGroupId = UpdateComppanyGroup.Id;
+
+                    var UpdateCompany = await _companyService_DL.CompanyUpdate(company);
+
+                }
+
+                _logger.LogInformation("Calling DAL to create company group.");
+                var resultComppanyGroup = await _CompanyGroup_DL.CreateCompanyGroupRegistration(companyGroup, obj_CompanyRequestDto.Scheam);
+
+                    company.CompanyGroupId = resultComppanyGroup.Id;
+                    _logger.LogInformation("called  CreateCompany method in DAl...");
+                 var result = await _companyService_DL.CreateCompanyRegistration(company, obj_CompanyRequestDto.Scheam);
+
+                
+
+                
+                if (result != null && resultComppanyGroup != null)
+                {
+                    _logger.LogInformation("Company created successfully. Result: {@Result}", result);
+                    companyResponseDto.IsSuccessfulCompanyCreate = true;
+                }
+                else
+                {
+                    _logger.LogWarning("Company creation failed. Result: null");
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Exception occurred while creating company: {ExceptionMessage}", ex.Message);
+                companyResponseDto.IsSuccessfulCompanyCreate = false;
+                companyResponseDto.Errors = new string[] { ex.Message.ToString() };
+                // companyResponseDto.Errors.app(new[] { ex.Message.ToString() } );
+            }
+
+            _logger.LogInformation("Response from CreateCompany BAL method: {@CompanyResponseDto}", companyResponseDto);
+            return companyResponseDto;
+        }
+
 
         public async Task<CompanyResponseDto> CreateCompany(CompanyRequestDto obj_CompanyRequestDto)
         {

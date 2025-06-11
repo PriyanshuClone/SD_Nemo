@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class PayHeadSlabMapping 
+    public class PayHeadSlabMapping : BaseClass
     {
         [Key]
 

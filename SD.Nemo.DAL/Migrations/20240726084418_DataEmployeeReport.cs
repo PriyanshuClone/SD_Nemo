@@ -39,7 +39,6 @@ namespace SD.Nemo.DAL.Migrations
             eb.Status AS BankStatus,
             eb.PaymentType,
             eb.CancelledCheque,
-            ec.WorkEmailId,
             ec.PersonalEmailId,
             ec.PrimaryMobileNo,
             ec.SecondaryMobileNo,

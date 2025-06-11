@@ -10,7 +10,7 @@ using SD.Nemo.DAL.Repositories;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class PayHeadCalculation
+    public class PayHeadCalculation : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

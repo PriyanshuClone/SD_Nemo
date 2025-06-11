@@ -4,6 +4,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,7 @@ namespace SD.Nemo.BAL.Service
         private readonly IBankMaster_DL _BankMaster_DL;
         private readonly IMapper _mapper;
         private readonly ILogger<BankMaster_BL> _logger;
+
 
 
         public BankMaster_BL(IBankMaster_DL bankMaster_DL, IMapper mapper, ILogger<BankMaster_BL> logger)
@@ -102,5 +104,82 @@ namespace SD.Nemo.BAL.Service
             return bankToDelet != null;
 
         }
+        //Annual Component...............x....................x..............................x............................x.............................x................x
+
+
+        //public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(List<AnnualComponentsDto> obj_AnnualComponents)
+        //{
+        //    foreach (var obj in obj_AnnualComponents)
+        //    {
+        //        var bank = _mapper.Map<AnnualComponents>(obj);
+        //        var result = await _BankMaster_DL.CreateAnnualComponet(bank);
+        //    }
+        //    EmployeeBankDetailResponseDto bankDetailResponseDto = new EmployeeBankDetailResponseDto();
+        //    if (result != null)
+        //    {
+        //        bankDetailResponseDto.IsSuccessfulEmployeeBankDetail = true;
+        //    }
+        //    else
+        //    {
+        //        bankDetailResponseDto.Errors = new List<string>();
+        //    }
+
+        //    return bankDetailResponseDto;
+
+        //}
+
+        public async Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(List<AnnualComponentsDto> obj_AnnualComponents)
+        {
+            var response = new EmployeeBankDetailResponseDto();
+            response.Errors = new List<string>();
+
+            var tasks = obj_AnnualComponents.Select(async obj =>
+            {
+
+                var bank = _mapper.Map<AnnualComponents>(obj);
+                return await _BankMaster_DL.CreateAnnualComponet(bank);
+
+
+            }).ToList();
+
+            var results = await Task.WhenAll(tasks);
+
+            if (results.Any(r => r != null))
+            {
+                response.IsSuccessfulEmployeeBankDetail = true;
+            }
+
+            return response;
+        }
+
+
+
+
+
+        public List<AnnualComponentsResponseDto> AnnualComponentList()
+        {
+            List<AnnualComponents> Bankfromdb = _BankMaster_DL.AnnualComponetList();
+            List<AnnualComponentsResponseDto> bankMasterDtos = _mapper.Map<List<AnnualComponentsResponseDto>>(Bankfromdb);
+
+            return bankMasterDtos;
+        }
+
+
+        public async Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId)
+        {
+            var bankToDelet = await _BankMaster_DL.DeleteAnnualComponet(AnnualComponentsId);
+
+
+            return bankToDelet != null;
+
+        }
+        public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent()
+        {
+            var result = await _BankMaster_DL.GetEmployeesForAnnualComponnt();
+            return result;
+        }
+
+       
+
     }
 }

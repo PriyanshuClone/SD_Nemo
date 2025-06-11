@@ -3,24 +3,26 @@ using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {
-    public class EmpployeeSelfService_BL :IEmployeeSelfservice_BL
+    public class EmpployeeSelfService_BL : IEmployeeSelfservice_BL
     {
-         private readonly IEmployeeSelfService_DL _employeeSelfService_DL;
+        private readonly IEmployeeSelfService_DL _employeeSelfService_DL;
         private readonly IMapper _mapper;
 
         public EmpployeeSelfService_BL(IEmployeeSelfService_DL employeeSelfService_DL, IMapper mapper)
         {
-            _employeeSelfService_DL = employeeSelfService_DL;   
+            _employeeSelfService_DL = employeeSelfService_DL;
             _mapper = mapper;
         }
 
@@ -31,11 +33,11 @@ namespace SD.Nemo.BAL.Service
 
             if (employeeEntity == null)
             {
-                return null; 
+                return null;
             }
             EmployeeSelfDTO employeeDTO = new EmployeeSelfDTO
             {
-                employeeId = employeeEntity .EmployeeId,
+                employeeId = employeeEntity.EmployeeId,
                 EmployeeFirstName = employeeEntity.EmployeeFirstName,
                 EmployeeLastName = employeeEntity.EmployeeLastName,
                 EmployeeContactDetailsId = employeeEntity.EmployeeContactDetails.Select(c => c.EmployeeContactDetailsId).FirstOrDefault(),
@@ -57,7 +59,7 @@ namespace SD.Nemo.BAL.Service
 
 
                 EmployeeFamilyId = employeeEntity.EmployeeFamilyDetails.Select(c => c.EmployeeFamilyId).FirstOrDefault(),
-                MemberName = employeeEntity .EmployeeFamilyDetails.Select(c => c.MemberName).FirstOrDefault(),
+                MemberName = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberName).FirstOrDefault(),
                 MemberRelation = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberRelation).FirstOrDefault(),
 
                 contctfamilyId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.Id).FirstOrDefault(),
@@ -99,7 +101,7 @@ namespace SD.Nemo.BAL.Service
                 address.CountryId = model.CountryId;
             }
             var employeepersonal = employee.EmployeePersonalDetails.FirstOrDefault();
-            if(employeepersonal != null)
+            if (employeepersonal != null)
             {
                 employeepersonal.EmployeePhoto = model.EmployeePhoto;
 
@@ -144,6 +146,70 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+        public async Task<SalaryFieldResponseDto> GetLastSalaryWithDeductionsAsync(Guid employeeId)
+        {
+            var salary = await _employeeSelfService_DL.GetLastSalaryByEmployeeIdAsync(employeeId);
+            if (salary == null) return null;
+
+            var dto = _mapper.Map<SalaryFieldResponseDto>(salary);
+
+            var deductionDetails = await _employeeSelfService_DL.GetDeductionDetailsBySalaryIdAsync(salary.SalaryID);
+            dto.SalaryDetailFieldDtos = _mapper.Map<List<SalaryDetailFieldDto>>(deductionDetails);
+
+            return dto;
+        }
+
+
+        public async Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId)
+        {
+            var startYearString = await _employeeSelfService_DL.GetStartFinancialYearAsync(utilityFinancialYearId);
+
+            if (string.IsNullOrWhiteSpace(startYearString) || !startYearString.Contains('-'))
+                return null;
+
+            var parts = startYearString.Split('-');
+            if (parts.Length != 2 || !int.TryParse(parts[0], out int startYear) || !int.TryParse(parts[1], out int startMonth))
+                return null;
+
+            // Create a DateTime to use as a filter from the start of that month
+            var startDate = new DateTime(startYear, startMonth, 1);
+
+            var salaries = await _employeeSelfService_DL.GetSalariesForEmployeeFromDateAsync(employeeId, startDate);
+
+            var result = new SalarySummaryDto
+            {
+                TotalGrossSalary = salaries.Sum(s => s.MonthlySalaryAmount ?? 0),
+                TotalDeductions = salaries.Sum(s => s.MonthlySalaryDeduction ?? 0),
+                TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0),
+                
+            };
+
+            return result;
+        }
+
+
+        //public async Task<SalarySummaryDto> GetSalarySummaryAsync(Guid employeeId, Guid utilityFinancialYearId)
+        //{
+        //    var startYearString = await _employeeSelfService_DL.GetStartFinancialYearAsync(utilityFinancialYearId);
+
+        //    if (string.IsNullOrWhiteSpace(startYearString) ||
+        //        !DateTime.TryParseExact(startYearString, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startDate))
+        //    {
+        //        return null;
+        //    }
+
+        //    var salaries = await _employeeSelfService_DL.GetSalariesForEmployeeFromDateAsync(employeeId, startDate);
+
+        //    var result = new SalarySummaryDto
+        //    {
+        //        TotalGrossSalary = salaries.Sum(s => s.MonthlySalaryAmount ?? 0),
+        //        TotalDeductions = salaries.Sum(s => s.MonthlySalaryDeduction ?? 0),
+        //        TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0)
+        //    };
+
+        //    return result;
+        //}
 
 
     }

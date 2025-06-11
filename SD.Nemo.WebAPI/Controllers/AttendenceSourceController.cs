@@ -114,9 +114,25 @@ namespace SD.Nemo.WebAPI.Controllers
                 await _attendenceSource_BL.CreateMovementAsync(movementDto);
                 return new JsonResult(new { Message = "Movement created successfully." });
             }
-            
-        
-    
+
+
+
+        [HttpPost("CreateMovementEss")]
+        public async Task<IActionResult> CreateMovement([FromBody] EmployeeMovementDto movementDto)
+        {
+            if (movementDto == null)
+            {
+                return BadRequest("Movement data is required.");
+            }
+
+            await _attendenceSource_BL.CreateMovementAsync(movementDto);
+            return new JsonResult(new { Message = "Movement created successfully." });
+        }
+
+
+
+
+
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -150,7 +166,21 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(movements);
         }
 
-       
+
+        [HttpGet("GetAllMovementss")]
+
+        public async Task<ActionResult<IEnumerable<Employeeselfmomentdto>>> GetAllMovementsAsyncc()
+        {
+            var movements = await _attendenceSource_BL.GetAllMovementsAsyncc();
+            if (movements == null || !movements.Any())
+            {
+                throw new KeyNotFoundException("No  records found.");
+            }
+            return Ok(movements);
+        }
+
+
+
 
         //GetEmployeeRegisterMovements
 
@@ -201,6 +231,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         // Employee master
 
+        [AllowAnonymous]
         [HttpPost("CreateHolidayMaster")]
         public async Task<ActionResult> AddHolidayMaster([FromBody] HolidayMasterDto masterDto)
         {
@@ -212,6 +243,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = masterDto.HolidayId }, masterDto);
         }
 
+
+
+        [AllowAnonymous]
         [HttpGet("GetAllHolidayMaster")]
         public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster()
         {
@@ -224,6 +258,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(master);
         }
 
+        [AllowAnonymous]
         [HttpGet("GetAllHolidayMasterbyid")]
         public async Task<ActionResult<HolidayMasterDto>> GetAllHolidayMasterbyid(Guid id)
         {
@@ -564,7 +599,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //leave request Status
-
         [HttpPost("CreateLeaveRequestStatus")]
         public async Task<IActionResult> CreateLeaveRequestAsync([FromBody] LeaveStatusRequestDto dto)
         {
@@ -588,8 +622,9 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest("Invalid leave application data");
 
             await _attendenceSource_BL.AddleaveApply(leaveDto);
-            return Ok("Leave application submitted successfully.");
+            return Ok(new { message = "Leave application submitted successfully" });
         }
+
 
 
 
@@ -601,6 +636,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        
         [HttpGet("LeaveApplyId")]
         public async Task<IActionResult> GetLeaveById(Guid LeaveApplyId)
         {
@@ -611,6 +647,101 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(leaveApplication);
         }
 
+
+
+
+
+
+
+
+
+
+        [HttpGet("GetEmployeeLeaveDetails")]
+        public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
+        {
+            if (employeeId == Guid.Empty)
+            {
+                return BadRequest("Invalid Employee ID.");
+            }
+
+            var leaveDetails = await _attendenceSource_BL.GetEmployeeLeaveDetails(employeeId);
+
+            if (leaveDetails == null || !leaveDetails.Any())
+            {
+                return NotFound("No leave records found for the given Employee ID.");
+            }
+
+            return Ok(leaveDetails);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("AddLeaveDetails")]
+        public async Task<IActionResult> AddLeaveDetails(EmployeeleavedetailDto dto)
+        {
+            await _attendenceSource_BL.AddLeaveDetail(dto);
+            return Ok(new { message = "Leave detail added successfully." });
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetAllLeavesDetails")]
+        public async Task<IActionResult> GetAllLeavesDetails()
+        {
+            var result = await _attendenceSource_BL.GetAllLeaveDetails();
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllLeavesDetailsbyemployeeid")]
+        public async Task<IActionResult> GetAllLeavesDetailsbyemployeeid(Guid Employeeid)
+        {
+            var result = await _attendenceSource_BL.GetAllLeavedetailsbyEmployeeid(Employeeid);
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateleaveApplyRequestStatus")]
+        public async Task<IActionResult> UpdateleaveApplyRequestStatus(Guid id, [FromBody] string status)
+        {
+            bool updated = await _attendenceSource_BL.UpdateLoanRequestStatusAsync(id, status);
+
+            if (!updated)
+            {
+                return NotFound(new { message = "Loan request not found or update failed." });
+            }
+
+            return Ok(new { message = "Loan request status updated successfully." });
+        }
+
+
+        ///manager/
+        [AllowAnonymous]
+
+        [HttpGet("GetleaveApplyRequestsByManager")]
+        public async Task<IActionResult> GetleaveApplyRequestsByManager(Guid managerId)
+        {
+            var result = await _attendenceSource_BL.GetleaveRequestsByManagerIdAsync(managerId);
+            return Ok(result);
+        }
+
+
+
+
+        [AllowAnonymous]
+
+        [HttpGet("GetAllleaveAction")]
+        public async Task<IActionResult> GetAllLeaveAction()
+        {
+            var result = await _attendenceSource_BL.GetAllLeaveAction();
+            return Ok(result);
+        }
+
+
+
+
     }
 
 }
+
+

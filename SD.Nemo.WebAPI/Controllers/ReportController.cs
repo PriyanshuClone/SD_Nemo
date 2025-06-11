@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -76,12 +77,19 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
         [HttpGet("SalaryReportList")]
-        public List<SalaryReportFieldDto> SalaryReportList()
+        public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
-            return _Report_BL.SalaryReportList();
+            var result = await _Report_BL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
+            return Ok(result);
         }
+
+
+        //[HttpGet("SalaryReportList")]
+        //public List<SalaryReportFieldDto> SalaryReportList()
+        //{
+        //    return _Report_BL.SalaryReportList();
+        //}
 
 
         [HttpGet("EmployeeContactdetailReport")]
@@ -184,6 +192,33 @@ namespace SD.Nemo.WebAPI.Controllers
             var data = await _Report_BL.GetESIReport();
             return Ok(data);
         }
+
+        [AllowAnonymous]
+        [HttpGet("GetSalarySummaries")]
+        public async Task<IActionResult> GetSalarySummaries()
+        {
+            var summaries = await _Report_BL.GetSalarySummaries();
+            return Ok(summaries);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetSalaryDetail")]
+        public async Task<IActionResult> GetSalaryDetail()
+        {
+            var summaries = await _Report_BL.GetSalaryDetail();
+            return Ok(summaries);
+        }
+
+        [HttpGet("GetEmployeeLoanReport")]
+        public async Task<IActionResult> GetEmployeeLoanReport(Guid? branchId = null, int? month = null, int? year = null)
+        {
+            var result = await _Report_BL.GetEmployeeLoanReportAsync(branchId, month, year);
+            return Ok(result);
+        }
+
+
+
 
     }
 }

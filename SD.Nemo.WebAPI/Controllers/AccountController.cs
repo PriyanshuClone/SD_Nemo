@@ -29,6 +29,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
             _jwtOptions = jwtOptions.Value;
         }
+        //this is Updated code of registration
 
         [AllowAnonymous]
         [HttpPost("Registration")]
@@ -62,6 +63,33 @@ namespace SD.Nemo.WebAPI.Controllers
             return await _accountService_BL.Login(userForLogin);
 
 
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeLoginDetail")]
+        public async Task<IActionResult> GetEmployeeLoginDetail([FromQuery] string email)
+        {
+            var result = await _accountService_BL.EmployeeLoginDetail(email);
+
+            if (result == null)
+            {
+                
+                return BadRequest(new { message = "We did not find your email ID in the system." });
+
+            }
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("ChangePassword")]
+        public async Task<IActionResult> ChangePassword(string Email, string currentPassword, string newPassword)
+        {
+            var result = await _accountService_BL.ChangePasswordAsync(Email, currentPassword, newPassword);
+            if (result.Succeeded)
+                return Ok("Password changed successfully.");
+            return BadRequest(result.Errors);
         }
 
 

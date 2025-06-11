@@ -26,6 +26,7 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(RegularizationRequestId))]
         public virtual AttendanceRegularizationRequest AttendanceRegularizationRequest { get; set; }
 
+
         public int ApproverStatus { get; set;  }
 
         public DateTime DateofApprover { get; set; }

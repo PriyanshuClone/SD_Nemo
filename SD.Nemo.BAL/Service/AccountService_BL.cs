@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
@@ -28,9 +29,14 @@ namespace SD.Nemo.BAL.Service
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
         {
             var employee = _mapper.Map<Employee>(userForRegistration);
+            var schemaName = employee.TenantSchema;
 
-            var Role = await _accountService_DL.RoleByAdmin("Admin");
-            var result = await _accountService_DL.Register(employee, userForRegistration.Password);
+            // Add prefix to avoid conflicts
+            //schemaName = $"tenant_{schemaName}";
+
+            var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
+
+            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
             if (Role != null)
             {
@@ -39,11 +45,11 @@ namespace SD.Nemo.BAL.Service
                 {
                     Email = employee.Email,
                     RoleID = Role.RoleID,
-                    
+
                 };
 
                 var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-                await _accountService_DL.CreateEmployeeRole(employeeRole);
+                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
             }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
@@ -51,37 +57,287 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        //public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
+        //{
+        //    var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
+        //    var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+        //    var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+        //    var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+
+
+
+        //    if (employee != null && isValid)
+        //    {
+        //        var token = GenerateToken(employee);
+
+
+        //        EmployeeDto employeeDto = new EmployeeDto
+        //        {
+        //            Email = employee.Email,
+        //            FirstName = employee.FirstName,
+        //            LastName = employee.LastName,
+        //            EmployeId = employeeBasicData?.EmployeeId,
+        //            EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
+        //            CompanyName = employeeBasicData?.Company.CompanyName,
+        //            CompanyId = employeeBasicData?.Company.CompanyId,
+        //            BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
+        //            BranchID = employeeBasicData?.CompanyBranch.Id,
+        //            EmployeeCode = employeeBasicData?.EmployeeCode,
+        //            DepartmentName = employeeBasicData?.Department.DepartmentName,
+        //            DesignationName = employeeBasicData?.Designation.DesignationName
+
+
+        //        };
+
+        //        var employeeRoleLoginDtoList = employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
+        //        {
+        //            MenuID = roleData.MenuID,
+        //            MenuName = roleData.MenuName,
+        //            MenuDisplayName = roleData.MenuDisplayName,
+        //            MenuPath = roleData.MenuPath,
+        //            MenuParentId = roleData.MenuParentId,
+        //            RoleName = roleData.RoleName,
+        //            RoleDisplayName = roleData.RoleDisplayName,
+
+        //        }).ToList();
+
+
+
+        //        LoginResponseDto loginResponseDto = new LoginResponseDto
+        //        {
+        //            Employee = employeeDto,
+        //           employeeRoleLoginDtos = employeeRoleLoginDtoList,
+        //            Token = token
+        //        };
+        //        return loginResponseDto;
+        //    }
+        //    else
+        //    {
+        //        LoginResponseDto loginResponseDto = new LoginResponseDto
+        //        {
+        //            Errors = "Invalid UserName or Password"
+        //        };
+        //        // ModelState.AddModelError("", "Invalid UserName or Password");
+        //        return loginResponseDto;
+        //    }
+        //}
+
+        // Important Alogrithem To Exicute ---------------x----------------------------------------x------------------------------------------x------------------x
+
+        //public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
+        //{
+        //    var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
+        //    if (employee == null)
+        //    {
+        //        return new LoginResponseDto
+        //        {
+        //            Errors = "Invalid Username or Password"
+        //        };
+        //    }
+
+        //    var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+        //    if (!isValid)
+        //    {
+        //        return new LoginResponseDto
+        //        {
+        //            Errors = "Invalid Username or Password"
+        //        };
+        //    }
+
+        //    // Safe to continue
+        //    var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+        //    var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+
+        //    if(employeeBasicData == null)
+        //    {
+        //        var CompanyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
+
+        //    }
+
+        //    var token = GenerateToken(employee);
+
+        //    EmployeeDto employeeDto = new EmployeeDto
+        //    {
+        //        Email = employee.Email,
+        //        FirstName = employee.FirstName,
+        //        LastName = employee.LastName,
+        //        EmployeId = employeeBasicData?.EmployeeId ,
+        //        EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
+        //        CompanyName = employeeBasicData?.Company?.CompanyName,
+        //        CompanyId = employeeBasicData?.Company?.CompanyId,
+        //        BranchName = employeeBasicData?.CompanyBranch?.CompanyBranchName,
+        //        BranchID = employeeBasicData?.CompanyBranch?.Id,
+        //        EmployeeCode = employeeBasicData?.EmployeeCode,
+        //        DepartmentName = employeeBasicData?.Department?.DepartmentName,
+        //        DesignationName = employeeBasicData?.Designation?.DesignationName
+        //    };
+
+
+
+
+        //    var employeeRoleLoginDtoList = employeeRoleData?
+        //        .Select(roleData => new EmployeeRoleLoginDto
+        //        {
+        //            MenuID = roleData.MenuID,
+        //            MenuName = roleData.MenuName,
+        //            MenuDisplayName = roleData.MenuDisplayName,
+        //            MenuPath = roleData.MenuPath,
+        //            MenuParentId = roleData.MenuParentId,
+        //            RoleName = roleData.RoleName,
+        //            RoleDisplayName = roleData.RoleDisplayName,
+        //        }).ToList() ?? new List<EmployeeRoleLoginDto>();
+
+        //    return new LoginResponseDto
+        //    {
+        //        Employee = employeeDto,
+        //        employeeRoleLoginDtos = employeeRoleLoginDtoList,
+        //        Token = token
+        //    };
+        //}
+
+
+
+
+
+
         public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
         {
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
-            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
-            var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
-            var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
-
-
-
-            if (employee != null && isValid)
+            if (employee == null)
             {
-                var token = GenerateToken(employee);
+                return new LoginResponseDto { Errors = "Invalid Username or Password" };
+            }
+
+            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+            if (!isValid)
+            {
+                return new LoginResponseDto { Errors = "Invalid Username or Password" };
+            }
+
+           // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+           // var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+
+            //string? TenantSchema = null;
+
+            //string? companyName = null;
+            //Guid? companyId = null;
+            //string? branchName = null;
+            //Guid? branchId = null;
+
+            //Guid? employeeId = null;
+            //string? employeePhoto = null;
+            //string? employeeCode = null;
+            //string? departmentName = null;
+            //string? designationName = null;
+
+            //if (employeeBasicData != null)
+            //{
+            //    companyName = employeeBasicData.Company?.CompanyName;
+            //    companyId = employeeBasicData.Company?.CompanyId;
+            //    branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
+            //    branchId = employeeBasicData.CompanyBranch?.Id;
+            //    employeeId = employeeBasicData.EmployeeId;
+            //    employeePhoto = employeeBasicData.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto;
+            //    employeeCode = employeeBasicData.EmployeeCode;
+            //    departmentName = employeeBasicData.Department?.DepartmentName;
+            //    designationName = employeeBasicData.Designation?.DesignationName;
+            //}
+            //else
+            //{
+            //    var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
+            //    companyName = companyGroupData?.CompanyName;
+            //    companyId = companyGroupData?.CompanyId;
+            //    //branchName = companyGroupData?.CompanyBranch?.CompanyBranchName;
+            //    //branchId = companyGroupData?.CompanyBranch?.Id;
+            //}
+
+            var token = GenerateToken(employee);
+
+            EmployeeDto employeeDto = new EmployeeDto
+            {
+                Email = employee.Email,
+                TenantSchema = employee.TenantSchema,
+
+                //FirstName = employee.FirstName,
+                //LastName = employee.LastName,
+                //EmployeId = employeeId,
+                //EmployeePhoto = employeePhoto,
+                //CompanyName = companyName,
+                //CompanyId = companyId,
+                //BranchName = branchName,
+                //BranchID = branchId,
+                //EmployeeCode = employeeCode,
+                //DepartmentName = departmentName,
+                //DesignationName = designationName
+            };
+
+            //var employeeRoleLoginDtoList = employeeRoleData?
+            //    .Select(roleData => new EmployeeRoleLoginDto
+            //    {
+            //        MenuID = roleData.MenuID,
+            //        MenuName = roleData.MenuName,
+            //        MenuDisplayName = roleData.MenuDisplayName,
+            //        MenuPath = roleData.MenuPath,
+            //        MenuParentId = roleData.MenuParentId,
+            //        RoleName = roleData.RoleName,
+            //        RoleDisplayName = roleData.RoleDisplayName,
+            //    }).ToList() ?? new List<EmployeeRoleLoginDto>();
+
+            return new LoginResponseDto
+            {
+                Employee = employeeDto,
+               // employeeRoleLoginDtos = employeeRoleLoginDtoList,
+                Token = token
+            };
+        }
 
 
-                EmployeeDto employeeDto = new EmployeeDto
-                {
-                    Email = employee.Email,
-                    FirstName = employee.FirstName,
-                    LastName = employee.LastName,
-                    EmployeId = employeeBasicData?.EmployeeId,
-                    EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
-                    CompanyName = employeeBasicData?.Company.CompanyName,
-                    BranchName = employeeBasicData?.CompanyBranch.CompanyBranchName,
-                    EmployeeCode = employeeBasicData?.EmployeeCode,
-                    DepartmentName = employeeBasicData?.Department.DepartmentName,
-                    DesignationName = employeeBasicData?.Designation.DesignationName
 
+        public async Task<EmployeeLoginResponseDto> EmployeeLoginDetail(string Email)
+        {
+            var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
+            if (employee == null)
+            {
+                return null; // Or throw an exception, or return an error DTO depending on your convention
+            }
 
-                };
+            var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+            var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
 
-                var employeeRoleLoginDtoList = employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
+            string? companyName = null;
+            Guid? companyId = null;
+            string? tenantSchema = null;
+            string? branchName = null;
+            Guid? branchId = null;
+
+            Guid? employeeId = null;
+            string? employeePhoto = null;
+            string? employeeCode = null;
+            string? departmentName = null;
+            string? designationName = null;
+
+            if (employeeBasicData != null)
+            {
+                companyName = employeeBasicData.Company?.CompanyName;
+                companyId = employeeBasicData.Company?.CompanyId;
+                branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
+                branchId = employeeBasicData.CompanyBranch?.Id;
+                employeeId = employeeBasicData.EmployeeId;
+                employeePhoto = employeeBasicData.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto;
+                employeeCode = employeeBasicData.EmployeeCode;
+                departmentName = employeeBasicData.Department?.DepartmentName;
+                designationName = employeeBasicData.Designation?.DesignationName;
+            }
+            else
+            {
+                var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
+                companyName = companyGroupData?.CompanyName;
+                companyId = companyGroupData?.CompanyId;
+                // Optionally assign branch name and ID if available in group data
+            }
+
+            var employeeRoleLoginDtoList = employeeRoleData?
+                .Select(roleData => new EmployeeRoleLoginDto
                 {
                     MenuID = roleData.MenuID,
                     MenuName = roleData.MenuName,
@@ -90,29 +346,45 @@ namespace SD.Nemo.BAL.Service
                     MenuParentId = roleData.MenuParentId,
                     RoleName = roleData.RoleName,
                     RoleDisplayName = roleData.RoleDisplayName,
+                }).ToList() ?? new List<EmployeeRoleLoginDto>();
 
-                }).ToList();
-
-
-
-                LoginResponseDto loginResponseDto = new LoginResponseDto
-                {
-                    Employee = employeeDto,
-                    employeeRoleLoginDtos = employeeRoleLoginDtoList,
-                    Token = token
-                };
-                return loginResponseDto;
-            }
-            else
+            var responseDto = new EmployeeLoginResponseDto
             {
-                LoginResponseDto loginResponseDto = new LoginResponseDto
-                {
-                    Errors = "Invalid UserName or Password"
-                };
-                // ModelState.AddModelError("", "Invalid UserName or Password");
-                return loginResponseDto;
-            }
+                Email = employee.Email,
+                TenantSchema = employee.TenantSchema,
+
+                FirstName = employee.FirstName,
+                LastName = employee.LastName,
+                EmployeId = employeeId,
+                EmployeePhoto = employeePhoto,
+                CompanyName = companyName,
+                CompanyId = companyId,
+                BranchName = branchName,
+                BranchID = branchId,
+                EmployeeCode = employeeCode,
+                DepartmentName = departmentName,
+                DesignationName = designationName,
+                employeeRoleLoginDtos = employeeRoleLoginDtoList
+            };
+
+            return responseDto;
         }
+
+
+
+
+
+
+        public async Task<IdentityResult> ChangePasswordAsync(string Email, string currentPassword, string newPassword)
+        {
+            var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
+            if (employee == null) throw new Exception("User not found.");
+            return await _accountService_DL.ChangePasswordAsync(employee, currentPassword, newPassword);
+        }
+
+
+
+
 
 
         //public async Task<List<EmployeeRoleLoginDto>> GetMenusByEmailAsync(string email)
@@ -181,7 +453,7 @@ namespace SD.Nemo.BAL.Service
             var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userForEmployeeRegistrationWithContactRequestDto);
 
 
-            var result = await _accountService_DL.Register(employee, userForEmployeeRegistrationWithContactRequestDto.Password);
+            var result = await _accountService_DL.EmployeerRegister(employee, userForEmployeeRegistrationWithContactRequestDto.Password);
             employeeContactDetail.Email = employee.Email;
             var resulte = await _accountService_DL.CreateEmployeeContact(employeeContactDetail);
 

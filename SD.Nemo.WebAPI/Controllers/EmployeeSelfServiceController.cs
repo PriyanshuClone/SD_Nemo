@@ -75,5 +75,30 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+
+
+        [HttpGet("LastSalaryWithDeductions")]
+        public async Task<IActionResult> GetLastSalaryWithDeductions([FromQuery] Guid employeeId)
+        {
+            var result = await _employeeSelfservice_BL.GetLastSalaryWithDeductionsAsync(employeeId);
+            if (result == null)
+                return NotFound($"Salary not found for Employee ID {employeeId}.");
+
+            return Ok(result);
+        }
+
+
+
+        [HttpGet("GetSalarySummary")]
+        public async Task<IActionResult> GetSalarySummary([FromQuery] Guid employeeId, [FromQuery] Guid utilityFinancialYearId)
+        {
+            var result = await _employeeSelfservice_BL.GetSalarySummaryAsync(employeeId, utilityFinancialYearId);
+            if (result == null)
+                return NotFound("Salary summary not found or invalid financial year format.");
+
+            return Ok(result);
+        }
+
     }
 }

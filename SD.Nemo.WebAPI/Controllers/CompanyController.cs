@@ -21,6 +21,37 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
         }
 
+
+        [AllowAnonymous]
+        [HttpPost("CreatCompanyRegitration")]
+        public async Task<IActionResult> CreatCompanyRegitration([FromBody] CompanyWithGroupRegitrationDto obj_CompanyRequestDto)
+        {
+            _logger.LogInformation("CreateCompany in controller with Request{CompanyRequestDto}", obj_CompanyRequestDto);
+            if (obj_CompanyRequestDto == null || !ModelState.IsValid)
+                return BadRequest();
+
+            _logger.LogInformation("CreateCompany called in Bal method ..");
+            var result = await _companyService_BL.CreatCompanyRegitration(obj_CompanyRequestDto);
+
+
+            if (!result.IsSuccessfulCompanyCreate)
+            {
+                _logger.LogError("failed data {result}..", result);
+                return StatusCode(500, new CompanyResponseDto { Errors = result.Errors });
+                // return BadRequest(new CompanyResponseDto { Errors = result.Errors });
+            }
+            else
+            {
+                _logger.LogInformation("Successfully  retreive data with response{result}", result);
+                return StatusCode(200);
+            }
+
+
+
+        }
+
+
+
         [HttpPost("CreateCompany")]
         public async Task<IActionResult> CreateCompany([FromBody] CompanyRequestDto obj_CompanyRequestDto)
         {

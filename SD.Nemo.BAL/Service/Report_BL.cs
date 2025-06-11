@@ -99,14 +99,35 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-        public List<SalaryReportFieldDto> SalaryReportList()
+        public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
-            List<Salary> Salaryfromdb = _Report_DL.SalaryReportList();
+             List <Salary> Salaryfromdb =  await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
+
+            foreach (var salaryDto in salaryFieldResponseDtos)
+            {
+                var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
+                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber) 
+                   .ThenBy(d => d.PayHead.SerialNumber)
+                   .ToList();
+
+                // Replace original with grouped results
+                salaryDto.SalaryDetailFieldDtos = sortedSalaryDetails;
+            }
+
             return salaryFieldResponseDtos;
         }
+
+
+
+
+
+        //public List<SalaryReportFieldDto> SalaryReportList()
+        //{
+        //    List<Salary> Salaryfromdb = _Report_DL.SalaryReportList();
+        //    List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
+        //    return salaryFieldResponseDtos;
+        //}
 
 
         public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
@@ -323,6 +344,25 @@ namespace SD.Nemo.BAL.Service
         {
             return await _Report_DL.GetESIReport();
         }
+
+        public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
+        {
+            return await _Report_DL.GetSalarySummaries();
+        }
+
+
+        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        {
+            return await _Report_DL.GetSalaryDetail();
+        }
+
+        public async Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null)
+        {
+            return await _Report_DL.GetEmployeeLoanReportAsync(branchId, month, year);
+        }
+
+
+
 
     }
 }

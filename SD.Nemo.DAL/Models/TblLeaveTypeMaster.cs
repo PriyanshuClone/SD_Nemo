@@ -26,5 +26,8 @@ namespace SD.Nemo.DAL.Models
         public int Carryforward { get; set; }
 
         public int Status { get; set; }
+
+        public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
+
     }
 }

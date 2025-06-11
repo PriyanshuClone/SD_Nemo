@@ -21,8 +21,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<IEnumerable<EmployeeReport>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds);
 
+        Task<List<Salary>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId);
 
-        List<Salary> SalaryReportList();
+       // List<Salary> SalaryReportList();
 
 
         List<EmployeeContactDetail> EmployeeContactdetailReport();
@@ -46,7 +47,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
 
+        Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
+        Task<List<SalarybranchDto>> GetSalaryDetail();
+
+        Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null);
 
     }
 }

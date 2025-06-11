@@ -20,7 +20,7 @@ namespace SD.Nemo.DAL.IRepositories
         //List<Salary> SalaryList();
         Task<Salary> SalaryByMonth(string Month);
 
-        Task<List<Salary>> SalaryList();
+        Task<List<Salary>> SalaryList(Guid? branchId, string? month, string? year);
 
         Task<Salary> SalaryById(Guid guidSalaryId);
         Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId,string month , string Year);
@@ -37,8 +37,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteEmployeeLoanRecoverySalary(Guid EmployeeLoanRecoveryId);
 
 
+        Task<List<Salary>> SalaryPaySlipList(Guid employeeId, string month, string salaryYear);
 
-        List<Salary> SalaryPaySlipList();
+       // List<Salary> SalaryPaySlipList();
 
 
         // Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
@@ -65,6 +66,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> UpdateColumnLoanDue(Guid id, string? newValue);
 
+        Task<bool> UpdateColumnLoanPaymentStatus(Guid id, string? newValue);
 
 
 

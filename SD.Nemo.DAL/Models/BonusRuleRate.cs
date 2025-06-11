@@ -10,7 +10,7 @@ using System.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class BonusRuleRate
+    public class BonusRuleRate : BaseClass
     {
 
         [Key]

@@ -46,11 +46,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        //[HttpGet("SalaryList")]
-        //public List<SalaryFieldResponseDto> SalaryList()
-        //{
-        //    return _Salary_BL.SalaryList();
-        //}
+        
 
         [HttpGet("SalaryByMonth")]
 
@@ -67,9 +63,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("SalaryList")]
-        public async Task<List<SalaryFieldResponseDto>> SalaryList()
+        public async Task<List<SalaryFieldResponseDto>> SalaryList(Guid? branchId, string? month, string? year)
         {
-            return await _Salary_BL.SalaryList();
+            return await _Salary_BL.SalaryList(branchId, month, year);
         }
 
 
@@ -117,12 +113,21 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("SalaryPaySlipList")]
-        public List<SalaryFieldResponseDto> SalaryPaySlipList()
-        {
-            return _Salary_BL.SalaryPaySlipList();
-        }
+        //[HttpGet("SalaryPaySlipList")]
+        //public List<SalaryFieldResponseDto> SalaryPaySlipList()
+        //{
+        //    return _Salary_BL.SalaryPaySlipList();
+        //}
 
+
+        [HttpGet("SalaryPaySlipList")]
+        public async Task<IActionResult> SalaryPaySlipList(Guid employeeId, string month, string salaryYear)
+        {
+            var result = await _Salary_BL.SalaryPaySlipList(employeeId, month, salaryYear);
+            if (result == null || !result.Any())
+                return NotFound("No salary data found.");
+            return Ok(result);
+        }
 
 
 

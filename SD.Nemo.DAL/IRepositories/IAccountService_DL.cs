@@ -11,16 +11,22 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IAccountService_DL
     {
-        Task<IdentityResult> Register(Employee tblEmployee, string Password);
-        Task<Role> RoleByAdmin(string value);
-        Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole);
+        Task<IdentityResult> Register(Employee tblEmployee, string Password , string schema);
+        Task<Role> RoleByAdmin(string value, string schema);
+        Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema);
+
+        Task<bool> CreateAndMigrateSchema(string schemaName);
+        Task<bool> SynchronizeAllSchemas();
 
         Task<Employee> getEmployeeByEmailAsync(string email);
         Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email);
-        Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string Email);
-        //  Task<List<MenuMaster>> getEmployeeRoleandMenuData(string Email);
+        Task<Company?> getCompanyGroupData(string Email);
 
-        // Task<List<MenuMaster>> GetMenusByEmailAsync(string email);
+        Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string Email);
+
+        Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword);
+
+
         Task<Employee> GetUserByEmailAsync(string email);
         Task AddUserAsync(Employee employee);
 
@@ -28,7 +34,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password);
         Task<bool> AssignEmployeeRole(string email, string role);
-
+        Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password);
         Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail);
 
     }
