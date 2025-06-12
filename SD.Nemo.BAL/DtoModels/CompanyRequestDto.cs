@@ -18,6 +18,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         public string Industry { get; set; }
         public string DateFormat { get; set; }
+
+        public string? Companylogo { get; set; }
+
         public Guid CompanyGroupId { get; set; }
 
         public string DateFieldSeperator { get; set; }
