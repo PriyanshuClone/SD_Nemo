@@ -27,6 +27,8 @@ namespace SD.Nemo.DAL.Models
         public DateTime? DateOfExit { get; set; }
         public bool? IsEPFapplicable { get; set; }
 
+        public decimal? TotalWorkingExperience { get; set; }
+
         public int? Status { get; set; }
     }
 }
