@@ -21,6 +21,9 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime? DateOfExit { get; set; }
         public bool? IsEPFapplicable { get; set; }
 
+        public decimal? TotalWorkingExperience { get; set; }
+
+
         public int? Status { get; set; }
     }
 }

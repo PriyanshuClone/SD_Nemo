@@ -6768,6 +6768,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("TotalWorkingExperience")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("UANnumber")
                         .HasColumnType("nvarchar(max)");
 

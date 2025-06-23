@@ -67,6 +67,7 @@ namespace SD.Nemo.BAL.Service
                 MemberEmailId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.PersonalEmailId).FirstOrDefault(),
                 MemberPhoneNo = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.PrimaryMobileNo).FirstOrDefault(),
 
+
                 EmployeePersonalDetailsId = employeeEntity.EmployeePersonalDetails.Select(c => c.EmployeePersonalDetailsId).FirstOrDefault(),
                 EmployeePhoto = employeeEntity.EmployeePersonalDetails.Select(c => c.EmployeePhoto).FirstOrDefault(),
             };
