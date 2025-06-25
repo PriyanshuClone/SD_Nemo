@@ -52,10 +52,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Salary> GetLastSalaryByEmployeeIdAsync(Guid employeeId)
         {
-            return await _SD_NemoDbContext.Salaries
+            var data = await _SD_NemoDbContext.Salaries
+                .Include(s => s.CompanyBranch)
+                   .ThenInclude(cb => cb.Currency)
                 .Where(s => s.EmployeeId == employeeId)
                 .OrderByDescending(s => s.CreatedDate)
                 .FirstOrDefaultAsync();
+            return data;
         }
 
         public async Task<List<SalaryDetail>> GetDeductionDetailsBySalaryIdAsync(Guid salaryId)
