@@ -552,14 +552,10 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             CompanyId = s.CompanyBranch.Company.CompanyId,
                             CompanyName = s.CompanyBranch.Company.CompanyName,
+                            Companylogo = s.CompanyBranch.Company.Companylogo,
+
                         },
-                        // BranchAddressDetails = s.CompanyBranch.BranchAddressDetails
-                        //.Select(b => new BranchAddressDetail
-                        //  {
-                        //      Id = b.Id,
-                        //      AddressLine = b.AddressLine,
-                        //      PinCode = b.PinCode
-                        //  }).ToList()
+                       
 
                         BranchAddressDetails = s.CompanyBranch.BranchAddressDetails
                         .Select(b => new BranchAddressDetail
