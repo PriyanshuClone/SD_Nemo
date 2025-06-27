@@ -33,6 +33,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public int Status { get; set; }
         public string DateFieldSeperator { get; set; }
+        public DateTime? SalaryProcessDate { get; set; }
+        public string? BiometricURL { get; set; }
         public Guid CompanyGroupId { get; set; }
         public CompanyGroup CompanyGroup { get; set; }
 

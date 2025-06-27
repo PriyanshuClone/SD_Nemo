@@ -44,6 +44,11 @@ namespace SD_Nemo_API.Data
         public bool AdjustForDST { get; set; }
         public int Status { get; set; }
 
+
+        public DateTime? SalaryProcessDate { get; set; }
+        public string? BiometricURL { get; set; }
+
+
         public virtual ICollection<BonusFreezing> BonusFreezings { get; set; }
 
        
