@@ -36,6 +36,9 @@ namespace SD.Nemo.BAL.DtoModels
 
         public bool AdjustForDST { get; set; }
 
+        public DateTime? SalaryProcessDate { get; set; }
+        public string? BiometricURL { get; set; }
+
         public int Status { get; set; }
         //public virtual ICollection<CompanyBrachRequestDto> CompanyBranchsDto { get; set; } = new List<CompanyBrachRequestDto>();
 

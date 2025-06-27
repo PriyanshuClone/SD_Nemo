@@ -36,8 +36,17 @@ namespace SD.Nemo.BAL.DtoModels
         public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }
         public ICollection<SalaryLoanRecoveryFieldDto> SalaryLoanRecoveryFieldDtos { get; set; }
 
-
-
+        public Currencydto Currency { get; set; }
 
     }
+
+    public class Currencydto
+    {
+        public Guid Id { get; set; }
+        public string CurrencyName { get; set; }
+        public string CurrencySymbol { get; set; }
+    }
+
+
+
 }

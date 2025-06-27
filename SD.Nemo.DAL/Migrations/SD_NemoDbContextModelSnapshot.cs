@@ -166,6 +166,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<bool>("AdjustForDST")
                         .HasColumnType("bit");
 
+                    b.Property<string>("BiometricURL")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CompanyCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -204,6 +207,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("SalaryProcessDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
@@ -6767,6 +6773,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<int?>("Status")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalWorkingExperience")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("UANnumber")
                         .HasColumnType("nvarchar(max)");
