@@ -537,6 +537,7 @@ namespace SD.Nemo.DAL.Repositories
                         TotalDaysPayable = s.EmployeeAttendance.TotalDaysPayable
                     },
 
+
                     CompanyBranch = new CompanyBranch
                     {
                         Id = s.CompanyBranch.Id,
@@ -546,7 +547,47 @@ namespace SD.Nemo.DAL.Repositories
                             Id = s.CompanyBranch.Currency.Id,
                             CurrencyName = s.CompanyBranch.Currency.CurrencyName,
                             CurrencySymbol = s.CompanyBranch.Currency.CurrencySymbol    
-                        }
+                        },
+                        Company = new Company
+                        {
+                            CompanyId = s.CompanyBranch.Company.CompanyId,
+                            CompanyName = s.CompanyBranch.Company.CompanyName,
+                        },
+                        // BranchAddressDetails = s.CompanyBranch.BranchAddressDetails
+                        //.Select(b => new BranchAddressDetail
+                        //  {
+                        //      Id = b.Id,
+                        //      AddressLine = b.AddressLine,
+                        //      PinCode = b.PinCode
+                        //  }).ToList()
+
+                        BranchAddressDetails = s.CompanyBranch.BranchAddressDetails
+                        .Select(b => new BranchAddressDetail
+                        {
+                          Id = b.Id,
+                          AddressLine = b.AddressLine,
+                          PinCode = b.PinCode,
+                          CountryId = b.CountryId,
+                            StateId = b.StateId,
+                            CityId = b.CityId,
+                            Country = b.Country != null ? new Location
+                            {
+                                Id = b.Country.Id,
+                                LocationName = b.Country.LocationName
+                            } : null,
+                            State = b.State != null ? new Location
+                            {
+                                Id = b.State.Id,
+                                LocationName = b.State.LocationName
+                            } : null,
+                            City = b.City != null ? new Location
+                            {
+                                Id = b.City.Id,
+                                LocationName = b.City.LocationName
+                            } : null
+                        }).ToList()
+
+
                     },
 
                     SalaryDetails = s.SalaryDetails.Select(sd => new SalaryDetail
