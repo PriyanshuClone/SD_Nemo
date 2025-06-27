@@ -20,8 +20,11 @@ using SD.Nemo.WebAPI.Centralization;
 using SD.Nemo.WebAPI.Filters;
 using SD.Nemo.WebAPI.Middlewares;
 using Serilog;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Serialization;
+using Hangfire;
+using Hangfire.SqlServer;
 
 
 namespace SD.Nemo.WebAPI
@@ -267,6 +270,38 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddScoped<IEmployeeSelfservice_BL, EmpployeeSelfService_BL>();
 
 
+
+
+
+
+
+
+            builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
+            builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+            builder.Services.AddScoped<SalaryBiometricScheduler>();
+            builder.Services.AddHangfire(config =>
+            {
+                config.UseSqlServerStorage(builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection"));
+            });
+            builder.Services.AddHangfireServer();
+            builder.Services.AddHttpClient();
+
+
+            //builder.Services.AddHttpClient("CosecClient", client =>
+            //{
+            //    client.BaseAddress = new Uri("https://your-cosec-api-url.com/");
+            //    client.DefaultRequestHeaders.Add("Authorization", "Bearer YOUR_TOKEN");
+            //});
+
+
+            builder.Services.AddHttpClient("CosecClient", client =>
+            {
+                client.BaseAddress = new Uri("http://matrixserver/");
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("text/plain"));
+            });
+
+
             //start code custom validation
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {
@@ -361,8 +396,19 @@ namespace SD.Nemo.WebAPI
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+            using (var scope = app.Services.CreateScope())
+            {
+                     var jobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+                    jobManager.AddOrUpdate<SalaryBiometricScheduler>(
+                     recurringJobId: "salary-biometric-job",
+                     methodCall: job => job.ExecuteAsync(),
+                     cronExpression: Cron.Daily(2), // runs at 2 AM daily
+                     timeZone: TimeZoneInfo.Local
+                  );
+
+            }
+                // Configure the HTTP request pipeline.
+                if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
@@ -411,5 +457,5 @@ namespace SD.Nemo.WebAPI
 
             app.Run();
         }
-        }
     }
+ } 
