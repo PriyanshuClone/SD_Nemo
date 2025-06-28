@@ -782,6 +782,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("PayCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PostedInCity")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
