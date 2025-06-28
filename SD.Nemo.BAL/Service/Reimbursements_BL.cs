@@ -194,38 +194,22 @@ namespace SD.Nemo.BAL.Service
 
         //Reimburshment Limit APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
 
-        //public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto UserForReimbursement)
-        //{
-        //    var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
-        //    var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);
-        //    EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
-        //    if (result != null)
-        //    {
-        //        tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
-        //    }
-        //    else
-        //    {
-        //        tblemployeeReimbursementResponseDto.Errors = new List<string>();
-        //    }
-        //    return tblemployeeReimbursementResponseDto;
-        //}
-
         public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto UserForReimbursement)
         {
-            EmployeeReimbursementResponseDto response = new();
-            response.Errors = new List<string>();
-
-            foreach (var designationId in UserForReimbursement.DesignationId)
+            var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
+            var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);
+            EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+            if (result != null)
             {
-                var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
-
-                tblReimbursement.DesignationId = designationId;
-                var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);             
+                tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
             }
-
-            response.IsSuccessfulTblEmployeeReimbursement = !response.Errors.Any();
-            return response;
+            else
+            {
+                tblemployeeReimbursementResponseDto.Errors = new List<string>();
+            }
+            return tblemployeeReimbursementResponseDto;
         }
+
 
 
 
