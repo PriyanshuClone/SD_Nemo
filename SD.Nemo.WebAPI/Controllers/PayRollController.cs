@@ -190,8 +190,7 @@ namespace SD.Nemo.WebAPI.Controllers
         ////payheadCalculation.................x..................................x..................................x................................x...................x
 
 
-        [HttpGet("PayHeadCommanList")]
-        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
+        [HttpGet("PayHeadCommanList")]   
         public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
