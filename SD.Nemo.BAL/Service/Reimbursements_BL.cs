@@ -220,18 +220,12 @@ namespace SD.Nemo.BAL.Service
                 var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
 
                 tblReimbursement.DesignationId = designationId;
-
                 var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);             
             }
 
             response.IsSuccessfulTblEmployeeReimbursement = !response.Errors.Any();
             return response;
         }
-
-
-
-
-
 
 
 
