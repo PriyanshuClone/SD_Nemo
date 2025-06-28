@@ -22,6 +22,8 @@ namespace SD.Nemo.BAL.DtoModels
        
         public int? Status { get; set; }
 
+
+        public string? DesignationName { get; set; }
         public List<Guid> DesignationId { get; set; } = new();
     }
 }
