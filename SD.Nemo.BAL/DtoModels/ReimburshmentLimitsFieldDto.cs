@@ -14,11 +14,15 @@ namespace SD.Nemo.BAL.DtoModels
 
         public int? LimitAmmount { get; set; }
 
-        public Guid DesignationId { get; set; }
+        //public Guid DesignationId { get; set; }
 
 
         public Designation Designation { get; set; }
 
+
+        public List<Guid> DesignationId { get; set; }
+
+        public List<string> DesignationNames { get; set; }
 
         public Guid ReimburshmentMasterId { get; set; }
         public ReimburshmentMaster ReimburshmentMaster { get; set; }

@@ -221,7 +221,7 @@ namespace SD.Nemo.BAL.Service
             {
                 var reimbursement = new ReimburshmentLimits
                 {
-                    ReimburshmentLimitsId = Guid.NewGuid(), // or let DB generate
+                    ReimburshmentLimitsId = Guid.NewGuid(), 
                     LimitAmmount = userForReimbursement.LimitAmmount,
                     DesignationId = designationId,
                     ReimburshmentMasterId = userForReimbursement.ReimburshmentMasterId,
@@ -242,12 +242,40 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
+        //{
+        //    List<ReimburshmentLimits> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementLimitList();
+        //    List<ReimburshmentLimitsFieldDto> reimburshmentLimitsFieldDtos = _mapper.Map<List<ReimburshmentLimitsFieldDto>>(EmployeeReimbursementfromdb);
+        //    return reimburshmentLimitsFieldDtos;
+        //}
+
         public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {
-            List<ReimburshmentLimits> EmployeeReimbursementfromdb = _reimbursements_DL.ReimbursementLimitList();
-            List<ReimburshmentLimitsFieldDto> reimburshmentLimitsFieldDtos = _mapper.Map<List<ReimburshmentLimitsFieldDto>>(EmployeeReimbursementfromdb);
-            return reimburshmentLimitsFieldDtos;
+            var data = _reimbursements_DL.ReimbursementLimitList(); 
+
+            var grouped = data
+                .GroupBy(x => new
+                {
+                    x.ReimburshmentLimitsId,
+                    x.LimitAmmount,
+                    x.ReimburshmentMasterId,
+                    x.Status
+                })
+                .Select(g => new ReimburshmentLimitsFieldDto
+                {
+                    ReimburshmentLimitsId = g.Key.ReimburshmentLimitsId,
+                    LimitAmmount = g.Key.LimitAmmount,
+                    ReimburshmentMasterId = g.Key.ReimburshmentMasterId,
+                    Status = g.Key.Status,
+
+                    DesignationId = g.Select(x => x.DesignationId).Distinct().ToList(),
+                    DesignationNames = g.Select(x => x.Designation.DesignationName).Distinct().ToList()
+                })
+                .ToList();
+
+            return grouped;
         }
+
 
         public async Task<ReimburshmentLimitsFieldDto> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
         {
