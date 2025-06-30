@@ -19,6 +19,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Designation Designation { get; set; }
 
+        public string? DesignationName { get; set; }
+
         public Guid ReimburshmentMasterId { get; set; }
         public ReimburshmentMaster ReimburshmentMaster { get; set; }
 
