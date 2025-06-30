@@ -27,6 +27,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt();
 
+        Task<List<PayHead>> GetAnnualPayHeadsAsync();
+
 
 
     }

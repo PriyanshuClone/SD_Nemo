@@ -143,8 +143,13 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employees);
         }
 
-       
 
 
+        [HttpGet("annual")]
+        public async Task<IActionResult> GetAnnualPayHeads()
+        {
+            var payHeads = await _BankMaster_BL.GetAnnualPayHeadsAsync();
+            return Ok(payHeads);
+        }
     }
 }

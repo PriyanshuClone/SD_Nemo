@@ -186,5 +186,17 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return result;
         }
+
+
+
+        public async Task<List<PayHead>> GetAnnualPayHeadsAsync()
+        {
+            return await _SD_NemoDbContext.PayHeads
+                .Include(ph => ph.PayHeadGroup)
+                .Where(ph => ph.PayHeadGroup.PayHeadGroupName == "Annual" && ph.Status == 1)
+                .ToListAsync();
+        }
+
+
     }
 }
