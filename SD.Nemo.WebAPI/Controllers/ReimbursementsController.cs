@@ -227,12 +227,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return (ReimbursementRequestDto);
         }
 
+
         [HttpPut("ReimbursementLimitUpdate")]
-        public async Task<ActionResult> ReimbursementLimitUpdate([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
+        public async Task<ActionResult> ReimbursementLimitUpdate([FromBody] ReimburshmentLimitsupdateDto reimburshmentLimitsDto)
         {
             await _reimbursements_BL.ReimbursementLimitUpdate(reimburshmentLimitsDto);
             return NoContent();
         }
+
+
+
 
 
         [HttpDelete("DeleteReimbursementLimit")]

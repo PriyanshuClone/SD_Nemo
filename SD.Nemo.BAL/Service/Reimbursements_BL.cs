@@ -284,7 +284,9 @@ namespace SD.Nemo.BAL.Service
             return reimburshmentLimitsFieldDto   ;
         }
 
-        public async Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsDto UserForReimbursement)
+
+
+        public async Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsupdateDto UserForReimbursement)
         {
             ReimburshmentLimits reimburshmentMaster = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
 
@@ -300,6 +302,9 @@ namespace SD.Nemo.BAL.Service
             }
             return tblEmployeeReimbursementResponseDto;
         }
+
+
+
 
         public async Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId)
         {

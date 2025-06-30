@@ -6981,6 +6981,27 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ReimburshmentLimits", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimburshmentLimitsDesignation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ReimburshmentLimitsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DesignationId");
+
+                    b.HasIndex("ReimburshmentLimitsId");
+
+                    b.ToTable("ReimburshmentLimitsDesignation", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.ReimburshmentMaster", b =>
                 {
                     b.Property<Guid>("ReimburshmentMasterId")
@@ -8920,6 +8941,25 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Designation");
 
                     b.Navigation("ReimburshmentMaster");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ReimburshmentLimitsDesignation", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.Designation", "Designation")
+                        .WithMany()
+                        .HasForeignKey("DesignationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.ReimburshmentLimits", "ReimburshmentLimit")
+                        .WithMany()
+                        .HasForeignKey("ReimburshmentLimitsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Designation");
+
+                    b.Navigation("ReimburshmentLimit");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>
