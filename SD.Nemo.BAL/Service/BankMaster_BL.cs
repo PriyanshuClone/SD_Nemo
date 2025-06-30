@@ -179,7 +179,10 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
-       
+        public async Task<List<PayHead>> GetAnnualPayHeadsAsync()
+        {
+            return await _BankMaster_DL.GetAnnualPayHeadsAsync();
+        }
 
     }
 }

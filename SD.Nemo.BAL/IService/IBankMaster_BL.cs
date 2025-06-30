@@ -30,6 +30,7 @@ namespace SD.Nemo.BAL.IService
 
 
 
+        Task<List<PayHead>> GetAnnualPayHeadsAsync();
 
 
     }
