@@ -500,8 +500,6 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();
 
 
-            CreateMap<ReimburshmentLimits, ReimburshmentLimitsFieldDto>()
-             .ForMember(dest => dest.DesignationName, opt => opt.MapFrom(src => src.Designation.DesignationName));
 
 
 
