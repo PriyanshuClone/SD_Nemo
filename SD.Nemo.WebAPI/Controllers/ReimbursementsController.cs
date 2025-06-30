@@ -184,26 +184,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //ReimburshmentLimit........................................x........................................x..............................................x...............................x
 
-        //[AllowAnonymous]
-        //[HttpPost("CreateReimbursementLimit")]
-        //public async Task<IActionResult> CreateReimbursementLimit([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
-        //{
-        //    if (reimburshmentLimitsDto == null || !ModelState.IsValid)
-        //    {
-        //        return BadRequest(ModelState);
-        //    }
-        //    var result = await _reimbursements_BL.CreateReimbursementLimit(reimburshmentLimitsDto);
-
-        //    if (!result.IsSuccessfulTblEmployeeReimbursement)
-        //    {
-        //        return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
-        //    }
-
-        //    return StatusCode(200);
-        //}
-
-
-
         [AllowAnonymous]
         [HttpPost("CreateReimbursementLimit")]
         public async Task<IActionResult> CreateReimbursementLimit([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
@@ -212,7 +192,6 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest(ModelState);
             }
-
             var result = await _reimbursements_BL.CreateReimbursementLimit(reimburshmentLimitsDto);
 
             if (!result.IsSuccessfulTblEmployeeReimbursement)
@@ -220,13 +199,16 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(new EmployeeReimbursementResponseDto { Errors = result.Errors });
             }
 
-            return Ok(result);
+            return StatusCode(200);
         }
 
 
 
 
 
+
+
+        [AllowAnonymous]
         [HttpGet("ReimbursementLimitList")]
         public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {

@@ -211,22 +211,33 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto UserForReimbursement)
+        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto userForReimbursement)
         {
-            var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
-            var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);
-            EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
-            if (result != null)
-            {
-                tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
-            }
-            else
-            {
-                tblemployeeReimbursementResponseDto.Errors = new List<string>();
-            }
-            return tblemployeeReimbursementResponseDto;
-        }
+            var response = new EmployeeReimbursementResponseDto();
+            response.Errors = new List<string>();
+            response.IsSuccessfulTblEmployeeReimbursement = true;
 
+            foreach (var designationId in userForReimbursement.DesignationId)
+            {
+                var reimbursement = new ReimburshmentLimits
+                {
+                    ReimburshmentLimitsId = Guid.NewGuid(), // or let DB generate
+                    LimitAmmount = userForReimbursement.LimitAmmount,
+                    DesignationId = designationId,
+                    ReimburshmentMasterId = userForReimbursement.ReimburshmentMasterId,
+                    Status = userForReimbursement.Status
+                };
+
+                var result = await _reimbursements_DL.CreateReimbursementLimit(reimbursement);
+
+                if (result == null)
+                {
+                    response.IsSuccessfulTblEmployeeReimbursement = false;
+                }
+            }
+
+            return response;
+        }
 
 
 
