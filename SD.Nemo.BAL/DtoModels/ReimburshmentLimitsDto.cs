@@ -17,13 +17,14 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid DesignationId { get; set; }
 
+        public string? DesignationName { get; set; }
+
         public Guid ReimburshmentMasterId { get; set; }
 
        
         public int? Status { get; set; }
 
 
-        public string? DesignationName { get; set; }
      
     }
 }
