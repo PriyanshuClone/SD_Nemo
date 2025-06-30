@@ -14,22 +14,15 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid AnnualComponentsId { get; set; }
         public Guid EmployeeId { get; set; }
         public Guid? UtilityFinancialYearId { get; set; }
-      
-        public decimal? Bonus { get; set; }
-        public decimal? PujaBonus { get; set; }
-        public decimal? LeaveEncashment { get; set; }
-        public decimal? Mediclaim { get; set; }
-        public decimal? InterestOnLoan { get; set; }
-        public decimal? VehicleRunningMaintenance { get; set; }
 
-        public int? BonusMonth { get; set; }
-        public int? PujaBonusMonth { get; set; }
-        public int? LeaveEncashmentMonth { get; set; }
-        public int? MediclaimMonth { get; set; }
-        public int? InterestOnLoanMonth { get; set; }
 
-        public int? VehicleRunningMaintenanceMonth { get; set; }
+        public int? Month { get; set; }
+        public decimal? Amount { get; set; }
 
+
+        public Guid PayHeadId { get; set; }
+
+        public Guid CompanyBranchId { get; set; }
 
         public string? Statust { get; set; }
     }
