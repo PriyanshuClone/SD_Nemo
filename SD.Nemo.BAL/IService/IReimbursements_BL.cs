@@ -55,7 +55,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<ReimburshmentLimitsFieldDto> ReimbursementLimitById(Guid GuidReimbursementsLimitId);
 
-        Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsDto reimburshmentLimitsDto);
+        //Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsDto reimburshmentLimitsDto);
+        Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsupdateDto UserForReimbursement);
 
         Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId);
 

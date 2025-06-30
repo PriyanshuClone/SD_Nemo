@@ -29,5 +29,6 @@ namespace SD.Nemo.DAL.Models
         public ReimburshmentMaster ReimburshmentMaster { get; set; }
 
         public int? Status { get; set; }
+
     }
 }

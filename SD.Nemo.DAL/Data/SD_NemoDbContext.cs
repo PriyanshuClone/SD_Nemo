@@ -145,6 +145,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeLoanRequest> employeeLoanRequests { get; set; }
         public DbSet<BonusFreezing> BonusFreezings { get; set; }
 
+        public DbSet<ReimburshmentLimitsDesignation> ReimburshmentLimitsDesignations { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -363,6 +364,7 @@ namespace SD.Nemo.DAL.Data
 
             builder.Entity<EmployeeLoanRequest>().ToTable("EmployeeLoanRequests", __currentSchema);
             builder.Entity<BonusFreezing>().ToTable("BonusFreezings", __currentSchema);
+            builder.Entity<ReimburshmentLimitsDesignation>().ToTable("ReimburshmentLimitsDesignation", __currentSchema);
 
 
 
@@ -387,7 +389,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-           
+
 
 
 
