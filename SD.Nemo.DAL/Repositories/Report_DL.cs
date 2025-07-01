@@ -572,6 +572,7 @@ namespace SD.Nemo.DAL.Repositories
                                   EmployeeDob = e.EmployeeDob,
                                   DateOfJoining = e.DateOfJoining,
                                   DateOfExit = e.DateOfExit,
+                                  PostedInCity = e.PostedInCity,
                                   DepartmentName = e.DepartmentName,
                                   DesignationName = e.DesignationName,
                                   ManagerName = e.ManagerName,
