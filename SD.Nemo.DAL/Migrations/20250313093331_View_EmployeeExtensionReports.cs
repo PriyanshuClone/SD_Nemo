@@ -78,31 +78,29 @@ namespace SD.Nemo.DAL.Migrations
                        AND EE.EmployeeQualification LIKE 'Professional%'
                      ORDER BY EE.EmployeeYearOfPassing DESC) AS ProfessionaleQualification,
 
-                    
+
                     (
-                        SELECT 
-                            CAST(DATEDIFF(MONTH, PE.DateOfJoining, PE.DateOfExit) / 12.0 AS DECIMAL(10,2))
+                     SELECT 
+                         CAST(DATEDIFF(DAY, PE.DateOfJoining, PE.DateOfExit) / 365.25 AS DECIMAL(10,2))
+                     FROM PfPreviousEmployeeDetails PE
+                     WHERE PE.EmployeeId = E.EmployeeId
+                     ORDER BY PE.DateOfExit DESC
+                     OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+                      ) AS PreviousExperience,
+
+                   CAST(DATEDIFF(DAY, E.DateOfJoining, GETDATE()) / 365.25 AS DECIMAL(10,2)) AS ExperinceWithCurrentCompany,
+
+
+                    CAST((
+                    COALESCE((
+                        SELECT DATEDIFF(DAY, PE.DateOfJoining, PE.DateOfExit)
                         FROM PfPreviousEmployeeDetails PE
                         WHERE PE.EmployeeId = E.EmployeeId
                         ORDER BY PE.DateOfExit DESC
                         OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-                    ) AS PreviousExperience,
+                    ), 0) + DATEDIFF(DAY, E.DateOfJoining, GETDATE())
+                ) / 365.25 AS DECIMAL(10,2)) AS TotalExperience
 
-                    
-                    CAST(DATEDIFF(MONTH, E.DateOfJoining, GETDATE()) / 12.0 AS DECIMAL(10,2)) AS ExperinceWithCurrentCompany,
-
-                    CAST(
-                        (
-                            COALESCE((
-                                SELECT DATEDIFF(MONTH, PE.DateOfJoining, PE.DateOfExit)
-                                FROM PfPreviousEmployeeDetails PE
-                                WHERE PE.EmployeeId = E.EmployeeId
-                                ORDER BY PE.DateOfExit DESC
-                                OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-                            ), 0)
-                            + DATEDIFF(MONTH, E.DateOfJoining, GETDATE())
-                        ) / 12.0 AS DECIMAL(10,2)
-                    ) AS TotalExperience
 
                 FROM 
                   
