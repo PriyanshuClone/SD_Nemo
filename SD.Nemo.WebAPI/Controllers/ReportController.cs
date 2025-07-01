@@ -172,6 +172,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+        [AllowAnonymous]
         [HttpGet("GetMenPowerReport")]
         public async Task<IActionResult> GetMenPowerReport()
         {
