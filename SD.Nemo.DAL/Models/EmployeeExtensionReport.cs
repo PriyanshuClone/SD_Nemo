@@ -48,11 +48,14 @@ namespace SD.Nemo.DAL.Models
 
         public string? ProfessionaleQualification { get; set; }
 
-        public string? PreviousExperience { get; set; }
-        public string? ExperinceWithCurrentCompany { get; set; }
+        //public string? PreviousExperience { get; set; }
+        //public string? ExperinceWithCurrentCompany { get; set; }
 
-        public string? TotalExperience { get; set; }
+        //public string? TotalExperience { get; set; }
 
+        public decimal? PreviousExperience { get; set; }
+        public decimal? ExperinceWithCurrentCompany { get; set; }
+        public decimal? TotalExperience { get; set; }
 
 
 
