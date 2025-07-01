@@ -26,12 +26,14 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeBankDetailResponseDto> CreateAnnualComponent(List<AnnualComponentsDto> annualComponentsDto);
         List<AnnualComponentsResponseDto> AnnualComponentList();
         Task<bool> DeleteAnnualComponent(Guid AnnualComponentsId);
-        Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent();
+       // Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent(List<Guid> payHeadIds);
 
+        Task<List<EmployeeForAnnualComponentResponseDto>> GetEmployeesForAnnualComponent(List<Guid> payHeadIds);
 
 
         Task<List<PayHead>> GetAnnualPayHeadsAsync();
 
+        Task<List<AnnualComponentSalaryResponseDto>> GetAnnualComponentsAsync(string monthName, Guid financialYearId);
 
     }
 }
