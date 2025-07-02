@@ -16,7 +16,8 @@ namespace SD.Nemo.DAL.Models
 
         public Guid LoanId { get; set; }
         public string? LoanName { get; set; }
-        public decimal LoanAmount { get; set; }
+
+        //public decimal LoanAmount { get; set; }
 
         public decimal? Balance { get; set; }
 
@@ -30,6 +31,11 @@ namespace SD.Nemo.DAL.Models
         public string? Remarks { get; set; }
 
         public string? LoanStatus { get; set; }
+
+
+        public decimal? OpeningBalance { get; set; }
+        public decimal? DeductionThisMonth { get; set; }
+        public decimal? ClosingBalance { get; set; }
 
 
 
