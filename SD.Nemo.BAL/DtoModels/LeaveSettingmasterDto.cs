@@ -13,6 +13,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal RegularLeaveAccrual { get; set; }
         public decimal ProbationLeaveAccrual { get; set; }
         public string AccrualFrequency { get; set; }
+        public string? LeaveType { get; set; }
         public int AccrualDay { get; set; }
         public int ProRatedAccrual { get; set; }
         public int Status { get; set; }
