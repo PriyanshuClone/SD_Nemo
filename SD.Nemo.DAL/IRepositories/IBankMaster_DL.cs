@@ -25,7 +25,12 @@ namespace SD.Nemo.DAL.IRepositories
         List<AnnualComponents> AnnualComponetList();
         Task<bool> DeleteAnnualComponet(Guid AnnualComponentsId);
 
-        Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt();
+        // Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt();
+        //Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt(List<Guid> payHeadIds);
+        Task<List<EmployeeForAnnualComponentResponseDto>> GetEmployeesForAnnualComponentAsync(List<Guid> payHeadIds);
+
+        Task<List<PayHead>> GetAnnualPayHeadsAsync();
+        Task<List<AnnualComponentSalaryResponseDto>> GetAnnualComponentsAsync(string monthName, Guid financialYearId);
 
 
 

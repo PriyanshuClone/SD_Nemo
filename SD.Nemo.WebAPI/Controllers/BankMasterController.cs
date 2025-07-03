@@ -132,19 +132,45 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("GetEmployeesForAnnualComponent")]
-        public async Task<IActionResult> GetEmployeesForAnnualComponent()
+        //[HttpGet("GetEmployeesForAnnualComponent")]
+        //public async Task<IActionResult> GetEmployeesForAnnualComponent(List<Guid> payHeadIds)
+        //{
+        //    var employees = await _BankMaster_BL.GetEmployeesForAnnualComponent(payHeadIds);
+        //    if (employees == null)
+        //    {
+        //        return NotFound("No employees found with Annual Payhead.");
+        //    }
+        //    return Ok(employees);
+        //}
+
+        [HttpPost("GetEmployeesForAnnualComponent")]
+        public async Task<IActionResult> GetEmployeesForAnnualComponent([FromBody] List<Guid> payHeadIds)
         {
-            var employees = await _BankMaster_BL.GetEmployeesForAnnualComponent();
-            if (employees == null)
-            {
-                return NotFound("No employees found with TDS deduction.");
-            }
-            return Ok(employees);
+            var result = await _BankMaster_BL.GetEmployeesForAnnualComponent(payHeadIds);
+            return Ok(result);
         }
 
-       
 
 
+        [HttpGet("annual")]
+        public async Task<IActionResult> GetAnnualPayHeads()
+        {
+            var payHeads = await _BankMaster_BL.GetAnnualPayHeadsAsync();
+            return Ok(payHeads);
+        }
+
+
+        [HttpGet("GetAnnualComponentForSalary")]
+        public async Task<IActionResult> GetAnnualComponentForSalary([FromQuery] string monthName, [FromQuery] Guid financialYearId)
+        {
+            if (string.IsNullOrWhiteSpace(monthName) || financialYearId == Guid.Empty)
+                return BadRequest("Invalid input");
+
+            var result = await _BankMaster_BL.GetAnnualComponentsAsync(monthName, financialYearId);
+            if (result == null || !result.Any())
+                return NotFound("No records found.");
+
+            return Ok(result);
+        }
     }
 }

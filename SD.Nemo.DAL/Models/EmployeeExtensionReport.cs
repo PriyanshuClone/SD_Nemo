@@ -40,6 +40,7 @@ namespace SD.Nemo.DAL.Models
         public string? EmployeeEsino { get; set; }
         public string? EmployeePanno { get; set; }
         public DateTime? DateOfExit { get; set; }
+        public string? PostedInCity { get; set; }
         public string? ManagerCode { get; set; }
         public string? ManagerName { get; set; }
         public string? EmergencyContactNumber { get; set; }
@@ -47,10 +48,15 @@ namespace SD.Nemo.DAL.Models
 
         public string? ProfessionaleQualification { get; set; }
 
-        public string? PreviousExperience { get; set; }
-        public string? ExperinceWithCurrentCompany { get; set; }
+        //public string? PreviousExperience { get; set; }
+        //public string? ExperinceWithCurrentCompany { get; set; }
 
-        public string? TotalExperience { get; set; }
+        //public string? TotalExperience { get; set; }
+
+        public decimal? PreviousExperience { get; set; }
+        public decimal? ExperinceWithCurrentCompany { get; set; }
+        public decimal? TotalExperience { get; set; }
+
 
 
 

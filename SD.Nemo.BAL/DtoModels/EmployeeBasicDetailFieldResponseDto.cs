@@ -23,6 +23,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeLastName { get; set; }
         public DateTime? DateOfJoining { get; set; }
         public DateTime? DateOfExit { get; set; }
+        public string? PostedInCity { get; set; }
         public int Status { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
 

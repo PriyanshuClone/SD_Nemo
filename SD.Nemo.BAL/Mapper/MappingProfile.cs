@@ -500,6 +500,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();
 
 
+
+
+
+
             //Employee Attendence Module Mapping......................x.............................x.......................x.......................................x
 
 
@@ -601,6 +605,13 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ReimburshmentLimitsDto, ReimburshmentLimits>();
             CreateMap<ReimburshmentLimits, ReimburshmentLimitsDto>();
             CreateMap<ReimburshmentLimits, ReimburshmentLimitsFieldDto>();
+            CreateMap<ReimburshmentLimitsupdateDto, ReimburshmentLimits>();
+            CreateMap<ReimburshmentLimits, ReimburshmentLimitsupdateDto>();
+
+
+
+
+
 
 
             CreateMap<ReimbursementRequestDto, ReimbursementRequest>();

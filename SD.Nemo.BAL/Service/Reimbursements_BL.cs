@@ -194,21 +194,53 @@ namespace SD.Nemo.BAL.Service
 
         //Reimburshment Limit APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
 
-        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto UserForReimbursement)
+        //public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto UserForReimbursement)
+        //{
+        //    var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
+        //    var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);
+        //    EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
+        //    if (result != null)
+        //    {
+        //        tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+        //    }
+        //    else
+        //    {
+        //        tblemployeeReimbursementResponseDto.Errors = new List<string>();
+        //    }
+        //    return tblemployeeReimbursementResponseDto;
+        //}
+
+
+        public async Task<EmployeeReimbursementResponseDto> CreateReimbursementLimit(ReimburshmentLimitsDto userForReimbursement)
         {
-            var tblReimbursement = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
-            var result = await _reimbursements_DL.CreateReimbursementLimit(tblReimbursement);
-            EmployeeReimbursementResponseDto tblemployeeReimbursementResponseDto = new EmployeeReimbursementResponseDto();
-            if (result != null)
+            var response = new EmployeeReimbursementResponseDto();
+            response.Errors = new List<string>();
+            response.IsSuccessfulTblEmployeeReimbursement = true;
+
+            foreach (var designationId in userForReimbursement.DesignationId)
             {
-                tblemployeeReimbursementResponseDto.IsSuccessfulTblEmployeeReimbursement = true;
+                var reimbursement = new ReimburshmentLimits
+                {
+                    ReimburshmentLimitsId = Guid.NewGuid(), 
+                    LimitAmmount = userForReimbursement.LimitAmmount,
+                    DesignationId = designationId,
+                    ReimburshmentMasterId = userForReimbursement.ReimburshmentMasterId,
+                    Status = userForReimbursement.Status
+                };
+
+                var result = await _reimbursements_DL.CreateReimbursementLimit(reimbursement);
+
+                if (result == null)
+                {
+                    response.IsSuccessfulTblEmployeeReimbursement = false;
+                }
             }
-            else
-            {
-                tblemployeeReimbursementResponseDto.Errors = new List<string>();
-            }
-            return tblemployeeReimbursementResponseDto;
+
+            return response;
         }
+
+
+
 
         public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {
@@ -217,6 +249,34 @@ namespace SD.Nemo.BAL.Service
             return reimburshmentLimitsFieldDtos;
         }
 
+        //public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
+        //{
+        //    var data = _reimbursements_DL.ReimbursementLimitList(); 
+
+        //    var grouped = data
+        //        .GroupBy(x => new
+        //        {
+        //            x.ReimburshmentLimitsId,
+        //            x.LimitAmmount,
+        //            x.ReimburshmentMasterId,
+        //            x.Status
+        //        })
+        //        .Select(g => new ReimburshmentLimitsFieldDto
+        //        {
+        //            ReimburshmentLimitsId = g.Key.ReimburshmentLimitsId,
+        //            LimitAmmount = g.Key.LimitAmmount,
+        //            ReimburshmentMasterId = g.Key.ReimburshmentMasterId,
+        //            Status = g.Key.Status,
+
+        //            DesignationId = g.Select(x => x.DesignationId).Distinct().ToList(),
+        //            DesignationNames = g.Select(x => x.Designation.DesignationName).Distinct().ToList()
+        //        })
+        //        .ToList();
+
+        //    return grouped;
+        //}
+
+
         public async Task<ReimburshmentLimitsFieldDto> ReimbursementLimitById(Guid GuidReimbursementsLimitId)
         {
             var employeeReimbursement = await _reimbursements_DL.ReimbursementLimitById(GuidReimbursementsLimitId);
@@ -224,7 +284,9 @@ namespace SD.Nemo.BAL.Service
             return reimburshmentLimitsFieldDto   ;
         }
 
-        public async Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsDto UserForReimbursement)
+
+
+        public async Task<EmployeeReimbursementResponseDto> ReimbursementLimitUpdate(ReimburshmentLimitsupdateDto UserForReimbursement)
         {
             ReimburshmentLimits reimburshmentMaster = _mapper.Map<ReimburshmentLimits>(UserForReimbursement);
 
@@ -240,6 +302,9 @@ namespace SD.Nemo.BAL.Service
             }
             return tblEmployeeReimbursementResponseDto;
         }
+
+
+
 
         public async Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId)
         {

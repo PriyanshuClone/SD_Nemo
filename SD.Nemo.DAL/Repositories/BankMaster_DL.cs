@@ -6,6 +6,7 @@ using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -126,65 +127,193 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt()
+        //public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt()
+        //{
+        //    var result = await _SD_NemoDbContext.EmployeeCtcs
+        //         .Where(e => e.Status == 1) // Filter for active CTC
+
+        //        .Include(e => e.EmployeeBasicDetail)
+        //                            .ThenInclude(emp => emp.Department)
+
+        //        //.Include(e => e.EmployeeBasicDetail)
+        //        //.ThenInclude(emp => emp.Designation)
+
+        //        //.Include(e => e.EmployeeBasicDetail)
+        //        //.ThenInclude(emp => emp.EmployeeStatutoryIdentityNo)
+        //        .Select(e => new EmployeeCtc
+        //        {
+        //            EmployeeCtcId = e.EmployeeCtcId,
+        //            EmployeeId = e.EmployeeId,
+        //            SerialNumber = e.SerialNumber,
+        //            EffectiveDate = e.EffectiveDate,
+        //            //CtcAmount = e.CtcAmount,
+        //            EmployeeBasicDetail = new EmployeeBasicDetail
+        //            {
+        //                EmployeeId = e.EmployeeBasicDetail.EmployeeId,
+        //                EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+        //                EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+        //                EmployeeMiddleName = string.IsNullOrWhiteSpace(e.EmployeeBasicDetail.EmployeeMiddleName) ? " " : e.EmployeeBasicDetail.EmployeeMiddleName,
+        //                EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
+        //                Designation = new Designation
+        //                {
+        //                    DesignationName = e.EmployeeBasicDetail.Designation.DesignationName
+        //                },
+        //                Department = new Department
+        //                {
+        //                    DepartmentName = e.EmployeeBasicDetail.Department.DepartmentName
+        //                },
+        //                //EmployeeStatutoryIdentityNo = e.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+        //                //    .Select(st => new EmployeeStatutoryIdentityNo
+        //                //    {
+        //                //        Id = st.Id,
+        //                //        TDSRegime = st.TDSRegime,
+        //                //        EmployeePanno = st.EmployeePanno,
+        //                //    }).ToList()
+        //            },
+
+        //            //EmployeeCtcDetails = e.EmployeeCtcDetails
+        //            //    .Where(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
+        //            //    .Select(d => new EmployeeCtcDetail
+        //            //    {
+        //            //        EmployeeCtcDetailId = d.EmployeeCtcDetailId,
+        //            //        PayHeadId = d.PayHeadId,
+        //            //        PayHead = new PayHead
+        //            //        {
+        //            //            PayHeadName = d.PayHead.PayHeadName
+        //            //        },
+        //            //        Value = d.Value
+        //            //    }).ToList()
+        //        })
+        //        .ToListAsync();
+        //    return result;
+        //}
+
+        //public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponnt(List<Guid> payHeadIds)
+        //{
+        //    var result = await _SD_NemoDbContext.EmployeeCtcs
+        //        .Where(e => e.Status == 1) // Active CTC
+        //        .Where(e => e.EmployeeCtcDetails.Any(d => payHeadIds.Contains(d.PayHeadId))) // At least one PayHeadId match
+        //        .Include(e => e.EmployeeBasicDetail)
+        //            .ThenInclude(emp => emp.Department)
+        //        .Include(e => e.EmployeeBasicDetail)
+        //            .ThenInclude(emp => emp.Designation)
+
+        //        .Select(e => new EmployeeCtc
+        //        {
+        //            EmployeeCtcId = e.EmployeeCtcId,
+        //            EmployeeId = e.EmployeeId,
+        //            SerialNumber = e.SerialNumber,
+        //            EffectiveDate = e.EffectiveDate,
+
+        //            EmployeeBasicDetail = new EmployeeBasicDetail
+        //            {
+        //                EmployeeId = e.EmployeeBasicDetail.EmployeeId,
+        //                EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+        //                EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+        //                EmployeeMiddleName = string.IsNullOrWhiteSpace(e.EmployeeBasicDetail.EmployeeMiddleName)
+        //                    ? " "
+        //                    : e.EmployeeBasicDetail.EmployeeMiddleName,
+        //                EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
+        //                Designation = new Designation
+        //                {
+        //                    DesignationName = e.EmployeeBasicDetail.Designation.DesignationName
+        //                },
+        //                Department = new Department
+        //                {
+        //                    DepartmentName = e.EmployeeBasicDetail.Department.DepartmentName
+        //                }
+        //            },
+
+        //            EmployeeCtcDetails = e.EmployeeCtcDetails
+        //                .Where(d => payHeadIds.Contains(d.PayHeadId)) // Only include matching PayHead details
+        //                .Select(d => new EmployeeCtcDetail
+        //                {
+        //                    EmployeeCtcDetailId = d.EmployeeCtcDetailId,
+        //                    PayHeadId = d.PayHeadId,
+        //                    PayHead = new PayHead
+        //                    {
+        //                        PayHeadName = d.PayHead.PayHeadName
+        //                    },
+        //                    Value = d.Value
+        //                }).ToList()
+        //        })
+        //        .ToListAsync();
+
+        //    return result;
+        //}
+
+        public async Task<List<EmployeeForAnnualComponentResponseDto>> GetEmployeesForAnnualComponentAsync(List<Guid> payHeadIds)
         {
-            var result = await _SD_NemoDbContext.EmployeeCtcs
-                 .Where(e => e.Status == 1) // Filter for active CTC
-
+            var employeeCtcs = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(e => e.Status == 1)
                 .Include(e => e.EmployeeBasicDetail)
-                                    .ThenInclude(emp => emp.Department)
-
-                //.Include(e => e.EmployeeBasicDetail)
-                //.ThenInclude(emp => emp.Designation)
-
-                //.Include(e => e.EmployeeBasicDetail)
-                //.ThenInclude(emp => emp.EmployeeStatutoryIdentityNo)
-                .Select(e => new EmployeeCtc
-                {
-                    EmployeeCtcId = e.EmployeeCtcId,
-                    EmployeeId = e.EmployeeId,
-                    SerialNumber = e.SerialNumber,
-                    EffectiveDate = e.EffectiveDate,
-                    //CtcAmount = e.CtcAmount,
-                    EmployeeBasicDetail = new EmployeeBasicDetail
-                    {
-                        EmployeeId = e.EmployeeBasicDetail.EmployeeId,
-                        EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
-                        EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
-                        EmployeeMiddleName = string.IsNullOrWhiteSpace(e.EmployeeBasicDetail.EmployeeMiddleName) ? " " : e.EmployeeBasicDetail.EmployeeMiddleName,
-                        EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
-                        Designation = new Designation
-                        {
-                            DesignationName = e.EmployeeBasicDetail.Designation.DesignationName
-                        },
-                        Department = new Department
-                        {
-                            DepartmentName = e.EmployeeBasicDetail.Department.DepartmentName
-                        },
-                        //EmployeeStatutoryIdentityNo = e.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
-                        //    .Select(st => new EmployeeStatutoryIdentityNo
-                        //    {
-                        //        Id = st.Id,
-                        //        TDSRegime = st.TDSRegime,
-                        //        EmployeePanno = st.EmployeePanno,
-                        //    }).ToList()
-                    },
-
-                    //EmployeeCtcDetails = e.EmployeeCtcDetails
-                    //    .Where(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
-                    //    .Select(d => new EmployeeCtcDetail
-                    //    {
-                    //        EmployeeCtcDetailId = d.EmployeeCtcDetailId,
-                    //        PayHeadId = d.PayHeadId,
-                    //        PayHead = new PayHead
-                    //        {
-                    //            PayHeadName = d.PayHead.PayHeadName
-                    //        },
-                    //        Value = d.Value
-                    //    }).ToList()
-                })
+                    .ThenInclude(b => b.Department)
+                .Include(e => e.EmployeeCtcDetails)
+                    .ThenInclude(d => d.PayHead)
                 .ToListAsync();
+
+            var result = employeeCtcs
+                .Where(e => e.EmployeeCtcDetails.Any(d => payHeadIds.Contains(d.PayHeadId)))
+                .Select(e => new EmployeeForAnnualComponentResponseDto
+                {
+                    EmployeeId = e.EmployeeId,
+                    EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeName = $"{e.EmployeeBasicDetail.EmployeeFirstName} {e.EmployeeBasicDetail.EmployeeLastName}",
+                    DepartmentName = e.EmployeeBasicDetail.Department.DepartmentName,
+                    PayHeadValues = payHeadIds.ToDictionary(
+                        id => id,
+                        id =>
+                        {
+                            var detail = e.EmployeeCtcDetails.FirstOrDefault(d => d.PayHeadId == id);
+                            return detail != null ? detail.Value.ToString("0.00") : "N/A";
+                        }
+                    )
+                })
+                .ToList();
+
             return result;
         }
+
+
+
+        public async Task<List<PayHead>> GetAnnualPayHeadsAsync()
+        {
+            return await _SD_NemoDbContext.PayHeads
+                .Include(ph => ph.PayHeadGroup)
+                .Where(ph => ph.PayHeadGroup.PayHeadGroupName == "Annual" && ph.Status == 1)
+                .ToListAsync();
+        }
+
+        public async Task<List<AnnualComponentSalaryResponseDto>> GetAnnualComponentsAsync(string monthName, Guid financialYearId)
+        {
+            int monthNumber;
+            try
+            {
+                monthNumber = DateTime.ParseExact(monthName, "MMMM", CultureInfo.InvariantCulture).Month;
+            }
+            catch
+            {
+                throw new ArgumentException("Invalid month name");
+            }
+
+            var result = await (from ac in _SD_NemoDbContext.AnnualComponents
+                                join ph in _SD_NemoDbContext.PayHeads on ac.PayHeadId equals ph.PayHeadId
+                                join cb in _SD_NemoDbContext.CompanyBranches on ac.CompanyBranchId equals cb.Id
+                                where ac.UtilityFinancialYearId == financialYearId
+                                      && ac.Month == monthNumber
+                                select new AnnualComponentSalaryResponseDto
+                                {
+                                    AnnualComponentsId = ac.AnnualComponentsId,
+                                    EmployeeId = ac.EmployeeId,
+                                    CompanyBranchName = cb.CompanyBranchName,
+                                    Month = ac.Month,
+                                    PayHeadName = ph.PayHeadName,
+                                    Amount = ac.Amount,
+                                    UtilityFinancialYearId = ac.UtilityFinancialYearId
+                                }).ToListAsync();
+
+            return result;
+        }
+
     }
 }

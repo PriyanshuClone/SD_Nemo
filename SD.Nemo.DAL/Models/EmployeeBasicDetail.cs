@@ -56,6 +56,8 @@ namespace SD_Nemo_API.Data
 
         public DateTime? DateOfExit { get; set; }
 
+        public string? PostedInCity { get; set; }
+
         public Guid DepartmentId { get; set; }
         [ForeignKey(nameof(DepartmentId))]
         public Department Department { get; set; }
