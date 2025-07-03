@@ -350,6 +350,8 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
+
+
         //EmployeeRegistration
 
         public async Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password)
