@@ -133,12 +133,30 @@ namespace SD.Nemo.DAL.Repositories
 
         //Reimburshment Limit APis Created by priyanshu on 23/11/24 ....................................................x...................................................x............................x
 
+        //public async Task<ReimburshmentLimits> CreateReimbursementLimit(ReimburshmentLimits reimburshmentLimits)
+        //{
+        //    var result = await _SD_NemoDbContext.AddAsync(reimburshmentLimits);
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return reimburshmentLimits;
+        //}
+
         public async Task<ReimburshmentLimits> CreateReimbursementLimit(ReimburshmentLimits reimburshmentLimits)
         {
-            var result = await _SD_NemoDbContext.AddAsync(reimburshmentLimits);
+            await _SD_NemoDbContext.AddAsync(reimburshmentLimits);
             await _SD_NemoDbContext.SaveChangesAsync();
-            return reimburshmentLimits;
+
+            var result = await _SD_NemoDbContext.ReimburshmentLimits
+                .Include(x => x.Designation)
+                .FirstOrDefaultAsync(x => x.ReimburshmentLimitsId == reimburshmentLimits.ReimburshmentLimitsId);
+
+            return result!;
         }
+
+
+
+
+
+
 
         public List<ReimburshmentLimits> ReimbursementLimitList()
         {
@@ -161,6 +179,10 @@ namespace SD.Nemo.DAL.Repositories
 
             return reimburshmentLimits;
         }
+
+
+
+
 
         public async Task<bool> DeleteReimbursementLimit(Guid GuidReimbursementsLimitId)
         {

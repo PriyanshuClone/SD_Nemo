@@ -274,6 +274,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         public async Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync()
         {
             var leavemaster = await _context.LeaveSettingMasters

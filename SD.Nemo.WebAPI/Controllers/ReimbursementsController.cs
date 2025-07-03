@@ -183,7 +183,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //ReimburshmentLimit........................................x........................................x..............................................x...............................x
-      
+
+        [AllowAnonymous]
         [HttpPost("CreateReimbursementLimit")]
         public async Task<IActionResult> CreateReimbursementLimit([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
         {
@@ -201,6 +202,13 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
+
+
+
+
+
+
+        [AllowAnonymous]
         [HttpGet("ReimbursementLimitList")]
         public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {
@@ -219,12 +227,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return (ReimbursementRequestDto);
         }
 
+
         [HttpPut("ReimbursementLimitUpdate")]
-        public async Task<ActionResult> ReimbursementLimitUpdate([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
+        public async Task<ActionResult> ReimbursementLimitUpdate([FromBody] ReimburshmentLimitsupdateDto reimburshmentLimitsDto)
         {
             await _reimbursements_BL.ReimbursementLimitUpdate(reimburshmentLimitsDto);
             return NoContent();
         }
+
+
+
 
 
         [HttpDelete("DeleteReimbursementLimit")]

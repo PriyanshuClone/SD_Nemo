@@ -173,13 +173,27 @@ namespace SD.Nemo.BAL.Service
             return bankToDelet != null;
 
         }
-        public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent()
+        //public async Task<List<EmployeeCtc>> GetEmployeesForAnnualComponent(List<Guid> payHeadIds)
+        //{
+        //    var result = await _BankMaster_DL.GetEmployeesForAnnualComponnt(payHeadIds);
+        //    return result;
+        //}
+
+        public async Task<List<EmployeeForAnnualComponentResponseDto>> GetEmployeesForAnnualComponent(List<Guid> payHeadIds)
         {
-            var result = await _BankMaster_DL.GetEmployeesForAnnualComponnt();
-            return result;
+            return await _BankMaster_DL.GetEmployeesForAnnualComponentAsync(payHeadIds);
         }
 
-       
+        public async Task<List<PayHead>> GetAnnualPayHeadsAsync()
+        {
+            return await _BankMaster_DL.GetAnnualPayHeadsAsync();
+        }
+
+
+        public async Task<List<AnnualComponentSalaryResponseDto>> GetAnnualComponentsAsync(string monthName, Guid financialYearId)
+        {
+            return await _BankMaster_DL.GetAnnualComponentsAsync(monthName, financialYearId);
+        }
 
     }
 }

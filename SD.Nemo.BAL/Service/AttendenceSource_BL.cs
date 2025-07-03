@@ -505,6 +505,7 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddLeaveSettingMasterAsync(Master);
         }
 
+
         public async Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync()
         {
             var Master = await _attendence.GetAllLeaveSettingMasterAsync();

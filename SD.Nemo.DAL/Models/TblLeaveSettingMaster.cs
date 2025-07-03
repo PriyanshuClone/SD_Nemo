@@ -19,10 +19,14 @@ namespace SD.Nemo.DAL.Models
         public decimal ProbationLeaveAccrual { get; set; } 
 
         public string AccrualFrequency { get; set; } 
+        public string? LeaveType { get; set; }
+
 
         public int AccrualDay { get; set; } 
 
         public int ProRatedAccrual { get; set; }
+
+
 
         public int Status { get; set; }
 
