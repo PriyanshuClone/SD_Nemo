@@ -348,7 +348,7 @@ namespace SD.Nemo.DAL.Repositories
         //    }
         //}
 
-        public async Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password, string schemaName = "dbo")
+        public async Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password)
         {
             using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
 
@@ -362,6 +362,8 @@ namespace SD.Nemo.DAL.Repositories
                     await transaction.RollbackAsync();
                     return result;
                 }
+
+                string schemaName = "dbo";
 
                 // Step 2: Insert into schema-specific Employees table manually
                 var tableName = $"[{schemaName}].[Employees]";
