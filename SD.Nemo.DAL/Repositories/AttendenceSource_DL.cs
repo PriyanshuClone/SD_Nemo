@@ -231,11 +231,44 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
             var setup= await _context.AttendenceModuleSetups
-
+                .Include(a => a.CompanyBranch)
                 .Include(a => a.Weeklyoffs) 
                 .ToListAsync();
             return setup;
         }
+
+
+        public async Task<TblAttendenceModuleSetup> GetAttendanceSetupByIdAsync(int id)
+        {
+            var data = await _context.AttendenceModuleSetups
+                .Include(a => a.CompanyBranch)
+                .Include(a => a.Weeklyoffs)
+                .FirstOrDefaultAsync(a => a.AttendenceModuleId == id);
+            return data;
+        }
+
+        public async Task UpdateAttendenceSetup(TblAttendenceModuleSetup master)
+        {
+            _context.AttendenceModuleSetups.Update(master);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAttendanceSetupAsync(int id)
+        {
+            var setup = await _context.AttendenceModuleSetups
+                .FirstOrDefaultAsync(a => a.AttendenceModuleId == id);
+
+            if (setup == null)
+                throw new Exception("Attendance Setup not found");
+
+            _context.AttendenceModuleSetups.Remove(setup);
+            await _context.SaveChangesAsync();
+        }
+
+
+
+
+       
 
         //Leave Master--------
         public async Task AddLeaveMasterAsync(TblLeaveTypeMaster leave)

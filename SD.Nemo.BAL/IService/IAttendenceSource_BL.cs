@@ -55,7 +55,11 @@ namespace SD.Nemo.BAL.IService
 
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(AttendanceSetupDto dto);
-        Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
+        Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync();
+        Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup);
+        Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(int id);
+        Task DeleteAttendanceSetupAsync(int id);
+        //Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
 
         //leave type master
         Task AddLeaveMasterAsync(Leavemasterdto dto);
@@ -104,5 +108,9 @@ namespace SD.Nemo.BAL.IService
         Task<List<LeaveapplyResponseDto>> GetAllLeaveAction();
 
         Task<List<LeaveSettingbranchmasterDto>> GetAllLeaveSettingsWithBranchesAsync();
+
+
+
+
     }
 }

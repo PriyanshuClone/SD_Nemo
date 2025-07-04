@@ -795,7 +795,6 @@ namespace SD.Nemo.DAL.Repositories
             var rawList = await query.Select(x => new
 
             {
-
                 x.loanPay,
 
                 x.emp,
