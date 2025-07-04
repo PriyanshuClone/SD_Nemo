@@ -242,6 +242,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        
 
         public async Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email)
         {
@@ -347,6 +348,11 @@ namespace SD.Nemo.DAL.Repositories
         //        throw; // or return IdentityResult.Failed(...)
         //    }
         //}
+
+
+
+
+        //EmployeeRegistration
 
         public async Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password)
         {
