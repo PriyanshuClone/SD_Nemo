@@ -102,6 +102,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<LeaveapplyResponseDto>> GetAllLeaveAction();
 
-        Task<List<LeaveSettingmasterDto>> GetAllLeaveSettingsWithBranchesAsync();
+        Task<List<LeaveSettingbranchmasterDto>> GetAllLeaveSettingsWithBranchesAsync();   
     }
 }
