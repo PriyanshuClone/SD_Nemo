@@ -514,39 +514,29 @@ namespace SD.Nemo.BAL.Service
             return Masterdto;
         }
 
-
         public async Task<List<LeaveSettingbranchmasterDto>> GetAllLeaveSettingsWithBranchesAsync()
         {
-            var branches = await _attendence.GetAllBranchesAsync();
-
             var leaveSettings = await _attendence.GetAllLeaveSettingMasterAsync();
 
-            var combinedList = new List<LeaveSettingbranchmasterDto>();
-
-            foreach (var branch in branches)
+            var result = leaveSettings.Select(ls => new LeaveSettingbranchmasterDto
             {
-                foreach (var leave in leaveSettings)
-                {
-                    combinedList.Add(new LeaveSettingbranchmasterDto
-                    {
-                        BranchId = branch.Id,
-                        BranchName = branch.CompanyBranchName,
+                LeaveSettingMasterId = ls.LeaveSettingMasterId,
+                ProbationPeriod = ls.ProbationPeriod,
+                RegularLeaveAccrual = ls.RegularLeaveAccrual,
+                ProbationLeaveAccrual = ls.ProbationLeaveAccrual,
+                AccrualFrequency = ls.AccrualFrequency,
+                LeaveType = ls.LeaveType,
+                AccrualDay = ls.AccrualDay,
+                ProRatedAccrual = ls.ProRatedAccrual,
+                BranchId = ls.CompanyBranchId,
+                BranchName = ls.CompanyBranch != null ? ls.CompanyBranch.CompanyBranchName : string.Empty,
+                Status = ls.Status
+            }).ToList();
 
-                        LeaveSettingMasterId = leave.LeaveSettingMasterId,
-                        ProbationPeriod = leave.ProbationPeriod,
-                        RegularLeaveAccrual = leave.RegularLeaveAccrual,
-                        ProbationLeaveAccrual = leave.ProbationLeaveAccrual,
-                        AccrualFrequency = leave.AccrualFrequency,
-                        LeaveType = leave.LeaveType,
-                        AccrualDay = leave.AccrualDay,
-                        ProRatedAccrual = leave.ProRatedAccrual,
-                        Status = leave.Status
-                    });
-                }
-            }
-
-            return combinedList;
+            return result;
         }
+
+
 
 
         public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id)
@@ -558,6 +548,8 @@ namespace SD.Nemo.BAL.Service
             }
             return _mapper.Map<LeaveSettingmasterDto>(attendence);
         }
+
+
         public async Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto)
         {
             var Master = await _attendence.GetAllLeaveSettingMasterbyid(id);
@@ -996,7 +988,7 @@ namespace SD.Nemo.BAL.Service
             return employeeLoanResponseDtos;
         }
 
-
+       
     }
 
 }

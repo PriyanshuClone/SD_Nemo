@@ -499,25 +499,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
-        [HttpGet("GetAllLeaveSettingsWithBranch")]
-        public async Task<IActionResult> GetAllLeaveSettingsWithBranch()
-        {
-            try
-            {
-                var data = await _attendenceSource_BL.GetAllLeaveSettingsWithBranchesAsync();
-
-                if (data == null || !data.Any())
-                    return NotFound("No data found.");
-
-                return Ok(data);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
-        }
-
+       
 
         [HttpGet("GetAllLeaveSettingMaster")]
         public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
@@ -531,6 +513,25 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(setups);
         }
 
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllLeaveSettingsWithBranches")]
+        public async Task<IActionResult> GetAllLeaveSettingsWithBranches()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetAllLeaveSettingsWithBranchesAsync();
+                if (result == null || !result.Any())
+                    return NotFound("No leave settings found.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
 
         [HttpGet("GetAllLeaveSettingMasterbyid")]
         public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)

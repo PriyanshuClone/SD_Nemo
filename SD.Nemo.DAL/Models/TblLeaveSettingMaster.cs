@@ -1,6 +1,8 @@
-﻿using System;
+﻿using SD_Nemo_API.Data;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,6 +27,11 @@ namespace SD.Nemo.DAL.Models
 
         public int ProRatedAccrual { get; set; }
         public int Status { get; set; }
+
+        public Guid CompanyBranchId { get; set; }
+
+        [ForeignKey(nameof(CompanyBranchId))]
+        public CompanyBranch CompanyBranch { get; set; }
 
     }
 }
