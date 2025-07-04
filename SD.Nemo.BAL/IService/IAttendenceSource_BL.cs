@@ -67,6 +67,7 @@ namespace SD.Nemo.BAL.IService
         Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto);
         Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync();
         Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id);
+        Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(int id);
         Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto);
         Task DeleteLeaveSettingMastersync(int id);
 
