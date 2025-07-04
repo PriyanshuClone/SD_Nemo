@@ -515,19 +515,19 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<List<LeaveSettingmasterDto>> GetAllLeaveSettingsWithBranchesAsync()
+        public async Task<List<LeaveSettingbranchmasterDto>> GetAllLeaveSettingsWithBranchesAsync()
         {
             var branches = await _attendence.GetAllBranchesAsync();
 
             var leaveSettings = await _attendence.GetAllLeaveSettingMasterAsync();
 
-            var combinedList = new List<LeaveSettingmasterDto>();
+            var combinedList = new List<LeaveSettingbranchmasterDto>();
 
             foreach (var branch in branches)
             {
                 foreach (var leave in leaveSettings)
                 {
-                    combinedList.Add(new LeaveSettingmasterDto
+                    combinedList.Add(new LeaveSettingbranchmasterDto
                     {
                         BranchId = branch.Id,
                         BranchName = branch.CompanyBranchName,
