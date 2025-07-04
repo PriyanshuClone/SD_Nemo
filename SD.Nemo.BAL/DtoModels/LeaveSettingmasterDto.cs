@@ -16,6 +16,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string? LeaveType { get; set; }
         public int AccrualDay { get; set; }
         public int ProRatedAccrual { get; set; }
+        public Guid BranchId { get; set; }
+        public string BranchName { get; set; }
         public int Status { get; set; }
     }
 }
