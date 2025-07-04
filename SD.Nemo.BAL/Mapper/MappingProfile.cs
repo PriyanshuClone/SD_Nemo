@@ -570,8 +570,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
             CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
 
-            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>();
-            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>();
+            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>()
+              .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>()
+             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
 
             CreateMap<Weeklyoff, AttendanceSetupDto>();
             CreateMap<AttendanceSetupDto, Weeklyoff>();

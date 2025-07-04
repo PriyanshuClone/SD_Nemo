@@ -769,74 +769,149 @@ namespace SD.Nemo.DAL.Repositories
 
 
         public async Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null)
+
         {
+
             var query = from loanPay in _SD_NemoDbContext.EmployeeLoanPayments
+
                         join emp in _SD_NemoDbContext.EmployeeBasicDetails on loanPay.EmployeeId equals emp.EmployeeId
+
                         join loan in _SD_NemoDbContext.Loans on loanPay.LoanId equals loan.LoanId
+
                         join loanDue in _SD_NemoDbContext.EmployeeLoanDues on loanPay.EmployeeLoanPaymentId equals loanDue.EmployeeLoanPayementId
+
                         where loanPay.LoanStatus == "Open"
+
                         select new { loanPay, emp, loan, loanDue };
 
             if (branchId.HasValue)
-            {
-                query = query.Where(x => x.emp.CompanyBranchId == branchId.Value);
-            }
 
-            if (month.HasValue && year.HasValue)
             {
-                query = query.Where(x => x.loanDue.DueDate.HasValue &&
-                                         x.loanDue.DueDate.Value.Month == month.Value &&
-                                         x.loanDue.DueDate.Value.Year == year.Value);
+
+                query = query.Where(x => x.emp.CompanyBranchId == branchId.Value);
+
             }
 
             var rawList = await query.Select(x => new
+
             {
+
                 x.loanPay,
+
                 x.emp,
+
                 x.loan,
+
                 x.loanDue,
-                Month = x.loanDue.DueDate.Value.Month,
-                Year = x.loanDue.DueDate.Value.Year,
+
+                DueMonth = x.loanDue.DueDate.Value.Month,
+
+                DueYear = x.loanDue.DueDate.Value.Year,
+
+                InstallmentDue = x.loanDue.InstallmentAmountDue ?? 0,
+
                 RecoveredAmount = _SD_NemoDbContext.EmployeeLoanRecoveries
+
                     .Where(r => r.EmployeeLoanDueId == x.loanDue.EmployeeLoanDueId)
+
                     .Sum(r => (decimal?)r.AmountRecovered) ?? 0
+
             }).ToListAsync();
 
+            var groupedData = rawList.GroupBy(x => new { x.emp.EmployeeId, x.loan.LoanId }).ToList();
 
-            var report = rawList
-                .GroupBy(x => new { x.emp.EmployeeId, x.loan.LoanId, x.Month, x.Year })
-                .Select(g =>
+            var reportList = new List<EmployeeLoanReportDto>();
+
+            foreach (var group in groupedData)
+
+            {
+
+                decimal openingBalance = group.First().loanPay.LoanAmount;
+
+                var monthWiseRecords = group.OrderBy(x => x.DueYear).ThenBy(x => x.DueMonth).ToList();
+
+                foreach (var record in monthWiseRecords)
+
                 {
-                    var first = g.First();
 
-                    return new EmployeeLoanReportDto
+                    decimal closingBalance = openingBalance - record.InstallmentDue;
+
+                    var dto = new EmployeeLoanReportDto
+
                     {
-                        EmployeeLoanPaymentId = first.loanPay.EmployeeLoanPaymentId,
-                        EmployeeId = first.emp.EmployeeId,
-                        EmployeeCode = first.emp.EmployeeCode,
-                        EmployeeName = first.emp.EmployeeFirstName + " " +
-                                       (string.IsNullOrEmpty(first.emp.EmployeeMiddleName) ? "" : first.emp.EmployeeMiddleName + " ") +
-                                       first.emp.EmployeeLastName,
-                        LoanId = first.loan.LoanId,
-                        LoanName = first.loan.LoanName,
-                        Balance = g.Sum(x => x.loanPay.Balance),
-                        EmployeeLoanDueId = first.loanDue.EmployeeLoanDueId, 
-                        DueDate = first.loanDue.DueDate,
-                        InstallmentAmountDue = g.Sum(x => x.loanDue.InstallmentAmountDue),
-                        ModeOfPayment = first.loanDue.ModeOfPayment,
-                        Remarks = first.loanDue.Remarks,
-                        RecoverdAmount = g.Sum(x => x.RecoveredAmount),
-                        LoanStatus = first.loanPay.LoanStatus,
 
+                        EmployeeLoanPaymentId = record.loanPay.EmployeeLoanPaymentId,
 
-                        DeductionThisMonth = g.Sum(x => x.RecoveredAmount),
-                        OpeningBalance = g.Sum(x => x.loanPay.Balance + x.RecoveredAmount),
-                        ClosingBalance = g.Sum(x => x.loanPay.Balance)
+                        EmployeeId = record.emp.EmployeeId,
+
+                        EmployeeCode = record.emp.EmployeeCode,
+
+                        EmployeeName = record.emp.EmployeeFirstName + " " +
+
+                                       (string.IsNullOrEmpty(record.emp.EmployeeMiddleName) ? "" : record.emp.EmployeeMiddleName + " ") +
+
+                                       record.emp.EmployeeLastName,
+
+                        LoanId = record.loan.LoanId,
+
+                        LoanName = record.loan.LoanName,
+
+                        Balance = closingBalance,
+
+                        EmployeeLoanDueId = record.loanDue.EmployeeLoanDueId,
+
+                        DueDate = record.loanDue.DueDate,
+
+                        InstallmentAmountDue = record.InstallmentDue,
+
+                        ModeOfPayment = record.loanDue.ModeOfPayment,
+
+                        Remarks = record.loanDue.Remarks,
+
+                        RecoverdAmount = record.RecoveredAmount,
+
+                        LoanStatus = record.loanPay.LoanStatus,
+
+                        DeductionThisMonth = record.RecoveredAmount,
+
+                        OpeningBalance = openingBalance,
+
+                        ClosingBalance = closingBalance
+
                     };
-                }).ToList();
 
-            return report;
+                    reportList.Add(dto);
+
+                    openingBalance = closingBalance;
+
+                }
+
+            }
+
+            if (month.HasValue && year.HasValue)
+
+            {
+
+                reportList = reportList
+
+                    .Where(r => r.DueDate.HasValue &&
+
+                                r.DueDate.Value.Month == month.Value &&
+
+                                r.DueDate.Value.Year == year.Value)
+
+                    .ToList();
+
+            }
+
+            return reportList;
+
         }
+
+
+
+
+
     }
 
 }

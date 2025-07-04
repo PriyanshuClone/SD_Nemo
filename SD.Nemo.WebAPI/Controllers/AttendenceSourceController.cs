@@ -371,25 +371,13 @@ namespace SD.Nemo.WebAPI.Controllers
             var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
             if (setups == null || !setups.Any())
             {
-                //return NotFound("No employee movement records found.");
                 throw new KeyNotFoundException("No  records found.");
             }
             return Ok(setups);
         }
 
-        //[HttpGet("GetAllAttendanceSetups")]
-        //public async Task<IActionResult> GetAllAttendanceSetups()
-        //{
-        //    try
-        //    {
-        //        var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
-        //        return Ok(setups);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
+      
+      
 
 
         //LeaveMaster

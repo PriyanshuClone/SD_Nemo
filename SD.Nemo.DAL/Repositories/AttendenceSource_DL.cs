@@ -231,6 +231,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
             var setup= await _context.AttendenceModuleSetups
+
                 .Include(a => a.Weeklyoffs) 
                 .ToListAsync();
             return setup;
@@ -242,6 +243,7 @@ namespace SD.Nemo.DAL.Repositories
             await _context.LeaveTypeMasters.AddAsync(leave);
             await _context.SaveChangesAsync();
         }
+
 
 
         public async Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync()
