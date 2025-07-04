@@ -111,8 +111,7 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-                //Console.WriteLine($"Error occurred: {ex.Message}");
-                //throw new Exception("An error occurred while creating the movement." , ex);
+           
                 Console.WriteLine($"Error occurred: {ex.Message}");    
                 throw;
             }
@@ -177,7 +176,6 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-                //throw new Exception("An error occurred while retrieving employee movement data.", ex);
                 Console.WriteLine($"Error occurred: {ex.Message}");
                 throw;
             }
@@ -194,13 +192,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     throw new Exception("No records found");
                 }
-           //     var filteredMovements = movements
-           //     .Where(m => m.EmployeeBasicDetails != null &&
-           //  (
-           //    m.EmployeeBasicDetails.ManagerId == m.EmployeeId ||
-           //    m.EmployeeBasicDetails.ManagerId == null
-           //))
-           //    .ToList();
+    
                 var employeeSummaries = movements
                     .GroupBy(m => m.EmployeeId)
                     .Select(g => new EmployeeDailySummaryDto
@@ -239,7 +231,6 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-                //throw new Exception("An error occurred while retrieving employee movement data.", ex);
                 Console.WriteLine($"Error occurred: {ex.Message}");
                 throw;
             }
@@ -257,13 +248,7 @@ namespace SD.Nemo.BAL.Service
         }
 
         //managerbyid
-        //public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
-        //{
-
-        //        var employeeMovements = await _attendence.GetEmployeeMovementsByManagerIdAsync(managerId);
-        //        return _mapper.Map<List<EmployeeDailySummaryDto>>(employeeMovements); ;
-
-        //}
+   
 
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
         {
@@ -378,12 +363,7 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<RegularizationTypeMasterDto>>(movements);
         }
 
-        //AttendanceRegularizationRequests
-        //public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto)
-        //{
-        //    var Master = _mapper.Map<AttendanceRegularizationRequest>(Requestdto);
-        //    await _attendence.AddRegularizationRequest(Master);
-        //}
+       
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
             if (requestDto.RequestType == "Leave")
@@ -429,7 +409,6 @@ namespace SD.Nemo.BAL.Service
         {
             
             var setups = await _attendence.GetAllAttendanceSetupsAsync();
-
             var dtoList = setups.Select(setup =>
             {
                 var dto = _mapper.Map<AttendanceSetupDto>(setup);
@@ -439,6 +418,7 @@ namespace SD.Nemo.BAL.Service
 
             return dtoList;
         }
+
 
         //leave Master
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
