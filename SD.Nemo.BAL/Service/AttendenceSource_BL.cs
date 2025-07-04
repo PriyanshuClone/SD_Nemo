@@ -538,7 +538,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
         public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id)
         {
             var attendence = await _attendence.GetAllLeaveSettingMasterbyid(id);
@@ -548,6 +547,35 @@ namespace SD.Nemo.BAL.Service
             }
             return _mapper.Map<LeaveSettingmasterDto>(attendence);
         }
+
+
+        public async Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(int id)
+        {
+            var leaveSetting = await _attendence.GetAllLeaveSettingMasterbyid(id);
+
+            if (leaveSetting == null)
+                return null;
+
+            var result = new LeaveSettingbranchmasterDto
+            {
+                LeaveSettingMasterId = leaveSetting.LeaveSettingMasterId,
+                ProbationPeriod = leaveSetting.ProbationPeriod,
+                RegularLeaveAccrual = leaveSetting.RegularLeaveAccrual,
+                ProbationLeaveAccrual = leaveSetting.ProbationLeaveAccrual,
+                AccrualFrequency = leaveSetting.AccrualFrequency,
+                LeaveType = leaveSetting.LeaveType,
+                AccrualDay = leaveSetting.AccrualDay,
+                ProRatedAccrual = leaveSetting.ProRatedAccrual,
+                BranchId = leaveSetting.CompanyBranchId,
+                BranchName = leaveSetting.CompanyBranch != null ? leaveSetting.CompanyBranch.CompanyBranchName : string.Empty,
+                Status = leaveSetting.Status
+            };
+
+            return result;
+        }
+
+
+
 
 
         public async Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto)

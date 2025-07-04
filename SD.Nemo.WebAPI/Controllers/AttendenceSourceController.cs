@@ -533,19 +533,30 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        //[HttpGet("GetAllLeaveSettingMasterbyid")]
+        //public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)
+        //{
+        //    var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
+        //    if (master == null)
+        //    {
+        //        //return NotFound();
+        //        throw new KeyNotFoundException("No  records found.");
+        //    }
+
+        //    return Ok(master);
+        //}
+
+        [AllowAnonymous]
         [HttpGet("GetAllLeaveSettingMasterbyid")]
-        public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)
+        public async Task<IActionResult> GetAllLeaveSettingMasterbyid(int id)
         {
-            var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
-            if (master == null)
-            {
-                //return NotFound();
-                throw new KeyNotFoundException("No  records found.");
-            }
+            var result = await _attendenceSource_BL.GetLeaveSettingMasterByIdAsync(id);
 
-            return Ok(master);
+            if (result == null)
+                return NotFound("Leave setting not found.");
+
+            return Ok(result);
         }
-
 
 
         [HttpPut("UpdateleaveSettingmaster")]

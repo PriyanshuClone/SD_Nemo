@@ -302,12 +302,22 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        //public async Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(int id)
+        //{
+
+        //    var data = await _context.LeaveSettingMasters.FindAsync(id);
+        //    return data;
+        //}
+
         public async Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(int id)
         {
-
-            var data = await _context.LeaveSettingMasters.FindAsync(id);
+            var data = await _context.LeaveSettingMasters
+                .Include(ls => ls.CompanyBranch)
+                .FirstOrDefaultAsync(ls => ls.LeaveSettingMasterId == id);
             return data;
         }
+
+
 
         public async Task DeleteLeaveSettingMaster(int id)
         {
