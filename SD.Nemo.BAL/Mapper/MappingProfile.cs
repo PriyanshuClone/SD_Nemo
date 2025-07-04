@@ -575,6 +575,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>()
              .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
 
+            CreateMap<TblAttendenceModuleSetup, AttendancebranchSetupDto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName)); 
+
+            CreateMap<AttendancebranchSetupDto, TblAttendenceModuleSetup>()
+            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName)); 
+
+
             CreateMap<Weeklyoff, AttendanceSetupDto>();
             CreateMap<AttendanceSetupDto, Weeklyoff>();
 

@@ -349,6 +349,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //AttendenceModuleSetup
+        [AllowAnonymous]
         [HttpPost("CreateAttendanceSetup")]
         public async Task<IActionResult> CreateAttendanceSetup([FromBody] AttendanceSetupDto dto)
         {
@@ -363,10 +364,55 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetAttendanceSetupById")]
+        public async Task<IActionResult> GetAttendanceSetupById(int id)
+        {
+            try
+            {
+                var setupDto = await _attendenceSource_BL.GetAttendanceSetupByIdAsync(id);
+                return Ok(setupDto);
+            }
+            catch (Exception ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+        }
 
-        [HttpGet("GetAllAttendanceSetups")]
 
-        public async Task<ActionResult<IEnumerable<AttendanceSetupDto>>> GetAllAttendanceSetups()
+        [AllowAnonymous]
+        [HttpPut("UpdateAttendanceSetup")]
+        public async Task<IActionResult> UpdateAttendanceSetup(int id, [FromBody] AttendanceSetupDto attendanceSetup)
+        {
+            await _attendenceSource_BL.UpdateAttendenceSetup(id, attendanceSetup);
+            return Ok(new { message = "Attendance Setup updated successfully." });
+        }
+
+        [AllowAnonymous]
+        [HttpDelete("DeleteAttendanceSetup")]
+        public async Task<IActionResult> DeleteAttendanceSetup(int id)
+        {
+            await _attendenceSource_BL.DeleteAttendanceSetupAsync(id);
+            return Ok(new { message = "Attendance Setup deleted successfully." });
+        }
+
+
+
+
+        //[HttpGet("GetAllAttendanceSetups")]
+
+        //public async Task<ActionResult<IEnumerable<AttendanceSetupDto>>> GetAllAttendanceSetups()
+        //{
+        //    var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
+        //    if (setups == null || !setups.Any())
+        //    {
+        //        throw new KeyNotFoundException("No  records found.");
+        //    }
+        //    return Ok(setups);
+        //}
+        [AllowAnonymous]
+          [HttpGet("GetAllAttendanceSetups")]
+          public async Task<ActionResult<IEnumerable<AttendancebranchSetupDto>>> GetAllAttendanceSetups()
         {
             var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
             if (setups == null || !setups.Any())
@@ -376,8 +422,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(setups);
         }
 
-      
-      
 
 
         //LeaveMaster

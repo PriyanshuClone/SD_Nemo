@@ -405,19 +405,56 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddAttendanceSetupAsync(setup);
         }
 
-        public async Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync()
+        public async Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync()
         {
             
             var setups = await _attendence.GetAllAttendanceSetupsAsync();
             var dtoList = setups.Select(setup =>
             {
-                var dto = _mapper.Map<AttendanceSetupDto>(setup);
+                var dto = _mapper.Map<AttendancebranchSetupDto>(setup);
                 dto.WeeklyOffDays = setup.Weeklyoffs.Select(w => w.WeeklyOffDay).ToList();
                 return dto;
             }).ToList();
 
             return dtoList;
         }
+
+
+        public async Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(int id)
+        {
+            var setup = await _attendence.GetAttendanceSetupByIdAsync(id);  
+
+            if (setup == null)
+                throw new Exception("Attendance Setup not found");
+
+            var dto = _mapper.Map<AttendancebranchSetupDto>(setup);
+            dto.WeeklyOffDays = setup.Weeklyoffs.Select(w => w.WeeklyOffDay).ToList();
+
+            return dto;
+        }
+
+
+        public async Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup)
+        {
+            var Master = await _attendence.GetAttendanceSetupByIdAsync(id);
+            if (Master == null)
+            {
+                return;
+            }
+
+            _mapper.Map(attendanceSetup, Master);
+
+            await _attendence.UpdateAttendenceSetup(Master);
+        }
+
+
+        public async Task DeleteAttendanceSetupAsync(int id)
+        {
+            await _attendence.DeleteAttendanceSetupAsync(id);
+        }
+
+
+
 
 
         //leave Master
