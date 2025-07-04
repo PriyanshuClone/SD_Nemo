@@ -82,6 +82,10 @@ namespace SD.Nemo.BAL.IService
 
         //leaveapply
         Task AddleaveApply(LeaveapplyDto dto);
+
+        Task AccrueMonthlyLeavesAsync(Guid financialYearId);
+
+        Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
         Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
@@ -97,5 +101,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);
 
         Task<List<LeaveapplyResponseDto>> GetAllLeaveAction();
+
+        Task<List<LeaveSettingmasterDto>> GetAllLeaveSettingsWithBranchesAsync();
     }
 }

@@ -275,6 +275,11 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<CompanyBranch>> GetAllBranchesAsync()
+        {
+            return await _context.CompanyBranches.ToListAsync();
+        }
+
         public async Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync()
         {
             var leavemaster = await _context.LeaveSettingMasters
@@ -346,11 +351,59 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //leaveappy
-        public async Task AddLeaveApply(LeaveApply apply)
+
+
+        public async Task<List<EmployeeBasicDetail>> GetAllEmployeesAsync()
         {
-            await _context.LeaveApplys.AddAsync(apply);
-            await _context.SaveChangesAsync();
+            return await _context.EmployeeBasicDetails.ToListAsync();
         }
+
+        public async Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId)
+        {
+            return await _context.EmployeeBasicDetails.FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+        }
+
+        public async  Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(int leaveSettingMasterId)
+        {
+            var data = await _context.LeaveSettingMasters
+                         .FirstOrDefaultAsync(x => x.LeaveSettingMasterId == leaveSettingMasterId);
+            return data;
+        }
+
+        public async Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveTypeIdAsync(string leaveTypeName)
+        {
+            return await _context.LeaveSettingMasters.FirstOrDefaultAsync(x => x.LeaveType == leaveTypeName);
+        }
+
+
+        public async Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingsAsync()
+        {
+            return await _context.LeaveSettingMasters.ToListAsync();
+        }
+
+        public async Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, int leaveTypeId, Guid financialYearId)
+        {
+            var data = await _context.EmployeeleaveDetails
+                .FirstOrDefaultAsync(x => x.EmployeeId == employeeId
+                                       && x.LeavetypeId == leaveTypeId
+                                       && x.UtilityFinancialYearId == financialYearId);
+            return data;
+        }
+
+
+
+     
+        public async Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, int leaveTypeId, int month, int year)
+        {
+            return await _context.LeaveApplys
+                .Where(l => l.EmployeeId == employeeId
+                            && l.LeavetypeId == leaveTypeId
+                            && l.Startdate.Month == month
+                            && l.Startdate.Year == year
+                            && l.RequestStatus != "Rejected") 
+                .SumAsync(l => EF.Functions.DateDiffDay(l.Startdate, l.Enddate) + 1);
+        }
+
 
         public async Task<List<LeaveApply>> GetAllLeaveApplications()
         {
@@ -363,9 +416,19 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-      
+
+        public async Task AddLeaveApply(LeaveApply apply)
+        {
+            await _context.LeaveApplys.AddAsync(apply);
+            await _context.SaveChangesAsync();
+        }
 
 
+        public async Task UpdateEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
+        {
+            _context.EmployeeleaveDetails.Update(leaveDetail);
+            await _context.SaveChangesAsync();
+        }
 
         public async Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId)
         {
@@ -409,7 +472,25 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
+        {
+            await _context.EmployeeleaveDetails.AddAsync(leaveDetail);
+            await _context.SaveChangesAsync();
+        }
 
+
+
+        public async Task<int?> GetLeaveTypeIdByNameAsync(string leaveTypeName)
+        {
+            var leaveType = await _context.LeaveTypeMasters
+                                .FirstOrDefaultAsync(x => x.LeavetypeName == leaveTypeName);
+
+            return leaveType?.LeavetypeId;
+        }
+
+
+
+        ///leaveapply
 
 
         public async Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId)
@@ -468,6 +549,6 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-
+       
     }
 }

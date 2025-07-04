@@ -21,13 +21,9 @@ namespace SD.Nemo.DAL.Models
         public string AccrualFrequency { get; set; } 
         public string? LeaveType { get; set; }
 
-
         public int AccrualDay { get; set; } 
 
         public int ProRatedAccrual { get; set; }
-
-
-
         public int Status { get; set; }
 
     }

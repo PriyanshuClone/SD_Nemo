@@ -32,7 +32,6 @@ namespace SD.Nemo.DAL.Models
         public decimal? Availed { get; set; }
         public decimal? TotalAvailable { get; set; }
         public decimal? TotalApplied { get; set; }
-
-        
+  
     }
 }

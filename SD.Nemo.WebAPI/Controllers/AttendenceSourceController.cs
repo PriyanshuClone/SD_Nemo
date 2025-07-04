@@ -452,20 +452,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //leave Setting Master
 
-        //[HttpPost("CreateLeaveSettingMaster")]
-        //public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
-        //{
-        //    try
-        //    {
-        //        await _attendenceSource_BL.AddLeaveSettingMasterAsync(dto);
-        //        return Ok(dto);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return BadRequest(ex.Message);
-        //    }
-        //}
 
+        [AllowAnonymous]
         [HttpPost("CreateLeaveSettingMaster")]
         public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
         {
@@ -511,6 +499,24 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetAllLeaveSettingsWithBranch")]
+        public async Task<IActionResult> GetAllLeaveSettingsWithBranch()
+        {
+            try
+            {
+                var data = await _attendenceSource_BL.GetAllLeaveSettingsWithBranchesAsync();
+
+                if (data == null || !data.Any())
+                    return NotFound("No data found.");
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
 
 
         [HttpGet("GetAllLeaveSettingMaster")]
