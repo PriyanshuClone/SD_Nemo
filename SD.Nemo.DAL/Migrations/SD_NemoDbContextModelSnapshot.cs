@@ -7329,6 +7329,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("LeaveType")
                         .HasColumnType("nvarchar(max)");
 
@@ -7348,6 +7351,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("LeaveSettingMasterId");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("LeaveSettingMasters", "dbo");
                 });
@@ -9072,6 +9077,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeLoanRecovery");
 
                     b.Navigation("Salary");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveSettingMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>

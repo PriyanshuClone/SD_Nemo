@@ -274,6 +274,12 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<CompanyBranch> GetBranchByIdAsync(Guid branchId)
+        {
+            return await _context.CompanyBranches
+                        .FirstOrDefaultAsync(x => x.Id == branchId);  
+        }
+
 
         public async Task<List<CompanyBranch>> GetAllBranchesAsync()
         {
@@ -283,9 +289,11 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync()
         {
             var leavemaster = await _context.LeaveSettingMasters
+                 .Include(a => a.CompanyBranch)
                 .ToListAsync();
             return leavemaster;
         }
+
 
 
         public async Task UpdateLeaveSettingMasterAsync(TblLeaveSettingMaster Master)

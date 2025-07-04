@@ -580,8 +580,15 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
             CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
 
-            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
-            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+            //CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
+            //CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+
+            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+
+            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>()
+                .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
 
 
             CreateMap<LeaveRequestStatus, LeaveStatusRequestDto>();

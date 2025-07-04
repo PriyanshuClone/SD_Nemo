@@ -120,6 +120,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<LeaveApply>> GetAllLeaveAction();
 
         Task<List<CompanyBranch>> GetAllBranchesAsync();
-
+        Task<CompanyBranch> GetBranchByIdAsync(Guid branchId);
     }
 }
