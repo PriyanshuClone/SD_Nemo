@@ -13,7 +13,7 @@ namespace SD.Nemo.DAL.Models
         public string CompanyBranchName { get; set; }
         public int? Month { get; set; }
         public string PayHeadName { get; set; }
-        public Guid PayheadId { get; set; } 
+        public Guid PayHeadId { get; set; } 
         public decimal? Amount { get; set; }
         public Guid? UtilityFinancialYearId { get; set; }
     }
