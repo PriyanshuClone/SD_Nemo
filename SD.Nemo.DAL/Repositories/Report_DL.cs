@@ -530,6 +530,25 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public List<ReimbursementRequest> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate)
+        {
+            var query = _SD_NemoDbContext.ReimbursementRequests
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(e => e.Department)
+                .Include(E => E.EmployeeBasicDetail).ThenInclude(e => e.Designation)
+                .Include(L => L.ReimburshmentLimits)
+                .Where(T => T.DateOfRequest >= startDate && T.DateOfRequest <= endDate);
+
+            if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                Guid typeGuid = Guid.Parse(type); 
+                query = query.Where(T => T.ReimburshmentMasterId == typeGuid);
+            }
+
+            return query.ToList();
+        }
+
+
         public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
         {
             var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
