@@ -30,7 +30,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? MonthlySalaryDeduction { get; set; }
         public decimal? MonthlySalaryNetAmount { get; set; }
 
-
+        public decimal? TotalSalary { get; set; }
 
         public Guid BranchId { get; set; }
         [ForeignKey(nameof(BranchId))]
