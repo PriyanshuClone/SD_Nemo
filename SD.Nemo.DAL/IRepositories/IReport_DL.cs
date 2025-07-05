@@ -42,6 +42,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<ReimbursementRequest> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
 
+        List<ReimbursementRequest> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate);
         Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
         Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync();
         Task<List<PFAndESIReport>> GetEmployeePFReport();

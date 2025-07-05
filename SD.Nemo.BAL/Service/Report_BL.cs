@@ -324,6 +324,16 @@ namespace SD.Nemo.BAL.Service
             return reimbursementRequestDtos;
         }
 
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate)
+        {
+            List<ReimbursementRequest> EmployeeReimbursementfromdb = _Report_DL.ReimbursementRequestListByType(type, startDate, endDate);
+            List<ReimbursementRequestFieldDto> reimbursementRequestDtos = _mapper.Map<List<ReimbursementRequestFieldDto>>(EmployeeReimbursementfromdb);
+            return reimbursementRequestDtos;
+        }
+
+
+
+
 
         public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
         {
