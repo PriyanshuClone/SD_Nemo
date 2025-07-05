@@ -7120,6 +7120,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SalaryYear")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("TotalSalary")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
 

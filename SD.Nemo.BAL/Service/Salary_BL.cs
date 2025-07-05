@@ -9,6 +9,7 @@ using SD_Nemo_API.Data;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -759,9 +760,55 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<Salary>> GetPaymentAdviceReportAsync(Guid employeeId, string month, string salaryYear)
+        {
+            if (employeeId == Guid.Empty || string.IsNullOrWhiteSpace(month) || string.IsNullOrWhiteSpace(salaryYear))
+            {
+                throw new ArgumentException("Invalid input parameters");
+            }
+
+            var salaries = await _Salary_DL.PaymentAdviceReport(employeeId, month, salaryYear);
+
+            return salaries;
+        }
+
+
+        public async Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear)
+        {
+            var salaries = await _Salary_DL.PaymentAdviceReport(employeeId, month, salaryYear);
+
+            var salaryDtos = salaries.Select(s => new SalaryAdviceDto
+            {
+                SalaryID = s.SalaryID,
+                EmployeeId = s.EmployeeId,
+                EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+                EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
+                EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+                BranchName = s.CompanyBranch.CompanyBranchName,
+                CurrencyName = s.CompanyBranch.Currency.CurrencyName,
+                PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(int.Parse(salaryYear), GetMonthNumber(month))} {month}",
+                MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+                LoanAmount = s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+                TotalSalary = (s.MonthlySalaryNetAmount ?? 0) + s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+                AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
+                IBANNumber = s.EmployeeBankDetail.IBANNumber,
+                AccountNumber = s.EmployeeBankDetail.AccountNumber,
+                Ifsccode = s.EmployeeBankDetail.Ifsccode
+            }).ToList();
+
+            return salaryDtos;
+        }
 
 
 
+
+
+        private int GetMonthNumber(string monthName)
+        {
+            return DateTime.ParseExact(monthName, "MMMM", CultureInfo.InvariantCulture).Month;
+        }
+
+        
 
     }
 }
