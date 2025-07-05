@@ -90,7 +90,11 @@ namespace SD.Nemo.BAL.IService
 
         Task AccrueMonthlyLeavesAsync(Guid financialYearId);
 
-        Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
+
+        //Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
+
+        Task<string> AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
+        Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
         Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
