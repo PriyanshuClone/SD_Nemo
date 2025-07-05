@@ -92,6 +92,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, int leaveTypeId, int month, int year);
 
+        Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync();
+       
 
         Task<List<LeaveApply>> GetAllLeaveApplications();
         Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId);

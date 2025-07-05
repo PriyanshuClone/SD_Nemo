@@ -788,6 +788,58 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //---------------------------------------------------
+        [AllowAnonymous]
+        [HttpPost("apply")]
+        public async Task<IActionResult> ApplyLeave([FromBody] LeaveapplyDto dto, Guid financialYearId)
+        {
+            try
+            {
+                var requestStatus = await _attendenceSource_BL.AddLeaveApplyAsync(dto, financialYearId);
+
+                return Ok(new
+                {
+                    Message = "Leave Applied Successfully",
+                    Status = requestStatus
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Error = ex.Message });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("accrue-monthly")]
+        public async Task<IActionResult> AccrueMonthlyLeaves(Guid financialYearId)
+        {
+            try
+            {
+                await _attendenceSource_BL.AccrueMonthlyLeavesAsync(financialYearId);
+                return Ok(new { Message = "Monthly leaves accrued successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Error = ex.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("carry-forward")]
+        public async Task<IActionResult> CarryForwardLeaves(Guid previousFinancialYearId, Guid newFinancialYearId)
+        {
+            try
+            {
+                await _attendenceSource_BL.CarryForwardLeavesAsync(previousFinancialYearId, newFinancialYearId);
+                return Ok(new { Message = "Carry forward completed successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Error = ex.Message });
+            }
+        }
+
 
 
     }

@@ -253,6 +253,8 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+
+
         public async Task DeleteAttendanceSetupAsync(int id)
         {
             var setup = await _context.AttendenceModuleSetups
@@ -457,6 +459,12 @@ namespace SD.Nemo.DAL.Repositories
                 .SumAsync(l => EF.Functions.DateDiffDay(l.Startdate, l.Enddate) + 1);
         }
 
+
+
+        public async Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync()
+        {
+            return await _context.LeaveTypeMasters.ToListAsync();
+        }
 
         public async Task<List<LeaveApply>> GetAllLeaveApplications()
         {
