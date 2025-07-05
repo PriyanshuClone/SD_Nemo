@@ -23,8 +23,8 @@ using Serilog;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Serialization;
-using Hangfire;
-using Hangfire.SqlServer;
+//using Hangfire;
+//using Hangfire.SqlServer;
 
 
 namespace SD.Nemo.WebAPI
@@ -278,14 +278,17 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
             builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
-            builder.Services.AddScoped<SalaryBiometricScheduler>();
-            builder.Services.AddHangfire(config =>
-            {
-                config.UseSqlServerStorage(builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection"));
-            });
-            builder.Services.AddHangfireServer();
-            builder.Services.AddHttpClient();
+           // builder.Services.AddScoped<SalaryBiometricScheduler>();
+            //builder.Services.AddHangfire(config =>
+            //{
+            //    config.UseSqlServerStorage(builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection"));
+            //});
+            //builder.Services.AddHangfireServer();
+            //builder.Services.AddHttpClient();
 
+
+
+            //TemPrarry code 
 
             //builder.Services.AddHttpClient("CosecClient", client =>
             //{
@@ -294,12 +297,12 @@ namespace SD.Nemo.WebAPI
             //});
 
 
-            builder.Services.AddHttpClient("CosecClient", client =>
-            {
-                client.BaseAddress = new Uri("http://matrixserver/");
-                client.DefaultRequestHeaders.Accept.Clear();
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("text/plain"));
-            });
+            //builder.Services.AddHttpClient("CosecClient", client =>
+            //{
+            //    client.BaseAddress = new Uri("http://matrixserver/");
+            //    client.DefaultRequestHeaders.Accept.Clear();
+            //    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("text/plain"));
+            //});
 
 
             //start code custom validation
@@ -396,17 +399,17 @@ namespace SD.Nemo.WebAPI
 
             var app = builder.Build();
 
-            using (var scope = app.Services.CreateScope())
-            {
-                     var jobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
-                    jobManager.AddOrUpdate<SalaryBiometricScheduler>(
-                     recurringJobId: "salary-biometric-job",
-                     methodCall: job => job.ExecuteAsync(),
-                     cronExpression: Cron.Daily(2), // runs at 2 AM daily
-                     timeZone: TimeZoneInfo.Local
-                  );
+            //using (var scope = app.Services.CreateScope())
+            //{
+            //         var jobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+            //        jobManager.AddOrUpdate<SalaryBiometricScheduler>(
+            //         recurringJobId: "salary-biometric-job",
+            //         methodCall: job => job.ExecuteAsync(),
+            //         cronExpression: Cron.Daily(2), // runs at 2 AM daily
+            //         timeZone: TimeZoneInfo.Local
+            //      );
 
-            }
+            //}
                 // Configure the HTTP request pipeline.
                 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
             {

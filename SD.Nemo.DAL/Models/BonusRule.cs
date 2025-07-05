@@ -45,6 +45,18 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(BonusParameterId))]
         public BonusParameter BonusParameter { get; set; }
 
+
+        public Guid? PayHeadId { get; set; }
+
+        [ForeignKey(nameof(PayHeadId))]
+        public PayHead PayHead { get; set; }
+
+        public decimal? EligbiltyMaxSalaryLimit { get; set; }
+        public decimal? BonusCalculationCelling { get; set; }
+
+        public decimal? MinimumWorkingDays { get; set; }
+
+
         public int Status { get; set; }
 
     }

@@ -3388,6 +3388,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DisbursementMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EndMonth")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("FreezeDate")
                         .HasColumnType("datetime2");
 
@@ -3397,6 +3403,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("StartMonth")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -3478,6 +3487,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("BonusRuleId");
 
+                    b.Property<decimal?>("BonusCalculationCelling")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid?>("BonusParameterId")
                         .IsRequired()
                         .HasColumnType("uniqueidentifier");
@@ -3504,8 +3516,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("EffectiveDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("EligbiltyMaxSalaryLimit")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid?>("MinimumWagesCategoryId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("MinimumWorkingDays")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -3513,6 +3531,10 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("PayHeadId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -3528,6 +3550,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("DesignationId");
 
                     b.HasIndex("MinimumWagesCategoryId");
+
+                    b.HasIndex("PayHeadId");
 
                     b.ToTable("BonusRules", "dbo");
                 });
@@ -3902,6 +3926,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("EndMonth")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("FixedSalary")
                         .HasColumnType("decimal(18,2)");
 
@@ -3911,6 +3938,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("StartMonth")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -8420,6 +8450,12 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("BonusParameter");
 
                     b.Navigation("CompanyBranch");
@@ -8429,6 +8465,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Designation");
 
                     b.Navigation("MinimumWagesCategory");
+
+                    b.Navigation("PayHead");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BonusRuleRate", b =>
