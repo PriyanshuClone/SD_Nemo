@@ -32,6 +32,11 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(UtilityFinancialYearId))]
         public UtilityFinancialYear utilityFinancialYear { get; set; }
 
+        public string? StartMonth { get; set; }
+
+        public string? EndMonth { get; set; }
+
+
         public int Status { get; set; }
 
 
