@@ -284,7 +284,7 @@ namespace SD.Nemo.WebAPI
             //    config.UseSqlServerStorage(builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection"));
             //});
             //builder.Services.AddHangfireServer();
-            //builder.Services.AddHttpClient();
+            builder.Services.AddHttpClient();
 
 
 
