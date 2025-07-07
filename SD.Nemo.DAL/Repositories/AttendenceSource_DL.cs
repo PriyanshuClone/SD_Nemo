@@ -53,20 +53,29 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<AttendenceSource> GetAttendenceByIdAsync(Guid id)
         {
-           
-            var data = await _context.AttendenceSources.FindAsync(id);          
+            var data = await _context.AttendenceSources
+                                     .Include(a => a.CompanyBranch)
+                                     .FirstOrDefaultAsync(a => a.SourceID == id);   
+
             return data;
         }
 
+
         public async Task<IEnumerable<AttendenceSource>> GetAttendencesAsync()
         {
-            
-            Log.Information("Entering GetAttendencesAsync  in DAl from the database.");
-            var data = await _context.AttendenceSources.ToListAsync();
-            Log.Information("Successfully retrieved {Count} data from repository.", data.Count());
-            Log.Information("Exiting GetAttendencesAsync in DAL", data);
-            return data;    
+            Log.Information("Entering GetAttendencesAsync in DAL to fetch data from the database.");
+
+            var data = await _context.AttendenceSources
+                                     .Include(a => a.CompanyBranch)
+                                     .ToListAsync();
+
+            Log.Information("Successfully retrieved {Count} attendance sources from repository.", data.Count);
+
+            Log.Information("Exiting GetAttendencesAsync in DAL.");
+
+            return data;
         }
+
 
         public async Task UpdateAttendenceAsync(AttendenceSource attendence)
         {
@@ -169,9 +178,21 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.HolidayMasters.FindAsync(id);
         }
 
+
+        public async Task<HolidayMaster> GetAttendanceSetupByIdAsync(Guid id)
+        {
+            var data = await _context.HolidayMasters
+                .Include(a => a.CompanyBranch)
+                .FirstOrDefaultAsync(a => a.HolidayId == id);
+            return data;
+        }
+
         public async Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync()
         {
-            return await _context.HolidayMasters.ToListAsync();
+            var data = await _context.HolidayMasters
+                   .Include(em => em.CompanyBranch)
+                .ToListAsync();
+            return data;
         }
 
 
@@ -285,17 +306,21 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync()
         {    
             var leave = await _context.LeaveTypeMasters
-                .Include(em => em.EmployeeBasicDetails)
+                .Include(em => em.EmployeeBasicDetails).ThenInclude(em=>em.CompanyBranch)
                 .ToListAsync();           
             return leave;
         }
 
         public async Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(int id)
         {
+            var data = await _context.LeaveTypeMasters
+                .Include(em => em.EmployeeBasicDetails)
+                    .ThenInclude(e => e.CompanyBranch)
+                .FirstOrDefaultAsync(l => l.LeavetypeId == id);  
 
-            var data= await _context.LeaveTypeMasters.FindAsync(id);
             return data;
         }
+
 
         public async Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master)
         {

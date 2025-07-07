@@ -495,22 +495,22 @@ namespace SD.Nemo.BAL.Service
             
         }
 
-        public async Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync()
+        public async Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync()
         {
             var Master = await _attendence.GetAllLeaveMasterAsync();
-            var Masterdto = _mapper.Map<IEnumerable<Leavemasterdto>>(Master);
+            var Masterdto = _mapper.Map<IEnumerable<Leavemastersdto>>(Master);
             return Masterdto;
         }
 
 
-        public async Task<Leavemasterdto> GetAllLeaveMasterbyid(int id)
+        public async Task<Leavemastersdto> GetAllLeaveMasterbyid(int id)
         {
             var attendence = await _attendence.GetAllLeaveMasterbyid(id);
             if (attendence == null)
             {
                 return null;
             }
-            return _mapper.Map<Leavemasterdto>(attendence);
+            return _mapper.Map<Leavemastersdto>(attendence);
         }
 
         public async Task UpdateLeaveMasterAsync(int id, Leavemasterdto leavemasterdto)

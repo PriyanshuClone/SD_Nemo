@@ -16,8 +16,8 @@ namespace SD.Nemo.BAL.IService
 
         Task AddAttendenceAsync(AttendenceSourceDto attendenceDto);
         Task<bool> IsNameDuplicateAsync(string name);//unique name 
-        Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync();
-        Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
+        Task<IEnumerable<AttendenceSourcesDto>> GetAttendencesAsync();
+        Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
       
@@ -63,8 +63,8 @@ namespace SD.Nemo.BAL.IService
 
         //leave type master
         Task AddLeaveMasterAsync(Leavemasterdto dto);
-        Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync();
-        Task<Leavemasterdto> GetAllLeaveMasterbyid(int id);
+        Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync();
+        Task<Leavemastersdto> GetAllLeaveMasterbyid(int id);
         Task UpdateLeaveMasterAsync(int id, Leavemasterdto leavemasterdto);
 
         //leaveSettingMaster
