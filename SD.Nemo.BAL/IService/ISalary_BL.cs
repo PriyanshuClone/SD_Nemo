@@ -59,7 +59,7 @@ namespace SD.Nemo.BAL.IService
         Task<SalaryFreezingResponseDto> SalaryFreezingUpdate(SalaryFreezingDto salaryFreezingDto);
 
         Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId);
-        Task<List<Salary>> GetPaymentAdviceReportAsync(Guid employeeId, string month, string salaryYear);
+        //Task<List<Salary>> GetPaymentAdviceReportAsync(Guid employeeId, string month, string salaryYear);
 
         Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear);
 
