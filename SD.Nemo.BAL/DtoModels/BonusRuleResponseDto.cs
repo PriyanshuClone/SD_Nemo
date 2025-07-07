@@ -37,6 +37,12 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid? BonusParameterId { get; set; }
         public BonusParameter BonusParameter { get; set; }
 
+
+        public decimal? EligbiltyMaxSalaryLimit { get; set; }
+        public decimal? BonusCalculationCelling { get; set; }
+
+        public decimal? MinimumWorkingDays { get; set; }
+
         public int Status { get; set; }
 
 

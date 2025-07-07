@@ -120,6 +120,10 @@ namespace SD.Nemo.DAL.Repositories
                               Id = br.Id,
                               BonusRuleLimit = br.BonusRuleLimit,
                               EffectiveDate = br.EffectiveDate,
+                              EligbiltyMaxSalaryLimit = br.EligbiltyMaxSalaryLimit,
+                              MinimumWorkingDays = br.MinimumWorkingDays,
+                              BonusCalculationCelling = br.BonusCalculationCelling,
+
 
                               CompanyBranchID = br.CompanyBranchID,
                               CompanyBranch = cb != null ? new CompanyBranch
@@ -198,6 +202,10 @@ namespace SD.Nemo.DAL.Repositories
                                     Id = br.Id,
                                     BonusRuleLimit = br.BonusRuleLimit,
                                     EffectiveDate = br.EffectiveDate,
+                                    EligbiltyMaxSalaryLimit = br.EligbiltyMaxSalaryLimit,
+                                    MinimumWorkingDays = br.MinimumWorkingDays,
+                                    BonusCalculationCelling = br.BonusCalculationCelling,
+
                                     CompanyBranchID = br.CompanyBranchID,
                                     CompanyBranch = cb != null ? new CompanyBranch
                                     {
