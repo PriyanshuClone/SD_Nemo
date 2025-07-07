@@ -9,7 +9,7 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class BonusDisbursement
+    public class BonusDisbursement : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
