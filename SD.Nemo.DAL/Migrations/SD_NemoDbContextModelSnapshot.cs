@@ -3202,6 +3202,9 @@ namespace SD.Nemo.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -3235,6 +3238,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("SourceID");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("AttendenceSources", "dbo");
                 });
@@ -4644,6 +4649,9 @@ namespace SD.Nemo.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4680,6 +4688,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("HolidayId");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("HolidayMasters", "dbo");
                 });
@@ -8358,6 +8368,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("RegularizationTypeMasters");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BankMaster", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.Location", "City")
@@ -8732,6 +8753,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>

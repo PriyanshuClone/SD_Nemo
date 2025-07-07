@@ -174,6 +174,7 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.HolidayMasters.ToListAsync();
         }
 
+
         public async Task UpdateHolidayMasterAsync(HolidayMaster master)
         {
             _context.HolidayMasters.Update(master);

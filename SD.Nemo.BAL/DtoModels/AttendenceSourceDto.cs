@@ -14,6 +14,23 @@ namespace SD.Nemo.BAL.DtoModels
         [Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; }
 
+        [Required(ErrorMessage = "Type is required.")]
+        public string Type { get; set; }
+
+        [Required(ErrorMessage = "Location is required.")]
+        public string Location { get; set; }
+
+        public Guid BranchId { get; set; }
+        public int Status { get; set; }
+    }
+
+    public class AttendenceSourcesDto
+    {
+        public Guid SourceID { get; set; }
+
+        [Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; }
+
 
         [Required(ErrorMessage = "Type is required.")]
         public string Type { get; set; }
@@ -21,6 +38,11 @@ namespace SD.Nemo.BAL.DtoModels
         [Required(ErrorMessage = "Location is required.")]
         public string Location { get; set; }
 
+        public Guid BranchId { get; set; }
+        public string BranchName { get; set; }
         public int Status { get; set; }
     }
+
+
+
 }

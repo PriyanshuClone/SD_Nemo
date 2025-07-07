@@ -39,7 +39,7 @@ namespace SD.Nemo.BAL.Service
             var isDuplicate = await IsNameDuplicateAsync(attendenceDto.Name);
             if (isDuplicate)
             {
-                throw new InvalidOperationException(" name already exists.");
+                throw new InvalidOperationException("name already exists.");
             }
             var attendence = _mapper.Map<AttendenceSource>(attendenceDto);
             Log.Information("Entering AddAttendenceAsync in Database Layer with data: {@AttendenceDto}", attendence);
@@ -62,23 +62,23 @@ namespace SD.Nemo.BAL.Service
             await _attendence.DeleteAttendenceAsync(id);
         }
 
-        public async Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id)
+        public async Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id)
         {
             var attendence = await _attendence.GetAttendenceByIdAsync(id);
             if (attendence == null)
             {
                 return null;
             }
-            return _mapper.Map<AttendenceSourceDto>(attendence);
+            return _mapper.Map<AttendenceSourcesDto>(attendence);
         }
 
 
-        public async Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync()
+        public async Task<IEnumerable<AttendenceSourcesDto>> GetAttendencesAsync()
         {
             Log.Information("Entering GetAttendencesAsync method in Business Layer");
             Log.Information("Attempting to fetch GetAttendencesAsync data from the databaselayer...");
             var attendences = await _attendence.GetAttendencesAsync();
-            var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourceDto>>(attendences);
+            var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourcesDto>>(attendences);
             Log.Information("Successfully fetched {AttendanceCount} attendances from databaselayer", attendences.Count());
             Log.Information("Exiting GetAttendencesAsync in Business Layer with processed data: {@AttendenceDtos}", attendenceDtos);
 
