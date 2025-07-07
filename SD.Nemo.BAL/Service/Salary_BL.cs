@@ -760,20 +760,20 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<Salary>> GetPaymentAdviceReportAsync(Guid employeeId, string month, string salaryYear)
-        {
-            if (employeeId == Guid.Empty || string.IsNullOrWhiteSpace(month) || string.IsNullOrWhiteSpace(salaryYear))
-            {
-                throw new ArgumentException("Invalid input parameters");
-            }
+        //public async Task<List<Salary>> GetPaymentAdviceReportAsync(Guid employeeId, string month, string salaryYear)
+        //{
+        //    if (employeeId == Guid.Empty || string.IsNullOrWhiteSpace(month) || string.IsNullOrWhiteSpace(salaryYear))
+        //    {
+        //        throw new ArgumentException("Invalid input parameters");
+        //    }
 
-            var salaries = await _Salary_DL.PaymentAdviceReport(employeeId, month, salaryYear);
+        //    var salaries = await _Salary_DL.PaymentAdviceReport(employeeId, month, salaryYear);
 
-            return salaries;
-        }
+        //    return salaries;
+        //}
 
 
-        public async Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear)
+        public async Task<List<SalaryAdviceDto>>GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear)
         {
             var salaries = await _Salary_DL.PaymentAdviceReport(employeeId, month, salaryYear);
 

@@ -475,16 +475,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        
-
 
         public async Task DeleteAttendanceSetupAsync(int id)
         {
             await _attendence.DeleteAttendanceSetupAsync(id);
         }
-
-
-
 
 
         //leave Master
