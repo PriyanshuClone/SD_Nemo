@@ -7416,6 +7416,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Carryforward")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -7434,6 +7437,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("LeavetypeId");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.HasIndex("EmployeeId");
 
@@ -9181,11 +9186,19 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
                 {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
                         .WithMany("LeaveTypeMasters")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CompanyBranch");
 
                     b.Navigation("EmployeeBasicDetails");
                 });

@@ -19,7 +19,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _attendenceSource_BL = attendenceSource_BL;
 
         }
-
+        [AllowAnonymous]
         [HttpPost("AddAttendence")]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -44,9 +44,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
         }
 
-
+        [AllowAnonymous]
         [HttpGet("GetAttendences")]
-        public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
+        public async Task<ActionResult<IEnumerable<AttendenceSourcesDto>>> GetAttendences()
         {
             Log.Information("Entering GetAttendences in controller .");
             var attendences = await _attendenceSource_BL.GetAttendencesAsync();
@@ -60,8 +60,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet("GetAttendenceById")]
-        public async Task<ActionResult<AttendenceSourceDto>> GetAttendenceById(Guid id)
+        public async Task<ActionResult<AttendenceSourcesDto>> GetAttendenceById(Guid id)
         {
             Log.Verbose("Entering GetAttendenceById in Controller with request:  {Id}", id);
             var attendence = await _attendenceSource_BL.GetAttendenceByIdAsync(id);
@@ -75,7 +76,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpPut("UpdateAttendence")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -90,6 +91,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
+        [AllowAnonymous]
         [HttpDelete("DeleteAttendence")]
         public async Task<IActionResult> DeleteAttendence(Guid id)
         {
@@ -426,7 +428,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //LeaveMaster
-
+        [AllowAnonymous]
         [HttpPost("CreateLeaveMaster")]
         public async Task<IActionResult> CreateLeaveMasterAsync([FromBody] Leavemasterdto dto)
         {
@@ -436,9 +438,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(dto);            
         }
 
-  
+        [AllowAnonymous]
         [HttpGet("GetAllLeaveMaster")]
-        public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
+        public async Task<ActionResult<IEnumerable<Leavemastersdto>>> GetAllLeaveMasterAsync()
         {
             Log.Verbose("Entering GetAllLeaveMasterAsync controller method.");
 
@@ -456,9 +458,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpGet("GetAllLeaveMasterbyid")]
-        public async Task<ActionResult<HolidayMasterDto>> GetAllLeaveMasterbyid(int id)
+        public async Task<ActionResult<Leavemastersdto>> GetAllLeaveMasterbyid(int id)
         {
             var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
             if (master == null)
@@ -470,7 +472,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(master);
         }
 
-
+        [AllowAnonymous]
         [HttpPut("Updateleavemaster")]
         public async Task<IActionResult> Updateleavemaster(int id, [FromBody] Leavemasterdto masterdto)
         {
