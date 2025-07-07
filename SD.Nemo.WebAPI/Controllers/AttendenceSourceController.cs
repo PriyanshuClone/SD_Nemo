@@ -20,7 +20,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpPost]
+        [HttpPost("AddAttendence")]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {
             Log.Information("Entering AddAttendence in Controller with request: {@RequestDto}", attendenceDto);
@@ -45,7 +45,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet]
+        [HttpGet("GetAttendences")]
         public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
             Log.Information("Entering GetAttendences in controller .");
@@ -60,7 +60,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("GetAttendenceById")]
         public async Task<ActionResult<AttendenceSourceDto>> GetAttendenceById(Guid id)
         {
             Log.Verbose("Entering GetAttendenceById in Controller with request:  {Id}", id);
@@ -76,7 +76,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [HttpPut("{id}")]
+        [HttpPut("UpdateAttendence")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
             Log.Verbose("Entering UpdateAttendence with request: {@RequestDto}", attendenceDto);
@@ -90,7 +90,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("DeleteAttendence")]
         public async Task<IActionResult> DeleteAttendence(Guid id)
         {
             Log.Verbose("Querying database with SourceID: {Id}", id);
@@ -257,6 +257,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return Ok(master);
         }
+
 
         [AllowAnonymous]
         [HttpGet("GetAllHolidayMasterbyid")]

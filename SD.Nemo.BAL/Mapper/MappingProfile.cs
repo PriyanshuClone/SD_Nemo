@@ -531,6 +531,21 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendenceSource, AttendenceSourceDto>();
             CreateMap<AttendenceSourceDto, AttendenceSource>();
 
+            CreateMap<AttendenceSource, AttendenceSourceDto>()
+          .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+            CreateMap<AttendenceSourceDto, AttendenceSource>()
+             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
+            CreateMap<AttendenceSource, AttendenceSourcesDto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
+
+            CreateMap<AttendenceSourcesDto, AttendenceSource>()
+            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
+
+
+
             CreateMap<EmployeeMovement, EmployeeMovementDto>();
             CreateMap<EmployeeMovementDto, EmployeeMovement>();
 
@@ -591,6 +606,14 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
             CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
+
+
+
+          CreateMap<TblLeaveTypeMaster, Leavemasterdto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.EmployeeBasicDetails.CompanyBranchId));
+         CreateMap<Leavemasterdto, TblLeaveTypeMaster>()
+        .ForMember(dest => dest.EmployeeBasicDetails.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
 
             //CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
             //CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
