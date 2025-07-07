@@ -146,6 +146,12 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<ReimburshmentLimitsDesignation> ReimburshmentLimitsDesignations { get; set; }
         public DbSet<BonusDisbursement> BonusDisbursements { get; set; }
+        public DbSet<EmployeeBonusDisbursmentDetail> EmployeeBonusDisbursmentDetails { get; set; }
+
+        public DbSet<EmployeeBonusDisbursmentPartAmount> EmployeeBonusDisbursmentPartAmounts { get; set; }
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -365,7 +371,9 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BonusFreezing>().ToTable("BonusFreezings", __currentSchema);
             builder.Entity<ReimburshmentLimitsDesignation>().ToTable("ReimburshmentLimitsDesignation", __currentSchema);
             builder.Entity<BonusDisbursement>().ToTable("BonusDisbursements", __currentSchema);
+            builder.Entity<EmployeeBonusDisbursmentDetail>().ToTable("EmployeeBonusDisbursmentDetails", __currentSchema);
 
+            builder.Entity<EmployeeBonusDisbursmentPartAmount>().ToTable("EmployeeBonusDisbursmentPartAmounts", __currentSchema);
 
 
 
