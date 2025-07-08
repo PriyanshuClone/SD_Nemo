@@ -549,6 +549,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
         {
             var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport

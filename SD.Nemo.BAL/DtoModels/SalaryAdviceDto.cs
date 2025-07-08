@@ -27,14 +27,18 @@ namespace SD.Nemo.BAL.DtoModels
 
         public decimal? MonthlySalaryNetAmount { get; set; }
         public decimal? LoanAmount { get; set; }
-        public decimal? TotalSalary { get; set; }   
-   
+        public decimal? TotalSalary { get; set; }
+
+     
         public string AccountHolderName { get; set; }
         public string IBANNumber { get; set; }
         public string AccountNumber { get; set; }
         public string Ifsccode { get; set; }
 
-      
+
+        public string DisplayAccountNumber { get; set; }
+        public string DisplayIfscOrBlank { get; set; }
+
         public List<decimal> SalaryPaySlipList { get; set; }
     }
 

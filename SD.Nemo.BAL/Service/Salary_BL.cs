@@ -773,9 +773,10 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public async Task<List<SalaryAdviceDto>>GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear)
+        public async Task<List<SalaryAdviceDto>>GetPaymentAdviceReport(string type, string month, string salaryYear)
         {
-            var salaries = await _Salary_DL.PaymentAdviceReport(employeeId, month, salaryYear);
+
+            var salaries = await _Salary_DL.PaymentAdviceReport(type, month, salaryYear);
 
             var salaryDtos = salaries.Select(s => new SalaryAdviceDto
             {
@@ -789,11 +790,20 @@ namespace SD.Nemo.BAL.Service
                 PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(int.Parse(salaryYear), GetMonthNumber(month))} {month}",
                 MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
                 LoanAmount = s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
-                TotalSalary = (s.MonthlySalaryNetAmount ?? 0) + s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+                TotalSalary = (s.MonthlySalaryNetAmount ?? 0) + s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),              
                 AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
                 IBANNumber = s.EmployeeBankDetail.IBANNumber,
                 AccountNumber = s.EmployeeBankDetail.AccountNumber,
-                Ifsccode = s.EmployeeBankDetail.Ifsccode
+                Ifsccode = s.EmployeeBankDetail.Ifsccode,
+                DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.ToUpper() == "INR"
+                            ? s.EmployeeBankDetail.AccountNumber
+                            : (s.CompanyBranch.Currency.CurrencyName.ToUpper() == "UAE"
+                                ? s.EmployeeBankDetail.IBANNumber
+                                : string.Empty),
+
+                DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.ToUpper() == "INR"
+                            ? s.EmployeeBankDetail.Ifsccode
+                            : string.Empty
             }).ToList();
 
             return salaryDtos;
