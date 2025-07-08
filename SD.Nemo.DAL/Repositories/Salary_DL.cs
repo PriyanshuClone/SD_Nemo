@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
 
 namespace SD.Nemo.DAL.Repositories
@@ -1282,9 +1283,56 @@ namespace SD.Nemo.DAL.Repositories
                             .ThenInclude(eld => eld.EmployeeLoanPayment)
                 .Where(s => s.EmployeeId == employeeId && s.Month == month && s.SalaryYear == salaryYear)
                 .ToListAsync();
-
             return salaries;
         }
+
+
+        //public async Task<List<Salary>> PaymentAdviceReport(string  type, string month, string salaryYear)
+        //{
+        //    var salaries = await _SD_NemoDbContext.Salaries
+        //        .Include(s => s.EmployeeBasicDetail)
+        //        .Include(s => s.CompanyBranch)
+        //            .ThenInclude(cb => cb.Currency)
+        //        .Include(s => s.EmployeeBankDetail)
+        //        .Include(s => s.SalaryLoanRecoveries)
+        //            .ThenInclude(lr => lr.EmployeeLoanRecovery)
+        //                .ThenInclude(elr => elr.EmployeeLoanDue)
+        //                    .ThenInclude(eld => eld.EmployeeLoanPayment)
+        //        .Where(s => s.EmployeeId == employeeId && s.Month == month && s.SalaryYear == salaryYear)
+        //        .ToListAsync();
+        //    if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        Guid typeGuid = Guid.Parse(type);
+        //        salaries = salaries.Where(T => T.ReimburshmentMasterId == typeGuid);
+        //    }
+
+        //    return salaries;
+        //}
+
+        public async Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear)
+        {
+            var query = _SD_NemoDbContext.Salaries
+                .Include(s => s.EmployeeBasicDetail)
+                .Include(s => s.CompanyBranch)
+                    .ThenInclude(cb => cb.Currency)
+                .Include(s => s.EmployeeBankDetail)
+                .Include(s => s.SalaryLoanRecoveries)
+                    .ThenInclude(lr => lr.EmployeeLoanRecovery)
+                        .ThenInclude(elr => elr.EmployeeLoanDue)
+                            .ThenInclude(eld => eld.EmployeeLoanPayment)
+                .Where(s => s.Month == month && s.SalaryYear == salaryYear);
+            if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                Guid branchId = Guid.Parse(type);
+                query = query.Where(s => s.CompanyBranch.Id == branchId);
+            }
+
+
+            return await query.ToListAsync();
+        }
+
+
+
 
 
 

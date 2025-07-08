@@ -264,9 +264,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetPaymentAdviceReport")]
-        public async Task<IActionResult> GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear)
+        public async Task<IActionResult> GetPaymentAdviceReport(string type, string month, string salaryYear)
         {
-            var result = await _Salary_BL.GetPaymentAdviceReport(employeeId, month, salaryYear);
+            var result = await _Salary_BL.GetPaymentAdviceReport(type, month, salaryYear);
             return Ok(result);
         }
 
