@@ -2474,6 +2474,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DisbursementFrequency")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EligibilityMaxSalaryLimit")
                         .HasColumnType("nvarchar(max)");
 
@@ -2505,6 +2508,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("MonthsToSpread")
+                        .HasColumnType("int");
+
                     b.Property<string>("PayHeadDisplayName")
                         .HasColumnType("nvarchar(max)");
 
@@ -2535,6 +2541,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<int?>("SerialNumber")
                         .HasColumnType("int");
+
+                    b.Property<string>("StartMonthOfDisbursement")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
