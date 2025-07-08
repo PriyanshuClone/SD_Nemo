@@ -705,10 +705,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
-
-
         [HttpGet("GetEmployeeLeaveDetails")]
         public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
         {
