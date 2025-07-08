@@ -1047,6 +1047,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     leaveDtos.Add(new LeaveapplyResponseDto
                     {
+                        LeaveApplyId = leave.LeaveApplyId,
                         EmployeeId = leave.EmployeeId,
                         StartDate = leave.Startdate,
                         EndDate = leave.Enddate,
