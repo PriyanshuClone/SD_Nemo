@@ -795,15 +795,15 @@ namespace SD.Nemo.BAL.Service
                 IBANNumber = s.EmployeeBankDetail.IBANNumber,
                 AccountNumber = s.EmployeeBankDetail.AccountNumber,
                 Ifsccode = s.EmployeeBankDetail.Ifsccode,
-                DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.ToUpper() == "Indian Rupee"
-                            ? s.EmployeeBankDetail.AccountNumber
-                            : (s.CompanyBranch.Currency.CurrencyName.ToUpper() == "UAE Dirhams (AED)"
-                                ? s.EmployeeBankDetail.IBANNumber
-                                : string.Empty),
+                DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+               ? s.EmployeeBankDetail.AccountNumber
+                      : (s.CompanyBranch.Currency.CurrencyName.Trim() == "UAE Dirhams (AED)"
+                      ? s.EmployeeBankDetail.IBANNumber
+                        : string.Empty),
 
-                DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.ToUpper() == "Indian Rupee"
-                            ? s.EmployeeBankDetail.Ifsccode
-                            : string.Empty
+                DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+                 ? s.EmployeeBankDetail.Ifsccode
+                : string.Empty
             }).ToList();
 
             return salaryDtos;
