@@ -30,6 +30,10 @@ namespace SD_Nemo_API.Data
         public string? PayHeadMaxSalaryAmountEmployee { get; set; }
 
         public string? IncludeInSalarySlip { get; set; }
+        public string? DisbursementFrequency { get; set; }
+
+        public int? MonthsToSpread { get; set; }
+        public string? StartMonthOfDisbursement { get; set; }
 
         public Guid PayHeadGroupId { get; set; }
 
