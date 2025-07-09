@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 using static SD.Nemo.BAL.Service.AttendenceSource_BL;
+using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.BAL.IService
 {
@@ -113,7 +114,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<LeaveSettingbranchmasterDto>> GetAllLeaveSettingsWithBranchesAsync();
 
-
+        Task<List<DailyAttendanceDto>> GetEmployeeAttendanceAsync(Guid employeeId, string month, string year);
 
 
     }

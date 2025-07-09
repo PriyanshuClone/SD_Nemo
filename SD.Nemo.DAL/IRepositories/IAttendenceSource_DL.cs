@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.DAL.IRepositories
 {
@@ -126,5 +127,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<CompanyBranch>> GetAllBranchesAsync();
         Task<CompanyBranch> GetBranchByIdAsync(Guid branchId);
+
+        Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year);
     }
 }
+

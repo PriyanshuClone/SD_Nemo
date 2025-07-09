@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
+using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.BAL.Service
 {
@@ -1152,7 +1153,12 @@ namespace SD.Nemo.BAL.Service
             return employeeLoanResponseDtos;
         }
 
-       
+
+        public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceAsync(Guid employeeId, string month, string year)
+        {
+            return await _attendence.GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
+        }
+
     }
 
 }
