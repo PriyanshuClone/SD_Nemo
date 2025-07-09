@@ -197,10 +197,12 @@ namespace SD.Nemo.WebAPI.Controllers
             }
                 return Ok(movements);
             }
-            
-        
+
+
+
 
         //EmployeeDaily Summary
+        [AllowAnonymous]
         [HttpGet("GetEmployeeMovementSummary")]
         public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary()
         {
