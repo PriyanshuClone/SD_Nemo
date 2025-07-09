@@ -23,6 +23,8 @@ namespace SD.Nemo.BAL.DtoModels
        
         public Guid? DesignationId { get; set; }
         public Guid? BonusParameterId { get; set; }
+        public Guid? PayHeadId { get; set; }
+
 
         public decimal? EligbiltyMaxSalaryLimit { get; set; }
         public decimal? BonusCalculationCelling { get; set; }
