@@ -355,6 +355,175 @@ namespace SD.Nemo.DAL.Repositories
         //    }
 
         //GetEmployeeDetails Standard code case check 5 --------------------------x----------------------------x------------------------x------------------------------------x
+
+        public async Task<PayHead> GetBonusPayHeadByBranchAsync(Guid companyBranchId, string payHeadName)
+        {
+            return await _SD_NemoDbContext.PayHeads
+                .Include(p => p.PayHeadGroup)
+                    .ThenInclude(pg => pg.PayHeadGroupMappings)
+                .Where(p => p.PayHeadName == payHeadName &&
+                            p.PayHeadGroup.PayHeadGroupMappings.Any(m => m.CompanyBranchId == companyBranchId))
+                .FirstOrDefaultAsync();
+        }
+
+
+        public async Task<BonusFreezing?> GetLatestBonusFreezingByFinancialYearAsync(
+    Guid companyBranchId,
+    Guid financialYearId,
+    int financialYearStartMonth,
+    int financialYearEndMonth)
+        {
+            // Convert month names to numbers for sorting (April to March cycle supported)
+            var monthMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "January", 1 },
+        { "February", 2 },
+        { "March", 3 },
+        { "April", 4 },
+        { "May", 5 },
+        { "June", 6 },
+        { "July", 7 },
+        { "August", 8 },
+        { "September", 9 },
+        { "October", 10 },
+        { "November", 11 },
+        { "December", 12 }
+    };
+
+            var bonusFreezings = await _SD_NemoDbContext.BonusFreezings
+                .Where(bf => bf.CompanyBranchId == companyBranchId &&
+                             bf.UtilityFinancialYearId == financialYearId)
+                .ToListAsync();
+
+            if (!bonusFreezings.Any())
+                return null;
+
+            // Filter only those months within the given start-end range
+            var validFreezings = bonusFreezings
+                .Where(bf => monthMap.ContainsKey(bf.EndMonth))
+                .Select(bf => new
+                {
+                    Data = bf,
+                    MonthNumber = monthMap[bf.EndMonth]
+                })
+                .Where(x =>
+                    financialYearStartMonth <= financialYearEndMonth
+                        ? x.MonthNumber >= financialYearStartMonth && x.MonthNumber <= financialYearEndMonth
+                        : x.MonthNumber >= financialYearStartMonth || x.MonthNumber <= financialYearEndMonth // e.g., April (4) to March (3)
+                )
+                .OrderByDescending(x => x.MonthNumber)
+                .FirstOrDefault();
+
+            return validFreezings?.Data;
+        }
+
+
+
+
+
+        public class BonusPeriodResult
+        {
+            public int StartYear { get; set; }
+            public int StartMonth { get; set; }
+            public int? EndYear { get; set; }
+            public int? EndMonth { get; set; }
+        }
+
+        public async Task<BonusPeriodResult> GetBonusPeriodCalculationAsync(
+      string category,
+      string? lastMonth,
+      int financialStartYear,
+      int financialStartMonth,
+      int financialEndYear,
+      int financialEndMonth)
+        {
+            var monthMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "January", 1 }, { "February", 2 }, { "March", 3 },
+        { "April", 4 }, { "May", 5 }, { "June", 6 },
+        { "July", 7 }, { "August", 8 }, { "September", 9 },
+        { "October", 10 }, { "November", 11 }, { "December", 12 }
+    };
+
+            int? lastMonthNumber = null;
+            if (!string.IsNullOrWhiteSpace(lastMonth) && monthMap.ContainsKey(lastMonth))
+                lastMonthNumber = monthMap[lastMonth];
+
+            int startMonth, startYear;
+
+            if (lastMonthNumber == null)
+            {
+                startMonth = financialStartMonth;
+                startYear = financialStartYear;
+            }
+            else
+            {
+                startMonth = lastMonthNumber.Value + 1;
+                startYear = financialStartYear;
+
+                if (startMonth > 12)
+                {
+                    startMonth = 1;
+                    startYear += 1;
+                }
+            }
+
+            int? endMonth = null;
+            int? endYear = null;
+
+            switch (category.ToLower())
+            {
+                case "monthly":
+                    endMonth = null;
+                    endYear = null;
+                    break;
+
+                case "quarterly":
+                    endMonth = startMonth + 2;
+                    endYear = startYear;
+
+                    if (endMonth > 12)
+                    {
+                        endMonth -= 12;
+                        endYear += 1;
+                    }
+                    break;
+
+                case "halfyearly":
+                    endMonth = startMonth + 5;
+                    endYear = startYear;
+
+                    if (endMonth > 12)
+                    {
+                        endMonth -= 12;
+                        endYear += 1;
+                    }
+                    break;
+
+                case "annualy":
+                    endMonth = financialEndMonth;
+                    endYear = financialEndYear;
+                    break;
+
+                default:
+                    throw new ArgumentException("Invalid category");
+            }
+
+            return new BonusPeriodResult
+            {
+                StartYear = startYear,
+                StartMonth = startMonth,
+                EndYear = endYear,
+                EndMonth = endMonth
+            };
+        }
+
+
+
+
+
+
+
         public async Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
 
         {

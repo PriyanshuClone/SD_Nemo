@@ -161,6 +161,21 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<EmployeeBonusEligibiltyRequestDto>> GetEmployeeDetails(Guid BonusParameterId, Guid financialYearId, Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
         {
+            string payHeadName = "Bonus";
+            var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(companyBranchId, payHeadName);
+
+            var LastMonth = await _Bonus_DL.GetLatestBonusFreezingByFinancialYearAsync(
+    companyBranchId,
+    financialYearId,
+    startMonth,
+    endMonth);
+
+
+       //     return await _Bonus_DL.GetBonusPeriodCalculationAsync(
+       //payHead.PayHeadFrequency, LastMonth,  startYear,  startMonth,  endYear,  endMonth);
+
+
+
             // Retrieve data from the repository
             var employeeEligibleDtos = await _Bonus_DL.GetEmployeeDetails(companyBranchId, startYear, startMonth, endYear, endMonth);
             var bonusRuleDtos = _Bonus_DL.BonusRuleList(companyBranchId);

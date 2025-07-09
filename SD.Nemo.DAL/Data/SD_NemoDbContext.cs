@@ -391,9 +391,9 @@ namespace SD.Nemo.DAL.Data
 
 
 
-            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", "dbo");
-            builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", "dbo");
-            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
+            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 
 
 
