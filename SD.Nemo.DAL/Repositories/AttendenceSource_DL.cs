@@ -686,9 +686,17 @@ namespace SD.Nemo.DAL.Repositories
                 .Distinct()
                 .ToListAsync();
 
+            //var weeklyOffDays = await _context.Weeklyoffs
+            //    .Select(w => w.WeeklyOffDay) 
+            //    .ToListAsync();
+
             var weeklyOffDays = await _context.Weeklyoffs
-                .Select(w => w.WeeklyOffDay) 
-                .ToListAsync();
+            .Where(w => w.AttendenceModuleSetups.CompanyBranchId == employeeBranchId)
+             .Select(w => w.WeeklyOffDay)
+            .ToListAsync();
+
+
+
 
             var result = new List<DailyAttendanceDto>();
 
