@@ -7,6 +7,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -639,15 +640,23 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year)
         {
-            if (!int.TryParse(month, out int monthInt) || !int.TryParse(year, out int yearInt))
+
+            if (!int.TryParse(year, out int yearInt))
             {
-                throw new ArgumentException("Month and Year must be numeric values like '7' and '2024'.");
+                throw new ArgumentException("Year must be numeric like '2024'");
             }
+
+            if (!DateTime.TryParseExact(month, "MMMM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedMonth))
+            {
+                throw new ArgumentException("Month name must be full English month like 'July', 'November', etc.");
+            }
+
+            int monthInt = parsedMonth.Month;
 
             var fromDate = new DateTime(yearInt, monthInt, 1);
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
-           
+  
             var employeeBranchId = await _context.EmployeeBasicDetails
                 .Where(e => e.EmployeeId == employeeId)
                 .Select(e => e.CompanyBranchId)
