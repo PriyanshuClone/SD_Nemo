@@ -104,7 +104,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         ///////Employee movement Api controller 
-
+        [AllowAnonymous]
         [HttpPost("CreateMovement")]
         public async Task<IActionResult> CreateMovementAsyncs([FromBody] EmployeeMovementDto movementDto)
         {
@@ -118,7 +118,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
 
-
+        [AllowAnonymous]
         [HttpPost("CreateMovementEss")]
         public async Task<IActionResult> CreateMovement([FromBody] EmployeeMovementDto movementDto)
         {
