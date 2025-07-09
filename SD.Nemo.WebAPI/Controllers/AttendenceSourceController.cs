@@ -839,7 +839,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpGet("GetAttendance")]
+        [HttpGet("GetAttendanceSummaary")]
         public async Task<IActionResult> GetAttendanceSummaary(Guid employeeId, string month, string year)
         {
             var data = await _attendenceSource_BL.GetEmployeeAttendanceAsync(employeeId, month, year);
