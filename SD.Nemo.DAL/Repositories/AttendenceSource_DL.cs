@@ -636,6 +636,82 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-       
+
+        public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year)
+        {
+            if (!int.TryParse(month, out int monthInt) || !int.TryParse(year, out int yearInt))
+            {
+                throw new ArgumentException("Month and Year must be numeric values like '7' and '2024'.");
+            }
+
+            var fromDate = new DateTime(yearInt, monthInt, 1);
+            var toDate = fromDate.AddMonths(1).AddDays(-1);
+
+           
+            var employeeBranchId = await _context.EmployeeBasicDetails
+                .Where(e => e.EmployeeId == employeeId)
+                .Select(e => e.CompanyBranchId)
+                .FirstOrDefaultAsync();
+
+            var leaves = await _context.LeaveApplys
+                .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Approved" &&
+                            l.Startdate <= toDate && l.Enddate >= fromDate)
+                .ToListAsync();
+
+            
+            var fromUnix = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
+            var toUnix = new DateTimeOffset(toDate).ToUnixTimeSeconds();
+
+          
+            var holidays = await _context.HolidayMasters
+                .Where(h => h.CompanyBranchId == employeeBranchId &&
+                            h.Date >= fromUnix && h.Date <= toUnix)
+                .Select(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date)
+                .ToListAsync();
+
+        
+            var movements = await _context.EmployeeMovements
+                .Where(m => m.EmployeeId == employeeId &&
+                            m.MovementTimeUnix >= fromUnix && m.MovementTimeUnix <= toUnix)
+                .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix).UtcDateTime.Date)
+                .Distinct()
+                .ToListAsync();
+
+            var weeklyOffDays = await _context.Weeklyoffs
+                .Select(w => w.WeeklyOffDay) 
+                .ToListAsync();
+
+            var result = new List<DailyAttendanceDto>();
+
+            for (var date = fromDate; date <= toDate; date = date.AddDays(1))
+            {
+                string status;
+                if (movements.Contains(date))
+                    status = "Present";
+                else if (leaves.Any(l => l.Startdate.Date <= date && l.Enddate.Date >= date))
+                    status = "Leave";
+                else if (holidays.Contains(date))
+                    status = "Holiday";
+                else if (weeklyOffDays.Contains(date.DayOfWeek.ToString()))
+                    status = "Weekly Off";
+                else
+                    status = "Absent";
+
+                result.Add(new DailyAttendanceDto
+                {
+                    Date = date,
+                    Status = status
+                });
+            }
+
+            return result;
+        }
+
+
+        public class DailyAttendanceDto
+        {
+            public DateTime Date { get; set; }
+            public string Status { get; set; }
+        }
     }
 }

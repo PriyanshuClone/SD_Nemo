@@ -702,9 +702,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
-
         [HttpGet("GetEmployeeLeaveDetails")]
         public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -722,6 +719,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(leaveDetails);
         }
+
 
         [AllowAnonymous]
         [HttpPost("AddLeaveDetails")]
@@ -840,6 +838,13 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetAttendance")]
+        public async Task<IActionResult> GetAttendanceSummaary(Guid employeeId, string month, string year)
+        {
+            var data = await _attendenceSource_BL.GetEmployeeAttendanceAsync(employeeId, month, year);
+            return Ok(data);
+        }
 
     }
 
