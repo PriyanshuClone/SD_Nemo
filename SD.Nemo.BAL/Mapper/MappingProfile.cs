@@ -559,49 +559,30 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
 
-            //CreateMap<HolidayMaster, HolidayMasterResponseDto>();
-            //CreateMap<HolidayMasterResponseDto, HolidayMaster>();
+         
 
-            //createmap<holidaymaster, holidaymasterdto>(); 
-            //createmap<holidaymasterdto, holidaymaster>();
-
-           // CreateMap<HolidayMaster, HolidayMasterDto>()
-           // .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime))
-           // .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
-
-
-           // CreateMap<HolidayMasterDto, HolidayMaster>()
-           // .ForMember(dest => dest.Date,
-           //            opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()))
-           // .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-
-           // CreateMap<HolidayMaster, HolidayMasterResponseDto>()
-           //     .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime))
-           //      .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-           //     .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-           // CreateMap<HolidayMasterResponseDto, HolidayMaster>()
-           // .ForMember(dest => dest.Date,
-           //            opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()))
-           //   .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-           //.ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
-
-
-
-            CreateMap<HolidayMaster, HolidayMasterDto>()
-                .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
 
             CreateMap<HolidayMasterDto, HolidayMaster>()
-                .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+             .ForMember(dest => dest.Date,
+            opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date).ToUnixTimeSeconds()))
+          .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
+            CreateMap<HolidayMaster, HolidayMasterDto>()
+             .ForMember(dest => dest.Date,
+            opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime.Date)) 
+            .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+
 
             CreateMap<HolidayMaster, HolidayMasterResponseDto>()
-                .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-                .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
+             .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime.Date))
+             .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+             .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
             CreateMap<HolidayMasterResponseDto, HolidayMaster>()
+                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date).ToUnixTimeSeconds()))
                 .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
                 .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
+
 
 
 
