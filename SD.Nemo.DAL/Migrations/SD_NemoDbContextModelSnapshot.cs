@@ -3992,8 +3992,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EmployeeUanno")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ExperinceWithCurrentCompany")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal?>("ExperinceWithCurrentCompany")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ExtensionNo")
                         .HasColumnType("nvarchar(max)");
@@ -4022,8 +4022,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("PersonalEmailId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PreviousExperience")
+                    b.Property<string>("PostedInCity")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PreviousExperience")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PrimaryMobileNo")
                         .HasColumnType("nvarchar(max)");
@@ -4037,8 +4040,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SecondaryMobileNo")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TotalExperience")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal?>("TotalExperience")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("WorkPhoneNo")
                         .HasColumnType("nvarchar(max)");
@@ -7324,6 +7327,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("AccrualFrequency")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LeaveType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ProRatedAccrual")

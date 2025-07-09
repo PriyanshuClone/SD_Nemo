@@ -108,6 +108,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.AnnualComponents
                 .Include(C => C.EmployeeBasicDetail).ThenInclude(S => S.Department)
                 .Include(f => f.UtilityFinancialYear)
+                .Include(p =>p.PayHead)
                 .ToList();
 
 
