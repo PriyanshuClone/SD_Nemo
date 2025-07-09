@@ -37,6 +37,11 @@ namespace SD.Nemo.BAL.DtoModels
         public string? IsOverrideAtEmployeeLevel { get; set; }
         public string? PayHeadMaxSalaryAmountEmployee { get; set; }
 
+        public string? DisbursementFrequency { get; set; }
+
+        public int? MonthsToSpread { get; set; }
+        public string? StartMonthOfDisbursement { get; set; }
+
         public Guid PayHeadGroupId { get; set; }
 
         [ForeignKey(nameof(PayHeadGroupId))]

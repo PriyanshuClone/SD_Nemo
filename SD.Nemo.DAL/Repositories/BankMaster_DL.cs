@@ -309,6 +309,7 @@ namespace SD.Nemo.DAL.Repositories
                                     CompanyBranchName = cb.CompanyBranchName,
                                     Month = ac.Month,
                                     PayHeadName = ph.PayHeadName,
+                                    PayHeadId = ph.PayHeadId,
                                     Amount = ac.Amount,
                                     UtilityFinancialYearId = ac.UtilityFinancialYearId
                                 }).ToListAsync();

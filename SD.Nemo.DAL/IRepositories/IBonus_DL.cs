@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.DAL.Repositories.Bonus_DL;
 
 namespace SD.Nemo.DAL.IRepositories
 {
@@ -35,7 +36,21 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId);
 
+        Task<PayHead> GetBonusPayHeadByBranchAsync(Guid companyBranchId, string payHeadName);
         Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
+        Task<BonusFreezing?> GetLatestBonusFreezingByFinancialYearAsync(
+   Guid companyBranchId,
+   Guid financialYearId,
+   int financialYearStartMonth,
+   int financialYearEndMonth);
+
+        Task<BonusPeriodResult> GetBonusPeriodCalculationAsync(
+      string category,
+      string? lastMonth,
+      int financialStartYear,
+      int financialStartMonth,
+      int financialEndYear,
+      int financialEndMonth);
 
         List<BonusRule> BonusRuleList(Guid companyBranchId);
 

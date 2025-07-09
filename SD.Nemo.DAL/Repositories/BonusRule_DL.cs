@@ -115,11 +115,19 @@ namespace SD.Nemo.DAL.Repositories
                                 on br.BonusParameterId equals bn.BonusParameterId into bnGroup
                           from bn in bnGroup.DefaultIfEmpty() // Left join with BonusParameter
 
+                          join PH in _SD_NemoDbContext.PayHeads
+                              on br.PayHeadId equals PH.PayHeadId into PHGroup
+                          from PH in PHGroup.DefaultIfEmpty()
+
                           select new BonusRule
                           {
                               Id = br.Id,
                               BonusRuleLimit = br.BonusRuleLimit,
                               EffectiveDate = br.EffectiveDate,
+                              EligbiltyMaxSalaryLimit = br.EligbiltyMaxSalaryLimit,
+                              MinimumWorkingDays = br.MinimumWorkingDays,
+                              BonusCalculationCelling = br.BonusCalculationCelling,
+
 
                               CompanyBranchID = br.CompanyBranchID,
                               CompanyBranch = cb != null ? new CompanyBranch
@@ -155,6 +163,13 @@ namespace SD.Nemo.DAL.Repositories
                                   BonusParameterId = bn.BonusParameterId,
                                   EligbiltyMaxSalaryLimit = bn.EligbiltyMaxSalaryLimit,
                                   MinimumWorkingDays = bn.MinimumWorkingDays
+                                  // Map properties of Designation if needed
+                              } : null,
+                              PayHeadId = br.PayHeadId,
+                              PayHead = PH != null ? new PayHead
+                              {
+                                  PayHeadId = PH.PayHeadId,
+                                  PayHeadName = PH.PayHeadName
                                   // Map properties of Designation if needed
                               } : null,
 
@@ -198,6 +213,10 @@ namespace SD.Nemo.DAL.Repositories
                                     Id = br.Id,
                                     BonusRuleLimit = br.BonusRuleLimit,
                                     EffectiveDate = br.EffectiveDate,
+                                    EligbiltyMaxSalaryLimit = br.EligbiltyMaxSalaryLimit,
+                                    MinimumWorkingDays = br.MinimumWorkingDays,
+                                    BonusCalculationCelling = br.BonusCalculationCelling,
+
                                     CompanyBranchID = br.CompanyBranchID,
                                     CompanyBranch = cb != null ? new CompanyBranch
                                     {

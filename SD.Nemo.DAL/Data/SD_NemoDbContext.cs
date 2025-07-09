@@ -130,7 +130,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
         public DbSet<BranchAddressDetail> BranchAddressDetails { get; set; }
         public DbSet<BonusParameter> BonusParameters { get; set; }
-        public DbSet<BonusRuleRate> BonusRuleRates { get; set; }
         public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
         public DbSet<BankMaster> BankMasters { get; set; }
@@ -146,6 +145,13 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BonusFreezing> BonusFreezings { get; set; }
 
         public DbSet<ReimburshmentLimitsDesignation> ReimburshmentLimitsDesignations { get; set; }
+        public DbSet<BonusDisbursement> BonusDisbursements { get; set; }
+        public DbSet<EmployeeBonusDisbursmentDetail> EmployeeBonusDisbursmentDetails { get; set; }
+
+        public DbSet<EmployeeBonusDisbursmentPartAmount> EmployeeBonusDisbursmentPartAmounts { get; set; }
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -351,7 +357,6 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", __currentSchema);
             builder.Entity<BranchAddressDetail>().ToTable("BranchAddressDetails", __currentSchema);
             builder.Entity<BonusParameter>().ToTable("BonusParameters", __currentSchema);
-            builder.Entity<BonusRuleRate>().ToTable("BonusRuleRates", __currentSchema);
             builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", __currentSchema);
             builder.Entity<BonusCalculation>().ToTable("BonusCalculations", __currentSchema);
             builder.Entity<BankMaster>().ToTable("BankMasters", __currentSchema);
@@ -365,6 +370,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeLoanRequest>().ToTable("EmployeeLoanRequests", __currentSchema);
             builder.Entity<BonusFreezing>().ToTable("BonusFreezings", __currentSchema);
             builder.Entity<ReimburshmentLimitsDesignation>().ToTable("ReimburshmentLimitsDesignation", __currentSchema);
+            builder.Entity<BonusDisbursement>().ToTable("BonusDisbursements", __currentSchema);
+            builder.Entity<EmployeeBonusDisbursmentDetail>().ToTable("EmployeeBonusDisbursmentDetails", __currentSchema);
+
+            builder.Entity<EmployeeBonusDisbursmentPartAmount>().ToTable("EmployeeBonusDisbursmentPartAmounts", __currentSchema);
 
 
 
@@ -382,10 +391,9 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", "dbo");
-            builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", "dbo");
-            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", "dbo");//this is for view
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
+            builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 
 
 
