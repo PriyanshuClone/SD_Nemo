@@ -653,6 +653,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         //leave request Status
         [HttpPost("CreateLeaveRequestStatus")]
         public async Task<IActionResult> CreateLeaveRequestAsync([FromBody] LeaveStatusRequestDto dto)
@@ -847,6 +848,15 @@ namespace SD.Nemo.WebAPI.Controllers
             var data = await _attendenceSource_BL.GetEmployeeAttendanceAsync(employeeId, month, year);
             return Ok(data);
         }
+
+        [AllowAnonymous]
+        [HttpGet("GetTeamAttendanceSummary")]
+        public async Task<IActionResult> GetTeamAttendanceSummary([FromQuery] Guid managerId, [FromQuery] string month, [FromQuery] string year)
+        {
+            
+                var result = await _attendenceSource_BL.GetTeamAttendanceSummaryAsync(managerId, month, year);
+                return Ok(result);  
+            }
 
     }
 

@@ -830,6 +830,30 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year)
+        {
+            var teamMemberIds = await _context.EmployeeBasicDetails
+                .Where(e => e.ManagerId == managerId)
+                .Select(e => e.EmployeeId)
+                .ToListAsync();
+
+            if (!teamMemberIds.Contains(managerId))
+            {
+                teamMemberIds.Add(managerId);
+            }
+
+            var attendanceSummary = new Dictionary<Guid, List<DailyAttendanceDto>>();
+
+            foreach (var employeeId in teamMemberIds)
+            {
+                var attendance = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
+                attendanceSummary[employeeId] = attendance;
+            }
+
+            return attendanceSummary;
+        }
+
+
         public class DailyAttendanceDto
         {
             public DateTime Date { get; set; }

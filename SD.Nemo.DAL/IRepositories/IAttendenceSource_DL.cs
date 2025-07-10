@@ -129,6 +129,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<CompanyBranch> GetBranchByIdAsync(Guid branchId);
 
         Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year);
+        Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year);
     }
 }
 
