@@ -559,7 +559,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
 
-         
+
 
 
             CreateMap<HolidayMasterDto, HolidayMaster>()
@@ -569,7 +569,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<HolidayMaster, HolidayMasterDto>()
              .ForMember(dest => dest.Date,
-            opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime.Date)) 
+            opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime.Date))
             .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
 
 

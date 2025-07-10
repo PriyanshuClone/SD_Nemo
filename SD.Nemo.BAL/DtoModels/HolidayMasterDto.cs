@@ -12,6 +12,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid HolidayId { get; set; }
         public string HolidayName { get; set; }
         public DateTime Date { get; set; }
+
         public string HolidayType { get; set; }
         public string HolidayYear { get; set; }
         public Guid BranchId { get; set; }

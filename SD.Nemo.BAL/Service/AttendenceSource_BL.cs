@@ -1160,6 +1160,14 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
         }
 
+        public async Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year)
+        {
+            var result = await _attendence.GetTeamAttendanceSummaryAsync(managerId, month, year);
+
+            return result;
+        }
+
+
     }
 
 }
