@@ -26,6 +26,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string PaymentDuration { get; set; }
 
         public decimal? MonthlySalaryNetAmount { get; set; }
+
+        public DateTime? DateofPayment { get; set; }
         public decimal? LoanAmount { get; set; }
         public decimal? TotalSalary { get; set; }
 
