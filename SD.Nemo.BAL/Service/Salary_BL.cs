@@ -773,10 +773,49 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public async Task<List<SalaryAdviceDto>>GetPaymentAdviceReport(string type, string month, string salaryYear)
-        {
+        //public async Task<List<SalaryAdviceDto>>GetPaymentAdviceReport(string type, string month, string salaryYear)
+        //{
 
+        //    var salaries = await _Salary_DL.PaymentAdviceReport(type, month, salaryYear);
+
+        //    var salaryDtos = salaries.Select(s => new SalaryAdviceDto
+        //    {
+        //        SalaryID = s.SalaryID,
+        //        EmployeeId = s.EmployeeId,
+        //        EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+        //        EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
+        //        EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+        //        BranchName = s.CompanyBranch.CompanyBranchName,
+        //        CurrencyName = s.CompanyBranch.Currency.CurrencyName,
+        //        PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(int.Parse(salaryYear), GetMonthNumber(month))} {month}",
+        //        MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+        //        LoanAmount = s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+        //        TotalSalary = (s.MonthlySalaryNetAmount ?? 0) + s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),              
+        //        AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
+        //        IBANNumber = s.EmployeeBankDetail.IBANNumber,
+        //        AccountNumber = s.EmployeeBankDetail.AccountNumber,
+        //        Ifsccode = s.EmployeeBankDetail.Ifsccode,
+        //        DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+        //       ? s.EmployeeBankDetail.AccountNumber
+        //              : (s.CompanyBranch.Currency.CurrencyName.Trim() == "UAE Dirhams (AED)"
+        //              ? s.EmployeeBankDetail.IBANNumber
+        //                : string.Empty),
+
+        //        DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+        //         ? s.EmployeeBankDetail.Ifsccode
+        //        : string.Empty
+        //    }).ToList();
+
+        //    return salaryDtos;
+        //}
+
+
+        public async Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(string type, string month, string salaryYear)
+        {
             var salaries = await _Salary_DL.PaymentAdviceReport(type, month, salaryYear);
+
+            int year = int.Parse(salaryYear);
+            int monthNum = GetMonthNumber(month);
 
             var salaryDtos = salaries.Select(s => new SalaryAdviceDto
             {
@@ -787,31 +826,47 @@ namespace SD.Nemo.BAL.Service
                 EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
                 BranchName = s.CompanyBranch.CompanyBranchName,
                 CurrencyName = s.CompanyBranch.Currency.CurrencyName,
-                PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(int.Parse(salaryYear), GetMonthNumber(month))} {month}",
+                PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(year, monthNum)} {month}",
                 MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
-                LoanAmount = s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
-                TotalSalary = (s.MonthlySalaryNetAmount ?? 0) + s.SalaryLoanRecoveries.Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),              
+
+            
+                DateofPayment = s.SalaryLoanRecoveries
+                    .Select(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment)
+                    .Where(d => d.HasValue)
+                    .OrderByDescending(d => d.Value)
+                    .FirstOrDefault() ?? new DateTime(year, monthNum, 1),
+
+                LoanAmount = s.SalaryLoanRecoveries
+                    .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
+                                 lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Month == monthNum &&
+                                 lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Year == year)
+                    .Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+
+                TotalSalary = (s.MonthlySalaryNetAmount ?? 0) +
+                              s.SalaryLoanRecoveries
+                                  .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
+                                               lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Month == monthNum &&
+                                               lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Year == year)
+                                  .Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+
                 AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
                 IBANNumber = s.EmployeeBankDetail.IBANNumber,
                 AccountNumber = s.EmployeeBankDetail.AccountNumber,
                 Ifsccode = s.EmployeeBankDetail.Ifsccode,
+
                 DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
-               ? s.EmployeeBankDetail.AccountNumber
-                      : (s.CompanyBranch.Currency.CurrencyName.Trim() == "UAE Dirhams (AED)"
-                      ? s.EmployeeBankDetail.IBANNumber
+                    ? s.EmployeeBankDetail.AccountNumber
+                    : (s.CompanyBranch.Currency.CurrencyName.Trim() == "UAE Dirhams (AED)"
+                        ? s.EmployeeBankDetail.IBANNumber
                         : string.Empty),
 
                 DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
-                 ? s.EmployeeBankDetail.Ifsccode
-                : string.Empty
+                    ? s.EmployeeBankDetail.Ifsccode
+                    : string.Empty
             }).ToList();
 
             return salaryDtos;
         }
-
-
-
-
 
         private int GetMonthNumber(string monthName)
         {
