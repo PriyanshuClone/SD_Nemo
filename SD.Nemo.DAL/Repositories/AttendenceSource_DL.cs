@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
@@ -724,6 +725,119 @@ namespace SD.Nemo.DAL.Repositories
         //    return result;
         //}
 
+        //public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year)
+        //{
+        //    if (!int.TryParse(year, out int yearInt))
+        //    {
+        //        throw new ArgumentException("Year must be numeric like '2024'");
+        //    }
+
+        //    if (!DateTime.TryParseExact(month, "MMMM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedMonth))
+        //    {
+        //        throw new ArgumentException("Month name must be full English month like 'July', 'November', etc.");
+        //    }
+
+        //    int monthInt = parsedMonth.Month;
+        //    var fromDate = new DateTime(yearInt, monthInt, 1);
+        //    var toDate = fromDate.AddMonths(1).AddDays(-1);
+
+        //    var employeeBranchId = await _context.EmployeeBasicDetails
+        //        .Where(e => e.EmployeeId == employeeId)
+        //        //.Select(e => e.CompanyBranchId)
+        //        .Select(e => new
+        //        {
+        //            e.CompanyBranchId,
+        //            e.EmployeeFirstName,
+        //            e.EmployeeLastName,
+        //            e.EmployeeCode
+        //        })
+        //    .FirstOrDefaultAsync();
+
+        //    var leaves = await _context.LeaveApplys
+        //        .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Approved" &&
+        //                    l.Startdate <= toDate && l.Enddate >= fromDate)
+        //        .ToListAsync();
+
+        //    var fromUnix = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
+        //    var toUnix = new DateTimeOffset(toDate).ToUnixTimeSeconds();
+
+        //    var holidays = await _context.HolidayMasters
+        //        .Where(h => h.CompanyBranchId == employeeBranchId &&
+        //                    h.Date >= fromUnix && h.Date <= toUnix)
+        //        .Select(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date)
+        //        .ToListAsync();
+
+        //    var allMovements = await _context.EmployeeMovements
+        //        .Where(m => m.EmployeeId == employeeId &&
+        //                    m.MovementTimeUnix >= fromUnix && m.MovementTimeUnix <= toUnix)
+        //        .ToListAsync();
+
+        //    var weeklyOffDays = await _context.Weeklyoffs
+        //        .Where(w => w.AttendenceModuleSetups.CompanyBranchId == employeeBranchId)
+        //        .Select(w => w.WeeklyOffDay)
+        //        .ToListAsync();
+
+        //    var result = new List<DailyAttendanceDto>();
+
+        //    for (var date = fromDate; date <= toDate; date = date.AddDays(1))
+        //    {
+        //        var dayMovements = allMovements
+        //            .Where(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix).UtcDateTime.Date == date)
+        //            .ToList();
+
+        //        var firstInMovement = dayMovements
+        //            .Where(m => m.MovementType == "In" || m.MovementType == "Check-In")
+        //            .OrderBy(m => m.MovementTimeUnix)
+        //            .FirstOrDefault();
+
+        //        var lastOutMovement = dayMovements
+        //            .Where(m => m.MovementType == "Out" || m.MovementType == "Check-Out")
+        //            .OrderByDescending(m => m.MovementTimeUnix)
+        //            .FirstOrDefault();
+
+        //        string firstIn = firstInMovement != null
+        //            ? DateTimeOffset.FromUnixTimeSeconds(firstInMovement.MovementTimeUnix).UtcDateTime.ToString("hh:mm tt")
+        //            : "Not Available";
+
+        //        string lastOut = lastOutMovement != null
+        //            ? DateTimeOffset.FromUnixTimeSeconds(lastOutMovement.MovementTimeUnix).UtcDateTime.ToString("hh:mm tt")
+        //            : "Not Available";
+
+        //        string totalHours = "Not Available";
+        //        if (firstInMovement != null && lastOutMovement != null)
+        //        {
+        //            var total = DateTimeOffset.FromUnixTimeSeconds(lastOutMovement.MovementTimeUnix).UtcDateTime
+        //                        - DateTimeOffset.FromUnixTimeSeconds(firstInMovement.MovementTimeUnix).UtcDateTime;
+        //            totalHours = total.ToString(@"hh\:mm");
+        //        }
+
+        //        string status;
+        //        if (dayMovements.Any())
+        //            status = "Present";
+        //        else if (leaves.Any(l => l.Startdate.Date <= date && l.Enddate.Date >= date))
+        //            status = "Leave";
+        //        else if (holidays.Contains(date))
+        //            status = "Holiday";
+        //        else if (weeklyOffDays.Contains(date.DayOfWeek.ToString()))
+        //            status = "Weekly Off";
+        //        else
+        //            status = "Absent";
+
+        //        result.Add(new DailyAttendanceDto
+        //        {
+        //            Date = date,
+        //            Status = status,
+        //            FirstIn = firstIn,
+        //            LastOut = lastOut,
+        //            TotalHours = totalHours
+        //        });
+        //    }
+
+        //    return result;
+        //}
+
+
+
         public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year)
         {
             if (!int.TryParse(year, out int yearInt))
@@ -740,10 +854,25 @@ namespace SD.Nemo.DAL.Repositories
             var fromDate = new DateTime(yearInt, monthInt, 1);
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
-            var employeeBranchId = await _context.EmployeeBasicDetails
+            var employeeDetails = await _context.EmployeeBasicDetails
                 .Where(e => e.EmployeeId == employeeId)
-                .Select(e => e.CompanyBranchId)
+                .Select(e => new
+                {
+                    e.CompanyBranchId,
+                    e.EmployeeFirstName,
+                    e.EmployeeLastName,
+                    e.EmployeeCode
+                })
                 .FirstOrDefaultAsync();
+
+            if (employeeDetails == null)
+            {
+                throw new Exception("Employee not found");
+            }
+
+            var employeeBranchId = employeeDetails.CompanyBranchId;
+            var employeeFullName = $"{employeeDetails.EmployeeFirstName} {employeeDetails.EmployeeLastName}";
+            var employeeCode = employeeDetails.EmployeeCode;
 
             var leaves = await _context.LeaveApplys
                 .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Approved" &&
@@ -821,12 +950,18 @@ namespace SD.Nemo.DAL.Repositories
                     Status = status,
                     FirstIn = firstIn,
                     LastOut = lastOut,
-                    TotalHours = totalHours
+                    TotalHours = totalHours,
+                    EmployeeName = employeeFullName,
+                    EmployeeCode = employeeCode
                 });
             }
 
             return result;
         }
+
+
+
+
 
 
 
@@ -861,6 +996,9 @@ namespace SD.Nemo.DAL.Repositories
             public string FirstIn { get; set; }
             public string LastOut { get; set; }
             public string TotalHours { get; set; }
+
+            public string EmployeeName { get; set; }    
+            public string EmployeeCode { get; set; }
         }
     }
 }
