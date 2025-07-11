@@ -829,12 +829,13 @@ namespace SD.Nemo.BAL.Service
                 PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(year, monthNum)} {month}",
                 MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
 
-            
+
                 DateofPayment = s.SalaryLoanRecoveries
-                    .Select(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment)
+                    .SelectMany(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EmployeeLoanDues)
+                    .Select(due => due.EmployeeLoanPayment.DateofPayment)
                     .Where(d => d.HasValue)
                     .OrderByDescending(d => d.Value)
-                    .FirstOrDefault() ?? new DateTime(year, monthNum, 1),
+                    .FirstOrDefault(), // Fetch the latest DateofPayment
 
                 LoanAmount = s.SalaryLoanRecoveries
                     .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&

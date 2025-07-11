@@ -1311,7 +1311,23 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear)
         {
-            var query = _SD_NemoDbContext.Salaries
+            // Convert the month string to its numeric value
+            var monthNames = new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+            int parsedMonth = Array.IndexOf(monthNames, month) + 1;
+            if (parsedMonth == 0)
+            {
+                throw new ArgumentException("Invalid month name provided.");
+            }
+
+            // Parse the year to an integer
+            if (!int.TryParse(salaryYear, out int parsedYear))
+            {
+                throw new ArgumentException("Invalid year provided.");
+            }
+
+            // Query Salaries and include necessary relationships
+            var salaries = await _SD_NemoDbContext.Salaries
+                .AsNoTracking()
                 .Include(s => s.EmployeeBasicDetail)
                 .Include(s => s.CompanyBranch)
                     .ThenInclude(cb => cb.Currency)
@@ -1320,15 +1336,10 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(lr => lr.EmployeeLoanRecovery)
                         .ThenInclude(elr => elr.EmployeeLoanDue)
                             .ThenInclude(eld => eld.EmployeeLoanPayment)
-                .Where(s => s.Month == month && s.SalaryYear == salaryYear);
-            if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
-            {
-                Guid branchId = Guid.Parse(type);
-                query = query.Where(s => s.CompanyBranch.Id == branchId);
-            }
+                .Where(s => s.Month == month && s.SalaryYear == salaryYear)
+                .ToListAsync();
 
-
-            return await query.ToListAsync();
+            return salaries;
         }
 
 
