@@ -653,6 +653,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BonusCalculationDto, BonusCalculation>();
             CreateMap<BonusCalculation, BonusCalculationDto>();
 
+            CreateMap<BonusDisbursementDto,BonusDisbursement>();
+            CreateMap<BonusDisbursement, BonusDisbursementDto>();
+            CreateMap<BonusDisbursement, BonusDisbursementFieldResponseDto>();
+
+
 
             CreateMap<FixedSalaryResponseModelDto, TDSSalaryResponseDto>();
             //BankMaster  Mapping..............................................x.................................x............................................x

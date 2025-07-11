@@ -76,5 +76,18 @@ namespace SD.Nemo.BAL.IService
         List<DepartmentBonusReportDto> GetDepartmentBonusReport();
 
 
+        //bonusDisbursment-----------------x----------------------x------------------------x---------------------x-----------------------------x----------------------------x-----------------x
+
+        Task<BonusRuleResponse> CreateBonusDisbursement(BonusDisbursementDto UserForBonusDisbursementDto);
+
+        List<BonusDisbursementFieldResponseDto> BonusDisbursementList();
+
+        Task<BonusDisbursementFieldResponseDto> BonusDisbursementById(Guid BonusDisbursementId);
+
+        Task<BonusRuleResponse> BonusDisbursementUpdate(BonusDisbursementDto UserForBonusDisbursementDto);
+
+        Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId);
+
+
     }
 }
