@@ -17,6 +17,11 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal TotalAttendanceDays { get; set; }
         public decimal? FixedSalary { get; set; }
         public decimal BonusRuleLimit { get; set; }
+        public int StartYear { get; set; }
+        public int StartMonth { get; set; }
+        public int? EndYear { get; set; }
+        public int? EndMonth { get; set; }
+
         public Guid BonusRuleId { get; set; }
 
 
