@@ -117,5 +117,9 @@ namespace SD.Nemo.BAL.IService
         Task<List<DailyAttendanceDto>> GetEmployeeAttendanceAsync(Guid employeeId, string month, string year);
 
         Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year);
+
+        Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year);
+
+        Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAttendanceListAsync(Guid employeeId, string month, string year);
     }
 }
