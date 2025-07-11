@@ -309,7 +309,7 @@ namespace SD.Nemo.BAL.Service
             // foreach (var data in employeeEligibiltyDetails)
             {
 
-                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId);
+                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth);
                 if (EmployeeeligibleData != null)
                 {
 
@@ -536,12 +536,12 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
-        {
-            List<EmployeeEligibiltyDetail> Bonusfromdb = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(financialYearId);
-            List<EmployeeEligibiltyDetailDto> employeeEligibiltyDetailDtos = _mapper.Map<List<EmployeeEligibiltyDetailDto>>(Bonusfromdb);
-            return employeeEligibiltyDetailDtos;
-        }
+        //public List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
+        //{
+        //    List<EmployeeEligibiltyDetail> Bonusfromdb = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(financialYearId);
+        //    List<EmployeeEligibiltyDetailDto> employeeEligibiltyDetailDtos = _mapper.Map<List<EmployeeEligibiltyDetailDto>>(Bonusfromdb);
+        //    return employeeEligibiltyDetailDtos;
+        //}
 
 
 

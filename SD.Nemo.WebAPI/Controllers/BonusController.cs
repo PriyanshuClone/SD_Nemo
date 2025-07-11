@@ -187,12 +187,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-        [HttpGet("EmployeeEligibiltyByFinancialYearId")]
-        public List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
-        {
-            return _bonus_BL.EmployeeEligibiltyByFinancialYearId(financialYearId);
-        }
+        //templrary comment---ok----
+        //[HttpGet("EmployeeEligibiltyByFinancialYearId")]
+        //public List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
+        //{
+        //    return _bonus_BL.EmployeeEligibiltyByFinancialYearId(financialYearId);
+        //}
 
         //------------------------- important code ----------------------------------------------------------------
 
