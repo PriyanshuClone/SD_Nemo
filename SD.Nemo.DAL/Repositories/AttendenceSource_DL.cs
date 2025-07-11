@@ -960,11 +960,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
-
-
-
         public async Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year)
         {
             var teamMemberIds = await _context.EmployeeBasicDetails
@@ -989,16 +984,55 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public class DailyAttendanceDto
-        {
-            public DateTime Date { get; set; }
-            public string Status { get; set; }
-            public string FirstIn { get; set; }
-            public string LastOut { get; set; }
-            public string TotalHours { get; set; }
 
-            public string EmployeeName { get; set; }    
-            public string EmployeeCode { get; set; }
+
+        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
+        {
+            var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
+
+            var presentDays = dailyAttendanceList.Count(d => d.Status == "Present");
+            var absentDays = dailyAttendanceList.Count(d => d.Status == "Absent");
+            var holidays = dailyAttendanceList.Count(d => d.Status == "Holiday");
+            var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
+            var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
+
+            var employeeAttendance = new EmployeeAttendance
+            {
+                EmployeeAttendanceId = Guid.NewGuid(),
+                EmployeeId = employeeId,
+                AttendanceMonth = month,
+                AttendanceYear = year,
+                WorkingDays = dailyAttendanceList.Count,
+                PresentDays = presentDays,
+                AbsentDays = absentDays,
+                Holidays = holidays,
+                WeekOffDays = weeklyOffs,
+                LeavesAvailed = leaves,
+                CompOffDays = 0,
+                ArrearDays = 0,
+                TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
+                Statu = 1,
+                UtilityFinancialYearId = null,
+                CreatedDate = DateTime.UtcNow,
+                CreatedBy = "System"
+            };
+
+            _context.EmployeeAttendances.Add(employeeAttendance);
+            await _context.SaveChangesAsync();
+
+            return "Attendance Saved Successfully";
         }
+
+
+        public async Task<List<EmployeeAttendance>> GetEmployeeMonthlyAttendanceListAsync(Guid employeeId, string month, string year)
+        {
+            var attendanceData = await _context.EmployeeAttendances
+                   .Include(e => e.EmployeeBasicDetail)
+                   .Where(e => e.EmployeeId == employeeId && e.AttendanceMonth == month && e.AttendanceYear == year)
+                   .ToListAsync();
+            return attendanceData;
+        }
+
     }
+
 }

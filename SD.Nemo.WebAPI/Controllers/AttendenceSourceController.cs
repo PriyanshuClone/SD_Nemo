@@ -856,7 +856,40 @@ namespace SD.Nemo.WebAPI.Controllers
             
                 var result = await _attendenceSource_BL.GetTeamAttendanceSummaryAsync(managerId, month, year);
                 return Ok(result);  
+         
+        }
+
+        [AllowAnonymous]
+        [HttpPost("SaveEmployeeMonthlyAttendance")]
+        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.SaveEmployeeAttendanceAsync(employeeId, month, year);
+                return Ok(result);
             }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeMonthlyAttendanceList")]
+        public async Task<IActionResult> GetEmployeeMonthlyAttendanceList(Guid employeeId, string month, string year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetEmployeeAttendanceListAsync(employeeId, month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
     }
 

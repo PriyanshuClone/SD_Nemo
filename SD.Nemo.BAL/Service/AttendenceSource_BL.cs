@@ -1168,6 +1168,44 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year)
+        {
+            return await _attendence.SaveEmployeeMonthlyAttendanceAsync(employeeId, month, year);
+        }
+
+
+        public async Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAttendanceListAsync(Guid employeeId, string month, string year)
+        {
+            var attendances = await _attendence.GetEmployeeMonthlyAttendanceListAsync(employeeId, month, year);
+
+            var result = attendances.Select(e => new EmployeeAttendanceFieldDto
+            {
+                EmployeeAttendanceId = e.EmployeeAttendanceId,
+                EmployeeId = e.EmployeeId,
+                AttendanceMonth = e.AttendanceMonth,
+                AttendanceYear = e.AttendanceYear,
+                WorkingDays = e.WorkingDays,
+                PresentDays = e.PresentDays,
+                AbsentDays = e.AbsentDays,
+                Holidays = e.Holidays,
+                WeekOffDays = e.WeekOffDays,
+                LeavesAvailed = e.LeavesAvailed,
+                TotalDaysPayable = e.TotalDaysPayable,
+                EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
+                {
+                    EmployeeId = e.EmployeeBasicDetail.EmployeeId,
+                    EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeMiddleName = e.EmployeeBasicDetail.EmployeeMiddleName,
+                    EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
+                    
+                } : null
+            }).ToList();
+
+            return result;
+        }
+
+    
     }
 
 }
