@@ -956,6 +956,12 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.BonusDisbursements
+                .Include(F => F.utilityFinancialYear)
+                .Include(bf=> bf.BonusFreezing)
+                 .Include(b => b.CompanyBranch)
+                 .Include(d => d.Department)
+                .Include(dd => dd.Designation)
+
                 .ToList();
         }
 
@@ -963,6 +969,11 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var bonus = await _SD_NemoDbContext.BonusDisbursements
+                .Include(F => F.utilityFinancialYear)
+                .Include(bf => bf.BonusFreezing)
+                 .Include(b => b.CompanyBranch)
+                 .Include(d => d.Department)
+                .Include(dd => dd.Designation)
                                .FirstOrDefaultAsync(x => x.BonusDisbursementId == BonusDisbursementId);
             return bonus;
 

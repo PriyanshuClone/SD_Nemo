@@ -219,7 +219,13 @@ namespace SD.Nemo.BAL.Service
                     TotalAttendanceDays = employee.TotalAttendanceDays,
                     FixedSalary = employee.FixedSalary,
                     BonusRuleLimit = bonusRuleLimit,
-                    BonusRuleId = BonusRuleId
+                    BonusRuleId = BonusRuleId,
+                    StartYear = Periods.StartYear,
+                    StartMonth = Periods.StartMonth,
+                    EndYear = Periods.EndYear,
+                    EndMonth = Periods.EndMonth,
+
+
 
                 };
             }).ToList();
