@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Mozilla;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -10,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
 
 namespace SD.Nemo.DAL.Repositories
@@ -1264,6 +1266,86 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext.SalaryFreezings.Remove(salaryToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
+        }
+
+
+        //public async Task<List<Salary>> PaymentAdviceReport(string  type, string month, string salaryYear)
+        //{
+        //    var salaries = await _SD_NemoDbContext.Salaries
+        //        .Include(s => s.EmployeeBasicDetail)
+        //        .Include(s => s.CompanyBranch)
+        //            .ThenInclude(cb => cb.Currency)
+        //        .Include(s => s.EmployeeBankDetail)
+        //        .Include(s => s.SalaryLoanRecoveries)
+        //            .ThenInclude(lr => lr.EmployeeLoanRecovery)
+        //                .ThenInclude(elr => elr.EmployeeLoanDue)
+        //                    .ThenInclude(eld => eld.EmployeeLoanPayment)
+        //        .Where(s => s.EmployeeId == employeeId && s.Month == month && s.SalaryYear == salaryYear)
+        //        .ToListAsync();
+        //    if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        Guid typeGuid = Guid.Parse(type);
+        //        salaries = salaries.Where(T => T.ReimburshmentMasterId == typeGuid);
+        //    }
+
+        //    return salaries;
+        //}
+
+        public async Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear)
+        {
+            // Convert the month string to its numeric value
+            var monthNames = new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+            int parsedMonth = Array.IndexOf(monthNames, month) + 1;
+            if (parsedMonth == 0)
+            {
+                throw new ArgumentException("Invalid month name provided.");
+            }
+
+            // Parse the year to an integer
+            if (!int.TryParse(salaryYear, out int parsedYear))
+            {
+                throw new ArgumentException("Invalid year provided.");
+            }
+
+            // Query Salaries and include necessary relationships
+            var salaries = await _SD_NemoDbContext.Salaries
+                .AsNoTracking()
+                .Include(s => s.EmployeeBasicDetail)
+                .Include(s => s.CompanyBranch)
+                    .ThenInclude(cb => cb.Currency)
+                .Include(s => s.EmployeeBankDetail)
+                .Include(s => s.SalaryLoanRecoveries)
+                    .ThenInclude(lr => lr.EmployeeLoanRecovery)
+                        .ThenInclude(elr => elr.EmployeeLoanDue)
+                            .ThenInclude(eld => eld.EmployeeLoanPayment)
+                .Where(s => s.Month == month && s.SalaryYear == salaryYear)
+                .ToListAsync();
+
+            return salaries;
+        }
+
+
+
+
+
+
+
+
+
+        public async Task<List<Salary>> PaymentAdviceReport(Guid employeeId, string month, string salaryYear)
+        {
+            var salaries = await _SD_NemoDbContext.Salaries
+                .Include(s => s.EmployeeBasicDetail)
+                .Include(s => s.CompanyBranch)
+                    .ThenInclude(cb => cb.Currency)
+                .Include(s => s.EmployeeBankDetail)
+                .Include(s => s.SalaryLoanRecoveries)
+                    .ThenInclude(lr => lr.EmployeeLoanRecovery)
+                        .ThenInclude(elr => elr.EmployeeLoanDue)
+                            .ThenInclude(eld => eld.EmployeeLoanPayment)
+                .Where(s => s.EmployeeId == employeeId && s.Month == month && s.SalaryYear == salaryYear)
+                .ToListAsync();
+            return salaries;
         }
 
 

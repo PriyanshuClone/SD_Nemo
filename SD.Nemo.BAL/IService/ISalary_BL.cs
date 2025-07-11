@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -58,6 +59,10 @@ namespace SD.Nemo.BAL.IService
         Task<SalaryFreezingResponseDto> SalaryFreezingUpdate(SalaryFreezingDto salaryFreezingDto);
 
         Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId);
+        //Task<List<Salary>> GetPaymentAdviceReportAsync(Guid employeeId, string month, string salaryYear);
+
+        //Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear);
+        Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(string type, string month, string salaryYear);
 
 
     }

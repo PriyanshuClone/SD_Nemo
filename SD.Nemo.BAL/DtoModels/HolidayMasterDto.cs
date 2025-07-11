@@ -12,8 +12,11 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid HolidayId { get; set; }
         public string HolidayName { get; set; }
         public DateTime Date { get; set; }
+
         public string HolidayType { get; set; }
         public string HolidayYear { get; set; }
+        public Guid BranchId { get; set; }
+
         public int status { get; set; }
 
         public class HolidayMasterResponseDto
@@ -27,6 +30,8 @@ namespace SD.Nemo.BAL.DtoModels
             public int HolidayTypeCount { get; set; }
 
             public int TotalHolidayCount { get; set; }
+            public Guid BranchId { get; set; }
+            public string BranchName { get; set; }
             public int status { get; set; }
         }
     }

@@ -9,6 +9,7 @@ using SD_Nemo_API.Data;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -808,7 +809,6 @@ namespace SD.Nemo.BAL.Service
         //    return salaryDtos;
         //}
 
-
         public async Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(string type, string month, string salaryYear)
         {
             var salaries = await _Salary_DL.PaymentAdviceReport(type, month, salaryYear);
@@ -828,13 +828,13 @@ namespace SD.Nemo.BAL.Service
                 PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(year, monthNum)} {month}",
                 MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
 
-            
+
                 DateofPayment = s.SalaryLoanRecoveries
                     .SelectMany(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EmployeeLoanDues)
                     .Select(due => due.EmployeeLoanPayment.DateofPayment)
                     .Where(d => d.HasValue)
                     .OrderByDescending(d => d.Value)
-                    .FirstOrDefault(),
+                    .FirstOrDefault(), // Fetch the latest DateofPayment
 
                 LoanAmount = s.SalaryLoanRecoveries
                     .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
@@ -860,10 +860,20 @@ namespace SD.Nemo.BAL.Service
                         ? s.EmployeeBankDetail.IBANNumber
                         : string.Empty),
 
+                DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+                    ? s.EmployeeBankDetail.Ifsccode
+                    : string.Empty
+            }).ToList();
 
+            return salaryDtos;
+        }
 
+        private int GetMonthNumber(string monthName)
+        {
+            return DateTime.ParseExact(monthName, "MMMM", CultureInfo.InvariantCulture).Month;
+        }
 
-
+        
 
     }
 }

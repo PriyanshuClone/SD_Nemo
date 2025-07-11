@@ -1,10 +1,12 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.DAL.IRepositories
 {
@@ -51,6 +53,9 @@ namespace SD.Nemo.DAL.IRepositories
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
         Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
+        Task<TblAttendenceModuleSetup> GetAttendanceSetupByIdAsync(int id);
+        Task UpdateAttendenceSetup(TblAttendenceModuleSetup master);
+        Task DeleteAttendanceSetupAsync(int id);
         // Leave Master
         Task AddLeaveMasterAsync(TblLeaveTypeMaster leave);
         Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync();
@@ -75,13 +80,38 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         //leaveapply
+       
+        Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId);
+
+        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(int leaveSettingMasterId);
+        
+
+        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveTypeIdAsync(string leaveTypeName);
+        Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, int leaveTypeId, Guid financialYearId);
         Task AddLeaveApply(LeaveApply apply);
+
+
+        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, int leaveTypeId, int month, int year);
+
+        Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync();
+       
+
         Task<List<LeaveApply>> GetAllLeaveApplications();
         Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId);
 
         Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId);
 
 
+        Task<List<EmployeeBasicDetail>> GetAllEmployeesAsync();
+        Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingsAsync();
+        Task UpdateEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);
+
+        Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);
+
+        Task<int?> GetLeaveTypeIdByNameAsync(string leaveTypeName);
+
+
+        //\leaveapply
         Task<List<EmployeeMovement>> GetAllMovementsAsyncc();
 
         Task Addleavedetails(EmployeeleaveDetail leavedetail);
@@ -95,5 +125,11 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<LeaveApply>> GetAllLeaveAction();
 
+        Task<List<CompanyBranch>> GetAllBranchesAsync();
+        Task<CompanyBranch> GetBranchByIdAsync(Guid branchId);
+
+        Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year);
+        Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year);
     }
 }
+

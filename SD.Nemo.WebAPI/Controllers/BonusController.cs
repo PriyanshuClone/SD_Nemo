@@ -339,10 +339,67 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //Bonus Disbursment----------------------x----------------------x------------------------------------x-----------------------------------------x---------------------------------x--------------------------x-
 
 
 
+        [HttpPost("CreateBonusDisbursement")]
+        public async Task<IActionResult> CreateBonusDisbursement([FromBody] BonusDisbursementDto obj_BonusDisbursementDto)
+        {
+            if (obj_BonusDisbursementDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _bonus_BL.CreateBonusDisbursement(obj_BonusDisbursementDto);
 
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new BonusRuleResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("BonusDisbursementList")]
+        public List<BonusDisbursementFieldResponseDto> BonusDisbursementList()
+        {
+            return _bonus_BL.BonusDisbursementList();
+        }
+
+        [HttpGet("BonusDisbursementById")]
+
+        public async Task<ActionResult<BonusDisbursementFieldResponseDto>> BonusDisbursementById(Guid BonusDisbursementId)
+        {
+            var bonus = await _bonus_BL.BonusDisbursementById(BonusDisbursementId);
+            if (bonus == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (bonus);
+        }
+
+
+        [HttpPut("BonusDisbursementUpdate")]
+        public async Task<ActionResult> BonusDisbursementUpdate([FromBody] BonusDisbursementDto bonusDisbursementDto)
+        {
+            if (bonusDisbursementDto.BonusDisbursementId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _bonus_BL.BonusDisbursementUpdate(bonusDisbursementDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteBonusDisbursement")]
+        public async Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId)
+        {
+            var bonusToDelet = await _bonus_BL.DeleteBonusDisbursement(BonusDisbursementId);
+
+            return bonusToDelet;
+
+        }
 
     }
 

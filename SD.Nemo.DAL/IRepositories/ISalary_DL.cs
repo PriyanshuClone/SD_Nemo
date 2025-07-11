@@ -80,6 +80,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId);
 
 
+        Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear);
+
+
 
 
     }

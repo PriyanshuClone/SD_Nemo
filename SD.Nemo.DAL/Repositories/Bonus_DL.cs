@@ -524,7 +524,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth)
+        public async Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int? endYear, int? endMonth)
 
         {
             // Define a mapping of month names to numbers
@@ -938,6 +938,49 @@ namespace SD.Nemo.DAL.Repositories
             return grouped;
         }
 
+
+
+
+
+        //BonusDisbursment----------------------x-----------------------x----------------------x---------------------------x----------------------------x--------------------------x-----------------------x
+
+
+        public async Task<BonusDisbursement> CreateBonusDisbursement(BonusDisbursement bonusDisbursement)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(bonusDisbursement);
+            _SD_NemoDbContext.SaveChanges();
+            return bonusDisbursement;
+        }
+
+        public List<BonusDisbursement> BonusDisbursementList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.BonusDisbursements
+                .ToList();
+        }
+
+        public async Task<BonusDisbursement> BonusDisbursementById(Guid BonusDisbursementId)
+        {
+
+            var bonus = await _SD_NemoDbContext.BonusDisbursements
+                               .FirstOrDefaultAsync(x => x.BonusDisbursementId == BonusDisbursementId);
+            return bonus;
+
+        }
+        public async Task<BonusDisbursement> BonusDisbursementUpdate(BonusDisbursement bonusDisbursement)
+        {
+            _SD_NemoDbContext.Entry(bonusDisbursement).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return bonusDisbursement;
+        }
+
+        public async Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId)
+        {
+            var bonusToDelet = await _SD_NemoDbContext.BonusDisbursements.FirstOrDefaultAsync(x => x.BonusDisbursementId == BonusDisbursementId);
+            var result = _SD_NemoDbContext.BonusDisbursements.Remove(bonusToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
 
     }

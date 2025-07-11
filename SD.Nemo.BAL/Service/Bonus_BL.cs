@@ -164,20 +164,22 @@ namespace SD.Nemo.BAL.Service
             string payHeadName = "Bonus";
             var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(companyBranchId, payHeadName);
 
-            var LastMonth = await _Bonus_DL.GetLatestBonusFreezingByFinancialYearAsync(
+            var lastMonthFreezing = await _Bonus_DL.GetLatestBonusFreezingByFinancialYearAsync(
     companyBranchId,
     financialYearId,
     startMonth,
     endMonth);
 
+            string? LastMonth = lastMonthFreezing?.EndMonth;
 
-       //     return await _Bonus_DL.GetBonusPeriodCalculationAsync(
-       //payHead.PayHeadFrequency, LastMonth,  startYear,  startMonth,  endYear,  endMonth);
+
+            var Periods = await _Bonus_DL.GetBonusPeriodCalculationAsync(
+       payHead.PayHeadFrequency, LastMonth, startYear, startMonth, endYear, endMonth);
 
 
 
             // Retrieve data from the repository
-            var employeeEligibleDtos = await _Bonus_DL.GetEmployeeDetails(companyBranchId, startYear, startMonth, endYear, endMonth);
+            var employeeEligibleDtos = await _Bonus_DL.GetEmployeeDetails(companyBranchId, Periods.StartYear, Periods.StartMonth, Periods.EndYear, Periods.EndMonth);
             var bonusRuleDtos = _Bonus_DL.BonusRuleList(companyBranchId);
             var bonusParameterDto = await _Bonus_DL.BonusParameterById(BonusParameterId);
 
@@ -631,6 +633,63 @@ namespace SD.Nemo.BAL.Service
             return _Bonus_DL.GetDepartmentBonusReport();
         }
 
+
+
+        //Bonus Disbursement -------------------x---------------------------x--------------------------x-------------------------x------------------------x---------------------------x---------------x
+
+        public async Task<BonusRuleResponse> CreateBonusDisbursement(BonusDisbursementDto obj_BonusDto)
+        {
+            var bonusRule = _mapper.Map<BonusDisbursement>(obj_BonusDto);
+            var result = await _Bonus_DL.CreateBonusDisbursement(bonusRule);
+            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
+            if (result != null)
+            {
+                bonusRuleResponse.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                bonusRuleResponse.Errors = new List<string>();
+            }
+            return bonusRuleResponse;
+
+        }
+
+        public List<BonusDisbursementFieldResponseDto> BonusDisbursementList()
+        {
+            List<BonusDisbursement> BonusRulefromdb = _Bonus_DL.BonusDisbursementList();
+            List<BonusDisbursementFieldResponseDto> bonusParameterDtos = _mapper.Map<List<BonusDisbursementFieldResponseDto>>(BonusRulefromdb);
+            return bonusParameterDtos;
+        }
+
+        public async Task<BonusDisbursementFieldResponseDto> BonusDisbursementById(Guid BonusDisbursementId)
+        {
+            var bonusRuleDto = await _Bonus_DL.BonusDisbursementById(BonusDisbursementId);
+            BonusDisbursementFieldResponseDto bonusParameterDto = _mapper.Map<BonusDisbursementFieldResponseDto>(bonusRuleDto);
+            return bonusParameterDto;
+        }
+
+        public async Task<BonusRuleResponse> BonusDisbursementUpdate(BonusDisbursementDto bonusRuleDto)
+        {
+            BonusDisbursement bonusRule = _mapper.Map<BonusDisbursement>(bonusRuleDto);
+
+            var result = await _Bonus_DL.BonusDisbursementUpdate(bonusRule);
+            BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
+            if (result != null)
+            {
+                bonusRuleResponse.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                bonusRuleResponse.Errors = new List<string>();
+            }
+            return bonusRuleResponse;
+        }
+
+        public async Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId)
+        {
+            var BonusToDelet = await _Bonus_DL.DeleteBonusDisbursement(BonusDisbursementId);
+            return BonusToDelet != null;
+        }
 
 
     }

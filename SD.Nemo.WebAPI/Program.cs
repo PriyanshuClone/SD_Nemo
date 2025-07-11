@@ -272,12 +272,12 @@ namespace SD.Nemo.WebAPI
 
 
 
-
-
-
-
             builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
             builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+
+            builder.Services.AddHttpClient();
+
+            builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
            // builder.Services.AddScoped<SalaryBiometricScheduler>();
             //builder.Services.AddHangfire(config =>
             //{

@@ -4,6 +4,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using System.Globalization;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 
 namespace SD.Nemo.BAL.Mapper
@@ -530,6 +531,21 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendenceSource, AttendenceSourceDto>();
             CreateMap<AttendenceSourceDto, AttendenceSource>();
 
+            CreateMap<AttendenceSource, AttendenceSourceDto>()
+          .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+            CreateMap<AttendenceSourceDto, AttendenceSource>()
+             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
+            CreateMap<AttendenceSource, AttendenceSourcesDto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
+
+            CreateMap<AttendenceSourcesDto, AttendenceSource>()
+            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
+
+
+
             CreateMap<EmployeeMovement, EmployeeMovementDto>();
             CreateMap<EmployeeMovementDto, EmployeeMovement>();
 
@@ -543,26 +559,39 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeMovement, EmployeeDailySummaryDto>();
             CreateMap<EmployeeDailySummaryDto, EmployeeMovement>();
 
-            //CreateMap<HolidayMaster, HolidayMasterResponseDto>();
-            //CreateMap<HolidayMasterResponseDto, HolidayMaster>();
 
-            //createmap<holidaymaster, holidaymasterdto>(); 
-            //createmap<holidaymasterdto, holidaymaster>();
 
-            CreateMap<HolidayMaster, HolidayMasterDto>()
-            .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime));
 
             CreateMap<HolidayMasterDto, HolidayMaster>()
-            .ForMember(dest => dest.Date,
-                       opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()));
+             .ForMember(dest => dest.Date,
+            opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date).ToUnixTimeSeconds()))
+          .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
+            CreateMap<HolidayMaster, HolidayMasterDto>()
+             .ForMember(dest => dest.Date,
+            opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime.Date))
+            .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
 
 
             CreateMap<HolidayMaster, HolidayMasterResponseDto>()
-                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime));
+             .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateTimeOffset.FromUnixTimeSeconds(src.Date).UtcDateTime.Date))
+             .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+             .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
             CreateMap<HolidayMasterResponseDto, HolidayMaster>()
-            .ForMember(dest => dest.Date,
-                       opt => opt.MapFrom(src => new DateTimeOffset(src.Date).ToUnixTimeSeconds()));
+                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date).ToUnixTimeSeconds()))
+                .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+                .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
+
+
+
+
+
+
+
+
+
+
 
             CreateMap<AttendanceRegularizationRequest, AttendanceRegularizationRequestsDto>();
             CreateMap<AttendanceRegularizationRequestsDto, AttendanceRegularizationRequest>();
@@ -570,8 +599,19 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
             CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
 
-            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>();
-            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>();
+            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>()
+              .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>()
+             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
+            CreateMap<TblAttendenceModuleSetup, AttendancebranchSetupDto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName)); 
+
+            CreateMap<AttendancebranchSetupDto, TblAttendenceModuleSetup>()
+            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName)); 
+
 
             CreateMap<Weeklyoff, AttendanceSetupDto>();
             CreateMap<AttendanceSetupDto, Weeklyoff>();
@@ -580,8 +620,34 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
             CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
 
-            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
-            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+
+            CreateMap<TblLeaveTypeMaster, Leavemasterdto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+
+
+            CreateMap<Leavemasterdto, TblLeaveTypeMaster>()
+           .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
+
+
+            CreateMap<TblLeaveTypeMaster, Leavemastersdto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
+               .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
+
+            CreateMap<Leavemastersdto, TblLeaveTypeMaster>()
+           .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+                       .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
+
+
+            //CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
+            //CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
+
+            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>()
+           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
+
+            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>()
+                .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
+
 
 
             CreateMap<LeaveRequestStatus, LeaveStatusRequestDto>();
@@ -612,9 +678,13 @@ namespace SD.Nemo.BAL.Mapper
 
 
 
+            
+
+     
 
 
-            CreateMap<ReimbursementRequestDto, ReimbursementRequest>();
+
+        CreateMap<ReimbursementRequestDto, ReimbursementRequest>();
             CreateMap<ReimbursementRequest, ReimbursementRequestDto>();
             CreateMap<ReimbursementRequest, ReimbursementRequestFieldDto>();
 
@@ -652,6 +722,11 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<BonusCalculationDto, BonusCalculation>();
             CreateMap<BonusCalculation, BonusCalculationDto>();
+
+            CreateMap<BonusDisbursementDto,BonusDisbursement>();
+            CreateMap<BonusDisbursement, BonusDisbursementDto>();
+            CreateMap<BonusDisbursement, BonusDisbursementFieldResponseDto>();
+
 
 
             CreateMap<FixedSalaryResponseModelDto, TDSSalaryResponseDto>();

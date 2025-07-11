@@ -3211,6 +3211,9 @@ namespace SD.Nemo.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -3244,6 +3247,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("SourceID");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("AttendenceSources", "dbo");
                 });
@@ -4755,6 +4760,9 @@ namespace SD.Nemo.DAL.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4791,6 +4799,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("HolidayId");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("HolidayMasters", "dbo");
                 });
@@ -7261,6 +7271,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SalaryYear")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("TotalSalary")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
 
@@ -7425,6 +7438,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttendenceModuleId"), 1L, 1);
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -7452,6 +7468,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("AttendenceModuleId");
 
+                    b.HasIndex("CompanyBranchId");
+
                     b.ToTable("AttendenceModuleSetups", "dbo");
                 });
 
@@ -7469,6 +7487,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("AccrualFrequency")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("LeaveType")
                         .HasColumnType("nvarchar(max)");
@@ -7490,6 +7511,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("LeaveSettingMasterId");
 
+                    b.HasIndex("CompanyBranchId");
+
                     b.ToTable("LeaveSettingMasters", "dbo");
                 });
 
@@ -7503,6 +7526,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<int>("Carryforward")
                         .HasColumnType("int");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -7522,6 +7548,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("LeavetypeId");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.HasIndex("EmployeeId");
 
@@ -8456,6 +8484,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("RegularizationTypeMasters");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BankMaster", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.Location", "City")
@@ -8902,6 +8941,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHead");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
@@ -9293,13 +9343,43 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Salary");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveSettingMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
                 {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
                         .WithMany("LeaveTypeMasters")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CompanyBranch");
 
                     b.Navigation("EmployeeBasicDetails");
                 });

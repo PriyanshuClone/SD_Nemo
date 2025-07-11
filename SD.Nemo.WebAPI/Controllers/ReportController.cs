@@ -165,6 +165,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Report_BL.ReimbursementRequestListByType(type, startDate, endDate);
         }
 
+        [AllowAnonymous]
+        [HttpGet("ReimbursementRequestLists")]
+        public List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate)
+        {
+            return _Report_BL.ReimbursementRequestListByType(type, startDate, endDate);
+        }
+
+
+
+
         [HttpGet("GetEmployeeExtensionReport")]
         public async Task<IActionResult> GetEmployeeExtensionReport()
         {

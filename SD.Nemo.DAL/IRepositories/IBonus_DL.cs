@@ -37,7 +37,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteBonusEmployeeEligibilty(Guid BonusEligibiltyDetailId);
 
         Task<PayHead> GetBonusPayHeadByBranchAsync(Guid companyBranchId, string payHeadName);
-        Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int endYear, int endMonth);
+        Task<List<EmployeeDetailsResponseModelDto>> GetEmployeeDetails(Guid companyBranchId, int startYear, int startMonth, int? endYear, int? endMonth);
         Task<BonusFreezing?> GetLatestBonusFreezingByFinancialYearAsync(
    Guid companyBranchId,
    Guid financialYearId,
@@ -87,5 +87,18 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         List<DepartmentBonusReportDto> GetDepartmentBonusReport();
+
+
+        //BonusDisburment --------------------x---------------------------------x------------------------------x-----------------------------x-------------------------------------------x
+
+        Task<BonusDisbursement> CreateBonusDisbursement(BonusDisbursement bonusDisbursement);
+        List<BonusDisbursement> BonusDisbursementList();
+        Task<BonusDisbursement> BonusDisbursementById(Guid BonusDisbursementId);
+
+        Task<BonusDisbursement> BonusDisbursementUpdate(BonusDisbursement bonusDisbursement);
+
+        Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId);
+
+
     }
 }
