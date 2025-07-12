@@ -809,6 +809,7 @@ namespace SD.Nemo.BAL.Service
         //    return salaryDtos;
         //}
 
+
         public async Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(string type, string month, string salaryYear)
         {
             var salaries = await _Salary_DL.PaymentAdviceReport(type, month, salaryYear);
@@ -816,7 +817,13 @@ namespace SD.Nemo.BAL.Service
             int year = int.Parse(salaryYear);
             int monthNum = GetMonthNumber(month);
 
-            var salaryDtos = salaries.Select(s => new SalaryAdviceDto
+            // Step 2: Extract Employee IDs
+            var employeeIds = salaries.Select(s => s.EmployeeId).Distinct().ToList();
+
+            // Step 3: Get Loan Payments for the employees in given month & year
+            var employeeLoanPayments = await _Salary_DL.GetLoanPaymentsAsync(employeeIds, monthNum, year);
+
+            var salaryDtos = salaries.Select(s =>
             {
                 SalaryID = s.SalaryID,
                 EmployeeId = s.EmployeeId,
