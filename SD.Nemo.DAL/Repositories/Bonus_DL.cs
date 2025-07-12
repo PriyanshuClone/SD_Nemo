@@ -771,17 +771,45 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId)
+        public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
         {
 
-            return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
-                .AsNoTracking()
-                  .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
+            //return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
+            //    .AsNoTracking()
+            //      .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
 
-               .ToList();
+            //   .ToList();
+
+            var monthMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+               { "January", 1 }, { "February", 2 }, { "March", 3 },
+               { "April", 4 }, { "May", 5 }, { "June", 6 },
+               { "July", 7 }, { "August", 8 }, { "September", 9 },
+               { "October", 10 }, { "November", 11 }, { "December", 12 }
+            };
+
+            int fromMonthNum = monthMap.ContainsKey(startMonth) ? monthMap[startMonth] : 0;
+            int toMonthNum = monthMap.ContainsKey(endMonth) ? monthMap[endMonth] : 13;
+
+            return _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .AsNoTracking()
+                .Include(b => b.BonusRule)
+                    .ThenInclude(p => p.BonusParameter)
+                .Where(x =>
+                    x.UtilityFinancialYearId == financialYearId &&
+                    !string.IsNullOrEmpty(x.StartMonth) &&
+                    !string.IsNullOrEmpty(x.EndMonth) &&
+                    monthMap.ContainsKey(x.StartMonth) &&
+                    monthMap.ContainsKey(x.EndMonth) &&
+                    monthMap[x.StartMonth] >= fromMonthNum &&
+                    monthMap[x.EndMonth] <= toMonthNum
+                )
+                .ToList();
 
 
         }
+
+
 
 
         public async Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailDynamicSalary(Guid employeeId, int year, int month)
@@ -956,6 +984,12 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.BonusDisbursements
+                .Include(F => F.utilityFinancialYear)
+                .Include(bf=> bf.BonusFreezing)
+                 .Include(b => b.CompanyBranch)
+                 .Include(d => d.Department)
+                .Include(dd => dd.Designation)
+
                 .ToList();
         }
 
@@ -963,6 +997,11 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var bonus = await _SD_NemoDbContext.BonusDisbursements
+                .Include(F => F.utilityFinancialYear)
+                .Include(bf => bf.BonusFreezing)
+                 .Include(b => b.CompanyBranch)
+                 .Include(d => d.Department)
+                .Include(dd => dd.Designation)
                                .FirstOrDefaultAsync(x => x.BonusDisbursementId == BonusDisbursementId);
             return bonus;
 

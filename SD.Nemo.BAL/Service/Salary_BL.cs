@@ -825,52 +825,105 @@ namespace SD.Nemo.BAL.Service
 
             var salaryDtos = salaries.Select(s =>
             {
-                SalaryID = s.SalaryID,
-                EmployeeId = s.EmployeeId,
-                EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
-                EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
-                EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
-                BranchName = s.CompanyBranch.CompanyBranchName,
-                CurrencyName = s.CompanyBranch.Currency.CurrencyName,
-                PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(year, monthNum)} {month}",
-                MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+                var empLoanPayments = employeeLoanPayments
+                    .Where(lp => lp.EmployeeId == s.EmployeeId)
+                    .ToList();
+
+                var latestPaymentDate = empLoanPayments
+                    .OrderByDescending(lp => lp.DateofPayment)
+                    .Select(lp => lp.DateofPayment)
+                    .FirstOrDefault();
+
+                var totalLoanAmount = empLoanPayments.Sum(lp => lp.LoanAmount);
 
 
-                DateofPayment = s.SalaryLoanRecoveries
-                    .SelectMany(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EmployeeLoanDues)
-                    .Select(due => due.EmployeeLoanPayment.DateofPayment)
-                    .Where(d => d.HasValue)
-                    .OrderByDescending(d => d.Value)
-                    .FirstOrDefault(), // Fetch the latest DateofPayment
+                return new SalaryAdviceDto
+                {
+                    SalaryID = s.SalaryID,
+                    EmployeeId = s.EmployeeId,
+                    EmployeeFirstName = s.EmployeeBasicDetail?.EmployeeFirstName,
+                    EmployeeMiddleName = s.EmployeeBasicDetail?.EmployeeMiddleName,
+                    EmployeeLastName = s.EmployeeBasicDetail?.EmployeeLastName,
+                    BranchName = s.CompanyBranch?.CompanyBranchName,
+                    CurrencyName = s.CompanyBranch?.Currency?.CurrencyName,
+                    PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(year, monthNum)} {month}",
+                    MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
 
-                LoanAmount = s.SalaryLoanRecoveries
-                    .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
-                                 lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Month == monthNum &&
-                                 lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Year == year)
-                    .Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+                    DateofPayment = latestPaymentDate,
+                    LoanAmount = totalLoanAmount,
+                    TotalSalary = (s.MonthlySalaryNetAmount ?? 0) + totalLoanAmount,
 
-                TotalSalary = (s.MonthlySalaryNetAmount ?? 0) +
-                              s.SalaryLoanRecoveries
-                                  .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
-                                               lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Month == monthNum &&
-                                               lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Year == year)
-                                  .Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+                    AccountHolderName = s.EmployeeBankDetail?.AccountHolderName,
+                    IBANNumber = s.EmployeeBankDetail?.IBANNumber,
+                    AccountNumber = s.EmployeeBankDetail?.AccountNumber,
+                    Ifsccode = s.EmployeeBankDetail?.Ifsccode,
 
-                AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
-                IBANNumber = s.EmployeeBankDetail.IBANNumber,
-                AccountNumber = s.EmployeeBankDetail.AccountNumber,
-                Ifsccode = s.EmployeeBankDetail.Ifsccode,
+                    DisplayAccountNumber = s.CompanyBranch?.Currency?.CurrencyName?.Trim() == "Indian Rupee"
+                        ? s.EmployeeBankDetail?.AccountNumber
+                        : (s.CompanyBranch?.Currency?.CurrencyName?.Trim() == "UAE Dirhams (AED)"
+                            ? s.EmployeeBankDetail?.IBANNumber
+                            : string.Empty),
 
-                DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
-                    ? s.EmployeeBankDetail.AccountNumber
-                    : (s.CompanyBranch.Currency.CurrencyName.Trim() == "UAE Dirhams (AED)"
-                        ? s.EmployeeBankDetail.IBANNumber
-                        : string.Empty),
-
-                DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
-                    ? s.EmployeeBankDetail.Ifsccode
-                    : string.Empty
+                    DisplayIfscOrBlank = s.CompanyBranch?.Currency?.CurrencyName?.Trim() == "Indian Rupee"
+                        ? s.EmployeeBankDetail?.Ifsccode
+                        : string.Empty
+                };
             }).ToList();
+
+
+
+
+
+
+
+            //var salaryDtos = salaries.Select(s => new SalaryAdviceDto
+            //{
+            //    SalaryID = s.SalaryID,
+            //    EmployeeId = s.EmployeeId,
+            //    EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+            //    EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
+            //    EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+            //    BranchName = s.CompanyBranch.CompanyBranchName,
+            //    CurrencyName = s.CompanyBranch.Currency.CurrencyName,
+            //    PaymentDuration = $"1 {month} to {DateTime.DaysInMonth(year, monthNum)} {month}",
+            //    MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+
+
+            //    DateofPayment = s.SalaryLoanRecoveries
+            //        .SelectMany(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.EmployeeLoanDues)
+            //        .Select(due => due.EmployeeLoanPayment.DateofPayment)
+            //        .Where(d => d.HasValue)
+            //        .OrderByDescending(d => d.Value)
+            //        .FirstOrDefault(), // Fetch the latest DateofPayment
+
+            //    LoanAmount = s.SalaryLoanRecoveries
+            //        .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
+            //                     lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Month == monthNum &&
+            //                     lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Year == year)
+            //        .Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+
+            //    TotalSalary = (s.MonthlySalaryNetAmount ?? 0) +
+            //                  s.SalaryLoanRecoveries
+            //                      .Where(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.HasValue &&
+            //                                   lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Month == monthNum &&
+            //                                   lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.DateofPayment.Value.Year == year)
+            //                      .Sum(lr => lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanAmount),
+
+            //    AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
+            //    IBANNumber = s.EmployeeBankDetail.IBANNumber,
+            //    AccountNumber = s.EmployeeBankDetail.AccountNumber,
+            //    Ifsccode = s.EmployeeBankDetail.Ifsccode,
+
+            //    DisplayAccountNumber = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+            //        ? s.EmployeeBankDetail.AccountNumber
+            //        : (s.CompanyBranch.Currency.CurrencyName.Trim() == "UAE Dirhams (AED)"
+            //            ? s.EmployeeBankDetail.IBANNumber
+            //            : string.Empty),
+
+            //    DisplayIfscOrBlank = s.CompanyBranch.Currency.CurrencyName.Trim() == "Indian Rupee"
+            //        ? s.EmployeeBankDetail.Ifsccode
+            //        : string.Empty
+            //}).ToList();
 
             return salaryDtos;
         }

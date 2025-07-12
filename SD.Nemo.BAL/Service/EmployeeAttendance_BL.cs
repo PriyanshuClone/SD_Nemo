@@ -134,9 +134,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
         public async Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId)
         {
             var EmployeeToDelet = await _EmployeeAttendance_DL.DeleteEmployeeAttendance(guidEmployeeAttendanceId);
@@ -144,8 +141,6 @@ namespace SD.Nemo.BAL.Service
 
         
         }
-
-
 
 
         //public async Task<Dictionary<string, List<EmployeeAttendanceFieldDto>>> GetMonthlyEmployeeAttendanceAsync()
