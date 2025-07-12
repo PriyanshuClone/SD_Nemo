@@ -1019,7 +1019,6 @@ namespace SD.Nemo.DAL.Repositories
 
             _context.EmployeeAttendances.Add(employeeAttendance);
             await _context.SaveChangesAsync();
-
             return "Attendance Saved Successfully";
         }
 
@@ -1032,6 +1031,17 @@ namespace SD.Nemo.DAL.Repositories
                    .ToListAsync();
             return attendanceData;
         }
+
+
+        public async Task<List<Guid>> GetTeamMemberIdsAsync(Guid managerId)
+        {
+            return await _context.EmployeeBasicDetails
+                .Where(e => e.ManagerId == managerId)
+                .Select(e => e.EmployeeId)
+                .ToListAsync();
+        }
+
+
 
     }
 

@@ -43,6 +43,12 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeBankDetailId))]
         public EmployeeBankDetail EmployeeBankDetail { get; set; }
 
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+        [ForeignKey(nameof(MinimumWagesCategoryId))]
+        public MinimumWagesCategory? MinimumWagesCategory { get; set; }
+
+
         public virtual ICollection<SalaryDetail> SalaryDetails { get; set; }
         public virtual ICollection<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
 
