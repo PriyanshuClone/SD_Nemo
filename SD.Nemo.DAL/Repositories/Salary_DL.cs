@@ -1330,9 +1330,9 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(cb => cb.Currency)
                 .Include(s => s.EmployeeBankDetail)
                 .Include(s => s.SalaryLoanRecoveries)
-                    .ThenInclude(lr => lr.EmployeeLoanRecovery)
-                        .ThenInclude(elr => elr.EmployeeLoanDue)
-                            .ThenInclude(eld => eld.EmployeeLoanPayment)
+                    //.ThenInclude(lr => lr.EmployeeLoanRecovery)
+                    //    .ThenInclude(elr => elr.EmployeeLoanDue)
+                            //.ThenInclude(eld => eld.EmployeeLoanPayment)
                 .Where(s => s.Month == month && s.SalaryYear == salaryYear)
                 .ToListAsync();
 

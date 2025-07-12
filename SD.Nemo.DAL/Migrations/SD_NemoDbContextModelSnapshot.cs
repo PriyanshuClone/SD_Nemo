@@ -7248,6 +7248,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid?>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("MinimumWagesCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -7286,6 +7289,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeBankDetailId");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
 
                     b.HasIndex("UtilityFinancialYearId");
 
@@ -9263,6 +9268,10 @@ namespace SD.Nemo.DAL.Migrations
                         .WithMany("Salaries")
                         .HasForeignKey("EmployeeId");
 
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "MinimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId");
+
                     b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
                         .WithMany()
                         .HasForeignKey("UtilityFinancialYearId");
@@ -9274,6 +9283,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBankDetail");
 
                     b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("MinimumWagesCategory");
 
                     b.Navigation("UtilityFinancialYear");
                 });
