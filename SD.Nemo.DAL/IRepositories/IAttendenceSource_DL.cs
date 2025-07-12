@@ -134,6 +134,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year);
 
         Task<List<EmployeeAttendance>> GetEmployeeMonthlyAttendanceListAsync(Guid employeeId, string month, string year);
+        Task<List<Guid>> GetTeamMemberIdsAsync(Guid managerId);
     }
 }
 

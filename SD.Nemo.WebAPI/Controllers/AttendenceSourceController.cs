@@ -891,6 +891,22 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeAndTeamAttendanceList")]
+        public async Task<IActionResult> GetEmployeeAndTeamAttendanceList(Guid managerId, string month, string year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetEmployeeAndTeamAttendanceListAsync(managerId, month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
     }
 
 }
