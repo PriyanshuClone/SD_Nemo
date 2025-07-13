@@ -1284,28 +1284,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //public async Task<List<Salary>> PaymentAdviceReport(string  type, string month, string salaryYear)
-        //{
-        //    var salaries = await _SD_NemoDbContext.Salaries
-        //        .Include(s => s.EmployeeBasicDetail)
-        //        .Include(s => s.CompanyBranch)
-        //            .ThenInclude(cb => cb.Currency)
-        //        .Include(s => s.EmployeeBankDetail)
-        //        .Include(s => s.SalaryLoanRecoveries)
-        //            .ThenInclude(lr => lr.EmployeeLoanRecovery)
-        //                .ThenInclude(elr => elr.EmployeeLoanDue)
-        //                    .ThenInclude(eld => eld.EmployeeLoanPayment)
-        //        .Where(s => s.EmployeeId == employeeId && s.Month == month && s.SalaryYear == salaryYear)
-        //        .ToListAsync();
-        //    if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
-        //    {
-        //        Guid typeGuid = Guid.Parse(type);
-        //        salaries = salaries.Where(T => T.ReimburshmentMasterId == typeGuid);
-        //    }
-
-        //    return salaries;
-        //}
-
         public async Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear)
         {
             // Convert the month string to its numeric value
@@ -1335,6 +1313,20 @@ namespace SD.Nemo.DAL.Repositories
 
             return salaries;
         }
+
+
+        public async Task<List<EmployeeLoanPayment>> GetLoanPaymentsAsync(List<Guid?> employeeIds, int month, int year)
+        {
+            return await _SD_NemoDbContext.EmployeeLoanPayments
+                .Where(e => employeeIds.Contains(e.EmployeeId) &&
+                            e.DateofPayment.HasValue &&
+                            e.DateofPayment.Value.Month == month &&
+                            e.DateofPayment.Value.Year == year)
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
+
 
     }
 }
