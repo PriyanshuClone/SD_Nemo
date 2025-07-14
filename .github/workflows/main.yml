@@ -1,0 +1,34 @@
+name: Deploy .NET Core Backend
+
+on:
+  push:
+    branches: [ production ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '7.0.x'
+
+    - name: Publish .NET Core app
+      run: dotnet publish -c Release -o ./publish
+
+    - name: Deploy to IIS
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: 'dotnet-backend'  # optional, not used with msdeploy directly
+        publish-profile: ''         # not using this method
+        package: ./publish
+        slot-name: 'production'
+        scm-do-build-during-deployment: false
+        deploy-url: https://${{ secrets.DEPLOY_SERVER }}:8172/msdeploy.axd?site=Fovestta
+        username: ${{ secrets.DEPLOY_USERNAME }}
+        password: ${{ secrets.DEPLOY_PASSWORD }}
