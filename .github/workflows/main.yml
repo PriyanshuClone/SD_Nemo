@@ -1,4 +1,4 @@
-name: Deploy Backend to Azure VM
+name: Deploy .NET Core Backend to Azure VM (IIS)
 
 on:
   push:
@@ -8,45 +8,39 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest  # ⬅ Required for appleboy actions
+    runs-on: windows-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
 
-      - name: Set up .NET Core SDK
+      - name: Setup .NET Core
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '8.0.x'  # Change to your backend's .NET version
+          dotnet-version: '8.0.x'
 
       - name: Restore Dependencies
         run: dotnet restore
 
-      - name: Build Backend
+      - name: Build Project
+        run: dotnet build --configuration Release
+
+      - name: Publish Project
         run: dotnet publish -c Release -o publish_output
 
-      - name: Show build output structure (debug)
+      - name: Debug publish_output directory
         run: |
-          echo "== Build Output Directory Structure =="
-          ls -R publish_output
+          echo "== Listing contents of publish_output =="
+          dir publish_output
 
-      - name: Deploy to Azure VM (IIS)
+      - name: Copy published files to Azure VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          source: "publish_output/*"
+          source: "./publish_output/**"
           target: "C:/inetpub/wwwroot/Fovestta/api"
-
-      # Optional: Restart IIS
-      - name: Restart IIS (Optional)
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.DEPLOY_SERVER }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          password: ${{ secrets.DEPLOY_PASSWORD }}
-          port: 22
-          script: |
-            powershell Restart-Service -Name 'W3SVC'
+          rm: true
+          debug: true
