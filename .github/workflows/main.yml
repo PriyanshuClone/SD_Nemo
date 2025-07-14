@@ -28,7 +28,7 @@ jobs:
       - name: 📦 Publish Project
         run: dotnet publish -c Release -o publish_output
 
-      - name: 📤 Upload Build to Explicit Folder on Azure VM
+      - name: 📤 Upload Build to Azure VM User Directory
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -36,12 +36,12 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "publish_output/*"
-          target: "/C:/deploy/sdapi-temp"   # ✅ Explicit path avoids guessing $USERPROFILE
+          target: "sdapi-temp"   # Goes to: C:\Users\<username>\deploy\sdapi-temp
           strip_components: 1
           rm: false
           debug: true
 
-      - name: 🚚 Move build to IIS folder using PowerShell
+      - name: 🚚 Move Build to IIS Folder via PowerShell
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -49,6 +49,20 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            powershell -Command "New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\Fovestta\sdapi'"
-            powershell -Command "Remove-Item -Recurse -Force 'C:\inetpub\wwwroot\Fovestta\sdapi\*' -ErrorAction SilentlyContinue"
-            powershell -Command "Copy-Item -Path 'C:\deploy\sdapi-temp\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
+            $src = "C:\Users\${{ secrets.DEPLOY_USERNAME }}\sdapi-temp\*"
+            $dest = "C:\inetpub\wwwroot\Fovestta\sdapi"
+
+            Write-Output "➡️ Copying from $src to $dest"
+
+            if (-Not (Test-Path $dest)) {
+              Write-Output "📁 Destination does not exist. Creating..."
+              New-Item -ItemType Directory -Force -Path $dest
+            }
+
+            Write-Output "🧹 Cleaning existing contents in $dest..."
+            Remove-Item -Recurse -Force "$dest\*" -ErrorAction SilentlyContinue
+
+            Write-Output "📥 Copying new build files..."
+            Copy-Item -Path $src -Destination $dest -Recurse -Force
+
+            Write-Output "✅ Deployment complete!"
