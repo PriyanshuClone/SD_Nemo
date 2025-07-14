@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest  # ✅ Must be Linux
 
     steps:
       - name: Checkout Code
@@ -28,19 +28,19 @@ jobs:
       - name: Publish Project
         run: dotnet publish -c Release -o publish_output
 
-      - name: Debug publish_output directory
+      - name: Show publish_output Directory
         run: |
-          echo "== Listing contents of publish_output =="
-          dir publish_output
+          echo "== Contents of publish_output =="
+          ls -R publish_output
 
-      - name: Copy published files to Azure VM
+      - name: Copy files to Azure VM using SCP
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          source: "./publish_output/**"
+          source: "publish_output/*"
           target: "C:/inetpub/wwwroot/Fovestta/api"
           rm: true
           debug: true
