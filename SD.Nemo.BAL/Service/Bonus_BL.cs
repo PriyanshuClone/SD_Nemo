@@ -11,6 +11,7 @@ using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -306,12 +307,18 @@ namespace SD.Nemo.BAL.Service
             var FinancialYearData = employeeEligibiltyDetails.FirstOrDefault();
 
             if (FinancialYearData != null)
-            // foreach (var data in employeeEligibiltyDetails)
             {
 
                 var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth);
                 if (EmployeeeligibleData != null)
                 {
+
+                    int startMonthNum = DateTime.ParseExact(FinancialYearData.StartMonth, "MMMM", CultureInfo.InvariantCulture).Month;
+                    int endMonthNum = DateTime.ParseExact(FinancialYearData.EndMonth, "MMMM", CultureInfo.InvariantCulture).Month;
+
+                    // Build formatted year-month values
+                    string FinancialYearStarts = $"{FinancialYearData.StartYear}-{startMonthNum:D2}"; // e.g., 2025-04
+                    string FinancialYearEnds = $"{FinancialYearData.EndYear}-{endMonthNum:D2}";     // e.g., 2025-09
 
                     foreach (var dataEmployee in EmployeeeligibleData)
                     {
@@ -321,15 +328,18 @@ namespace SD.Nemo.BAL.Service
 
                             var financialYear = _Bonus_DL.GetFinancialYearById(FinancialYearData.UtilityFinancialYearId);
 
-                            if (financialYear == null)
-                            {
-                                throw new KeyNotFoundException($"FinancialYear with ID {FinancialYearData.UtilityFinancialYearId} not found.");
-                            }
+                            //if (financialYear == null)
+                            //{
+                            //    throw new KeyNotFoundException($"FinancialYear with ID {FinancialYearData.UtilityFinancialYearId} not found.");
+                            //}
+
 
                             // Calculate the year-month range
                             var yearMonthRange = _Bonus_DL.GetYearMonthRange(
-                                financialYear.FinancialYearStarts,
-                                financialYear.FinancialYearEnds
+                            //financialYear.FinancialYearStarts,
+                            //financialYear.FinancialYearEnds
+                            FinancialYearStarts,
+                            FinancialYearEnds
                             );
 
 
