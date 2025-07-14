@@ -1,8 +1,9 @@
-name: Deploy .NET Core Backend
+name: Deploy Backend to Azure VM
 
 on:
   push:
-    branches: [ production ]
+    branches:
+      - production
   workflow_dispatch:
 
 jobs:
@@ -10,25 +11,39 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: '7.0.x'
+      - name: Setup .NET Core
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '7.0.x'  # or 6.0.x based on your project
 
-    - name: Publish .NET Core app
-      run: dotnet publish -c Release -o ./publish
+      - name: Restore dependencies
+        run: dotnet restore
 
-    - name: Deploy to IIS
-      uses: azure/webapps-deploy@v2
-      with:
-        app-name: 'dotnet-backend'  # optional, not used with msdeploy directly
-        publish-profile: ''         # not using this method
-        package: ./publish
-        slot-name: 'production'
-        scm-do-build-during-deployment: false
-        deploy-url: https://${{ secrets.DEPLOY_SERVER }}:8172/msdeploy.axd?site=Fovestta
-        username: ${{ secrets.DEPLOY_USERNAME }}
-        password: ${{ secrets.DEPLOY_PASSWORD }}
+      - name: Build the app
+        run: dotnet build --configuration Release
+
+      - name: Publish the app
+        run: dotnet publish -c Release -o published
+
+      - name: Upload backend files to Azure VM via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          source: "published/*"
+          target: "C:/inetpub/wwwroot/Fovestta/sdapi"
+
+      - name: (Optional) Restart IIS
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          script: |
+            powershell iisreset
