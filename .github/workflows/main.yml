@@ -1,4 +1,4 @@
-name: Deploy .NET Core Backend to Azure VM (IIS)
+name: Deploy .NET Backend to Azure Windows VM
 
 on:
   push:
@@ -8,13 +8,13 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest  # Must be Linux to use container actions
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
 
-      - name: Setup .NET Core
+      - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
@@ -25,15 +25,10 @@ jobs:
       - name: Build Project
         run: dotnet build --configuration Release
 
-      - name: Publish Project
+      - name: Publish
         run: dotnet publish -c Release -o publish_output
 
-      - name: Show Publish Folder
-        run: |
-          echo "== Contents of publish_output =="
-          tree publish_output || ls -R publish_output
-
-      - name: Deploy to Azure VM via SCP
+      - name: Upload Build to Temp Folder on Azure VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -41,7 +36,18 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "publish_output/*"
-          target: "/C$/inetpub/wwwroot/Fovestta/sdapi"  # ✅ Windows-style path via /C$ for SCP
+          target: "C:/temp/sdapi"
           strip_components: 1
           rm: true
           debug: true
+
+      - name: Move build to IIS folder using PowerShell
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          script: |
+            powershell Remove-Item -Recurse -Force "C:\inetpub\wwwroot\Fovestta\sdapi\*" -ErrorAction SilentlyContinue
+            powershell Copy-Item -Path "C:\temp\sdapi\*" -Destination "C:\inetpub\wwwroot\Fovestta\sdapi" -Recurse
