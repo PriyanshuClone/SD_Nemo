@@ -11,24 +11,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: ✅ Checkout Code
         uses: actions/checkout@v3
 
-      - name: Setup .NET
+      - name: ✅ Setup .NET
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restore Dependencies
+      - name: 🔧 Restore Dependencies
         run: dotnet restore
 
-      - name: Build Project
+      - name: 🔨 Build Project
         run: dotnet build --configuration Release
 
-      - name: Publish
+      - name: 📦 Publish Project
         run: dotnet publish -c Release -o publish_output
 
-      - name: Upload Build to Temp Folder on Azure VM
+      - name: 📤 Upload Build to Temp Folder on Azure VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -36,12 +36,12 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "publish_output/*"
-          target: "C:/temp/sdapi"
+          target: "/temp/sdapi"            # ✅ Fixed: use UNIX-style path for SCP to Windows
           strip_components: 1
-          rm: true
+          rm: false                        # ✅ Avoid pre-deleting on Windows side
           debug: true
 
-      - name: Move build to IIS folder using PowerShell
+      - name: 🚚 Move build to IIS folder using PowerShell
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -49,5 +49,5 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            powershell Remove-Item -Recurse -Force "C:\inetpub\wwwroot\Fovestta\sdapi\*" -ErrorAction SilentlyContinue
-            powershell Copy-Item -Path "C:\temp\sdapi\*" -Destination "C:\inetpub\wwwroot\Fovestta\sdapi" -Recurse
+            powershell -Command "Remove-Item -Recurse -Force 'C:\inetpub\wwwroot\Fovestta\sdapi\*' -ErrorAction SilentlyContinue"
+            powershell -Command "Copy-Item -Path 'C:\temp\sdapi\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
