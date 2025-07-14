@@ -41,7 +41,7 @@ jobs:
           rm: false
           debug: true
 
-      - name: 🚚 Move Build to IIS Folder via PowerShell
+      - name: 🧠 Trigger Scheduled Task to Complete Deployment
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -49,22 +49,7 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            powershell -Command "
-              \$src = 'C:\Users\${{ secrets.DEPLOY_USERNAME }}\sdapi-temp\*'
-              \$dest = 'C:\inetpub\wwwroot\Fovestta\sdapi'
-
-              Write-Output '➡️ Copying from ' \$src ' to ' \$dest
-
-              if (-Not (Test-Path \$dest)) {
-                Write-Output '📁 Destination does not exist. Creating...'
-                New-Item -ItemType Directory -Force -Path \$dest
-              }
-
-              Write-Output '🧹 Cleaning existing contents in ' \$dest '...'
-              Remove-Item -Recurse -Force \$dest\* -ErrorAction SilentlyContinue
-
-              Write-Output '📥 Copying new build files...'
-              Copy-Item -Path \$src -Destination \$dest -Recurse -Force
-
-              Write-Output '✅ Deployment complete!'
-            "
+            schtasks /run /tn "DeployDotNetSdApi"
+            Write-Output "⏳ Waiting for deployment to finish..."
+            Start-Sleep -Seconds 15
+            Write-Output "✅ Scheduled task executed."
