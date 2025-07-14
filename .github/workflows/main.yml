@@ -36,9 +36,9 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "publish_output/*"
-          target: "/C$/temp/sdapi"     # ✅ Fixed: use admin share path for Windows
+          target: "/C$/Fovestta_temp/sdapi"     # ✅ Admin share path to C:\temp\sdapi
           strip_components: 1
-          rm: false
+          rm: false                    # ✅ Avoid accidental deletion
           debug: true
 
       - name: 🚚 Move Build to IIS Folder using PowerShell
@@ -49,6 +49,5 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            powershell -Command "New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\Fovestta\sdapi'"
             powershell -Command "Remove-Item -Recurse -Force 'C:\inetpub\wwwroot\Fovestta\sdapi\*' -ErrorAction SilentlyContinue"
-            powershell -Command "Copy-Item -Path 'C:\temp\sdapi\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
+            powershell -Command "Copy-Item -Path 'C:\Fovestta_temp\sdapi\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
