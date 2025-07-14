@@ -1152,7 +1152,9 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
         {
             var result = await _SD_NemoDbContext.EmployeeCtcs
-                .Where(e => e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0))
+                .Where(e =>
+                  e.Status == 1 &&
+               e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0))
                 .Include(e => e.EmployeeBasicDetail) 
                     .ThenInclude(emp => emp.Designation) 
                 .Include(e => e.EmployeeBasicDetail) 
@@ -1166,6 +1168,7 @@ namespace SD.Nemo.DAL.Repositories
                     SerialNumber = e.SerialNumber,
                     EffectiveDate = e.EffectiveDate,
                     CtcAmount = e.CtcAmount,
+                    Status = e.Status,
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {                       
                         EmployeeId = e.EmployeeBasicDetail.EmployeeId,

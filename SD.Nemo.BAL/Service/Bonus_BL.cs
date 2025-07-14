@@ -369,7 +369,7 @@ namespace SD.Nemo.BAL.Service
                                                     {
                                                         if (!processedStates.Contains(locationid.StateId)) //new
                                                         {
-                                                            var MinimumWageAmount = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(locationid.StateId);
+                                                            var MinimumWageAmount = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(locationid.StateId , dynamicsalary.MinimumWagesCategoryId);
 
                                                             decimal maximumWageCeiling = Math.Max(Convert.ToDecimal(MinimumWageAmount.MinWages), Convert.ToDecimal(dataEmployee.BonusRule.BonusParameter.BonusCalculationCelling));
 
@@ -566,9 +566,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<EmployeeEligibiltyDetailDto> MinimumwagesAmountByStateAndCategory(Guid LocationId)
+        public async Task<EmployeeEligibiltyDetailDto> MinimumwagesAmountByStateAndCategory(Guid LocationId , Guid MinimumWagesCategoryId)
         {
-            var bonusDto = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(LocationId);
+            var bonusDto = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(LocationId , MinimumWagesCategoryId);
             EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto = _mapper.Map<EmployeeEligibiltyDetailDto>(bonusDto);
             return employeeEligibiltyDetailDto;
         }
@@ -657,6 +657,38 @@ namespace SD.Nemo.BAL.Service
         {
             var bonusRule = _mapper.Map<BonusDisbursement>(obj_BonusDto);
             var result = await _Bonus_DL.CreateBonusDisbursement(bonusRule);
+
+            var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(bonusRule.UtilityFinancialYearId, obj_BonusDto.StartMonth, obj_BonusDto.EndMonth);
+            foreach (var dataEmployee in EmployeeeligibleData)
+            {
+
+                var sumofbonus = await _Bonus_DL.GetTotalBonusCalculationValueByEligibilityIdAsync(dataEmployee.EmployeeEligibiltyDetailId);
+
+                var EmployeeBonusDisbursmentDetailDto = new EmployeeBonusDisbursmentDetailDto
+                {
+                    EmployeeBonusDisbursmentDetailID = Guid.NewGuid(),
+                    UtilityFinancialYearId = dataEmployee.UtilityFinancialYearId,
+                    BonusDisbursementId = bonusRule.BonusDisbursementId,
+                    EmployeeId = dataEmployee.EmployeeId,
+                    EmployeeEligibiltyDetailId = dataEmployee.EmployeeEligibiltyDetailId,
+                    DisbursementMonth = bonusRule.DisbursementMonth,
+                    DisbursementAmount = sumofbonus,
+
+                };
+
+
+                var EmployeeBonusDisbursmentDetailEntry = _mapper.Map<EmployeeBonusDisbursmentDetail>(EmployeeBonusDisbursmentDetailDto);
+                // Pass the entity to the repository layer
+                await _Bonus_DL.AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetailEntry);
+
+
+
+
+
+
+            }
+
+
             BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
             if (result != null)
             {
@@ -669,6 +701,10 @@ namespace SD.Nemo.BAL.Service
             return bonusRuleResponse;
 
         }
+
+
+
+
 
         public List<BonusDisbursementFieldResponseDto> BonusDisbursementList()
         {
