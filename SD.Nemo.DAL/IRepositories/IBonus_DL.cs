@@ -70,7 +70,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailDynamicSalary(Guid employeeId, int year, int month);
 
-        Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId);
+        Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId , Guid? MinimumWagesCategoryId);
 
 
 
@@ -99,6 +99,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId);
 
+        Task<decimal?> GetTotalBonusCalculationValueByEligibilityIdAsync(Guid employeeEligibilityDetailId);
+
+        Task AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetail bonusCalculation);
 
     }
 }

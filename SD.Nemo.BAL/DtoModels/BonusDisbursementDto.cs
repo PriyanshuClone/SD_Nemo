@@ -32,5 +32,11 @@ namespace SD.Nemo.BAL.DtoModels
         public string? DisbursementMonth { get; set; }
 
         public decimal? DisbursementAmount { get; set; }
+
+
+        public string? StartMonth { get; set; }
+
+        public string? EndMonth { get; set; }
+
     }
 }

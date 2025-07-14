@@ -17,6 +17,9 @@ namespace SD.Nemo.DAL.Models
 
         public decimal FixedBasicValue { get; set; }
 
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+
         public Guid? EmployeeId { get; set; }
         public EmployeeBasicDetail EmployeeBasicDetails { get; set; }
 
