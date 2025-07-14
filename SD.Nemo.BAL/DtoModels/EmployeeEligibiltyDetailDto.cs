@@ -24,10 +24,10 @@ namespace SD.Nemo.BAL.DtoModels
        
         public Guid UtilityFinancialYearId { get; set; }
 
-        public int StartYear { get; set; }
-        public int StartMonth { get; set; }
+        public int? StartYear { get; set; }
+        public string? StartMonth { get; set; }
         public int? EndYear { get; set; }
-        public int? EndMonth { get; set; }
+        public string? EndMonth { get; set; }
 
 
         public int Status { get; set; }

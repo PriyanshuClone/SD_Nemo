@@ -853,17 +853,28 @@ namespace SD.Nemo.DAL.Repositories
                 EmployeeId = s.Salary.EmployeeId,
                 FixedBasicValue = s.DynamicBasicValue, // Add Basic value to a new property if needed
                 EmployeeBasicDetails = s.Salary.EmployeeBasicDetail,
-                CompanyBranchs = s.Salary.CompanyBranch
-
+                CompanyBranchs = s.Salary.CompanyBranch,
+                MinimumWagesCategoryId =s.Salary.MinimumWagesCategoryId,
             }).ToList();
         }
 
 
 
-        public async Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId)
+        //public async Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId, Guid? MinimumWagesCategoryId)
+        //{
+        //    var bonus = await _SD_NemoDbContext.MinimumWages
+        //        .FirstOrDefaultAsync(x => x.LocationId == LocationId);
+
+        //    return bonus;
+        //}
+
+        public async Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId, Guid? MinimumWagesCategoryId)
         {
             var bonus = await _SD_NemoDbContext.MinimumWages
-                .FirstOrDefaultAsync(x => x.LocationId == LocationId);
+                .FirstOrDefaultAsync(x =>
+                    x.LocationId == LocationId &&
+                    x.MinimumWagesCategoryId == MinimumWagesCategoryId
+                );
 
             return bonus;
         }
@@ -1021,6 +1032,29 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+
+        public async Task<decimal?> GetTotalBonusCalculationValueByEligibilityIdAsync(Guid employeeEligibilityDetailId)
+        {
+            var totalBonus = await _SD_NemoDbContext.BonusCalculations
+                .Where(b => b.EmployeeEligibiltyDetailId == employeeEligibilityDetailId)
+                .SumAsync(b => b.BonusCalculationValue);
+
+            return totalBonus;
+        }
+
+
+        public async Task AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetail bonusDisbursmentDetail)
+        {
+            await _SD_NemoDbContext.EmployeeBonusDisbursmentDetails.AddAsync(bonusDisbursmentDetail);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+        public async Task InsertBonusDisbursementPartsAsync(List<EmployeeBonusDisbursmentPartAmount> entries)
+        {
+            await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts.AddRangeAsync(entries);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
     }
 }

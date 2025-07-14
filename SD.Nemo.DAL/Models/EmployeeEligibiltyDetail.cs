@@ -36,7 +36,9 @@ namespace SD.Nemo.DAL.Models
 
         public string? EndMonth { get; set; }
 
-
+        public int? StartYear { get; set; }
+        
+        public int? EndYear { get; set; }
         public int Status { get; set; }
 
 
