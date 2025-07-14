@@ -681,9 +681,41 @@ namespace SD.Nemo.BAL.Service
                 // Pass the entity to the repository layer
                 await _Bonus_DL.AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetailEntry);
 
+                string payHeadName = "Bonus";
+                var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(bonusRule.CompanyBranchID, payHeadName);
+
+                if (payHead.DisbursementFrequency == "Custom")
+                {
 
 
+                    decimal? monthlyAmount = EmployeeBonusDisbursmentDetailEntry.DisbursementAmount / payHead.MonthsToSpread;
 
+                    // 2. Convert start month name to month number
+                    int startMonthNumber = DateTime.ParseExact(payHead.StartMonthOfDisbursement, "MMMM", CultureInfo.InvariantCulture).Month;
+
+                    // 3. Initialize the list to store entries
+                    var disbursementEntries = new List<EmployeeBonusDisbursmentPartAmount>();
+
+                    for (int i = 0; i < payHead.MonthsToSpread; i++)
+                    {
+                        // Get disbursement month by adding i months to start month
+                        var disbursementDate = new DateTime(DateTime.Now.Year, startMonthNumber, 1).AddMonths(i);
+
+                        disbursementEntries.Add(new EmployeeBonusDisbursmentPartAmount
+                        {
+                            EmployeeBonusDisbursmentPartAmountID = Guid.NewGuid(),
+                            EmployeeBonusDisbursmentDetailID = EmployeeBonusDisbursmentDetailEntry.EmployeeBonusDisbursmentDetailID,
+                            BonusFreezingId = EmployeeBonusDisbursmentDetailEntry.BonusDisbursementId,
+                            EmployeeId = EmployeeBonusDisbursmentDetailEntry.EmployeeId,
+                            DisbursementMonth = disbursementDate.ToString("MMMM"),
+                            DisbursementPartAmount = monthlyAmount
+                        });
+                    }
+
+                    // 4. Save to database via repository
+                    await _Bonus_DL.InsertBonusDisbursementPartsAsync(disbursementEntries);
+
+                }
 
 
             }

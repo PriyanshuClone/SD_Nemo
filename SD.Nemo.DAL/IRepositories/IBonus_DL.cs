@@ -103,5 +103,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetail bonusCalculation);
 
+        Task InsertBonusDisbursementPartsAsync(List<EmployeeBonusDisbursmentPartAmount> entries);
+
+
     }
 }
