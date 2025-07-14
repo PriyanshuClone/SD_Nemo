@@ -1050,7 +1050,11 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
+        public async Task InsertBonusDisbursementPartsAsync(List<EmployeeBonusDisbursmentPartAmount> entries)
+        {
+            await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts.AddRangeAsync(entries);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
     }
 }
