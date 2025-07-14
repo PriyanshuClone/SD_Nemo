@@ -910,6 +910,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
         [AllowAnonymous]
         [HttpGet("GetEmployeeAndTeamAttendanceList")]
         public async Task<IActionResult> GetEmployeeAndTeamAttendanceList(Guid managerId, string month, string year)
@@ -924,6 +925,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
 
 
         [AllowAnonymous]

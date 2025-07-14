@@ -790,6 +790,43 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
+        //{
+        //    var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
+
+        //    var presentDays = dailyAttendanceList.Count(d => d.Status == "Present");
+        //    var absentDays = dailyAttendanceList.Count(d => d.Status == "Absent");
+        //    var holidays = dailyAttendanceList.Count(d => d.Status == "Holiday");
+        //    var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
+        //    var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
+
+        //    var employeeAttendance = new EmployeeAttendance
+        //    {
+        //        EmployeeAttendanceId = Guid.NewGuid(),
+        //        EmployeeId = employeeId,
+        //        AttendanceMonth = month,
+        //        AttendanceYear = year,
+        //        WorkingDays = dailyAttendanceList.Count,
+        //        PresentDays = presentDays,
+        //        AbsentDays = absentDays,
+        //        Holidays = holidays,
+        //        WeekOffDays = weeklyOffs,
+        //        LeavesAvailed = leaves,
+        //        CompOffDays = 0,
+        //        ArrearDays = 0,
+        //        TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
+        //        Statu = 1,
+        //        UtilityFinancialYearId = null,
+        //        CreatedDate = DateTime.UtcNow,
+        //        CreatedBy = "System"
+        //    };
+
+        //    _context.EmployeeAttendances.Add(employeeAttendance);          
+        //    await _context.SaveChangesAsync();
+        //    return "Attendance Saved Successfully";
+        //}
+
+
         public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
         {
             var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
@@ -818,13 +855,37 @@ namespace SD.Nemo.DAL.Repositories
                 Statu = 1,
                 UtilityFinancialYearId = null,
                 CreatedDate = DateTime.UtcNow,
-                CreatedBy = "System"
+                CreatedBy = "System",
+                ModifiedBy = "System"
             };
 
             _context.EmployeeAttendances.Add(employeeAttendance);
+
+            var pendingLeaves = await _context.LeaveApplys
+                .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Pending")
+                .ToListAsync();
+
+            foreach (var leave in pendingLeaves)
+            {
+                leave.RequestStatus = "Rejected";
+
+            }
+
+            var pendingRegularizations = await _context.AttendanceRegularizationRequests
+                .Where(r => r.EmployeeId == employeeId && r.RequestStatus == "Pending")
+                .ToListAsync();
+
+            foreach (var reg in pendingRegularizations)
+            {
+                reg.RequestStatus = "Rejected";
+                reg.ModifiedBy = "System";
+                reg.ModifiedDate = DateTime.UtcNow;
+            }
+
             await _context.SaveChangesAsync();
-            return "Attendance Saved Successfully";
+            return "Attendance Saved Successfully and Pending Requests Rejected";
         }
+
 
         public async Task<List<EmployeeAttendance>> GetEmployeeMonthlyAttendanceListAsync(Guid employeeId, string month, string year)
         {
