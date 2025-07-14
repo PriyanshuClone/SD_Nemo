@@ -8,37 +8,40 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest  # ⬅ Required for appleboy actions
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v3
 
-      - name: Setup .NET Core
+      - name: Set up .NET Core SDK
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '7.0.x'  # or 6.0.x based on your project
+          dotnet-version: '8.0.x'  # Change to your backend's .NET version
 
-      - name: Restore dependencies
+      - name: Restore Dependencies
         run: dotnet restore
 
-      - name: Build the app
-        run: dotnet build --configuration Release
+      - name: Build Backend
+        run: dotnet publish -c Release -o publish_output
 
-      - name: Publish the app
-        run: dotnet publish -c Release -o published
+      - name: Show build output structure (debug)
+        run: |
+          echo "== Build Output Directory Structure =="
+          ls -R publish_output
 
-      - name: Upload backend files to Azure VM via SCP
+      - name: Deploy to Azure VM (IIS)
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          source: "published/*"
-          target: "C:/inetpub/wwwroot/Fovestta/sdapi"
+          source: "publish_output/*"
+          target: "C:/inetpub/wwwroot/Fovestta/api"
 
-      - name: (Optional) Restart IIS
+      # Optional: Restart IIS
+      - name: Restart IIS (Optional)
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -46,4 +49,4 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            powershell iisreset
+            powershell Restart-Service -Name 'W3SVC'
