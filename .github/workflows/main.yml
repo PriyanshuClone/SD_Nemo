@@ -28,7 +28,7 @@ jobs:
       - name: 📦 Publish Project
         run: dotnet publish -c Release -o publish_output
 
-      - name: 📤 Upload Build to User Folder (no C$)
+      - name: 📤 Upload Build to Explicit Folder on Azure VM
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -36,7 +36,7 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "publish_output/*"
-          target: "sdapi-temp"         # ✅ Uploads to user folder (e.g., C:\Users\<user>\sdapi-temp)
+          target: "/C:/deploy/sdapi-temp"   # ✅ Explicit path avoids guessing $USERPROFILE
           strip_components: 1
           rm: false
           debug: true
@@ -51,4 +51,4 @@ jobs:
           script: |
             powershell -Command "New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\Fovestta\sdapi'"
             powershell -Command "Remove-Item -Recurse -Force 'C:\inetpub\wwwroot\Fovestta\sdapi\*' -ErrorAction SilentlyContinue"
-            powershell -Command "Copy-Item -Path '$env:USERPROFILE\sdapi-temp\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
+            powershell -Command "Copy-Item -Path 'C:\deploy\sdapi-temp\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
