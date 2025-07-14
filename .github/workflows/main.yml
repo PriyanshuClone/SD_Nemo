@@ -28,7 +28,7 @@ jobs:
       - name: 📦 Publish Project
         run: dotnet publish -c Release -o publish_output
 
-      - name: 📤 Upload Build to Temp Folder on Azure VM
+      - name: 📤 Upload Build to User Folder (no C$)
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -36,12 +36,12 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "publish_output/*"
-          target: "/C$/Fovestta_temp/sdapi"     # ✅ Admin share path to C:\temp\sdapi
+          target: "sdapi-temp"         # ✅ Uploads to user folder (e.g., C:\Users\<user>\sdapi-temp)
           strip_components: 1
-          rm: false                    # ✅ Avoid accidental deletion
+          rm: false
           debug: true
 
-      - name: 🚚 Move Build to IIS Folder using PowerShell
+      - name: 🚚 Move build to IIS folder using PowerShell
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -49,5 +49,6 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
+            powershell -Command "New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\Fovestta\sdapi'"
             powershell -Command "Remove-Item -Recurse -Force 'C:\inetpub\wwwroot\Fovestta\sdapi\*' -ErrorAction SilentlyContinue"
-            powershell -Command "Copy-Item -Path 'C:\Fovestta_temp\sdapi\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
+            powershell -Command "Copy-Item -Path '$env:USERPROFILE\sdapi-temp\*' -Destination 'C:\inetpub\wwwroot\Fovestta\sdapi' -Recurse"
