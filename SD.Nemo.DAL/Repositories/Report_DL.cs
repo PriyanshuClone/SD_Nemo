@@ -179,8 +179,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
             return await _SD_NemoDbContext.Salaries
-            .AsNoTracking()
-            .Include(s => s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo)
+            .AsNoTracking()        
                 .Where(s =>
             s.EmployeeBasicDetail.CompanyBranch.Id == branchId && 
             (string.IsNullOrEmpty(month) || s.Month == month) &&
@@ -189,7 +188,6 @@ namespace SD.Nemo.DAL.Repositories
             (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId))
             .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName) 
                  
-
                 .Select(s => new Salary
                 {
                     SalaryID = s.SalaryID,
@@ -200,7 +198,6 @@ namespace SD.Nemo.DAL.Repositories
                     MonthlySalaryAmount = s.MonthlySalaryAmount,
                     MonthlySalaryDeduction = s.MonthlySalaryDeduction,
                     MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
-
 
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {
@@ -233,13 +230,21 @@ namespace SD.Nemo.DAL.Repositories
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
                         },
- 
-                        EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
-                       .Select(si => new EmployeeStatutoryIdentityNo
-                        {
+
+
+                      EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                    .Select(si => new EmployeeStatutoryIdentityNo
+                    {
                         EmployeePfno = si.EmployeePfno,
                         EmployeeEsino = si.EmployeeEsino
-                       }).ToList()
+                    }).ToList(),
+
+                        EmployeeFamilyDetails = s.EmployeeBasicDetail.EmployeeFamilyDetails
+                    .Select(f => new EmployeeFamilyDetail
+                    {
+                        MemberName = f.MemberName,
+                        MemberRelation = f.MemberRelation
+                    }).ToList()
 
                     },
 
