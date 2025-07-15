@@ -627,8 +627,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
         {
             var data = await (from e in _SD_NemoDbContext.PFAndESIReport
-                              where e.PF_EE_Amount != null && e.PF_EE_Amount != 0
-
+ 
                               select new PFAndESIReport
                               {
                                   SalaryId = e.SalaryId,
