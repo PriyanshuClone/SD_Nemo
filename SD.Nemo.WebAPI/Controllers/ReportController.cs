@@ -83,8 +83,6 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _Report_BL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             return Ok(result);
         }
-
-
         //[HttpGet("SalaryReportList")]
         //public List<SalaryReportFieldDto> SalaryReportList()
         //{

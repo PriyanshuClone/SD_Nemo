@@ -772,9 +772,6 @@ namespace SD.Nemo.BAL.Service
             // Step 3: Get Loan Payments for the employees in given month & year
             var employeeLoanPayments = await _Salary_DL.GetLoanPaymentsAsync(employeeIds, monthNum, year);
 
-
-
-
             var salaryDtos = salaries.Select(s =>
             {
                 var empLoanPayments = employeeLoanPayments
