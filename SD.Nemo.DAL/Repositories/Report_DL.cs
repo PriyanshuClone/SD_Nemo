@@ -624,28 +624,63 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //public async Task<List<PFAndESIReport>> GetEmployeePFReport()
+        //{
+        //    var data = await (from e in _SD_NemoDbContext.PFAndESIReport
+        //                      where e.PF_EE_Amount != null && e.PF_EE_Amount != 0
+
+        //                      select new PFAndESIReport
+        //                      {
+        //                          SalaryId  = e.SalaryId,
+        //                          EmployeeId = e.EmployeeId,
+        //                          EmployeeCode = e.EmployeeCode,
+        //                          EmployeeName = e.EmployeeName,
+        //                          BranchName = e.BranchName,
+        //                          DepartmentName = e.DepartmentName,
+        //                          DesignationName =e.DesignationName,
+        //                          UAN = e.UAN,
+        //                          PF =e.PF,
+        //                          PAN = e.PAN,
+        //                          SalaryMonth =e.SalaryMonth,
+        //                          SalaryYear = e.SalaryYear,
+        //                          NCP_Days = e.NCP_Days,
+        //                          MonthlySalaryAmount =e.MonthlySalaryAmount,
+        //                          Basic_Amount =e.Basic_Amount,
+        //                          EPF_Wages = e.EPF_Wages,
+        //                          PF_EE_Amount = e.PF_EE_Amount,
+        //                          PF_ER_Amount = e.PF_ER_Amount,
+        //                          EPS_Amount = e.EPS_Amount,
+        //                          PF_Admin = e.PF_Admin,
+        //                          EDLI_Amount = e.EDLI_Amount,
+        //                          VPF_Amount = e.VPF_Amount,
+        //                          TotalPFContribution = e.TotalPFContribution
+
+        //                      }).ToListAsync();
+
+        //    return data;
+        //}
+
+
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
         {
-            var data = await (from e in _SD_NemoDbContext.PFAndESIReport
-                              where e.PF_EE_Amount != null && e.PF_EE_Amount != 0
-
+            var data = await (from e in _SD_NemoDbContext.PFAndESIReport                               
                               select new PFAndESIReport
                               {
-                                  SalaryId  = e.SalaryId,
+                                  SalaryId = e.SalaryId,
                                   EmployeeId = e.EmployeeId,
                                   EmployeeCode = e.EmployeeCode,
                                   EmployeeName = e.EmployeeName,
                                   BranchName = e.BranchName,
                                   DepartmentName = e.DepartmentName,
-                                  DesignationName =e.DesignationName,
+                                  DesignationName = e.DesignationName,
                                   UAN = e.UAN,
-                                  PF =e.PF,
+                                  PF = e.PF,
                                   PAN = e.PAN,
-                                  SalaryMonth =e.SalaryMonth,
+                                  SalaryMonth = e.SalaryMonth,
                                   SalaryYear = e.SalaryYear,
                                   NCP_Days = e.NCP_Days,
-                                  MonthlySalaryAmount =e.MonthlySalaryAmount,
-                                  Basic_Amount =e.Basic_Amount,
+                                  MonthlySalaryAmount = e.MonthlySalaryAmount,
+                                  Basic_Amount = e.Basic_Amount,
                                   EPF_Wages = e.EPF_Wages,
                                   PF_EE_Amount = e.PF_EE_Amount,
                                   PF_ER_Amount = e.PF_ER_Amount,
@@ -653,9 +688,8 @@ namespace SD.Nemo.DAL.Repositories
                                   PF_Admin = e.PF_Admin,
                                   EDLI_Amount = e.EDLI_Amount,
                                   VPF_Amount = e.VPF_Amount,
+                                  CompanyPfNo = e.CompanyPfNo,
                                   TotalPFContribution = e.TotalPFContribution
-
-
                               }).ToListAsync();
 
             return data;
