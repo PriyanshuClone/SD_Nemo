@@ -26,6 +26,7 @@ namespace SD.Nemo.DAL.Migrations
 	ES.EmployeeUanno AS UAN,
 	ES.EmployeePfno AS PF,
 	ES.EmployeeEsino AS ESI,
+    CSI.CompanyPfNo AS CompanyPFNo, 
     S.Month As SalaryMonth,
 	S.SalaryYear As SalaryYear,
     S.MonthlySalaryAmount,
@@ -173,7 +174,9 @@ LEFT JOIN
 LEFT JOIN 
     Departments D ON E.DepartmentId = D.DepartmentId
 LEFT JOIN 
-    Designations DS ON E.DesignationId = DS.DesignationId;
+    Designations DS ON E.DesignationId = DS.DesignationId
+LEFT JOIN 
+    CompanyStatutoryIdentities CSI ON CB.CompanyBranchId = CSI.CompanyBranchId
         ");
 
 

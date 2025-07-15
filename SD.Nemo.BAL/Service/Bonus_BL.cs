@@ -11,6 +11,7 @@ using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -306,12 +307,18 @@ namespace SD.Nemo.BAL.Service
             var FinancialYearData = employeeEligibiltyDetails.FirstOrDefault();
 
             if (FinancialYearData != null)
-            // foreach (var data in employeeEligibiltyDetails)
             {
 
                 var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth);
                 if (EmployeeeligibleData != null)
                 {
+
+                    int startMonthNum = DateTime.ParseExact(FinancialYearData.StartMonth, "MMMM", CultureInfo.InvariantCulture).Month;
+                    int endMonthNum = DateTime.ParseExact(FinancialYearData.EndMonth, "MMMM", CultureInfo.InvariantCulture).Month;
+
+                    // Build formatted year-month values
+                    string FinancialYearStarts = $"{FinancialYearData.StartYear}-{startMonthNum:D2}"; // e.g., 2025-04
+                    string FinancialYearEnds = $"{FinancialYearData.EndYear}-{endMonthNum:D2}";     // e.g., 2025-09
 
                     foreach (var dataEmployee in EmployeeeligibleData)
                     {
@@ -321,15 +328,18 @@ namespace SD.Nemo.BAL.Service
 
                             var financialYear = _Bonus_DL.GetFinancialYearById(FinancialYearData.UtilityFinancialYearId);
 
-                            if (financialYear == null)
-                            {
-                                throw new KeyNotFoundException($"FinancialYear with ID {FinancialYearData.UtilityFinancialYearId} not found.");
-                            }
+                            //if (financialYear == null)
+                            //{
+                            //    throw new KeyNotFoundException($"FinancialYear with ID {FinancialYearData.UtilityFinancialYearId} not found.");
+                            //}
+
 
                             // Calculate the year-month range
                             var yearMonthRange = _Bonus_DL.GetYearMonthRange(
-                                financialYear.FinancialYearStarts,
-                                financialYear.FinancialYearEnds
+                            //financialYear.FinancialYearStarts,
+                            //financialYear.FinancialYearEnds
+                            FinancialYearStarts,
+                            FinancialYearEnds
                             );
 
 
@@ -359,7 +369,7 @@ namespace SD.Nemo.BAL.Service
                                                     {
                                                         if (!processedStates.Contains(locationid.StateId)) //new
                                                         {
-                                                            var MinimumWageAmount = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(locationid.StateId);
+                                                            var MinimumWageAmount = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(locationid.StateId , dynamicsalary.MinimumWagesCategoryId);
 
                                                             decimal maximumWageCeiling = Math.Max(Convert.ToDecimal(MinimumWageAmount.MinWages), Convert.ToDecimal(dataEmployee.BonusRule.BonusParameter.BonusCalculationCelling));
 
@@ -556,9 +566,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<EmployeeEligibiltyDetailDto> MinimumwagesAmountByStateAndCategory(Guid LocationId)
+        public async Task<EmployeeEligibiltyDetailDto> MinimumwagesAmountByStateAndCategory(Guid LocationId , Guid MinimumWagesCategoryId)
         {
-            var bonusDto = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(LocationId);
+            var bonusDto = await _Bonus_DL.MinimumwagesAmountByStateAndCategory(LocationId , MinimumWagesCategoryId);
             EmployeeEligibiltyDetailDto employeeEligibiltyDetailDto = _mapper.Map<EmployeeEligibiltyDetailDto>(bonusDto);
             return employeeEligibiltyDetailDto;
         }
@@ -647,6 +657,70 @@ namespace SD.Nemo.BAL.Service
         {
             var bonusRule = _mapper.Map<BonusDisbursement>(obj_BonusDto);
             var result = await _Bonus_DL.CreateBonusDisbursement(bonusRule);
+
+            var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(bonusRule.UtilityFinancialYearId, obj_BonusDto.StartMonth, obj_BonusDto.EndMonth);
+            foreach (var dataEmployee in EmployeeeligibleData)
+            {
+
+                var sumofbonus = await _Bonus_DL.GetTotalBonusCalculationValueByEligibilityIdAsync(dataEmployee.EmployeeEligibiltyDetailId);
+
+                var EmployeeBonusDisbursmentDetailDto = new EmployeeBonusDisbursmentDetailDto
+                {
+                    EmployeeBonusDisbursmentDetailID = Guid.NewGuid(),
+                    UtilityFinancialYearId = dataEmployee.UtilityFinancialYearId,
+                    BonusDisbursementId = bonusRule.BonusDisbursementId,
+                    EmployeeId = dataEmployee.EmployeeId,
+                    EmployeeEligibiltyDetailId = dataEmployee.EmployeeEligibiltyDetailId,
+                    DisbursementMonth = bonusRule.DisbursementMonth,
+                    DisbursementAmount = sumofbonus,
+
+                };
+
+
+                var EmployeeBonusDisbursmentDetailEntry = _mapper.Map<EmployeeBonusDisbursmentDetail>(EmployeeBonusDisbursmentDetailDto);
+                // Pass the entity to the repository layer
+                await _Bonus_DL.AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetailEntry);
+
+                string payHeadName = "Bonus";
+                var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(bonusRule.CompanyBranchID, payHeadName);
+
+                if (payHead.DisbursementFrequency == "Custom")
+                {
+
+
+                    decimal? monthlyAmount = EmployeeBonusDisbursmentDetailEntry.DisbursementAmount / payHead.MonthsToSpread;
+
+                    // 2. Convert start month name to month number
+                    int startMonthNumber = DateTime.ParseExact(payHead.StartMonthOfDisbursement, "MMMM", CultureInfo.InvariantCulture).Month;
+
+                    // 3. Initialize the list to store entries
+                    var disbursementEntries = new List<EmployeeBonusDisbursmentPartAmount>();
+
+                    for (int i = 0; i < payHead.MonthsToSpread; i++)
+                    {
+                        // Get disbursement month by adding i months to start month
+                        var disbursementDate = new DateTime(DateTime.Now.Year, startMonthNumber, 1).AddMonths(i);
+
+                        disbursementEntries.Add(new EmployeeBonusDisbursmentPartAmount
+                        {
+                            EmployeeBonusDisbursmentPartAmountID = Guid.NewGuid(),
+                            EmployeeBonusDisbursmentDetailID = EmployeeBonusDisbursmentDetailEntry.EmployeeBonusDisbursmentDetailID,
+                            BonusFreezingId = EmployeeBonusDisbursmentDetailEntry.BonusDisbursementId,
+                            EmployeeId = EmployeeBonusDisbursmentDetailEntry.EmployeeId,
+                            DisbursementMonth = disbursementDate.ToString("MMMM"),
+                            DisbursementPartAmount = monthlyAmount
+                        });
+                    }
+
+                    // 4. Save to database via repository
+                    await _Bonus_DL.InsertBonusDisbursementPartsAsync(disbursementEntries);
+
+                }
+
+
+            }
+
+
             BonusRuleResponse bonusRuleResponse = new BonusRuleResponse();
             if (result != null)
             {
@@ -659,6 +733,10 @@ namespace SD.Nemo.BAL.Service
             return bonusRuleResponse;
 
         }
+
+
+
+
 
         public List<BonusDisbursementFieldResponseDto> BonusDisbursementList()
         {

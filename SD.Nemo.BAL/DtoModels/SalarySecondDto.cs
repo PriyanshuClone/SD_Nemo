@@ -23,6 +23,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid BranchId { get; set; }
         public Guid EmployeeAttendanceId { get; set; }
         public Guid EmployeeBankDetailId { get; set; }
+        public Guid? MinimumWagesCategoryId { get; set; }
 
 
 

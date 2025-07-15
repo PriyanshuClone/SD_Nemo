@@ -4045,6 +4045,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("EndMonth")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("EndYear")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("FixedSalary")
                         .HasColumnType("decimal(18,2)");
 
@@ -4057,6 +4060,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("StartMonth")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StartYear")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");

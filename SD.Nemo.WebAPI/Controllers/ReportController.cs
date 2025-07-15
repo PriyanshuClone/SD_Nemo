@@ -188,6 +188,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+
+        [AllowAnonymous]
         [HttpGet("GetEmployeePFReport")]
         public async Task<IActionResult> GetEmployeePFReport()
         {

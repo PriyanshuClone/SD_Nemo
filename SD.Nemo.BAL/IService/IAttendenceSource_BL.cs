@@ -120,8 +120,11 @@ namespace SD.Nemo.BAL.IService
 
         Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year);
 
+        Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year);
+
         Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAttendanceListAsync(Guid employeeId, string month, string year);
 
         Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year);
+        Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year);
     }
 }

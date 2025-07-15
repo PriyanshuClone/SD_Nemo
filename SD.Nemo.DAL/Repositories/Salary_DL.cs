@@ -831,6 +831,7 @@ namespace SD.Nemo.DAL.Repositories
                     CompanyBranchId = e.CompanyBranchId,
                     DepartmentId = e.DepartmentId,
                     DesignationId = e.DesignationId,
+                    MinimumWagesCategoryId = e.MinimumWagesCategoryId,
 
                     // Employee Bank Details
                     EmployeeBankDetails = e.EmployeeBankDetails.Select(b => new EmployeeBankDetail

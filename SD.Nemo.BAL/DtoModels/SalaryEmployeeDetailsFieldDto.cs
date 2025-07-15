@@ -19,6 +19,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }
+
+        public Guid? MinimumWagesCategoryId { get; set; }
+
         public int Status { get; set; }
         public Guid CompanyId { get; set; }
         public Guid CompanyBranchId { get; set; }
