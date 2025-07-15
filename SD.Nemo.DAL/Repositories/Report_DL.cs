@@ -180,8 +180,9 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _SD_NemoDbContext.Salaries
             .AsNoTracking()
+            .Include(s => s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo)
                 .Where(s =>
-            s.EmployeeBasicDetail.CompanyBranch.Id == branchId && // ✅ Required
+            s.EmployeeBasicDetail.CompanyBranch.Id == branchId && 
             (string.IsNullOrEmpty(month) || s.Month == month) &&
             (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
             (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
@@ -231,7 +232,15 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
-                        }
+                        },
+ 
+                        EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                       .Select(si => new EmployeeStatutoryIdentityNo
+                        {
+                        EmployeePfno = si.EmployeePfno,
+                        EmployeeEsino = si.EmployeeEsino
+                       }).ToList()
+
                     },
 
                     EmployeeBankDetail = new EmployeeBankDetail
