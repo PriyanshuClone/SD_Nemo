@@ -235,6 +235,7 @@ namespace SD.Nemo.DAL.Repositories
                       EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                     .Select(si => new EmployeeStatutoryIdentityNo
                     {
+                        Id = si.Id,
                         EmployeePfno = si.EmployeePfno,
                         EmployeeEsino = si.EmployeeEsino
                     }).ToList(),
@@ -242,6 +243,7 @@ namespace SD.Nemo.DAL.Repositories
                         EmployeeFamilyDetails = s.EmployeeBasicDetail.EmployeeFamilyDetails
                     .Select(f => new EmployeeFamilyDetail
                     {
+                        EmployeeFamilyId = f.EmployeeFamilyId,
                         MemberName = f.MemberName,
                         MemberRelation = f.MemberRelation
                     }).ToList()
