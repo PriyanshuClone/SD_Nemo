@@ -41,7 +41,7 @@ jobs:
           rm: false
           debug: true
 
-      - name: ⚡ Copy Files to IIS Deployment Directory
+      - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -49,17 +49,4 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            powershell -Command "
-              \$source = 'C:\Users\${{ secrets.DEPLOY_USERNAME }}\sdapi-temp';
-              \$destination = 'C:\inetpub\wwwroot\Fovestta\sdapi';
-
-              Write-Output '📁 Creating destination folder if it does not exist...';
-              if (!(Test-Path -Path \$destination)) {
-                New-Item -ItemType Directory -Force -Path \$destination
-              }
-
-              Write-Output '🔄 Copying files from \$source to \$destination...';
-              Copy-Item -Path \"\$source\*\" -Destination \$destination -Recurse -Force;
-
-              Write-Output '✅ Deployment complete.'
-            "
+            powershell.exe -ExecutionPolicy Bypass -File "C:\DeployScripts\DeploySdApi.ps1"
