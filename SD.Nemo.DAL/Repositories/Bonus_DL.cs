@@ -771,44 +771,54 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
+        //{
+
+        //    //return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
+        //    //    .AsNoTracking()
+        //    //      .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
+
+        //    //   .ToList();
+
+        //    var monthMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        //    {
+        //       { "January", 1 }, { "February", 2 }, { "March", 3 },
+        //       { "April", 4 }, { "May", 5 }, { "June", 6 },
+        //       { "July", 7 }, { "August", 8 }, { "September", 9 },
+        //       { "October", 10 }, { "November", 11 }, { "December", 12 }
+        //    };
+
+        //    int fromMonthNum = monthMap.ContainsKey(startMonth) ? monthMap[startMonth] : 0;
+        //    int toMonthNum = monthMap.ContainsKey(endMonth) ? monthMap[endMonth] : 13;
+
+        //    return _SD_NemoDbContext.EmployeeEligibiltyDetails
+        //        .AsNoTracking()
+        //        .Include(b => b.BonusRule)
+        //            .ThenInclude(p => p.BonusParameter)
+        //        .Where(x =>
+        //            x.UtilityFinancialYearId == financialYearId &&
+        //            !string.IsNullOrEmpty(x.StartMonth) &&
+        //            !string.IsNullOrEmpty(x.EndMonth) &&
+        //            monthMap.ContainsKey(x.StartMonth) &&
+        //            monthMap.ContainsKey(x.EndMonth) &&
+        //            monthMap[x.StartMonth] >= fromMonthNum &&
+        //            monthMap[x.EndMonth] <= toMonthNum
+        //        )
+        //        .ToList();
+
+
+        //}
+
+
+
         public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
         {
-
-            //return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
-            //    .AsNoTracking()
-            //      .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
-
-            //   .ToList();
-
-            var monthMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
-            {
-               { "January", 1 }, { "February", 2 }, { "March", 3 },
-               { "April", 4 }, { "May", 5 }, { "June", 6 },
-               { "July", 7 }, { "August", 8 }, { "September", 9 },
-               { "October", 10 }, { "November", 11 }, { "December", 12 }
-            };
-
-            int fromMonthNum = monthMap.ContainsKey(startMonth) ? monthMap[startMonth] : 0;
-            int toMonthNum = monthMap.ContainsKey(endMonth) ? monthMap[endMonth] : 13;
-
-            return _SD_NemoDbContext.EmployeeEligibiltyDetails
-                .AsNoTracking()
-                .Include(b => b.BonusRule)
-                    .ThenInclude(p => p.BonusParameter)
-                .Where(x =>
-                    x.UtilityFinancialYearId == financialYearId &&
-                    !string.IsNullOrEmpty(x.StartMonth) &&
-                    !string.IsNullOrEmpty(x.EndMonth) &&
-                    monthMap.ContainsKey(x.StartMonth) &&
-                    monthMap.ContainsKey(x.EndMonth) &&
-                    monthMap[x.StartMonth] >= fromMonthNum &&
-                    monthMap[x.EndMonth] <= toMonthNum
-                )
+            return  _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .Where(e => e.UtilityFinancialYearId == financialYearId &&
+                            e.StartMonth == startMonth &&
+                            e.EndMonth == endMonth)
                 .ToList();
-
-
         }
-
 
 
 
