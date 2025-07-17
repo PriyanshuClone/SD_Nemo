@@ -48,17 +48,18 @@ jobs:
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          shell: powershell
           script: |
-            $source = "C:\Users\${{ secrets.DEPLOY_USERNAME }}\sdapi-temp"
-            $destination = "C:\inetpub\wwwroot\Fovestta\sdapi"
+            powershell -Command "
+              \$source = 'C:\Users\${{ secrets.DEPLOY_USERNAME }}\sdapi-temp';
+              \$destination = 'C:\inetpub\wwwroot\Fovestta\sdapi';
 
-            Write-Output "📁 Creating destination folder if it doesn't exist..."
-            if (!(Test-Path -Path $destination)) {
-              New-Item -ItemType Directory -Force -Path $destination
-            }
+              Write-Output '📁 Creating destination folder if it does not exist...';
+              if (!(Test-Path -Path \$destination)) {
+                New-Item -ItemType Directory -Force -Path \$destination
+              }
 
-            Write-Output "🔄 Copying files from $source to $destination..."
-            Copy-Item -Path "$source\*" -Destination $destination -Recurse -Force
+              Write-Output '🔄 Copying files from \$source to \$destination...';
+              Copy-Item -Path \"\$source\*\" -Destination \$destination -Recurse -Force;
 
-            Write-Output "✅ Deployment complete."
+              Write-Output '✅ Deployment complete.'
+            "
