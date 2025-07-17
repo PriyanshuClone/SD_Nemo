@@ -1,0 +1,52 @@
+name: deploy to stagVm
+
+on:
+  push:
+    branches:
+      - stagVm
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ✅ Checkout Code
+        uses: actions/checkout@v3
+
+      - name: ✅ Setup .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: 🔧 Restore Dependencies
+        run: dotnet restore
+
+      - name: 🔨 Build Project
+        run: dotnet build --configuration Release
+
+      - name: 📦 Publish Project
+        run: dotnet publish -c Release -o publish_output
+
+      - name: 📤 Upload Build to Azure VM User Directory
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          source: "publish_output/*"
+          target: "sdapi-temp"
+          strip_components: 1
+          rm: false
+          debug: true
+
+      - name: 🧠 Run Deployment PowerShell Script on Remote VM
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          script: |
+            powershell.exe -ExecutionPolicy Bypass -File "C:\DeployScripts\DeploySdApi2.ps1"
