@@ -500,7 +500,7 @@ namespace SD.Nemo.DAL.Repositories
                     }
                     break;
 
-                case "annualy":
+                case "annually":
                     endMonth = financialEndMonth;
                     endYear = financialEndYear;
                     break;
@@ -814,6 +814,9 @@ namespace SD.Nemo.DAL.Repositories
         public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
         {
             return  _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .AsNoTracking()
+                        .Include(b => b.BonusRule)
+                            .ThenInclude(p => p.BonusParameter)
                 .Where(e => e.UtilityFinancialYearId == financialYearId &&
                             e.StartMonth == startMonth &&
                             e.EndMonth == endMonth)
