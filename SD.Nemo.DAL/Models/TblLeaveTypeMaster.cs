@@ -12,7 +12,9 @@ namespace SD.Nemo.DAL.Models
     public class TblLeaveTypeMaster
     {
         [Key]
-        public int LeavetypeId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("LeavetypeId")]
+        public Guid LeavetypeId { get; set; }
 
         public Guid EmployeeId { get; set; }
 

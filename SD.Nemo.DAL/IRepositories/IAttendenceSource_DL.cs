@@ -59,15 +59,15 @@ namespace SD.Nemo.DAL.IRepositories
         // Leave Master
         Task AddLeaveMasterAsync(TblLeaveTypeMaster leave);
         Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync();
-        Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(int id);
+        Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(Guid id);
         Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master);
 
         //leaveSettingMaster
         Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
         Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync();
         Task UpdateLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
-        Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(int id);
-        Task DeleteLeaveSettingMaster(int id);
+        Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(Guid id);
+        Task DeleteLeaveSettingMaster(Guid id);
 
         //manager Approvel Screen
 
@@ -83,15 +83,15 @@ namespace SD.Nemo.DAL.IRepositories
        
         Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId);
 
-        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(int leaveSettingMasterId);
+        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(Guid leaveSettingMasterId);
         
 
         Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveTypeIdAsync(string leaveTypeName);
-        Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, int leaveTypeId, Guid financialYearId);
+        Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
         Task AddLeaveApply(LeaveApply apply);
 
 
-        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, int leaveTypeId, int month, int year);
+        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year);
 
         Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync();
        
@@ -108,7 +108,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);
 
-        Task<int?> GetLeaveTypeIdByNameAsync(string leaveTypeName);
+        Task<Guid?> GetLeaveTypeIdByNameAsync(string leaveTypeName);
 
 
         //\leaveapply

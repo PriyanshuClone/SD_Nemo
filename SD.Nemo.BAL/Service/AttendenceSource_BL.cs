@@ -500,7 +500,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<Leavemastersdto> GetAllLeaveMasterbyid(int id)
+        public async Task<Leavemastersdto> GetAllLeaveMasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllLeaveMasterbyid(id);
             if (attendence == null)
@@ -510,7 +510,7 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<Leavemastersdto>(attendence);
         }
 
-        public async Task UpdateLeaveMasterAsync(int id, Leavemasterdto leavemasterdto)
+        public async Task UpdateLeaveMasterAsync(Guid id, Leavemasterdto leavemasterdto)
         {
             var Master = await _attendence.GetAllLeaveMasterbyid(id);
             if (Master == null)
@@ -582,7 +582,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id)
+        public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllLeaveSettingMasterbyid(id);
             if (attendence == null)
@@ -593,7 +593,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(int id)
+        public async Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(Guid id)
         {
             var leaveSetting = await _attendence.GetAllLeaveSettingMasterbyid(id);
 
@@ -622,7 +622,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto)
+        public async Task UpdateLeaveSettingMasterAsync(Guid id, LeaveSettingmasterDto dto)
         {
             var Master = await _attendence.GetAllLeaveSettingMasterbyid(id);
             if (Master == null)
@@ -632,7 +632,7 @@ namespace SD.Nemo.BAL.Service
             _mapper.Map(dto, Master);
             await _attendence.UpdateLeaveSettingMasterAsync(Master);
         }
-        public async Task DeleteLeaveSettingMastersync(int id)
+        public async Task DeleteLeaveSettingMastersync(Guid id)
         {
             await _attendence.DeleteLeaveSettingMaster(id);
         }

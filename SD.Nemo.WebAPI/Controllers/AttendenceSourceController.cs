@@ -462,7 +462,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveMasterbyid")]
-        public async Task<ActionResult<Leavemastersdto>> GetAllLeaveMasterbyid(int id)
+        public async Task<ActionResult<Leavemastersdto>> GetAllLeaveMasterbyid(Guid id)
         {
             var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
             if (master == null)
@@ -476,7 +476,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPut("Updateleavemaster")]
-        public async Task<IActionResult> Updateleavemaster(int id, [FromBody] Leavemasterdto masterdto)
+        public async Task<IActionResult> Updateleavemaster(Guid id, [FromBody] Leavemasterdto masterdto)
         {
             if (id != masterdto.LeavetypeId)
             {
@@ -585,7 +585,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveSettingMasterbyid")]
-        public async Task<IActionResult> GetAllLeaveSettingMasterbyid(int id)
+        public async Task<IActionResult> GetAllLeaveSettingMasterbyid(Guid id)
         {
             var result = await _attendenceSource_BL.GetLeaveSettingMasterByIdAsync(id);
 
@@ -597,7 +597,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("UpdateleaveSettingmaster")]
-        public async Task<IActionResult> Updateleavemaster(int id, [FromBody] LeaveSettingmasterDto masterdto)
+        public async Task<IActionResult> Updateleavemaster(Guid id, [FromBody] LeaveSettingmasterDto masterdto)
         {
             if (id != masterdto.LeaveSettingMasterId)
             {
@@ -610,7 +610,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteLeaveSetting")]
-        public async Task<IActionResult> DeleteleaveSettingaster(int id)
+        public async Task<IActionResult> DeleteleaveSettingaster(Guid id)
         {
             await _attendenceSource_BL.DeleteLeaveSettingMastersync(id);
             return NoContent();

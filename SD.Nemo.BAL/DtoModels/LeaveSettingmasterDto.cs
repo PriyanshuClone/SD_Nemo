@@ -8,7 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class LeaveSettingmasterDto
     {
-        public int  LeaveSettingMasterId { get; set; }
+        public Guid  LeaveSettingMasterId { get; set; }
         public int ProbationPeriod { get; set; }
         public decimal RegularLeaveAccrual { get; set; }
         public decimal ProbationLeaveAccrual { get; set; }
@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
 
     public class LeaveSettingbranchmasterDto
     {
-        public int LeaveSettingMasterId { get; set; }
+        public Guid LeaveSettingMasterId { get; set; }
         public int ProbationPeriod { get; set; }
         public decimal RegularLeaveAccrual { get; set; }
         public decimal ProbationLeaveAccrual { get; set; }
