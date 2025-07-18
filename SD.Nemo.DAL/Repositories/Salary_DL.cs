@@ -1268,9 +1268,6 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
-
-
-
         public async Task<List<Salary>> PaymentAdviceReport(Guid employeeId, string month, string salaryYear)
         {
             var salaries = await _SD_NemoDbContext.Salaries
@@ -1287,28 +1284,6 @@ namespace SD.Nemo.DAL.Repositories
             return salaries;
         }
 
-
-        //public async Task<List<Salary>> PaymentAdviceReport(string  type, string month, string salaryYear)
-        //{
-        //    var salaries = await _SD_NemoDbContext.Salaries
-        //        .Include(s => s.EmployeeBasicDetail)
-        //        .Include(s => s.CompanyBranch)
-        //            .ThenInclude(cb => cb.Currency)
-        //        .Include(s => s.EmployeeBankDetail)
-        //        .Include(s => s.SalaryLoanRecoveries)
-        //            .ThenInclude(lr => lr.EmployeeLoanRecovery)
-        //                .ThenInclude(elr => elr.EmployeeLoanDue)
-        //                    .ThenInclude(eld => eld.EmployeeLoanPayment)
-        //        .Where(s => s.EmployeeId == employeeId && s.Month == month && s.SalaryYear == salaryYear)
-        //        .ToListAsync();
-        //    if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
-        //    {
-        //        Guid typeGuid = Guid.Parse(type);
-        //        salaries = salaries.Where(T => T.ReimburshmentMasterId == typeGuid);
-        //    }
-
-        //    return salaries;
-        //}
 
         public async Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear)
         {
@@ -1334,9 +1309,6 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(cb => cb.Currency)
                 .Include(s => s.EmployeeBankDetail)
                 .Include(s => s.SalaryLoanRecoveries)
-                    //.ThenInclude(lr => lr.EmployeeLoanRecovery)
-                    //    .ThenInclude(elr => elr.EmployeeLoanDue)
-                            //.ThenInclude(eld => eld.EmployeeLoanPayment)
                 .Where(s => s.Month == month && s.SalaryYear == salaryYear)
                 .ToListAsync();
 
@@ -1354,10 +1326,6 @@ namespace SD.Nemo.DAL.Repositories
                 .AsNoTracking()
                 .ToListAsync();
         }
-
-
-
-
 
 
 

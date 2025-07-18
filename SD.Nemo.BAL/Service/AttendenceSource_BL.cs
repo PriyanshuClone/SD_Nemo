@@ -1173,6 +1173,13 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveEmployeeMonthlyAttendanceAsync(employeeId, month, year);
         }
 
+        public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
+        {
+            return await _attendence.SaveAllEmployeesMonthlyAttendanceParallelAsync( month, year);
+        }
+
+
+
 
         public async Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAttendanceListAsync(Guid employeeId, string month, string year)
         {
@@ -1204,6 +1211,40 @@ namespace SD.Nemo.BAL.Service
 
             return result;
         }
+
+
+        public async Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year)
+        {
+
+            var attendances = await _attendence.GetAttendanceByMonthYearAsync( month, year);
+
+            var result = attendances.Select(e => new EmployeeAttendanceFieldDto
+            {
+                EmployeeAttendanceId = e.EmployeeAttendanceId,
+                EmployeeId = e.EmployeeId,
+                AttendanceMonth = e.AttendanceMonth,
+                AttendanceYear = e.AttendanceYear,
+                WorkingDays = e.WorkingDays,
+                PresentDays = e.PresentDays,
+                AbsentDays = e.AbsentDays,
+                Holidays = e.Holidays,
+                WeekOffDays = e.WeekOffDays,
+                LeavesAvailed = e.LeavesAvailed,
+                TotalDaysPayable = e.TotalDaysPayable,
+
+                EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
+                {
+                    EmployeeId = e.EmployeeBasicDetail.EmployeeId,
+                    EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeMiddleName = e.EmployeeBasicDetail.EmployeeMiddleName,
+                    EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName
+                } : null
+            }).ToList();
+
+            return result;
+        }
+
 
 
         public async Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year)

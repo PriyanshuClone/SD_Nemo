@@ -875,6 +875,25 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        
+
+        [AllowAnonymous]
+        [HttpPost("SaveAllEmployeesMonthlyAttendanceParallelAsync")]
+        public async Task<IActionResult> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.SaveAllEmployeesMonthlyAttendanceParallelAsync( month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeMonthlyAttendanceList")]
@@ -891,6 +910,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
         [AllowAnonymous]
         [HttpGet("GetEmployeeAndTeamAttendanceList")]
         public async Task<IActionResult> GetEmployeeAndTeamAttendanceList(Guid managerId, string month, string year)
@@ -906,6 +926,22 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeeAttendanceListAsync")]
+        public async Task<IActionResult> GetAllEmployeeAttendanceListAsync( string month, string year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetAllEmployeeAttendanceListAsync( month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
     }
 

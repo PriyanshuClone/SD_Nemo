@@ -5233,6 +5233,16 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("94c848a7-e087-43ec-ad31-a67fa5904bcf"),
+                            MenuDisplayName = "Salary Advance Report",
+                            MenuName = "Salaryadvancereport",
+                            MenuParentId = new Guid("96c848a7-e087-43ec-ad31-a67fa5904bcf"),
+                            MenuPath = "/salary/salaryadvancereport",
+                            Remarks = "Testing",
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("2586cdc2-a5ec-4b6f-ad39-3e8751d39622"),
                             MenuDisplayName = "Pay",
                             MenuName = "Pay",
@@ -6064,6 +6074,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("39488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("95c848a7-e087-43ec-ad31-a67fa5904bcf"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("39188b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("94c848a7-e087-43ec-ad31-a67fa5904bcf"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
