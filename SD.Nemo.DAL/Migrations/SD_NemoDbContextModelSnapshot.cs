@@ -3158,11 +3158,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("LeaveSettingMasterId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("LeaveSettingMasterId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("LeavetypeId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("LeavetypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -4321,8 +4321,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int?>("LeavetypeId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("LeavetypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -4827,11 +4827,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("Enddate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("LeaveSettingMasterId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("LeaveSettingMasterId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("LeavetypeId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("LeavetypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("RequestStatus")
                         .IsRequired()
@@ -7502,11 +7502,10 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveSettingMaster", b =>
                 {
-                    b.Property<int>("LeaveSettingMasterId")
+                    b.Property<Guid>("LeaveSettingMasterId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeaveSettingMasterId"), 1L, 1);
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LeaveSettingMasterId");
 
                     b.Property<int>("AccrualDay")
                         .HasColumnType("int");
@@ -7545,11 +7544,10 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
                 {
-                    b.Property<int>("LeavetypeId")
+                    b.Property<Guid>("LeavetypeId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LeavetypeId"), 1L, 1);
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LeavetypeId");
 
                     b.Property<int>("Carryforward")
                         .HasColumnType("int");
