@@ -33,7 +33,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //List<PayHead> PayHeadCommanList();
         Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
-        Task<List<PayHead>> PayHeadCommanList();
+        Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null);
 
 
 
@@ -44,7 +44,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<PayHeadTemplate> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
         // List<PayHeadTemplate> PayHeadTemplateListCommon();
-        Task<List<PayHeadTemplate>> PayHeadTemplateListCommon();
+        Task<List<PayHeadTemplate>> PayHeadTemplateListCommon(Guid? companyBranchId = null);
 
 
         List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId);
@@ -154,7 +154,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
         Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
-        Task<List<EmployeeCtc>> EmployeeCtcCommanList();
+        Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
 
         Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById);
@@ -187,7 +187,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId);
 
         ////=======================================
-        Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync();
+        Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null);
 
         UtilityFinancialYear GetFinancialYearById(Guid financialYearId);
 

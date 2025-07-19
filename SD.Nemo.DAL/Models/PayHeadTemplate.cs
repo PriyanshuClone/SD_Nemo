@@ -17,6 +17,7 @@ namespace SD_Nemo_API.Data
 
         public string PayHeadTemplateName { get; set; } = null!;
         public string PayHeadTemplateDescription { get; set; }
+
         public int Status { get; set; }
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
