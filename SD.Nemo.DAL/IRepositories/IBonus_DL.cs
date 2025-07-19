@@ -91,6 +91,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //BonusDisburment --------------------x---------------------------------x------------------------------x-----------------------------x-------------------------------------------x
 
+        Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId);
         Task<BonusDisbursement> CreateBonusDisbursement(BonusDisbursement bonusDisbursement);
         List<BonusDisbursement> BonusDisbursementList();
         Task<BonusDisbursement> BonusDisbursementById(Guid BonusDisbursementId);

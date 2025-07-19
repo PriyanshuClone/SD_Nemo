@@ -673,6 +673,13 @@ namespace SD.Nemo.BAL.Service
 
         //Bonus Disbursement -------------------x---------------------------x--------------------------x-------------------------x------------------------x---------------------------x---------------x
 
+
+        public async Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId)
+        {
+            return await _Bonus_DL.GetBonusFreezingsByBranchAndYearAsync(branchId, financialYearId);
+        }
+
+
         public async Task<BonusRuleResponse> CreateBonusDisbursement(BonusDisbursementDto obj_BonusDto)
         {
             var bonusRule = _mapper.Map<BonusDisbursement>(obj_BonusDto);

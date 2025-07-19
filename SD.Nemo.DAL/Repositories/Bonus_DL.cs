@@ -978,6 +978,39 @@ namespace SD.Nemo.DAL.Repositories
 
         // Bonus Report -----------------------------------------------
 
+
+
+
+        public async Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId)
+        {
+            var result = await _SD_NemoDbContext.BonusFreezings
+                .Where(bf => bf.CompanyBranchId == branchId && bf.UtilityFinancialYearId == financialYearId)
+                .Select(bf => new
+                {
+                    bf.BonusFreezingId,
+                    bf.TotalEmpoyees,
+                    bf.TotalCTC,
+                    bf.TotalCalculatedBonus,
+                    bf.BonusPayRunDate,
+                    bf.FreezeDate,
+                    bf.CompanyId,
+                    bf.CompanyBranchId,
+                    bf.UtilityFinancialYearId,
+                    bf.Status,
+                    bf.CreatedDate,
+                    bf.ModifiedDate,
+                    bf.CreatedBy,
+                    bf.ModifiedBy,
+                    bf.DisbursementMonth,
+                    bf.EndMonth,
+                    bf.StartMonth
+                })
+                .ToListAsync();
+
+            return result.Cast<object>().ToList();
+        }
+
+
         public List<DepartmentBonusReportDto> GetDepartmentBonusReport()
         {
             var data = _SD_NemoDbContext.BonusCalculations
