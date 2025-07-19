@@ -259,6 +259,18 @@ namespace SD.Nemo.WebAPI.Controllers
         //-------------------------Bonus Freezing ---------------------------------------------------------------------
 
 
+        [HttpGet("GetPayHeadByBranch")]
+        public async Task<IActionResult> GetPayHeadByBranch(Guid branchId, string payHeadName)
+        {
+            var payHead = await _bonus_BL.GetBonusPayHeadByBranchAsync(branchId, payHeadName);
+
+            if (payHead == null)
+                return NotFound("Pay head not found");
+
+            return Ok(payHead); 
+        }
+
+
 
 
         [HttpPost("CreateBonusFreezing")]

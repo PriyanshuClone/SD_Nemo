@@ -582,6 +582,20 @@ namespace SD.Nemo.BAL.Service
 
         //BonusFreezing ---------------------------------------------------------------------------------------------------------------------------
 
+
+
+        public async Task<object> GetBonusPayHeadByBranchAsync(Guid branchId, string payHeadName)
+        {
+            return await _Bonus_DL.GetBonusPayHeadByBranchAsync(branchId, payHeadName);
+        }
+
+
+            
+
+
+
+
+        
         public async Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto obj_BonusDto)
         {
             var bonusRule = _mapper.Map<BonusFreezing>(obj_BonusDto);
