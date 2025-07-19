@@ -592,12 +592,16 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-            
+
+
+        public async Task<List<object>> GetMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId)
+        {
+            return await _Bonus_DL.GetDistinctMonthPairsByFinancialYearAsync(utilityFinancialYearId);
+        }
 
 
 
 
-        
         public async Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto obj_BonusDto)
         {
             var bonusRule = _mapper.Map<BonusFreezing>(obj_BonusDto);

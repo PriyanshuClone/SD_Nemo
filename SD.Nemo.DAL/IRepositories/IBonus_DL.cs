@@ -76,6 +76,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Bonus Freezing ------------------------------------------------------------------------------------
 
+        Task<List<object>> GetDistinctMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId);
         Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusParameter);
         List<BonusFreezing> BonusFreezingList();
         Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID);
