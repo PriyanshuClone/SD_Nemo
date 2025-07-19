@@ -907,6 +907,16 @@ namespace SD.Nemo.DAL.Repositories
         //BonusFreezing -------------------------------------------------------------------------------------------------------------------------------
 
 
+        public async Task<List<object>> GetDistinctMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId)
+        {
+            var result = await _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .Where(e => e.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(e => new { e.StartMonth, e.EndMonth })
+                .Distinct() // Avoid repetition
+                .ToListAsync();
+
+            return result.Cast<object>().ToList();
+        }
 
 
         public async Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusFreezing)

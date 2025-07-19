@@ -66,6 +66,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<object> GetBonusPayHeadByBranchAsync(Guid branchId);
 
+        Task<List<object>> GetMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId);
+
         Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto UserForBonusParameterDtoDto);
 
         List<BonusFreezingDto> BonusFreezingList();

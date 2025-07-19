@@ -259,6 +259,19 @@ namespace SD.Nemo.WebAPI.Controllers
         //-------------------------Bonus Freezing ---------------------------------------------------------------------
 
 
+        [HttpGet("DistinctMonthPairsByFinancialYear/{financialYearId}")]
+        public async Task<IActionResult> GetDistinctMonthPairsByFinancialYear(Guid financialYearId)
+        {
+            var result = await _bonus_BL.GetMonthPairsByFinancialYearAsync(financialYearId);
+
+            if (result == null || result.Count == 0)
+                return NotFound("No month pairs found for this Financial Year ID");
+
+            return Ok(result); // returns JSON like: [{ "startMonth": "March", "endMonth": "February" }]
+        }
+
+
+
         [HttpGet("GetPayHeadByBranch")]
         public async Task<IActionResult> GetPayHeadByBranch(Guid branchId)
         {
