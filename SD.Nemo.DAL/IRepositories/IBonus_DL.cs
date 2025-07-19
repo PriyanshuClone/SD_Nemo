@@ -66,7 +66,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month);
 
-        List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth);
+        List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth , Guid branchId);
         Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailDynamicSalary(Guid employeeId, int year, int month);
 
         Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId , Guid? MinimumWagesCategoryId);
