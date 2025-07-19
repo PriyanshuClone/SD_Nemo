@@ -8,6 +8,7 @@ using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -44,9 +45,9 @@ namespace SD.Nemo.BAL.Service
             return employeeBasicDetailResponseDto;
         }
 
-        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList()
+        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
-            List<EmployeeBasicDetail> Employeefromdb = _employeeService_DL.EmployeeBasicDetailList();
+            List<EmployeeBasicDetail> Employeefromdb = _employeeService_DL.EmployeeBasicDetailList(companyBranchId);
             List<EmployeeBasicDetailRequestDto> employeeBasicDetailRequestDto = _mapper.Map<List<EmployeeBasicDetailRequestDto>>(Employeefromdb);
             return employeeBasicDetailRequestDto;
         }

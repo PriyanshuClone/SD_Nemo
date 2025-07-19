@@ -23,7 +23,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail);
 
-        List<EmployeeBasicDetail> EmployeeBasicDetailList();
+        List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId);
 

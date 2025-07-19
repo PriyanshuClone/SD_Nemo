@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.IService
     {
         Task<EmployeeBasicDetailResponseDto> CreateEmployeeBasicDetail(EmployeeBasicDetailRequestDto UserForEmployeeBasicDetail);
 
-        List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList();
+        List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetailFieldResponseDto> EmployeeBasicDetailById(Guid GuidEmployeeId);
 

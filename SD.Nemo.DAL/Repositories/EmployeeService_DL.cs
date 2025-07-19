@@ -73,12 +73,16 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeBasicDetail;
         }
 
-        public List<EmployeeBasicDetail> EmployeeBasicDetailList()
+        public List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails.Include(D => D.Designation).Include(D => D.Department)
+            return result.EmployeeBasicDetails
+                .Include(d => d.Designation)
+                .Include(d => d.Department)
+                .Where(e => companyBranchId == null || companyBranchId == Guid.Empty || e.CompanyBranchId == companyBranchId)
                 .ToList();
         }
+
 
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
