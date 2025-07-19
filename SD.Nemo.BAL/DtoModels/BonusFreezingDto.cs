@@ -28,7 +28,11 @@ namespace SD.Nemo.BAL.DtoModels
 
 
         public Guid UtilityFinancialYearId { get; set; }
-      
+
+        public string? StartMonth { get; set; }
+
+        public string? EndMonth { get; set; }
+        public string? DisbursementMonth { get; set; }
 
         public int Status { get; set; }
 
