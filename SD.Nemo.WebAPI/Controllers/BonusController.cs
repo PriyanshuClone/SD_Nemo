@@ -260,9 +260,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GetPayHeadByBranch")]
-        public async Task<IActionResult> GetPayHeadByBranch(Guid branchId, string payHeadName)
+        public async Task<IActionResult> GetPayHeadByBranch(Guid branchId)
         {
-            var payHead = await _bonus_BL.GetBonusPayHeadByBranchAsync(branchId, payHeadName);
+            var payHead = await _bonus_BL.GetBonusPayHeadByBranchAsync(branchId);
 
             if (payHead == null)
                 return NotFound("Pay head not found");

@@ -64,7 +64,7 @@ namespace SD.Nemo.BAL.IService
 
         // Bonus FreeeZing ---------------------------------------------------------------------------------------------------
 
-        Task<object> GetBonusPayHeadByBranchAsync(Guid branchId, string payHeadName);
+        Task<object> GetBonusPayHeadByBranchAsync(Guid branchId);
 
         Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto UserForBonusParameterDtoDto);
 

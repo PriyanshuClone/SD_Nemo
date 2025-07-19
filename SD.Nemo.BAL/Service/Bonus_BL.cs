@@ -584,8 +584,10 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<object> GetBonusPayHeadByBranchAsync(Guid branchId, string payHeadName)
+        public async Task<object> GetBonusPayHeadByBranchAsync(Guid branchId)
         {
+            string payHeadName = "Bonus";
+
             return await _Bonus_DL.GetBonusPayHeadByBranchAsync(branchId, payHeadName);
         }
 
