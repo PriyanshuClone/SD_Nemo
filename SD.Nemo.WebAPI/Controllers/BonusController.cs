@@ -366,6 +366,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //Bonus Disbursment----------------------x----------------------x------------------------------------x-----------------------------------------x---------------------------------x--------------------------x-
 
+        [HttpGet("GetBonusFreezingByBranchAndYear")]
+        public async Task<IActionResult> GetBonusFreezingByBranchAndYear(Guid branchId, Guid financialYearId)
+        {
+            var result = await _bonus_BL.GetBonusFreezingsByBranchAndYearAsync(branchId, financialYearId);
+
+            if (result == null || !result.Any())
+                return NotFound("No bonus freezing data found for this branch and financial year.");
+
+            return Ok(result);
+        }
+
 
 
         [HttpPost("CreateBonusDisbursement")]
