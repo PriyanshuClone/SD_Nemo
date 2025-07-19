@@ -148,15 +148,14 @@ namespace SD.Nemo.DAL.Repositories
         //payheadcommanlist..............x........................x.......................x..................................x.............................x
 
 
-
-        public async Task<List<PayHead>> PayHeadCommanList()
+        public async Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null)
         {
             _logger.LogInformation("PayHeadCommanList in DAL start here ...");
 
-            // Retrieve and group PayHead data by PayHeadGroupName asynchronously
             var result = await _SD_NemoDbContext.PayHeads
                 .AsNoTracking()
                 .Include(ph => ph.PayHeadGroup)
+                    .ThenInclude(pg => pg.PayHeadGroupMappings)
                 .Include(ph => ph.PayHeadDetails)
                     .ThenInclude(s => s.PayHeadSlabs)
                     .ThenInclude(m => m.PayHeadSlabMappings)
@@ -165,18 +164,21 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(pd => pd.PayHeadCalculations)
                     .ThenInclude(a => a.PayHead)
                     .ThenInclude(h => h.PayHeadGroup)
-                .ToListAsync(); // Use ToListAsync for asynchronous data retrieval
+                .Where(ph => companyBranchId == null ||
+                             ph.PayHeadGroup.PayHeadGroupMappings
+                                 .Any(m => m.CompanyBranchId == companyBranchId))
+                .ToListAsync();
 
-            // Grouping the data by PayHeadGroupName asynchronously
             var groupedData = result
                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
-                .SelectMany(group => group) // Flatten the grouped data back into a list of PayHead entities
+                .SelectMany(group => group)
                 .ToList();
 
             _logger.LogInformation("PayHeadCommanList in DAL end here ...");
 
             return groupedData;
         }
+
 
 
 
@@ -218,10 +220,14 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<PayHeadTemplate>> PayHeadTemplateListCommon()
+        public async Task<List<PayHeadTemplate>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
             var result = await _SD_NemoDbContext.PayHeadTemplates
                 .AsNoTracking()
+                 .Where(t => companyBranchId == null ||
+                     t.PayHeadTemplateMappings.Any(m =>
+                m.PayHead.PayHeadGroup.PayHeadGroupMappings.Any(g =>
+                    g.CompanyBranchId == companyBranchId)))
                 .Select(t => new PayHeadTemplate
                 {
                     PayHeadTemplateId = t.PayHeadTemplateId,
@@ -885,11 +891,13 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
-        public async Task<List<EmployeeCtc>> EmployeeCtcCommanList()
+        public async Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {
             return await _SD_NemoDbContext.EmployeeCtcs
                 .AsNoTracking()
-                .Select(ctc => new EmployeeCtc
+                     .Where(ctc => companyBranchId == null
+                   || companyBranchId == Guid.Empty
+                   || ctc.EmployeeBasicDetail.CompanyBranchId == companyBranchId).Select(ctc => new EmployeeCtc
                 {
                     EmployeeCtcId = ctc.EmployeeCtcId, // From EmployeeCtc table
                     CtcAmount = ctc.CtcAmount, 
@@ -1149,11 +1157,12 @@ namespace SD.Nemo.DAL.Repositories
 
         //=================================TDS===================================
 
-        public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
+        public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null)
         {
             var result = await _SD_NemoDbContext.EmployeeCtcs
                 .Where(e =>
                   e.Status == 1 &&
+                    (companyBranchId == null || companyBranchId == Guid.Empty || e.EmployeeBasicDetail.CompanyBranchId == companyBranchId) &&
                e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0))
                 .Include(e => e.EmployeeBasicDetail) 
                     .ThenInclude(emp => emp.Designation) 

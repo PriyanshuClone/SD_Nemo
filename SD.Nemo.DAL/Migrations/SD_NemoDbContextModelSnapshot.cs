@@ -6800,6 +6800,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("BranchName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CompanyPfNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DepartmentName")
                         .HasColumnType("nvarchar(max)");
 

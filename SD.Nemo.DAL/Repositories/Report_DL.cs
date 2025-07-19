@@ -627,7 +627,6 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
         {
             var data = await (from e in _SD_NemoDbContext.PFAndESIReport
- 
                               select new PFAndESIReport
                               {
                                   SalaryId = e.SalaryId,
@@ -724,9 +723,10 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        public async Task<List<SalarybranchDto>> GetSalaryDetail(Guid? companyBranchId = null)
         {
             var result = await _SD_NemoDbContext.Salaries
+                  .Where(s => companyBranchId == null || companyBranchId == Guid.Empty || s.BranchId == companyBranchId)
                 .GroupBy(s => new
                 {
                     s.BranchId,
@@ -735,7 +735,6 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(g => new SalarybranchDto
                 {
                     BranchId = g.Key.BranchId,
-                    BranchName = g.Key.CompanyBranchName,
 
                     Salaries = g
                         .Select(s => new { s.Month, s.SalaryYear })

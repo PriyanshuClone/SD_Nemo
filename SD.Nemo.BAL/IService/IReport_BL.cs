@@ -49,7 +49,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<PFAndESIReport>> GetESIReport();
         Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
-        Task<List<SalarybranchDto>> GetSalaryDetail();
+        Task<List<SalarybranchDto>> GetSalaryDetail(Guid? companyBranchId = null);
 
         Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null);
 

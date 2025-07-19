@@ -42,6 +42,8 @@ namespace SD.Nemo.BAL.DtoModels
         public int? MonthsToSpread { get; set; }
         public string? StartMonthOfDisbursement { get; set; }
 
+        public Guid? CompanyBranchId { get; set; }
+
         public Guid PayHeadGroupId { get; set; }
 
         [ForeignKey(nameof(PayHeadGroupId))]

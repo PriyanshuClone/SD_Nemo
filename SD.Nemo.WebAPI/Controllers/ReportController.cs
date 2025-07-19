@@ -217,9 +217,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetSalaryDetail")]
-        public async Task<IActionResult> GetSalaryDetail()
+        public async Task<IActionResult> GetSalaryDetail(Guid? companyBranchId = null)
         {
-            var summaries = await _Report_BL.GetSalaryDetail();
+            var summaries = await _Report_BL.GetSalaryDetail(companyBranchId);
             return Ok(summaries);
         }
 

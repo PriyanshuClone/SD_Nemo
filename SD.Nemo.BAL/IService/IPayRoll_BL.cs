@@ -32,7 +32,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcResponseDto> EmployeeCtcUpdateComman(EmployeeCtcCommanDto UserForEmployeeCtcCommanDto);
 
-        Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList();
+        Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
         Task<EmployeeCtcFieldResponse> EmployeeCtcCommanById(Guid EmployeeCtcById);
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeId);
@@ -92,7 +92,7 @@ namespace SD.Nemo.BAL.IService
 
         //Task<List<PayHeadFieldResponseList>> GetPayHeadDataAsync();
         Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
-        Task<List<PayHeadFieldResponseList>> PayHeadCommanList();
+        Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null);
 
         ///// payheadtemplate.................x.................x................x..........x
 
@@ -106,7 +106,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId);
 
-        Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon();
+        Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null);
 
         List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId);
 
@@ -181,7 +181,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeletePayHeadGroup(Guid guidPayHeadGroupById);
 
 
-        Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync();
+        Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null);
 
         Task<List<TDSSalaryResponseDto>> GetEmployeeSalaryByYear(Guid employeeId, Guid financialYearId);
 
