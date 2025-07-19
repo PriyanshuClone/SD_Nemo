@@ -179,16 +179,15 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
             return await _SD_NemoDbContext.Salaries
-            .AsNoTracking()
+            .AsNoTracking()        
                 .Where(s =>
-            s.EmployeeBasicDetail.CompanyBranch.Id == branchId && // ✅ Required
+            s.EmployeeBasicDetail.CompanyBranch.Id == branchId && 
             (string.IsNullOrEmpty(month) || s.Month == month) &&
             (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
             (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
             (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId))
             .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName) 
                  
-
                 .Select(s => new Salary
                 {
                     SalaryID = s.SalaryID,
@@ -199,7 +198,6 @@ namespace SD.Nemo.DAL.Repositories
                     MonthlySalaryAmount = s.MonthlySalaryAmount,
                     MonthlySalaryDeduction = s.MonthlySalaryDeduction,
                     MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
-
 
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {
@@ -231,7 +229,25 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
-                        }
+                        },
+
+
+                      EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                    .Select(si => new EmployeeStatutoryIdentityNo
+                    {
+                        Id = si.Id,
+                        EmployeePfno = si.EmployeePfno,
+                        EmployeeEsino = si.EmployeeEsino
+                    }).ToList(),
+
+                        EmployeeFamilyDetails = s.EmployeeBasicDetail.EmployeeFamilyDetails
+                    .Select(f => new EmployeeFamilyDetail
+                    {
+                        EmployeeFamilyId = f.EmployeeFamilyId,
+                        MemberName = f.MemberName,
+                        MemberRelation = f.MemberRelation
+                    }).ToList()
+
                     },
 
                     EmployeeBankDetail = new EmployeeBankDetail
@@ -611,25 +627,23 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
         {
             var data = await (from e in _SD_NemoDbContext.PFAndESIReport
-                              where e.PF_EE_Amount != null && e.PF_EE_Amount != 0
-
                               select new PFAndESIReport
                               {
-                                  SalaryId  = e.SalaryId,
+                                  SalaryId = e.SalaryId,
                                   EmployeeId = e.EmployeeId,
                                   EmployeeCode = e.EmployeeCode,
                                   EmployeeName = e.EmployeeName,
                                   BranchName = e.BranchName,
                                   DepartmentName = e.DepartmentName,
-                                  DesignationName =e.DesignationName,
+                                  DesignationName = e.DesignationName,
                                   UAN = e.UAN,
-                                  PF =e.PF,
+                                  PF = e.PF,
                                   PAN = e.PAN,
-                                  SalaryMonth =e.SalaryMonth,
+                                  SalaryMonth = e.SalaryMonth,
                                   SalaryYear = e.SalaryYear,
                                   NCP_Days = e.NCP_Days,
-                                  MonthlySalaryAmount =e.MonthlySalaryAmount,
-                                  Basic_Amount =e.Basic_Amount,
+                                  MonthlySalaryAmount = e.MonthlySalaryAmount,
+                                  Basic_Amount = e.Basic_Amount,
                                   EPF_Wages = e.EPF_Wages,
                                   PF_EE_Amount = e.PF_EE_Amount,
                                   PF_ER_Amount = e.PF_ER_Amount,
@@ -637,13 +651,16 @@ namespace SD.Nemo.DAL.Repositories
                                   PF_Admin = e.PF_Admin,
                                   EDLI_Amount = e.EDLI_Amount,
                                   VPF_Amount = e.VPF_Amount,
+                                  CompanyPfNo = e.CompanyPfNo,
                                   TotalPFContribution = e.TotalPFContribution
-
 
                               }).ToListAsync();
 
             return data;
         }
+
+
+
 
 
         public async Task<List<PFAndESIReport>> GetESIReport()
@@ -706,9 +723,10 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<SalarybranchDto>> GetSalaryDetail()
+        public async Task<List<SalarybranchDto>> GetSalaryDetail(Guid? companyBranchId = null)
         {
             var result = await _SD_NemoDbContext.Salaries
+                  .Where(s => companyBranchId == null || companyBranchId == Guid.Empty || s.BranchId == companyBranchId)
                 .GroupBy(s => new
                 {
                     s.BranchId,
@@ -717,7 +735,6 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(g => new SalarybranchDto
                 {
                     BranchId = g.Key.BranchId,
-                    BranchName = g.Key.CompanyBranchName,
 
                     Salaries = g
                         .Select(s => new { s.Month, s.SalaryYear })

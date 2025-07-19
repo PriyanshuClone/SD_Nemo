@@ -83,8 +83,6 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _Report_BL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             return Ok(result);
         }
-
-
         //[HttpGet("SalaryReportList")]
         //public List<SalaryReportFieldDto> SalaryReportList()
         //{
@@ -190,6 +188,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+
+        [AllowAnonymous]
         [HttpGet("GetEmployeePFReport")]
         public async Task<IActionResult> GetEmployeePFReport()
         {
@@ -215,9 +215,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetSalaryDetail")]
-        public async Task<IActionResult> GetSalaryDetail()
+        public async Task<IActionResult> GetSalaryDetail(Guid? companyBranchId = null)
         {
-            var summaries = await _Report_BL.GetSalaryDetail();
+            var summaries = await _Report_BL.GetSalaryDetail(companyBranchId);
             return Ok(summaries);
         }
 

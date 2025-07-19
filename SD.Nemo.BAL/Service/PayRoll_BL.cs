@@ -231,10 +231,10 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null)
         {
             _logger.LogInformation("PayHeadCommanList in BAl start here ...");
-            var payHeads =  await _PayRoll_DL.PayHeadCommanList();
+            var payHeads =  await _PayRoll_DL.PayHeadCommanList(companyBranchId);
 
             var groupedData = payHeads
                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
@@ -743,9 +743,9 @@ namespace SD.Nemo.BAL.Service
        
 
 
-        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
-            List<PayHeadTemplate> payHeadTemplateDetailFromDb = await _PayRoll_DL.PayHeadTemplateListCommon();
+            List<PayHeadTemplate> payHeadTemplateDetailFromDb = await _PayRoll_DL.PayHeadTemplateListCommon(companyBranchId);
 
             List<PayHeadTemplateCommanResponseDto> payHeadTemplateCommanResponseDtos = _mapper.Map<List<PayHeadTemplateCommanResponseDto>>(payHeadTemplateDetailFromDb);
 
@@ -1168,9 +1168,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList()
+        public async Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {
-            List<EmployeeCtc> Employeefromdb = await _PayRoll_DL.EmployeeCtcCommanList();
+            List<EmployeeCtc> Employeefromdb = await _PayRoll_DL.EmployeeCtcCommanList(companyBranchId);
             List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
 
             return employeeCtcFieldResponses;
@@ -1311,9 +1311,9 @@ namespace SD.Nemo.BAL.Service
 
 
         //=============TDS================================
-        public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync()
+        public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null)
         {
-            var result = await _PayRoll_DL.GetEmployeesWithTDSAsync();
+            var result = await _PayRoll_DL.GetEmployeesWithTDSAsync(companyBranchId);
             return result;
         }
 

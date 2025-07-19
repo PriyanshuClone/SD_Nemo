@@ -191,10 +191,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadCommanList")]   
-        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null)
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
-            var result = await _PayRoll_BL.PayHeadCommanList();
+            var result = await _PayRoll_BL.PayHeadCommanList(companyBranchId);
             _logger.LogInformation("PayHeadCommanList in controller end here..with response: {result}", JsonSerializer.Serialize(result));
             return result;
         }
@@ -251,9 +251,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadTemplateListCommon")]
-        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
-            var result = await _PayRoll_BL.PayHeadTemplateListCommon();
+            var result = await _PayRoll_BL.PayHeadTemplateListCommon(companyBranchId);
             return result;
         }
 
@@ -715,11 +715,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeCtcCommanList")]
-        public async Task<ActionResult<List<EmployeeCtcFieldResponse>>> EmployeeCtcCommanList()
+        public async Task<ActionResult<List<EmployeeCtcFieldResponse>>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {
             try
             {
-                var result = await _PayRoll_BL.EmployeeCtcCommanList();
+                var result = await _PayRoll_BL.EmployeeCtcCommanList(companyBranchId);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -892,9 +892,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GetEmployeesWithTDS")]
-        public async Task<IActionResult> GetEmployeesWithTDS()
+        public async Task<IActionResult> GetEmployeesWithTDS(Guid? companyBranchId = null)
         {
-            var employees = await _PayRoll_BL.GetEmployeesWithTDSAsync();
+            var employees = await _PayRoll_BL.GetEmployeesWithTDSAsync(companyBranchId);
             if (employees == null)
             {
                 return NotFound("No employees found with TDS deduction.");

@@ -33,10 +33,11 @@ namespace SD.Nemo.DAL.Models
 
         public string RequestStatus { get; set; }
 
-        public int LeavetypeId { get; set; }
+        public Guid LeavetypeId { get; set; }
         [ForeignKey(nameof(LeavetypeId))]
         public virtual TblLeaveTypeMaster LeaveTypeMaster { get; set; }
-        public int LeaveSettingMasterId { get; set; } 
+
+        public Guid LeaveSettingMasterId { get; set; }
         [ForeignKey(nameof(LeaveSettingMasterId))]
         public virtual TblLeaveSettingMaster LeaveSettingMaster { get; set; }
 
