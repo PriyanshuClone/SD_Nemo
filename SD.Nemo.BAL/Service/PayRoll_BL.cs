@@ -231,18 +231,43 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null)
+        //public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null)
+        //{
+        //    _logger.LogInformation("PayHeadCommanList in BAl start here ...");
+        //    var payHeads =  await _PayRoll_DL.PayHeadCommanList(companyBranchId);
+
+        //    var groupedData = payHeads
+        //        .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
+        //        .OrderBy(group => group.Key.PayHeadGroupName) 
+        //        .ThenBy(group => group.Key.SerialNumber)
+        //        .Select(group =>
+        //        {
+        //            var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());              
+        //            dto.PayHeadGroupName = group.Key.PayHeadGroupName;
+        //            dto.SerialNumber = group.Key.SerialNumber;
+        //            dto.PayHeadName = group.Key.PayHeadName;
+        //            dto.payHeadDetailFieldDtos = group
+        //                .SelectMany(ph => ph.PayHeadDetails)
+        //                .Select(pd => _mapper.Map<PayHeadDetailFieldDto>(pd))
+        //                .ToList();
+        //            return dto;
+        //        })
+        //        .ToList();
+        //    _logger.LogInformation("PayHeadCommanList in BAl end here ... with Response{groupedData}", groupedData);
+        //    return groupedData;
+        //}
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in BAl start here ...");
-            var payHeads =  await _PayRoll_DL.PayHeadCommanList(companyBranchId);
+            var payHeads = await _PayRoll_DL.PayHeadCommanList();
 
             var groupedData = payHeads
                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
-                .OrderBy(group => group.Key.PayHeadGroupName) 
+                .OrderBy(group => group.Key.PayHeadGroupName)
                 .ThenBy(group => group.Key.SerialNumber)
                 .Select(group =>
                 {
-                    var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());              
+                    var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());
                     dto.PayHeadGroupName = group.Key.PayHeadGroupName;
                     dto.SerialNumber = group.Key.SerialNumber;
                     dto.PayHeadName = group.Key.PayHeadName;

@@ -92,7 +92,9 @@ namespace SD.Nemo.BAL.IService
 
         //Task<List<PayHeadFieldResponseList>> GetPayHeadDataAsync();
         Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
-        Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null);
+        //Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null);
+        Task<List<PayHeadFieldResponseList>> PayHeadCommanList();
+
 
         ///// payheadtemplate.................x.................x................x..........x
 
