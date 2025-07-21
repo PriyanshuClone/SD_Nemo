@@ -129,13 +129,19 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //Employee movement Register
-        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
+
+        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate)
         {
+            var startTimestamp = new DateTimeOffset(startDate).ToUnixTimeSeconds();
+            var endTimestamp = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+
             return await _context.EmployeeMovements
-                                       .Include(em => em.EmployeeBasicDetails)
-                                       .Include(em => em.AttendanceSources)
-                                       .ToListAsync();
+                                 .Include(em => em.EmployeeBasicDetails)
+                                 .Include(em => em.AttendanceSources)
+                                 .Where(em => em.MovementTimeUnix >= startTimestamp && em.MovementTimeUnix <= endTimestamp)
+                                 .ToListAsync();
         }
+
 
         //Employee Daily Summary
         public async Task<List<EmployeeMovement>> EmployeeDailySummary()
