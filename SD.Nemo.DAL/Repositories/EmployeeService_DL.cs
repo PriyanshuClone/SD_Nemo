@@ -64,8 +64,6 @@ namespace SD.Nemo.DAL.Repositories
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 
 
-
-
         public async Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail)
         {
             var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
@@ -73,15 +71,19 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeBasicDetail;
         }
 
+
         public List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeBasicDetails
                 .Include(d => d.Designation)
                 .Include(d => d.Department)
+                 .Include(e => e.CompanyBranch)
                 .Where(e => companyBranchId == null || companyBranchId == Guid.Empty || e.CompanyBranchId == companyBranchId)
                 .ToList();
         }
+
+
 
 
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)

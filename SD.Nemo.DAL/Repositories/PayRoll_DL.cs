@@ -266,6 +266,16 @@ namespace SD.Nemo.DAL.Repositories
                                 SerialNumber = pmt.PayHead.PayHeadGroup.SerialNumber,
                                 RoundedOff = pmt.PayHead.PayHeadGroup.RoundedOff,
                                 EffectiveDate = pmt.PayHead.PayHeadGroup.EffectiveDate,
+                                PayHeadGroupMappings = pmt.PayHead.PayHeadGroup.PayHeadGroupMappings
+                          .Select(g => new PayHeadGroupMapping
+                           {
+                          CompanyBranchId = g.CompanyBranchId,
+                         companyBranch = new CompanyBranch
+                            {
+                              Id = g.companyBranch.Id,
+                             CompanyBranchName = g.companyBranch.CompanyBranchName
+                              }
+                              }).ToList()
                             },
                             PayHeadDetails = pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
                             {
