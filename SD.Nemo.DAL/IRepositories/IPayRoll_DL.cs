@@ -33,8 +33,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //List<PayHead> PayHeadCommanList();
         Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
-        //Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null);
-        Task<List<PayHead>> PayHeadCommanList();
+        Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null);
 
 
 
