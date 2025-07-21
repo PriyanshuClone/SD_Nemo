@@ -309,7 +309,7 @@ namespace SD.Nemo.BAL.Service
             if (FinancialYearData != null)
             {
 
-                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth);
+                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth , FinancialYearData.EmployeeBasicDetail.CompanyBranchId);
                 if (EmployeeeligibleData != null)
                 {
 
@@ -582,6 +582,26 @@ namespace SD.Nemo.BAL.Service
 
         //BonusFreezing ---------------------------------------------------------------------------------------------------------------------------
 
+
+
+        public async Task<object> GetBonusPayHeadByBranchAsync(Guid branchId)
+        {
+            string payHeadName = "Bonus";
+
+            return await _Bonus_DL.GetBonusPayHeadByBranchAsync(branchId, payHeadName);
+        }
+
+
+
+
+        public async Task<List<object>> GetMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId)
+        {
+            return await _Bonus_DL.GetDistinctMonthPairsByFinancialYearAsync(utilityFinancialYearId);
+        }
+
+
+
+
         public async Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto obj_BonusDto)
         {
             var bonusRule = _mapper.Map<BonusFreezing>(obj_BonusDto);
@@ -653,12 +673,19 @@ namespace SD.Nemo.BAL.Service
 
         //Bonus Disbursement -------------------x---------------------------x--------------------------x-------------------------x------------------------x---------------------------x---------------x
 
+
+        public async Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId)
+        {
+            return await _Bonus_DL.GetBonusFreezingsByBranchAndYearAsync(branchId, financialYearId);
+        }
+
+
         public async Task<BonusRuleResponse> CreateBonusDisbursement(BonusDisbursementDto obj_BonusDto)
         {
             var bonusRule = _mapper.Map<BonusDisbursement>(obj_BonusDto);
             var result = await _Bonus_DL.CreateBonusDisbursement(bonusRule);
 
-            var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(bonusRule.UtilityFinancialYearId, obj_BonusDto.StartMonth, obj_BonusDto.EndMonth);
+            var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(bonusRule.UtilityFinancialYearId, obj_BonusDto.StartMonth, obj_BonusDto.EndMonth , obj_BonusDto.CompanyBranchID);
             foreach (var dataEmployee in EmployeeeligibleData)
             {
 

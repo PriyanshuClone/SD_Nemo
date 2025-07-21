@@ -41,7 +41,7 @@ jobs:
           rm: false
           debug: true
 
-      - name: 🧠 Trigger Scheduled Task to Complete Deployment
+      - name: 🚀 Run PowerShell Deployment Script Directly
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
@@ -49,7 +49,4 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           script: |
-            schtasks /run /tn "DeployDotNetSdApi"
-            Write-Output "⏳ Waiting for deployment to finish..."
-            Start-Sleep -Seconds 15
-            Write-Output "✅ Scheduled task executed."
+            powershell -ExecutionPolicy Bypass -File "C:\DeployScripts\DeploySdApi.ps1"
