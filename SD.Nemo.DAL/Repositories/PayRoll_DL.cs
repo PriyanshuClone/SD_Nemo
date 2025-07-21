@@ -148,14 +148,46 @@ namespace SD.Nemo.DAL.Repositories
         //payheadcommanlist..............x........................x.......................x..................................x.............................x
 
 
-        public async Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null)
+        //public async Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null)
+        //{
+        //    _logger.LogInformation("PayHeadCommanList in DAL start here ...");
+
+        //    var result = await _SD_NemoDbContext.PayHeads
+        //        .AsNoTracking()
+        //        .Include(ph => ph.PayHeadGroup)
+        //            .ThenInclude(pg => pg.PayHeadGroupMappings)
+        //        .Include(ph => ph.PayHeadDetails)
+        //            .ThenInclude(s => s.PayHeadSlabs)
+        //            .ThenInclude(m => m.PayHeadSlabMappings)
+        //            .ThenInclude(h => h.PayHead)
+        //        .Include(ph => ph.PayHeadDetails)
+        //            .ThenInclude(pd => pd.PayHeadCalculations)
+        //            .ThenInclude(a => a.PayHead)
+        //            .ThenInclude(h => h.PayHeadGroup)
+        //        .Where(ph => companyBranchId == null ||
+        //                     ph.PayHeadGroup.PayHeadGroupMappings
+        //                         .Any(m => m.CompanyBranchId == companyBranchId))
+        //        .ToListAsync();
+
+        //    var groupedData = result
+        //        .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
+        //        .SelectMany(group => group)
+        //        .ToList();
+
+        //    _logger.LogInformation("PayHeadCommanList in DAL end here ...");
+
+        //    return groupedData;
+        //}
+
+
+        public async Task<List<PayHead>> PayHeadCommanList()
         {
             _logger.LogInformation("PayHeadCommanList in DAL start here ...");
 
+            // Retrieve and group PayHead data by PayHeadGroupName asynchronously
             var result = await _SD_NemoDbContext.PayHeads
                 .AsNoTracking()
                 .Include(ph => ph.PayHeadGroup)
-                    .ThenInclude(pg => pg.PayHeadGroupMappings)
                 .Include(ph => ph.PayHeadDetails)
                     .ThenInclude(s => s.PayHeadSlabs)
                     .ThenInclude(m => m.PayHeadSlabMappings)
@@ -164,22 +196,18 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(pd => pd.PayHeadCalculations)
                     .ThenInclude(a => a.PayHead)
                     .ThenInclude(h => h.PayHeadGroup)
-                .Where(ph => companyBranchId == null ||
-                             ph.PayHeadGroup.PayHeadGroupMappings
-                                 .Any(m => m.CompanyBranchId == companyBranchId))
-                .ToListAsync();
+                .ToListAsync(); // Use ToListAsync for asynchronous data retrieval
 
+            // Grouping the data by PayHeadGroupName asynchronously
             var groupedData = result
                 .GroupBy(ph => new { ph.PayHeadGroup.PayHeadGroupName, ph.SerialNumber, ph.PayHeadName })
-                .SelectMany(group => group)
+                .SelectMany(group => group) // Flatten the grouped data back into a list of PayHead entities
                 .ToList();
 
             _logger.LogInformation("PayHeadCommanList in DAL end here ...");
 
             return groupedData;
         }
-
-
 
 
 
