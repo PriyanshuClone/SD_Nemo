@@ -366,7 +366,12 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new
+                {
+                    Error = "Something went wrong",
+                    Exception = ex.ToString()  
+                });
+                //return BadRequest(ex.Message);
             }
         }
 

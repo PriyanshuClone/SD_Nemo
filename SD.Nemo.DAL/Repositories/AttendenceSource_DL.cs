@@ -127,7 +127,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         //Employee movement Register
 
         public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate)

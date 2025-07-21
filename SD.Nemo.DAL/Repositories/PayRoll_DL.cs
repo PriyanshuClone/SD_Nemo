@@ -151,7 +151,6 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null)
         {
             _logger.LogInformation("PayHeadCommanList in DAL start here ...");
-
             var result = await _SD_NemoDbContext.PayHeads
                 .AsNoTracking()
                 .Include(ph => ph.PayHeadGroup)
@@ -165,7 +164,7 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(a => a.PayHead)
                     .ThenInclude(h => h.PayHeadGroup)
                 .Where(ph => companyBranchId == null ||
-                             ph.PayHeadGroup.PayHeadGroupMappings
+                               ph.PayHeadGroup.PayHeadGroupMappings
                                  .Any(m => m.CompanyBranchId == companyBranchId))
                 .ToListAsync();
 
