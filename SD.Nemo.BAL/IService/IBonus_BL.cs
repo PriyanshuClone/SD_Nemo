@@ -63,6 +63,11 @@ namespace SD.Nemo.BAL.IService
 
 
         // Bonus FreeeZing ---------------------------------------------------------------------------------------------------
+
+        Task<object> GetBonusPayHeadByBranchAsync(Guid branchId);
+
+        Task<List<object>> GetMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId);
+
         Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto UserForBonusParameterDtoDto);
 
         List<BonusFreezingDto> BonusFreezingList();
@@ -77,6 +82,7 @@ namespace SD.Nemo.BAL.IService
 
 
         //bonusDisbursment-----------------x----------------------x------------------------x---------------------x-----------------------------x----------------------------x-----------------x
+        Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId);
 
         Task<BonusRuleResponse> CreateBonusDisbursement(BonusDisbursementDto UserForBonusDisbursementDto);
 
