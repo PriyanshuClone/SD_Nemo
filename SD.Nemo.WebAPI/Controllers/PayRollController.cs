@@ -191,10 +191,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadCommanList")]
-        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null)
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
-            var result = await _PayRoll_BL.PayHeadCommanList();
+            var result = await _PayRoll_BL.PayHeadCommanList(companyBranchId);
             _logger.LogInformation("PayHeadCommanList in controller end here..with response: {result}", JsonSerializer.Serialize(result));
             return result;
         }
