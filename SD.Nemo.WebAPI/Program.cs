@@ -340,8 +340,7 @@ namespace SD.Nemo.WebAPI
             builder.Logging.ClearProviders();
             builder.Logging.AddSerilog(logger);
 
-            builder.Services.AddControllers();
-
+            builder.Services.AddControllers();      
             // builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
             builder.Services.AddControllers().AddJsonOptions(options =>
             {
