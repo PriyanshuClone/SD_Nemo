@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace SD_Nemo_API.Data
 {
@@ -25,6 +26,8 @@ namespace SD_Nemo_API.Data
         public Guid PayHeadId { get; set; }
 
         [ForeignKey(nameof(PayHeadId))]
+
+        [JsonIgnore]
         public PayHead PayHead { get; set; }
 
         public string CalculationType { get; set; } = null!;

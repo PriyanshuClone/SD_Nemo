@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SD_Nemo_API.Data;
+using System.Text.Json.Serialization;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -21,6 +22,8 @@ namespace SD.Nemo.DAL.Models
         public Guid PayHeadGroupId { get; set; }
 
         [ForeignKey(nameof(PayHeadGroupId))]
+
+        [JsonIgnore]
         public PayHeadGroup PayHeadGroup { get; set; }
 
         public Guid CompanyBranchId { get; set; }
