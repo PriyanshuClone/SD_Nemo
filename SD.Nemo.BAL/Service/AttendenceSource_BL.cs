@@ -142,11 +142,11 @@ namespace SD.Nemo.BAL.Service
 
 
         ////Employee movement Register----------------------------------
-        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister()
+        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate)
         {
             try
             {
-                var movements = await _attendence.EmployeeMovemenetRegister();
+                var movements = await _attendence.EmployeeMovemenetRegister(startDate, endDate);
 
                 if (movements == null || !movements.Any())
                 {

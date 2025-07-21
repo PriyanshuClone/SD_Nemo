@@ -185,18 +185,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //GetEmployeeRegisterMovements
-
+        [AllowAnonymous]
         [HttpGet("GetEmployeeRegisterMovements")]
-        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync()
+        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(DateTime startDate, DateTime endDate)
         {
             
-                List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister();
+                List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister(startDate, endDate);
                 if (movements == null || movements.Count == 0)
                 {                  
                   throw new KeyNotFoundException("No  records found.");
             }
                 return Ok(movements);
             }
+
 
 
 
