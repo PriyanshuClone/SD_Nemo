@@ -66,7 +66,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailFixedSalary(Guid employeeId, int year, int month);
 
-        List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth);
+        List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth , Guid branchId);
         Task<List<FixedSalaryResponseModelDto>> GetEmployeeDetailDynamicSalary(Guid employeeId, int year, int month);
 
         Task<MinimumWages> MinimumwagesAmountByStateAndCategory(Guid? LocationId , Guid? MinimumWagesCategoryId);
@@ -76,6 +76,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Bonus Freezing ------------------------------------------------------------------------------------
 
+        Task<List<object>> GetDistinctMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId);
         Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusParameter);
         List<BonusFreezing> BonusFreezingList();
         Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID);
@@ -90,6 +91,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //BonusDisburment --------------------x---------------------------------x------------------------------x-----------------------------x-------------------------------------------x
 
+        Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId);
         Task<BonusDisbursement> CreateBonusDisbursement(BonusDisbursement bonusDisbursement);
         List<BonusDisbursement> BonusDisbursementList();
         Task<BonusDisbursement> BonusDisbursementById(Guid BonusDisbursementId);
