@@ -393,18 +393,31 @@ namespace SD.Nemo.BAL.Service
         //AttendenceModuleSetup
         public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
         {
+            Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
             if (dto == null)
             {
+                Log.Warning("AddAttendanceSetupAsync received null AttendanceSetupDto");
                 throw new ArgumentException("Invalid input data.");
             }
 
-            var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
-            setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+            try
             {
-                WeeklyOffDay = day
-            }).ToList();
+                var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
+                Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
+                setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+                {
+                    WeeklyOffDay = day
+                }).ToList();
+                Log.Information("WeeklyOffDays mapped: {@Weeklyoffs}", setup.Weeklyoffs);
+                await _attendence.AddAttendanceSetupAsync(setup);
+                Log.Information("Successfully called _attendence.AddAttendanceSetupAsync");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Exception in AddAttendanceSetupAsync for input: {@AttendanceSetupDto}", dto);
+                throw; 
+            }
 
-            await _attendence.AddAttendanceSetupAsync(setup);
         }
 
 

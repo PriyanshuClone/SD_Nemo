@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
@@ -329,16 +330,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //Attendence RegularizationRequest
 
-        //[HttpPost("CreateAttendenceRegularizationRequest")]
-        //public async Task<ActionResult> AddRegularizationRequest([FromBody] AttendanceRegularizationRequestsDto requestDto)
-        //{
-        //    if (requestDto == null)
-        //    {
-        //        return BadRequest("Attendance data is null.");
-        //    }
-        //    await _attendenceSource_BL.AddRegularizationRequest(requestDto);
-        //    return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
-        //}
+    
 
 
         [HttpPost("CreateAttendenceRegularizationRequest")]
@@ -361,19 +353,20 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
+                Log.Information("Calling _attendenceSource_BL.AddAttendanceSetupAsync for: {@AttendanceSetupDto}", dto);
                 await _attendenceSource_BL.AddAttendanceSetupAsync(dto);
+
+                Log.Information("Successfully created AttendanceSetup for: {@AttendanceSetupDto}", dto);
                 return Ok(dto);
             }
-            catch (Exception ex)
+            catch (DbUpdateException ex)
             {
-                return BadRequest(new
-                {
-                    Error = "Something went wrong",
-                    Exception = ex.ToString()  
-                });
-                //return BadRequest(ex.Message);
+                Log.Error(ex, "Error occurred while creating AttendanceSetup for: {@AttendanceSetupDto}", dto);
+                return BadRequest(new { error = ex.InnerException?.Message ?? ex.Message });
             }
         }
+
+
 
         [AllowAnonymous]
         [HttpGet("GetAttendanceSetupById")]
