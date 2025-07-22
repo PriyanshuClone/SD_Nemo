@@ -953,17 +953,20 @@ namespace SD.Nemo.DAL.Repositories
                 employeeAttendanceList.Add(employeeAttendance);
 
                 var pendingLeaves = await _context.LeaveApplys
-                    .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Pending")
+                .Where(l => l.EmployeeId == employeeId &&
+                  (l.RequestStatus == "Pending" || l.RequestStatus == "Pending (Probation Period)"))
                     .ToListAsync();
 
                 foreach (var leave in pendingLeaves)
                 {
                     leave.RequestStatus = "Rejected";
+
                 }
 
                 var pendingRegularizations = await _context.AttendanceRegularizationRequests
-                    .Where(r => r.EmployeeId == employeeId && r.RequestStatus == "Pending")
-                    .ToListAsync();
+                      .Where(r => r.EmployeeId == employeeId &&
+                       (r.RequestStatus == "Pending" || r.RequestStatus == "Pending (Probation Period)"))
+                           .ToListAsync();
 
                 foreach (var reg in pendingRegularizations)
                 {
