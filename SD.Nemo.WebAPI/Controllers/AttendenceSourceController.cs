@@ -370,7 +370,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAttendanceSetupById")]
-        public async Task<IActionResult> GetAttendanceSetupById(int id)
+        public async Task<IActionResult> GetAttendanceSetupById(Guid id)
         {
             try
             {
@@ -386,7 +386,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPut("UpdateAttendanceSetup")]
-        public async Task<IActionResult> UpdateAttendanceSetup(int id, [FromBody] AttendanceSetupDto attendanceSetup)
+        public async Task<IActionResult> UpdateAttendanceSetup(Guid id, [FromBody] AttendanceSetupDto attendanceSetup)
         {
             await _attendenceSource_BL.UpdateAttendenceSetup(id, attendanceSetup);
             return Ok(new { message = "Attendance Setup updated successfully." });
@@ -394,7 +394,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpDelete("DeleteAttendanceSetup")]
-        public async Task<IActionResult> DeleteAttendanceSetup(int id)
+        public async Task<IActionResult> DeleteAttendanceSetup(Guid id)
         {
             await _attendenceSource_BL.DeleteAttendanceSetupAsync(id);
             return Ok(new { message = "Attendance Setup deleted successfully." });

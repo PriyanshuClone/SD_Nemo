@@ -7462,11 +7462,9 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
                 {
-                    b.Property<int>("AttendenceModuleId")
+                    b.Property<Guid>("AttendenceModuleId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttendenceModuleId"), 1L, 1);
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
@@ -7586,14 +7584,12 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
                 {
-                    b.Property<int>("weeklyoffId")
+                    b.Property<Guid>("weeklyoffId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("weeklyoffId"), 1L, 1);
-
-                    b.Property<int>("AttendenceModuleId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("AttendenceModuleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("WeeklyOffDay")
                         .IsRequired()
