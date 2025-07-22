@@ -754,32 +754,6 @@ namespace SD.Nemo.BAL.Service
 
         ///leave Apply
 
-        //public async Task AddleaveApply(LeaveapplyDto dto)
-        //{
-
-        //    var leave = _mapper.Map<LeaveApply>(dto);
-
-        //    var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
-
-        //    if (employee == null)
-        //    {
-        //        throw new Exception("Employee not found");
-        //    }
-
-        //    var probationEndDate = employee.DateOfJoining.AddMonths(6);
-
-        //    if (DateTime.Today < probationEndDate)
-        //    {
-        //        throw new Exception("Employee is still in probation period and cannot apply for leave.");
-        //    }
-
-
-        //    if (string.IsNullOrEmpty(leave.RequestStatus))
-        //    {
-        //        leave.RequestStatus = "Pending";
-        //    }
-        //    await _attendence.AddLeaveApply(leave);
-        //}
 
 
         public async Task AddleaveApply(LeaveapplyDto dto)
@@ -811,52 +785,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId)
-        //{
-        //    var leave = _mapper.Map<LeaveApply>(dto);
-
-        //    var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
-        //    if (employee == null) throw new Exception("Employee not found");
-        //    var leaveSetting = await _attendence.GetLeaveSettingByLeaveSettingMasterIdAsync(leave.LeaveSettingMasterId);
-        //    if (leaveSetting == null) throw new Exception("Leave setting not found");
-
-        //    var probationEndDate = employee.DateOfJoining?.AddMonths(leaveSetting.ProbationPeriod);
-        //    bool isProbation = probationEndDate.HasValue && DateTime.Today < probationEndDate.Value;
-
-        //    int totalLeaveDays = (leave.Enddate - leave.Startdate).Days + 1;
-
-        //    var empLeaveBalance = await _attendence.GetEmployeeLeaveDetailsAsync(leave.EmployeeId, leave.LeavetypeId, financialYearId);
-        //    if (empLeaveBalance == null)
-        //    {
-        //        throw new Exception("Leave balance not found");
-        //    }
-
-        //    if (empLeaveBalance.TotalAvailable < totalLeaveDays)
-        //    {
-        //        throw new Exception($"Insufficient leave balance. Available: {empLeaveBalance.TotalAvailable}, Requested: {totalLeaveDays}");
-        //    }
-
-        //    int monthlyAllowedLeaves = isProbation
-        //        ? Convert.ToInt32(leaveSetting.ProbationLeaveAccrual)
-        //           : Convert.ToInt32(leaveSetting.RegularLeaveAccrual);
-
-
-        //    var appliedLeavesThisMonth = await _attendence.GetTotalLeavesAppliedThisMonthAsync(
-        //        leave.EmployeeId,
-        //        leave.LeavetypeId,
-        //        leave.Startdate.Month,
-        //        leave.Startdate.Year
-        //    );
-
-        //    if ((appliedLeavesThisMonth + totalLeaveDays) > monthlyAllowedLeaves)
-        //    {
-        //        throw new Exception($"Monthly limit exceeded. Allowed: {monthlyAllowedLeaves}, Already applied: {appliedLeavesThisMonth}, Requested: {totalLeaveDays}");
-        //    }
-
-        //    leave.RequestStatus = isProbation ? "Pending (Probation)" : "Pending";
-
-        //    await _attendence.AddLeaveApply(leave);
-        //}
 
         public async Task<string> AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId)
         {
