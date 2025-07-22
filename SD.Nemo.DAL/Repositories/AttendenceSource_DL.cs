@@ -255,9 +255,23 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup)
         {
-            await _context.AttendenceModuleSetups.AddAsync(setup);
-            await _context.SaveChangesAsync();
+            Log.Information("Entered AddAttendanceSetupAsync in DL with setup data: {@TblAttendenceModuleSetup}", setup);
+
+            try
+            {
+                await _context.AttendenceModuleSetups.AddAsync(setup);
+                Log.Information("Added setup data to AttendenceModuleSetups");
+
+                await _context.SaveChangesAsync();
+                Log.Information("Successfully saved changes to database");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while saving attendance setup: {@TblAttendenceModuleSetup}", setup);
+                throw; 
+            }
         }
+
 
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
