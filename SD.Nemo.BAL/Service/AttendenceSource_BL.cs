@@ -421,9 +421,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup)
+        public async Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup)
         {
-            var master = await _attendence.GetAttendanceSetupByIdAsync(id);
+            var master = await _attendence.GetAttendanceSetupBygIdAsync(id);
             if (attendanceSetup == null)
             {
                 throw new ArgumentException("Invalid input data.");
@@ -476,9 +476,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(int id)
+        public async Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(Guid id)
         {
-            var setup = await _attendence.GetAttendanceSetupByIdAsync(id);  
+            var setup = await _attendence.GetAttendanceSetupBygIdAsync(id);  
 
             if (setup == null)
                 throw new Exception("Attendance Setup not found");
@@ -491,7 +491,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task DeleteAttendanceSetupAsync(int id)
+        public async Task DeleteAttendanceSetupAsync(Guid id)
         {
             await _attendence.DeleteAttendanceSetupAsync(id);
         }
