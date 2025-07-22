@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class Weeklyoff
+    public class Weeklyoff : BaseClass
     {
         [Key]
         public Guid weeklyoffId { get; set; }
