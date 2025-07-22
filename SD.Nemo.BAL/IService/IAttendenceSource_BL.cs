@@ -30,7 +30,7 @@ namespace SD.Nemo.BAL.IService
 
 
         //EmployeeMovement Register
-        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister();
+        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate);
 
         // Employee Daily Summary
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();

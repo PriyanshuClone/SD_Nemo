@@ -25,7 +25,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovement>> GetAllMovementsAsync();
 
-        Task<List<EmployeeMovement>> EmployeeMovemenetRegister();
+        Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate);
 
 
         //Employee Daily Summary

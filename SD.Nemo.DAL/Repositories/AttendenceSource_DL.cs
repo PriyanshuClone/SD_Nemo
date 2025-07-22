@@ -127,15 +127,20 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         //Employee movement Register
-        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
+
+        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate)
         {
+            var startTimestamp = new DateTimeOffset(startDate).ToUnixTimeSeconds();
+            var endTimestamp = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+
             return await _context.EmployeeMovements
-                                       .Include(em => em.EmployeeBasicDetails)
-                                       .Include(em => em.AttendanceSources)
-                                       .ToListAsync();
+                                 .Include(em => em.EmployeeBasicDetails)
+                                 .Include(em => em.AttendanceSources)
+                                 .Where(em => em.MovementTimeUnix >= startTimestamp && em.MovementTimeUnix <= endTimestamp)
+                                 .ToListAsync();
         }
+
 
         //Employee Daily Summary
         public async Task<List<EmployeeMovement>> EmployeeDailySummary()
@@ -897,6 +902,76 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
+        //{
+        //    var allEmployees = await _context.EmployeeBasicDetails
+        //                            .Select(e => e.EmployeeId)
+        //                            .ToListAsync();
+
+        //    var employeeAttendanceList = new List<EmployeeAttendance>();
+
+        //    foreach (var employeeId in allEmployees)
+        //    {
+        //        var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
+
+        //        if (dailyAttendanceList == null || !dailyAttendanceList.Any())
+        //            continue;
+
+        //        var presentDays = dailyAttendanceList.Count(d => d.Status == "Present");
+        //        var absentDays = dailyAttendanceList.Count(d => d.Status == "Absent");
+        //        var holidays = dailyAttendanceList.Count(d => d.Status == "Holiday");
+        //        var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
+        //        var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
+
+        //        var employeeAttendance = new EmployeeAttendance
+        //        {
+        //            EmployeeAttendanceId = Guid.NewGuid(),
+        //            EmployeeId = employeeId,
+        //            AttendanceMonth = month,
+        //            AttendanceYear = year,
+        //            WorkingDays = dailyAttendanceList.Count,
+        //            PresentDays = presentDays,
+        //            AbsentDays = absentDays,
+        //            Holidays = holidays,
+        //            WeekOffDays = weeklyOffs,
+        //            LeavesAvailed = leaves,
+        //            CompOffDays = 0,
+        //            ArrearDays = 0,
+        //            TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
+        //            Statu = 1,
+        //            UtilityFinancialYearId = null,
+        //            CreatedDate = DateTime.UtcNow,
+        //            CreatedBy = "System",
+        //            ModifiedBy = "System",
+        //        };
+
+        //        employeeAttendanceList.Add(employeeAttendance);
+        //    }
+
+        //    try
+        //    {
+        //        if (employeeAttendanceList.Any())
+        //        {
+        //            await _context.EmployeeAttendances.AddRangeAsync(employeeAttendanceList);
+
+               
+        //            await _context.SaveChangesAsync();
+        //            return "Attendance Saved Successfully";
+        //        }
+        //        else
+        //        {
+        //            return "No attendance data to save.";
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return $"Error: {ex.Message} | Inner: {ex.InnerException?.Message}";
+        //    }
+
+        //}
+
+
+
         public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
         {
             var allEmployees = await _context.EmployeeBasicDetails
@@ -941,6 +1016,26 @@ namespace SD.Nemo.DAL.Repositories
                 };
 
                 employeeAttendanceList.Add(employeeAttendance);
+
+                var pendingLeaves = await _context.LeaveApplys
+                    .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Pending")
+                    .ToListAsync();
+
+                foreach (var leave in pendingLeaves)
+                {
+                    leave.RequestStatus = "Rejected";
+                }
+
+                var pendingRegularizations = await _context.AttendanceRegularizationRequests
+                    .Where(r => r.EmployeeId == employeeId && r.RequestStatus == "Pending")
+                    .ToListAsync();
+
+                foreach (var reg in pendingRegularizations)
+                {
+                    reg.RequestStatus = "Rejected";
+                    reg.ModifiedBy = "System";
+                    reg.ModifiedDate = DateTime.UtcNow;
+                }
             }
 
             try
@@ -960,7 +1055,6 @@ namespace SD.Nemo.DAL.Repositories
             {
                 return $"Error: {ex.Message} | Inner: {ex.InnerException?.Message}";
             }
-
         }
 
 

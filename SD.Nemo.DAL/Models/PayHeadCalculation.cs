@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using SD_Nemo_API.Data;
 using SD.Nemo.DAL.Repositories;
+using System.Text.Json.Serialization;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -22,6 +23,7 @@ namespace SD.Nemo.DAL.Models
         public Guid? PayHeadId { get; set; }
 
         //[ForeignKey(nameof(PayHeadId))]
+        [JsonIgnore]
         public PayHead PayHead { get; set; }
 
         public Guid PayHeadDetailId { get; set; }
