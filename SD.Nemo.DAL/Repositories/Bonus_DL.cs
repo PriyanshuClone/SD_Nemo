@@ -782,7 +782,7 @@ namespace SD.Nemo.DAL.Repositories
         //                    e.EndMonth == endMonth)
         //        .ToList();
         //}
-        public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth, Guid branchId)
+        public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
         {
             return _SD_NemoDbContext.EmployeeEligibiltyDetails
                 .AsNoTracking()
@@ -791,8 +791,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.EmployeeBasicDetail) // Include navigation to access BranchId
                 .Where(e => e.UtilityFinancialYearId == financialYearId &&
                             e.StartMonth == startMonth &&
-                            e.EndMonth == endMonth &&
-                            e.EmployeeBasicDetail.CompanyBranchId == branchId)
+                            e.EndMonth == endMonth 
+                           )
                 .ToList();
         }
 

@@ -309,7 +309,7 @@ namespace SD.Nemo.BAL.Service
             if (FinancialYearData != null)
             {
 
-                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth , FinancialYearData.EmployeeBasicDetail.CompanyBranchId);
+                var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(FinancialYearData.UtilityFinancialYearId, FinancialYearData.StartMonth , FinancialYearData.EndMonth );
                 if (EmployeeeligibleData != null)
                 {
 
@@ -685,7 +685,7 @@ namespace SD.Nemo.BAL.Service
             var bonusRule = _mapper.Map<BonusDisbursement>(obj_BonusDto);
             var result = await _Bonus_DL.CreateBonusDisbursement(bonusRule);
 
-            var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(bonusRule.UtilityFinancialYearId, obj_BonusDto.StartMonth, obj_BonusDto.EndMonth , obj_BonusDto.CompanyBranchID);
+            var EmployeeeligibleData = _Bonus_DL.EmployeeEligibiltyByFinancialYearId(bonusRule.UtilityFinancialYearId, obj_BonusDto.StartMonth, obj_BonusDto.EndMonth );
             foreach (var dataEmployee in EmployeeeligibleData)
             {
 
