@@ -406,7 +406,13 @@ namespace SD.Nemo.BAL.Service
                 Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
                 setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
                 {
-                    WeeklyOffDay = day
+                    WeeklyOffDay = day,
+                     CreatedBy = setup.CreatedBy,               // set from parent or session
+                    CreatedDate = DateTime.UtcNow,             // or DateTime.Now
+                    ModifiedBy = setup.CreatedBy,
+                    ModifiedDate = DateTime.UtcNow
+
+
                 }).ToList();
                 Log.Information("WeeklyOffDays mapped: {@Weeklyoffs}", setup.Weeklyoffs);
                 await _attendence.AddAttendanceSetupAsync(setup);
