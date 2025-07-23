@@ -769,6 +769,21 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.CompanyBranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
 
+
+            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>()
+            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
+            .ForMember(dest => dest.Weeklyoffs, opt => opt.MapFrom(src => src.WeeklyOffDays.Select(day => new Weeklyoff
+            {
+                WeeklyOffDay = day,
+                CreatedBy = "System", // or fetch from context
+                CreatedDate = DateTime.UtcNow,
+                ModifiedBy = "System",
+                ModifiedDate = DateTime.UtcNow
+            }).ToList()));
+
+
+
+
         }
     }
 }
