@@ -52,6 +52,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
+        Task AddWeeklyOffAsync(Weeklyoff weeklyOff);
+
         Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
         Task<TblAttendenceModuleSetup> GetAttendanceSetupBygIdAsync(Guid id);
         Task UpdateAttendenceSetup(TblAttendenceModuleSetup master);
