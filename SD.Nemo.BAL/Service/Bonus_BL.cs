@@ -803,5 +803,20 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+        public async Task<List<EmployeeBonusDisbursementDto>> GetDisbursementDataAsync(string disbursementMonth, Guid utilityFinancialYearId, Guid BranchID)
+        {
+            string payHeadName = "Bonus";
+            var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(BranchID, payHeadName);
+            if (payHead != null && payHead.DisbursementFrequency == "Custom")
+            {
+                return await _Bonus_DL.GetFromPartAmounts(disbursementMonth);
+            }
+            else
+            {
+                return await _Bonus_DL.GetFromDisbursementDetails(disbursementMonth, utilityFinancialYearId);
+            }
+        }
+
     }
 }

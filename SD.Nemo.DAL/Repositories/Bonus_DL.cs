@@ -791,7 +791,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.EmployeeBasicDetail) // Include navigation to access BranchId
                 .Where(e => e.UtilityFinancialYearId == financialYearId &&
                             e.StartMonth == startMonth &&
-                            e.EndMonth == endMonth 
+                            e.EndMonth == endMonth
                            )
                 .ToList();
         }
@@ -841,7 +841,7 @@ namespace SD.Nemo.DAL.Repositories
                 FixedBasicValue = s.DynamicBasicValue, // Add Basic value to a new property if needed
                 EmployeeBasicDetails = s.Salary.EmployeeBasicDetail,
                 CompanyBranchs = s.Salary.CompanyBranch,
-                MinimumWagesCategoryId =s.Salary.MinimumWagesCategoryId,
+                MinimumWagesCategoryId = s.Salary.MinimumWagesCategoryId,
             }).ToList();
         }
 
@@ -926,7 +926,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-     
+
 
 
 
@@ -1026,7 +1026,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.BonusDisbursements
                 .Include(F => F.utilityFinancialYear)
-                .Include(bf=> bf.BonusFreezing)
+                .Include(bf => bf.BonusFreezing)
                  .Include(b => b.CompanyBranch)
                  .Include(d => d.Department)
                 .Include(dd => dd.Designation)
@@ -1085,6 +1085,34 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts.AddRangeAsync(entries);
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+
+        public async Task<List<EmployeeBonusDisbursementDto>> GetFromDisbursementDetails(string disbursementMonth, Guid utilityFinancialYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeBonusDisbursmentDetails
+                .Where(x => x.DisbursementMonth == disbursementMonth && x.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(x => new EmployeeBonusDisbursementDto
+                {
+                    EmployeeId = x.EmployeeId,
+                    DisbursementMonth = x.DisbursementMonth,
+                    DisbursementAmount = x.DisbursementAmount
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth)
+        {
+            return await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts
+                .Where(x => x.DisbursementMonth == disbursementMonth)
+                .Select(x => new EmployeeBonusDisbursementDto
+                {
+                    EmployeeId = x.EmployeeId,
+                    DisbursementMonth = x.DisbursementMonth,
+                    DisbursementAmount = x.DisbursementPartAmount
+                })
+                .ToListAsync();
+        }
+
 
     }
 }
