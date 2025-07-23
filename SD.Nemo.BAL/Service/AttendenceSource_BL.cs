@@ -391,10 +391,46 @@ namespace SD.Nemo.BAL.Service
 
 
         //AttendenceModuleSetup
+        //public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
+        //{
+        //    Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
+        //    if (dto == null)
+        //    {
+        //        Log.Warning("AddAttendanceSetupAsync received null AttendanceSetupDto");
+        //        throw new ArgumentException("Invalid input data.");
+        //    }
+
+        //    try
+        //    {
+        //        var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
+        //        Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
+        //        setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+        //        {
+        //            WeeklyOffDay = day,
+        //             CreatedBy = setup.CreatedBy,               // set from parent or session
+        //            CreatedDate = DateTime.UtcNow,             // or DateTime.Now
+        //            ModifiedBy = setup.CreatedBy,
+        //            ModifiedDate = DateTime.UtcNow
+
+
+        //        }).ToList();
+        //        Log.Information("WeeklyOffDays mapped: {@Weeklyoffs}", setup.Weeklyoffs);
+        //        await _attendence.AddAttendanceSetupAsync(setup);
+        //        Log.Information("Successfully called _attendence.AddAttendanceSetupAsync");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Log.Error(ex, "Exception in AddAttendanceSetupAsync for input: {@AttendanceSetupDto}", dto);
+        //        throw; 
+        //    }
+
+        //}
+
         public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
         {
 
             Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
+
             if (dto == null)
             {
                 Log.Warning("AddAttendanceSetupAsync received null AttendanceSetupDto");
@@ -403,30 +439,51 @@ namespace SD.Nemo.BAL.Service
 
             try
             {
+                // Step 1: Create & insert main Attendance Setup
+                var setup = new TblAttendenceModuleSetup
+                {
+                    AttendenceModuleId = dto.AttendenceModuleId == Guid.Empty ? Guid.NewGuid() : dto.AttendenceModuleId,
+                    WorkWeekStart = dto.WorkWeekStart,
+                    WorkWeekEnd = dto.WorkWeekEnd,
+                    FlexibleWeeklyOff = dto.FlexibleWeeklyOff,
+                    CompanyBranchId = dto.BranchId,
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = "System",     // You can replace with actual user if available
+                    ModifiedBy = "System"
+                };
 
-                var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
                 await _attendence.AddAttendanceSetupAsync(setup);
-                Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
-                //setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
-                //{
-                //    WeeklyOffDay = day,
-                //     CreatedBy = setup.CreatedBy,               
-                //    CreatedDate = DateTime.UtcNow,             
-                //    ModifiedBy = setup.CreatedBy,
-                //    ModifiedDate = DateTime.UtcNow
+                Log.Information("Inserted TblAttendenceModuleSetup: {@setup}", setup);
 
-                //}).ToList();
-                await _attendence.AddAttendanceSetupAsync(setup);
+                // Step 2: Insert each WeeklyOff separately
+                foreach (var day in dto.WeeklyOffDays)
+                {
+                    var weeklyOff = new Weeklyoff
+                    {
+                        weeklyoffId = Guid.NewGuid(),
+                        WeeklyOffDay = day,
+                        AttendenceModuleId = setup.AttendenceModuleId,
+                        CreatedDate = DateTime.UtcNow,
+                        ModifiedDate = DateTime.UtcNow,
+                        CreatedBy = "System",
+                        ModifiedBy = "System"
+                    };
 
-                Log.Information("Successfully called _attendence.AddAttendanceSetupAsync");
+                    await _attendence.AddWeeklyOffAsync(weeklyOff);
+                    Log.Information("Inserted WeeklyOff: {@weeklyOff}", weeklyOff);
+                }
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Exception in AddAttendanceSetupAsync for input: {@AttendanceSetupDto}", dto);
-                throw; 
+                throw;
             }
-
         }
+
+
+
+
 
 
         public async Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup)
