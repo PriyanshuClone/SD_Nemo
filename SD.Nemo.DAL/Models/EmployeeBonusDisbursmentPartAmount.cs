@@ -20,14 +20,15 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeBonusDisbursmentDetailID))]
         public EmployeeBonusDisbursmentDetail  EmployeeBonusDisbursmentDetail { get; set; }
 
-        public Guid BonusFreezingId { get; set; }
-        [ForeignKey(nameof(BonusFreezingId))]
-        public BonusFreezing BonusFreezing { get; set; }
-
-
+      
         public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+
+        public Guid UtilityFinancialYearId { get; set; }
+        [ForeignKey(nameof(UtilityFinancialYearId))]
+        public UtilityFinancialYear utilityFinancialYear { get; set; }
+
 
         public string? DisbursementMonth { get; set; }
 
