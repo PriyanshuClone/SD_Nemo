@@ -735,7 +735,11 @@ namespace SD.Nemo.BAL.Service
                             UtilityFinancialYearId = EmployeeBonusDisbursmentDetailEntry.UtilityFinancialYearId,
                             EmployeeId = EmployeeBonusDisbursmentDetailEntry.EmployeeId,
                             DisbursementMonth = disbursementDate.ToString("MMMM"),
-                            DisbursementPartAmount = monthlyAmount
+                            DisbursementPartAmount = monthlyAmount,
+                            CreatedDate = DateTime.UtcNow,
+                            ModifiedDate = DateTime.UtcNow,
+                            CreatedBy = "System",
+                            ModifiedBy = "System"
                         });
                     }
 
