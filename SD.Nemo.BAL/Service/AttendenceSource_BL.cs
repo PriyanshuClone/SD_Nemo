@@ -428,6 +428,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
         {
+
             Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
 
             if (dto == null)
@@ -499,10 +500,10 @@ namespace SD.Nemo.BAL.Service
 
             _mapper.Map(attendanceSetup, master);
 
-            master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
-            {
-                WeeklyOffDay = day,
-            }).ToList();
+            //master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
+            //{
+            //    WeeklyOffDay = day,
+            //}).ToList();
 
             await _attendence.UpdateAttendenceSetup(master);
         }
