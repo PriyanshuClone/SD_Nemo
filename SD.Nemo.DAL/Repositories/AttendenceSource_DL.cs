@@ -272,6 +272,13 @@ namespace SD.Nemo.DAL.Repositories
             }
         }
 
+        public async Task AddWeeklyOffAsync(Weeklyoff weeklyOff)
+        {
+            Log.Information("Adding WeeklyOff: {@weeklyOff}", weeklyOff);
+            await _context.Weeklyoffs.AddAsync(weeklyOff);
+            await _context.SaveChangesAsync();
+        }
+
 
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
