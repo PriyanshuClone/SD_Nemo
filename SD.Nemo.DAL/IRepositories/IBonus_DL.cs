@@ -106,6 +106,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task InsertBonusDisbursementPartsAsync(List<EmployeeBonusDisbursmentPartAmount> entries);
 
+        Task<List<EmployeeBonusDisbursementDto>> GetFromDisbursementDetails(string disbursementMonth, Guid utilityFinancialYearId);
+        Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth);
+
 
     }
 }

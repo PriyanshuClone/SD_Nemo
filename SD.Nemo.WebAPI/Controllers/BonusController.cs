@@ -437,6 +437,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+
+        [HttpGet("GetDisbursementByMonthAndYear")]
+        public async Task<IActionResult> GetDisbursementByMonthAndYear(string disbursementMonth, Guid utilityFinancialYearId, Guid BranchID)
+        {
+            var result = await _bonus_BL.GetDisbursementDataAsync(disbursementMonth, utilityFinancialYearId, BranchID);
+            return Ok(result);
+        }
+
     }
 
 
