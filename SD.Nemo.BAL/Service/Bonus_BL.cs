@@ -732,7 +732,7 @@ namespace SD.Nemo.BAL.Service
                         {
                             EmployeeBonusDisbursmentPartAmountID = Guid.NewGuid(),
                             EmployeeBonusDisbursmentDetailID = EmployeeBonusDisbursmentDetailEntry.EmployeeBonusDisbursmentDetailID,
-                            BonusFreezingId = EmployeeBonusDisbursmentDetailEntry.BonusDisbursementId,
+                            UtilityFinancialYearId = EmployeeBonusDisbursmentDetailEntry.UtilityFinancialYearId,
                             EmployeeId = EmployeeBonusDisbursmentDetailEntry.EmployeeId,
                             DisbursementMonth = disbursementDate.ToString("MMMM"),
                             DisbursementPartAmount = monthlyAmount
