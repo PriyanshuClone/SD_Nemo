@@ -814,7 +814,7 @@ namespace SD.Nemo.BAL.Service
             var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(BranchID, payHeadName);
             if (payHead != null && payHead.DisbursementFrequency == "Custom")
             {
-                return await _Bonus_DL.GetFromPartAmounts(disbursementMonth);
+                return await _Bonus_DL.GetFromPartAmounts(disbursementMonth, utilityFinancialYearId);
             }
             else
             {

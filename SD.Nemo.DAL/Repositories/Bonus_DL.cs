@@ -1100,10 +1100,10 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
-        public async Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth)
+        public async Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth, Guid utilityFinancialYearId)
         {
             return await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts
-                .Where(x => x.DisbursementMonth == disbursementMonth)
+                .Where(x => x.DisbursementMonth == disbursementMonth && x.UtilityFinancialYearId == utilityFinancialYearId)
                 .Select(x => new EmployeeBonusDisbursementDto
                 {
                     EmployeeId = x.EmployeeId,
