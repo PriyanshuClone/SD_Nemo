@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class TblAttendenceModuleSetup:BaseClass
+    public class TblAttendenceModuleSetup : BaseClass
     {
 
         [Key]
@@ -21,6 +21,10 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch CompanyBranch { get; set; }
+
+
         public virtual ICollection<Weeklyoff> Weeklyoffs { get; set; }
+
+
     }
 }
