@@ -393,6 +393,7 @@ namespace SD.Nemo.BAL.Service
         //AttendenceModuleSetup
         public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
         {
+
             Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
             if (dto == null)
             {
@@ -402,20 +403,21 @@ namespace SD.Nemo.BAL.Service
 
             try
             {
+
                 var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
-                Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
-                setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
-                {
-                    WeeklyOffDay = day,
-                     CreatedBy = setup.CreatedBy,               // set from parent or session
-                    CreatedDate = DateTime.UtcNow,             // or DateTime.Now
-                    ModifiedBy = setup.CreatedBy,
-                    ModifiedDate = DateTime.UtcNow
-
-
-                }).ToList();
-                Log.Information("WeeklyOffDays mapped: {@Weeklyoffs}", setup.Weeklyoffs);
                 await _attendence.AddAttendanceSetupAsync(setup);
+                Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
+                //setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+                //{
+                //    WeeklyOffDay = day,
+                //     CreatedBy = setup.CreatedBy,               
+                //    CreatedDate = DateTime.UtcNow,             
+                //    ModifiedBy = setup.CreatedBy,
+                //    ModifiedDate = DateTime.UtcNow
+
+                //}).ToList();
+                await _attendence.AddAttendanceSetupAsync(setup);
+
                 Log.Information("Successfully called _attendence.AddAttendanceSetupAsync");
             }
             catch (Exception ex)
@@ -441,10 +443,10 @@ namespace SD.Nemo.BAL.Service
 
             _mapper.Map(attendanceSetup, master);
 
-            master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
-            {
-                WeeklyOffDay = day,
-            }).ToList();
+            //master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
+            //{
+            //    WeeklyOffDay = day,
+            //}).ToList();
 
             await _attendence.UpdateAttendenceSetup(master);
         }
