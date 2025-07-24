@@ -30,7 +30,7 @@ namespace SD.Nemo.BAL.IService
 
 
         //EmployeeMovement Register
-        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister();
+        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate);
 
         // Employee Daily Summary
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();
@@ -57,9 +57,9 @@ namespace SD.Nemo.BAL.IService
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(AttendanceSetupDto dto);
         Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync();
-        Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup);
-        Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(int id);
-        Task DeleteAttendanceSetupAsync(int id);
+        Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup);
+        Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(Guid id);
+        Task DeleteAttendanceSetupAsync(Guid id);
         //Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
 
         //leave type master

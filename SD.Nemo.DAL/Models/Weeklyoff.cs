@@ -9,11 +9,11 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class Weeklyoff
+    public class Weeklyoff : BaseClass
     {
         [Key]
-        public int weeklyoffId { get; set; }
-        public int AttendenceModuleId { get; set; }
+        public Guid weeklyoffId { get; set; }
+        public Guid AttendenceModuleId { get; set; }
         [ForeignKey(nameof(AttendenceModuleId))]
         public TblAttendenceModuleSetup AttendenceModuleSetups { get; set; }
         public string WeeklyOffDay { get; set; }

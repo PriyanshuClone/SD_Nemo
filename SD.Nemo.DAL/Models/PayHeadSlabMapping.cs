@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -23,7 +24,9 @@ namespace SD.Nemo.DAL.Models
         public PayHeadSlab PayHeadSlab { get; set; }
         public Guid? PayHeadId { get; set; }
 
-       // [ForeignKey(nameof(PayHeadId))]
+        // [ForeignKey(nameof(PayHeadId))]
+
+        [JsonIgnore]
         public PayHead PayHead { get; set; }
 
     }

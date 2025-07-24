@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
@@ -185,18 +186,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //GetEmployeeRegisterMovements
-
+        [AllowAnonymous]
         [HttpGet("GetEmployeeRegisterMovements")]
-        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync()
+        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(DateTime startDate, DateTime endDate)
         {
             
-                List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister();
+                List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister(startDate, endDate);
                 if (movements == null || movements.Count == 0)
                 {                  
                   throw new KeyNotFoundException("No  records found.");
             }
                 return Ok(movements);
             }
+
 
 
 
@@ -328,16 +330,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //Attendence RegularizationRequest
 
-        //[HttpPost("CreateAttendenceRegularizationRequest")]
-        //public async Task<ActionResult> AddRegularizationRequest([FromBody] AttendanceRegularizationRequestsDto requestDto)
-        //{
-        //    if (requestDto == null)
-        //    {
-        //        return BadRequest("Attendance data is null.");
-        //    }
-        //    await _attendenceSource_BL.AddRegularizationRequest(requestDto);
-        //    return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
-        //}
+    
 
 
         [HttpPost("CreateAttendenceRegularizationRequest")]
@@ -360,18 +353,24 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
+                Log.Information("Calling _attendenceSource_BL.AddAttendanceSetupAsync for: {@AttendanceSetupDto}", dto);
                 await _attendenceSource_BL.AddAttendanceSetupAsync(dto);
+
+                Log.Information("Successfully created AttendanceSetup for: {@AttendanceSetupDto}", dto);
                 return Ok(dto);
             }
-            catch (Exception ex)
+            catch (DbUpdateException ex)
             {
-                return BadRequest(ex.Message);
+                Log.Error(ex, "Error occurred while creating AttendanceSetup for: {@AttendanceSetupDto}", dto);
+                return BadRequest(new { error = ex.InnerException?.Message ?? ex.Message });
             }
         }
 
+
+
         [AllowAnonymous]
         [HttpGet("GetAttendanceSetupById")]
-        public async Task<IActionResult> GetAttendanceSetupById(int id)
+        public async Task<IActionResult> GetAttendanceSetupById(Guid id)
         {
             try
             {
@@ -387,7 +386,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPut("UpdateAttendanceSetup")]
-        public async Task<IActionResult> UpdateAttendanceSetup(int id, [FromBody] AttendanceSetupDto attendanceSetup)
+        public async Task<IActionResult> UpdateAttendanceSetup(Guid id, [FromBody] AttendanceSetupDto attendanceSetup)
         {
             await _attendenceSource_BL.UpdateAttendenceSetup(id, attendanceSetup);
             return Ok(new { message = "Attendance Setup updated successfully." });
@@ -395,7 +394,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpDelete("DeleteAttendanceSetup")]
-        public async Task<IActionResult> DeleteAttendanceSetup(int id)
+        public async Task<IActionResult> DeleteAttendanceSetup(Guid id)
         {
             await _attendenceSource_BL.DeleteAttendanceSetupAsync(id);
             return Ok(new { message = "Attendance Setup deleted successfully." });

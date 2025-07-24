@@ -127,15 +127,20 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         //Employee movement Register
-        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister()
+
+        public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate)
         {
+            var startTimestamp = new DateTimeOffset(startDate).ToUnixTimeSeconds();
+            var endTimestamp = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+
             return await _context.EmployeeMovements
-                                       .Include(em => em.EmployeeBasicDetails)
-                                       .Include(em => em.AttendanceSources)
-                                       .ToListAsync();
+                                 .Include(em => em.EmployeeBasicDetails)
+                                 .Include(em => em.AttendanceSources)
+                                 .Where(em => em.MovementTimeUnix >= startTimestamp && em.MovementTimeUnix <= endTimestamp)
+                                 .ToListAsync();
         }
+
 
         //Employee Daily Summary
         public async Task<List<EmployeeMovement>> EmployeeDailySummary()
@@ -250,9 +255,30 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup)
         {
-            await _context.AttendenceModuleSetups.AddAsync(setup);
+            Log.Information("Entered AddAttendanceSetupAsync in DL with setup data: {@TblAttendenceModuleSetup}", setup);
+
+            try
+            {
+                await _context.AttendenceModuleSetups.AddAsync(setup);
+                Log.Information("Added setup data to AttendenceModuleSetups");
+
+                await _context.SaveChangesAsync();
+                Log.Information("Successfully saved changes to database");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while saving attendance setup: {@TblAttendenceModuleSetup}", setup);
+                throw; 
+            }
+        }
+
+        public async Task AddWeeklyOffAsync(Weeklyoff weeklyOff)
+        {
+            Log.Information("Adding WeeklyOff: {@weeklyOff}", weeklyOff);
+            await _context.Weeklyoffs.AddAsync(weeklyOff);
             await _context.SaveChangesAsync();
         }
+
 
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
@@ -264,7 +290,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<TblAttendenceModuleSetup> GetAttendanceSetupByIdAsync(int id)
+        public async Task<TblAttendenceModuleSetup> GetAttendanceSetupBygIdAsync(Guid id)
         {
             var data = await _context.AttendenceModuleSetups
                 .Include(a => a.CompanyBranch)
@@ -281,7 +307,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task DeleteAttendanceSetupAsync(int id)
+        public async Task DeleteAttendanceSetupAsync(Guid id)
         {
             var setup = await _context.AttendenceModuleSetups
                 .FirstOrDefaultAsync(a => a.AttendenceModuleId == id);
@@ -643,7 +669,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year)
         {
             if (!int.TryParse(year, out int yearInt))
@@ -790,41 +815,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
-        //{
-        //    var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
-
-        //    var presentDays = dailyAttendanceList.Count(d => d.Status == "Present");
-        //    var absentDays = dailyAttendanceList.Count(d => d.Status == "Absent");
-        //    var holidays = dailyAttendanceList.Count(d => d.Status == "Holiday");
-        //    var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
-        //    var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
-
-        //    var employeeAttendance = new EmployeeAttendance
-        //    {
-        //        EmployeeAttendanceId = Guid.NewGuid(),
-        //        EmployeeId = employeeId,
-        //        AttendanceMonth = month,
-        //        AttendanceYear = year,
-        //        WorkingDays = dailyAttendanceList.Count,
-        //        PresentDays = presentDays,
-        //        AbsentDays = absentDays,
-        //        Holidays = holidays,
-        //        WeekOffDays = weeklyOffs,
-        //        LeavesAvailed = leaves,
-        //        CompOffDays = 0,
-        //        ArrearDays = 0,
-        //        TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
-        //        Statu = 1,
-        //        UtilityFinancialYearId = null,
-        //        CreatedDate = DateTime.UtcNow,
-        //        CreatedBy = "System"
-        //    };
-
-        //    _context.EmployeeAttendances.Add(employeeAttendance);          
-        //    await _context.SaveChangesAsync();
-        //    return "Attendance Saved Successfully";
-        //}
 
 
         public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
@@ -862,8 +852,9 @@ namespace SD.Nemo.DAL.Repositories
             _context.EmployeeAttendances.Add(employeeAttendance);
 
             var pendingLeaves = await _context.LeaveApplys
-                .Where(l => l.EmployeeId == employeeId && l.RequestStatus == "Pending")
-                .ToListAsync();
+                 .Where(l => l.EmployeeId == employeeId &&
+                   (l.RequestStatus == "Pending" || l.RequestStatus == "Pending (Probation Period)"))
+                     .ToListAsync();
 
             foreach (var leave in pendingLeaves)
             {
@@ -872,8 +863,9 @@ namespace SD.Nemo.DAL.Repositories
             }
 
             var pendingRegularizations = await _context.AttendanceRegularizationRequests
-                .Where(r => r.EmployeeId == employeeId && r.RequestStatus == "Pending")
-                .ToListAsync();
+                  .Where(r => r.EmployeeId == employeeId &&
+                   (r.RequestStatus == "Pending" || r.RequestStatus == "Pending (Probation Period)"))
+                       .ToListAsync();
 
             foreach (var reg in pendingRegularizations)
             {
@@ -895,6 +887,9 @@ namespace SD.Nemo.DAL.Repositories
                    .ToListAsync();
             return attendanceData;
         }
+
+
+
 
 
         public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
@@ -941,6 +936,29 @@ namespace SD.Nemo.DAL.Repositories
                 };
 
                 employeeAttendanceList.Add(employeeAttendance);
+
+                var pendingLeaves = await _context.LeaveApplys
+                .Where(l => l.EmployeeId == employeeId &&
+                  (l.RequestStatus == "Pending" || l.RequestStatus == "Pending (Probation Period)"))
+                    .ToListAsync();
+
+                foreach (var leave in pendingLeaves)
+                {
+                    leave.RequestStatus = "Rejected";
+
+                }
+
+                var pendingRegularizations = await _context.AttendanceRegularizationRequests
+                      .Where(r => r.EmployeeId == employeeId &&
+                       (r.RequestStatus == "Pending" || r.RequestStatus == "Pending (Probation Period)"))
+                           .ToListAsync();
+
+                foreach (var reg in pendingRegularizations)
+                {
+                    reg.RequestStatus = "Rejected";
+                    reg.ModifiedBy = "System";
+                    reg.ModifiedDate = DateTime.UtcNow;
+                }
             }
 
             try
@@ -960,7 +978,6 @@ namespace SD.Nemo.DAL.Repositories
             {
                 return $"Error: {ex.Message} | Inner: {ex.InnerException?.Message}";
             }
-
         }
 
 

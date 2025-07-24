@@ -735,6 +735,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(g => new SalarybranchDto
                 {
                     BranchId = g.Key.BranchId,
+                    BranchName = g.Key.CompanyBranchName,
 
                     Salaries = g
                         .Select(s => new { s.Month, s.SalaryYear })

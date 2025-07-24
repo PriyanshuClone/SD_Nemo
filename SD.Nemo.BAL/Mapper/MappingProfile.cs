@@ -769,6 +769,13 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.CompanyBranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
 
+            CreateMap<EmployeeBonusDisbursmentDetailDto, EmployeeBonusDisbursmentDetail>();
+            CreateMap<EmployeeBonusDisbursmentDetail, EmployeeBonusDisbursmentDetailDto>();
+
+
+
+
+
         }
     }
 }

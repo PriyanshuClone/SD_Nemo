@@ -8,6 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class AttendanceSetupDto
     {
+        public Guid AttendenceModuleId { get; set; }
         public string WorkWeekStart { get; set; }
         public string WorkWeekEnd { get; set; }
         public int FlexibleWeeklyOff { get; set; }
@@ -16,7 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
     }
     public class AttendancebranchSetupDto
     {
-        public int AttendenceModuleId { get; set; }
+        public Guid AttendenceModuleId { get; set; }
         public string WorkWeekStart { get; set; }
         public string WorkWeekEnd { get; set; }
         public int FlexibleWeeklyOff { get; set; }

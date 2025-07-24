@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -76,6 +77,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Bonus Freezing ------------------------------------------------------------------------------------
 
+        Task<List<object>> GetDistinctMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId);
         Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusParameter);
         List<BonusFreezing> BonusFreezingList();
         Task<BonusFreezing> BonusFreezingById(Guid bonuFreezingID);
@@ -90,6 +92,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //BonusDisburment --------------------x---------------------------------x------------------------------x-----------------------------x-------------------------------------------x
 
+        Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId);
         Task<BonusDisbursement> CreateBonusDisbursement(BonusDisbursement bonusDisbursement);
         List<BonusDisbursement> BonusDisbursementList();
         Task<BonusDisbursement> BonusDisbursementById(Guid BonusDisbursementId);
@@ -103,6 +106,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task AddEmployeeBonusDisbursmenDetail(EmployeeBonusDisbursmentDetail bonusCalculation);
 
         Task InsertBonusDisbursementPartsAsync(List<EmployeeBonusDisbursmentPartAmount> entries);
+
+        Task<List<EmployeeBonusDisbursementDto>> GetFromDisbursementDetails(string disbursementMonth, Guid utilityFinancialYearId);
+        Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth, Guid utilityFinancialYearId);
 
 
     }
