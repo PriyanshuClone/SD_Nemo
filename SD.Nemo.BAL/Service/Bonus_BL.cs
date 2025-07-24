@@ -732,10 +732,14 @@ namespace SD.Nemo.BAL.Service
                         {
                             EmployeeBonusDisbursmentPartAmountID = Guid.NewGuid(),
                             EmployeeBonusDisbursmentDetailID = EmployeeBonusDisbursmentDetailEntry.EmployeeBonusDisbursmentDetailID,
-                            BonusFreezingId = EmployeeBonusDisbursmentDetailEntry.BonusDisbursementId,
+                            UtilityFinancialYearId = EmployeeBonusDisbursmentDetailEntry.UtilityFinancialYearId,
                             EmployeeId = EmployeeBonusDisbursmentDetailEntry.EmployeeId,
                             DisbursementMonth = disbursementDate.ToString("MMMM"),
-                            DisbursementPartAmount = monthlyAmount
+                            DisbursementPartAmount = monthlyAmount,
+                            CreatedDate = DateTime.UtcNow,
+                            ModifiedDate = DateTime.UtcNow,
+                            CreatedBy = "System",
+                            ModifiedBy = "System"
                         });
                     }
 
@@ -802,6 +806,21 @@ namespace SD.Nemo.BAL.Service
             return BonusToDelet != null;
         }
 
+
+
+        public async Task<List<EmployeeBonusDisbursementDto>> GetDisbursementDataAsync(string disbursementMonth, Guid utilityFinancialYearId, Guid BranchID)
+        {
+            string payHeadName = "Bonus";
+            var payHead = await _Bonus_DL.GetBonusPayHeadByBranchAsync(BranchID, payHeadName);
+            if (payHead != null && payHead.DisbursementFrequency == "Custom")
+            {
+                return await _Bonus_DL.GetFromPartAmounts(disbursementMonth, utilityFinancialYearId);
+            }
+            else
+            {
+                return await _Bonus_DL.GetFromDisbursementDetails(disbursementMonth, utilityFinancialYearId);
+            }
+        }
 
     }
 }
