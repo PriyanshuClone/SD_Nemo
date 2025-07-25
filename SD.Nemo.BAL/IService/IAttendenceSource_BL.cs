@@ -48,6 +48,10 @@ namespace SD.Nemo.BAL.IService
 
         //RegularizationTypeMaster
         Task AddRegularizationTypeMaster(RegularizationTypeMasterDto Requestdto);
+
+        Task UpdateRegularizationMasterAsync(Guid id, RegularizationTypeMasterDto Requestdto);
+
+        Task<RegularizationTypeMasterDto> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster();
 
 

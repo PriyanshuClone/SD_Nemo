@@ -44,6 +44,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Regularization Type Master
         Task AddRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task UpdateRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task<RegularizationTypeMaster> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster();
 
         //// Regularization attendence
@@ -54,6 +58,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
         Task AddWeeklyOffAsync(Weeklyoff weeklyOff);
 
+        Task DeleteWeeklyOffsByAttendanceModuleId(Guid attendanceModuleId);
         Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
         Task<TblAttendenceModuleSetup> GetAttendanceSetupBygIdAsync(Guid id);
         Task UpdateAttendenceSetup(TblAttendenceModuleSetup master);
