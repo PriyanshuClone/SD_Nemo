@@ -500,10 +500,10 @@ namespace SD.Nemo.BAL.Service
 
             _mapper.Map(attendanceSetup, master);
 
-            //master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
-            //{
-            //    WeeklyOffDay = day,
-            //}).ToList();
+            master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
+            {
+                WeeklyOffDay = day,
+            }).ToList();
 
             await _attendence.UpdateAttendenceSetup(master);
         }
