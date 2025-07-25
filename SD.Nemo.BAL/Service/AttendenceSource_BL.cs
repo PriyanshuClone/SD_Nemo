@@ -359,6 +359,31 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddRegularizationTypeMaster(Master);
         }
 
+
+        public async Task UpdateRegularizationMasterAsync(Guid id, RegularizationTypeMasterDto Requestdto)
+        {
+            var Master = await _attendence.GetARegularizationTypeMasterid(id);
+            if (Master == null)
+            {
+                return;
+            }
+            _mapper.Map(Requestdto, Master);
+
+            await _attendence.UpdateRegularizationTypeMaster(Master);
+        }
+
+
+        public async Task<RegularizationTypeMasterDto> GetARegularizationTypeMasterid(Guid id)
+        {
+            var attendence = await _attendence.GetARegularizationTypeMasterid(id);
+            if (attendence == null)
+            {
+                return null;
+            }
+            return _mapper.Map<RegularizationTypeMasterDto>(attendence);
+        }
+
+
         public async Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster()
         {
             var movements = await _attendence.GetRegularizationTypeMaster();
@@ -388,6 +413,8 @@ namespace SD.Nemo.BAL.Service
             var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
             await _attendence.AddRegularizationRequest(master);
         }
+
+
 
 
         //AttendenceModuleSetup
@@ -500,29 +527,17 @@ namespace SD.Nemo.BAL.Service
 
             _mapper.Map(attendanceSetup, master);
 
-            //master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
-            //{
-            //    WeeklyOffDay = day,
-            //}).ToList();
+            master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
+            {
+                WeeklyOffDay = day,
+            }).ToList();
 
             await _attendence.UpdateAttendenceSetup(master);
         }
 
 
-        //public async Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup)
-        //{
-        //    var Master = await _attendence.GetAttendanceSetupByIdAsync(id);
-        //    if (Master == null)
-        //    {
-        //        return;
-        //    }
 
-        //    _mapper.Map(attendanceSetup, Master);
 
-        //    await _attendence.UpdateAttendenceSetup(Master);
-        //}
-
-        
 
 
 
