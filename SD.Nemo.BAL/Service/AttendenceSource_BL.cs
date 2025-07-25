@@ -373,6 +373,16 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<RegularizationTypeMasterDto> GetARegularizationTypeMasterid(Guid id)
+        {
+            var attendence = await _attendence.GetARegularizationTypeMasterid(id);
+            if (attendence == null)
+            {
+                return null;
+            }
+            return _mapper.Map<RegularizationTypeMasterDto>(attendence);
+        }
+
 
         public async Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster()
         {

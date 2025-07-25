@@ -327,6 +327,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpGet("GetRegularizationTypeMasterbyid")]
+        public async Task<IActionResult> GetRegularizationTypeMasterbyid(Guid id)
+        {
+            var regularizationTypes = await _attendenceSource_BL.GetARegularizationTypeMasterid(id);
+            return Ok(regularizationTypes);
+        }
+
+
+
+        [AllowAnonymous]
         [HttpGet("GetRegularizationTypeMaster")]
         public async Task<IActionResult> GetRegularizationTypeMaster()
         {
