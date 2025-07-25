@@ -510,9 +510,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
         public async Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup)
         {
             var master = await _attendence.GetAttendanceSetupBygIdAsync(id);
@@ -534,11 +531,6 @@ namespace SD.Nemo.BAL.Service
 
             await _attendence.UpdateAttendenceSetup(master);
         }
-
-
-
-
-
 
 
         public async Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync()
@@ -581,9 +573,15 @@ namespace SD.Nemo.BAL.Service
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
             var Master = _mapper.Map<TblLeaveTypeMaster>(dto);
+
+            Master.CreatedDate = DateTime.UtcNow;
+            Master.ModifiedDate = DateTime.UtcNow;
+            Master.CreatedBy = "System";      
+            Master.ModifiedBy = "System";
             await _attendence.AddLeaveMasterAsync(Master);
-            
+ 
         }
+
 
         public async Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync()
         {
@@ -731,12 +729,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-   
-
-
-
-
-
 
         public async Task<List<ManagerApprovelDto>> GetManagerApprovel()
         {
@@ -846,9 +838,6 @@ namespace SD.Nemo.BAL.Service
 
 
         ///leave Apply
-
-
-
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
             var leave = _mapper.Map<LeaveApply>(dto);
@@ -859,6 +848,18 @@ namespace SD.Nemo.BAL.Service
             {
                 throw new Exception("Employee not found");
             }
+
+
+            var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
+
+            foreach (var rejected in rejectedLeaves)
+            {
+                if (!(leave.Enddate < rejected.Startdate || leave.Startdate > rejected.Enddate))
+                {
+                    throw new Exception("You cannot reapply for dates that were already rejected.");
+                }
+            }
+
 
             var probationEndDate = employee.DateOfJoining.Value.AddMonths(6);
 
@@ -925,7 +926,6 @@ namespace SD.Nemo.BAL.Service
 
             await _attendence.AddLeaveApply(leave);
 
-            // 🔥 Now returning request status
             return leave.RequestStatus;
         }
 
@@ -1024,9 +1024,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
         public async Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply()
         {
             var leave = await _attendence.GetAllLeaveApplications();
@@ -1034,9 +1031,6 @@ namespace SD.Nemo.BAL.Service
     
             return leavedto;
         }
-
-
-
 
 
 

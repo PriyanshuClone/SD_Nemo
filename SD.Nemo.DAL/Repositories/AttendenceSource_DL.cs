@@ -572,6 +572,15 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _context.LeaveApplys
+                .Where(x => x.EmployeeId == employeeId && x.RequestStatus == "Rejected")
+                .ToListAsync();
+        }
+
+
+
         public async Task UpdateEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
         {
             _context.EmployeeleaveDetails.Update(leaveDetail);

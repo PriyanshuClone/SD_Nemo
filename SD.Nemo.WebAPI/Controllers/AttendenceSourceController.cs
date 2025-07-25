@@ -461,6 +461,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(dto);            
         }
 
+
+
         [AllowAnonymous]
         [HttpGet("GetAllLeaveMaster")]
         public async Task<ActionResult<IEnumerable<Leavemastersdto>>> GetAllLeaveMasterAsync()
