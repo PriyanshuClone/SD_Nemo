@@ -44,6 +44,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Regularization Type Master
         Task AddRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task UpdateRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task<RegularizationTypeMaster> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster();
 
         //// Regularization attendence
