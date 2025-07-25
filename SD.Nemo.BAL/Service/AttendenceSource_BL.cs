@@ -517,29 +517,17 @@ namespace SD.Nemo.BAL.Service
 
             _mapper.Map(attendanceSetup, master);
 
-            //master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
-            //{
-            //    WeeklyOffDay = day,
-            //}).ToList();
+            master.Weeklyoffs = attendanceSetup.WeeklyOffDays.Select(day => new Weeklyoff
+            {
+                WeeklyOffDay = day,
+            }).ToList();
 
             await _attendence.UpdateAttendenceSetup(master);
         }
 
 
-        //public async Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup)
-        //{
-        //    var Master = await _attendence.GetAttendanceSetupByIdAsync(id);
-        //    if (Master == null)
-        //    {
-        //        return;
-        //    }
 
-        //    _mapper.Map(attendanceSetup, Master);
 
-        //    await _attendence.UpdateAttendenceSetup(Master);
-        //}
-
-        
 
 
 

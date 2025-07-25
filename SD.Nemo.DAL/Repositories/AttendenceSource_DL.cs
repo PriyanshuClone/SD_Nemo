@@ -299,6 +299,18 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task DeleteWeeklyOffsByAttendanceModuleId(Guid attendanceModuleId)
+        {
+            var weeklyOffs = _context.Weeklyoffs
+                                     .Where(x => x.AttendenceModuleId == attendanceModuleId);
+
+            _context.Weeklyoffs.RemoveRange(weeklyOffs);
+            await _context.SaveChangesAsync();
+        }
+
+
+
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
             var setup= await _context.AttendenceModuleSetups
