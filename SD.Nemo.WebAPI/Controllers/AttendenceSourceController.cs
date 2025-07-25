@@ -298,8 +298,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
         //RegularizationtypeMaster=====
 
         [HttpPost("AddRegularizationTypeMaster")]
@@ -313,7 +311,22 @@ namespace SD.Nemo.WebAPI.Controllers
             
         }
 
-       
+
+        [AllowAnonymous]
+        [HttpPut("UpdateRegularizationmaster")]
+        public async Task<IActionResult> UpdateRegularizationmaster(Guid id, [FromBody] RegularizationTypeMasterDto requestDto)
+        {
+            if (id != requestDto.RegularizationTypeId)
+            {
+                return BadRequest();
+            }
+            await _attendenceSource_BL.UpdateRegularizationMasterAsync(id, requestDto);
+            return Ok(requestDto);
+        }
+
+
+
+        [AllowAnonymous]
         [HttpGet("GetRegularizationTypeMaster")]
         public async Task<IActionResult> GetRegularizationTypeMaster()
         {
@@ -324,7 +337,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return Ok(regularizationTypes);
         }
-
 
 
 

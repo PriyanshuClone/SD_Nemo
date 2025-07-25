@@ -182,10 +182,12 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+
         public async Task<HolidayMaster> GetAllmasterbyid(Guid id)
         {
             return await _context.HolidayMasters.FindAsync(id);
         }
+
 
 
         public async Task<HolidayMaster> GetAttendanceSetupByIdAsync(Guid id)
@@ -229,6 +231,20 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+
+        public async Task UpdateRegularizationTypeMaster(RegularizationTypeMaster master)
+        {
+            _context.RegularizationTypeMasters.Update(master);
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task<RegularizationTypeMaster> GetARegularizationTypeMasterid(Guid id)
+        {
+            return await _context.RegularizationTypeMasters.FindAsync(id);
+        }
+
+
         public async Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster()
         {
             var master = await _context.RegularizationTypeMasters
@@ -236,6 +252,9 @@ namespace SD.Nemo.DAL.Repositories
                                        .ToListAsync();
             return master;  
         }
+
+
+
 
 
         //AttendanceRegularizationRequest

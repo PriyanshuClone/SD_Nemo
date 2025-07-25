@@ -359,6 +359,21 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddRegularizationTypeMaster(Master);
         }
 
+
+        public async Task UpdateRegularizationMasterAsync(Guid id, RegularizationTypeMasterDto Requestdto)
+        {
+            var Master = await _attendence.GetARegularizationTypeMasterid(id);
+            if (Master == null)
+            {
+                return;
+            }
+            _mapper.Map(Requestdto, Master);
+
+            await _attendence.UpdateRegularizationTypeMaster(Master);
+        }
+
+
+
         public async Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster()
         {
             var movements = await _attendence.GetRegularizationTypeMaster();
@@ -388,6 +403,8 @@ namespace SD.Nemo.BAL.Service
             var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
             await _attendence.AddRegularizationRequest(master);
         }
+
+
 
 
         //AttendenceModuleSetup
