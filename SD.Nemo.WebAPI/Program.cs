@@ -32,7 +32,7 @@ namespace SD.Nemo.WebAPI
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
@@ -279,7 +279,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddHttpClient();
 
             builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
-           // builder.Services.AddScoped<SalaryBiometricScheduler>();
+           // builder.Services.AddScoped<SalaryBiometricScheduler>();ApplyMigrationsToAllTenantsAsync
             //builder.Services.AddHangfire(config =>
             //{
             //    config.UseSqlServerStorage(builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection"));
@@ -404,8 +404,18 @@ namespace SD.Nemo.WebAPI
             });
             //end
 
+            builder.Services.AddScoped<SchemaMigrationService>();
+
             var app = builder.Build();
 
+            if (args.Length > 0 && args[0].ToLower() == "migrate")
+            {
+                using var scope = app.Services.CreateScope();
+                var migrator = scope.ServiceProvider.GetRequiredService<SchemaMigrationService>();
+                await migrator.ApplyMigrationsToAllTenantsAsync();
+                Console.WriteLine("✅ Migration completed for all schemas.");
+                return; // exit after migration
+            }
             //using (var scope = app.Services.CreateScope())
             //{
             //         var jobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
@@ -418,8 +428,8 @@ namespace SD.Nemo.WebAPI
 
             //}
 
-                // Configure the HTTP request pipeline.
-                if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
