@@ -618,6 +618,9 @@ namespace SD.Nemo.BAL.Service
         public async Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto)
         {
             var properties = typeof(LeaveSettingmasterDto).GetProperties();
+
+
+
             foreach (var property in properties)
             {
                 if (property.PropertyType == typeof(int) || property.PropertyType == typeof(double) || property.PropertyType == typeof(decimal))
@@ -638,6 +641,10 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("AccrualDay must be between 1 and 31.");
             }
             var Master = _mapper.Map<TblLeaveSettingMaster>(dto);
+            Master.CreatedDate = DateTime.UtcNow;
+            Master.ModifiedDate = DateTime.UtcNow;
+            Master.CreatedBy = "System";
+            Master.ModifiedBy = "System";
             await _attendence.AddLeaveSettingMasterAsync(Master);
         }
 
@@ -670,6 +677,7 @@ namespace SD.Nemo.BAL.Service
 
             return result;
         }
+
 
 
 
@@ -1078,7 +1086,6 @@ namespace SD.Nemo.BAL.Service
 
             return leaveDtos;
         }
-
 
 
         public async Task AddLeaveDetail(EmployeeleavedetailDto dto)
