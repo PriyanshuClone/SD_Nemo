@@ -1033,13 +1033,36 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         public async Task<List<Guid>> GetTeamMemberIdsAsync(Guid managerId)
         {
             return await _context.EmployeeBasicDetails
                 .Where(e => e.ManagerId == managerId)
                 .Select(e => e.EmployeeId)
                 .ToListAsync();
+        }
+
+
+        public async Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            var leaveDetail = await _context.EmployeeleaveDetails
+                .FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.LeavetypeId == leaveTypeId);
+
+            if (leaveDetail == null)
+                return false;
+
+            var leaveDays = (decimal)((endDate - startDate).TotalDays + 1);
+            if ((leaveDetail.TotalAvailable ?? 0) < leaveDays)
+            {
+
+                throw new InvalidOperationException("Leave apply failed: Not enough leave balance.");
+
+            }
+            leaveDetail.TotalApplied = (leaveDetail.TotalApplied ?? 0) + leaveDays;
+            leaveDetail.TotalAvailable = (leaveDetail.TotalAvailable ?? 0) - leaveDays;
+            leaveDetail.ModifiedDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+            return true;
         }
 
 

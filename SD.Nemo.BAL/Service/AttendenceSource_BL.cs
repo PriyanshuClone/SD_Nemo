@@ -842,10 +842,11 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-
-
-
         ///leave Apply
+        
+
+
+
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
             var leave = _mapper.Map<LeaveApply>(dto);
@@ -857,7 +858,6 @@ namespace SD.Nemo.BAL.Service
                 throw new Exception("Employee not found");
             }
 
-
             var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
 
             foreach (var rejected in rejectedLeaves)
@@ -867,7 +867,6 @@ namespace SD.Nemo.BAL.Service
                     throw new Exception("You cannot reapply for dates that were already rejected.");
                 }
             }
-
 
             var probationEndDate = employee.DateOfJoining.Value.AddMonths(6);
 
@@ -881,6 +880,13 @@ namespace SD.Nemo.BAL.Service
                 {
                     leave.RequestStatus = "Pending";
                 }
+            }
+
+            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeavetypeId, leave.Startdate, leave.Enddate);
+
+            if (!updated)
+            {
+                throw new Exception("Leave counts could not be updated.");
             }
 
             await _attendence.AddLeaveApply(leave);
@@ -934,7 +940,13 @@ namespace SD.Nemo.BAL.Service
 
             await _attendence.AddLeaveApply(leave);
 
+            empLeaveBalance.TotalApplied += totalLeaveDays;
+            empLeaveBalance.TotalAvailable -= totalLeaveDays;
+            empLeaveBalance.ModifiedDate = DateTime.UtcNow;
+            empLeaveBalance.ModifiedBy = "System";
+
             return leave.RequestStatus;
+
         }
 
 
@@ -1317,6 +1329,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            return await _attendence.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
+        }
 
 
     }
