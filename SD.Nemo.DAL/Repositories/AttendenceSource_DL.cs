@@ -623,6 +623,22 @@ namespace SD.Nemo.DAL.Repositories
 
             entity.RequestStatus = newValue;
             _context.LeaveApplys.Update(entity);
+            if (newValue?.ToLower() == "approved")
+            {
+                var leaveDetails = await _context.EmployeeleaveDetails
+                    .FirstOrDefaultAsync(ld => ld.EmployeeId == entity.EmployeeId && ld.LeavetypeId == entity.LeavetypeId);
+
+                if (leaveDetails != null)
+                {
+                    //decimal leaveDays = (decimal)((entity.Startdate - entity.Enddate).TotalDays + 1);
+                    decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
+
+                    leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
+                    leaveDetails.ModifiedDate = DateTime.Now;
+
+                    _context.EmployeeleaveDetails.Update(leaveDetails);
+                }
+            }
             await _context.SaveChangesAsync();
 
             return true;
