@@ -727,7 +727,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpGet("GetEmployeeLeaveDetails")]
         public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -964,6 +964,19 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+
+
+
+        [HttpPut("update-leave-count")]
+        public async Task<IActionResult> UpdateLeaveCount(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            var result = await _attendenceSource_BL.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
+
+            if (result)
+                return Ok("Leave count updated successfully.");
+            else
+                return NotFound("Leave details not found for this employee.");
         }
 
     }

@@ -148,6 +148,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeAttendance>> GetAttendanceByMonthYearAsync(string month, string year);
 
+
+        Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
     }
 }
 
