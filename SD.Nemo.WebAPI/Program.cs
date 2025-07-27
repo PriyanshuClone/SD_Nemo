@@ -412,10 +412,22 @@ namespace SD.Nemo.WebAPI
             {
                 using var scope = app.Services.CreateScope();
                 var migrator = scope.ServiceProvider.GetRequiredService<SchemaMigrationService>();
-                await migrator.ApplyMigrationsToAllTenantsAsync();
-                Console.WriteLine("✅ Migration completed for all schemas.");
-                return; // exit after migration
+
+                if (args.Length == 2)
+                {
+                    var schema = args[1];
+                    await migrator.ApplyMigrationToSingleSchemaAsync(schema);
+                    Console.WriteLine($"✅ Migration completed for schema: {schema}");
+                }
+                else
+                {
+                    await migrator.ApplyMigrationsToAllTenantsAsync();
+                    Console.WriteLine("✅ Migration completed for all schemas.");
+                }
+
+                return;
             }
+
             //using (var scope = app.Services.CreateScope())
             //{
             //         var jobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();

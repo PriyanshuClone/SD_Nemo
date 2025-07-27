@@ -33,12 +33,20 @@ namespace SD.Nemo.DAL.Data
             }
 
             // Configure MigrationsHistoryTable to be schema-aware
-            optionsBuilder.UseSqlServer(
-                optionsBuilder.Options.FindExtension<Microsoft.EntityFrameworkCore.SqlServer.Infrastructure.Internal.SqlServerOptionsExtension>()?.ConnectionString,
-                sqlOptions =>
+            var connString = optionsBuilder.Options
+            .FindExtension<Microsoft.EntityFrameworkCore.SqlServer.Infrastructure.Internal.SqlServerOptionsExtension>()
+            ?.ConnectionString;
+
+            var isDesignTime = AppDomain.CurrentDomain.FriendlyName.Contains("ef");
+
+            optionsBuilder.UseSqlServer(connString, sqlOptions =>
+            {
+                if (!isDesignTime && !string.IsNullOrWhiteSpace(__currentSchema))
                 {
                     sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", __currentSchema);
-                });
+                }
+            });
+
         }
         public DbSet<Employee> Employees { get; set; }
         public new DbSet<Role> Roles { get; set; }
@@ -174,7 +182,7 @@ namespace SD.Nemo.DAL.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
-            Console.WriteLine($"🔧 OnModelCreating: Schema = {__currentSchema}");
+                Console.WriteLine($"🔧 OnModelCreating: Schema = {__currentSchema}");
             builder.HasDefaultSchema(__currentSchema); // Apply __currentSchema dynamically
 
             // builder.Entity<HolidayMaster>()

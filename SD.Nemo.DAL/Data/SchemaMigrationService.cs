@@ -59,5 +59,27 @@ namespace SD.Nemo.DAL.Data
                 }
             }
         }
+
+        public async Task ApplyMigrationToSingleSchemaAsync(string schema)
+        {
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var tenantProvider = scope.ServiceProvider.GetRequiredService<ITenantProvider>();
+                var userProvider = scope.ServiceProvider.GetRequiredService<IUserProvider>();
+
+                tenantProvider.SetCurrentTenant(schema);
+                userProvider.SetCurrentUser("migration@system.com");
+
+                var db = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+                Console.WriteLine($"➡️ Applying migration for schema: {schema}");
+                await db.Database.MigrateAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Migration failed for schema '{schema}': {ex.Message}");
+            }
+        }
+
     }
 }

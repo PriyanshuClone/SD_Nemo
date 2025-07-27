@@ -17,6 +17,5 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(AttendenceModuleId))]
         public TblAttendenceModuleSetup AttendenceModuleSetups { get; set; }
         public string WeeklyOffDay { get; set; }
-        public string test27 { get; set; }
     }
 }
