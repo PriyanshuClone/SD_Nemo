@@ -44,6 +44,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Regularization Type Master
         Task AddRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task UpdateRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task<RegularizationTypeMaster> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster();
 
         //// Regularization attendence
@@ -54,6 +58,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
         Task AddWeeklyOffAsync(Weeklyoff weeklyOff);
 
+        Task DeleteWeeklyOffsByAttendanceModuleId(Guid attendanceModuleId);
         Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
         Task<TblAttendenceModuleSetup> GetAttendanceSetupBygIdAsync(Guid id);
         Task UpdateAttendenceSetup(TblAttendenceModuleSetup master);
@@ -92,6 +97,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
         Task AddLeaveApply(LeaveApply apply);
 
+        Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId);
 
         Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year);
 
@@ -142,6 +148,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeAttendance>> GetAttendanceByMonthYearAsync(string month, string year);
 
+
+        Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
     }
 }
 

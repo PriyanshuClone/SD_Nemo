@@ -48,6 +48,10 @@ namespace SD.Nemo.BAL.IService
 
         //RegularizationTypeMaster
         Task AddRegularizationTypeMaster(RegularizationTypeMasterDto Requestdto);
+
+        Task UpdateRegularizationMasterAsync(Guid id, RegularizationTypeMasterDto Requestdto);
+
+        Task<RegularizationTypeMasterDto> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster();
 
 
@@ -126,5 +130,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year);
         Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year);
+
+
+        Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
     }
 }

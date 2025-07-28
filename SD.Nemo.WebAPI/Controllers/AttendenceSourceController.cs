@@ -298,8 +298,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
         //RegularizationtypeMaster=====
 
         [HttpPost("AddRegularizationTypeMaster")]
@@ -313,7 +311,32 @@ namespace SD.Nemo.WebAPI.Controllers
             
         }
 
-       
+
+        [AllowAnonymous]
+        [HttpPut("UpdateRegularizationmaster")]
+        public async Task<IActionResult> UpdateRegularizationmaster(Guid id, [FromBody] RegularizationTypeMasterDto requestDto)
+        {
+            if (id != requestDto.RegularizationTypeId)
+            {
+                return BadRequest();
+            }
+            await _attendenceSource_BL.UpdateRegularizationMasterAsync(id, requestDto);
+            return Ok(requestDto);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetRegularizationTypeMasterbyid")]
+        public async Task<IActionResult> GetRegularizationTypeMasterbyid(Guid id)
+        {
+            var regularizationTypes = await _attendenceSource_BL.GetARegularizationTypeMasterid(id);
+            return Ok(regularizationTypes);
+        }
+
+
+
+        [AllowAnonymous]
         [HttpGet("GetRegularizationTypeMaster")]
         public async Task<IActionResult> GetRegularizationTypeMaster()
         {
@@ -324,7 +347,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return Ok(regularizationTypes);
         }
-
 
 
 
@@ -438,6 +460,8 @@ namespace SD.Nemo.WebAPI.Controllers
             Log.Information("Successfully created leave master with details: {@CreatedDto}", dto);
             return Ok(dto);            
         }
+
+
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveMaster")]
@@ -703,7 +727,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpGet("GetEmployeeLeaveDetails")]
         public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -940,6 +964,19 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+
+
+
+        [HttpPut("update-leave-count")]
+        public async Task<IActionResult> UpdateLeaveCount(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            var result = await _attendenceSource_BL.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
+
+            if (result)
+                return Ok("Leave count updated successfully.");
+            else
+                return NotFound("Leave details not found for this employee.");
         }
 
     }
