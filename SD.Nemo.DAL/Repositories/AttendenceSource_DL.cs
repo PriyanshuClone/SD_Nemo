@@ -634,7 +634,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
 
-                    leaveDetails.TotalAvailable = (leaveDetails.TotalAvailable ?? 0) - leaveDays;
+                    leaveDetails.TotalApplied = (leaveDetails.TotalApplied ?? 0) - leaveDays;
                     leaveDetails.ModifiedDate = DateTime.Now;
 
                     _context.EmployeeleaveDetails.Update(leaveDetails);
