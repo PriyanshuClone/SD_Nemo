@@ -1100,6 +1100,8 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
         public async Task AddLeaveDetail(EmployeeleavedetailDto dto)
         {
             var leave = new EmployeeleaveDetail
