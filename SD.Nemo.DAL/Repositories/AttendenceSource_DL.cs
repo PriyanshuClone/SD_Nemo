@@ -630,7 +630,6 @@ namespace SD.Nemo.DAL.Repositories
 
                 if (leaveDetails != null)
                 {
-                    //decimal leaveDays = (decimal)((entity.Startdate - entity.Enddate).TotalDays + 1);
                     decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
 
                     leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;

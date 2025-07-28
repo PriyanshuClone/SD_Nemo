@@ -781,10 +781,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
             if (!updated)
             {
-                return NotFound(new { message = "Loan request not found or update failed." });
+                return NotFound(new { message = "leave request not found or update failed." });
             }
 
-            return Ok(new { message = "Loan request status updated successfully." });
+            return Ok(new { message = "leave request status updated successfully." });
         }
 
 
