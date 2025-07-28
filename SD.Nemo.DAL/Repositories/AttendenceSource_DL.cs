@@ -633,6 +633,8 @@ namespace SD.Nemo.DAL.Repositories
                     decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
 
                     leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
+
+                    leaveDetails.TotalAvailable = (leaveDetails.TotalAvailable ?? 0) - leaveDays;
                     leaveDetails.ModifiedDate = DateTime.Now;
 
                     _context.EmployeeleaveDetails.Update(leaveDetails);

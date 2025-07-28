@@ -893,7 +893,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
         public async Task<string> AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId)
         {
             var leave = _mapper.Map<LeaveApply>(dto);
@@ -944,9 +943,7 @@ namespace SD.Nemo.BAL.Service
             empLeaveBalance.TotalAvailable -= totalLeaveDays;
             empLeaveBalance.ModifiedDate = DateTime.UtcNow;
             empLeaveBalance.ModifiedBy = "System";
-
             return leave.RequestStatus;
-
         }
 
 
@@ -1157,7 +1154,6 @@ namespace SD.Nemo.BAL.Service
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
-
             }).ToList();
         }
 
