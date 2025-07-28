@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -13,6 +14,7 @@ namespace SD.Nemo.DAL.Data
     {
         private readonly string _currentUserEmail;
         public  readonly string __currentSchema;
+        private readonly string _connectionString;
         public readonly ITenantProvider _tenantProvider;
         public readonly IUserProvider _userProvider;
         public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, ITenantProvider tenantProvider, IUserProvider userProvider) : base(options)
@@ -21,6 +23,29 @@ namespace SD.Nemo.DAL.Data
             _tenantProvider = tenantProvider;
             _currentUserEmail = _userProvider.GetCurrentUser();
            __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+
+        }
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                throw new InvalidOperationException("DbContext must be configured externally via DI.");
+            }
+
+            // Configure MigrationsHistoryTable to be schema-aware
+            var connString = optionsBuilder.Options
+            .FindExtension<Microsoft.EntityFrameworkCore.SqlServer.Infrastructure.Internal.SqlServerOptionsExtension>()
+            ?.ConnectionString;
+
+            var isDesignTime = AppDomain.CurrentDomain.FriendlyName.Contains("ef");
+
+            optionsBuilder.UseSqlServer(connString, sqlOptions =>
+            {
+                if (!isDesignTime && !string.IsNullOrWhiteSpace(__currentSchema))
+                {
+                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", __currentSchema);
+                }
+            });
 
         }
         public DbSet<Employee> Employees { get; set; }
@@ -157,14 +182,15 @@ namespace SD.Nemo.DAL.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+                Console.WriteLine($"🔧 OnModelCreating: Schema = {__currentSchema}");
             builder.HasDefaultSchema(__currentSchema); // Apply __currentSchema dynamically
 
-           // builder.Entity<HolidayMaster>()
-           //.Property(h => h.Date)
-           //.HasConversion(
-           //v => v.ToDateTime(TimeOnly.MinValue),
-           //v => DateOnly.FromDateTime(v)
-           //);
+            // builder.Entity<HolidayMaster>()
+            //.Property(h => h.Date)
+            //.HasConversion(
+            //v => v.ToDateTime(TimeOnly.MinValue),
+            //v => DateOnly.FromDateTime(v)
+            //);
 
 
             // Customize the ASP.NET Identity model and override the defaults if needed.

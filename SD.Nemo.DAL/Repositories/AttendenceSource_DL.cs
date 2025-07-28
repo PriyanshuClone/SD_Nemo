@@ -572,6 +572,15 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _context.LeaveApplys
+                .Where(x => x.EmployeeId == employeeId && x.RequestStatus == "Rejected")
+                .ToListAsync();
+        }
+
+
+
         public async Task UpdateEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
         {
             _context.EmployeeleaveDetails.Update(leaveDetail);
@@ -614,6 +623,21 @@ namespace SD.Nemo.DAL.Repositories
 
             entity.RequestStatus = newValue;
             _context.LeaveApplys.Update(entity);
+            if (newValue?.ToLower() == "approved")
+            {
+                var leaveDetails = await _context.EmployeeleaveDetails
+                    .FirstOrDefaultAsync(ld => ld.EmployeeId == entity.EmployeeId && ld.LeavetypeId == entity.LeavetypeId);
+
+                if (leaveDetails != null)
+                {
+                    decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
+
+                    leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
+                    leaveDetails.ModifiedDate = DateTime.Now;
+
+                    _context.EmployeeleaveDetails.Update(leaveDetails);
+                }
+            }
             await _context.SaveChangesAsync();
 
             return true;
@@ -1024,13 +1048,36 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         public async Task<List<Guid>> GetTeamMemberIdsAsync(Guid managerId)
         {
             return await _context.EmployeeBasicDetails
                 .Where(e => e.ManagerId == managerId)
                 .Select(e => e.EmployeeId)
                 .ToListAsync();
+        }
+
+
+        public async Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            var leaveDetail = await _context.EmployeeleaveDetails
+                .FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.LeavetypeId == leaveTypeId);
+
+            if (leaveDetail == null)
+                return false;
+
+            var leaveDays = (decimal)((endDate - startDate).TotalDays + 1);
+            if ((leaveDetail.TotalAvailable ?? 0) < leaveDays)
+            {
+
+                throw new InvalidOperationException("Leave apply failed: Not enough leave balance.");
+
+            }
+            leaveDetail.TotalApplied = (leaveDetail.TotalApplied ?? 0) + leaveDays;
+            leaveDetail.TotalAvailable = (leaveDetail.TotalAvailable ?? 0) - leaveDays;
+            leaveDetail.ModifiedDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+            return true;
         }
 
 

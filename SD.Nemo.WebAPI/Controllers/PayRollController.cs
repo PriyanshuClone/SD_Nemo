@@ -939,23 +939,36 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[AllowAnonymous]
+        //[HttpGet("CheckEmployee")]
+        //public async Task<IActionResult> CheckEmployee(string employeeCode)
+        //{
+
+        //    var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
+
+
+        //    if (employeeId == Guid.Empty)
+        //    {
+        //        return BadRequest("Either employee has not been defined or that has been set to inactive.");
+        //    }
+        //    return Ok(new { EmployeeId = employeeId });
+        //}
+
         [AllowAnonymous]
         [HttpGet("CheckEmployee")]
-        public async Task<IActionResult> CheckEmployee(string employeeCode)
+        public async Task<IActionResult> CheckEmployee(Guid branchId)
         {
+            var employees = await _PayRoll_BL.GetEmployeesByBranchId(branchId);
 
-            var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
-
-
-            if (employeeId == Guid.Empty)
+            if (employees == null || !employees.Any())
             {
-                return BadRequest("Either employee has not been defined or that has been set to inactive.");
+                return BadRequest("No active employees found for the given BranchId.");
             }
-            return Ok(new { EmployeeId = employeeId });
+
+            return Ok(employees); // Returns List<EmployeeBasicDetail>
         }
 
 
-       
 
 
         [AllowAnonymous]

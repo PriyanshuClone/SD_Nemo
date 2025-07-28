@@ -97,6 +97,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
         Task AddLeaveApply(LeaveApply apply);
 
+        Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId);
 
         Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year);
 
@@ -147,6 +148,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeAttendance>> GetAttendanceByMonthYearAsync(string month, string year);
 
+
+        Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
     }
 }
 

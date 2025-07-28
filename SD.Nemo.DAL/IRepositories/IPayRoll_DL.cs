@@ -202,7 +202,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> UpdateEmployeeTds(List<UpdateEmployeeTdsDto> dtos);
         //Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requests);
 
-        Task<Guid?> APIEmployeeExists(string employeeCode);
+        //Task<Guid?> APIEmployeeExists(string employeeCode);
+        Task<List<EmployeeBasicShortViewDto>> GetEmployeesByBranchId(Guid branchId);
+
         //Task<Guid?> EmployeeCTCExists(Guid employeeId);
 
 

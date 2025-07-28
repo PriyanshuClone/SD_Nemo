@@ -461,6 +461,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(dto);            
         }
 
+
+
         [AllowAnonymous]
         [HttpGet("GetAllLeaveMaster")]
         public async Task<ActionResult<IEnumerable<Leavemastersdto>>> GetAllLeaveMasterAsync()
@@ -725,7 +727,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpGet("GetEmployeeLeaveDetails")]
         public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -779,10 +781,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
             if (!updated)
             {
-                return NotFound(new { message = "Loan request not found or update failed." });
+                return NotFound(new { message = "leave request not found or update failed." });
             }
 
-            return Ok(new { message = "Loan request status updated successfully." });
+            return Ok(new { message = "leave request status updated successfully." });
         }
 
 
@@ -962,6 +964,19 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+
+
+
+        [HttpPut("update-leave-count")]
+        public async Task<IActionResult> UpdateLeaveCount(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            var result = await _attendenceSource_BL.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
+
+            if (result)
+                return Ok("Leave count updated successfully.");
+            else
+                return NotFound("Leave details not found for this employee.");
         }
 
     }

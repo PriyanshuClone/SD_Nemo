@@ -510,9 +510,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
         public async Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup)
         {
             var master = await _attendence.GetAttendanceSetupBygIdAsync(id);
@@ -534,11 +531,6 @@ namespace SD.Nemo.BAL.Service
 
             await _attendence.UpdateAttendenceSetup(master);
         }
-
-
-
-
-
 
 
         public async Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync()
@@ -581,9 +573,15 @@ namespace SD.Nemo.BAL.Service
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
             var Master = _mapper.Map<TblLeaveTypeMaster>(dto);
+
+            Master.CreatedDate = DateTime.UtcNow;
+            Master.ModifiedDate = DateTime.UtcNow;
+            Master.CreatedBy = "System";      
+            Master.ModifiedBy = "System";
             await _attendence.AddLeaveMasterAsync(Master);
-            
+ 
         }
+
 
         public async Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync()
         {
@@ -620,6 +618,9 @@ namespace SD.Nemo.BAL.Service
         public async Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto)
         {
             var properties = typeof(LeaveSettingmasterDto).GetProperties();
+
+
+
             foreach (var property in properties)
             {
                 if (property.PropertyType == typeof(int) || property.PropertyType == typeof(double) || property.PropertyType == typeof(decimal))
@@ -640,6 +641,10 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("AccrualDay must be between 1 and 31.");
             }
             var Master = _mapper.Map<TblLeaveSettingMaster>(dto);
+            Master.CreatedDate = DateTime.UtcNow;
+            Master.ModifiedDate = DateTime.UtcNow;
+            Master.CreatedBy = "System";
+            Master.ModifiedBy = "System";
             await _attendence.AddLeaveSettingMasterAsync(Master);
         }
 
@@ -672,6 +677,7 @@ namespace SD.Nemo.BAL.Service
 
             return result;
         }
+
 
 
 
@@ -729,12 +735,6 @@ namespace SD.Nemo.BAL.Service
         {
             await _attendence.DeleteLeaveSettingMaster(id);
         }
-
-
-   
-
-
-
 
 
 
@@ -842,10 +842,8 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-
-
-
         ///leave Apply
+        
 
 
 
@@ -860,6 +858,16 @@ namespace SD.Nemo.BAL.Service
                 throw new Exception("Employee not found");
             }
 
+            var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
+
+            foreach (var rejected in rejectedLeaves)
+            {
+                if (!(leave.Enddate < rejected.Startdate || leave.Startdate > rejected.Enddate))
+                {
+                    throw new Exception("You cannot reapply for dates that were already rejected.");
+                }
+            }
+
             var probationEndDate = employee.DateOfJoining.Value.AddMonths(6);
 
             if (DateTime.Today < probationEndDate)
@@ -872,6 +880,13 @@ namespace SD.Nemo.BAL.Service
                 {
                     leave.RequestStatus = "Pending";
                 }
+            }
+
+            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeavetypeId, leave.Startdate, leave.Enddate);
+
+            if (!updated)
+            {
+                throw new Exception("Leave counts could not be updated.");
             }
 
             await _attendence.AddLeaveApply(leave);
@@ -925,8 +940,13 @@ namespace SD.Nemo.BAL.Service
 
             await _attendence.AddLeaveApply(leave);
 
-            // 🔥 Now returning request status
+            empLeaveBalance.TotalApplied += totalLeaveDays;
+            empLeaveBalance.TotalAvailable -= totalLeaveDays;
+            empLeaveBalance.ModifiedDate = DateTime.UtcNow;
+            empLeaveBalance.ModifiedBy = "System";
+
             return leave.RequestStatus;
+
         }
 
 
@@ -1024,9 +1044,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
         public async Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply()
         {
             var leave = await _attendence.GetAllLeaveApplications();
@@ -1034,9 +1051,6 @@ namespace SD.Nemo.BAL.Service
     
             return leavedto;
         }
-
-
-
 
 
 
@@ -1084,6 +1098,7 @@ namespace SD.Nemo.BAL.Service
 
             return leaveDtos;
         }
+
 
 
 
@@ -1316,6 +1331,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            return await _attendence.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
+        }
 
 
     }
