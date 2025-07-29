@@ -1140,6 +1140,7 @@ namespace SD.Nemo.BAL.Service
         ////    return employeeCtcResponseDto;
         ////}
 
+
         public async Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
         {
             _logger.LogInformation("Entering CreateMultipleEmployeeCtc in Business Layer with data: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
@@ -1433,9 +1434,21 @@ namespace SD.Nemo.BAL.Service
         //    return employeeId;
         //}
 
-        public async Task<List<EmployeeBasicShortViewDto>> GetEmployeesByBranchId(Guid branchId)
+        //public async Task<List<EmployeeBasicShortViewDto>> GetEmployeesByBranchId(Guid branchId)
+        //{
+        //    return await _PayRoll_DL.GetEmployeesByBranchId(branchId);
+        //}
+
+        public async Task<List<string>> CheckEmployeesExistenceAsync(List<string> employeeCodes)
         {
-            return await _PayRoll_DL.GetEmployeesByBranchId(branchId);
+            var existingCodes = await _PayRoll_DL.GetExistingEmployeeCodesAsync(employeeCodes);
+
+            // Return only codes that are not in the DB
+            var notMatched = employeeCodes
+                .Where(code => !existingCodes.Contains(code, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            return notMatched;
         }
 
 

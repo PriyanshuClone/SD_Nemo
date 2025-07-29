@@ -954,19 +954,49 @@ namespace SD.Nemo.WebAPI.Controllers
         //    return Ok(new { EmployeeId = employeeId });
         //}
 
-        [AllowAnonymous]
-        [HttpGet("CheckEmployee")]
-        public async Task<IActionResult> CheckEmployee(Guid branchId)
-        {
-            var employees = await _PayRoll_BL.GetEmployeesByBranchId(branchId);
+        //[AllowAnonymous]
+        //[HttpGet("CheckEmployee")]
+        //public async Task<IActionResult> CheckEmployee(Guid branchId)
+        //{
+        //    var employees = await _PayRoll_BL.GetEmployeesByBranchId(branchId);
 
-            if (employees == null || !employees.Any())
+        //    if (employees == null || !employees.Any())
+        //    {
+        //        return BadRequest("No active employees found for the given BranchId.");
+        //    }
+
+        //    return Ok(employees); // Returns List<EmployeeBasicDetail>
+        //}
+
+
+        [AllowAnonymous]
+        [HttpPost("CheckEmployeesBulk")]
+        public async Task<IActionResult> CheckEmployeesBulk([FromBody] EmployeeBasicShortViewDto request)
+        {
+            if (request?.EmployeeCodes == null || !request.EmployeeCodes.Any())
             {
-                return BadRequest("No active employees found for the given BranchId.");
+                return BadRequest("No employee codes provided.");
             }
 
-            return Ok(employees); // Returns List<EmployeeBasicDetail>
+            var notMatchedCodes = await _PayRoll_BL.CheckEmployeesExistenceAsync(request.EmployeeCodes);
+
+            if (notMatchedCodes.Any())
+            {
+                return Ok(new
+                {
+                    Status = false,
+                    Message = "Some employee codes do not exist or are inactive.",
+                    NotMatchedEmployeeCodes = notMatchedCodes
+                });
+            }
+
+            return Ok(new
+            {
+                Status = true,
+                Message = "All employee codes are valid and active."
+            });
         }
+
 
 
 
