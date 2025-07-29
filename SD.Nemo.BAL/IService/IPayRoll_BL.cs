@@ -192,7 +192,8 @@ namespace SD.Nemo.BAL.IService
         //Task<List<UpdateEmployeeTdsDto>> UpdateEmployeeTdsAsync(List<UpdateEmployeeTdsDto> requestList);
 
         // Task<Guid?> APIEmployeeExists(string employeeCode);
-        Task<List<EmployeeBasicShortViewDto>> GetEmployeesByBranchId(Guid branchId);
+        //Task<List<EmployeeBasicShortViewDto>> GetEmployeesByBranchId(Guid branchId);
+        Task<List<string>> CheckEmployeesExistenceAsync(List<string> employeeCodes);
 
         //Task<EmployeeCtcRequestDto> EmployeeCTCExists(Guid employeeId);
 
