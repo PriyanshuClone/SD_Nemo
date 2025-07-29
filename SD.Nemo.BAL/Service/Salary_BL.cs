@@ -486,83 +486,90 @@ namespace SD.Nemo.BAL.Service
         //    Log.Information("Exiting CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
         //    return salaryResponse;
         //}
-
-
         public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
         {
-            Log.Information("Entering CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
-
             var salaryResponse = new SalaryResponse
             {
                 Errors = new List<string>(),
                 IsSuccessSalaryResponse = true
             };
 
-            foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
+            using var transaction = await _Salary_DL.BeginTransactionAsync();
+
+            try
             {
-                try
+                var allSalaries = new List<Salary>();
+                var allSalaryDetails = new List<SalaryDetail>();
+                var allEmployeeLoanRecoveries = new List<EmployeeLoanRecovery>();
+                var allSalaryLoanRecoveries = new List<SalaryLoanRecovery>();
+
+                foreach (var data in obj_SalaryBulkDto.SalarySecondDtos)
                 {
-                    var guidEmployeeId = data.EmployeeId;
+                    var employeeId = data.EmployeeId ?? Guid.Empty;
                     var month = data.Month;
                     var year = data.SalaryYear;
 
-                    Log.Information("Processing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", guidEmployeeId, month, year);
-
-                    // Step 1: Delete existing salary and revert loan updates
-                    var existingSalary = await _Salary_DL.SalaryByEmployeeIdandMonth(guidEmployeeId, month, year);
+                    var existingSalary = await _Salary_DL.SalaryByEmployeeIdandMonth(employeeId, month, year);
                     if (existingSalary != null)
-                    {
-                        await HandleSalaryDeletion(existingSalary, guidEmployeeId ?? Guid.Empty, month, year);
-                    }
+                        await HandleSalaryDeletion(existingSalary, employeeId, month, year);
 
-                    // Step 2: Create new salary records
                     var salary = _mapper.Map<Salary>(data);
-                    Log.Information("Creating Salary record: {@Salary}", salary);
+                    allSalaries.Add(salary);
 
-                    var createdSalary = await _Salary_DL.CreateBulkSalary(salary);
-                    if (createdSalary == null)
+                    var details = data.SalaryDetailDtos.Select(dto => {
+                        var detail = _mapper.Map<SalaryDetail>(dto);
+                        detail.SalaryID = salary.SalaryID;
+                        return detail;
+                    }).ToList();
+                    allSalaryDetails.AddRange(details);
+
+                    foreach (var loanRecoveryDto in data.SalaryLoanRecoveryDtos)
                     {
-                        throw new Exception($"Failed to create Salary for Employee ID: {guidEmployeeId}");
+                        var loanDetails = await _Salary_DL.LoanPaymentAndDueList(employeeId, loanRecoveryDto.EmployeeLoanRecoveryDto.EmployeeLoanDueId);
+                        if (loanDetails == null) continue;
+
+                        foreach (var due in loanDetails.EmployeeLoanDues)
+                        {
+                            if (loanDetails.Balance > 0 && due.InstallmentAmountDue > 0 &&
+                                due.DueDate?.ToString("MMMM") == month && due.DueDate?.ToString("yyyy") == year)
+                            {
+                                var recovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
+                                recovery.EmployeeLoanDueId = due.EmployeeLoanDueId;
+
+                                var newBalance = loanDetails.Balance - recovery.AmountRecovered;
+                                await _Salary_DL.UpdateLoanColumns(loanDetails.EmployeeLoanPaymentId, due.EmployeeLoanDueId, newBalance ?? 0, recovery.Remarks);
+
+                                allEmployeeLoanRecoveries.Add(recovery);
+
+                                var salaryLoanRecovery = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
+                                salaryLoanRecovery.EmployeeLoanRecoveryId = recovery.EmployeeLoanRecoveryId;
+                                salaryLoanRecovery.SalaryID = salary.SalaryID;
+                                allSalaryLoanRecoveries.Add(salaryLoanRecovery);
+                            }
+                        }
                     }
-
-                    // Step 3: Handle SalaryDetails
-                    foreach (var salaryDetailDto in data.SalaryDetailDtos)
-                    {
-                        var salaryDetail = _mapper.Map<SalaryDetail>(salaryDetailDto);
-                        salaryDetail.SalaryID = createdSalary.SalaryID;
-
-                        var resultSalaryDetail = await _Salary_DL.CreateSalaryDetail(salaryDetail);
-                        Log.Information("Created SalaryDetail for SalaryID: {SalaryID}", createdSalary.SalaryID);
-                    }
-
-                    // Step 4: Handle Loan Dues and Recovery
-                    await HandleLoanDuesAndRecovery(data, guidEmployeeId ?? Guid.Empty, createdSalary.SalaryID);
                 }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error processing Salary for Employee");
-                    var errorList = salaryResponse.Errors?.ToList() ?? new List<string>();
-                    errorList.Add($"Failed to process salary for EmployeeID: {data.EmployeeId}. Exception: {ex.Message}");
-                    salaryResponse.Errors = errorList; // Reassign the modified list
-                    salaryResponse.IsSuccessSalaryResponse = false;
-                    //Log.Error(ex, "Error processing Salary for Employee ID: {EmployeeId}", data.EmployeeId);
-                    //salaryResponse.Errors.Add($"Failed to process salary for Employee ID: {data.EmployeeId}");
-                    //salaryResponse.IsSuccessSalaryResponse = false;
-                }
+
+                await _Salary_DL.SaveSalaryBulk(allSalaries, allSalaryDetails, allEmployeeLoanRecoveries, allSalaryLoanRecoveries);
+                await _Salary_DL.CommitTransactionAsync();
+            }
+            catch (Exception ex)
+            {
+                await _Salary_DL.RollbackTransactionAsync();
+                salaryResponse.IsSuccessSalaryResponse = false;
+                salaryResponse.Errors.Add(("Bulk salary creation failed. " + ex.Message) as string);
             }
 
-            Log.Information("Exiting CreateBulkSalary in Business Layer with data: {@CreateBulkSalary}", obj_SalaryBulkDto);
             return salaryResponse;
         }
 
-        private async Task HandleSalaryDeletion(Salary existingSalary, Guid employeeId, string month, string year)
+
+
+        public async Task HandleSalaryDeletion(Salary existingSalary, Guid employeeId, string month, string year)
         {
-
-
-           
             await _Salary_DL.DeleteSalary(existingSalary.SalaryID);
             Log.Information("Deleted existing Salary and related records for SalaryID: {SalaryID}", existingSalary.SalaryID);
-            // Delete SalaryLoanRecoveries and revert Loan Payments/Dues
+
             foreach (var recovery in existingSalary.SalaryLoanRecoveries)
             {
                 Log.Information("Deleting existing Salary for Employee ID: {EmployeeId}, Month: {Month}, Year: {Year}", employeeId, month, year);
@@ -583,15 +590,12 @@ namespace SD.Nemo.BAL.Service
                         {
                             var LoanStatus = "Open";
                             await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
-
                         }
                     }
                 }
 
                 await _Salary_DL.DeleteEmployeeLoanRecoverySalary(recovery.EmployeeLoanRecoveryId);
             }
-
-           
         }
 
         private async Task HandleLoanDuesAndRecovery(SalarySecondDto data, Guid employeeId, Guid salaryId)
