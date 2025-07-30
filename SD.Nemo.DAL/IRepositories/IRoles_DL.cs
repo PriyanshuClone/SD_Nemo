@@ -12,7 +12,9 @@ namespace SD.Nemo.DAL.IRepositories
     {
         Task<Role> CreateRole(Role role);
 
-        List<Role> RoleList();
+        //List<Role> RoleList();
+
+        List<Role> RoleList(Guid? companyBranchId = null);
 
         Task<Role> RoleById(Guid RoleById);
 

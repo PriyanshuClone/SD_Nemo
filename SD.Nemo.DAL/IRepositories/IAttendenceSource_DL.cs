@@ -23,13 +23,13 @@ namespace SD.Nemo.DAL.IRepositories
         Task CreateMovementAsync(EmployeeMovement movement);
 
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
-        Task<List<EmployeeMovement>> GetAllMovementsAsync();
+        Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
         Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate);
 
 
         //Employee Daily Summary
-        Task<List<EmployeeMovement>> EmployeeDailySummary();
+        Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null);
 
         //Get manager by id
         Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
@@ -38,7 +38,7 @@ namespace SD.Nemo.DAL.IRepositories
         //Holiday Master
         Task AddholidayMaster(HolidayMaster master);
         Task<HolidayMaster> GetAllmasterbyid(Guid id);
-        Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync();
+        Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null);
         Task UpdateHolidayMasterAsync(HolidayMaster master);
         Task DeleteholidayMaster(Guid id);
 

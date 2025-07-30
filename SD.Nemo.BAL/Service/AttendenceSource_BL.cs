@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
@@ -127,9 +128,9 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
         }
 
-        public async Task<List<EmployeeMovementDto>> GetAllMovementsAsync()
+        public async Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null)
         {
-            var movements = await _attendence.GetAllMovementsAsync();
+            var movements = await _attendence.GetAllMovementsAsync(companyBranchId);
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
         }
 
@@ -183,11 +184,11 @@ namespace SD.Nemo.BAL.Service
         }
 
         //Employee Daily Summary-----------------------------------------
-        public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary()
+        public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
             try
             {
-                var movements = await _attendence.EmployeeDailySummary();
+                var movements = await _attendence.EmployeeDailySummary(companyBranchId);
 
                 if (movements == null || !movements.Any())
                 {
@@ -294,9 +295,9 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<HolidayMasterResponseDto>(attendence);
         }
 
-        public async Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync()
+        public async Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null)
         {
-            var Master = await _attendence.GetAlHolidayMAsterAsync();
+            var Master = await _attendence.GetAlHolidayMAsterAsync(companyBranchId);
 
             var holidayGroups = Master
                 .GroupBy(h => h.HolidayType)
@@ -716,8 +717,6 @@ namespace SD.Nemo.BAL.Service
 
             return result;
         }
-
-
 
 
 

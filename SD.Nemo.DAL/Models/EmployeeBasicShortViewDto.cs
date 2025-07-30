@@ -8,8 +8,10 @@ namespace SD.Nemo.DAL.Models
 {
     public class EmployeeBasicShortViewDto
     {
-        public Guid EmployeeId { get; set; }
-        public string EmployeeCode { get; set; }
-        public string EmployeeFirstName { get; set; }
+        public List<string> EmployeeCodes { get; set; }
+
+        //public Guid EmployeeId { get; set; }
+        //public string EmployeeCode { get; set; }
+        //public string EmployeeFirstName { get; set; }
     }
 }

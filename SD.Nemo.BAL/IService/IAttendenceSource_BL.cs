@@ -26,14 +26,14 @@ namespace SD.Nemo.BAL.IService
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);
-        Task<List<EmployeeMovementDto>> GetAllMovementsAsync();
+        Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
 
         //EmployeeMovement Register
         Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate);
 
         // Employee Daily Summary
-        Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();
+        Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null);
 
         //getmanangerbyid
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
@@ -41,7 +41,7 @@ namespace SD.Nemo.BAL.IService
         // holiday Master
         Task AddholidayMaster(HolidayMasterDto masterDto);
         Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id);
-        Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync();
+        Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null);
         //Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();
         Task UpdateHolidayMasterAsync(Guid id, HolidayMasterDto holidatmasterdto);
         Task DeleteholidayMaster(Guid id);
