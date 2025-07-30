@@ -15,6 +15,8 @@ using System.Text;
 using System.Threading.Tasks;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Http;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -22,8 +24,10 @@ namespace SD.Nemo.DAL.Repositories
     {
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private IDbContextTransaction _transaction;
-        public Salary_DL(SD_NemoDbContext SD_NemoDbContext)
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public Salary_DL(SD_NemoDbContext SD_NemoDbContext, IHttpContextAccessor httpContextAccessor)
         {
+            _httpContextAccessor = httpContextAccessor;
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
@@ -1109,6 +1113,42 @@ namespace SD.Nemo.DAL.Repositories
                 salaries.Count, salaryDetails.Count, employeeLoanRecoveries.Count, salaryLoanRecoveries.Count);
 
             var bulkConfig = new BulkConfig { PreserveInsertOrder = true, SetOutputIdentity = true };
+
+            var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirst("userId")?.Value; // Or pass as method parameter
+            var now = DateTime.UtcNow;
+
+            foreach (var salary in salaries)
+            {
+                salary.CreatedBy = currentUserId;
+                salary.CreatedDate = now;
+                salary.ModifiedBy = currentUserId;
+                salary.ModifiedDate = now;
+                // Set other defaults if needed
+            }
+
+            foreach (var detail in salaryDetails)
+            {
+                detail.CreatedBy = currentUserId;
+                detail.CreatedDate = now;
+                detail.ModifiedBy = currentUserId;
+                detail.ModifiedDate = now;
+            }
+
+            foreach (var loanRecovery in employeeLoanRecoveries)
+            {
+                loanRecovery.CreatedBy = currentUserId;
+                loanRecovery.CreatedDate = now;
+                loanRecovery.ModifiedBy = currentUserId;
+                loanRecovery.ModifiedDate = now;
+            }
+
+            foreach (var salaryLoanRecovery in salaryLoanRecoveries)
+            {
+                salaryLoanRecovery.CreatedBy = currentUserId;
+                salaryLoanRecovery.CreatedDate = now;
+                salaryLoanRecovery.ModifiedBy = currentUserId;
+                salaryLoanRecovery.ModifiedDate = now;
+            }
 
             await _SD_NemoDbContext.BulkInsertAsync(salaries, bulkConfig);
             await _SD_NemoDbContext.BulkInsertAsync(salaryDetails, bulkConfig);
