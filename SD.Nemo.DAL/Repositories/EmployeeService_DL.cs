@@ -29,6 +29,43 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return tblEmployeeBasicDetail;
         }
+
+
+
+        public async Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync()
+        {
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(x => x.EmployeeBankDetails)
+                .Include(x => x.EmployeeStatutoryIdentityNo)
+                .ToListAsync();
+
+            var result = employees.Select(employee => new EmployeeSelectResponseDto
+            {
+                EmployeeId = employee.EmployeeId,
+                EmployeeBankDetails = employee.EmployeeBankDetails?.Select(b => new EmployeeBankDetailDtos
+                {
+                    AccountNumber = b.AccountNumber,
+                    Ifsccode = b.Ifsccode,
+                    AccountHolderName = b.AccountHolderName,
+                    BranchName = b.BranchName
+                }).ToList(),
+
+                EmployeeStatutoryIdentityNos = employee.EmployeeStatutoryIdentityNo?.Select(s => new EmployeeStatutoryIdentityNoDtos
+                {
+                    EmployeePanno = s.EmployeePanno,
+                    EmployeePfno = s.EmployeePfno,
+                    EmployeeUanno = s.EmployeeUanno,
+                    EmployeeEsino = s.EmployeeEsino
+                }).ToList()
+            }).ToList();
+
+            return result;
+        }
+
+
+
+
+
         //EmployeePersonal common..............x....................x.....................x.................x......................................x.......................x.............x
 
         public async Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail)

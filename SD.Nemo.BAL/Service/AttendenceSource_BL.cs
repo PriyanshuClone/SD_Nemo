@@ -720,8 +720,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
         public async Task UpdateLeaveSettingMasterAsync(Guid id, LeaveSettingmasterDto dto)
         {
             var Master = await _attendence.GetAllLeaveSettingMasterbyid(id);
