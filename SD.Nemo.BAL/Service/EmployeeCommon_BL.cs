@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -96,6 +97,37 @@ namespace SD.Nemo.BAL.Service
                 var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
                 var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
 
+                if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
+                {
+                    var bankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+
+                    foreach (var bankDetail in bankDetails)
+                    {
+                        bankDetail.CreatedBy = "Admin";
+                        bankDetail.CreatedDate = DateTime.UtcNow;
+                        bankDetail.ModifiedBy = "System";
+                        bankDetail.ModifiedDate = DateTime.UtcNow;
+                    }
+
+                    employeeBasicDetail.EmployeeBankDetails = bankDetails;
+                }
+
+                if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeStatutoryIdentityNo = statutoryList;
+                }
+
+
                 var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
                 employeePersonalDetail.EmployeeId = results.EmployeeId;
                 var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
@@ -105,6 +137,12 @@ namespace SD.Nemo.BAL.Service
             }
 
             return createdEmployees;
+        }
+
+
+        public async Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync()
+        {
+            return await _EmployeeService_DL.GetAllEmployeeBankAndStatutoryAsync();
         }
 
 
