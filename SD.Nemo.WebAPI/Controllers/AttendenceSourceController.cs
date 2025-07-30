@@ -159,9 +159,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("GetAllMovements")]
         
-        public async Task<ActionResult<IEnumerable<EmployeeMovementDto>>> GetAllMovementsAsync()
+        public async Task<ActionResult<IEnumerable<EmployeeMovementDto>>> GetAllMovementsAsync(Guid? companyBranchId = null)
         {
-            var movements = await _attendenceSource_BL.GetAllMovementsAsync();
+            var movements = await _attendenceSource_BL.GetAllMovementsAsync(companyBranchId);
             if (movements == null || !movements.Any())
             {
                 throw new KeyNotFoundException("No  records found.");
@@ -206,14 +206,13 @@ namespace SD.Nemo.WebAPI.Controllers
         //EmployeeDaily Summary
         [AllowAnonymous]
         [HttpGet("GetEmployeeMovementSummary")]
-        public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary()
+        public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
            
-                var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementSummary();
+                var employeeMovements = await _attendenceSource_BL.GetEmployeeMovementSummary(companyBranchId);
 
                 if (employeeMovements == null || !employeeMovements.Any())
                 {
-                    //return NotFound("No employee movement records found.");
                     throw new KeyNotFoundException("No employee movement records found.");
                 }
 
@@ -253,9 +252,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAllHolidayMaster")]
-        public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster()
+        public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster(Guid? companyBranchId = null)
         {
-            var master = await _attendenceSource_BL.GetAlHolidayMAsterAsync();
+            var master = await _attendenceSource_BL.GetAlHolidayMAsterAsync(companyBranchId);
             if (master == null || !master.Any())
             {
                 //return NotFound("No employee movement records found.");
@@ -781,10 +780,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
             if (!updated)
             {
-                return NotFound(new { message = "Loan request not found or update failed." });
+                return NotFound(new { message = "leave request not found or update failed." });
             }
 
-            return Ok(new { message = "Loan request status updated successfully." });
+            return Ok(new { message = "leave request status updated successfully." });
         }
 
 

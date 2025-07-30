@@ -39,11 +39,26 @@ namespace SD.Nemo.DAL.Repositories
             return role;
         }
 
-        public List<Role> RoleList()
+        //public List<Role> RoleList()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.Roles.ToList();
+        //}
+
+        public List<Role> RoleList(Guid? companyBranchId = null)
         {
-            var result = _SD_NemoDbContext;
-            return result.Roles.ToList();
+            var roles = _SD_NemoDbContext.Roles
+                .Where(role =>
+                    companyBranchId == null ||
+                    role.EmployeeRoles.Any(er =>
+                        er.Employee.EmployeeContactDetailes.Any(cd =>
+                            cd.EmployeeBasicDetail.CompanyBranchId == companyBranchId)))
+                .ToList();
+
+            return roles;
         }
+
+
 
         public async Task<Role> RoleById(Guid RoleById)
         {

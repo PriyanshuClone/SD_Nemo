@@ -37,9 +37,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("RoleList")]
-        public List<RolesRequestDto> RoleList()
+        public List<RolesRequestDto> RoleList(Guid? companyBranchId = null)
         {
-            return _roles_BL.RoleList();
+            return _roles_BL.RoleList(companyBranchId);
         }
 
         [HttpGet("RoleById")]
@@ -53,6 +53,8 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (roleById);
         }
+
+
 
 
         [HttpPut("RoleUpdate")]

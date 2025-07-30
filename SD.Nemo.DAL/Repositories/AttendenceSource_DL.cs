@@ -95,9 +95,6 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-   
-
-
 
 
         public async Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -108,13 +105,16 @@ namespace SD.Nemo.DAL.Repositories
                                  .ToListAsync();
         }
 
-        public async Task<List<EmployeeMovement>> GetAllMovementsAsync()
+        public async Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null)
         {
             return await _context.EmployeeMovements
                                         .Include(em => em.EmployeeBasicDetails)
                                         .Include(em => em.AttendanceSources)
+                                          .Where(em =>
+                                             companyBranchId == null ||
+                                             em.EmployeeBasicDetails.CompanyBranchId == companyBranchId)
                                         .ToListAsync();
-        }
+                                         }
 
 
         public async Task<List<EmployeeMovement>> GetAllMovementsAsyncc()
@@ -124,11 +124,7 @@ namespace SD.Nemo.DAL.Repositories
                                         .ToListAsync();
         }
 
-
-
-
         //Employee movement Register
-
         public async Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate)
         {
             var startTimestamp = new DateTimeOffset(startDate).ToUnixTimeSeconds();
@@ -143,12 +139,15 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //Employee Daily Summary
-        public async Task<List<EmployeeMovement>> EmployeeDailySummary()
+        public async Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null)
         {
             var Employee = await _context.EmployeeMovements
                                        .Include(em => em.EmployeeBasicDetails)
                                        .ThenInclude(M => M.Manager)
                                        .Include(em => em.AttendanceSources)
+                                       .Where(em =>
+                                             companyBranchId == null ||
+                                             em.EmployeeBasicDetails.CompanyBranchId == companyBranchId)
                                        .ToListAsync();
             return Employee;
         }
@@ -163,18 +162,6 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(em => em.EmployeeBasicDetails.ManagerId == managerId) 
                 .ToListAsync();
         }
-
-
-
-        //public async Task<List<EmployeeBasicDetail>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
-        //{
-        //    return await _context.EmployeeBasicDetails
-        //        .Where(e => e.ManagerId == managerId)
-        //        .Include(e => e.Manager)
-        //        .Include( m=> m.EmployeeMovements)
-        //        .ToListAsync();
-        //}
-
         //////// Holiday Master  
         public async Task AddholidayMaster(HolidayMaster master)
         {
@@ -198,10 +185,11 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-        public async Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync()
+        public async Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null)
         {
             var data = await _context.HolidayMasters
                    .Include(em => em.CompanyBranch)
+                           .Where(h => companyBranchId == null || h.CompanyBranchId == companyBranchId)
                 .ToListAsync();
             return data;
         }
@@ -630,10 +618,11 @@ namespace SD.Nemo.DAL.Repositories
 
                 if (leaveDetails != null)
                 {
-                    //decimal leaveDays = (decimal)((entity.Startdate - entity.Enddate).TotalDays + 1);
                     decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
 
                     leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
+
+                    leaveDetails.TotalApplied = (leaveDetails.TotalApplied ?? 0) - leaveDays;
                     leaveDetails.ModifiedDate = DateTime.Now;
 
                     _context.EmployeeleaveDetails.Update(leaveDetails);
@@ -935,6 +924,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         public async Task<List<EmployeeAttendance>> GetEmployeeMonthlyAttendanceListAsync(Guid employeeId, string month, string year)
         {
             var attendanceData = await _context.EmployeeAttendances
@@ -943,9 +933,6 @@ namespace SD.Nemo.DAL.Repositories
                    .ToListAsync();
             return attendanceData;
         }
-
-
-
 
 
         public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
