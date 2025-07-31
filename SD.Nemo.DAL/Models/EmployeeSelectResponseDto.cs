@@ -21,10 +21,17 @@ namespace SD.Nemo.DAL.Models
             public string AccountNumber { get; set; }
             public string Ifsccode { get; set; }
             public string AccountHolderName { get; set; }
-            public string BranchName { get; set; }
-        }
+            public string BranchName { get; set; } = null!;
+            public string? BranchAddress { get; set; }
+            public string? Bank { get; set; }
+           public string AccountType { get; set; } = null!;
+           public string? MicrCode { get; set; }
+          public string? IBANNumber { get; set; }
 
-        public class EmployeeStatutoryIdentityNoDtos
+
+    }
+
+    public class EmployeeStatutoryIdentityNoDtos
         {
             public string EmployeePanno { get; set; }
             public string EmployeePfno { get; set; }
