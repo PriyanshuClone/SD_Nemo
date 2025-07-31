@@ -101,29 +101,12 @@ namespace SD.Nemo.BAL.Service
                 {
                     var bankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
 
-                    foreach (var bankDetail in bankDetails)
-                    {
-                        bankDetail.CreatedBy = "Admin";
-                        bankDetail.CreatedDate = DateTime.UtcNow;
-                        bankDetail.ModifiedBy = "System";
-                        bankDetail.ModifiedDate = DateTime.UtcNow;
-                    }
-
                     employeeBasicDetail.EmployeeBankDetails = bankDetails;
                 }
 
                 if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
                 {
                     var statutoryList = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
-
-                    foreach (var s in statutoryList)
-                    {
-                        s.CreatedBy = "Admin";
-                        s.CreatedDate = DateTime.UtcNow;
-                        s.ModifiedDate = DateTime.UtcNow;
-                        s.ModifiedBy = "System";
-                    }
-
                     employeeBasicDetail.EmployeeStatutoryIdentityNo = statutoryList;
                 }
 
