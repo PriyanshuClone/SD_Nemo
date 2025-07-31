@@ -88,6 +88,13 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeColumns")]
+        public async Task<IActionResult> GetEmployeeColumns()
+        {
+            var columnNames = await _EmployeeCommon_BL.GetEmployeeColumnNamesAsync();
+            return Ok(columnNames);
+        }
 
 
 

@@ -146,6 +146,13 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<string>> GetEmployeeColumnNamesAsync()
+        {
+            return await _EmployeeService_DL.GetAllEmployeeColumnNamesAsync();
+        }
+
+
+
 
 
 

@@ -63,6 +63,24 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<string>> GetAllEmployeeColumnNamesAsync()
+        {
+            var columns = new List<string>
+         {
+        nameof(EmployeeBankDetailDtos.AccountNumber),
+        nameof(EmployeeBankDetailDtos.Ifsccode),
+        nameof(EmployeeBankDetailDtos.AccountHolderName),
+        nameof(EmployeeBankDetailDtos.BranchName),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeePanno),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeePfno),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeeUanno),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeeEsino)
+        };
+
+            return columns;
+        }
+
+
 
 
 
