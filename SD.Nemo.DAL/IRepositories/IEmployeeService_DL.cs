@@ -19,6 +19,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList();
 
+        Task<List<string>> GetAllEmployeeColumnNamesAsync();
+
 
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 

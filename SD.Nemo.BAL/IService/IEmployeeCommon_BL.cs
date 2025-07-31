@@ -23,6 +23,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
 
-
+        Task<List<string>> GetEmployeeColumnNamesAsync();
     }
 }
