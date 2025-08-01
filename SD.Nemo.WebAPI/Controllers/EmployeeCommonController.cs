@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -62,7 +63,7 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
-
+        [AllowAnonymous]
         [HttpPost("PostEmployeeBulkInsertion")]
         public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] List<EmployeeCommonDto> employeeList)
         {
@@ -76,6 +77,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeeBankAndStatutory")]
+        public async Task<IActionResult> GetAllEmployeeBankAndStatutoryAsync()
+        {
+            var result = await _EmployeeCommon_BL.GetAllEmployeeBankAndStatutoryAsync();
+            if (result == null || !result.Any())
+                return NotFound("No employee data found.");
+
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeColumns")]
+        public async Task<IActionResult> GetEmployeeColumns()
+        {
+            var columnNames = await _EmployeeCommon_BL.GetEmployeeColumnNamesAsync();
+            return Ok(columnNames);
+        }
 
 
 

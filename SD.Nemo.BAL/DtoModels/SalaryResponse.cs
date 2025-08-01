@@ -9,6 +9,6 @@ namespace SD.Nemo.BAL.DtoModels
     public class SalaryResponse
     {
         public bool IsSuccessSalaryResponse { get; set; }
-        public IEnumerable<string>? Errors { get; set; }
+        public List<string> Errors { get; set; } = new List<string>();
     }
 }
