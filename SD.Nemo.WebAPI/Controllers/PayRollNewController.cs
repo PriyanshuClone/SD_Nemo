@@ -84,7 +84,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpGet("PayHeadCommanById")]
         [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
         public async  Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)

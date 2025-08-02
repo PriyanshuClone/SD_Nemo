@@ -32,5 +32,8 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? ArrearDays { get; set; }
         public decimal? TotalDaysPayable { get; set; }
         public int Statu { get; set; }
+
+
     }
+    
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Org.BouncyCastle.Asn1.Mozilla;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -6,6 +7,7 @@ using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
+using EFCore.BulkExtensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,14 +15,19 @@ using System.Text;
 using System.Threading.Tasks;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Http;
 
 namespace SD.Nemo.DAL.Repositories
 {
     public class Salary_DL : ISalary_DL
     {
         private readonly SD_NemoDbContext _SD_NemoDbContext;
-        public Salary_DL(SD_NemoDbContext SD_NemoDbContext)
+        private IDbContextTransaction _transaction;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public Salary_DL(SD_NemoDbContext SD_NemoDbContext, IHttpContextAccessor httpContextAccessor)
         {
+            _httpContextAccessor = httpContextAccessor;
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
@@ -335,19 +342,25 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            _transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            return _transaction;
+        }
+
+        public async Task CommitTransactionAsync() => await _transaction?.CommitAsync();
+        public async Task RollbackTransactionAsync() => await _transaction?.RollbackAsync();
         public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month , string Year)
         {
             Log.Information("Entering SalaryByEmployeeIdandMonth  in DAl from the database.");
-            var Salarydto = await _SD_NemoDbContext.Salaries
-                 .AsNoTracking() // Apply AsNoTracking here
-                 .Include(B => B.EmployeeBankDetail)
-                 .Include(A => A.EmployeeAttendance)
-                .Include(Sd => Sd.SalaryDetails)
-                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(el =>el.EmployeeLoanRecovery)
-                .FirstOrDefaultAsync(T => T.EmployeeId == guidEmployeeId && T.Month == month && T.SalaryYear == Year);
+            return await _SD_NemoDbContext.Salaries
+            .AsNoTracking()
+            .Include(s => s.SalaryLoanRecoveries)
+                .ThenInclude(sl => sl.EmployeeLoanRecovery)
+            .Where(s => s.EmployeeId == guidEmployeeId && s.Month == month && s.SalaryYear == Year)
+            .FirstOrDefaultAsync();
             Log.Information("Successfully retrieved salary data for EmployeeId: {EmployeeId} and Month: {Month}.", guidEmployeeId, month);
             Log.Information("Exiting SalaryByEmployeeIdandMonth in DAL");
-            return Salarydto;
         }
 
 
@@ -1041,7 +1054,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-       
+
 
 
         public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid EmployeeLoanDueId)
@@ -1049,21 +1062,17 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Entering LoanPaymentAndDueList in DAL to fetch data from the database.");
 
             var employeeLoanDue = await _SD_NemoDbContext.EmployeeLoanPayments
-                .AsNoTracking()  // Ensures fresh data is fetched every time
-                .Include(eb => eb.EmployeeBasicDetail)
-                .Include(l => l.Loan)
-                .Include(e => e.EmployeeLoanDues) // Include all dues first
-                .Where(x => x.EmployeeId == EmployeeID && x.EmployeeLoanDues.Any(due => due.EmployeeLoanDueId == EmployeeLoanDueId)) // Filter LoanPayments where the specific due exists
+                .AsNoTracking()
+                .Include(e => e.EmployeeLoanDues)
+                .Where(x => x.EmployeeId == EmployeeID && x.EmployeeLoanDues.Any(due => due.EmployeeLoanDueId == EmployeeLoanDueId))
                 .Select(x => new EmployeeLoanPayment
                 {
                     EmployeeLoanPaymentId = x.EmployeeLoanPaymentId,
                     EmployeeId = x.EmployeeId,
                     Balance = x.Balance,
-                    EmployeeBasicDetail = x.EmployeeBasicDetail,
-                    Loan = x.Loan,
                     EmployeeLoanDues = x.EmployeeLoanDues
-                        .Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId) // Apply due filter
-                        .Select(d => new EmployeeLoanDue // Map only necessary fields
+                        .Where(due => due.EmployeeLoanDueId == EmployeeLoanDueId)
+                        .Select(d => new EmployeeLoanDue
                         {
                             EmployeeLoanDueId = d.EmployeeLoanDueId,
                             EmployeeLoanPayementId = d.EmployeeLoanPayementId,
@@ -1074,10 +1083,77 @@ namespace SD.Nemo.DAL.Repositories
                         })
                         .ToList()
                 })
-                .FirstOrDefaultAsync(); // Now apply FirstOrDefaultAsync()
+                .FirstOrDefaultAsync();
 
             Log.Information("Exiting LoanPaymentAndDueList in DAL with data: {@EmployeeLoanDue}", employeeLoanDue);
             return employeeLoanDue;
+        }
+
+        public async Task UpdateLoanColumns(Guid loanPaymentId, Guid loanDueId, decimal newBalance, string remarks)
+        {
+            Log.Information("Updating loan columns for PaymentID: {LoanPaymentId}, DueID: {LoanDueId}", loanPaymentId, loanDueId);
+
+            await UpdateColumnLoanPayment(loanPaymentId, newBalance);
+            await UpdateColumnLoanDue(loanDueId, remarks);
+
+            if (newBalance == 0)
+            {
+                var LoanStatus = "Closed";
+                await UpdateColumnLoanPaymentStatus(loanPaymentId, LoanStatus);
+            }
+        }
+
+        public async Task SaveSalaryBulk(
+    List<Salary> salaries,
+    List<SalaryDetail> salaryDetails,
+    List<EmployeeLoanRecovery> employeeLoanRecoveries,
+    List<SalaryLoanRecovery> salaryLoanRecoveries)
+        {
+            Log.Information("Saving bulk salary data for {SalaryCount} salaries, {DetailCount} details, {LoanRecCount} loan recoveries, {SalaryLoanRecCount} salary loan recoveries",
+                salaries.Count, salaryDetails.Count, employeeLoanRecoveries.Count, salaryLoanRecoveries.Count);
+
+            var bulkConfig = new BulkConfig { PreserveInsertOrder = true, SetOutputIdentity = true };
+
+            var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirst("userId")?.Value; // Or pass as method parameter
+            var now = DateTime.UtcNow;
+
+            foreach (var salary in salaries)
+            {
+                salary.CreatedBy = currentUserId;
+                salary.CreatedDate = now;
+                salary.ModifiedBy = currentUserId;
+                salary.ModifiedDate = now;
+                // Set other defaults if needed
+            }
+
+            foreach (var detail in salaryDetails)
+            {
+                detail.CreatedBy = currentUserId;
+                detail.CreatedDate = now;
+                detail.ModifiedBy = currentUserId;
+                detail.ModifiedDate = now;
+            }
+
+            foreach (var loanRecovery in employeeLoanRecoveries)
+            {
+                loanRecovery.CreatedBy = currentUserId;
+                loanRecovery.CreatedDate = now;
+                loanRecovery.ModifiedBy = currentUserId;
+                loanRecovery.ModifiedDate = now;
+            }
+
+            foreach (var salaryLoanRecovery in salaryLoanRecoveries)
+            {
+                salaryLoanRecovery.CreatedBy = currentUserId;
+                salaryLoanRecovery.CreatedDate = now;
+                salaryLoanRecovery.ModifiedBy = currentUserId;
+                salaryLoanRecovery.ModifiedDate = now;
+            }
+
+            await _SD_NemoDbContext.BulkInsertAsync(salaries, bulkConfig);
+            await _SD_NemoDbContext.BulkInsertAsync(salaryDetails, bulkConfig);
+            await _SD_NemoDbContext.BulkInsertAsync(employeeLoanRecoveries, bulkConfig);
+            await _SD_NemoDbContext.BulkInsertAsync(salaryLoanRecoveries, bulkConfig);
         }
 
 
@@ -1085,7 +1161,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        
+
 
 
 

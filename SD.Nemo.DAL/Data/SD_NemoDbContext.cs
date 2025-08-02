@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -12,7 +14,8 @@ namespace SD.Nemo.DAL.Data
     public class SD_NemoDbContext : IdentityDbContext<Employee>
     {
         private readonly string _currentUserEmail;
-        public  readonly string __currentSchema;
+        public readonly string __currentSchema;
+        private readonly string _connectionString;
         public readonly ITenantProvider _tenantProvider;
         public readonly IUserProvider _userProvider;
         public SD_NemoDbContext(DbContextOptions<SD_NemoDbContext> options, ITenantProvider tenantProvider, IUserProvider userProvider) : base(options)
@@ -20,7 +23,30 @@ namespace SD.Nemo.DAL.Data
             _userProvider = userProvider;
             _tenantProvider = tenantProvider;
             _currentUserEmail = _userProvider.GetCurrentUser();
-           __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+            __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+
+        }
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                throw new InvalidOperationException("DbContext must be configured externally via DI.");
+            }
+
+            // Configure MigrationsHistoryTable to be schema-aware
+            var connString = optionsBuilder.Options
+            .FindExtension<Microsoft.EntityFrameworkCore.SqlServer.Infrastructure.Internal.SqlServerOptionsExtension>()
+            ?.ConnectionString;
+
+            var isDesignTime = AppDomain.CurrentDomain.FriendlyName.Contains("ef");
+
+            optionsBuilder.UseSqlServer(connString, sqlOptions =>
+            {
+                if (!isDesignTime && !string.IsNullOrWhiteSpace(__currentSchema))
+                {
+                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", __currentSchema);
+                }
+            });
 
         }
         public DbSet<Employee> Employees { get; set; }
@@ -31,7 +57,7 @@ namespace SD.Nemo.DAL.Data
         public new DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<CompanyGroup> CompanyGroups { get; set; }
         public DbSet<AttendenceSource> AttendenceSources { get; set; }
-        public DbSet<Company> Companies{ get; set; }
+        public DbSet<Company> Companies { get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
         public DbSet<AddressDetail> AddressDetails { get; set; }
         public DbSet<CompanyBranchContactDetail> CompanyBranchContactDetails { get; set; }
@@ -115,8 +141,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ItHouseRent> ItHouseRents { get; set; }
         public DbSet<ItHomeLoanRepayment> ItHomeLoanRepayments { get; set; }
         public DbSet<ItRentalIncome> ItRentalIncomes { get; set; }
-        public DbSet<EmployeeMovement> EmployeeMovements { get; set; }  
-        public DbSet<HolidayMaster>HolidayMasters { get; set; } 
+        public DbSet<EmployeeMovement> EmployeeMovements { get; set; }
+        public DbSet<HolidayMaster> HolidayMasters { get; set; }
         public DbSet<AttendanceRegularizationRequest> AttendanceRegularizationRequests { get; set; }
         public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }
         public DbSet<ReimburshmentMaster> ReimburshmentMasters { get; set; }
@@ -157,14 +183,15 @@ namespace SD.Nemo.DAL.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
+            Console.WriteLine($"🔧 OnModelCreating: Schema = {__currentSchema}");
             builder.HasDefaultSchema(__currentSchema); // Apply __currentSchema dynamically
 
-           // builder.Entity<HolidayMaster>()
-           //.Property(h => h.Date)
-           //.HasConversion(
-           //v => v.ToDateTime(TimeOnly.MinValue),
-           //v => DateOnly.FromDateTime(v)
-           //);
+            // builder.Entity<HolidayMaster>()
+            //.Property(h => h.Date)
+            //.HasConversion(
+            //v => v.ToDateTime(TimeOnly.MinValue),
+            //v => DateOnly.FromDateTime(v)
+            //);
 
 
             // Customize the ASP.NET Identity model and override the defaults if needed.
@@ -207,7 +234,7 @@ namespace SD.Nemo.DAL.Data
                       .HasPrincipalKey(e => e.Email)
                       .OnDelete(DeleteBehavior.Cascade);
 
-               
+
             });
 
             builder.Entity<Company>().ToTable("Companies", __currentSchema);
@@ -224,7 +251,7 @@ namespace SD.Nemo.DAL.Data
                       .HasForeignKey(e => e.Email)
                       .HasPrincipalKey(e => e.Email);
 
-               
+
             });
 
             builder.Entity<AddressDetail>().ToTable("AddressDetailes", __currentSchema);
@@ -285,10 +312,10 @@ namespace SD.Nemo.DAL.Data
             {
                 entity.Property(e => e.CompanyBranchID);
 
-                    entity.HasOne(e => e.CompanyBranch)
-                          .WithMany()
-                          .HasForeignKey(e => e.CompanyBranchID)
-                          .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.CompanyBranch)
+                      .WithMany()
+                      .HasForeignKey(e => e.CompanyBranchID)
+                      .OnDelete(DeleteBehavior.Restrict);
 
                 entity.Property(e => e.MinimumWagesCategoryId)
                       .IsRequired(false);
@@ -350,7 +377,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Weeklyoff>().ToTable("Weeklyoffs", __currentSchema);
             builder.Entity<TblLeaveTypeMaster>().ToTable("LeaveTypeMasters", __currentSchema);
             builder.Entity<TblLeaveSettingMaster>().ToTable("LeaveSettingMasters", __currentSchema);
-         
+
 
             builder.Entity<ReimbursementRequest>().ToTable("ReimbursementRequests", __currentSchema);
             builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", __currentSchema);
@@ -424,29 +451,54 @@ namespace SD.Nemo.DAL.Data
 
         public void AddCreatedByOrUpdatedBy()
         {
-            var entities = ChangeTracker.Entries().Where(x => x.Entity is BaseClass && (x.State == EntityState.Added || x.State == EntityState.Modified));
-            foreach (var entity in entities)
+            ChangeTracker.DetectChanges();
+            foreach (var entry in ChangeTracker.Entries())
             {
-                if (entity.State == EntityState.Added)
-                {
-                    ((BaseClass)entity.Entity).CreatedDate = DateTime.UtcNow;
-                    ((BaseClass)entity.Entity).CreatedBy = _currentUserEmail;
-                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.UtcNow;
-                    ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
-                    break;
-                }
-                else if (entity.State == EntityState.Modified)
-                {
-                    Entry((BaseClass)entity.Entity).Property(x => x.CreatedBy).IsModified = false;
-                    Entry((BaseClass)entity.Entity).Property(y => y.CreatedDate).IsModified = false;
-                    ((BaseClass)entity.Entity).ModifiedDate = DateTime.UtcNow;
-                    ((BaseClass)entity.Entity).ModifiedBy = _currentUserEmail;
-                    break;
-                }
-
+                SetAuditFields(entry);
             }
         }
 
+        private void SetAuditFields(EntityEntry entry)
+        {
+            if (entry.Entity is BaseClass baseEntity)
+            {
+                if (entry.State == EntityState.Added)
+                {
+                    baseEntity.CreatedDate = DateTime.UtcNow;
+                    baseEntity.CreatedBy = _currentUserEmail;
+                    baseEntity.ModifiedDate = DateTime.UtcNow;
+                    baseEntity.ModifiedBy = _currentUserEmail;
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    Entry(baseEntity).Property(x => x.CreatedBy).IsModified = false;
+                    Entry(baseEntity).Property(x => x.CreatedDate).IsModified = false;
+                    baseEntity.ModifiedDate = DateTime.UtcNow;
+                    baseEntity.ModifiedBy = _currentUserEmail;
+                }
+            }
+
+            foreach (var navigation in entry.Navigations)
+            {
+                if (!navigation.IsLoaded) continue;
+
+                if (navigation.CurrentValue is IEnumerable<object> collection)
+                {
+                    foreach (var item in collection)
+                    {
+                        if (item is not null)
+                        {
+                            SetAuditFields(Entry(item));
+                        }
+                    }
+                }
+                else if (navigation.CurrentValue is object reference)
+                {
+                    SetAuditFields(Entry(reference));
+                }
+            }
+
+        }
     }
 }        
     
