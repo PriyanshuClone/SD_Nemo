@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -24,5 +25,14 @@ namespace SD.Nemo.BAL.IService
 
         Task<Dictionary<string, List<EmployeeAttendanceFieldDto>>> GetMonthlyEmployeeAttendanceAsync();
 
+        Task<List<string>> GetLeaveTypesAsync();
+
+        Task<string> InsertCtcDetailsAsync(CtcInsertRequestDto request);
+
+        Task<List<CtcDetailResponseDto>> GetCtcDetailsAsync(Guid employeeId);
+
+        Task<EmployeeAttendanceResponseDto> CreateEmployeesAttendance(List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList);
+
+        Task<Dictionary<string, List<EmployeeAttendancesFieldDto>>> GetMonthlyEmployeeAttendancesAsync();
     }
 }

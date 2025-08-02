@@ -371,6 +371,8 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
         public async Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master)
         {
             _context.LeaveTypeMasters.Update(master);
@@ -1068,6 +1070,8 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+
+        
 
 
     }
