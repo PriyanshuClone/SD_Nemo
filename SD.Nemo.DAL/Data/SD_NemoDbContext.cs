@@ -6,6 +6,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using System.Reflection.Emit;
 
 namespace SD.Nemo.DAL.Data
 {
@@ -159,12 +160,12 @@ namespace SD.Nemo.DAL.Data
             string __currentSchema = _tenantProvider.GetCurrentTenantSchema();
             builder.HasDefaultSchema(__currentSchema); // Apply __currentSchema dynamically
 
-           // builder.Entity<HolidayMaster>()
-           //.Property(h => h.Date)
-           //.HasConversion(
-           //v => v.ToDateTime(TimeOnly.MinValue),
-           //v => DateOnly.FromDateTime(v)
-           //);
+            // builder.Entity<HolidayMaster>()
+            //.Property(h => h.Date)
+            //.HasConversion(
+            //v => v.ToDateTime(TimeOnly.MinValue),
+            //v => DateOnly.FromDateTime(v)
+            //);
 
 
             // Customize the ASP.NET Identity model and override the defaults if needed.
@@ -173,6 +174,10 @@ namespace SD.Nemo.DAL.Data
             // 
 
             base.OnModelCreating(builder);
+
+            builder.Entity<Designation>()
+             .HasIndex(d => d.DesignationName)
+               .IsUnique();
 
             builder.Entity<Employee>().ToTable("Employees", __currentSchema);
             builder.Entity<Role>().ToTable("Roles", __currentSchema);
