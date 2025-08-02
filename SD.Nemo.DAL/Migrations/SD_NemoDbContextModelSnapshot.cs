@@ -515,7 +515,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("DesignationName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -528,6 +528,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DesignationName")
+                        .IsUnique();
 
                     b.ToTable("Designations", "dbo");
                 });
@@ -7518,8 +7521,22 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("LeaveType")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ProRatedAccrual")
                         .HasColumnType("int");
@@ -7556,6 +7573,13 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -7566,6 +7590,13 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("LeavetypeName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("PaidLeave")
                         .HasColumnType("int");

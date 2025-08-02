@@ -8,6 +8,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using System.Reflection.Emit;
 
 namespace SD.Nemo.DAL.Data
 {
@@ -200,6 +201,10 @@ namespace SD.Nemo.DAL.Data
             // 
 
             base.OnModelCreating(builder);
+
+            builder.Entity<Designation>()
+             .HasIndex(d => d.DesignationName)
+               .IsUnique();
 
             builder.Entity<Employee>().ToTable("Employees", __currentSchema);
             builder.Entity<Role>().ToTable("Roles", __currentSchema);

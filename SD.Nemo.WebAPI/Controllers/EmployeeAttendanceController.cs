@@ -125,6 +125,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         [AllowAnonymous]
         [HttpPost("CreateEmployeesAttendance")]
         public async Task<IActionResult> CreateEmployeesAttendance([FromBody] List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList)
@@ -169,6 +170,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
+
+
 
 
         [AllowAnonymous]

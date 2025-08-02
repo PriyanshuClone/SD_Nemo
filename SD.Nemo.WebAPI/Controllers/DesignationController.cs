@@ -20,6 +20,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
         }
 
+        [AllowAnonymous]
         [HttpPost("CreateDesignation")]
         public async Task<IActionResult> CreateDesignation([FromBody] DesignationDto obj_DesignationDto)
         {
@@ -38,9 +39,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
             _logger.LogError("CreateDesignation in controller with Response{result}", result);
             return Ok(result);
-            //return StatusCode(200);
 
         }
+
 
         [HttpGet("DesignationList")]
         public List<DesignationDto> DesignationList()
