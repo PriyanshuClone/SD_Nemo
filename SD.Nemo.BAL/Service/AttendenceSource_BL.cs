@@ -602,6 +602,7 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<Leavemastersdto>(attendence);
         }
 
+
         public async Task UpdateLeaveMasterAsync(Guid id, Leavemasterdto leavemasterdto)
         {
             var Master = await _attendence.GetAllLeaveMasterbyid(id);
@@ -1330,6 +1331,11 @@ namespace SD.Nemo.BAL.Service
         {
             return await _attendence.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
         }
+
+
+       
+
+
 
 
     }

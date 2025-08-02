@@ -97,6 +97,11 @@ namespace SD.Nemo.BAL.Service
                 var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
                 var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
 
+                   employeeBasicDetail.CreatedBy = "Admin";
+                   employeeBasicDetail.CreatedDate = DateTime.UtcNow;
+                   employeeBasicDetail.ModifiedBy = "System";
+                   employeeBasicDetail.ModifiedDate = DateTime.UtcNow;
+
                 if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
                 {
                     var bankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
@@ -113,6 +118,7 @@ namespace SD.Nemo.BAL.Service
 
                 var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
                 employeePersonalDetail.EmployeeId = results.EmployeeId;
+                
                 var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
 
                 emp.EmployeeId = results.EmployeeId;
