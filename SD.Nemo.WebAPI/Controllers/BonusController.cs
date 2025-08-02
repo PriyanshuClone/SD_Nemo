@@ -446,6 +446,21 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+
+
+
+
+
+
+        [HttpPost("BonusReport")]
+        public async Task<IActionResult> GetBonusReport(Guid financialYearId, Guid branchId)
+        {
+            var report = await _bonus_BL.GetBonusReport(financialYearId, branchId);
+            return Ok(report);
+        }
+
+
+
     }
 
 

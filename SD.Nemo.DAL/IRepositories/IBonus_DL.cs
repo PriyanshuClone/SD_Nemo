@@ -111,5 +111,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth, Guid utilityFinancialYearId);
 
 
+        Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId);
+
+
     }
 }
