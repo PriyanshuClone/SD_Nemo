@@ -97,7 +97,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeBonusDisbursementDto>> GetDisbursementDataAsync(string disbursementMonth, Guid utilityFinancialYearId , Guid BranchID);
 
-
+        Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId);
 
     }
 }

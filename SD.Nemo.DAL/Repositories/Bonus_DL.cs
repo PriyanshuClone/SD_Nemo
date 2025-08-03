@@ -1114,5 +1114,94 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+        //public async Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId)
+        //{
+        //    var query = from e in _SD_NemoDbContext.EmployeeEligibiltyDetails
+        //                join emp in _SD_NemoDbContext.EmployeeBasicDetails
+        //                    on e.EmployeeId equals emp.EmployeeId
+        //                where e.UtilityFinancialYearId == financialYearId
+        //                      && emp.CompanyBranchId == branchId
+        //                      && e.Status == 1
+        //                select new
+        //                {
+        //                    e.EmployeeEligibiltyDetailId,
+        //                    e.EmployeeId,
+        //                    emp.EmployeeFirstName,
+        //                    emp.Designation
+        //                };
+
+        //    var eligibilityList = await query.ToListAsync();
+
+        //    var bonusReport = eligibilityList
+        //        .GroupBy(x => new { x.EmployeeId, x.EmployeeName, x.Designation })
+        //        .Select(g => new BonusReportResponseDto
+        //        {
+        //            EmployeeId = g.Key.EmployeeId,
+        //            EmployeeName = g.Key.EmployeeName,
+        //            Designation = g.Key.Designation,
+        //            TotalPaidSalary = (from b in _SD_NemoDbContext.BonusCalculations
+        //                               where g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId)
+        //                               select b.PaidSalary).Sum(),
+        //            TotalBonusAmount = (from b in _SD_NemoDbContext.BonusCalculations
+        //                                where g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId)
+        //                                select b.BonusWage).Sum()
+        //        }).ToList();
+
+        //    return bonusReport;
+        //}
+
+
+        public async Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId)
+        {
+            var query = from eligibility in _SD_NemoDbContext.EmployeeEligibiltyDetails
+                        join emp in _SD_NemoDbContext.EmployeeBasicDetails
+                            on eligibility.EmployeeId equals emp.EmployeeId
+                        where eligibility.UtilityFinancialYearId == financialYearId
+                              && emp.CompanyBranchId == branchId
+                              && eligibility.Status == 1
+                              && emp.Status == 1
+                        select new
+                        {
+                            eligibility.EmployeeEligibiltyDetailId,
+                            eligibility.EmployeeId,
+                            EmployeeName = emp.EmployeeFirstName + " " +
+                                           (emp.EmployeeMiddleName ?? "") + " " +
+                                           emp.EmployeeLastName,
+                            emp.DesignationId
+                        };
+
+            var eligibilityList = await query.ToListAsync();
+
+            var bonusReport = eligibilityList
+                .GroupBy(x => new { x.EmployeeId, x.EmployeeName, x.DesignationId })
+                .Select(g => new BonusReportResponseDto
+                {
+                    EmployeeId = g.Key.EmployeeId,
+                    EmployeeName = g.Key.EmployeeName.Trim(),
+                    Designation = _SD_NemoDbContext.Designations
+                                    .Where(d => d.Id == g.Key.DesignationId)
+                                    .Select(d => d.DesignationName)
+                                    .FirstOrDefault(),
+                    TotalPaidSalary = _SD_NemoDbContext.BonusCalculations
+                                        .Where(b => g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId))
+                                        .Sum(b => (decimal?)b.PaidSalary) ?? 0,
+                    TotalBonusAmount = _SD_NemoDbContext.BonusCalculations
+                                        .Where(b => g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId))
+                                        .Sum(b => (decimal?)b.BonusWage) ?? 0
+                }).ToList();
+
+            return bonusReport;
+        }
+
+
+
+
+
+
+
+
+
     }
 }

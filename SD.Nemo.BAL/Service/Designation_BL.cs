@@ -48,6 +48,8 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+
+
         public List<DesignationDto> DesignationList()
         {
             _logger.LogInformation("DesignationList in BAl start here..");
