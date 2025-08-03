@@ -33,6 +33,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? TotalDaysPayable { get; set; }
         public int Statu { get; set; }
 
-        public string? DesignationName { get; set; }
+
     }
+    
 }

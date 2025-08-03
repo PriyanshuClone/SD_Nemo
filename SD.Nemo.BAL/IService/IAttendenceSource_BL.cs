@@ -133,5 +133,6 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
+
     }
 }

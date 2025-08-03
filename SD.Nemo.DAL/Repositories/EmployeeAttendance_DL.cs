@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -12,24 +13,45 @@ namespace SD.Nemo.DAL.Repositories
 {
     public class EmployeeAttendance_DL : IEmployeeAttendance_DL
     {
-        
 
-            private readonly SD_NemoDbContext _SD_NemoDbContext;
-            public EmployeeAttendance_DL(SD_NemoDbContext SD_NemoDbContext)
-            {
-                _SD_NemoDbContext = SD_NemoDbContext;
-            }
+
+        private readonly SD_NemoDbContext _SD_NemoDbContext;
+        public EmployeeAttendance_DL(SD_NemoDbContext SD_NemoDbContext)
+        {
+            _SD_NemoDbContext = SD_NemoDbContext;
+        }
+
 
         public async Task<EmployeeAttendance> CreateEmployeeAttendance(EmployeeAttendance employeeAttendances)
         {
-              var result = await _SD_NemoDbContext.AddAsync(employeeAttendances);
-                _SD_NemoDbContext.SaveChanges();
-          
+            var result = await _SD_NemoDbContext.AddAsync(employeeAttendances);
+            _SD_NemoDbContext.SaveChanges();
 
             return employeeAttendances;
         }
 
-        public async Task<EmployeeAttendance> EmployeeAttendanceByEmployeeIdMonthAndYear(Guid EmployeeID ,string month , string Year )
+
+
+        public async Task<EmployeeAttendance> CreateEmployeeAttendanceAsync(EmployeeAttendance employeeAttendance)
+        {
+            await _SD_NemoDbContext.EmployeeAttendances.AddAsync(employeeAttendance);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            var savedData = await _SD_NemoDbContext.EmployeeAttendances
+                .Include(ea => ea.EmployeeBasicDetail)
+                    .ThenInclude(ebd => ebd.Designation)
+                .FirstOrDefaultAsync(ea => ea.EmployeeAttendanceId == employeeAttendance.EmployeeAttendanceId);
+
+            return savedData;
+        }
+
+
+
+
+
+
+
+        public async Task<EmployeeAttendance> EmployeeAttendanceByEmployeeIdMonthAndYear(Guid EmployeeID, string month, string Year)
         {
 
             var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.Include(Eb => Eb.EmployeeBasicDetail)
@@ -42,22 +64,22 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeAttendance> EmployeeAttendanceListByMonth(string Month)
         {
-                var result = _SD_NemoDbContext;
-                return result.EmployeeAttendances.Where(X => X.AttendanceMonth == Month)
-                .Include(Eb => Eb.EmployeeBasicDetail)
-                .ToList();
-         }
+            var result = _SD_NemoDbContext;
+            return result.EmployeeAttendances.Where(X => X.AttendanceMonth == Month)
+            .Include(Eb => Eb.EmployeeBasicDetail)
+            .ToList();
+        }
 
 
-            public async Task<EmployeeAttendance> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
-            {
+        public async Task<EmployeeAttendance> EmployeeAttendanceById(Guid guidEmployeeAttendanceId)
+        {
 
-                var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.Include(Eb => Eb.EmployeeBasicDetail)
-                 .FirstOrDefaultAsync(x => x.EmployeeAttendanceId == guidEmployeeAttendanceId); ;
-               
-                return EmployeeAttendance;
+            var EmployeeAttendance = await _SD_NemoDbContext.EmployeeAttendances.Include(Eb => Eb.EmployeeBasicDetail)
+             .FirstOrDefaultAsync(x => x.EmployeeAttendanceId == guidEmployeeAttendanceId); ;
 
-            }
+            return EmployeeAttendance;
+
+        }
 
 
         public async Task<List<EmployeeAttendance>> EmployeeAttendanceUpdate(List<EmployeeAttendance> employeeAttendances)
@@ -73,14 +95,14 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-      
-            public async Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId)
-            {
-                var CompanyToDelet = await _SD_NemoDbContext.EmployeeAttendances.FirstOrDefaultAsync(x => x.EmployeeAttendanceId == guidEmployeeAttendanceId);
-                var result = _SD_NemoDbContext.EmployeeAttendances.Remove(CompanyToDelet);
-                await _SD_NemoDbContext.SaveChangesAsync();
-                return true;
-            }
+
+        public async Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId)
+        {
+            var CompanyToDelet = await _SD_NemoDbContext.EmployeeAttendances.FirstOrDefaultAsync(x => x.EmployeeAttendanceId == guidEmployeeAttendanceId);
+            var result = _SD_NemoDbContext.EmployeeAttendances.Remove(CompanyToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
 
 
@@ -101,7 +123,6 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.EmployeeBasicDetail)
                 .ToListAsync();
 
-            // Group by a composite key combining AttendanceMonth and AttendanceYear
             var groupedByMonthYear = attendanceData
                 .GroupBy(a => $"{a.AttendanceMonth}-{a.AttendanceYear}")
                 .ToDictionary(g => g.Key, g => g.ToList());
@@ -110,6 +131,94 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+
+        public async Task<List<string>> GetStaticLeaveTypesAsync()
+        {
+            return await Task.FromResult(new List<string>
+         {
+          "CL", "EL", "SL", "ML", "OD", "COFF", "LWP"
+         });
+        }
+
+
+        public async Task<Guid?> GetEmployeeCtcIdByEmployeeIdAsync(Guid employeeId)
+        {
+            var record = await _SD_NemoDbContext.EmployeeCtcs
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.Status == 1);
+
+            return record?.EmployeeCtcId;
+        }
+
+        public async Task<Guid?> GetPayHeadIdByNameAsync(string payHeadName)
+        {
+            var record = await _SD_NemoDbContext.PayHeads
+                .FirstOrDefaultAsync(p => p.PayHeadName == payHeadName);
+
+            return record?.PayHeadId;
+        }
+
+
+        public async Task<List<EmployeeCtcDetail>> GetCtcDetailsByEmployeeIdAsync(Guid employeeId)
+        {
+            var employeeCtcId = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(x => x.EmployeeId == employeeId)
+                .Select(x => x.EmployeeCtcId)
+                .FirstOrDefaultAsync();
+
+            if (employeeCtcId == Guid.Empty)
+                return null;
+
+            return await _SD_NemoDbContext.EmployeeCtcDetails
+                .Include(x => x.PayHead) 
+                .Where(x => x.EmployeeCtcId == employeeCtcId)
+                .ToListAsync();
+        }
+
+
+        ////public async Task InsertCtcDetailAsync(EmployeeCtcDetail detail)
+        ////{
+        ////    await _SD_NemoDbContext.EmployeeCtcDetails.AddAsync(detail);
+        ////    await _SD_NemoDbContext.SaveChangesAsync();
+        ////}
+
+
+        public async Task InsertCtcDetailAsync(EmployeeCtcDetail detail)
+        {
+            var existingDetail = await _SD_NemoDbContext.EmployeeCtcDetails
+                .FirstOrDefaultAsync(x => x.EmployeeCtcId == detail.EmployeeCtcId && x.PayHeadId == detail.PayHeadId);
+
+            if (existingDetail != null)
+            {
+                existingDetail.Value = detail.Value;
+                existingDetail.ModifiedDate = DateTime.Now;
+                existingDetail.ModifiedBy = detail.ModifiedBy;
+
+                _SD_NemoDbContext.EmployeeCtcDetails.Update(existingDetail);
+            }
+            else
+            {
+                await _SD_NemoDbContext.EmployeeCtcDetails.AddAsync(detail);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+        public async Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAndctc()
+        {
+            var attendanceData = await _SD_NemoDbContext.EmployeeAttendances
+                .Include(e => e.EmployeeBasicDetail)
+                .ToListAsync();
+
+            var groupedByMonthYear = attendanceData
+                .GroupBy(a => $"{a.AttendanceMonth}-{a.AttendanceYear}")
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            return groupedByMonthYear;
+        }
 
     }
 

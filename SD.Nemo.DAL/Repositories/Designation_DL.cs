@@ -32,6 +32,8 @@ namespace SD.Nemo.DAL.Repositories
             return designation;
         }
 
+
+
         public List<Designation> DesignationList()
         {
             _logger.LogInformation("DesignationList in DAl start here..");

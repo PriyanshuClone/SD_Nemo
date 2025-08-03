@@ -150,6 +150,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
+
+
     }
 }
 
