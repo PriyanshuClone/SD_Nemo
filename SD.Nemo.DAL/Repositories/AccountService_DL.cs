@@ -293,6 +293,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(data => new TblRoleForlogin
                 {
                     MenuID = data.Menu.MenuID,
+                    SrNo = data.Menu.SrNo,
                     MenuName = data.Menu.MenuName,
                     MenuDisplayName = data.Menu.MenuDisplayName,
                     MenuPath = data.Menu.MenuPath,
