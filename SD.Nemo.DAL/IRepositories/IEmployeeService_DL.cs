@@ -15,7 +15,11 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail);
 
+        Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
+
         List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList();
+
+        Task<List<string>> GetAllEmployeeColumnNamesAsync();
 
 
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
@@ -23,7 +27,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail);
 
-        List<EmployeeBasicDetail> EmployeeBasicDetailList();
+        List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId);
 

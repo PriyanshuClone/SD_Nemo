@@ -54,7 +54,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<FixedSalaryResponseDto>> GetEmployeeDetailFixedSalaryAsync(Guid employeeId, int year, int month);
 
-     //   List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId);
+        //   List<EmployeeEligibiltyDetailDto> EmployeeEligibiltyByFinancialYearId(Guid financialYearId);
 
 
         Task<List<FixedSalaryResponseDto>> GetEmployeeDetaildynamicSalaryAsync(Guid employeeId, int year, int month);
@@ -63,6 +63,11 @@ namespace SD.Nemo.BAL.IService
 
 
         // Bonus FreeeZing ---------------------------------------------------------------------------------------------------
+
+        Task<object> GetBonusPayHeadByBranchAsync(Guid branchId);
+
+        Task<List<object>> GetMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId);
+
         Task<BonusRuleResponse> CreateBonusFreezing(BonusFreezingDto UserForBonusParameterDtoDto);
 
         List<BonusFreezingDto> BonusFreezingList();
@@ -77,6 +82,7 @@ namespace SD.Nemo.BAL.IService
 
 
         //bonusDisbursment-----------------x----------------------x------------------------x---------------------x-----------------------------x----------------------------x-----------------x
+        Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId);
 
         Task<BonusRuleResponse> CreateBonusDisbursement(BonusDisbursementDto UserForBonusDisbursementDto);
 
@@ -88,6 +94,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteBonusDisbursement(Guid BonusDisbursementId);
 
+
+        Task<List<EmployeeBonusDisbursementDto>> GetDisbursementDataAsync(string disbursementMonth, Guid utilityFinancialYearId , Guid BranchID);
+
+        Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId);
 
     }
 }

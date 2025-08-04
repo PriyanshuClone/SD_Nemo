@@ -14,8 +14,9 @@ namespace SD.Nemo.BAL.IService
     {
         Task<RolesResponseDto> CreateRole(RolesRequestDto role);
 
-        List<RolesRequestDto> RoleList();
+        //List<RolesRequestDto> RoleList();
 
+        List<RolesRequestDto> RoleList(Guid? companyBranchId = null);
         Task<RolesRequestDto> RoleById(Guid roleId);
 
         Task<RolesResponseDto> RoleUpdate(RolesRequestDto role);

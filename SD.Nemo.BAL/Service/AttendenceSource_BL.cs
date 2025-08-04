@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
@@ -127,9 +128,9 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
         }
 
-        public async Task<List<EmployeeMovementDto>> GetAllMovementsAsync()
+        public async Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null)
         {
-            var movements = await _attendence.GetAllMovementsAsync();
+            var movements = await _attendence.GetAllMovementsAsync(companyBranchId);
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
         }
 
@@ -142,11 +143,11 @@ namespace SD.Nemo.BAL.Service
 
 
         ////Employee movement Register----------------------------------
-        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister()
+        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate)
         {
             try
             {
-                var movements = await _attendence.EmployeeMovemenetRegister();
+                var movements = await _attendence.EmployeeMovemenetRegister(startDate, endDate);
 
                 if (movements == null || !movements.Any())
                 {
@@ -183,11 +184,11 @@ namespace SD.Nemo.BAL.Service
         }
 
         //Employee Daily Summary-----------------------------------------
-        public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary()
+        public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
             try
             {
-                var movements = await _attendence.EmployeeDailySummary();
+                var movements = await _attendence.EmployeeDailySummary(companyBranchId);
 
                 if (movements == null || !movements.Any())
                 {
@@ -294,9 +295,9 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<HolidayMasterResponseDto>(attendence);
         }
 
-        public async Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync()
+        public async Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null)
         {
-            var Master = await _attendence.GetAlHolidayMAsterAsync();
+            var Master = await _attendence.GetAlHolidayMAsterAsync(companyBranchId);
 
             var holidayGroups = Master
                 .GroupBy(h => h.HolidayType)
@@ -359,6 +360,31 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddRegularizationTypeMaster(Master);
         }
 
+
+        public async Task UpdateRegularizationMasterAsync(Guid id, RegularizationTypeMasterDto Requestdto)
+        {
+            var Master = await _attendence.GetARegularizationTypeMasterid(id);
+            if (Master == null)
+            {
+                return;
+            }
+            _mapper.Map(Requestdto, Master);
+
+            await _attendence.UpdateRegularizationTypeMaster(Master);
+        }
+
+
+        public async Task<RegularizationTypeMasterDto> GetARegularizationTypeMasterid(Guid id)
+        {
+            var attendence = await _attendence.GetARegularizationTypeMasterid(id);
+            if (attendence == null)
+            {
+                return null;
+            }
+            return _mapper.Map<RegularizationTypeMasterDto>(attendence);
+        }
+
+
         public async Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster()
         {
             var movements = await _attendence.GetRegularizationTypeMaster();
@@ -390,27 +416,104 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
         //AttendenceModuleSetup
+        //public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
+        //{
+        //    Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
+        //    if (dto == null)
+        //    {
+        //        Log.Warning("AddAttendanceSetupAsync received null AttendanceSetupDto");
+        //        throw new ArgumentException("Invalid input data.");
+        //    }
+
+        //    try
+        //    {
+        //        var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
+        //        Log.Information("Mapped AttendanceSetupDto to TblAttendenceModuleSetup: {@MappedSetup}", setup);
+        //        setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+        //        {
+        //            WeeklyOffDay = day,
+        //             CreatedBy = setup.CreatedBy,               // set from parent or session
+        //            CreatedDate = DateTime.UtcNow,             // or DateTime.Now
+        //            ModifiedBy = setup.CreatedBy,
+        //            ModifiedDate = DateTime.UtcNow
+
+
+        //        }).ToList();
+        //        Log.Information("WeeklyOffDays mapped: {@Weeklyoffs}", setup.Weeklyoffs);
+        //        await _attendence.AddAttendanceSetupAsync(setup);
+        //        Log.Information("Successfully called _attendence.AddAttendanceSetupAsync");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Log.Error(ex, "Exception in AddAttendanceSetupAsync for input: {@AttendanceSetupDto}", dto);
+        //        throw; 
+        //    }
+
+        //}
+
         public async Task AddAttendanceSetupAsync(AttendanceSetupDto dto)
         {
+
+            Log.Information("Entered AddAttendanceSetupAsync in BL with data: {@AttendanceSetupDto}", dto);
+
             if (dto == null)
             {
+                Log.Warning("AddAttendanceSetupAsync received null AttendanceSetupDto");
                 throw new ArgumentException("Invalid input data.");
             }
 
-            var setup = _mapper.Map<TblAttendenceModuleSetup>(dto);
-            setup.Weeklyoffs = dto.WeeklyOffDays.Select(day => new Weeklyoff
+            try
             {
-                WeeklyOffDay = day
-            }).ToList();
+                // Step 1: Create & insert main Attendance Setup
+                var setup = new TblAttendenceModuleSetup
+                {
+                    AttendenceModuleId = dto.AttendenceModuleId == Guid.Empty ? Guid.NewGuid() : dto.AttendenceModuleId,
+                    WorkWeekStart = dto.WorkWeekStart,
+                    WorkWeekEnd = dto.WorkWeekEnd,
+                    FlexibleWeeklyOff = dto.FlexibleWeeklyOff,
+                    CompanyBranchId = dto.BranchId,
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = "System",     // You can replace with actual user if available
+                    ModifiedBy = "System"
+                };
 
-            await _attendence.AddAttendanceSetupAsync(setup);
+                await _attendence.AddAttendanceSetupAsync(setup);
+                Log.Information("Inserted TblAttendenceModuleSetup: {@setup}", setup);
+
+                // Step 2: Insert each WeeklyOff separately
+                foreach (var day in dto.WeeklyOffDays)
+                {
+                    var weeklyOff = new Weeklyoff
+                    {
+                        weeklyoffId = Guid.NewGuid(),
+                        WeeklyOffDay = day,
+                        AttendenceModuleId = setup.AttendenceModuleId,
+                        CreatedDate = DateTime.UtcNow,
+                        ModifiedDate = DateTime.UtcNow,
+                        CreatedBy = "System",
+                        ModifiedBy = "System"
+                    };
+
+                    await _attendence.AddWeeklyOffAsync(weeklyOff);
+                    Log.Information("Inserted WeeklyOff: {@weeklyOff}", weeklyOff);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Exception in AddAttendanceSetupAsync for input: {@AttendanceSetupDto}", dto);
+                throw;
+            }
         }
 
 
-        public async Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup)
+
+        public async Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup)
         {
-            var master = await _attendence.GetAttendanceSetupByIdAsync(id);
+            var master = await _attendence.GetAttendanceSetupBygIdAsync(id);
             if (attendanceSetup == null)
             {
                 throw new ArgumentException("Invalid input data.");
@@ -431,23 +534,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup)
-        //{
-        //    var Master = await _attendence.GetAttendanceSetupByIdAsync(id);
-        //    if (Master == null)
-        //    {
-        //        return;
-        //    }
-
-        //    _mapper.Map(attendanceSetup, Master);
-
-        //    await _attendence.UpdateAttendenceSetup(Master);
-        //}
-
-        
-
-
-
         public async Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync()
         {
             
@@ -463,9 +549,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(int id)
+        public async Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(Guid id)
         {
-            var setup = await _attendence.GetAttendanceSetupByIdAsync(id);  
+            var setup = await _attendence.GetAttendanceSetupBygIdAsync(id);  
 
             if (setup == null)
                 throw new Exception("Attendance Setup not found");
@@ -478,7 +564,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task DeleteAttendanceSetupAsync(int id)
+        public async Task DeleteAttendanceSetupAsync(Guid id)
         {
             await _attendence.DeleteAttendanceSetupAsync(id);
         }
@@ -488,9 +574,15 @@ namespace SD.Nemo.BAL.Service
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
             var Master = _mapper.Map<TblLeaveTypeMaster>(dto);
+
+            Master.CreatedDate = DateTime.UtcNow;
+            Master.ModifiedDate = DateTime.UtcNow;
+            Master.CreatedBy = "System";      
+            Master.ModifiedBy = "System";
             await _attendence.AddLeaveMasterAsync(Master);
-            
+ 
         }
+
 
         public async Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync()
         {
@@ -500,7 +592,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<Leavemastersdto> GetAllLeaveMasterbyid(int id)
+        public async Task<Leavemastersdto> GetAllLeaveMasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllLeaveMasterbyid(id);
             if (attendence == null)
@@ -510,7 +602,8 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<Leavemastersdto>(attendence);
         }
 
-        public async Task UpdateLeaveMasterAsync(int id, Leavemasterdto leavemasterdto)
+
+        public async Task UpdateLeaveMasterAsync(Guid id, Leavemasterdto leavemasterdto)
         {
             var Master = await _attendence.GetAllLeaveMasterbyid(id);
             if (Master == null)
@@ -527,6 +620,9 @@ namespace SD.Nemo.BAL.Service
         public async Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto)
         {
             var properties = typeof(LeaveSettingmasterDto).GetProperties();
+
+
+
             foreach (var property in properties)
             {
                 if (property.PropertyType == typeof(int) || property.PropertyType == typeof(double) || property.PropertyType == typeof(decimal))
@@ -547,6 +643,10 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("AccrualDay must be between 1 and 31.");
             }
             var Master = _mapper.Map<TblLeaveSettingMaster>(dto);
+            Master.CreatedDate = DateTime.UtcNow;
+            Master.ModifiedDate = DateTime.UtcNow;
+            Master.CreatedBy = "System";
+            Master.ModifiedBy = "System";
             await _attendence.AddLeaveSettingMasterAsync(Master);
         }
 
@@ -582,7 +682,8 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id)
+
+        public async Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllLeaveSettingMasterbyid(id);
             if (attendence == null)
@@ -593,7 +694,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(int id)
+        public async Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(Guid id)
         {
             var leaveSetting = await _attendence.GetAllLeaveSettingMasterbyid(id);
 
@@ -620,9 +721,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-        public async Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto)
+        public async Task UpdateLeaveSettingMasterAsync(Guid id, LeaveSettingmasterDto dto)
         {
             var Master = await _attendence.GetAllLeaveSettingMasterbyid(id);
             if (Master == null)
@@ -632,16 +731,10 @@ namespace SD.Nemo.BAL.Service
             _mapper.Map(dto, Master);
             await _attendence.UpdateLeaveSettingMasterAsync(Master);
         }
-        public async Task DeleteLeaveSettingMastersync(int id)
+        public async Task DeleteLeaveSettingMastersync(Guid id)
         {
             await _attendence.DeleteLeaveSettingMaster(id);
         }
-
-
-   
-
-
-
 
 
 
@@ -749,37 +842,9 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-
-
-
         ///leave Apply
+        
 
-        //public async Task AddleaveApply(LeaveapplyDto dto)
-        //{
-
-        //    var leave = _mapper.Map<LeaveApply>(dto);
-
-        //    var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
-
-        //    if (employee == null)
-        //    {
-        //        throw new Exception("Employee not found");
-        //    }
-
-        //    var probationEndDate = employee.DateOfJoining.AddMonths(6);
-
-        //    if (DateTime.Today < probationEndDate)
-        //    {
-        //        throw new Exception("Employee is still in probation period and cannot apply for leave.");
-        //    }
-
-
-        //    if (string.IsNullOrEmpty(leave.RequestStatus))
-        //    {
-        //        leave.RequestStatus = "Pending";
-        //    }
-        //    await _attendence.AddLeaveApply(leave);
-        //}
 
 
         public async Task AddleaveApply(LeaveapplyDto dto)
@@ -791,6 +856,16 @@ namespace SD.Nemo.BAL.Service
             if (employee == null)
             {
                 throw new Exception("Employee not found");
+            }
+
+            var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
+
+            foreach (var rejected in rejectedLeaves)
+            {
+                if (!(leave.Enddate < rejected.Startdate || leave.Startdate > rejected.Enddate))
+                {
+                    throw new Exception("You cannot reapply for dates that were already rejected.");
+                }
             }
 
             var probationEndDate = employee.DateOfJoining.Value.AddMonths(6);
@@ -807,56 +882,16 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
+            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeavetypeId, leave.Startdate, leave.Enddate);
+
+            if (!updated)
+            {
+                throw new Exception("Leave counts could not be updated.");
+            }
+
             await _attendence.AddLeaveApply(leave);
         }
 
-
-        //public async Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId)
-        //{
-        //    var leave = _mapper.Map<LeaveApply>(dto);
-
-        //    var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
-        //    if (employee == null) throw new Exception("Employee not found");
-        //    var leaveSetting = await _attendence.GetLeaveSettingByLeaveSettingMasterIdAsync(leave.LeaveSettingMasterId);
-        //    if (leaveSetting == null) throw new Exception("Leave setting not found");
-
-        //    var probationEndDate = employee.DateOfJoining?.AddMonths(leaveSetting.ProbationPeriod);
-        //    bool isProbation = probationEndDate.HasValue && DateTime.Today < probationEndDate.Value;
-
-        //    int totalLeaveDays = (leave.Enddate - leave.Startdate).Days + 1;
-
-        //    var empLeaveBalance = await _attendence.GetEmployeeLeaveDetailsAsync(leave.EmployeeId, leave.LeavetypeId, financialYearId);
-        //    if (empLeaveBalance == null)
-        //    {
-        //        throw new Exception("Leave balance not found");
-        //    }
-
-        //    if (empLeaveBalance.TotalAvailable < totalLeaveDays)
-        //    {
-        //        throw new Exception($"Insufficient leave balance. Available: {empLeaveBalance.TotalAvailable}, Requested: {totalLeaveDays}");
-        //    }
-
-        //    int monthlyAllowedLeaves = isProbation
-        //        ? Convert.ToInt32(leaveSetting.ProbationLeaveAccrual)
-        //           : Convert.ToInt32(leaveSetting.RegularLeaveAccrual);
-
-
-        //    var appliedLeavesThisMonth = await _attendence.GetTotalLeavesAppliedThisMonthAsync(
-        //        leave.EmployeeId,
-        //        leave.LeavetypeId,
-        //        leave.Startdate.Month,
-        //        leave.Startdate.Year
-        //    );
-
-        //    if ((appliedLeavesThisMonth + totalLeaveDays) > monthlyAllowedLeaves)
-        //    {
-        //        throw new Exception($"Monthly limit exceeded. Allowed: {monthlyAllowedLeaves}, Already applied: {appliedLeavesThisMonth}, Requested: {totalLeaveDays}");
-        //    }
-
-        //    leave.RequestStatus = isProbation ? "Pending (Probation)" : "Pending";
-
-        //    await _attendence.AddLeaveApply(leave);
-        //}
 
         public async Task<string> AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId)
         {
@@ -904,7 +939,10 @@ namespace SD.Nemo.BAL.Service
 
             await _attendence.AddLeaveApply(leave);
 
-            // 🔥 Now returning request status
+            empLeaveBalance.TotalApplied += totalLeaveDays;
+            empLeaveBalance.TotalAvailable -= totalLeaveDays;
+            empLeaveBalance.ModifiedDate = DateTime.UtcNow;
+            empLeaveBalance.ModifiedBy = "System";
             return leave.RequestStatus;
         }
 
@@ -1003,9 +1041,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
         public async Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply()
         {
             var leave = await _attendence.GetAllLeaveApplications();
@@ -1013,9 +1048,6 @@ namespace SD.Nemo.BAL.Service
     
             return leavedto;
         }
-
-
-
 
 
 
@@ -1063,6 +1095,7 @@ namespace SD.Nemo.BAL.Service
 
             return leaveDtos;
         }
+
 
 
 
@@ -1121,7 +1154,6 @@ namespace SD.Nemo.BAL.Service
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
-
             }).ToList();
         }
 
@@ -1293,6 +1325,15 @@ namespace SD.Nemo.BAL.Service
 
             return finalAttendanceList;
         }
+
+
+        public async Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate)
+        {
+            return await _attendence.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
+        }
+
+
+       
 
 
 

@@ -9,10 +9,12 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class TblLeaveSettingMaster
+    public class TblLeaveSettingMaster: BaseClass
     {
         [Key]
-        public int LeaveSettingMasterId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("LeaveSettingMasterId")]
+        public Guid LeaveSettingMasterId { get; set; }
 
         public int ProbationPeriod { get; set; } 
 

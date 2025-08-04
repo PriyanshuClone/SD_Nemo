@@ -24,9 +24,9 @@ namespace SD.Nemo.DAL.Models
         public Guid? UtilityFinancialYearId { get; set; }
         [ForeignKey(nameof(UtilityFinancialYearId))]
         public UtilityFinancialYear? UtilityFinancialYear { get; set; }
-        public int? LeavetypeId { get; set; }
+        public Guid? LeavetypeId { get; set; }
         [ForeignKey(nameof(LeavetypeId))]
-        public  TblLeaveTypeMaster? TblLeaveTypeMaster { get; set; }
+        public TblLeaveTypeMaster? TblLeaveTypeMaster { get; set; }
         public decimal? TotalEntitlement { get; set; }
         public decimal? TotalEcumulated { get; set; }
         public decimal? Availed { get; set; }

@@ -17,6 +17,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         [HttpPost("CreateEmployeeBasicDetail")]
         public async Task<IActionResult> CreateEmployeeBasicDetail([FromBody] EmployeeBasicDetailRequestDto obj_EmployeeBasicDetailRequestDto)
         {
@@ -36,16 +37,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+
         [AllowAnonymous]
         [HttpGet("EmployeeBasicDetailList")]
-        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList()
+        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
-            return _employeeService_BL.EmployeeBasicDetailList();
+            return _employeeService_BL.EmployeeBasicDetailList(companyBranchId);
         }
 
 
-        [HttpGet("EmployeeBasicDetailById")]
 
+        [HttpGet("EmployeeBasicDetailById")]
         public async Task<ActionResult<EmployeeBasicDetailFieldResponseDto>> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
             var employeeBasicDetailRequestDto = await _employeeService_BL.EmployeeBasicDetailById(GuidEmployeeId);

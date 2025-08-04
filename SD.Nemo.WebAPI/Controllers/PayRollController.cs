@@ -190,14 +190,15 @@ namespace SD.Nemo.WebAPI.Controllers
         ////payheadCalculation.................x..................................x..................................x................................x...................x
 
 
-        [HttpGet("PayHeadCommanList")]   
-        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList()
+        [HttpGet("PayHeadCommanList")]
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanList(Guid? companyBranchId = null)
         {
             _logger.LogInformation("PayHeadCommanList in controller start here..");
-            var result = await _PayRoll_BL.PayHeadCommanList();
+            var result = await _PayRoll_BL.PayHeadCommanList(companyBranchId);
             _logger.LogInformation("PayHeadCommanList in controller end here..with response: {result}", JsonSerializer.Serialize(result));
             return result;
         }
+
 
 
         /// PayHeadTemplate........................x..............x............x............x....
@@ -251,9 +252,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadTemplateListCommon")]
-        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon()
+        public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
-            var result = await _PayRoll_BL.PayHeadTemplateListCommon();
+            var result = await _PayRoll_BL.PayHeadTemplateListCommon(companyBranchId);
             return result;
         }
 
@@ -715,11 +716,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeCtcCommanList")]
-        public async Task<ActionResult<List<EmployeeCtcFieldResponse>>> EmployeeCtcCommanList()
+        public async Task<ActionResult<List<EmployeeCtcFieldResponse>>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {
             try
             {
-                var result = await _PayRoll_BL.EmployeeCtcCommanList();
+                var result = await _PayRoll_BL.EmployeeCtcCommanList(companyBranchId);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -892,9 +893,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GetEmployeesWithTDS")]
-        public async Task<IActionResult> GetEmployeesWithTDS()
+        public async Task<IActionResult> GetEmployeesWithTDS(Guid? companyBranchId = null)
         {
-            var employees = await _PayRoll_BL.GetEmployeesWithTDSAsync();
+            var employees = await _PayRoll_BL.GetEmployeesWithTDSAsync(companyBranchId);
             if (employees == null)
             {
                 return NotFound("No employees found with TDS deduction.");
@@ -938,23 +939,66 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[AllowAnonymous]
+        //[HttpGet("CheckEmployee")]
+        //public async Task<IActionResult> CheckEmployee(string employeeCode)
+        //{
+
+        //    var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
+
+
+        //    if (employeeId == Guid.Empty)
+        //    {
+        //        return BadRequest("Either employee has not been defined or that has been set to inactive.");
+        //    }
+        //    return Ok(new { EmployeeId = employeeId });
+        //}
+
+        //[AllowAnonymous]
+        //[HttpGet("CheckEmployee")]
+        //public async Task<IActionResult> CheckEmployee(Guid branchId)
+        //{
+        //    var employees = await _PayRoll_BL.GetEmployeesByBranchId(branchId);
+
+        //    if (employees == null || !employees.Any())
+        //    {
+        //        return BadRequest("No active employees found for the given BranchId.");
+        //    }
+
+        //    return Ok(employees); // Returns List<EmployeeBasicDetail>
+        //}
+
+
         [AllowAnonymous]
-        [HttpGet("CheckEmployee")]
-        public async Task<IActionResult> CheckEmployee(string employeeCode)
+        [HttpPost("CheckEmployeesBulk")]
+        public async Task<IActionResult> CheckEmployeesBulk([FromBody] EmployeeBasicShortViewDto request)
         {
-
-            var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
-
-
-            if (employeeId == Guid.Empty)
+            if (request?.EmployeeCodes == null || !request.EmployeeCodes.Any())
             {
-                return BadRequest("Either employee has not been defined or that has been set to inactive.");
+                return BadRequest("No employee codes provided.");
             }
-            return Ok(new { EmployeeId = employeeId });
+
+            var notMatchedCodes = await _PayRoll_BL.CheckEmployeesExistenceAsync(request.EmployeeCodes);
+
+            if (notMatchedCodes.Any())
+            {
+                return Ok(new
+                {
+                    Status = false,
+                    Message = "Some employee codes do not exist or are inactive.",
+                    NotMatchedEmployeeCodes = notMatchedCodes
+                });
+            }
+
+            return Ok(new
+            {
+                Status = true,
+                Message = "All employee codes are valid and active."
+            });
         }
 
 
-       
+
 
 
         [AllowAnonymous]

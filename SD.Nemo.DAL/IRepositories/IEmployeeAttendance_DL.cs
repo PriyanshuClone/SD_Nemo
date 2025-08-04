@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,17 @@ namespace SD.Nemo.DAL.IRepositories
         //  Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync();
         Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAsync();
 
+        Task<List<string>> GetStaticLeaveTypesAsync();
+
+        Task<Guid?> GetEmployeeCtcIdByEmployeeIdAsync(Guid employeeId);
+        Task<Guid?> GetPayHeadIdByNameAsync(string payHeadName);
+        Task InsertCtcDetailAsync(EmployeeCtcDetail detail);
+
+        Task<List<EmployeeCtcDetail>> GetCtcDetailsByEmployeeIdAsync(Guid employeeId);
+
+        Task<EmployeeAttendance> CreateEmployeeAttendanceAsync(EmployeeAttendance employeeAttendance);
+
+        Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAndctc();
 
     }
 }

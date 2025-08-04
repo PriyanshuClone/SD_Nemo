@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -96,8 +97,28 @@ namespace SD.Nemo.BAL.Service
                 var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
                 var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
 
+                   employeeBasicDetail.CreatedBy = "Admin";
+                   employeeBasicDetail.CreatedDate = DateTime.UtcNow;
+                   employeeBasicDetail.ModifiedBy = "System";
+                   employeeBasicDetail.ModifiedDate = DateTime.UtcNow;
+
+                if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
+                {
+                    var bankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+
+                    employeeBasicDetail.EmployeeBankDetails = bankDetails;
+                }
+
+                if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+                    employeeBasicDetail.EmployeeStatutoryIdentityNo = statutoryList;
+                }
+
+
                 var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
                 employeePersonalDetail.EmployeeId = results.EmployeeId;
+                
                 var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
 
                 emp.EmployeeId = results.EmployeeId;
@@ -106,6 +127,19 @@ namespace SD.Nemo.BAL.Service
 
             return createdEmployees;
         }
+
+
+        public async Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync()
+        {
+            return await _EmployeeService_DL.GetAllEmployeeBankAndStatutoryAsync();
+        }
+
+
+        public async Task<List<string>> GetEmployeeColumnNamesAsync()
+        {
+            return await _EmployeeService_DL.GetAllEmployeeColumnNamesAsync();
+        }
+
 
 
 

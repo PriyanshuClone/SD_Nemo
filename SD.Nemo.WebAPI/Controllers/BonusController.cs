@@ -259,6 +259,31 @@ namespace SD.Nemo.WebAPI.Controllers
         //-------------------------Bonus Freezing ---------------------------------------------------------------------
 
 
+        [HttpGet("DistinctMonthPairsByFinancialYear")]
+        public async Task<IActionResult> GetDistinctMonthPairsByFinancialYear(Guid financialYearId)
+        {
+            var result = await _bonus_BL.GetMonthPairsByFinancialYearAsync(financialYearId);
+
+            if (result == null || result.Count == 0)
+                return NotFound("No month pairs found for this Financial Year ID");
+
+            return Ok(result); // returns JSON like: [{ "startMonth": "March", "endMonth": "February" }]
+        }
+
+
+
+        [HttpGet("GetPayHeadByBranch")]
+        public async Task<IActionResult> GetPayHeadByBranch(Guid branchId)
+        {
+            var payHead = await _bonus_BL.GetBonusPayHeadByBranchAsync(branchId);
+
+            if (payHead == null)
+                return NotFound("Pay head not found");
+
+            return Ok(payHead); 
+        }
+
+
 
 
         [HttpPost("CreateBonusFreezing")]
@@ -341,6 +366,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //Bonus Disbursment----------------------x----------------------x------------------------------------x-----------------------------------------x---------------------------------x--------------------------x-
 
+        [HttpGet("GetBonusFreezingByBranchAndYear")]
+        public async Task<IActionResult> GetBonusFreezingByBranchAndYear(Guid branchId, Guid financialYearId)
+        {
+            var result = await _bonus_BL.GetBonusFreezingsByBranchAndYearAsync(branchId, financialYearId);
+
+            if (result == null || !result.Any())
+                return NotFound("No bonus freezing data found for this branch and financial year.");
+
+            return Ok(result);
+        }
+
 
 
         [HttpPost("CreateBonusDisbursement")]
@@ -400,6 +436,30 @@ namespace SD.Nemo.WebAPI.Controllers
             return bonusToDelet;
 
         }
+
+
+
+        [HttpGet("GetDisbursementByMonthAndYear")]
+        public async Task<IActionResult> GetDisbursementByMonthAndYear(string disbursementMonth, Guid utilityFinancialYearId, Guid BranchID)
+        {
+            var result = await _bonus_BL.GetDisbursementDataAsync(disbursementMonth, utilityFinancialYearId, BranchID);
+            return Ok(result);
+        }
+
+
+
+
+
+
+
+        [HttpPost("BonusReport")]
+        public async Task<IActionResult> GetBonusReport(Guid financialYearId, Guid branchId)
+        {
+            var report = await _bonus_BL.GetBonusReport(financialYearId, branchId);
+            return Ok(report);
+        }
+
+
 
     }
 

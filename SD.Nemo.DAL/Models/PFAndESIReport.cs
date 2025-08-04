@@ -35,15 +35,13 @@ namespace SD.Nemo.DAL.Models
         public decimal? EPS_Amount { get; set; }
         public decimal? PF_Admin { get; set; }
 
+        public string? CompanyPfNo { get; set; }
         public decimal? EDLI_Amount { get; set; }
         public decimal? VPF_Amount { get; set; }
         public decimal? TotalPFContribution { get; set; }
         public decimal? ESI_EE { get; set; }
         public decimal? ESI_ER { get; set; }
         public decimal? TotalESIContribution { get; set; }
-
-
-
 
     }
 }

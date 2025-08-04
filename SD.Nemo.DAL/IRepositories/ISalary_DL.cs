@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -53,10 +54,18 @@ namespace SD.Nemo.DAL.IRepositories
         //Task<List<Salary>> CreateBulkSalary(List<Salary> salaries);
         Task<Salary> CreateBulkSalary(Salary salaries);
 
+        Task<IDbContextTransaction> BeginTransactionAsync();
+        Task CommitTransactionAsync();
+        Task RollbackTransactionAsync();
+        Task UpdateLoanColumns(Guid loanPaymentId, Guid loanDueId, decimal newBalance, string remarks);
+        Task SaveSalaryBulk(
+            List<Salary> salaries,
+            List<SalaryDetail> salaryDetails,
+            List<EmployeeLoanRecovery> employeeLoanRecoveries,
+            List<SalaryLoanRecovery> salaryLoanRecoveries);
         Task<SalaryDetail> CreateSalaryDetail(SalaryDetail salaryDetails);
         Task<SalaryLoanRecovery> CreateBulkSalaryLoanRecovery(SalaryLoanRecovery salaryLoanRecoveries);
         Task<EmployeeLoanRecovery> CreateBulkEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecoveries);
-
 
         Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId , Guid EmployeeLoanDueId);
         Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId , Guid? EmployeeId , string Month, string Year);
@@ -79,10 +88,11 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteSalaryFreezing(Guid guidSalaryFreezingId);
 
-
         Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear);
 
         Task<List<EmployeeLoanPayment>> GetLoanPaymentsAsync(List<Guid?> employeeIds, int month, int year);
+
+
 
 
     }

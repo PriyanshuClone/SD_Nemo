@@ -23,13 +23,13 @@ namespace SD.Nemo.DAL.IRepositories
         Task CreateMovementAsync(EmployeeMovement movement);
 
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
-        Task<List<EmployeeMovement>> GetAllMovementsAsync();
+        Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
-        Task<List<EmployeeMovement>> EmployeeMovemenetRegister();
+        Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate);
 
 
         //Employee Daily Summary
-        Task<List<EmployeeMovement>> EmployeeDailySummary();
+        Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null);
 
         //Get manager by id
         Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
@@ -38,12 +38,16 @@ namespace SD.Nemo.DAL.IRepositories
         //Holiday Master
         Task AddholidayMaster(HolidayMaster master);
         Task<HolidayMaster> GetAllmasterbyid(Guid id);
-        Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync();
+        Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null);
         Task UpdateHolidayMasterAsync(HolidayMaster master);
         Task DeleteholidayMaster(Guid id);
 
         //Regularization Type Master
         Task AddRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task UpdateRegularizationTypeMaster(RegularizationTypeMaster master);
+
+        Task<RegularizationTypeMaster> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster();
 
         //// Regularization attendence
@@ -52,22 +56,25 @@ namespace SD.Nemo.DAL.IRepositories
 
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
+        Task AddWeeklyOffAsync(Weeklyoff weeklyOff);
+
+        Task DeleteWeeklyOffsByAttendanceModuleId(Guid attendanceModuleId);
         Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
-        Task<TblAttendenceModuleSetup> GetAttendanceSetupByIdAsync(int id);
+        Task<TblAttendenceModuleSetup> GetAttendanceSetupBygIdAsync(Guid id);
         Task UpdateAttendenceSetup(TblAttendenceModuleSetup master);
-        Task DeleteAttendanceSetupAsync(int id);
+        Task DeleteAttendanceSetupAsync(Guid id);
         // Leave Master
         Task AddLeaveMasterAsync(TblLeaveTypeMaster leave);
         Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync();
-        Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(int id);
+        Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(Guid id);
         Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master);
 
         //leaveSettingMaster
         Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
         Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync();
         Task UpdateLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
-        Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(int id);
-        Task DeleteLeaveSettingMaster(int id);
+        Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(Guid id);
+        Task DeleteLeaveSettingMaster(Guid id);
 
         //manager Approvel Screen
 
@@ -83,15 +90,16 @@ namespace SD.Nemo.DAL.IRepositories
        
         Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId);
 
-        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(int leaveSettingMasterId);
+        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(Guid leaveSettingMasterId);
         
 
         Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveTypeIdAsync(string leaveTypeName);
-        Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, int leaveTypeId, Guid financialYearId);
+        Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
         Task AddLeaveApply(LeaveApply apply);
 
+        Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId);
 
-        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, int leaveTypeId, int month, int year);
+        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year);
 
         Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync();
        
@@ -108,7 +116,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);
 
-        Task<int?> GetLeaveTypeIdByNameAsync(string leaveTypeName);
+        Task<Guid?> GetLeaveTypeIdByNameAsync(string leaveTypeName);
 
 
         //\leaveapply
@@ -139,6 +147,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<Guid>> GetTeamMemberIdsAsync(Guid managerId);
 
         Task<List<EmployeeAttendance>> GetAttendanceByMonthYearAsync(string month, string year);
+
+
+        Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
+
 
     }
 }

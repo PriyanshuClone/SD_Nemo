@@ -84,6 +84,7 @@ namespace SD.Nemo.DAL.Repositories
             try
             {
                 await CreateAndMigrateSchema(schemaName);
+                await CopyEfMigrationHistoryAsync(schemaName);
             }
             catch (Exception ex)
             {
@@ -153,6 +154,18 @@ namespace SD.Nemo.DAL.Repositories
             }
         }
 
+        private async Task CopyEfMigrationHistoryAsync(string targetSchema)
+        {
+            var copySql = $@"
+        INSERT INTO [{targetSchema}].[__EFMigrationsHistory] (MigrationId, ProductVersion)
+        SELECT MigrationId, ProductVersion FROM [dbo].[__EFMigrationsHistory]
+        WHERE NOT EXISTS (
+            SELECT 1 FROM [{targetSchema}].[__EFMigrationsHistory] h
+            WHERE h.MigrationId = [dbo].[__EFMigrationsHistory].MigrationId
+        );";
+
+            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(copySql);
+        }
 
         public async Task<Role> RoleByAdmin( string value , string schema)
         {
@@ -216,8 +229,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeRole;
         }
-
-
 
 
         public async Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword)

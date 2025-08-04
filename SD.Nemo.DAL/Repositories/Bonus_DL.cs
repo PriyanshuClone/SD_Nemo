@@ -500,7 +500,7 @@ namespace SD.Nemo.DAL.Repositories
                     }
                     break;
 
-                case "annualy":
+                case "annually":
                     endMonth = financialEndMonth;
                     endYear = financialEndYear;
                     break;
@@ -771,42 +771,29 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
+        //{
+        //    return  _SD_NemoDbContext.EmployeeEligibiltyDetails
+        //        .AsNoTracking()
+        //                .Include(b => b.BonusRule)
+        //                    .ThenInclude(p => p.BonusParameter)
+        //        .Where(e => e.UtilityFinancialYearId == financialYearId && 
+        //                    e.StartMonth == startMonth &&
+        //                    e.EndMonth == endMonth)
+        //        .ToList();
+        //}
         public List<EmployeeEligibiltyDetail> EmployeeEligibiltyByFinancialYearId(Guid financialYearId, string startMonth, string endMonth)
         {
-
-            //return _SD_NemoDbContext.EmployeeEligibiltyDetails.Where(x => x.UtilityFinancialYearId == financialYearId)
-            //    .AsNoTracking()
-            //      .Include(B => B.BonusRule).ThenInclude(p => p.BonusParameter)
-
-            //   .ToList();
-
-            var monthMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
-            {
-               { "January", 1 }, { "February", 2 }, { "March", 3 },
-               { "April", 4 }, { "May", 5 }, { "June", 6 },
-               { "July", 7 }, { "August", 8 }, { "September", 9 },
-               { "October", 10 }, { "November", 11 }, { "December", 12 }
-            };
-
-            int fromMonthNum = monthMap.ContainsKey(startMonth) ? monthMap[startMonth] : 0;
-            int toMonthNum = monthMap.ContainsKey(endMonth) ? monthMap[endMonth] : 13;
-
             return _SD_NemoDbContext.EmployeeEligibiltyDetails
                 .AsNoTracking()
-                .Include(b => b.BonusRule)
-                    .ThenInclude(p => p.BonusParameter)
-                .Where(x =>
-                    x.UtilityFinancialYearId == financialYearId &&
-                    !string.IsNullOrEmpty(x.StartMonth) &&
-                    !string.IsNullOrEmpty(x.EndMonth) &&
-                    monthMap.ContainsKey(x.StartMonth) &&
-                    monthMap.ContainsKey(x.EndMonth) &&
-                    monthMap[x.StartMonth] >= fromMonthNum &&
-                    monthMap[x.EndMonth] <= toMonthNum
-                )
+                .Include(e => e.BonusRule)
+                    .ThenInclude(br => br.BonusParameter)
+                .Include(e => e.EmployeeBasicDetail) // Include navigation to access BranchId
+                .Where(e => e.UtilityFinancialYearId == financialYearId &&
+                            e.StartMonth == startMonth &&
+                            e.EndMonth == endMonth
+                           )
                 .ToList();
-
-
         }
 
 
@@ -854,7 +841,7 @@ namespace SD.Nemo.DAL.Repositories
                 FixedBasicValue = s.DynamicBasicValue, // Add Basic value to a new property if needed
                 EmployeeBasicDetails = s.Salary.EmployeeBasicDetail,
                 CompanyBranchs = s.Salary.CompanyBranch,
-                MinimumWagesCategoryId =s.Salary.MinimumWagesCategoryId,
+                MinimumWagesCategoryId = s.Salary.MinimumWagesCategoryId,
             }).ToList();
         }
 
@@ -894,6 +881,16 @@ namespace SD.Nemo.DAL.Repositories
         //BonusFreezing -------------------------------------------------------------------------------------------------------------------------------
 
 
+        public async Task<List<object>> GetDistinctMonthPairsByFinancialYearAsync(Guid utilityFinancialYearId)
+        {
+            var result = await _SD_NemoDbContext.EmployeeEligibiltyDetails
+                .Where(e => e.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(e => new { e.StartMonth, e.EndMonth })
+                .Distinct() // Avoid repetition
+                .ToListAsync();
+
+            return result.Cast<object>().ToList();
+        }
 
 
         public async Task<BonusFreezing> CreateBonusFreezing(BonusFreezing bonusFreezing)
@@ -929,7 +926,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-     
+
 
 
 
@@ -954,6 +951,39 @@ namespace SD.Nemo.DAL.Repositories
 
 
         // Bonus Report -----------------------------------------------
+
+
+
+
+        public async Task<List<object>> GetBonusFreezingsByBranchAndYearAsync(Guid branchId, Guid financialYearId)
+        {
+            var result = await _SD_NemoDbContext.BonusFreezings
+                .Where(bf => bf.CompanyBranchId == branchId && bf.UtilityFinancialYearId == financialYearId)
+                .Select(bf => new
+                {
+                    bf.BonusFreezingId,
+                    bf.TotalEmpoyees,
+                    bf.TotalCTC,
+                    bf.TotalCalculatedBonus,
+                    bf.BonusPayRunDate,
+                    bf.FreezeDate,
+                    bf.CompanyId,
+                    bf.CompanyBranchId,
+                    bf.UtilityFinancialYearId,
+                    bf.Status,
+                    bf.CreatedDate,
+                    bf.ModifiedDate,
+                    bf.CreatedBy,
+                    bf.ModifiedBy,
+                    bf.DisbursementMonth,
+                    bf.EndMonth,
+                    bf.StartMonth
+                })
+                .ToListAsync();
+
+            return result.Cast<object>().ToList();
+        }
+
 
         public List<DepartmentBonusReportDto> GetDepartmentBonusReport()
         {
@@ -996,7 +1026,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext;
             return result.BonusDisbursements
                 .Include(F => F.utilityFinancialYear)
-                .Include(bf=> bf.BonusFreezing)
+                .Include(bf => bf.BonusFreezing)
                  .Include(b => b.CompanyBranch)
                  .Include(d => d.Department)
                 .Include(dd => dd.Designation)
@@ -1055,6 +1085,123 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts.AddRangeAsync(entries);
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+
+        public async Task<List<EmployeeBonusDisbursementDto>> GetFromDisbursementDetails(string disbursementMonth, Guid utilityFinancialYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeBonusDisbursmentDetails
+                .Where(x => x.DisbursementMonth == disbursementMonth && x.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(x => new EmployeeBonusDisbursementDto
+                {
+                    EmployeeId = x.EmployeeId,
+                    DisbursementMonth = x.DisbursementMonth,
+                    DisbursementAmount = x.DisbursementAmount
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeBonusDisbursementDto>> GetFromPartAmounts(string disbursementMonth, Guid utilityFinancialYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeBonusDisbursmentPartAmounts
+                .Where(x => x.DisbursementMonth == disbursementMonth && x.UtilityFinancialYearId == utilityFinancialYearId)
+                .Select(x => new EmployeeBonusDisbursementDto
+                {
+                    EmployeeId = x.EmployeeId,
+                    DisbursementMonth = x.DisbursementMonth,
+                    DisbursementAmount = x.DisbursementPartAmount
+                })
+                .ToListAsync();
+        }
+
+
+
+
+        //public async Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId)
+        //{
+        //    var query = from e in _SD_NemoDbContext.EmployeeEligibiltyDetails
+        //                join emp in _SD_NemoDbContext.EmployeeBasicDetails
+        //                    on e.EmployeeId equals emp.EmployeeId
+        //                where e.UtilityFinancialYearId == financialYearId
+        //                      && emp.CompanyBranchId == branchId
+        //                      && e.Status == 1
+        //                select new
+        //                {
+        //                    e.EmployeeEligibiltyDetailId,
+        //                    e.EmployeeId,
+        //                    emp.EmployeeFirstName,
+        //                    emp.Designation
+        //                };
+
+        //    var eligibilityList = await query.ToListAsync();
+
+        //    var bonusReport = eligibilityList
+        //        .GroupBy(x => new { x.EmployeeId, x.EmployeeName, x.Designation })
+        //        .Select(g => new BonusReportResponseDto
+        //        {
+        //            EmployeeId = g.Key.EmployeeId,
+        //            EmployeeName = g.Key.EmployeeName,
+        //            Designation = g.Key.Designation,
+        //            TotalPaidSalary = (from b in _SD_NemoDbContext.BonusCalculations
+        //                               where g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId)
+        //                               select b.PaidSalary).Sum(),
+        //            TotalBonusAmount = (from b in _SD_NemoDbContext.BonusCalculations
+        //                                where g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId)
+        //                                select b.BonusWage).Sum()
+        //        }).ToList();
+
+        //    return bonusReport;
+        //}
+
+
+        public async Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId)
+        {
+            var query = from eligibility in _SD_NemoDbContext.EmployeeEligibiltyDetails
+                        join emp in _SD_NemoDbContext.EmployeeBasicDetails
+                            on eligibility.EmployeeId equals emp.EmployeeId
+                        where eligibility.UtilityFinancialYearId == financialYearId
+                              && emp.CompanyBranchId == branchId
+                              && eligibility.Status == 1
+                              && emp.Status == 1
+                        select new
+                        {
+                            eligibility.EmployeeEligibiltyDetailId,
+                            eligibility.EmployeeId,
+                            EmployeeName = emp.EmployeeFirstName + " " +
+                                           (emp.EmployeeMiddleName ?? "") + " " +
+                                           emp.EmployeeLastName,
+                            emp.DesignationId
+                        };
+
+            var eligibilityList = await query.ToListAsync();
+
+            var bonusReport = eligibilityList
+                .GroupBy(x => new { x.EmployeeId, x.EmployeeName, x.DesignationId })
+                .Select(g => new BonusReportResponseDto
+                {
+                    EmployeeId = g.Key.EmployeeId,
+                    EmployeeName = g.Key.EmployeeName.Trim(),
+                    Designation = _SD_NemoDbContext.Designations
+                                    .Where(d => d.Id == g.Key.DesignationId)
+                                    .Select(d => d.DesignationName)
+                                    .FirstOrDefault(),
+                    TotalPaidSalary = _SD_NemoDbContext.BonusCalculations
+                                        .Where(b => g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId))
+                                        .Sum(b => (decimal?)b.PaidSalary) ?? 0,
+                    TotalBonusAmount = _SD_NemoDbContext.BonusCalculations
+                                        .Where(b => g.Select(x => x.EmployeeEligibiltyDetailId).Contains(b.EmployeeEligibiltyDetailId))
+                                        .Sum(b => (decimal?)b.BonusWage) ?? 0
+                }).ToList();
+
+            return bonusReport;
+        }
+
+
+
+
+
+
+
+
 
     }
 }

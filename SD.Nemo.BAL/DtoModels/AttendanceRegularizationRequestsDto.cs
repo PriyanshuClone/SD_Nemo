@@ -15,8 +15,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid RegularizationRequestId { get; set; }
         public Guid EmployeeId { get; set; }
         public Guid RegularizationTypeId { get; set; }
-        public int LeavetypeId { get; set; }
-        public int LeaveSettingMasterId { get; set; }
+        public Guid LeavetypeId { get; set; }
+        public Guid LeaveSettingMasterId { get; set; }
         public int TotalDays { get; set; }
         public string RequestStatus { get; set; } = "Pending";
         public DateTime DateOfRegularization { get; set; }

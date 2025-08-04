@@ -29,6 +29,66 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return tblEmployeeBasicDetail;
         }
+
+
+
+        public async Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync()
+        {
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(x => x.EmployeeBankDetails)
+                .Include(x => x.EmployeeStatutoryIdentityNo)
+                .ToListAsync();
+
+            var result = employees.Select(employee => new EmployeeSelectResponseDto
+            {
+                EmployeeId = employee.EmployeeId,
+                EmployeeBankDetails = employee.EmployeeBankDetails?.Select(b => new EmployeeBankDetailDtos
+                {
+                    AccountNumber = b.AccountNumber,
+                    Ifsccode = b.Ifsccode,
+                    AccountHolderName = b.AccountHolderName,
+                    BranchName = b.BranchName
+                }).ToList(),
+
+                EmployeeStatutoryIdentityNos = employee.EmployeeStatutoryIdentityNo?.Select(s => new EmployeeStatutoryIdentityNoDtos
+                {
+                    EmployeePanno = s.EmployeePanno,
+                    EmployeePfno = s.EmployeePfno,
+                    EmployeeUanno = s.EmployeeUanno,
+                    EmployeeEsino = s.EmployeeEsino
+                }).ToList()
+            }).ToList();
+
+            return result;
+        }
+
+
+        public async Task<List<string>> GetAllEmployeeColumnNamesAsync()
+        {
+            var columns = new List<string>
+         {
+        nameof(EmployeeBankDetailDtos.AccountNumber),
+        nameof(EmployeeBankDetailDtos.Ifsccode),
+        nameof(EmployeeBankDetailDtos.AccountHolderName),
+        nameof(EmployeeBankDetailDtos.BranchName),
+        nameof(EmployeeBankDetailDtos.BranchAddress),
+        nameof(EmployeeBankDetailDtos.IBANNumber),
+        nameof(EmployeeBankDetailDtos.MicrCode),
+        nameof(EmployeeBankDetailDtos.Bank),
+        nameof(EmployeeBankDetailDtos.AccountType),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeePanno),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeePfno),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeeUanno),
+        nameof(EmployeeStatutoryIdentityNoDtos.EmployeeEsino)
+        };
+
+            return columns;
+        }
+
+
+
+
+
         //EmployeePersonal common..............x....................x.....................x.................x......................................x.......................x.............x
 
         public async Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail)
@@ -64,8 +124,6 @@ namespace SD.Nemo.DAL.Repositories
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 
 
-
-
         public async Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail)
         {
             var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
@@ -73,12 +131,20 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeBasicDetail;
         }
 
-        public List<EmployeeBasicDetail> EmployeeBasicDetailList()
+
+        public List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails.Include(D => D.Designation).Include(D => D.Department)
+            return result.EmployeeBasicDetails
+                .Include(d => d.Designation)
+                .Include(d => d.Department)
+                 .Include(e => e.CompanyBranch)
+                .Where(e => companyBranchId == null || companyBranchId == Guid.Empty || e.CompanyBranchId == companyBranchId)
                 .ToList();
         }
+
+
+
 
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {

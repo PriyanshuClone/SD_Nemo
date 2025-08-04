@@ -20,6 +20,7 @@ using SD.Nemo.WebAPI.Centralization;
 using SD.Nemo.WebAPI.Filters;
 using SD.Nemo.WebAPI.Middlewares;
 using Serilog;
+using ServiceStack;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -31,7 +32,7 @@ namespace SD.Nemo.WebAPI
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection") ?? throw new InvalidOperationException("Connection string 'SD_Nemo_DB_Connection' not found.");
@@ -278,7 +279,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddHttpClient();
 
             builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
-           // builder.Services.AddScoped<SalaryBiometricScheduler>();
+           // builder.Services.AddScoped<SalaryBiometricScheduler>();ApplyMigrationsToAllTenantsAsync
             //builder.Services.AddHangfire(config =>
             //{
             //    config.UseSqlServerStorage(builder.Configuration.GetConnectionString("SD_Nemo_DB_Connection"));
@@ -341,16 +342,22 @@ namespace SD.Nemo.WebAPI
             builder.Logging.AddSerilog(logger);
 
             builder.Services.AddControllers();
-
             // builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
             builder.Services.AddControllers().AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
                 options.JsonSerializerOptions.WriteIndented = true;
 
-
             });
 
+
+
+
+            //builder.Services.AddControllers().AddJsonOptions(options =>
+            //{
+            //    options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve;
+            //    options.JsonSerializerOptions.WriteIndented = true;
+            //});
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
@@ -397,7 +404,29 @@ namespace SD.Nemo.WebAPI
             });
             //end
 
+            builder.Services.AddScoped<SchemaMigrationService>();
+
             var app = builder.Build();
+
+            if (args.Length > 0 && args[0].ToLower() == "migrate")
+            {
+                using var scope = app.Services.CreateScope();
+                var migrator = scope.ServiceProvider.GetRequiredService<SchemaMigrationService>();
+
+                if (args.Length == 2)
+                {
+                    var schema = args[1];
+                    await migrator.ApplyMigrationToSingleSchemaAsync(schema);
+                    Console.WriteLine($"✅ Migration completed for schema: {schema}");
+                }
+                else
+                {
+                    await migrator.ApplyMigrationsToAllTenantsAsync();
+                    Console.WriteLine("✅ Migration completed for all schemas.");
+                }
+
+                return;
+            }
 
             //using (var scope = app.Services.CreateScope())
             //{
@@ -410,8 +439,9 @@ namespace SD.Nemo.WebAPI
             //      );
 
             //}
-                // Configure the HTTP request pipeline.
-                if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();

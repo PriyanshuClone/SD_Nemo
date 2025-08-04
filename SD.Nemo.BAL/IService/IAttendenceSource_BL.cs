@@ -26,14 +26,14 @@ namespace SD.Nemo.BAL.IService
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);
-        Task<List<EmployeeMovementDto>> GetAllMovementsAsync();
+        Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
 
         //EmployeeMovement Register
-        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister();
+        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate);
 
         // Employee Daily Summary
-        Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary();
+        Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null);
 
         //getmanangerbyid
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId);
@@ -41,13 +41,17 @@ namespace SD.Nemo.BAL.IService
         // holiday Master
         Task AddholidayMaster(HolidayMasterDto masterDto);
         Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id);
-        Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync();
+        Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null);
         //Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();
         Task UpdateHolidayMasterAsync(Guid id, HolidayMasterDto holidatmasterdto);
         Task DeleteholidayMaster(Guid id);
 
         //RegularizationTypeMaster
         Task AddRegularizationTypeMaster(RegularizationTypeMasterDto Requestdto);
+
+        Task UpdateRegularizationMasterAsync(Guid id, RegularizationTypeMasterDto Requestdto);
+
+        Task<RegularizationTypeMasterDto> GetARegularizationTypeMasterid(Guid id);
         Task<List<RegularizationTypeMasterDto>> GetRegularizationTypeMaster();
 
 
@@ -57,24 +61,24 @@ namespace SD.Nemo.BAL.IService
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(AttendanceSetupDto dto);
         Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync();
-        Task UpdateAttendenceSetup(int id, AttendanceSetupDto attendanceSetup);
-        Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(int id);
-        Task DeleteAttendanceSetupAsync(int id);
+        Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup);
+        Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(Guid id);
+        Task DeleteAttendanceSetupAsync(Guid id);
         //Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
 
         //leave type master
         Task AddLeaveMasterAsync(Leavemasterdto dto);
         Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync();
-        Task<Leavemastersdto> GetAllLeaveMasterbyid(int id);
-        Task UpdateLeaveMasterAsync(int id, Leavemasterdto leavemasterdto);
+        Task<Leavemastersdto> GetAllLeaveMasterbyid(Guid id);
+        Task UpdateLeaveMasterAsync(Guid id, Leavemasterdto leavemasterdto);
 
         //leaveSettingMaster
         Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto);
         Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync();
-        Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(int id);
-        Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(int id);
-        Task UpdateLeaveSettingMasterAsync(int id, LeaveSettingmasterDto dto);
-        Task DeleteLeaveSettingMastersync(int id);
+        Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(Guid id);
+        Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(Guid id);
+        Task UpdateLeaveSettingMasterAsync(Guid id, LeaveSettingmasterDto dto);
+        Task DeleteLeaveSettingMastersync(Guid id);
 
         //managerApprovelScreen
 
@@ -126,5 +130,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year);
         Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year);
+
+
+        Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
+
     }
 }

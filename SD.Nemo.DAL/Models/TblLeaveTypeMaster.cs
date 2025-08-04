@@ -9,10 +9,12 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class TblLeaveTypeMaster
+    public class TblLeaveTypeMaster:BaseClass
     {
         [Key]
-        public int LeavetypeId { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("LeavetypeId")]
+        public Guid LeavetypeId { get; set; }
 
         public Guid EmployeeId { get; set; }
 

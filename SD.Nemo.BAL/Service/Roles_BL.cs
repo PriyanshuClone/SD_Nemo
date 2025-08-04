@@ -40,12 +40,13 @@ namespace SD.Nemo.BAL.Service
             return rolesResponseDto;
         }
 
-        public List<RolesRequestDto> RoleList()
+        public List<RolesRequestDto> RoleList(Guid? companyBranchId = null)
         {
-            List<Role> Rolefromdb = _roles_DL.RoleList();
+            List<Role> Rolefromdb = _roles_DL.RoleList(companyBranchId);
             List<RolesRequestDto> rolesRequestDto = _mapper.Map<List<RolesRequestDto>>(Rolefromdb);
             return rolesRequestDto;
         }
+
 
         public async Task<RolesRequestDto> RoleById(Guid roleId)
         {

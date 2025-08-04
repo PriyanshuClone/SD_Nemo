@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,5 +21,8 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList);
 
 
+        Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
+
+        Task<List<string>> GetEmployeeColumnNamesAsync();
     }
 }

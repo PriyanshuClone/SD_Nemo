@@ -64,6 +64,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("98c848a7-e087-43ec-ad31-a67fa5904bcf"),"SalarySlip","Salary Slip","/salary/salarySlip", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
            CreateMenu( Guid.Parse("99c848a7-e087-43ec-ad31-a67fa5904bcf"),"SalaryReport","Salary Report","/salary/reportsalary", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
            CreateMenu( Guid.Parse("95c848a7-e087-43ec-ad31-a67fa5904bcf"),"SalaryFreeze","Salary Freeze","/salary/salaryFreezeList", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
+           CreateMenu( Guid.Parse("94c848a7-e087-43ec-ad31-a67fa5904bcf"),"Salaryadvancereport","Salary Advance Report","/salary/salaryadvancereport", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
+
           
            //Pay
            CreateMenu( Guid.Parse("2586cdc2-a5ec-4b6f-ad39-3e8751d39622"),"Pay","Pay","/perquisites", "Testing", 1,null),

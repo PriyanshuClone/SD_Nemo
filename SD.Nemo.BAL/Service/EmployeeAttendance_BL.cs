@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
+   
 {
     public class EmployeeAttendance_BL : IEmployeeAttendance_BL
     {
@@ -96,6 +97,8 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+
         public List<EmployeeAttendanceFieldDto> EmployeeAttendanceListByMonth(string Month)
         {
             List<EmployeeAttendance> Employeefromdb = _EmployeeAttendance_DL.EmployeeAttendanceListByMonth(Month);
@@ -143,19 +146,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task<Dictionary<string, List<EmployeeAttendanceFieldDto>>> GetMonthlyEmployeeAttendanceAsync()
-        //{
-        //    var monthlyAttendance = await _EmployeeAttendance_DL.GetMonthlyEmployeeAttendanceAsync();
-
-        //    var result = new Dictionary<string, List<EmployeeAttendanceFieldDto>>();
-        //    foreach (var month in monthlyAttendance)
-        //    {
-        //        var dtoList = month.Value.Select(a => _mapper.Map<EmployeeAttendanceFieldDto>(a)).ToList();
-        //        result.Add(month.Key, dtoList);
-        //    }
-
-        //    return result;
-        //}
         public async Task<Dictionary<string, List<EmployeeAttendanceFieldDto>>> GetMonthlyEmployeeAttendanceAsync()
         {
             var monthlyAttendance = await _EmployeeAttendance_DL.GetMonthlyEmployeeAttendanceAsync();
@@ -166,6 +156,175 @@ namespace SD.Nemo.BAL.Service
                 var dtoList = monthYear.Value
                     .Select(a => _mapper.Map<EmployeeAttendanceFieldDto>(a))
                     .ToList();
+                result.Add(monthYear.Key, dtoList);
+            }
+
+            return result;
+        }
+
+
+        public async Task<List<string>> GetLeaveTypesAsync()
+        {
+            return await _EmployeeAttendance_DL.GetStaticLeaveTypesAsync();
+        }
+
+        public async Task<string> InsertCtcDetailsAsync(CtcInsertRequestDto request)
+        {
+            var employeeCtcId = await _EmployeeAttendance_DL.GetEmployeeCtcIdByEmployeeIdAsync(request.EmployeeId);
+            if (employeeCtcId == null)
+                return "EmployeeCtc not found for given EmployeeId.";
+
+            foreach (var item in request.PayHeads)
+            {
+                var payHeadId = await _EmployeeAttendance_DL.GetPayHeadIdByNameAsync(item.PayHeadName);
+                if (payHeadId == null)
+                    return $"PayHead '{item.PayHeadName}' not found.";
+
+                var detail = new EmployeeCtcDetail
+                {
+                    EmployeeCtcDetailId = Guid.NewGuid(),
+                    EmployeeCtcId = employeeCtcId.Value,
+                    PayHeadId = payHeadId.Value,
+                    Value = item.Value,
+                    Status = 1,
+                    CreatedDate = DateTime.Now,
+                    ModifiedDate = DateTime.Now,
+                    CreatedBy = "System",
+                    ModifiedBy = "System"
+                };
+
+                await _EmployeeAttendance_DL.InsertCtcDetailAsync(detail);
+            }
+            return "CTC Details inserted successfully.";
+        }
+
+
+        public async Task<List<CtcDetailResponseDto>> GetCtcDetailsAsync(Guid employeeId)
+        {
+            var ctcDetails = await _EmployeeAttendance_DL.GetCtcDetailsByEmployeeIdAsync(employeeId);
+
+            if (ctcDetails == null || !ctcDetails.Any())
+                return new List<CtcDetailResponseDto>();
+
+            var result = ctcDetails.Select(x => new CtcDetailResponseDto
+            {
+                PayHeadName = x.PayHead.PayHeadName,  
+                Value = x.Value
+            }).ToList();
+
+            return result;
+        }
+
+
+
+
+        public async Task<EmployeeAttendanceResponseDto> CreateEmployeesAttendance(List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList)
+        {
+            EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto
+            {
+                IsSuccessfulEmployeeAttendenceDetail = false,
+                Errors = new List<string>()
+            };
+
+            foreach (var dto in employeeCtcAndAttendanceList)
+            {
+                var attendanceEntity = new EmployeeAttendance
+                {
+                    EmployeeId = dto.EmployeeId,
+                    UtilityFinancialYearId = dto.Attendance.UtilityFinancialYearId,
+                    AttendanceYear = dto.Attendance.AttendanceYear,
+                    AttendanceMonth = dto.Attendance.AttendanceMonth,
+                    WorkingDays = dto.Attendance.WorkingDays,
+                    PresentDays = dto.Attendance.PresentDays,
+                    AbsentDays = dto.Attendance.AbsentDays,
+                    Holidays = dto.Attendance.Holidays,
+                    WeekOffDays = dto.Attendance.WeekOffDays,
+                    CompOffDays = dto.Attendance.CompOffDays,
+                    LeavesAvailed = dto.Attendance.LeavesAvailed,
+                    ArrearDays = dto.Attendance.ArrearDays,
+                    TotalDaysPayable = dto.Attendance.TotalDaysPayable,
+                    Statu = dto.Attendance.Statu
+
+                };
+                var designation = new Designation()
+                {
+                    DesignationName = dto.DesignationName
+                };
+
+                var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
+                    attendanceEntity.EmployeeId, attendanceEntity.AttendanceMonth, attendanceEntity.AttendanceYear
+                );
+
+                if (previousData != null)
+                {
+                    await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousData.EmployeeAttendanceId);
+                }
+
+                var created = await _EmployeeAttendance_DL.CreateEmployeeAttendanceAsync(attendanceEntity);
+
+                if (created == null)
+                {
+                    ((List<string>)employeeAttendanceResponseDto.Errors).Add($"Failed to create attendance for EmployeeId: {dto.EmployeeId}");
+                    continue;
+                }
+
+                if (dto.PayHeads != null && dto.PayHeads.Any())
+                {
+                    var ctcRequest = new CtcInsertRequestDto
+                    {
+                        EmployeeId = dto.EmployeeId,                      
+                        PayHeads = dto.PayHeads.Select(ph => new CtcPayHeadDto
+                        {
+                            PayHeadName = ph.PayHeadName,
+                            Value = ph.Value
+                        }).ToList()
+                    };
+
+                    var ctcInsertResult = await InsertCtcDetailsAsync(ctcRequest);
+
+                    if (!ctcInsertResult.Contains("success", StringComparison.OrdinalIgnoreCase))
+                    {
+                        ((List<string>)employeeAttendanceResponseDto.Errors).Add($"CTC insert failed for EmployeeId: {dto.EmployeeId} | Error: {ctcInsertResult}");
+
+                    }
+                }
+            }
+
+            if (!employeeAttendanceResponseDto.Errors.Any())
+            {
+                employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
+            }
+
+            return employeeAttendanceResponseDto;
+        }
+
+
+
+        public async Task<Dictionary<string, List<EmployeeAttendancesFieldDto>>> GetMonthlyEmployeeAttendancesAsync()
+        {
+            var monthlyAttendance = await _EmployeeAttendance_DL.GetMonthlyEmployeeAttendanceAndctc();
+
+            var result = new Dictionary<string, List<EmployeeAttendancesFieldDto>>();
+
+            foreach (var monthYear in monthlyAttendance)
+            {
+                var dtoList = new List<EmployeeAttendancesFieldDto>();
+
+                foreach (var attendance in monthYear.Value)
+                {
+                    var dto = _mapper.Map<EmployeeAttendancesFieldDto>(attendance);
+
+                    var ctcDetails = await _EmployeeAttendance_DL.GetCtcDetailsByEmployeeIdAsync(attendance.EmployeeId);
+
+                    dto.CtcDetails = ctcDetails?.Select(ctc => new CtcDetailResponseDto
+                    {
+                        PayHeadName = ctc.PayHead.PayHeadName,
+                        Value = ctc.Value
+                    }).ToList();
+
+                    dtoList.Add(dto);
+                }
+
                 result.Add(monthYear.Key, dtoList);
             }
 
