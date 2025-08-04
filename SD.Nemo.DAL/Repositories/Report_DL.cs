@@ -947,7 +947,12 @@ namespace SD.Nemo.DAL.Repositories
             var financialEnd = DateTime.Parse(financialYear.Split('-')[1] + "-03-31");
 
             var employee = await _SD_NemoDbContext.EmployeeBasicDetails
-                .Include(e => e.AddressDetailes)
+                 .Include(e => e.AddressDetailes)
+               .ThenInclude(a => a.City)
+               .Include(e => e.AddressDetailes)
+               .ThenInclude(a => a.State)
+              .Include(e => e.AddressDetailes)
+              .ThenInclude(a => a.Country)
                 .Include(e => e.Designation)
                 .Include(e => e.Company)
                 .Include(e => e.CompanyBranch)
@@ -981,7 +986,9 @@ namespace SD.Nemo.DAL.Repositories
             {
                 EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeLastName}",
                 Address = employee.AddressDetailes?.FirstOrDefault()?.AddressLine,
-                City = employee.AddressDetailes.FirstOrDefault()?.City?.LocationName,
+
+
+                City = employee.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
                 State = employee.AddressDetailes.FirstOrDefault()?.State?.LocationName,
                 EffectiveDate = ctc.EffectiveDate,
                 PayheadGroup = payheadGroup,
