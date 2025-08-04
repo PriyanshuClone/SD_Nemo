@@ -229,5 +229,19 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpGet("GetIncrementLetter")]
+        public async Task<IActionResult> GetIncrementLetter(Guid employeeId, string financialYear)
+        {
+            var result = await _Report_BL.GetIncrementLetterAsync(employeeId, financialYear);
+            if (result == null)
+                return NotFound("Increment letter data not found");
+
+            return Ok(result);
+        }
+
+     
+
     }
 }

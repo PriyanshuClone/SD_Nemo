@@ -372,7 +372,12 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear)
+        {
+            return await _Report_DL.GetIncrementLetterAsync(employeeId, financialYear);
+        }
 
+      
 
     }
 }
