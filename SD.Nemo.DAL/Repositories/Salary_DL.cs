@@ -1114,7 +1114,8 @@ namespace SD.Nemo.DAL.Repositories
 
             var bulkConfig = new BulkConfig { PreserveInsertOrder = true, SetOutputIdentity = true };
 
-            var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirst("userId")?.Value; // Or pass as method parameter
+                    var currentUserId = _httpContextAccessor.HttpContext?.User?.Identity?.Name
+            ?? _httpContextAccessor.HttpContext?.User?.FindFirst("email")?.Value;
             var now = DateTime.UtcNow;
 
             foreach (var salary in salaries)
