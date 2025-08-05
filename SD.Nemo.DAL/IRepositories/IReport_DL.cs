@@ -53,6 +53,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<SalarybranchDto>> GetSalaryDetail(Guid? companyBranchId = null);
 
         Task<List<EmployeeLoanReportDto>> GetEmployeeLoanReportAsync(Guid? branchId = null, int? month = null, int? year = null);
+        Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear);
 
     }
 }

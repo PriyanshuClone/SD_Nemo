@@ -102,10 +102,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
-
-
         public async Task<Dictionary<string, List<string>>> GetParticularTableColumns(List<string> tableNames)
         {
             var columnData = new Dictionary<string, List<string>>();
@@ -147,8 +143,6 @@ namespace SD.Nemo.DAL.Repositories
                             && designationIds.Contains(e.DesignationId))
                 .ToListAsync();
         }
-
-
 
 
 
@@ -943,6 +937,67 @@ namespace SD.Nemo.DAL.Repositories
 
             return reportList;
 
+        }
+
+
+
+        public async Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear)
+        {
+            var financialStart = DateTime.Parse(financialYear.Split('-')[0] + "-04-01");
+            var financialEnd = DateTime.Parse(financialYear.Split('-')[1] + "-03-31");
+
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+                 .Include(e => e.AddressDetailes)
+               .ThenInclude(a => a.City)
+               .Include(e => e.AddressDetailes)
+               .ThenInclude(a => a.State)
+              .Include(e => e.AddressDetailes)
+              .ThenInclude(a => a.Country)
+                .Include(e => e.Designation)
+                .Include(e => e.Company)
+                .Include(e => e.CompanyBranch)
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.Status == 1);
+
+            if (employee == null) return null;
+
+            var ctc = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(x => x.EmployeeId == employeeId && x.Status == 1
+                    && x.EffectiveDate >= financialStart && x.EffectiveDate <= financialEnd)
+                .OrderByDescending(x => x.EffectiveDate)
+                .FirstOrDefaultAsync();
+
+            if (ctc == null) return null;
+
+            var ctcDetails = await _SD_NemoDbContext.EmployeeCtcDetails
+                .Where(x => x.EmployeeCtcId == ctc.EmployeeCtcId && x.Status == 1)
+                .Include(x => x.PayHead)
+                    .ThenInclude(ph => ph.PayHeadGroup)
+                .ToListAsync();
+
+            var payheadGroup = ctcDetails.FirstOrDefault()?.PayHead?.PayHeadGroup?.PayHeadGroupName;
+
+            var payheads = ctcDetails.Select(d => new PayheadValueDto
+            {
+                PayheadName = d.PayHead?.PayHeadName,
+                Value = d.Value
+            }).ToList();
+
+            return new IncrementLetterDto
+            {
+                EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeLastName}",
+                Address = employee.AddressDetailes?.FirstOrDefault()?.AddressLine,
+
+
+                City = employee.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
+                State = employee.AddressDetailes.FirstOrDefault()?.State?.LocationName,
+                EffectiveDate = ctc.EffectiveDate,
+                PayheadGroup = payheadGroup,
+                Payheads = payheads,
+                Designation = employee.Designation?.DesignationName,
+                FinancialYear = financialYear,
+                CompanyName = employee.Company?.CompanyName,
+                BranchName = employee.CompanyBranch?.CompanyBranchName
+            };
         }
 
 

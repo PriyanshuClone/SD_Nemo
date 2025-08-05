@@ -340,6 +340,7 @@ namespace SD.Nemo.BAL.Service
                 .Select(roleData => new EmployeeRoleLoginDto
                 {
                     MenuID = roleData.MenuID,
+                    SrNo = roleData.SrNo,
                     MenuName = roleData.MenuName,
                     MenuDisplayName = roleData.MenuDisplayName,
                     MenuPath = roleData.MenuPath,
