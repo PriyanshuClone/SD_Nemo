@@ -598,60 +598,6 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-        private async Task HandleLoanDuesAndRecovery(SalarySecondDto data, Guid employeeId, Guid salaryId)
-        {
-            Log.Information("Handling Loan Dues and Recovery for Employee ID: {EmployeeId}", employeeId);
-
-          
-           
-            foreach (var loanRecoveryDto in data.SalaryLoanRecoveryDtos)
-            {
-
-                var loanDetails = await _Salary_DL.LoanPaymentAndDueList(employeeId ,loanRecoveryDto.EmployeeLoanRecoveryDto.EmployeeLoanDueId);
-                if (loanDetails == null)
-                {
-                    Log.Warning("No Loan Details found for Employee ID: {EmployeeId}", employeeId);
-                    return;
-                }
-
-                
-                    foreach (var due in loanDetails.EmployeeLoanDues)
-                    {
-                        if (loanDetails.Balance > 0 && due.InstallmentAmountDue > 0 &&
-                            due.DueDate.Value.ToString("MMMM") == data.Month &&
-                            due.DueDate.Value.ToString("yyyy") == data.SalaryYear)
-                        {
-
-                            var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(loanRecoveryDto.EmployeeLoanRecoveryDto);
-
-                            var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
-
-                            await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
-                            await _Salary_DL.UpdateColumnLoanDue(due.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
-                           if (newBalance == 0)
-                           {
-                            var LoanStatus = "Closed";
-                            await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
-
-                           }
-
-                            var resultEmployeeLoanRecovery = await _Salary_DL.CreateBulkEmployeeLoanRecovery(employeeLoanRecovery); // Saving EmployeeLoanRecovery
-
-                           var salaryLoanRecovery = _mapper.Map<SalaryLoanRecovery>(loanRecoveryDto);
-                            salaryLoanRecovery.EmployeeLoanRecoveryId = employeeLoanRecovery.EmployeeLoanRecoveryId;
-                            salaryLoanRecovery.SalaryID = salaryId;
-
-                            await _Salary_DL.CreateBulkSalaryLoanRecovery(salaryLoanRecovery);
-                            Log.Information("Created SalaryLoanRecovery for Employee ID: {EmployeeId}", employeeId);
-                        }
-                    }
-                
-            }
-        }
-
-
-
-
 
         //--------------------------------------------------------------------------------------------------tem code end ---------------------------------------------------//
 

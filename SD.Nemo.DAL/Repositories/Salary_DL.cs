@@ -1119,34 +1119,34 @@ namespace SD.Nemo.DAL.Repositories
 
             foreach (var salary in salaries)
             {
-                salary.CreatedBy = currentUserId;
+                salary.CreatedBy = "System";
                 salary.CreatedDate = now;
-                salary.ModifiedBy = currentUserId;
+                salary.ModifiedBy = "System";
                 salary.ModifiedDate = now;
                 // Set other defaults if needed
             }
 
             foreach (var detail in salaryDetails)
             {
-                detail.CreatedBy = currentUserId;
+                detail.CreatedBy = "System";
                 detail.CreatedDate = now;
-                detail.ModifiedBy = currentUserId;
+                detail.ModifiedBy = "System";
                 detail.ModifiedDate = now;
             }
 
             foreach (var loanRecovery in employeeLoanRecoveries)
             {
-                loanRecovery.CreatedBy = currentUserId;
+                loanRecovery.CreatedBy = "System";
                 loanRecovery.CreatedDate = now;
-                loanRecovery.ModifiedBy = currentUserId;
+                loanRecovery.ModifiedBy = "System";
                 loanRecovery.ModifiedDate = now;
             }
 
             foreach (var salaryLoanRecovery in salaryLoanRecoveries)
             {
-                salaryLoanRecovery.CreatedBy = currentUserId;
+                salaryLoanRecovery.CreatedBy = "System";
                 salaryLoanRecovery.CreatedDate = now;
-                salaryLoanRecovery.ModifiedBy = currentUserId;
+                salaryLoanRecovery.ModifiedBy = "System";
                 salaryLoanRecovery.ModifiedDate = now;
             }
 
