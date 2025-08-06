@@ -953,6 +953,7 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(e => e.AddressDetailes)
                  .ThenInclude(a => a.Country)
                 .Include(e => e.Designation)
+                .Include( e=> e.Department)
                 .Include(e => e.Company)
                 .Include(e => e.CompanyBranch)
                 .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.Status == 1);
@@ -984,18 +985,24 @@ namespace SD.Nemo.DAL.Repositories
             return new IncrementLetterDto
             {
                 EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeLastName}",
+                EmployeeCode = employee.EmployeeCode,
                 Address = employee.AddressDetailes?.FirstOrDefault()?.AddressLine,
                 City = employee.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
                 State = employee.AddressDetailes.FirstOrDefault()?.State?.LocationName,
                 EffectiveDate = ctc.EffectiveDate,
+                CtcAmount = ctc.CtcAmount,
                 PayheadGroup = payheadGroup,
                 Payheads = payheads,
                 Designation = employee.Designation?.DesignationName,
+                Department = employee.Department.DepartmentName,
                 FinancialYear = financialYear,
                 CompanyName = employee.Company?.CompanyName,
                 BranchName = employee.CompanyBranch?.CompanyBranchName
             };
         }
+
+
+
 
         public async Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync()
         {
@@ -1055,6 +1062,17 @@ namespace SD.Nemo.DAL.Repositories
 
             return incrementLetters;
         }
+
+
+
+        //public async Task<EmployeeBasicDetail> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
+        //{
+        //    var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+
+        //        .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+          
+        //}
 
     }
 
