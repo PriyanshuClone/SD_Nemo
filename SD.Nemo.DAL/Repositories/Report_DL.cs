@@ -1047,13 +1047,16 @@ namespace SD.Nemo.DAL.Repositories
                 incrementLetters.Add(new IncrementLetterDto
                 {
                     EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeLastName}",
+                    EmployeeCode = employee.EmployeeCode,
                     Address = employee.AddressDetailes?.FirstOrDefault()?.AddressLine,
                     City = employee.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
                     State = employee.AddressDetailes.FirstOrDefault()?.State?.LocationName,
                     EffectiveDate = ctc.EffectiveDate,
+                    CtcAmount = ctc.CtcAmount,
                     PayheadGroup = payheadGroup,
                     Payheads = payheads,
                     Designation = employee.Designation?.DesignationName,
+                    Department = employee.Department.DepartmentName,
                     FinancialYear = $"{ctc.EffectiveDate.Year}-{ctc.EffectiveDate.AddYears(1).Year}",
                     CompanyName = employee.Company?.CompanyName,
                     BranchName = employee.CompanyBranch?.CompanyBranchName
