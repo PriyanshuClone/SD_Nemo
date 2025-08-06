@@ -25,6 +25,8 @@ namespace SD.Nemo.DAL.Models
     public class PayheadValueDto
     {
         public string PayheadName { get; set; }
+        public string PayHeadGroupName { get; set; }
+
         public decimal Value { get; set; }
     }
 
