@@ -53,10 +53,23 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeBloodGroup { get; set; }
         public string? EmployeePhoto { get; set; }
 
-
+        public List<ItPreviousEmploymentDto> itPreviousEmploymentDtos { get; set; }
+        public List<EmployeeIdentificationProofDto> EmployeeIdentificationProof { get; set; }
+        public List<EmployeeFamilyDetailDto> FamilyDetails { get; set; }
+        public List<EmployeeContactDetailDto>? Employees { get; set; }
         public List<EmployeeBankDetailDto>? EmployeeBankDetails { get; set; }
 
         public List<EmployeeStatutoryIdentityNoDto>? EmployeeStatutoryIdentityNos { get; set; }
+
+        public List<EmployeePfDetailDto>? Employeepfdetail { get; set; }
+
+        public List<EmployeeVpfDetailDto>? employeeVpfDetailDtos { get; set; }
+
+        public List<EmployeeEsiDetailRequestDto>? employeeEsiDetailRequestDtos { get; set; }
+
+        public List<PfPreviousEmployeeDetailDto>? pfPreviousEmployeeDetailDtos { get; set; }
+
+        public List<EmployeeNomineeDto>? employeeNomineeDtos { get; set; }
 
     }
 }

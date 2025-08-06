@@ -64,29 +64,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task<EmployeeCommonResponse> PostEmployeeBulkInsertion(EmployeeCommonDto obj_EmployeeCommonDto)
-        //{
-        //    var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
-        //    var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
-
-
-        //    var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
-        //    employeePersonalDetail.EmployeeId = results.EmployeeId;
-        //    var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
-
-
-        //    EmployeeCommonResponse employeeCommonResponse = new EmployeeCommonResponse();
-        //    if (results != null || result != null)
-        //    {
-        //        employeeCommonResponse.IsSuccessfulEmployeeCommon = true;
-        //    }
-        //    else
-        //    {
-        //        employeeCommonResponse.Errors = new List<string>();
-        //    }
-        //    return employeeCommonResponse;
-
-        //}
 
         public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
         {
@@ -114,6 +91,145 @@ namespace SD.Nemo.BAL.Service
                     var statutoryList = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
                     employeeBasicDetail.EmployeeStatutoryIdentityNo = statutoryList;
                 }
+
+                if (emp.Employees != null && emp.Employees.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeContactDetail>>(emp.Employees);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeContactDetails = statutoryList;
+                }
+
+                if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeFamilyDetails = statutoryList;
+                }
+
+
+                if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeIdentificationProofs = statutoryList;
+                }
+
+
+                if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.ItPreviousEmployments = statutoryList;
+                }
+
+
+                if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeePfDetails = statutoryList;
+                }
+
+                if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeVpfDetails = statutoryList;
+                }
+
+                if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeEsiDetails = statutoryList;
+                }
+
+                if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.PfPreviousEmployeeDetails = statutoryList;
+                }
+
+                if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
+                {
+                    var statutoryList = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
+
+                    foreach (var s in statutoryList)
+                    {
+                        s.CreatedBy = "Admin";
+                        s.CreatedDate = DateTime.UtcNow;
+                        s.ModifiedDate = DateTime.UtcNow;
+                        s.ModifiedBy = "System";
+                    }
+
+                    employeeBasicDetail.EmployeeNomineeDetails = statutoryList;
+                }
+
 
 
                 var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);

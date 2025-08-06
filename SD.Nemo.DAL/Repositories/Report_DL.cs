@@ -940,7 +940,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         public async Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear)
         {
             var financialStart = DateTime.Parse(financialYear.Split('-')[0] + "-04-01");
@@ -948,11 +947,11 @@ namespace SD.Nemo.DAL.Repositories
 
             var employee = await _SD_NemoDbContext.EmployeeBasicDetails
                  .Include(e => e.AddressDetailes)
-               .ThenInclude(a => a.City)
-               .Include(e => e.AddressDetailes)
-               .ThenInclude(a => a.State)
-              .Include(e => e.AddressDetailes)
-              .ThenInclude(a => a.Country)
+                    .ThenInclude(a => a.City)
+                   .Include(e => e.AddressDetailes)
+                  .ThenInclude(a => a.State)
+                  .Include(e => e.AddressDetailes)
+                 .ThenInclude(a => a.Country)
                 .Include(e => e.Designation)
                 .Include(e => e.Company)
                 .Include(e => e.CompanyBranch)
@@ -986,8 +985,6 @@ namespace SD.Nemo.DAL.Repositories
             {
                 EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeLastName}",
                 Address = employee.AddressDetailes?.FirstOrDefault()?.AddressLine,
-
-
                 City = employee.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
                 State = employee.AddressDetailes.FirstOrDefault()?.State?.LocationName,
                 EffectiveDate = ctc.EffectiveDate,
@@ -1000,9 +997,64 @@ namespace SD.Nemo.DAL.Repositories
             };
         }
 
+        public async Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync()
+        {
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.AddressDetailes)
+                    .ThenInclude(a => a.City)
+                .Include(e => e.AddressDetailes)
+                    .ThenInclude(a => a.State)
+                .Include(e => e.AddressDetailes)
+                    .ThenInclude(a => a.Country)
+                .Include(e => e.Designation)
+                .Include(e => e.Company)
+                .Include(e => e.CompanyBranch)
+                .Where(e => e.Status == 1)
+                .ToListAsync();
 
+            var incrementLetters = new List<IncrementLetterDto>();
 
+            foreach (var employee in employees)
+            {
+                var ctc = await _SD_NemoDbContext.EmployeeCtcs
+                    .Where(x => x.EmployeeId == employee.EmployeeId && x.Status == 1)
+                    .OrderByDescending(x => x.EffectiveDate)
+                    .FirstOrDefaultAsync();
 
+                if (ctc == null) continue;
+
+                var ctcDetails = await _SD_NemoDbContext.EmployeeCtcDetails
+                    .Where(x => x.EmployeeCtcId == ctc.EmployeeCtcId && x.Status == 1)
+                    .Include(x => x.PayHead)
+                        .ThenInclude(ph => ph.PayHeadGroup)
+                    .ToListAsync();
+
+                var payheadGroup = ctcDetails.FirstOrDefault()?.PayHead?.PayHeadGroup?.PayHeadGroupName;
+
+                var payheads = ctcDetails.Select(d => new PayheadValueDto
+                {
+                    PayheadName = d.PayHead?.PayHeadName,
+                    Value = d.Value
+                }).ToList();
+
+                incrementLetters.Add(new IncrementLetterDto
+                {
+                    EmployeeName = $"{employee.EmployeeFirstName} {employee.EmployeeLastName}",
+                    Address = employee.AddressDetailes?.FirstOrDefault()?.AddressLine,
+                    City = employee.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
+                    State = employee.AddressDetailes.FirstOrDefault()?.State?.LocationName,
+                    EffectiveDate = ctc.EffectiveDate,
+                    PayheadGroup = payheadGroup,
+                    Payheads = payheads,
+                    Designation = employee.Designation?.DesignationName,
+                    FinancialYear = $"{ctc.EffectiveDate.Year}-{ctc.EffectiveDate.AddYears(1).Year}",
+                    CompanyName = employee.Company?.CompanyName,
+                    BranchName = employee.CompanyBranch?.CompanyBranchName
+                });
+            }
+
+            return incrementLetters;
+        }
 
     }
 

@@ -239,9 +239,20 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound("Increment letter data not found");
 
             return Ok(result);
+        }   
+
+        [AllowAnonymous]
+        [HttpGet("GetAllIncrementLetters")]
+        public async Task<IActionResult> GetAllIncrementLettersAsync()
+        {
+            var result = await _Report_BL.GetAllIncrementLettersAsync();
+            if (result == null)
+                return NotFound("Increment letter data not found");
+
+            return Ok(result);
         }
 
-     
+
 
     }
 }
