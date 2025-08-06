@@ -377,7 +377,11 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetIncrementLetterAsync(employeeId, financialYear);
         }
 
-      
+
+        public async Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync()
+        {
+            return await _Report_DL.GetAllIncrementLettersAsync();
+        }
 
     }
 }

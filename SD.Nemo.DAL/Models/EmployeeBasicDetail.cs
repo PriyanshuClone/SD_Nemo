@@ -35,7 +35,7 @@ namespace SD_Nemo_API.Data
         //}
 
         [Key]
-         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeId")]
         public Guid EmployeeId { get; set; }
         [Required]
@@ -61,7 +61,7 @@ namespace SD_Nemo_API.Data
         public Guid DepartmentId { get; set; }
         [ForeignKey(nameof(DepartmentId))]
         public Department Department { get; set; }
-        
+
         public Guid CompanyId { get; set; }
 
         [ForeignKey(nameof(CompanyId))]
@@ -79,7 +79,7 @@ namespace SD_Nemo_API.Data
         public Guid? MinimumWagesCategoryId { get; set; }
 
         [ForeignKey(nameof(MinimumWagesCategoryId))]
-        public  MinimumWagesCategory? MinimumWagesCategory { get; set; }
+        public MinimumWagesCategory? MinimumWagesCategory { get; set; }
 
         public int Status { get; set; }
 
@@ -122,6 +122,15 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
 
         public virtual ICollection<EmployeePfDetail> EmployeePfDetails { get; set; }
+
+        public virtual ICollection<ItPreviousEmployment> ItPreviousEmployments { get; set; }
+
+        public virtual ICollection<EmployeeVpfDetail> EmployeeVpfDetails { get; set; }
+        public virtual ICollection<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
+
+        public virtual ICollection<EmployeeNominee> EmployeeNomineeDetails { get;  set; }
+
+
 
 
         //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }
