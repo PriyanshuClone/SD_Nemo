@@ -176,6 +176,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeBonusDisbursmentDetail> EmployeeBonusDisbursmentDetails { get; set; }
 
         public DbSet<EmployeeBonusDisbursmentPartAmount> EmployeeBonusDisbursmentPartAmounts { get; set; }
+        public DbSet<ArrearMaster> ArrearMasters { get; set; }
+        public DbSet<EmployeeArrear> EmployeeArrears { get; set; }
+        public DbSet<EmployeeArrearDetail> EmployeeArrearDetails { get; set; }
 
 
 
@@ -406,7 +409,10 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeBonusDisbursmentDetail>().ToTable("EmployeeBonusDisbursmentDetails", __currentSchema);
 
             builder.Entity<EmployeeBonusDisbursmentPartAmount>().ToTable("EmployeeBonusDisbursmentPartAmounts", __currentSchema);
+            builder.Entity<ArrearMaster>().ToTable("ArrearMasters", __currentSchema);
 
+            builder.Entity<EmployeeArrear>().ToTable("EmployeeArrears", __currentSchema);
+            builder.Entity<EmployeeArrearDetail>().ToTable("EmployeeArrearDetails", __currentSchema);
 
 
 

@@ -3138,6 +3138,41 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AnnualComponents", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ArrearMaster", b =>
+                {
+                    b.Property<Guid>("ArrearMasterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ArrearMasterId");
+
+                    b.Property<string>("ArrearMasterName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Discription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ArrearMasterId");
+
+                    b.ToTable("ArrearMasters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendanceRegularizationRequest", b =>
                 {
                     b.Property<Guid>("RegularizationRequestId")
@@ -3921,6 +3956,175 @@ namespace SD.Nemo.DAL.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("Employees", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeArrear", b =>
+                {
+                    b.Property<Guid>("EmployeeArrearId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeArrearId");
+
+                    b.Property<Guid>("ArrearMasterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("CurrentCtcAmount")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime>("CurrentEffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CurrentEmployeeCtcId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("CurrentMonthlyCtcAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("CurrentPayHeadTemplateId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("DifferenceMonthlySalaryNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("EmployeeAttendanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("MonthYearOFArrear")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("MonthlySalaryAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousCtcAmount")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime>("PreviousEffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PreviousEmployeeCtcId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("PreviousMonthlyCtcAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousMonthlySalaryAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousMonthlySalaryDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PreviousMonthlySalaryNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("PreviousPayHeadTemplateId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EmployeeArrearId");
+
+                    b.HasIndex("ArrearMasterId");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("CurrentEmployeeCtcId");
+
+                    b.HasIndex("CurrentPayHeadTemplateId");
+
+                    b.HasIndex("EmployeeAttendanceId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("PreviousEmployeeCtcId");
+
+                    b.HasIndex("PreviousPayHeadTemplateId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("EmployeeArrears", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeArrearDetail", b =>
+                {
+                    b.Property<Guid>("EmployeeArrearDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeArrearDetailId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CurrentCTCValue")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("CurrentValue")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("DifferenceSalaryAmount")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<Guid>("EmployeeArrearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PayheadID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PreviousCTCValue")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("PreviousValue")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.HasKey("EmployeeArrearDetailId");
+
+                    b.HasIndex("EmployeeArrearId");
+
+                    b.HasIndex("PayheadID");
+
+                    b.ToTable("EmployeeArrearDetails", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
@@ -8884,6 +9088,98 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeArrear", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.ArrearMaster", "ArrearMaster")
+                        .WithMany()
+                        .HasForeignKey("ArrearMasterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeCtc", "CurrentEmployeeCtc")
+                        .WithMany()
+                        .HasForeignKey("CurrentEmployeeCtcId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHeadTemplate", "CurrentPayHeadTemplate")
+                        .WithMany()
+                        .HasForeignKey("CurrentPayHeadTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeCtc", "PreviousEmployeeCtc")
+                        .WithMany()
+                        .HasForeignKey("PreviousEmployeeCtcId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHeadTemplate", "PreviousPayHeadTemplate")
+                        .WithMany()
+                        .HasForeignKey("PreviousPayHeadTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId");
+
+                    b.Navigation("ArrearMaster");
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("CurrentEmployeeCtc");
+
+                    b.Navigation("CurrentPayHeadTemplate");
+
+                    b.Navigation("EmployeeAttendance");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("PreviousEmployeeCtc");
+
+                    b.Navigation("PreviousPayHeadTemplate");
+
+                    b.Navigation("UtilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeArrearDetail", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeArrear", "EmployeeArrear")
+                        .WithMany()
+                        .HasForeignKey("EmployeeArrearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayheadID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeArrear");
+
+                    b.Navigation("PayHead");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
