@@ -1014,6 +1014,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.AddressDetailes)
                     .ThenInclude(a => a.Country)
                 .Include(e => e.Designation)
+                .Include(e => e.Department)
                 .Include(e => e.Company)
                 .Include(e => e.CompanyBranch)
                 .Where(e => e.Status == 1)
