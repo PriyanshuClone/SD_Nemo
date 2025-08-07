@@ -779,8 +779,13 @@ namespace SD.Nemo.BAL.Mapper
 
 
 
+            CreateMap<ArrearMaster, ArrearMasterDto>();
+            CreateMap<ArrearMasterDto, ArrearMaster>();
 
+            CreateMap<ArrearMaster, ArrearMasterDto>();
+            CreateMap<ArrearMasterDto, ArrearMaster>();
 
+           
         }
     }
 }
