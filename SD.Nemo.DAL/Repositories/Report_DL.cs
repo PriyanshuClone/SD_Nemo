@@ -1063,27 +1063,13 @@ namespace SD.Nemo.DAL.Repositories
                 //        .ThenInclude(ph => ph.PayHeadGroup)
                 //    .ToListAsync();
                 var ctcDetails = await _SD_NemoDbContext.EmployeeCtcDetails
-   .Where(x => x.EmployeeCtcId == ctc.EmployeeCtcId && x.Status == 1)
-   .Select(x => new
-   {
-       x.EmployeeCtcDetailId,
-       x.EmployeeCtcId,
-       x.Value,
-       x.Status,
-       PayHead = x.PayHead.PayHeadType == "Earning" ? new
-       {
-           x.PayHead.PayHeadId,
-           x.PayHead.PayHeadName,
-           x.PayHead.PayHeadType,
-           PayHeadGroup = new
-           {
-               x.PayHead.PayHeadGroup.PayHeadGroupId,
-               x.PayHead.PayHeadGroup.PayHeadGroupName
-           }
-       } : null
-   })
-   .Where(x => x.PayHead != null) // Filter out null PayHeads
-   .ToListAsync();
+    .Where(x => x.EmployeeCtcId == ctc.EmployeeCtcId
+                && x.Status == 1
+                && x.PayHead.PayHeadType == "Earning") // Filter by PayHeadType
+    .Include(x => x.PayHead)
+        .ThenInclude(ph => ph.PayHeadGroup)
+    .ToListAsync();
+
 
                 var payheadGroup = ctcDetails.FirstOrDefault()?.PayHead?.PayHeadGroup?.PayHeadGroupName;
 
