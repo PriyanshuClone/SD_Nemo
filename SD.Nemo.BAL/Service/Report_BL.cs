@@ -383,5 +383,44 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetAllIncrementLettersAsync();
         }
 
+    
+
+
+       public async Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _Report_DL.GetSalaryComponentByEmployeeIdAsync(employeeId);
+        }
+
+
+        public async Task<List<SalaryComponentDto>> GetAllEmployeesSalaryComponentsAsync()
+        {
+            return await _Report_DL.GetAllEmployeesSalaryComponentsAsync();
+        }
+
+
+        public async Task AddDaAndCommissionAsync(SalaryComponentPostDto dto)
+        {
+            await _Report_DL.AddDaAndCommissionAsync(dto);
+        }
+
+        public async Task<GratuityPostDto> AddGratuityAsync(GratuityPostDto gratuityDto)
+        {
+            var gratuityEntity = _mapper.Map<Gratuity>(gratuityDto);
+
+            var result = await _Report_DL.AddGratuityAsync(gratuityEntity);
+
+            var resultDto = _mapper.Map<GratuityPostDto>(result);
+
+            return resultDto;
+        }
+
+        public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
+        {
+            return await _Report_DL.GetAllGratuitiesAsync();
+        }
+
+
+
+
     }
 }
