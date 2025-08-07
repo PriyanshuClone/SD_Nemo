@@ -269,7 +269,8 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddScoped<IEmployeeSelfService_DL, EmployeeSelfService_DL>();
             builder.Services.AddScoped<IEmployeeSelfservice_BL, EmpployeeSelfService_BL>();
-
+            builder.Services.AddScoped<IArrear_BL, Arrear_BL>();
+            builder.Services.AddScoped<IArrear_DL, Arrear_DL>();
 
 
 
