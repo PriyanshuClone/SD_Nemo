@@ -239,7 +239,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound("Increment letter data not found");
 
             return Ok(result);
-        }   
+        }
 
         [AllowAnonymous]
         [HttpGet("GetAllIncrementLetters")]
@@ -253,6 +253,69 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetSalaryComponentByEmployeeId")]
+        public async Task<IActionResult> GetSalaryComponentByEmployeeId(Guid employeeid)
+        {
+            var result = await _Report_BL.GetSalaryComponentByEmployeeIdAsync(employeeid);
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeesSalaryComponents")]
+        public async Task<IActionResult> GetAllEmployeesSalaryComponents()
+        {
+            var result = await _Report_BL.GetAllEmployeesSalaryComponentsAsync();
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
+
+
+
+
+        [AllowAnonymous]
+        [HttpPost("AddDaAndCommissionAsync")]
+        public async Task<IActionResult> AddDaAndCommissionAsync([FromBody] SalaryComponentPostDto dto)
+        {
+            try
+            {
+                await _Report_BL.AddDaAndCommissionAsync(dto);
+                return Ok("Salary components saved successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("AddGratuity")]
+        public async Task<IActionResult> AddGratuity([FromBody] GratuityPostDto gratuityDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _Report_BL.AddGratuityAsync(gratuityDto);
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllGratuities")]
+        public async Task<IActionResult> GetAllGratuitiesAsync()
+        {
+            var result = await _Report_BL.GetAllGratuitiesAsync();
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
 
     }
 }

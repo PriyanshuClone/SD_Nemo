@@ -4713,6 +4713,42 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeRoles", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Gratuity", b =>
+                {
+                    b.Property<Guid>("GratuityId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("GratuityId");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("FinalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LastSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ServicePeriod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GratuityId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.ToTable("Gratuities", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8040,7 +8076,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeEsiDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeEsiDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8131,7 +8167,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeNomineeDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8204,7 +8240,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeVpfDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeVpfDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8327,7 +8363,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("ItPreviousEmployments")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8523,7 +8559,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.Company", "Company")
-                        .WithMany()
+                        .WithMany("Utility")
                         .HasForeignKey("CompanyId");
 
                     b.Navigation("Company");
@@ -9097,6 +9133,25 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Gratuity", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "payHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("payHead");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
@@ -9571,6 +9626,8 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
                 {
                     b.Navigation("BonusFreezings");
+
+                    b.Navigation("Utility");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>
@@ -9598,6 +9655,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeEducationDetails");
 
+                    b.Navigation("EmployeeEsiDetails");
+
                     b.Navigation("EmployeeFamilyDetails");
 
                     b.Navigation("EmployeeIdentificationProofs");
@@ -9606,13 +9665,19 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeMovements");
 
+                    b.Navigation("EmployeeNomineeDetails");
+
                     b.Navigation("EmployeePersonalDetails");
 
                     b.Navigation("EmployeePfDetails");
 
                     b.Navigation("EmployeeStatutoryIdentityNo");
 
+                    b.Navigation("EmployeeVpfDetails");
+
                     b.Navigation("EmployeeleaveDetails");
+
+                    b.Navigation("ItPreviousEmployments");
 
                     b.Navigation("LeaveRequestStatuses");
 

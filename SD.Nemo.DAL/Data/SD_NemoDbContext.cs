@@ -151,6 +151,7 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<EmployeeBonusDisbursmentPartAmount> EmployeeBonusDisbursmentPartAmounts { get; set; }
 
+        public DbSet<Gratuity> Gratuities { get; set; }
 
 
 
@@ -381,6 +382,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeBonusDisbursmentPartAmount>().ToTable("EmployeeBonusDisbursmentPartAmounts", __currentSchema);
 
 
+            builder.Entity<Gratuity>().ToTable("Gratuities", __currentSchema);
 
 
 
