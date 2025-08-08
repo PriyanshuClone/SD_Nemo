@@ -56,5 +56,13 @@ namespace SD.Nemo.DAL.IRepositories
         Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear);
 
         Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync();
+        Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId);
+        Task AddDaAndCommissionAsync(SalaryComponentPostDto dto);
+        Task<List<SalaryComponentDto>> GetAllEmployeesSalaryComponentsAsync();
+
+        Task<Gratuity> AddGratuityAsync(Gratuity gratuity);
+
+        Task<List<GratuityGetDto>> GetAllGratuitiesAsync();
+        Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
     }
 }

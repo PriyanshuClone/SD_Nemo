@@ -777,10 +777,16 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBonusDisbursmentDetailDto, EmployeeBonusDisbursmentDetail>();
             CreateMap<EmployeeBonusDisbursmentDetail, EmployeeBonusDisbursmentDetailDto>();
 
+            CreateMap<Gratuity, GratuityPostDto>().ReverseMap();
 
 
+            CreateMap<ArrearMaster, ArrearMasterDto>();
+            CreateMap<ArrearMasterDto, ArrearMaster>();
 
+            CreateMap<ArrearMaster, ArrearMasterDto>();
+            CreateMap<ArrearMasterDto, ArrearMaster>();
 
+           
         }
     }
 }

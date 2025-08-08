@@ -13,10 +13,10 @@ namespace SD.Nemo.BAL.IService
         List<DepartmentReportDto> DepartmentReportList();
         List<DesignationReportDto> DesignationReportList();
         List<EmployeeReportDto> EmployeeReportList();
-       // List<EmployeeBasicDetailReportDto> TableReportList();
+        // List<EmployeeBasicDetailReportDto> TableReportList();
 
         List<TableNameDto> TableReportList();
-      
+
 
 
         Task<Dictionary<string, List<string>>> GetAllTableColumnsAsync();
@@ -37,7 +37,7 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
 
 
-        Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID,  string AttendanceMonth);
+        Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth);
         Task<List<Employeeform11DetailsDto>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
         Task<Form3AReportDto> GetForm3AReportsdetailasync(Guid EmployeeId);
 
@@ -56,5 +56,15 @@ namespace SD.Nemo.BAL.IService
         Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear);
         Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync();
 
+        Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId);
+
+        Task<List<SalaryComponentDto>> GetAllEmployeesSalaryComponentsAsync();
+        Task AddDaAndCommissionAsync(SalaryComponentPostDto dto);
+
+        Task<GratuityPostDto> AddGratuityAsync(GratuityPostDto gratuityDto);
+
+        Task<List<GratuityGetDto>> GetAllGratuitiesAsync();
+
+        Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
     }
 }
