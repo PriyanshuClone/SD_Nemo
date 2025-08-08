@@ -939,23 +939,66 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[AllowAnonymous]
+        //[HttpGet("CheckEmployee")]
+        //public async Task<IActionResult> CheckEmployee(string employeeCode)
+        //{
+
+        //    var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
+
+
+        //    if (employeeId == Guid.Empty)
+        //    {
+        //        return BadRequest("Either employee has not been defined or that has been set to inactive.");
+        //    }
+        //    return Ok(new { EmployeeId = employeeId });
+        //}
+
+        //[AllowAnonymous]
+        //[HttpGet("CheckEmployee")]
+        //public async Task<IActionResult> CheckEmployee(Guid branchId)
+        //{
+        //    var employees = await _PayRoll_BL.GetEmployeesByBranchId(branchId);
+
+        //    if (employees == null || !employees.Any())
+        //    {
+        //        return BadRequest("No active employees found for the given BranchId.");
+        //    }
+
+        //    return Ok(employees); // Returns List<EmployeeBasicDetail>
+        //}
+
+
         [AllowAnonymous]
-        [HttpGet("CheckEmployee")]
-        public async Task<IActionResult> CheckEmployee(string employeeCode)
+        [HttpPost("CheckEmployeesBulk")]
+        public async Task<IActionResult> CheckEmployeesBulk([FromBody] EmployeeBasicShortViewDto request)
         {
-
-            var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
-
-
-            if (employeeId == Guid.Empty)
+            if (request?.EmployeeCodes == null || !request.EmployeeCodes.Any())
             {
-                return BadRequest("Either employee has not been defined or that has been set to inactive.");
+                return BadRequest("No employee codes provided.");
             }
-            return Ok(new { EmployeeId = employeeId });
+
+            var notMatchedCodes = await _PayRoll_BL.CheckEmployeesExistenceAsync(request.EmployeeCodes);
+
+            if (notMatchedCodes.Any())
+            {
+                return Ok(new
+                {
+                    Status = false,
+                    Message = "Some employee codes do not exist or are inactive.",
+                    NotMatchedEmployeeCodes = notMatchedCodes
+                });
+            }
+
+            return Ok(new
+            {
+                Status = true,
+                Message = "All employee codes are valid and active."
+            });
         }
 
 
-       
+
 
 
         [AllowAnonymous]
