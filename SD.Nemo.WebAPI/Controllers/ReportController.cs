@@ -306,6 +306,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         [AllowAnonymous]
         [HttpGet("GetAllGratuities")]
         public async Task<IActionResult> GetAllGratuitiesAsync()
@@ -317,5 +318,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+
+        [AllowAnonymous]
+        [HttpGet("GetGratuitiesByEmployeeId")]
+        public async Task<IActionResult> GetGratuitiesByEmployeeIdAsync(Guid employeeid)
+        {
+            var result = await _Report_BL.GetGratuitiesByEmployeeIdAsync(employeeid);
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
     }
 }

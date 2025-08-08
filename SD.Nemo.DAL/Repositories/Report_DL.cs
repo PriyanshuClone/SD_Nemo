@@ -1262,6 +1262,27 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public async Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId)
+        {
+            var result = await (from g in _SD_NemoDbContext.Gratuities
+                                join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
+                                join p in _SD_NemoDbContext.PayHeads on g.PayHeadId equals p.PayHeadId
+                                where g.EmployeeId == employeeId   
+                                select new GratuityGetDto
+                                {
+                                    GratuityId = g.GratuityId,
+                                    ServicePeriod = g.ServicePeriod,
+                                    LastSalary = g.LastSalary,
+                                    FinalAmount = g.FinalAmount,
+                                    Status = g.Status,
+                                    EmployeeId = g.EmployeeId,
+                                    EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
+                                    PayHeadName = p.PayHeadName
+                                }).ToListAsync();
+
+            return result;
+        }
+
 
     }
 }
