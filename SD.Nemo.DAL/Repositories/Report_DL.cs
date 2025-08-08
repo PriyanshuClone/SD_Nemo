@@ -1200,8 +1200,6 @@ namespace SD.Nemo.DAL.Repositories
 
        
 
-
-
         public async Task<GratuityRule> AddGratuityRules(GratuityRule gratuity)
         {
             _SD_NemoDbContext.GratuityRules.Add(gratuity);
@@ -1229,13 +1227,11 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
         public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
         {
             var result = await (from g in _SD_NemoDbContext.Gratuities
                                 join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
-                                //join p in _SD_NemoDbContext.GratuityRules on g.PayHeadId equals p.PayHeadId
+                                join p in _SD_NemoDbContext.GratuityRules on g.GratuityRuleId equals p.Id
                                 select new GratuityGetDto
                                 {
                                     GratuityId = g.GratuityId,
@@ -1245,7 +1241,7 @@ namespace SD.Nemo.DAL.Repositories
                                     Status = g.Status,
                                     EmployeeId = g.EmployeeId,
                                     EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
-                                    //PayHeadName = p.PayHeadName
+                                    GratuityRuleId = p.Id
                                 }).ToListAsync();
 
             return result;
@@ -1258,7 +1254,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = await (from g in _SD_NemoDbContext.Gratuities
                                 join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
-                                //join p in _SD_NemoDbContext.PayHeads on g.PayHeadId equals p.PayHeadId
+                                join p in _SD_NemoDbContext.GratuityRules on g.GratuityRuleId equals p.Id
                                 where g.EmployeeId == employeeId   
                                 select new GratuityGetDto
                                 {
@@ -1269,7 +1265,7 @@ namespace SD.Nemo.DAL.Repositories
                                     Status = g.Status,
                                     EmployeeId = g.EmployeeId,
                                     EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
-                                    //PayHeadName = p.PayHeadName
+                                    GratuityRuleId = p.Id
                                 }).ToListAsync();
 
             return result;

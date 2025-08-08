@@ -15,6 +15,6 @@ namespace SD.Nemo.DAL.Models
         public string Status { get; set; }
         public Guid EmployeeId { get; set; }
         public string EmployeeName { get; set; }
-        public string PayHeadName { get; set; }
+        public Guid GratuityRuleId { get; set; }
     }
 }
