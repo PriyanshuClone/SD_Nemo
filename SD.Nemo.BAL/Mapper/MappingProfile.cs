@@ -779,12 +779,14 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<Gratuity, GratuityPostDto>().ReverseMap();
 
+            CreateMap<GratuityRule, GratuityRuleDto>().ReverseMap();
+
 
             CreateMap<ArrearMaster, ArrearMasterDto>();
             CreateMap<ArrearMasterDto, ArrearMaster>();
 
-            CreateMap<ArrearMaster, ArrearMasterDto>();
-            CreateMap<ArrearMasterDto, ArrearMaster>();
+
+            
 
            
         }

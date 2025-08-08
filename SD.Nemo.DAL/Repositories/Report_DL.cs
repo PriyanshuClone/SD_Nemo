@@ -246,7 +246,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     EmployeeBankDetail = new EmployeeBankDetail
                     {
-                        Id = s.EmployeeBankDetailId,
+                        Id = s.EmployeeBankDetailId ?? Guid.Empty,
                         Bank = s.EmployeeBankDetail.Bank,
                         AccountNumber = s.EmployeeBankDetail.AccountNumber,
                         Ifsccode = s.EmployeeBankDetail.Ifsccode,
@@ -1233,6 +1233,27 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+       
+
+
+
+        public async Task<GratuityRule> AddGratuityRules(GratuityRule gratuity)
+        {
+            _SD_NemoDbContext.GratuityRules.Add(gratuity);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return gratuity;
+        }
+
+
+
+        public List<GratuityRule> GetAllGraruitiesRules()
+        {
+            var result = _SD_NemoDbContext;
+            return result.GratuityRules.ToList();
+        }
+
+
+
         public async Task<Gratuity> AddGratuityAsync(Gratuity gratuity)
         {
             _SD_NemoDbContext.Gratuities.Add(gratuity);
@@ -1242,11 +1263,14 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+
+
         public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
         {
             var result = await (from g in _SD_NemoDbContext.Gratuities
                                 join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
-                                join p in _SD_NemoDbContext.PayHeads on g.PayHeadId equals p.PayHeadId
+                                //join p in _SD_NemoDbContext.GratuityRules on g.PayHeadId equals p.PayHeadId
                                 select new GratuityGetDto
                                 {
                                     GratuityId = g.GratuityId,
@@ -1256,17 +1280,20 @@ namespace SD.Nemo.DAL.Repositories
                                     Status = g.Status,
                                     EmployeeId = g.EmployeeId,
                                     EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
-                                    PayHeadName = p.PayHeadName
+                                    //PayHeadName = p.PayHeadName
                                 }).ToListAsync();
 
             return result;
         }
 
+
+
+
         public async Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId)
         {
             var result = await (from g in _SD_NemoDbContext.Gratuities
                                 join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
-                                join p in _SD_NemoDbContext.PayHeads on g.PayHeadId equals p.PayHeadId
+                                //join p in _SD_NemoDbContext.PayHeads on g.PayHeadId equals p.PayHeadId
                                 where g.EmployeeId == employeeId   
                                 select new GratuityGetDto
                                 {
@@ -1277,7 +1304,7 @@ namespace SD.Nemo.DAL.Repositories
                                     Status = g.Status,
                                     EmployeeId = g.EmployeeId,
                                     EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
-                                    PayHeadName = p.PayHeadName
+                                    //PayHeadName = p.PayHeadName
                                 }).ToListAsync();
 
             return result;

@@ -294,6 +294,29 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
+
+        [AllowAnonymous]
+        [HttpPost("AddGratuityRules")]
+        public async Task<IActionResult> AddGratuityRule([FromBody] GratuityRuleDto gratuityDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _Report_BL.AddGratuityAsync(gratuityDto);
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GratuityRuleList")]
+        public List<GratuityRuleDto> GratuityRuleList()
+        {
+            return _Report_BL.GratuityRuleList();
+        }
+
+
+
         [AllowAnonymous]
         [HttpPost("AddGratuity")]
         public async Task<IActionResult> AddGratuity([FromBody] GratuityPostDto gratuityDto)
@@ -319,6 +342,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
         [AllowAnonymous]
         [HttpGet("GetGratuitiesByEmployeeId")]
         public async Task<IActionResult> GetGratuitiesByEmployeeIdAsync(Guid employeeid)
@@ -329,5 +353,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
+
+
+
     }
 }
