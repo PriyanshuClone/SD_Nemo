@@ -1357,16 +1357,38 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<Guid?> APIEmployeeExists(string employeeCode)
+        //public async Task<Guid?> APIEmployeeExists(string employeeCode)
+        //{
+        //    var employeeId = await _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Where(e => e.EmployeeCode == employeeCode && e.Status == 1)
+        //        .Select(e => (Guid?)e.EmployeeId)
+        //        .FirstOrDefaultAsync();
+
+        //    return employeeId;
+        //}
+
+
+        //public async Task<List<EmployeeBasicShortViewDto>> GetEmployeesByBranchId(Guid branchId)
+        //{
+        //    return await _SD_NemoDbContext.EmployeeBasicDetails
+        //        .Where(e => e.CompanyBranchId == branchId && e.Status == 1)
+        //        .Select(e => new EmployeeBasicShortViewDto
+        //        {
+        //            EmployeeId = e.EmployeeId,
+        //            EmployeeCode = e.EmployeeCode,
+        //            EmployeeFirstName = e.EmployeeFirstName
+        //        })
+        //        .ToListAsync();
+        //}
+        public async Task<List<string>> GetExistingEmployeeCodesAsync(List<string> employeeCodes)
         {
-            var employeeId = await _SD_NemoDbContext.EmployeeBasicDetails
-                .Where(e => e.EmployeeCode == employeeCode && e.Status == 1)
-                .Select(e => (Guid?)e.EmployeeId)
-                .FirstOrDefaultAsync();
+            var matchedCodes = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Where(e => employeeCodes.Contains(e.EmployeeCode) && e.Status == 1)
+                .Select(e => e.EmployeeCode)
+                .ToListAsync();
 
-            return employeeId;
+            return matchedCodes;
         }
-
 
 
 

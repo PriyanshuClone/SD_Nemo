@@ -533,7 +533,7 @@ namespace SD.Nemo.DAL.Repositories
                             && l.Startdate.Month == month
                             && l.Startdate.Year == year
                             && l.RequestStatus != "Rejected") 
-                .SumAsync(l => EF.Functions.DateDiffDay(l.Startdate, l.Enddate) + 1);
+                .SumAsync(l => Microsoft.EntityFrameworkCore.SqlServerDbFunctionsExtensions.DateDiffDay(EF.Functions, l.Startdate, l.Enddate) + 1);
         }
 
 
