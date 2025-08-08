@@ -101,13 +101,13 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
-             List <Salary> Salaryfromdb =  await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
+            List<Salary> Salaryfromdb = await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
 
             foreach (var salaryDto in salaryFieldResponseDtos)
             {
                 var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
-                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber) 
+                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber)
                    .ThenBy(d => d.PayHead.SerialNumber)
                    .ToList();
 
@@ -383,10 +383,10 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetAllIncrementLettersAsync();
         }
 
-    
 
 
-       public async Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
+
+        public async Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
         {
             return await _Report_DL.GetSalaryComponentByEmployeeIdAsync(employeeId);
         }
@@ -414,9 +414,16 @@ namespace SD.Nemo.BAL.Service
             return resultDto;
         }
 
+
         public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
         {
             return await _Report_DL.GetAllGratuitiesAsync();
+        }
+
+
+        public async Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _Report_DL.GetGratuitiesByEmployeeIdAsync(employeeId);
         }
 
 

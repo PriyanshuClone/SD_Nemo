@@ -63,5 +63,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Gratuity> AddGratuityAsync(Gratuity gratuity);
 
         Task<List<GratuityGetDto>> GetAllGratuitiesAsync();
+        Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
     }
 }

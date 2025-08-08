@@ -64,5 +64,7 @@ namespace SD.Nemo.BAL.IService
         Task<GratuityPostDto> AddGratuityAsync(GratuityPostDto gratuityDto);
 
         Task<List<GratuityGetDto>> GetAllGratuitiesAsync();
+
+        Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
     }
 }
