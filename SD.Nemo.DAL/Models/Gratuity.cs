@@ -27,9 +27,11 @@ namespace SD.Nemo.DAL.Models
         public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-        public Guid PayHeadId { get; set; }
-        [ForeignKey(nameof(PayHeadId))]
-        public PayHead payHead { get; set; }
+
+        public Guid? GratuityRuleId { get; set; }
+
+        [ForeignKey(nameof(GratuityRuleId))]
+        public GratuityRule? GratuityRule { get; set; }
 
     }
 }

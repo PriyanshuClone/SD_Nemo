@@ -12,8 +12,8 @@ using SD.Nemo.DAL.Data;
 namespace SD.Nemo.DAL.Migrations
 {
     [DbContext(typeof(SD_NemoDbContext))]
-    [Migration("20250806100256_AddnewtblGratuities")]
-    partial class AddnewtblGratuities
+    [Migration("20250808074946_AddnewtableGratuities")]
+    partial class AddnewtableGratuities
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -4728,11 +4728,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("FinalAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid?>("GratuityRuleId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("LastSalary")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<Guid>("PayHeadId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ServicePeriod")
                         .IsRequired()
@@ -4746,7 +4746,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.HasIndex("PayHeadId");
+                    b.HasIndex("GratuityRuleId");
 
                     b.ToTable("Gratuities", "dbo");
                 });
@@ -7406,7 +7406,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeAttendanceId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("EmployeeBankDetailId")
+                    b.Property<Guid?>("EmployeeBankDetailId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("EmployeeId")
@@ -7717,7 +7717,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("EmployeeId")
@@ -8561,7 +8560,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.UtilityFinancialYear", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.Company", "Company")
-                        .WithMany("Utility")
+                        .WithMany()
                         .HasForeignKey("CompanyId");
 
                     b.Navigation("Company");
@@ -9143,15 +9142,13 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SD_Nemo_API.Data.PayHead", "payHead")
+                    b.HasOne("SD.Nemo.DAL.Models.GratuityRule", "GratuityRule")
                         .WithMany()
-                        .HasForeignKey("PayHeadId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("GratuityRuleId");
 
                     b.Navigation("EmployeeBasicDetail");
 
-                    b.Navigation("payHead");
+                    b.Navigation("GratuityRule");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.GratuityRule", b =>
@@ -9479,9 +9476,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBankDetail", "EmployeeBankDetail")
                         .WithMany()
-                        .HasForeignKey("EmployeeBankDetailId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EmployeeBankDetailId");
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
                         .WithMany("Salaries")
@@ -9628,8 +9623,6 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.Company", b =>
                 {
                     b.Navigation("BonusFreezings");
-
-                    b.Navigation("Utility");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.CompanyBranch", b =>

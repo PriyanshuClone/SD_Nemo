@@ -13,8 +13,9 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? FinalAmount { get; set; }
         public string Status { get; set; }
         public Guid EmployeeId { get; set; }
-        public Guid PayHeadId { get; set; }
+        public Guid GratuityRuleId { get; set; }
     }
 
   
 }
+

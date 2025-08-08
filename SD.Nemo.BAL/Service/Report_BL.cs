@@ -427,7 +427,27 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        
 
+       public async Task<GratuityRuleDto> AddGratuityAsync(GratuityRuleDto gratuityDto)
+        {
+            var gratuityEntity = _mapper.Map<GratuityRule>(gratuityDto);
+
+            var result = await _Report_DL.AddGratuityRules(gratuityEntity);
+
+            var resultDto = _mapper.Map<GratuityRuleDto>(result);
+
+            return resultDto;
+        }
+
+
+
+        public List<GratuityRuleDto> GratuityRuleList()
+        {
+            List<GratuityRule> GratuityRulefromdb = _Report_DL.GetAllGraruitiesRules();
+            List<GratuityRuleDto> gratuityRuleDtos = _mapper.Map<List<GratuityRuleDto>>(GratuityRulefromdb);
+            return gratuityRuleDtos;
+        }
 
     }
 }
