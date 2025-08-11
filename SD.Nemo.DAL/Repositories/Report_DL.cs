@@ -1244,6 +1244,24 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task UpdateAttendenceAsync(GratuityRule rule)
+        {
+            _SD_NemoDbContext.GratuityRules.Update(rule);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+        public async Task<GratuityRule> GetGratuityRuleByIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.GratuityRules
+                                              .FirstOrDefaultAsync(a => a.Id == id);
+
+            return data;
+        }
+
+
+
+
         public List<GratuityRule> GetAllGraruitiesRules()
         {
             var result = _SD_NemoDbContext;
@@ -1260,6 +1278,12 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+    
+
+
+
+      
 
 
         public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()

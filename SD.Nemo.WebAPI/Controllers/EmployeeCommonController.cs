@@ -44,23 +44,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
         }
 
-        //[HttpPost("PostEmployeeBulkInsertion")]
-        //public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] EmployeeCommonDto obj_EmployeeCommonDto)
-        //{
-        //    if (obj_EmployeeCommonDto == null || !ModelState.IsValid)
-        //        return BadRequest();
-        //    var result = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(obj_EmployeeCommonDto);
-
-
-        //    if (!result.IsSuccessfulEmployeeCommon)
-        //    {
-
-        //        return BadRequest(new EmployeeCommonResponse { Errors = result.Errors });
-        //    }
-
-        //    return StatusCode(200);
-
-        //}
+       
 
 
         [AllowAnonymous]
