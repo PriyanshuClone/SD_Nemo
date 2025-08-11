@@ -21,6 +21,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeCtc>> GetFilteredEmployeeCtcs(DateTime fromDate, DateTime toDate);
 
         Task<List<EmployeeDataResponseDto>> GetEmployeeFullDetails(List<EmployeeRequestDto> employeeRequests);
+        Task AddBulkEmployeeArrearsAsync(List<EmployeeArrear> employeeArrears);
+
 
     }
 }

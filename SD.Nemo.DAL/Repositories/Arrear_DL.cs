@@ -178,7 +178,11 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
+        public async Task AddBulkEmployeeArrearsAsync(List<EmployeeArrear> employeeArrears)
+        {
+            await _SD_NemoDbContext.EmployeeArrears.AddRangeAsync(employeeArrears);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
 
 
