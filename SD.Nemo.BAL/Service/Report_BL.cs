@@ -426,8 +426,7 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetGratuitiesByEmployeeIdAsync(employeeId);
         }
 
-
-        
+      
 
        public async Task<GratuityRuleDto> AddGratuityAsync(GratuityRuleDto gratuityDto)
         {
@@ -440,6 +439,30 @@ namespace SD.Nemo.BAL.Service
             return resultDto;
         }
 
+
+
+        public async Task<GratuityRuleDto> GetAttendenceByIdAsync(Guid id)
+        {
+            var rule = await _Report_DL.GetGratuityRuleByIdAsync(id);
+            if (rule == null)
+            {
+                return null;
+            }
+            return _mapper.Map<GratuityRuleDto>(rule);
+        }
+
+
+        public async Task UpdateAttendenceAsync(Guid id, GratuityRuleDto gratuityRuleDto)
+        {
+            var GratuityRule = await _Report_DL.GetGratuityRuleByIdAsync(id);
+            if (GratuityRule == null)
+            {
+                return;
+            }
+            _mapper.Map(gratuityRuleDto, GratuityRule);
+
+            await _Report_DL.UpdateAttendenceAsync(GratuityRule);
+        }
 
 
         public List<GratuityRuleDto> GratuityRuleList()

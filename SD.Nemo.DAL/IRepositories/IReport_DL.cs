@@ -64,6 +64,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<GratuityRule> AddGratuityRules(GratuityRule gratuity);
 
+
+        Task UpdateAttendenceAsync(GratuityRule rule);
+
+        Task<GratuityRule> GetGratuityRuleByIdAsync(Guid id);
         List<GratuityRule> GetAllGraruitiesRules();
 
         Task<List<GratuityGetDto>> GetAllGratuitiesAsync();

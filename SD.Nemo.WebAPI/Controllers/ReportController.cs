@@ -309,6 +309,39 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpGet("GetGratuityRuleById")]
+        public async Task<IActionResult> GetGratuityRuleById(Guid id)
+        {
+            var result = await _Report_BL.GetAttendenceByIdAsync(id);
+
+            if (result == null)
+                return NotFound(new { message = "Gratuity Rule not found" });
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateGratuityRule")]
+        public async Task<IActionResult> UpdateGratuityRule(Guid id, [FromBody] GratuityRuleDto gratuityRuleDto)
+        {
+            if (gratuityRuleDto == null)
+                return BadRequest(new { message = "Invalid data" });
+
+            var existing = await _Report_BL.GetAttendenceByIdAsync(id);
+            if (existing == null)
+                return NotFound(new { message = "Gratuity Rule not found" });
+
+            await _Report_BL.UpdateAttendenceAsync(id, gratuityRuleDto);
+
+            return NoContent(); 
+        }
+
+
+
+
+
+        [AllowAnonymous]
         [HttpGet("GratuityRuleList")]
         public List<GratuityRuleDto> GratuityRuleList()
         {
