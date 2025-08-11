@@ -128,7 +128,20 @@ namespace SD.Nemo.BAL.Service
             return await _Arrear_DL.GetEmployeeFullDetails(employeeRequests);
         }
 
+        public async Task AddBulkEmployeeArrearsAsync(BulkEmployeeArrearDto bulkDto)
+        {
+            var arrears = _mapper.Map<List<EmployeeArrear>>(bulkDto.EmployeeArrears);
 
+            foreach (var arrear in arrears)
+            {
+                foreach (var detail in arrear.EmployeeArrearDetails)
+                {
+                    detail.EmployeeArrearId = arrear.EmployeeArrearId; // Link detail with parent
+                }
+            }
+
+            await _Arrear_DL.AddBulkEmployeeArrearsAsync(arrears);
+        }
 
 
     }

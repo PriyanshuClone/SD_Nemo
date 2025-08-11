@@ -785,7 +785,13 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ArrearMaster, ArrearMasterDto>();
             CreateMap<ArrearMasterDto, ArrearMaster>();
 
-           
+
+            CreateMap<EmployeeArrearDto, EmployeeArrear>()
+            .ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID
+
+            CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>()
+                .ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()));
+
         }
     }
 }

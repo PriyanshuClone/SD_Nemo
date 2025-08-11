@@ -26,5 +26,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeDataResponseDto>> GetEmployeeFullDetails(List<EmployeeRequestDto> employeeRequests);
 
+        Task AddBulkEmployeeArrearsAsync(BulkEmployeeArrearDto bulkDto);
+
+
     }
 }

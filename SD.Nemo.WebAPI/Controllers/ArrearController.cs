@@ -104,5 +104,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
+        [HttpPost("bulkArrearcreate")]
+        public async Task<IActionResult> bulkArrearcreate([FromBody] BulkEmployeeArrearDto bulkDto)
+        {
+            if (bulkDto?.EmployeeArrears == null || !bulkDto.EmployeeArrears.Any())
+                return BadRequest("No employee arrears provided.");
+
+            await _Arrear_BL.AddBulkEmployeeArrearsAsync(bulkDto);
+            return Ok(new { Message = "Employee arrears created successfully" });
+        }
+
+
+
     }
 }
