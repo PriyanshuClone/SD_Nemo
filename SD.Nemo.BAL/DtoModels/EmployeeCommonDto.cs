@@ -38,6 +38,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PostedInCity { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
 
+        public string MinimumWagesCategoryName { get; set; }
+
+
         public Guid? ManagerId { get; set; }
 
         public int Status { get; set; }

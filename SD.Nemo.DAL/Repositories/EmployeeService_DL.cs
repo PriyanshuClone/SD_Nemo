@@ -39,6 +39,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Include(e => e.Designation)
                 .Include(e => e.Department)
+                .Include(e => e.MinimumWagesCategory)
                 .FirstOrDefaultAsync(e => e.EmployeeId == tblEmployeeBasicDetail.EmployeeId);
             return result!;
         }
