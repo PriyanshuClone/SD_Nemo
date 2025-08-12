@@ -321,6 +321,24 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[AllowAnonymous]
+        //[HttpPut("UpdateGratuityRule")]
+        //public async Task<IActionResult> UpdateGratuityRule(Guid id, [FromBody] GratuityRuleDto gratuityRuleDto)
+        //{
+        //    if (gratuityRuleDto == null)
+        //        return BadRequest(new { message = "Invalid data" });
+
+        //    var existing = await _Report_BL.GetAttendenceByIdAsync(id);
+        //    if (existing == null)
+        //        return NotFound(new { message = "Gratuity Rule not found" });
+
+        //    await _Report_BL.UpdateAttendenceAsync(id, gratuityRuleDto);
+
+        //    return NoContent(); 
+        //}
+
+
+
         [AllowAnonymous]
         [HttpPut("UpdateGratuityRule")]
         public async Task<IActionResult> UpdateGratuityRule(Guid id, [FromBody] GratuityRuleDto gratuityRuleDto)
@@ -334,10 +352,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
             await _Report_BL.UpdateAttendenceAsync(id, gratuityRuleDto);
 
-            return NoContent(); 
+            var updatedRecord = await _Report_BL.GetAttendenceByIdAsync(id);
+
+            return Ok(updatedRecord);
         }
-
-
 
 
 
@@ -386,6 +404,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
+
 
 
 
