@@ -65,6 +65,7 @@ namespace SD.Nemo.DAL.Repositories
         {
            
             var ctcList = await _SD_NemoDbContext.EmployeeCtcs
+                .Include(E =>E.EmployeeBasicDetail).ThenInclude(D =>D.Department)
     .           Where(ctc => ctc.CreatedDate >= fromDate && ctc.CreatedDate <= toDate)
                .Where(ctc => Microsoft.EntityFrameworkCore.SqlServerDbFunctionsExtensions.DateDiffMonth(
                     EF.Functions,

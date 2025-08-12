@@ -112,6 +112,12 @@ namespace SD.Nemo.BAL.Service
                 return new EmployeeCtcMonthListResponse
                 {
                     EmployeeId = ctc.EmployeeId,
+                    EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = ctc.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeLastName = ctc.EmployeeBasicDetail.EmployeeLastName,
+                    DepartmentName = ctc.EmployeeBasicDetail.Department.DepartmentName,
+
+
                     EmployeeCtcId = ctc.EmployeeCtcId,
                     MonthStartDates = monthList
                 };
