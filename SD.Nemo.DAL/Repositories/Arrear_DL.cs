@@ -94,7 +94,43 @@ namespace SD.Nemo.DAL.Repositories
                     {
                         EmployeeCtcId = c.EmployeeCtcId,
                         CtcAmount = c.CtcAmount,
-                        EffectiveDate = c.EffectiveDate
+                        MonthlyCtcAmount = c.MonthlyCtcAmount,
+                        EffectiveDate = c.EffectiveDate,
+                        PayHeadTemplateId = c.PayHeadTemplateId,
+                        Status = c.Status,
+                        EmployeeCtcDetails = c.EmployeeCtcDetails.Select(ctcDetail => new EmployeeCtcDetail
+                        {
+                            EmployeeCtcDetailId = ctcDetail.EmployeeCtcDetailId,
+                            Value = ctcDetail.Value,
+                            Status = ctcDetail.Status,
+                            PayHead = new PayHead
+                            {
+                                PayHeadId = ctcDetail.PayHead.PayHeadId,
+                                SerialNumber = ctcDetail.PayHead.SerialNumber,
+                                PayHeadName = ctcDetail.PayHead.PayHeadName,
+                                PayHeadDisplayName = ctcDetail.PayHead.PayHeadDisplayName,
+                                PayHeadFrequency = ctcDetail.PayHead.PayHeadFrequency,
+                                PayHeadType = ctcDetail.PayHead.PayHeadType,
+                                EligibilityMaxSalaryLimit = ctcDetail.PayHead.EligibilityMaxSalaryLimit,
+                                EligibilityMinSalaryLimit = ctcDetail.PayHead.EligibilityMinSalaryLimit,
+                                MinSalaryAmt = ctcDetail.PayHead.MaxSalaryAmt,
+                                MaxSalaryAmt = ctcDetail.PayHead.MaxSalaryAmt,
+                                PayHeadMaxAmount = ctcDetail.PayHead.PayHeadMaxAmount,
+                                IsIncludeInCTC = ctcDetail.PayHead.IsIncludeInCTC,
+                                IsOverrideAtCompanyLevel = ctcDetail.PayHead.IsOverrideAtCompanyLevel,
+                                PayHeadMaxSalaryAmountAsPerCompany = ctcDetail.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
+                                IsOverrideAtEmployeeLevel = ctcDetail.PayHead.IsOverrideAtEmployeeLevel,
+                                PayHeadMaxSalaryAmountEmployee = ctcDetail.PayHead.PayHeadMaxSalaryAmountEmployee,
+                                Status = ctcDetail.PayHead.Status,
+                                PayHeadGroup = new PayHeadGroup
+                                {
+                                    PayHeadGroupId = ctcDetail.PayHead.PayHeadGroup.PayHeadGroupId,
+                                    PayHeadGroupName = ctcDetail.PayHead.PayHeadGroup.PayHeadGroupName,
+                                    RoundedOff = ctcDetail.PayHead.PayHeadGroup.RoundedOff,
+                                    EffectiveDate = ctcDetail.PayHead.PayHeadGroup.EffectiveDate,
+                                }
+                            }
+                        }).ToList()
                     })
                     .ToListAsync();
 
@@ -141,9 +177,14 @@ namespace SD.Nemo.DAL.Repositories
                         .Select(s => new Salary
                         {
                             SalaryID = s.SalaryID,
+                            EmployeeId = s.EmployeeId,
+                            BranchId = s.BranchId,
+                            Month = s.Month,
+                            SalaryYear = s.SalaryYear,
                             MonthlySalaryAmount = s.MonthlySalaryAmount,
                             MonthlySalaryDeduction = s.MonthlySalaryDeduction,
-                            MonthlySalaryNetAmount = s.MonthlySalaryNetAmount
+                            MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+
                         })
                         .FirstOrDefaultAsync();
 
