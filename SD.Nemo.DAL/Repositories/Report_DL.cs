@@ -219,11 +219,41 @@ namespace SD.Nemo.DAL.Repositories
                             CompanyId = s.EmployeeBasicDetail.Company.CompanyId,
                             CompanyName = s.EmployeeBasicDetail.Company.CompanyName
                         },
+                  
                         CompanyBranch = new CompanyBranch
                         {
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
+
+                            BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
+                            Select(bad => new BranchAddressDetail
+                            {
+                                Id = bad.Id,
+                                AddressLine = bad.AddressLine,
+                                PinCode = bad.PinCode,
+                                Status = bad.Status,
+
+                                Country = bad.Country == null ? null : new Location
+                                {
+                                    Id = bad.Country.Id,
+                                    LocationName = bad.Country.LocationName
+                                },
+
+                                State = bad.State == null ? null : new Location
+                                {
+                                    Id = bad.State.Id,
+                                    LocationName = bad.State.LocationName
+                                },
+
+                                City = bad.City == null ? null : new Location
+                                {
+                                    Id = bad.City.Id,
+                                    LocationName = bad.City.LocationName
+                                }
+                            }).ToList()
                         },
+
+
 
 
                         EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
@@ -403,14 +433,6 @@ namespace SD.Nemo.DAL.Repositories
         //    .ToListAsync();
         //    return result;
         //}
-
-
-
-
-
-
-
-
 
 
 

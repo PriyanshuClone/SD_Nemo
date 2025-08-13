@@ -76,7 +76,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employeeReport);
         }
 
-
+        [AllowAnonymous]
         [HttpGet("SalaryReportList")]
         public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
