@@ -234,7 +234,9 @@ namespace SD.Nemo.BAL.Service
 
                 var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
                 employeePersonalDetail.EmployeeId = results.EmployeeId;
-                
+                emp.DepartmentName = results.Department?.DepartmentName;
+                emp.DesignationName = results.Designation?.DesignationName;
+
                 var result = await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
 
                 emp.EmployeeId = results.EmployeeId;

@@ -262,6 +262,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
         [AllowAnonymous]
         [HttpGet("GetPaymentAdviceReport")]
         public async Task<IActionResult> GetPaymentAdviceReport(string type, string month, string salaryYear)

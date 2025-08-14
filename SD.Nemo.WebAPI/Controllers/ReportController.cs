@@ -76,7 +76,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employeeReport);
         }
 
-
+        [AllowAnonymous]
         [HttpGet("SalaryReportList")]
         public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
@@ -239,7 +239,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound("Increment letter data not found");
 
             return Ok(result);
-        }   
+        }
 
         [AllowAnonymous]
         [HttpGet("GetAllIncrementLetters")]
@@ -251,6 +251,160 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetSalaryComponentByEmployeeId")]
+        public async Task<IActionResult> GetSalaryComponentByEmployeeId(Guid employeeid)
+        {
+            var result = await _Report_BL.GetSalaryComponentByEmployeeIdAsync(employeeid);
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeesSalaryComponents")]
+        public async Task<IActionResult> GetAllEmployeesSalaryComponents()
+        {
+            var result = await _Report_BL.GetAllEmployeesSalaryComponentsAsync();
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
+
+
+
+
+        [AllowAnonymous]
+        [HttpPost("AddDaAndCommissionAsync")]
+        public async Task<IActionResult> AddDaAndCommissionAsync([FromBody] SalaryComponentPostDto dto)
+        {
+            try
+            {
+                await _Report_BL.AddDaAndCommissionAsync(dto);
+                return Ok("Salary components saved successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("AddGratuityRules")]
+        public async Task<IActionResult> AddGratuityRule([FromBody] GratuityRuleDto gratuityDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _Report_BL.AddGratuityAsync(gratuityDto);
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetGratuityRuleById")]
+        public async Task<IActionResult> GetGratuityRuleById(Guid id)
+        {
+            var result = await _Report_BL.GetAttendenceByIdAsync(id);
+
+            if (result == null)
+                return NotFound(new { message = "Gratuity Rule not found" });
+
+            return Ok(result);
+        }
+
+
+        //[AllowAnonymous]
+        //[HttpPut("UpdateGratuityRule")]
+        //public async Task<IActionResult> UpdateGratuityRule(Guid id, [FromBody] GratuityRuleDto gratuityRuleDto)
+        //{
+        //    if (gratuityRuleDto == null)
+        //        return BadRequest(new { message = "Invalid data" });
+
+        //    var existing = await _Report_BL.GetAttendenceByIdAsync(id);
+        //    if (existing == null)
+        //        return NotFound(new { message = "Gratuity Rule not found" });
+
+        //    await _Report_BL.UpdateAttendenceAsync(id, gratuityRuleDto);
+
+        //    return NoContent(); 
+        //}
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateGratuityRule")]
+        public async Task<IActionResult> UpdateGratuityRule(Guid id, [FromBody] GratuityRuleDto gratuityRuleDto)
+        {
+            if (gratuityRuleDto == null)
+                return BadRequest(new { message = "Invalid data" });
+
+            var existing = await _Report_BL.GetAttendenceByIdAsync(id);
+            if (existing == null)
+                return NotFound(new { message = "Gratuity Rule not found" });
+
+            await _Report_BL.UpdateAttendenceAsync(id, gratuityRuleDto);
+
+            var updatedRecord = await _Report_BL.GetAttendenceByIdAsync(id);
+
+            return Ok(updatedRecord);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GratuityRuleList")]
+        public List<GratuityRuleDto> GratuityRuleList()
+        {
+            return _Report_BL.GratuityRuleList();
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("AddGratuity")]
+        public async Task<IActionResult> AddGratuity([FromBody] GratuityPostDto gratuityDto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _Report_BL.AddGratuityAsync(gratuityDto);
+            return Ok(result);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllGratuities")]
+        public async Task<IActionResult> GetAllGratuitiesAsync()
+        {
+            var result = await _Report_BL.GetAllGratuitiesAsync();
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetGratuitiesByEmployeeId")]
+        public async Task<IActionResult> GetGratuitiesByEmployeeIdAsync(Guid employeeid)
+        {
+            var result = await _Report_BL.GetGratuitiesByEmployeeIdAsync(employeeid);
+            if (result == null)
+                return NotFound("salary   data not found");
+
+            return Ok(result);
+        }
+
 
 
 

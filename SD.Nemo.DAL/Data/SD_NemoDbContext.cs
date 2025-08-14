@@ -181,6 +181,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeArrearDetail> EmployeeArrearDetails { get; set; }
         public DbSet<Shift> Shifts { get; set; }
 
+        public DbSet<Gratuity> Gratuities { get; set; }
+
 
 
 
@@ -415,6 +417,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeArrearDetail>().ToTable("EmployeeArrearDetails", __currentSchema);
 
             builder.Entity<Shift>().ToTable("Shifts", __currentSchema);
+            builder.Entity<Gratuity>().ToTable("Gratuities", __currentSchema);
 
 
 

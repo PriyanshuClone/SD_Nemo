@@ -23,12 +23,28 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //Employee common..............x....................x.....................x.................x......................................x.......................x.............x
+        //public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
+        //{
+        //    var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
+        //    _SD_NemoDbContext.SaveChanges();
+        //    return tblEmployeeBasicDetail;
+        //}
+
+
         public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
         {
-            var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
-            _SD_NemoDbContext.SaveChanges();
-            return tblEmployeeBasicDetail;
+            await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            var result = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.Designation)
+                .Include(e => e.Department)
+                .Include(e => e.MinimumWagesCategory)
+                .FirstOrDefaultAsync(e => e.EmployeeId == tblEmployeeBasicDetail.EmployeeId);
+            return result!;
         }
+
+
 
 
 

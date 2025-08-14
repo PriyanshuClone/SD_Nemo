@@ -173,15 +173,15 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
             return await _SD_NemoDbContext.Salaries
-            .AsNoTracking()        
+            .AsNoTracking()
                 .Where(s =>
-            s.EmployeeBasicDetail.CompanyBranch.Id == branchId && 
+            s.EmployeeBasicDetail.CompanyBranch.Id == branchId &&
             (string.IsNullOrEmpty(month) || s.Month == month) &&
             (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
             (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
             (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId))
-            .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName) 
-                 
+            .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName)
+
                 .Select(s => new Salary
                 {
                     SalaryID = s.SalaryID,
@@ -219,14 +219,44 @@ namespace SD.Nemo.DAL.Repositories
                             CompanyId = s.EmployeeBasicDetail.Company.CompanyId,
                             CompanyName = s.EmployeeBasicDetail.Company.CompanyName
                         },
+                  
                         CompanyBranch = new CompanyBranch
                         {
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
+
+                            BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
+                            Select(bad => new BranchAddressDetail
+                            {
+                                Id = bad.Id,
+                                AddressLine = bad.AddressLine,
+                                PinCode = bad.PinCode,
+                                Status = bad.Status,
+
+                                Country = bad.Country == null ? null : new Location
+                                {
+                                    Id = bad.Country.Id,
+                                    LocationName = bad.Country.LocationName
+                                },
+
+                                State = bad.State == null ? null : new Location
+                                {
+                                    Id = bad.State.Id,
+                                    LocationName = bad.State.LocationName
+                                },
+
+                                City = bad.City == null ? null : new Location
+                                {
+                                    Id = bad.City.Id,
+                                    LocationName = bad.City.LocationName
+                                }
+                            }).ToList()
                         },
 
 
-                      EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+
+
+                        EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                     .Select(si => new EmployeeStatutoryIdentityNo
                     {
                         Id = si.Id,
@@ -246,7 +276,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     EmployeeBankDetail = new EmployeeBankDetail
                     {
-                        Id = s.EmployeeBankDetailId,
+                        Id = s.EmployeeBankDetailId ?? Guid.Empty,
                         Bank = s.EmployeeBankDetail.Bank,
                         AccountNumber = s.EmployeeBankDetail.AccountNumber,
                         Ifsccode = s.EmployeeBankDetail.Ifsccode,
@@ -376,7 +406,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
         }
-    
+
 
 
 
@@ -403,14 +433,6 @@ namespace SD.Nemo.DAL.Repositories
         //    .ToListAsync();
         //    return result;
         //}
-
-       
-
-
-
-
-
-
 
 
 
@@ -551,7 +573,7 @@ namespace SD.Nemo.DAL.Repositories
 
             if (!string.Equals(type, "All", StringComparison.OrdinalIgnoreCase))
             {
-                Guid typeGuid = Guid.Parse(type); 
+                Guid typeGuid = Guid.Parse(type);
                 query = query.Where(T => T.ReimburshmentMasterId == typeGuid);
             }
 
@@ -940,6 +962,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         public async Task<IncrementLetterDto> GetIncrementLetterAsync(Guid employeeId, string financialYear)
         {
             var financialStart = DateTime.Parse(financialYear.Split('-')[0] + "-04-01");
@@ -949,12 +972,12 @@ namespace SD.Nemo.DAL.Repositories
                  .Include(e => e.AddressDetailes)
                     .ThenInclude(a => a.City)
                    .Include(e => e.AddressDetailes)
-                  .ThenInclude(a => a.State)
-                  .Include(e => e.AddressDetailes)
-                 .ThenInclude(a => a.Country)
-                .Include(e => e.Designation)
-                .Include( e=> e.Department)
-                .Include(e => e.Company)
+                   .ThenInclude(a => a.State)
+                   .Include(e => e.AddressDetailes)
+                   .ThenInclude(a => a.Country)
+                   .Include(e => e.Designation)
+                   .Include(e => e.Department)
+                   .Include(e => e.Company)
                 .Include(e => e.CompanyBranch)
                 .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.Status == 1);
 
@@ -965,6 +988,7 @@ namespace SD.Nemo.DAL.Repositories
                     && x.EffectiveDate >= financialStart && x.EffectiveDate <= financialEnd)
                 .OrderByDescending(x => x.EffectiveDate)
                 .FirstOrDefaultAsync();
+
 
             if (ctc == null) return null;
 
@@ -1026,8 +1050,6 @@ namespace SD.Nemo.DAL.Repositories
                 BranchName = employee.CompanyBranch?.CompanyBranchName
             };
         }
-
-
 
 
         public async Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync()
@@ -1103,16 +1125,235 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-        //public async Task<EmployeeBasicDetail> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
+        //public async Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
         //{
-        //    var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+        //    var result = await (from eb in _SD_NemoDbContext.EmployeeBasicDetails
+        //                        join ec in _SD_NemoDbContext.EmployeeCtcs on eb.EmployeeId equals ec.EmployeeId
+        //                        join ecd in _SD_NemoDbContext.EmployeeCtcDetails on ec.EmployeeCtcId equals ecd.EmployeeCtcId
+        //                        join ph in _SD_NemoDbContext.PayHeads on ecd.PayHeadId equals ph.PayHeadId
+        //                        where eb.EmployeeId == employeeId && ph.PayHeadName == "Basic"
+        //                        select new SalaryComponentDto
+        //                        {
+        //                            EmployeeFirstName = eb.EmployeeFirstName,
+        //                            EmployeeLastname = eb.EmployeeLastName,
+        //                            DateOfJoining = eb.DateOfJoining,
+        //                            DateOfExit = eb.DateOfExit,
+        //                            PayHeadName = ph.PayHeadName,
+        //                            Value = ecd.Value
+        //                        }).ToListAsync();
 
-        //        .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
-
-          
+        //    return result;
         //}
 
-    }
 
+
+
+        public async Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
+        {
+            var existingComponents = await (from eb in _SD_NemoDbContext.EmployeeBasicDetails
+                                            join ec in _SD_NemoDbContext.EmployeeCtcs on eb.EmployeeId equals ec.EmployeeId
+                                            join ecd in _SD_NemoDbContext.EmployeeCtcDetails on ec.EmployeeCtcId equals ecd.EmployeeCtcId
+                                            join ph in _SD_NemoDbContext.PayHeads on ecd.PayHeadId equals ph.PayHeadId
+                                            where eb.EmployeeId == employeeId &&
+                                                  (ph.PayHeadName == "Basic" || ph.PayHeadName == "DA" || ph.PayHeadName == "Commission")
+                                            select new SalaryComponentDto
+                                            {
+                                                EmployeeId = eb.EmployeeId,
+                                                EmployeeFirstName = eb.EmployeeFirstName,
+                                                EmployeeLastname = eb.EmployeeLastName,
+                                                DateOfJoining = eb.DateOfJoining,
+                                                DateOfExit = eb.DateOfExit,
+                                                PayHeadName = ph.PayHeadName,
+                                                Value = ecd.Value
+                                            }).ToListAsync();
+
+            var requiredPayHeads = new List<string> { "Basic", "DA", "Commission" };
+
+            foreach (var head in requiredPayHeads)
+            {
+                if (!existingComponents.Any(x => x.PayHeadName == head))
+                {
+                    var baseDetail = existingComponents.FirstOrDefault();
+
+                    existingComponents.Add(new SalaryComponentDto
+                    {
+                        EmployeeId = baseDetail?.EmployeeId ?? employeeId,
+                        EmployeeFirstName = baseDetail?.EmployeeFirstName,
+                        EmployeeLastname = baseDetail?.EmployeeLastname,
+                        DateOfJoining = baseDetail?.DateOfJoining,
+                        DateOfExit = baseDetail?.DateOfExit,
+                        PayHeadName = head,
+                        Value = 0
+                    });
+                }
+            }
+
+            return existingComponents;
+        }
+
+
+
+        public async Task<List<SalaryComponentDto>> GetAllEmployeesSalaryComponentsAsync()
+        {
+            var allComponents = await (from eb in _SD_NemoDbContext.EmployeeBasicDetails
+                                       join ec in _SD_NemoDbContext.EmployeeCtcs on eb.EmployeeId equals ec.EmployeeId
+                                       join ecd in _SD_NemoDbContext.EmployeeCtcDetails on ec.EmployeeCtcId equals ecd.EmployeeCtcId
+                                       join ph in _SD_NemoDbContext.PayHeads on ecd.PayHeadId equals ph.PayHeadId
+                                       where (ph.PayHeadName == "Basic" || ph.PayHeadName == "DA" || ph.PayHeadName == "Commission")
+                                       select new SalaryComponentDto
+                                       {
+                                           EmployeeId = eb.EmployeeId,
+                                           EmployeeFirstName = eb.EmployeeFirstName,
+                                           EmployeeLastname = eb.EmployeeLastName,
+                                           DateOfJoining = eb.DateOfJoining,
+                                           DateOfExit = eb.DateOfExit,
+                                           PayHeadName = ph.PayHeadName,
+                                           Value = ecd.Value
+                                       }).ToListAsync();
+
+            return allComponents;
+        }
+
+
+
+        public async Task AddDaAndCommissionAsync(SalaryComponentPostDto dto)
+        {
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.FindAsync(dto.EmployeeId);
+
+            if (employee != null && dto.DateOfExit.HasValue)
+            {
+                employee.DateOfExit = dto.DateOfExit;
+                _SD_NemoDbContext.EmployeeBasicDetails.Update(employee);
+            }
+
+            var daPayHead = await _SD_NemoDbContext.PayHeads.FirstOrDefaultAsync(p => p.PayHeadName == "DA");
+            var commPayHead = await _SD_NemoDbContext.PayHeads.FirstOrDefaultAsync(p => p.PayHeadName == "Commission");
+
+            if (daPayHead != null)
+            {
+                _SD_NemoDbContext.EmployeeCtcDetails.Add(new EmployeeCtcDetail
+                {
+                    EmployeeCtcId = Guid.NewGuid(),
+                    PayHeadId = daPayHead.PayHeadId,
+                    Value = dto.DA,
+                    CreatedDate = DateTime.Now
+                });
+            }
+
+            if (commPayHead != null)
+            {
+                _SD_NemoDbContext.EmployeeCtcDetails.Add(new EmployeeCtcDetail
+                {
+                    EmployeeCtcId = Guid.NewGuid(),
+                    PayHeadId = commPayHead.PayHeadId,
+                    Value = dto.Commission,
+                    CreatedDate = DateTime.Now
+                });
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+       
+
+        public async Task<GratuityRule> AddGratuityRules(GratuityRule gratuity)
+        {
+            _SD_NemoDbContext.GratuityRules.Add(gratuity);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return gratuity;
+        }
+
+
+
+        public async Task UpdateAttendenceAsync(GratuityRule rule)
+        {
+            _SD_NemoDbContext.GratuityRules.Update(rule);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+        public async Task<GratuityRule> GetGratuityRuleByIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.GratuityRules
+                                              .FirstOrDefaultAsync(a => a.Id == id);
+
+            return data;
+        }
+
+
+
+
+        public List<GratuityRule> GetAllGraruitiesRules()
+        {
+            var result = _SD_NemoDbContext;
+            return result.GratuityRules.ToList();
+        }
+
+
+
+        public async Task<Gratuity> AddGratuityAsync(Gratuity gratuity)
+        {
+            _SD_NemoDbContext.Gratuities.Add(gratuity);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return gratuity;
+        }
+
+
+
+    
+
+
+
+      
+
+
+        public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
+        {
+            var result = await (from g in _SD_NemoDbContext.Gratuities
+                                join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
+                                join p in _SD_NemoDbContext.GratuityRules on g.GratuityRuleId equals p.Id
+                                select new GratuityGetDto
+                                {
+                                    GratuityId = g.GratuityId,
+                                    ServicePeriod = g.ServicePeriod,
+                                    LastSalary = g.LastSalary,
+                                    FinalAmount = g.FinalAmount,
+                                    Status = g.Status,
+                                    EmployeeId = g.EmployeeId,
+                                    EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
+                                    GratuityRuleId = p.Id
+                                }).ToListAsync();
+
+            return result;
+        }
+
+
+
+
+        public async Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId)
+        {
+            var result = await (from g in _SD_NemoDbContext.Gratuities
+                                join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
+                                join p in _SD_NemoDbContext.GratuityRules on g.GratuityRuleId equals p.Id
+                                where g.EmployeeId == employeeId   
+                                select new GratuityGetDto
+                                {
+                                    GratuityId = g.GratuityId,
+                                    ServicePeriod = g.ServicePeriod,
+                                    LastSalary = g.LastSalary,
+                                    FinalAmount = g.FinalAmount,
+                                    Status = g.Status,
+                                    EmployeeId = g.EmployeeId,
+                                    EmployeeName = e.EmployeeFirstName + " " + e.EmployeeLastName,
+                                    GratuityRuleId = p.Id
+                                }).ToListAsync();
+
+            return result;
+        }
+
+
+    }
 }
+
+

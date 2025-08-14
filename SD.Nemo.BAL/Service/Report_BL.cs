@@ -101,13 +101,13 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
-             List <Salary> Salaryfromdb =  await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
+            List<Salary> Salaryfromdb = await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
 
             foreach (var salaryDto in salaryFieldResponseDtos)
             {
                 var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
-                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber) 
+                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber)
                    .ThenBy(d => d.PayHead.SerialNumber)
                    .ToList();
 
@@ -381,6 +381,95 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<IncrementLetterDto>> GetAllIncrementLettersAsync()
         {
             return await _Report_DL.GetAllIncrementLettersAsync();
+        }
+
+
+
+
+        public async Task<List<SalaryComponentDto>> GetSalaryComponentByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _Report_DL.GetSalaryComponentByEmployeeIdAsync(employeeId);
+        }
+
+
+        public async Task<List<SalaryComponentDto>> GetAllEmployeesSalaryComponentsAsync()
+        {
+            return await _Report_DL.GetAllEmployeesSalaryComponentsAsync();
+        }
+
+
+        public async Task AddDaAndCommissionAsync(SalaryComponentPostDto dto)
+        {
+            await _Report_DL.AddDaAndCommissionAsync(dto);
+        }
+
+        public async Task<GratuityPostDto> AddGratuityAsync(GratuityPostDto gratuityDto)
+        {
+            var gratuityEntity = _mapper.Map<Gratuity>(gratuityDto);
+
+            var result = await _Report_DL.AddGratuityAsync(gratuityEntity);
+
+            var resultDto = _mapper.Map<GratuityPostDto>(result);
+
+            return resultDto;
+        }
+
+
+        public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
+        {
+            return await _Report_DL.GetAllGratuitiesAsync();
+        }
+
+
+        public async Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _Report_DL.GetGratuitiesByEmployeeIdAsync(employeeId);
+        }
+
+      
+
+       public async Task<GratuityRuleDto> AddGratuityAsync(GratuityRuleDto gratuityDto)
+        {
+            var gratuityEntity = _mapper.Map<GratuityRule>(gratuityDto);
+
+            var result = await _Report_DL.AddGratuityRules(gratuityEntity);
+
+            var resultDto = _mapper.Map<GratuityRuleDto>(result);
+
+            return resultDto;
+        }
+
+
+
+        public async Task<GratuityRuleDto> GetAttendenceByIdAsync(Guid id)
+        {
+            var rule = await _Report_DL.GetGratuityRuleByIdAsync(id);
+            if (rule == null)
+            {
+                return null;
+            }
+            return _mapper.Map<GratuityRuleDto>(rule);
+        }
+
+
+        public async Task UpdateAttendenceAsync(Guid id, GratuityRuleDto gratuityRuleDto)
+        {
+            var GratuityRule = await _Report_DL.GetGratuityRuleByIdAsync(id);
+            if (GratuityRule == null)
+            {
+                return;
+            }
+            _mapper.Map(gratuityRuleDto, GratuityRule);
+
+            await _Report_DL.UpdateAttendenceAsync(GratuityRule);
+        }
+
+
+        public List<GratuityRuleDto> GratuityRuleList()
+        {
+            List<GratuityRule> GratuityRulefromdb = _Report_DL.GetAllGraruitiesRules();
+            List<GratuityRuleDto> gratuityRuleDtos = _mapper.Map<List<GratuityRuleDto>>(GratuityRulefromdb);
+            return gratuityRuleDtos;
         }
 
     }

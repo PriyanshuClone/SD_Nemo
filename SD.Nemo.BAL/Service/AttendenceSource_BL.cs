@@ -86,6 +86,7 @@ namespace SD.Nemo.BAL.Service
 
             return attendenceDtos;
         }
+
         public async Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto)
         {
             var attendence = await _attendence.GetAttendenceByIdAsync(id);

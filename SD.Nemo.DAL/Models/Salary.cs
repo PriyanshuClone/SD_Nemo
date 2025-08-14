@@ -39,9 +39,9 @@ namespace SD.Nemo.DAL.Models
         public Guid EmployeeAttendanceId { get; set; }
         [ForeignKey(nameof(EmployeeAttendanceId))]
         public EmployeeAttendance EmployeeAttendance { get; set; }
-        public Guid EmployeeBankDetailId { get; set; }
+        public Guid? EmployeeBankDetailId { get; set; }
         [ForeignKey(nameof(EmployeeBankDetailId))]
-        public EmployeeBankDetail EmployeeBankDetail { get; set; }
+        public EmployeeBankDetail? EmployeeBankDetail { get; set; }
 
         public Guid? MinimumWagesCategoryId { get; set; }
 
@@ -51,9 +51,6 @@ namespace SD.Nemo.DAL.Models
 
         public virtual ICollection<SalaryDetail> SalaryDetails { get; set; }
         public virtual ICollection<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }
-
-
-
 
 
 

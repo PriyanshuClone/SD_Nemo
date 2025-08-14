@@ -176,7 +176,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     EmployeeBankDetail = new EmployeeBankDetail
                     {
-                        Id = s.EmployeeBankDetailId,
+                        Id = s.EmployeeBankDetailId ?? Guid.Empty,
                         Bank = s.EmployeeBankDetail.Bank,
                         AccountNumber = s.EmployeeBankDetail.AccountNumber,
                         Ifsccode = s.EmployeeBankDetail.Ifsccode,
@@ -527,7 +527,7 @@ namespace SD.Nemo.DAL.Repositories
 
                     EmployeeBankDetail = new EmployeeBankDetail
                     {
-                        Id = s.EmployeeBankDetailId,
+                        Id = s.EmployeeBankDetailId ?? Guid.Empty,
                         Bank = s.EmployeeBankDetail.Bank,
                         AccountNumber = s.EmployeeBankDetail.AccountNumber,
                         Ifsccode = s.EmployeeBankDetail.Ifsccode,
