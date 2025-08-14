@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.BAL.DtoModels
+{
+    public class ShiftDto
+    {
+        public Guid ShiftID { get; set; }
+
+        public string ShiftName { get; set; }
+        public string StartTime { get; set; }
+        public string EndTime { get; set; }
+        public string StartTimeGracePeriod { get; set; }
+        public string EndTimeGracePeriod { get; set; }
+        public string WorkDuration { get; set; }
+        public string HalfDayDuration { get; set; }
+        public string MaximumBreakDuration { get; set; }
+        public string MaximumNumberOfBreak { get; set; }
+        public string AutoClockOut { get; set; }
+    }
+}
