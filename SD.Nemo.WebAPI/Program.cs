@@ -272,6 +272,9 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddScoped<IArrear_BL, Arrear_BL>();
             builder.Services.AddScoped<IArrear_DL, Arrear_DL>();
 
+            builder.Services.AddScoped<IShift_BL, Shift_BL>();
+            builder.Services.AddScoped<IShift_DL, Shift_DL>();
+
 
 
             builder.Services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();

@@ -786,7 +786,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ArrearMasterDto, ArrearMaster>();
 
 
-            
+            CreateMap<Shift, ShiftDto>();
+            CreateMap<ShiftDto, Shift>();
 
 
             CreateMap<EmployeeArrearDto, EmployeeArrear>()
