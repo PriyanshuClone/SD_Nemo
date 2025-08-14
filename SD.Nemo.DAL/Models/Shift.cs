@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class Shift
+    public class Shift : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -23,7 +23,8 @@ namespace SD.Nemo.DAL.Models
         public string WorkDuration { get; set; }
         public string HalfDayDuration { get; set; }
         public string MaximumBreakDuration { get; set; }
-        //public string MaximumBreakDuration { get; set; }
+        public string MaximumNumberOfBreak { get; set; }
+        public string AutoClockOut { get; set; }
 
 
     }

@@ -3997,6 +3997,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("DifferenceMonthlySalaryNetAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid?>("EmployeeArrearId1")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("EmployeeAttendanceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4062,6 +4065,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("CurrentEmployeeCtcId");
 
                     b.HasIndex("CurrentPayHeadTemplateId");
+
+                    b.HasIndex("EmployeeArrearId1");
 
                     b.HasIndex("EmployeeAttendanceId");
 
@@ -7765,6 +7770,72 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("SalaryLoanRecoveries", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
+                {
+                    b.Property<Guid>("ShiftID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ShiftID");
+
+                    b.Property<string>("AutoClockOut")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EndTime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EndTimeGracePeriod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HalfDayDuration")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MaximumBreakDuration")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MaximumNumberOfBreak")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ShiftName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StartTime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StartTimeGracePeriod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WorkDuration")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ShiftID");
+
+                    b.ToTable("Shifts", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
                 {
                     b.Property<Guid>("AttendenceModuleId")
@@ -8244,7 +8315,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeEsiDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeEsiDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8335,7 +8406,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeNomineeDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8408,7 +8479,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeVpfDetail", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("EmployeeVpfDetails")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8531,7 +8602,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD_Nemo_API.Data.ItPreviousEmployment", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
+                        .WithMany("ItPreviousEmployments")
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -9115,6 +9186,10 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("CurrentPayHeadTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeArrear", null)
+                        .WithMany("EmployeeArrearDetails")
+                        .HasForeignKey("EmployeeArrearId1");
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
                         .WithMany()
@@ -9894,6 +9969,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeEducationDetails");
 
+                    b.Navigation("EmployeeEsiDetails");
+
                     b.Navigation("EmployeeFamilyDetails");
 
                     b.Navigation("EmployeeIdentificationProofs");
@@ -9902,13 +9979,19 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Navigation("EmployeeMovements");
 
+                    b.Navigation("EmployeeNomineeDetails");
+
                     b.Navigation("EmployeePersonalDetails");
 
                     b.Navigation("EmployeePfDetails");
 
                     b.Navigation("EmployeeStatutoryIdentityNo");
 
+                    b.Navigation("EmployeeVpfDetails");
+
                     b.Navigation("EmployeeleaveDetails");
+
+                    b.Navigation("ItPreviousEmployments");
 
                     b.Navigation("LeaveRequestStatuses");
 
@@ -9970,6 +10053,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeContactDetailes");
 
                     b.Navigation("EmployeeRoles");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeArrear", b =>
+                {
+                    b.Navigation("EmployeeArrearDetails");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeEligibiltyDetail", b =>
