@@ -140,6 +140,17 @@ namespace SD.Nemo.DAL.Models
             CreateMenu(Guid.Parse("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),90, "MenuRole", "MenuRole", "/MenuMaster/MenuRoleMapping", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
             CreateMenu(Guid.Parse("a40d4470-4277-4f37-9dc8-8499408806a8"),91, "MenuMaster", "MenuMaster", "//MenuMaster/MenuMasterList", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
+
+            //Gratuity
+            CreateMenu(Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141"),92, "Gratuity", "Gratuity", "/gratuity", "Testing", 1, null),
+            CreateMenu(Guid.Parse("14fa1336-63f0-4ac0-8fcf-006ee1297141"),93, "Gratuitycalculator", "Gratuity calculator", "/gratuity", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("15fa1336-63f0-4ac0-8fcf-006ee1297141"),94, "Rules", "Rules", "/gratuity/GratuityRule", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
+
+            //Arrear
+            CreateMenu(Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141"),95, "Arrear", "Arrear", "/arrear", "Testing", 1, null),
+            CreateMenu(Guid.Parse("32fa1336-63f0-4ac0-8fcf-006ee1297141"),96, "Arrear-master", "Arrear masterr", "/arrear/arrear-master", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
+
+
            //Pay
            //CreateMenu( Guid.Parse("2586cdc2-a5ec-4b6f-ad39-3e8751d39622"),92,"Pay","Pay","/perquisites", "Testing", 1,null),
            //CreateMenu( Guid.Parse("2686cdc2-a5ec-4b6f-ad39-3e8751d39622"),93,"Perquisite","Perquisite","/perquisites/perquisiteHead", "Testing", 1,Guid.Parse("2586cdc2-a5ec-4b6f-ad39-3e8751d39622")),

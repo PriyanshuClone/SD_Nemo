@@ -17,5 +17,27 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Shift> ShiftUpdate(Shift shift);
 
         Task<bool> DeleteShift(Guid ShiftID);
+
+        //ShiftAllocation..................x................................x............................x................................x.........................x
+        Task<ShiftAllocation> CreateShiftAllocation(ShiftAllocation shift);
+        List<ShiftAllocation> ShiftAllocationList();
+        Task<ShiftAllocation> ShiftAllocationById(Guid ShiftID);
+
+
+        Task<ShiftAllocation> ShiftAllocationUpdate(ShiftAllocation shift);
+
+        Task<bool> DeleteShiftAllocation(Guid ShiftID);
+
+
+        //ShiftChange..................x................................x............................x................................x.........................x
+        Task<ShiftChangeAndSwap> CreateShiftChange(ShiftChangeAndSwap shift);
+        List<ShiftChangeAndSwap> ShiftChangeList();
+        Task<ShiftChangeAndSwap> ShiftChangeById(Guid ShiftChangeID);
+
+
+        Task<ShiftChangeAndSwap> ShiftChangeUpdate(ShiftChangeAndSwap shift);
+
+        Task<bool> DeleteShiftChange(Guid ShiftChangeID);
+
     }
 }
