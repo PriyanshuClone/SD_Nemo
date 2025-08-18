@@ -15,13 +15,18 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail);
 
+        Task<Dictionary<string, Guid>> ResolveAndCreateDepartments(List<string> departmentNames);
+        Task<Dictionary<string, Guid>> ResolveAndCreateDesignations(List<string> designationNames);
+        Task<Dictionary<string, Guid>> ResolveAndCreateMinimumWages(List<string> wageNames);
+
         Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
 
         List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList();
 
         Task<List<string>> GetAllEmployeeColumnNamesAsync();
 
-
+        Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts);
+        Task InsertTenantEmployee(Employee identityEmployee, string tenantSchema);
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 
 

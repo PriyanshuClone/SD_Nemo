@@ -19,14 +19,8 @@ namespace SD_Nemo_API.Data
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string? EmployeeDob { get; set; }
         public string GenderId { get; set; }
-        //public DateTime DtEmployeeDoj { get; set; }
-        //public DateTime? DtEmployeeDoe { get; set; }
         public string? MaritalStatus { get; set; }
         public int Status { get; set; }
-        //public DateTime DtRecordInsertedOn { get; set; }
-        //public Guid GuidRecordInsertedBy { get; set; }
-        //public DateTime? DtRecordUpdatedOn { get; set; }
-        //public Guid? GuidRecordUpdatedBy { get; set; }
         public string EmployeeNationality { get; set; } = null!;
         public string? EmployeeBloodGroup { get; set; }
         public string? EmployeePhoto { get; set; }
