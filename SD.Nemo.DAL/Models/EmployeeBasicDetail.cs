@@ -9,30 +9,6 @@ namespace SD_Nemo_API.Data
 {
     public partial class EmployeeBasicDetail : BaseClass
     {
-        //public TblEmployeeBasicDetail()
-        //{
-        //    TblCompanyTaxDeductors = new HashSet<TblCompanyTaxDeductor>();
-        //    TblEmployeeAllowedLeaves = new HashSet<TblEmployeeAllowedLeaf>();
-        //    TblEmployeeBankDetails = new HashSet<TblEmployeeBankDetail>();
-        //    TblEmployeeCtcs = new HashSet<TblEmployeeCtc>();
-        //    TblEmployeeEducationDetails = new HashSet<TblEmployeeEducationDetail>();
-        //    TblEmployeeEsiDetails = new HashSet<TblEmployeeEsiDetail>();
-        //    TblEmployeeFamilyDetails = new HashSet<TblEmployeeFamilyDetail>();
-        //    TblEmployeeIdentificationProofs = new HashSet<TblEmployeeIdentificationProof>();
-        //    TblEmployeeLoanPayments = new HashSet<TblEmployeeLoanPayment>();
-        //    TblEmployeeNominees = new HashSet<TblEmployeeNominee>();
-        //    TblEmployeePerquisites = new HashSet<TblEmployeePerquisite>();
-        //    TblEmployeePfDetails = new HashSet<TblEmployeePfDetail>();
-        //    TblEmployeeReimbursements = new HashSet<TblEmployeeReimbursement>();
-        //    TblEmployeeStatutoryIdentityNos = new HashSet<TblEmployeeStatutoryIdentityNo>();
-        //    TblEmployeeVpfDetails = new HashSet<TblEmployeeVpfDetail>();
-        //    TblItHomeLoanRepayments = new HashSet<TblItHomeLoanRepayment>();
-        //    TblItHouseRents = new HashSet<TblItHouseRent>();
-        //    TblItInvestmentAmounts = new HashSet<TblItInvestmentAmount>();
-        //    TblItOtherSourcesOfIncomeAmounts = new HashSet<TblItOtherSourcesOfIncomeAmount>();
-        //    TblItPreviousEmployments = new HashSet<TblItPreviousEmployment>();
-        //    TblItRentalIncomes = new HashSet<TblItRentalIncome>();
-        //}
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -129,21 +105,5 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
 
         public virtual ICollection<EmployeeNominee> EmployeeNomineeDetails { get;  set; }
-
-
-
-
-        //public virtual ICollection<TblEmployeeNominee> TblEmployeeNominees { get; set; }
-        //public virtual ICollection<TblEmployeePerquisite> TblEmployeePerquisites { get; set; }
-
-        //public virtual ICollection<TblEmployeeReimbursement> TblEmployeeReimbursements { get; set; }
-        //public virtual ICollection<TblEmployeeStatutoryIdentityNo> TblEmployeeStatutoryIdentityNos { get; set; }
-        //public virtual ICollection<TblEmployeeVpfDetail> TblEmployeeVpfDetails { get; set; }
-        //public virtual ICollection<TblItHomeLoanRepayment> TblItHomeLoanRepayments { get; set; }
-        //public virtual ICollection<TblItHouseRent> TblItHouseRents { get; set; }
-        //public virtual ICollection<TblItInvestmentAmount> TblItInvestmentAmounts { get; set; }
-        //public virtual ICollection<TblItOtherSourcesOfIncomeAmount> TblItOtherSourcesOfIncomeAmounts { get; set; }
-        //public virtual ICollection<TblItPreviousEmployment> TblItPreviousEmployments { get; set; }
-        //public virtual ICollection<TblItRentalIncome> TblItRentalIncomes { get; set; }
     }
 }
