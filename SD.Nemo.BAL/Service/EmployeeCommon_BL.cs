@@ -37,7 +37,7 @@ namespace SD.Nemo.BAL.Service
            
         }
 
-        public async Task<EmployeeCommonResponse> CreateEmployeeCommon(EmployeeCommonDto obj_EmployeeCommonDto)
+        public async Task<EmployeeCommonResponse> CreateEmployeeCommon(CreateEmployeeDto obj_EmployeeCommonDto)
         {
             var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
             var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
@@ -200,7 +200,7 @@ namespace SD.Nemo.BAL.Service
                             SecurityStamp = Guid.NewGuid().ToString()
                         };
 
-                        var result = await _userManager.CreateAsync(identityEmployee, "Nemo@123");
+                        var result = await _accountService_DL.EmployeerRegister(identityEmployee, "Nemo@123");
                         if (!result.Succeeded)
                             throw new Exception("Identity insert failed: " + string.Join(", ", result.Errors.Select(e => e.Description)));
                     }
@@ -210,7 +210,7 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
-
+                
                 // Step 3: Create EmployeeContactDetails (if any)
                 if (emp.Employees != null && emp.Employees.Any())
                 {
