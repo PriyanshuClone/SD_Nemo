@@ -31,9 +31,9 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<PayHead> CreatePayHead(PayHead payHead)
         {
             _logger.LogInformation("Entering CreatePayHead  in DAl from the database.{PayHead}", payHead);
-            var result = await _SD_NemoDbContext.AddAsync(payHead);
-            _SD_NemoDbContext.SaveChanges();
-            _logger.LogInformation("Existing CreatePayHead  in DAl from the database.{result}", result);
+            await _SD_NemoDbContext.PayHeads.AddAsync(payHead); // Explicit DbSet
+            await _SD_NemoDbContext.SaveChangesAsync();
+            _logger.LogInformation("Existing CreatePayHead  in DAl from the database.{@PayHead}", payHead);
 
             return payHead;
         }
