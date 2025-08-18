@@ -76,5 +76,137 @@ namespace SD.Nemo.WebAPI.Controllers
             return ShiftToDelet;
 
         }
+
+
+        //ShiiftAllocation..................x........................x..........................x.........................x....................................x
+
+        [HttpPost("CreateShiftAllocation")]
+        public async Task<IActionResult> CreateShiftAllocation([FromBody] ShiftAllocationDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateShiftAllocation(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("ShiftAllocationList")]
+        public List<ShiftAllocationDto> ShiftAllocationList()
+        {
+            return _shift_BL.ShiftAllocationList();
+        }
+
+        [HttpGet("ShiftAllocationById")]
+
+        public async Task<ActionResult<ShiftAllocationDto>> ShiftAllocationById(Guid ShiftAllocationID)
+        {
+            var Shift = await _shift_BL.ShiftAllocationById(ShiftAllocationID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("ShiftAllocationUpdate")]
+        public async Task<ActionResult> ShiftAllocationUpdate([FromBody] ShiftAllocationDto shiftDto)
+        {
+            if (shiftDto.ShiftAllocationID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.ShiftAllocationUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteShiftAllocation")]
+        public async Task<bool> DeleteShiftAllocation(Guid ShiftAllocationID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteShiftAllocation(ShiftAllocationID);
+
+            return ShiftToDelet;
+
+        }
+
+
+        //shiftChangeAndSwap....................x..................................x...................................x.............................x
+
+
+        [HttpPost("CreateShiftChange")]
+        public async Task<IActionResult> CreateShiftChange([FromBody] ShiftChangeAndSwapDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateShiftChange(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("ShiftChangeList")]
+        public List<ShiftChangeAndSwapDto> ShiftChangeList()
+        {
+            return _shift_BL.ShiftChangeList();
+        }
+
+        [HttpGet("ShiftChangeById")]
+
+        public async Task<ActionResult<ShiftChangeAndSwapDto>> ShiftChangeById(Guid ShiftChangeID)
+        {
+            var Shift = await _shift_BL.ShiftChangeById(ShiftChangeID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("ShiftChangeUpdate")]
+        public async Task<ActionResult> ShiftChangeUpdate([FromBody] ShiftChangeAndSwapDto shiftDto)
+        {
+            if (shiftDto.ShiftChangeAndSwapId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.ShiftChangeUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteShiftChange")]
+        public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteShiftChange(ShiftChangeID);
+
+            return ShiftToDelet;
+
+        }
+
+
+
     }
 }

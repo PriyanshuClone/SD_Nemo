@@ -80,5 +80,126 @@ namespace SD.Nemo.BAL.Service
             return shiftToDelet != null;
         }
 
+        //ShiftAllocation.......................x...................................x........................x........................x.......................x
+
+
+        public async Task<ShiftResponseDto> CreateShiftAllocation(ShiftAllocationDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<ShiftAllocation>(obj_ShiftDto);
+            var result = await _Shift_DL.CreateShiftAllocation(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+
+        public List<ShiftAllocationDto> ShiftAllocationList()
+        {
+            List<ShiftAllocation> shiftfromdb = _Shift_DL.ShiftAllocationList();
+            List<ShiftAllocationDto> shiftDtos = _mapper.Map<List<ShiftAllocationDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<ShiftAllocationDto> ShiftAllocationById(Guid ShiftAllocationID)
+        {
+            var shiftfromdb = await _Shift_DL.ShiftAllocationById(ShiftAllocationID);
+            ShiftAllocationDto shiftAllocationDto = _mapper.Map<ShiftAllocationDto>(shiftfromdb);
+            return shiftAllocationDto;
+        }
+
+
+
+        public async Task<ShiftResponseDto> ShiftAllocationUpdate(ShiftAllocationDto shiftDto)
+        {
+            ShiftAllocation shift = _mapper.Map<ShiftAllocation>(shiftDto);
+
+            var result = await _Shift_DL.ShiftAllocationUpdate(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteShiftAllocation(Guid ShiftAllocationID)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteShiftAllocation(ShiftAllocationID);
+            return shiftToDelet != null;
+        }
+
+
+
+        //ShiftChange.......................x...................................x........................x........................x.......................x
+
+
+        public async Task<ShiftResponseDto> CreateShiftChange(ShiftChangeAndSwapDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<ShiftChangeAndSwap>(obj_ShiftDto);
+            var result = await _Shift_DL.CreateShiftChange(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+
+        public List<ShiftChangeAndSwapDto> ShiftChangeList()
+        {
+            List<ShiftChangeAndSwap> shiftfromdb = _Shift_DL.ShiftChangeList();
+            List<ShiftChangeAndSwapDto> shiftDtos = _mapper.Map<List<ShiftChangeAndSwapDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<ShiftChangeAndSwapDto> ShiftChangeById(Guid ShiftChangeID)
+        {
+            var shiftfromdb = await _Shift_DL.ShiftChangeById(ShiftChangeID);
+            ShiftChangeAndSwapDto shiftDtos = _mapper.Map<ShiftChangeAndSwapDto>(shiftfromdb);
+            return shiftDtos;
+        }
+
+
+
+        public async Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto shiftDto)
+        {
+            ShiftChangeAndSwap shift = _mapper.Map<ShiftChangeAndSwap>(shiftDto);
+
+            var result = await _Shift_DL.ShiftChangeUpdate(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteShiftChange(ShiftChangeID);
+            return shiftToDelet != null;
+        }
+
+
     }
 }
