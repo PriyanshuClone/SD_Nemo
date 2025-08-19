@@ -41,7 +41,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddScoped<IUserProvider, UserProvider>();
 
 
-            builder.Services.AddDbContextFactory<SD_NemoDbContext>(options =>
+            builder.Services.AddDbContextFactory<SD_NemoDbContext>((serviceProvider, options) =>
             {
                 options.UseSqlServer(connectionString);
                 options.ReplaceService<IModelCacheKeyFactory, CustomModelCacheKeyFactory>(); // Register custom cache key factory
@@ -53,6 +53,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
             builder.Services.AddIdentity<Employee, IdentityRole>()
+            .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
 
             // Adding Authentication

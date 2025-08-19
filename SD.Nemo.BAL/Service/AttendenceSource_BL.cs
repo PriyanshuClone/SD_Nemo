@@ -15,6 +15,7 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
@@ -1334,9 +1335,60 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+        public async Task<HrRegisterEmployeeDto> RegisterByHr(HrRegisterEmployeeDto model)
+        {
+            var data = await _attendence.RegisterByHr(model);
+            return data;
+        }
+
+
+
+
+
+        public async Task<Guid> SaveBasicDetailAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
+        {
+            if (basicDetailDto == null)
+                throw new ArgumentNullException(nameof(basicDetailDto));
+
+            return await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
+        }
+
+
+
+        public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy)
+        {
+            if (basicDetailDto == null)
+                throw new ArgumentNullException(nameof(basicDetailDto));
+
+            return await _attendence.SaveEmployeeDetailsTempAsync(basicDetailDto, submittedBy);
+        }
+
+
+
+        public async Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
+        {
+            if (bankDetailDto == null)
+                throw new ArgumentNullException(nameof(bankDetailDto));
+
+            return await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
+        }
+
+
+        public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
+        {
+            await _attendence.ApproveEmployeeDataAsync(employeeId, approvedBy);
+        }
+
+
+        public async Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy)
+        {
+            await _attendence.ApproveBasicDetailAsync(tempBatchId, approvedBy);
+        }
+
+
+
        
-
-
 
 
     }

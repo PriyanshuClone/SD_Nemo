@@ -1,0 +1,133 @@
+﻿using SD_Nemo_API.Data;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SD.Nemo.DAL.Models
+{
+    public class EmployeeBasicdetaildto
+    {
+        public Guid EmployeeId { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? Group { get; set; }
+        public string EmployeeFirstName { get; set; } = null!;
+        public string? EmployeeMiddleName { get; set; }
+        public string? EmployeeLastName { get; set; }
+        public DateTime? DateOfJoining { get; set; }
+        public DateTime? DateOfExit { get; set; }
+        public int Status { get; set; }
+        public Guid DesignationId { get; set; }
+        public Guid DepartmentId { get; set; }
+        public Guid CompanyId { get; set; }
+        public Guid CompanyBranchId { get; set; }
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+    }
+
+    public class EmployeePersonalDetailsDto
+    {
+
+        public Guid EmployeePersonalDetailsId { get; set; }
+        public Guid EmployeeId { get; set; }
+        public String? EmployeeDob { get; set; }
+        public string GenderId { get; set; }
+        public string? MaritalStatus { get; set; }
+        public int Status { get; set; }
+        public string EmployeeNationality { get; set; } = null!;
+        public string? EmployeeBloodGroup { get; set; }
+        public string? EmployeePhoto { get; set; }
+
+    }
+
+
+    public class EmployeeIdentificationProofsDto
+    {
+        public Guid EmployeeIdentificationProofId { get; set; }
+
+        public Guid EmployeeId { get; set; }
+        public string EmployeeIdentificationType { get; set; } = null!;
+        public string EmployeeIdentificationNo { get; set; } = null!;
+        public string? EmployeeIdentificationProofImage { get; set; }
+        public int Status { get; set; }
+    }
+
+
+    public class AddressDetailRequestsDto
+    {
+        public Guid Id { get; set; }
+
+        [Required]
+        public Guid EmployeeId { get; set; }
+        public string? AddressType { get; set; }
+
+        public string? AddressLine { get; set; }
+        public string? PinCode { get; set; }
+
+        public Guid? CountryId { get; set; }
+
+        public Guid? StateId { get; set; }
+
+        public Guid? CityId { get; set; }
+
+        public int Status { get; set; }
+    }
+
+
+    public class EmployeeContactDetailsDto
+    {
+        public Guid EmployeeContactDetailsId { get; set; }
+        public Guid EmployeeId { get; set; }
+        public string Email { get; set; }
+        public string? PersonalEmailId { get; set; }
+        public string? PrimaryMobileNo { get; set; }
+        public string SecondaryMobileNo { get; set; } = null!;
+        public string? WorkPhoneNo { get; set; }
+        public string? FloorNumber { get; set; }
+        public string? SeatingType { get; set; }
+        public string ExtensionNo { get; set; }
+        public string? Remark { get; set; }
+
+        public int Status { get; set; }
+
+    }
+
+    public class EmployeeBankDetaelDto
+    {
+
+        public Guid Id { get; set; }
+        public Guid? BankMasterId { get; set; }
+
+
+        public Guid EmployeeId { get; set; }
+        public string AccountNumber { get; set; }
+        public string Ifsccode { get; set; } = null!;
+        public string? MicrCode { get; set; }
+        public string AccountHolderName { get; set; } = null!;
+        public string BranchName { get; set; } = null!;
+        public string? BranchAddress { get; set; }
+        public string? Bank { get; set; }
+        public string AccountType { get; set; } = null!;
+
+        public string? IBANNumber { get; set; }
+        public string Status { get; set; } = null!;
+        public string? PaymentType { get; set; }
+        public string? CancelledCheque { get; set; }
+    }
+
+
+    public class EmployeeCombinedDetailDto
+    {
+        public EmployeeBasicdetaildto BasicDetail { get; set; }
+        public EmployeePersonalDetailsDto PersonalDetail { get; set; }
+        public AddressDetailRequestsDto addressDetailRequestsDto { get; set; }
+        
+        public EmployeeContactDetailsDto contactDetailsDto { get; set; }
+        public EmployeeIdentificationProofsDto employeeIdentificationProofsDto { get; set; }
+
+    }
+
+
+}

@@ -71,15 +71,11 @@ namespace SD.Nemo.DAL.Repositories
                     EF.Functions,
                     ctc.EffectiveDate,
                     ctc.CreatedDate) > 0)
-                .Where(ctc => ctc.Status == 1)
                .ToListAsync();
 
 
             return ctcList;
         }
-
-       
-
 
 
 
@@ -102,20 +98,6 @@ namespace SD.Nemo.DAL.Repositories
                         EffectiveDate = c.EffectiveDate,
                         PayHeadTemplateId = c.PayHeadTemplateId,
                         Status = c.Status,
-                        EmployeeBasicDetail = new EmployeeBasicDetail
-                        {
-                            EmployeeId = c.EmployeeBasicDetail.EmployeeId,
-                            EmployeeCode = c.EmployeeBasicDetail.EmployeeCode,
-                            PayCode = c.EmployeeBasicDetail.PayCode,
-                            EmployeeFirstName = c.EmployeeBasicDetail.EmployeeFirstName,
-                            EmployeeMiddleName = c.EmployeeBasicDetail.EmployeeMiddleName,
-                            EmployeeLastName = c.EmployeeBasicDetail.EmployeeLastName,
-                            DateOfJoining = c.EmployeeBasicDetail.DateOfJoining,
-                            GroupLeader = c.EmployeeBasicDetail.GroupLeader,
-
-                           
-                        },
-
                         EmployeeCtcDetails = c.EmployeeCtcDetails.Select(ctcDetail => new EmployeeCtcDetail
                         {
                             EmployeeCtcDetailId = ctcDetail.EmployeeCtcDetailId,
@@ -202,7 +184,6 @@ namespace SD.Nemo.DAL.Repositories
                             MonthlySalaryAmount = s.MonthlySalaryAmount,
                             MonthlySalaryDeduction = s.MonthlySalaryDeduction,
                             MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
-                            EmployeeAttendanceId = s.EmployeeAttendanceId,  
 
                         })
                         .FirstOrDefaultAsync();

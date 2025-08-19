@@ -4922,6 +4922,38 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeRoles", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTempBatch", b =>
+                {
+                    b.Property<Guid>("TempBatchId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SubmittedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SubmittedDataJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SubmittedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("TempBatchId");
+
+                    b.ToTable("EmployeeTempBatches", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Gratuity", b =>
                 {
                     b.Property<Guid>("GratuityId")
@@ -6163,59 +6195,6 @@ namespace SD.Nemo.DAL.Migrations
                             MenuPath = "//MenuMaster/MenuMasterList",
                             Remarks = "Testing",
                             SrNo = 91,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Gratuity",
-                            MenuName = "Gratuity",
-                            MenuPath = "/gratuity",
-                            Remarks = "Testing",
-                            SrNo = 92,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Gratuity calculator",
-                            MenuName = "Gratuitycalculator",
-                            MenuParentId = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuPath = "/gratuity",
-                            Remarks = "Testing",
-                            SrNo = 93,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("15fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Rules",
-                            MenuName = "Rules",
-                            MenuParentId = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuPath = "/gratuity/GratuityRule",
-                            Remarks = "Testing",
-                            SrNo = 94,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Arrear",
-                            MenuName = "Arrear",
-                            MenuPath = "/arrear",
-                            Remarks = "Testing",
-                            SrNo = 95,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("32fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Arrear masterr",
-                            MenuName = "Arrear-master",
-                            MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuPath = "/arrear/arrear-master",
-                            Remarks = "Testing",
-                            SrNo = 96,
                             Status = 1
                         });
                 });
@@ -7507,36 +7486,6 @@ namespace SD.Nemo.DAL.Migrations
                             MenuRoleMappingId = new Guid("92088b66-9c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("a90b9bd6-14a4-4e72-9781-a465aabb3576"),
                             RoleID = new Guid("14488b66-6c5b-46fe-f2d3-08dd49ca0c67")
-                        },
-                        new
-                        {
-                            MenuRoleMappingId = new Guid("10418b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
-                        },
-                        new
-                        {
-                            MenuRoleMappingId = new Guid("10428b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
-                        },
-                        new
-                        {
-                            MenuRoleMappingId = new Guid("10438b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("15fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
-                        },
-                        new
-                        {
-                            MenuRoleMappingId = new Guid("10518b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
-                        },
-                        new
-                        {
-                            MenuRoleMappingId = new Guid("10528b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("32fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
                         });
                 });
 
@@ -8612,102 +8561,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("ShiftID");
 
                     b.ToTable("Shifts", "dbo");
-                });
-
-            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftAllocation", b =>
-                {
-                    b.Property<Guid>("ShiftAllocationID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("ShiftAllocationID");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("EffectiveDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("EmployeeId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("ShiftID")
-                        .IsRequired()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("ShiftAllocationID");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.HasIndex("ShiftID");
-
-                    b.ToTable("ShiftAllocations", "dbo");
-                });
-
-            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftChangeAndSwap", b =>
-                {
-                    b.Property<Guid>("ShiftChangeAndSwapId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("ShiftChangeAndSwapId");
-
-                    b.Property<DateTime>("ApprovelDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("CurrentShiftID")
-                        .IsRequired()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ModifiedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("ReplacedEmployeeID")
-                        .IsRequired()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("RequestDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("RequestEmployeeID")
-                        .IsRequired()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("RequestShiftID")
-                        .IsRequired()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("ShiftChangeAndSwapId");
-
-                    b.HasIndex("CurrentShiftID");
-
-                    b.HasIndex("ReplacedEmployeeID");
-
-                    b.HasIndex("RequestEmployeeID");
-
-                    b.HasIndex("RequestShiftID");
-
-                    b.ToTable("ShiftChangeAndSwaps", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
@@ -10773,58 +10626,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeLoanRecovery");
 
                     b.Navigation("Salary");
-                });
-
-            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftAllocation", b =>
-                {
-                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
-                        .WithMany()
-                        .HasForeignKey("EmployeeId");
-
-                    b.HasOne("SD.Nemo.DAL.Models.Shift", "Shift")
-                        .WithMany()
-                        .HasForeignKey("ShiftID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("EmployeeBasicDetail");
-
-                    b.Navigation("Shift");
-                });
-
-            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftChangeAndSwap", b =>
-                {
-                    b.HasOne("SD.Nemo.DAL.Models.Shift", "CurrentShift")
-                        .WithMany()
-                        .HasForeignKey("CurrentShiftID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "ReplacedEmployee")
-                        .WithMany()
-                        .HasForeignKey("ReplacedEmployeeID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "RequestEmployee")
-                        .WithMany()
-                        .HasForeignKey("RequestEmployeeID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD.Nemo.DAL.Models.Shift", "RequestShift")
-                        .WithMany()
-                        .HasForeignKey("RequestShiftID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("CurrentShift");
-
-                    b.Navigation("ReplacedEmployee");
-
-                    b.Navigation("RequestEmployee");
-
-                    b.Navigation("RequestShift");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using Serilog;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -707,6 +708,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
         [HttpGet("GetAllLeaveApply")]
         public async Task<IActionResult> GetAllLeaveApply()
         {
@@ -980,7 +982,102 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
+
+        [AllowAnonymous]
+        [HttpPost("RegisterByHr")]
+        public async Task<IActionResult> RegisterByHr([FromBody] HrRegisterEmployeeDto model)
+        {
+            var result = await _attendenceSource_BL.RegisterByHr(model);
+            return Ok(new { message = "Employee registered successfully by HR", data = result });
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("CreateBasicDetail")]
+        public async Task<IActionResult> CreateBasicDetail([FromBody] EmployeeBasicdetaildto basicDetail)
+        {
+            if (basicDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveBasicDetailAsync(basicDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("CreateBankDetail")]
+        public async Task<IActionResult> CreateBankDetail([FromBody] EmployeeBankDetaelDto bankDetail)
+        {
+            if (bankDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveBankDetailAsync(bankDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("CreateBasicandprsonal")]
+        public async Task<IActionResult> CreateBasicandprsonal([FromBody] EmployeeCombinedDetailDto bankDetail)
+        {
+            if (bankDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveEmployeeDetailsTempAsync(bankDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+
+
+        [AllowAnonymous]
+        [HttpPost("ApproveEmployee")]
+        public async Task<IActionResult> ApproveEmployee(Guid employeeId)
+        {
+            try
+            {
+                string approvedBy = "hr@example.com"; 
+                await _attendenceSource_BL.ApproveEmployeeDataAsync(employeeId, approvedBy);
+                return Ok(new { message = "Employee approved successfully" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("ApproveBasicDetail")]
+        public async Task<IActionResult> ApproveBasicDetail(Guid tempBatchId)
+        {
+            try
+            {
+                string approvedBy = "hr@example.com"; 
+                await _attendenceSource_BL.ApproveBasicDetailAsync(tempBatchId, approvedBy);
+                return Ok(new { message = "Employee BasicDetail approved and saved to main table" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+
+
+
+
 
     }
 
