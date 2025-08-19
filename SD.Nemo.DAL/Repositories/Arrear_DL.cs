@@ -71,11 +71,15 @@ namespace SD.Nemo.DAL.Repositories
                     EF.Functions,
                     ctc.EffectiveDate,
                     ctc.CreatedDate) > 0)
+                .Where(ctc => ctc.Status == 1)
                .ToListAsync();
 
 
             return ctcList;
         }
+
+       
+
 
 
 
