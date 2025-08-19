@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -13,6 +14,7 @@ using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
@@ -39,8 +41,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<AttendenceSource> GetByNameAsync(string name)
         {
-           
-            var unique= await _context.AttendenceSources
+
+            var unique = await _context.AttendenceSources
                 .FirstOrDefaultAsync(a => a.Name == name);
             return unique;
         }
@@ -59,7 +61,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var data = await _context.AttendenceSources
                                      .Include(a => a.CompanyBranch)
-                                     .FirstOrDefaultAsync(a => a.SourceID == id);   
+                                     .FirstOrDefaultAsync(a => a.SourceID == id);
 
             return data;
         }
@@ -114,7 +116,7 @@ namespace SD.Nemo.DAL.Repositories
                                              companyBranchId == null ||
                                              em.EmployeeBasicDetails.CompanyBranchId == companyBranchId)
                                         .ToListAsync();
-                                         }
+        }
 
 
         public async Task<List<EmployeeMovement>> GetAllMovementsAsyncc()
@@ -156,10 +158,10 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
         {
             return await _context.EmployeeMovements
-                .Include(em => em.EmployeeBasicDetails) 
-                .ThenInclude(ebd => ebd.Manager) 
-                .Include(em => em.AttendanceSources) 
-                .Where(em => em.EmployeeBasicDetails.ManagerId == managerId) 
+                .Include(em => em.EmployeeBasicDetails)
+                .ThenInclude(ebd => ebd.Manager)
+                .Include(em => em.AttendanceSources)
+                .Where(em => em.EmployeeBasicDetails.ManagerId == managerId)
                 .ToListAsync();
         }
         //////// Holiday Master  
@@ -238,7 +240,7 @@ namespace SD.Nemo.DAL.Repositories
             var master = await _context.RegularizationTypeMasters
                                        //.Include(em => em.EmployeeBasicDetails)                                     
                                        .ToListAsync();
-            return master;  
+            return master;
         }
 
 
@@ -252,7 +254,7 @@ namespace SD.Nemo.DAL.Repositories
             if (string.IsNullOrEmpty(Request.RequestStatus))
             {
                 Request.RequestStatus = "Pending";
-                
+
             }
             await _context.AttendanceRegularizationRequests.AddAsync(Request);
             await _context.SaveChangesAsync();
@@ -275,7 +277,7 @@ namespace SD.Nemo.DAL.Repositories
             catch (Exception ex)
             {
                 Log.Error(ex, "Error while saving attendance setup: {@TblAttendenceModuleSetup}", setup);
-                throw; 
+                throw;
             }
         }
 
@@ -301,9 +303,9 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync()
         {
-            var setup= await _context.AttendenceModuleSetups
+            var setup = await _context.AttendenceModuleSetups
                 .Include(a => a.CompanyBranch)
-                .Include(a => a.Weeklyoffs) 
+                .Include(a => a.Weeklyoffs)
                 .ToListAsync();
             return setup;
         }
@@ -341,7 +343,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-       
+
 
         //Leave Master--------
         public async Task AddLeaveMasterAsync(TblLeaveTypeMaster leave)
@@ -353,10 +355,10 @@ namespace SD.Nemo.DAL.Repositories
 
 
         public async Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync()
-        {    
+        {
             var leave = await _context.LeaveTypeMasters
-                .Include(em => em.EmployeeBasicDetails).ThenInclude(em=>em.CompanyBranch)
-                .ToListAsync();           
+                .Include(em => em.EmployeeBasicDetails).ThenInclude(em => em.CompanyBranch)
+                .ToListAsync();
             return leave;
         }
 
@@ -365,7 +367,7 @@ namespace SD.Nemo.DAL.Repositories
             var data = await _context.LeaveTypeMasters
                 .Include(em => em.EmployeeBasicDetails)
                     .ThenInclude(e => e.CompanyBranch)
-                .FirstOrDefaultAsync(l => l.LeavetypeId == id);  
+                .FirstOrDefaultAsync(l => l.LeavetypeId == id);
 
             return data;
         }
@@ -391,7 +393,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<CompanyBranch> GetBranchByIdAsync(Guid branchId)
         {
             return await _context.CompanyBranches
-                        .FirstOrDefaultAsync(x => x.Id == branchId);  
+                        .FirstOrDefaultAsync(x => x.Id == branchId);
         }
 
 
@@ -450,23 +452,23 @@ namespace SD.Nemo.DAL.Repositories
             var approve = await _context.AttendanceRegularizationRequests
                 .Include(a => a.EmployeeBasicDetails)
                  .ThenInclude(e => e.Manager)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)                   
-                .Include(a => a.RegularizationTypeMasters)   
-                .ThenInclude(lv=> lv.LeaveRequestStatuses)
+                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
+                .Include(a => a.RegularizationTypeMasters)
+                .ThenInclude(lv => lv.LeaveRequestStatuses)
                 .ToListAsync();
             return approve;
         }
 
-       
+
         //Employee  Dashboard/
         public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
         {
             var approve = await _context.AttendanceRegularizationRequests
                  .Include(a => a.EmployeeBasicDetails)
                  .ThenInclude(e => e.Manager)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)                 
+                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
                  .Include(a => a.RegularizationTypeMasters)
-                 .ThenInclude(lv=> lv.LeaveRequestStatuses)
+                 .ThenInclude(lv => lv.LeaveRequestStatuses)
                  .ToListAsync();
             return approve;
         }
@@ -495,7 +497,7 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.EmployeeBasicDetails.FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
         }
 
-        public async  Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(Guid leaveSettingMasterId)
+        public async Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(Guid leaveSettingMasterId)
         {
             var data = await _context.LeaveSettingMasters
                          .FirstOrDefaultAsync(x => x.LeaveSettingMasterId == leaveSettingMasterId);
@@ -524,7 +526,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-     
+
         public async Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year)
         {
             return await _context.LeaveApplys
@@ -532,7 +534,7 @@ namespace SD.Nemo.DAL.Repositories
                             && l.LeavetypeId == leaveTypeId
                             && l.Startdate.Month == month
                             && l.Startdate.Year == year
-                            && l.RequestStatus != "Rejected") 
+                            && l.RequestStatus != "Rejected")
                 .SumAsync(l => Microsoft.EntityFrameworkCore.SqlServerDbFunctionsExtensions.DateDiffDay(EF.Functions, l.Startdate, l.Enddate) + 1);
         }
 
@@ -579,7 +581,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId)
         {
-            var data =  await _context.LeaveApplys
+            var data = await _context.LeaveApplys
                 .Include(x => x.EmployeeBasicDetails)
                 .Include(x => x.LeaveSettingMaster)
                 .Include(x => x.LeaveTypeMaster)
@@ -594,8 +596,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(x => x.EmployeeBasicDetails)
                 .Include(x => x.LeaveSettingMaster)
                 .Include(x => x.LeaveTypeMaster)
-                .Where(x => x.EmployeeId == employeeId) 
-                .ToListAsync(); 
+                .Where(x => x.EmployeeId == employeeId)
+                .ToListAsync();
 
             return data;
         }
@@ -662,7 +664,7 @@ namespace SD.Nemo.DAL.Repositories
             var laonRequests = await _context.LeaveApplys
                 .AsNoTracking()
                 .Include(r => r.EmployeeBasicDetails)
-                .Include (x => x.LeaveTypeMaster)
+                .Include(x => x.LeaveTypeMaster)
                 .Where(r => r.EmployeeBasicDetails.ManagerId == managerId && r.RequestStatus == "Pending")
                 .ToListAsync();
             return laonRequests;
@@ -1070,10 +1072,366 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+        //--------------HR Dashboard______________________
 
-        
+        public async Task<HrRegisterEmployeeDto> RegisterByHr(HrRegisterEmployeeDto model)
+        {
+            var existingUser = await _context.Employees
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == model.Email.ToLower());
+
+
+            var newEmployee = new Employee
+            {
+                FirstName = model.FirstName,
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber,
+                TenantSchema = "default"
+            };
+
+            var passwordHasher = new PasswordHasher<Employee>();
+            newEmployee.PasswordHash = passwordHasher.HashPassword(newEmployee, model.Password ?? "Nemo@123");
+
+            _context.Employees.Add(newEmployee);
+            await _context.SaveChangesAsync();
+
+            return model;
+        }
+
+
+
+
+
+
+        public async Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
+        {
+            if (basicDetailDto == null)
+                throw new ArgumentNullException(nameof(basicDetailDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { BasicDetail = basicDetailDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = basicDetailDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+        public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto employeeDetailDto, string submittedBy)
+        {
+            if (employeeDetailDto == null)
+                throw new ArgumentNullException(nameof(employeeDetailDto));
+
+            var temp = new EmployeeTempBatch();
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(employeeDetailDto);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = employeeDetailDto.BasicDetail.EmployeeId; 
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+
+
+        public async Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
+        {
+            if (bankDetailDto == null)
+                throw new ArgumentNullException(nameof(bankDetailDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { Bankdetail = bankDetailDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = bankDetailDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+
+        public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
+        {
+            var pendingBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.Status == "Pending")
+                .ToListAsync();
+
+            if (!pendingBatches.Any())
+                throw new Exception("No pending batches found for this employee");
+
+            foreach (var temp in pendingBatches)
+            {
+                using var doc = JsonDocument.Parse(temp.SubmittedDataJson);
+
+                //////basicdetail--------
+
+                if (doc.RootElement.TryGetProperty("BasicDetail", out var basicDetailJson))
+                {
+                    var basicDto = JsonSerializer.Deserialize<EmployeeBasicdetaildto>(basicDetailJson.GetRawText());
+                    if (basicDto != null)
+                    {
+                        var existing = await _context.EmployeeBasicDetails
+                            .FirstOrDefaultAsync(e => e.EmployeeId == basicDto.EmployeeId);
+
+                        if (existing != null)
+                        {
+                            existing.EmployeeCode = basicDto.EmployeeCode;
+                            existing.GroupLeader = basicDto.Group;
+                            existing.EmployeeFirstName = basicDto.EmployeeFirstName;
+                            existing.EmployeeMiddleName = basicDto.EmployeeMiddleName;
+                            existing.EmployeeLastName = basicDto.EmployeeLastName;
+                            existing.DateOfJoining = basicDto.DateOfJoining;
+                            existing.DateOfExit = basicDto.DateOfExit;
+                            existing.Status = basicDto.Status;
+                            existing.DesignationId = basicDto.DesignationId;
+                            existing.DepartmentId = basicDto.DepartmentId;
+                            existing.CompanyId = basicDto.CompanyId;
+                            existing.CompanyBranchId = basicDto.CompanyBranchId;
+                            existing.MinimumWagesCategoryId = basicDto.MinimumWagesCategoryId;
+                            existing.ModifiedDate = DateTime.Now;
+                            existing.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var entity = new EmployeeBasicDetail
+                            {
+                                EmployeeId = basicDto.EmployeeId != Guid.Empty ? basicDto.EmployeeId : Guid.NewGuid(),
+                                EmployeeCode = basicDto.EmployeeCode,
+                                GroupLeader = basicDto.Group,
+                                EmployeeFirstName = basicDto.EmployeeFirstName,
+                                EmployeeMiddleName = basicDto.EmployeeMiddleName,
+                                EmployeeLastName = basicDto.EmployeeLastName,
+                                DateOfJoining = basicDto.DateOfJoining,
+                                DateOfExit = basicDto.DateOfExit,
+                                Status = basicDto.Status,
+                                DesignationId = basicDto.DesignationId,
+                                DepartmentId = basicDto.DepartmentId,
+                                CompanyId = basicDto.CompanyId,
+                                CompanyBranchId = basicDto.CompanyBranchId,
+                                MinimumWagesCategoryId = basicDto.MinimumWagesCategoryId,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy,
+                                PayCode = "",
+                                PostedInCity = null
+                            };
+                            _context.EmployeeBasicDetails.Add(entity);
+                        }
+                    }
+                }
+
+
+                ///personaldetail-------
+                if (doc.RootElement.TryGetProperty("PersonalDetail", out var personalDetailJson))
+                {
+                    var personalDto = JsonSerializer.Deserialize<EmployeePersonalDetailsDto>(personalDetailJson.GetRawText());
+                    if (personalDto != null)
+                    {
+                        var existingPersonal = await _context.EmployeePersonalDetails
+                            .FirstOrDefaultAsync(p => p.EmployeePersonalDetailsId == personalDto.EmployeePersonalDetailsId);
+
+                        if (existingPersonal != null)
+                        {
+                            existingPersonal.EmployeeId = personalDto.EmployeeId;
+                            existingPersonal.EmployeeDob = personalDto.EmployeeDob;
+                            existingPersonal.GenderId = personalDto.GenderId;
+                            existingPersonal.MaritalStatus = personalDto.MaritalStatus;
+                            existingPersonal.Status = personalDto.Status;
+                            existingPersonal.EmployeeNationality = personalDto.EmployeeNationality;
+                            existingPersonal.EmployeeBloodGroup = personalDto.EmployeeBloodGroup;
+                            existingPersonal.EmployeePhoto = personalDto.EmployeePhoto;
+                            existingPersonal.ModifiedDate = DateTime.Now;
+                            existingPersonal.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var personalEntity = new EmployeePersonalDetail
+                            {
+                                EmployeePersonalDetailsId = personalDto.EmployeePersonalDetailsId != Guid.Empty ? personalDto.EmployeePersonalDetailsId : Guid.NewGuid(),
+                                EmployeeId = personalDto.EmployeeId,
+                                EmployeeDob = personalDto.EmployeeDob,
+                                GenderId = personalDto.GenderId,
+                                MaritalStatus = personalDto.MaritalStatus,
+                                Status = personalDto.Status,
+                                EmployeeNationality = personalDto.EmployeeNationality,
+                                EmployeeBloodGroup = personalDto.EmployeeBloodGroup,
+                                EmployeePhoto = personalDto.EmployeePhoto,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeePersonalDetails.Add(personalEntity);
+                        }
+                    }
+                }
+
+
+                ////bankdetail--
+                if (doc.RootElement.TryGetProperty("Bankdetail", out var bankDetailJson))
+                {
+                    var bankDto = JsonSerializer.Deserialize<EmployeeBankDetaelDto>(bankDetailJson.GetRawText());
+                    if (bankDto != null)
+                    {
+                        var existingBank = await _context.EmployeeBankDetails
+                            .FirstOrDefaultAsync(b => b.Id == bankDto.Id);
+
+                        if (existingBank != null)
+                        {
+                            existingBank.AccountNumber = bankDto.AccountNumber;
+                            existingBank.Ifsccode = bankDto.Ifsccode;
+                            existingBank.MicrCode = bankDto.MicrCode;
+                            existingBank.AccountHolderName = bankDto.AccountHolderName;
+                            existingBank.BranchName = bankDto.BranchName;
+                            existingBank.BranchAddress = bankDto.BranchAddress;
+                            existingBank.Bank = bankDto.Bank;
+                            existingBank.AccountType = bankDto.AccountType;
+                            existingBank.IBANNumber = bankDto.IBANNumber;
+                            existingBank.Status = bankDto.Status;
+                            existingBank.PaymentType = bankDto.PaymentType;
+                            existingBank.CancelledCheque = bankDto.CancelledCheque;
+                            existingBank.ModifiedDate = DateTime.Now;
+                            existingBank.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var bankEntity = new EmployeeBankDetail
+                            {
+                                Id = bankDto.Id != Guid.Empty ? bankDto.Id : Guid.NewGuid(),
+                                EmployeeId = bankDto.EmployeeId,
+                                BankMasterId = bankDto.BankMasterId,
+                                AccountNumber = bankDto.AccountNumber,
+                                Ifsccode = bankDto.Ifsccode,
+                                MicrCode = bankDto.MicrCode,
+                                AccountHolderName = bankDto.AccountHolderName,
+                                BranchName = bankDto.BranchName,
+                                BranchAddress = bankDto.BranchAddress,
+                                Bank = bankDto.Bank,
+                                AccountType = bankDto.AccountType,
+                                IBANNumber = bankDto.IBANNumber,
+                                Status = bankDto.Status,
+                                PaymentType = bankDto.PaymentType,
+                                CancelledCheque = bankDto.CancelledCheque,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeeBankDetails.Add(bankEntity);
+                        }
+                    }
+                }
+
+                temp.Status = "Approved";
+                temp.ApprovedBy = approvedBy;
+                temp.ApprovedDate = DateTime.Now;
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+
+
+        public async Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy)
+        {
+            var tempBatch = await _context.EmployeeTempBatches
+                .FirstOrDefaultAsync(t => t.TempBatchId == tempBatchId && t.Status == "Pending");
+
+            if (tempBatch == null)
+                throw new Exception("No pending batch found");
+
+            var wrapper = JsonSerializer.Deserialize<BasicDetailWrapper>(tempBatch.SubmittedDataJson);
+            var dto = wrapper?.BasicDetail;
+
+            if (dto == null)
+                throw new Exception("Invalid JSON data");
+
+            var existing = await _context.EmployeeBasicDetails
+                .FirstOrDefaultAsync(e => e.EmployeeId == dto.EmployeeId);
+
+            if (existing != null)
+            {
+                existing.EmployeeCode = dto.EmployeeCode;
+                existing.GroupLeader = dto.Group;
+                existing.EmployeeFirstName = dto.EmployeeFirstName;
+                existing.EmployeeMiddleName = dto.EmployeeMiddleName;
+                existing.EmployeeLastName = dto.EmployeeLastName;
+                existing.DateOfJoining = dto.DateOfJoining;
+                existing.DateOfExit = dto.DateOfExit;
+                existing.Status = dto.Status;
+
+                existing.DesignationId = dto.DesignationId;
+                existing.DepartmentId = dto.DepartmentId;
+                existing.CompanyId = dto.CompanyId;
+                existing.CompanyBranchId = dto.CompanyBranchId;
+                existing.MinimumWagesCategoryId = dto.MinimumWagesCategoryId;
+            }
+            else
+            {
+                var entity = new EmployeeBasicDetail
+                {
+                    EmployeeId = dto.EmployeeId != Guid.Empty ? dto.EmployeeId : Guid.NewGuid(),
+                    EmployeeCode = dto.EmployeeCode,
+                    GroupLeader = dto.Group,
+                    EmployeeFirstName = dto.EmployeeFirstName,
+                    EmployeeMiddleName = dto.EmployeeMiddleName,
+                    EmployeeLastName = dto.EmployeeLastName,
+                    DateOfJoining = dto.DateOfJoining,
+                    DateOfExit = dto.DateOfExit,
+                    Status = dto.Status,
+
+                    DesignationId = dto.DesignationId,
+                    DepartmentId = dto.DepartmentId,
+                    CompanyId = dto.CompanyId,
+                    CompanyBranchId = dto.CompanyBranchId,
+                    MinimumWagesCategoryId = dto.MinimumWagesCategoryId,
+
+                    PayCode = "",
+                    PostedInCity = null,
+                    CreatedDate = DateTime.Now,
+                    CreatedBy = approvedBy
+                };
+
+                _context.EmployeeBasicDetails.Add(entity);
+            }
+
+            tempBatch.Status = "Approved";
+            tempBatch.ApprovedBy = approvedBy;
+            tempBatch.ApprovedDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+        }
+
+        private class BasicDetailWrapper
+        {
+            public EmployeeBasicdetaildto BasicDetail { get; set; }
+        }
+
+
+
 
 
     }
 
+
+
+
+
 }
+
+
