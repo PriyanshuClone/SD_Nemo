@@ -791,6 +791,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ShiftAllocation, ShiftAllocationDto>();
             CreateMap<ShiftAllocationDto, ShiftAllocation>();
 
+            CreateMap<ShiftAllocation, ShiftAllocationResponseDto>();
+
+
             CreateMap<EmployeeArrearDto, EmployeeArrear>()
             .ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID
 

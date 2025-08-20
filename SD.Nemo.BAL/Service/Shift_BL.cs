@@ -100,10 +100,10 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<ShiftAllocationDto> ShiftAllocationList()
+        public List<ShiftAllocationResponseDto> ShiftAllocationList()
         {
             List<ShiftAllocation> shiftfromdb = _Shift_DL.ShiftAllocationList();
-            List<ShiftAllocationDto> shiftDtos = _mapper.Map<List<ShiftAllocationDto>>(shiftfromdb);
+            List<ShiftAllocationResponseDto> shiftDtos = _mapper.Map<List<ShiftAllocationResponseDto>>(shiftfromdb);
             return shiftDtos;
         }
 

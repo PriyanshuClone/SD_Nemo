@@ -99,7 +99,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("ShiftAllocationList")]
-        public List<ShiftAllocationDto> ShiftAllocationList()
+        public List<ShiftAllocationResponseDto> ShiftAllocationList()
         {
             return _shift_BL.ShiftAllocationList();
         }

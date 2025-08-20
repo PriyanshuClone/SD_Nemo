@@ -72,13 +72,16 @@ namespace SD.Nemo.DAL.Repositories
         public List<ShiftAllocation> ShiftAllocationList()
         {
             var result = _SD_NemoDbContext;
-            return result.ShiftAllocations.ToList();
+            return result.ShiftAllocations.Include(e=>e.EmployeeBasicDetail).Include(s=>s.Shift)
+                .ToList();
         }
 
         public async Task<ShiftAllocation> ShiftAllocationById(Guid ShiftID)
         {
 
-            var shiftMaster = await _SD_NemoDbContext.ShiftAllocations.FindAsync(ShiftID);
+            var shiftMaster = await _SD_NemoDbContext.ShiftAllocations
+
+                .FindAsync(ShiftID);
 
             return shiftMaster;
 
