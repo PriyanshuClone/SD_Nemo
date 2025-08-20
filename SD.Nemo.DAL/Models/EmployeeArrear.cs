@@ -81,6 +81,6 @@ namespace SD.Nemo.DAL.Models
         public EmployeeAttendance EmployeeAttendance { get; set; }
 
         public int Status { get; set; }
-        public IEnumerable<EmployeeArrear> EmployeeArrearDetails { get; set; }
+        public ICollection<EmployeeArrearDetail> EmployeeArrearDetails { get; set; }
     }
 }
