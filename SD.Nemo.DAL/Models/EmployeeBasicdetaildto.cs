@@ -43,15 +43,52 @@ namespace SD.Nemo.DAL.Models
     }
 
 
+    //public class EmployeeIdentificationProofsDto
+    //{
+    //    public Guid EmployeeIdentificationProofId { get; set; }
+
+    //    public Guid EmployeeId { get; set; }
+    //    public string EmployeeIdentificationType { get; set; } = null!;
+    //    public string EmployeeIdentificationNo { get; set; } = null!;
+
+    //    public List<string>? EmployeeIdentificationProofImages { get; set; }
+    //    public int Status { get; set; }
+    //}
+
+
+
     public class EmployeeIdentificationProofsDto
     {
         public Guid EmployeeIdentificationProofId { get; set; }
-
         public Guid EmployeeId { get; set; }
         public string EmployeeIdentificationType { get; set; } = null!;
-        public string EmployeeIdentificationNo { get; set; } = null!;
-        public string? EmployeeIdentificationProofImage { get; set; }
         public int Status { get; set; }
+
+        public List<IdentificationProofFileDto> ProofFiles { get; set; } = new();
+    }
+
+    public class IdentificationProofFileDto
+    {
+        public string EmployeeIdentificationNo { get; set; } = null!;
+        public string EmployeeIdentificationProofImages { get; set; } = null!;
+    }
+
+    public class EmployeeContactsDetailDto
+    {
+        public Guid EmployeeContactDetailsId { get; set; }
+        public Guid EmployeeId { get; set; }
+        public string Email { get; set; }
+        public string? PersonalEmailId { get; set; }
+        public string? PrimaryMobileNo { get; set; }
+        public string SecondaryMobileNo { get; set; } = null!;
+        public string? WorkPhoneNo { get; set; }
+        public string? FloorNumber { get; set; }
+        public string? SeatingType { get; set; }
+        public string ExtensionNo { get; set; }
+        public string? Remark { get; set; }
+
+        public int Status { get; set; }
+
     }
 
 
@@ -118,16 +155,48 @@ namespace SD.Nemo.DAL.Models
     }
 
 
+    public class EmployeeEducationDetailsDto
+    {
+        public Guid EmployeeEducationDetailsId { get; set; }
+        public Guid? EmployeeId { get; set; }
+        public string? EmployeeQualification { get; set; }
+        public int? EmployeeYearOfPassing { get; set; }
+        public string? EmployeeBoardOrUniversity { get; set; }
+        public decimal? EmployeePercentageSecured { get; set; }
+        public decimal? EmployeeCgpasecured { get; set; }
+        public string? EmployeeCertificateImage { get; set; }
+        public string? EmployeeMarksheetImage { get; set; }
+        public int Status { get; set; }
+    }
+
+
+
+    public class EmployeeStatutoriesIdentityNoDto
+    {
+
+        public Guid Id { get; set; }
+
+        public Guid EmployeeId { get; set; }
+        public string? EmployeePanno { get; set; }
+        public string? TDSRegime { get; set; }
+
+        public string? EmployeePfno { get; set; }
+        public string? EmployeeUanno { get; set; }
+        public string? EmployeeEsino { get; set; }
+        public int Status { get; set; }
+    }
+
     public class EmployeeCombinedDetailDto
     {
         public EmployeeBasicdetaildto BasicDetail { get; set; }
         public EmployeePersonalDetailsDto PersonalDetail { get; set; }
-        public AddressDetailRequestsDto addressDetailRequestsDto { get; set; }
-        
-        public EmployeeContactDetailsDto contactDetailsDto { get; set; }
-        public EmployeeIdentificationProofsDto employeeIdentificationProofsDto { get; set; }
+        public AddressDetailRequestsDto addressDetailRequests { get; set; }
+
+       public EmployeeContactsDetailDto employeeContactsDetail { get; set; }
+
+        public EmployeeContactDetailsDto contactDetails { get; set; }
+        public EmployeeIdentificationProofsDto employeeIdentificationProofs { get; set; }
 
     }
-
 
 }

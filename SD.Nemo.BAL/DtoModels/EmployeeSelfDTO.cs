@@ -44,7 +44,5 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid  contctfamilyId { get; set; }
 
-
-
     }
 }
