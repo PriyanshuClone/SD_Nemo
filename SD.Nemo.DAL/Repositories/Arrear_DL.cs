@@ -103,6 +103,7 @@ namespace SD.Nemo.DAL.Repositories
                             EmployeeCtcDetailId = ctcDetail.EmployeeCtcDetailId,
                             Value = ctcDetail.Value,
                             Status = ctcDetail.Status,
+                            PayHeadId = ctcDetail.PayHeadId,
                             PayHead = new PayHead
                             {
                                 PayHeadId = ctcDetail.PayHead.PayHeadId,
