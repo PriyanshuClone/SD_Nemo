@@ -1190,6 +1190,7 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+        //save
         public async Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
