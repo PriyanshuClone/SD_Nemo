@@ -57,7 +57,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> IsNameDuplicateAsync(string name)
         {
             var existingAttendence = await _attendence.GetByNameAsync(name);
-            return existingAttendence != null; 
+            return existingAttendence != null;
         }
 
         public async Task DeleteAttendenceAsync(Guid id)
@@ -115,14 +115,14 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-           
-                Console.WriteLine($"Error occurred: {ex.Message}");    
+
+                Console.WriteLine($"Error occurred: {ex.Message}");
                 throw;
             }
         }
 
 
-       
+
 
         public async Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -167,13 +167,13 @@ namespace SD.Nemo.BAL.Service
 
                         Movements = g.Select(m => new MovementDto
                         {
-                            MovementID = m.MovementID,      
-                            SourceID = m.SourceID,           
-                            Time=m.MovementTime,
+                            MovementID = m.MovementID,
+                            SourceID = m.SourceID,
+                            Time = m.MovementTime,
                             Type = m.MovementType,
                             Source = m.AttendanceSources?.Type ?? "Not Provided"
                         }).ToList(),
-                        
+
                     }).ToList();
 
                 return groupedMovements;
@@ -196,7 +196,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     throw new Exception("No records found");
                 }
-    
+
                 var employeeSummaries = movements
                     .GroupBy(m => m.EmployeeId)
                     .Select(g => new EmployeeDailySummaryDto
@@ -246,14 +246,14 @@ namespace SD.Nemo.BAL.Service
             if (firstIn.HasValue && lastOut.HasValue)
             {
                 var duration = lastOut.Value - firstIn.Value;
-                return duration.ToString(@"hh\:mm");  
+                return duration.ToString(@"hh\:mm");
             }
             return "Not Available";
         }
 
 
         //managerbyid
-   
+
 
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
         {
@@ -271,7 +271,7 @@ namespace SD.Nemo.BAL.Service
                 MovementID = em.MovementID,
                 SourceID = em.SourceID,
                 MovementTime = em.MovementTime,
-                                    
+
             }).ToList();
         }
 
@@ -343,7 +343,7 @@ namespace SD.Nemo.BAL.Service
             {
                 return;
             }
-           
+
             _mapper.Map(holidatmasterdto, Master);
 
             await _attendence.UpdateHolidayMasterAsync(Master);
@@ -393,7 +393,7 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<RegularizationTypeMasterDto>>(movements);
         }
 
-       
+
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
             if (requestDto.RequestType == "Leave")
@@ -412,7 +412,7 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentException("Invalid RequestType. Must be 'Leave' or 'Attendance'.");
             }
 
-            
+
             var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
             await _attendence.AddRegularizationRequest(master);
         }
@@ -538,7 +538,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync()
         {
-            
+
             var setups = await _attendence.GetAllAttendanceSetupsAsync();
             var dtoList = setups.Select(setup =>
             {
@@ -553,7 +553,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(Guid id)
         {
-            var setup = await _attendence.GetAttendanceSetupBygIdAsync(id);  
+            var setup = await _attendence.GetAttendanceSetupBygIdAsync(id);
 
             if (setup == null)
                 throw new Exception("Attendance Setup not found");
@@ -579,10 +579,10 @@ namespace SD.Nemo.BAL.Service
 
             Master.CreatedDate = DateTime.UtcNow;
             Master.ModifiedDate = DateTime.UtcNow;
-            Master.CreatedBy = "System";      
+            Master.CreatedBy = "System";
             Master.ModifiedBy = "System";
             await _attendence.AddLeaveMasterAsync(Master);
- 
+
         }
 
 
@@ -635,7 +635,7 @@ namespace SD.Nemo.BAL.Service
                         throw new ArgumentException($"{property.Name} cannot be negative.");
                     }
                 }
-            }         
+            }
             if (dto.RegularLeaveAccrual <= 0)
             {
                 throw new ArgumentException("RegularLeaveAccrual must be greater than 0.");
@@ -763,7 +763,7 @@ namespace SD.Nemo.BAL.Service
                 ApproverStatus = a.RegularizationTypeMasters.LeaveRequestStatuses
                                     .FirstOrDefault()?.ApproverStatus ?? 0,
 
-             
+
                 ManagerId = a.EmployeeBasicDetails.Manager?.EmployeeId,
 
                 Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
@@ -811,10 +811,10 @@ namespace SD.Nemo.BAL.Service
                     EmployeeFirstName = a.EmployeeBasicDetails.Manager.EmployeeFirstName,
                     EmployeeMiddleName = a.EmployeeBasicDetails.Manager.EmployeeMiddleName,
                     EmployeeLastName = a.EmployeeBasicDetails.Manager.EmployeeLastName,
-                   EmployeeCode = a.EmployeeBasicDetails.Manager.EmployeeCode,
-                   ManagerId = a.EmployeeBasicDetails.Manager.ManagerId
-                }: null,
-               
+                    EmployeeCode = a.EmployeeBasicDetails.Manager.EmployeeCode,
+                    ManagerId = a.EmployeeBasicDetails.Manager.ManagerId
+                } : null,
+
             }).ToList();
 
             return managerApprovals;
@@ -845,7 +845,7 @@ namespace SD.Nemo.BAL.Service
         }
 
         ///leave Apply
-        
+
 
 
 
@@ -958,9 +958,9 @@ namespace SD.Nemo.BAL.Service
             {
                 foreach (var setting in leaveSettings)
                 {
-                    
+
                     var leaveTypeId = await _attendence.GetLeaveTypeIdByNameAsync(setting.LeaveType);
-                    if (leaveTypeId == null) continue; 
+                    if (leaveTypeId == null) continue;
 
                     var probationEndDate = employee.DateOfJoining?.AddMonths(setting.ProbationPeriod);
                     bool isProbation = probationEndDate.HasValue && DateTime.Today < probationEndDate.Value;
@@ -1000,7 +1000,7 @@ namespace SD.Nemo.BAL.Service
         public async Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId)
         {
             var allEmployees = await _attendence.GetAllEmployeesAsync();
-            var allLeaveTypes = await _attendence.GetAllLeaveTypesAsync(); 
+            var allLeaveTypes = await _attendence.GetAllLeaveTypesAsync();
 
             foreach (var employee in allEmployees)
             {
@@ -1047,7 +1047,7 @@ namespace SD.Nemo.BAL.Service
         {
             var leave = await _attendence.GetAllLeaveApplications();
             var leavedto = _mapper.Map<IEnumerable<LeaveapplyDto>>(leave);
-    
+
             return leavedto;
         }
 
@@ -1061,7 +1061,7 @@ namespace SD.Nemo.BAL.Service
                 return null;
 
             }
-       
+
             return _mapper.Map<LeaveapplyDto>(attendence);
         }
 
@@ -1077,9 +1077,9 @@ namespace SD.Nemo.BAL.Service
 
             var leaveDtos = new List<LeaveapplyResponseDto>();
 
-            foreach (var leave in leaveApplications) 
+            foreach (var leave in leaveApplications)
             {
-                if (leave.LeaveTypeMaster != null) 
+                if (leave.LeaveTypeMaster != null)
                 {
                     leaveDtos.Add(new LeaveapplyResponseDto
                     {
@@ -1209,7 +1209,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
         {
-            return await _attendence.SaveAllEmployeesMonthlyAttendanceParallelAsync( month, year);
+            return await _attendence.SaveAllEmployeesMonthlyAttendanceParallelAsync(month, year);
         }
 
 
@@ -1239,7 +1239,7 @@ namespace SD.Nemo.BAL.Service
                     EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
                     EmployeeMiddleName = e.EmployeeBasicDetail.EmployeeMiddleName,
                     EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
-                    
+
                 } : null
             }).ToList();
 
@@ -1250,7 +1250,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year)
         {
 
-            var attendances = await _attendence.GetAttendanceByMonthYearAsync( month, year);
+            var attendances = await _attendence.GetAttendanceByMonthYearAsync(month, year);
 
             var result = attendances.Select(e => new EmployeeAttendanceFieldDto
             {
@@ -1287,7 +1287,7 @@ namespace SD.Nemo.BAL.Service
 
             if (!teamMemberIds.Contains(managerId))
             {
-                teamMemberIds.Add(managerId); 
+                teamMemberIds.Add(managerId);
             }
 
             var finalAttendanceList = new List<EmployeeAttendanceFieldDto>();
@@ -1315,7 +1315,7 @@ namespace SD.Nemo.BAL.Service
                     EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
                     {
                         EmployeeId = e.EmployeeBasicDetail.EmployeeId,
-                        EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,          
+                        EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
                         EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
                         EmployeeMiddleName = e.EmployeeBasicDetail.EmployeeMiddleName,
                         EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName
@@ -1366,6 +1366,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
         public async Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
@@ -1373,6 +1374,29 @@ namespace SD.Nemo.BAL.Service
 
             return await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
         }
+
+     
+        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
+            return data;
+        }
+
+
+       public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
+        {
+            var data = await _attendence.SaveeducationDetailTempAsync(educationDetailDto, submittedBy);
+            return data;
+        }
+
+
+         public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
+         {
+            var data = await _attendence.SaveStatutoriesTempAsync(StatutoriesDto , submittedBy);
+            return data;
+         }
+
+
 
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)

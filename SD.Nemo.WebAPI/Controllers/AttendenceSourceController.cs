@@ -1038,6 +1038,47 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeTempDetails")]
+        public async Task<IActionResult> GetEmployeeTempDetails(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeTempDetailsByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("Createeducationdetail")]
+        public async Task<IActionResult> Createeducationdetail([FromBody] EmployeeEducationDetailsDto educationDetail)
+        {
+            if (educationDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveeducationDetailTempAsync(educationDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("Createstuatorydetail")]
+        public async Task<IActionResult> Createstuatorydetail([FromBody] EmployeeStatutoriesIdentityNoDto statutoryDetail)
+        {
+            if (statutoryDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveStatutoriesTempAsync(statutoryDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
 
 
         [AllowAnonymous]

@@ -1099,9 +1099,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
-
         public async Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
         {
             if (basicDetailDto == null)
@@ -1137,15 +1134,61 @@ namespace SD.Nemo.DAL.Repositories
             temp.SubmittedBy = submittedBy;
             temp.SubmittedDate = DateTime.Now;
             temp.EmployeeId = employeeDetailDto.BasicDetail.EmployeeId; 
+             
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+            return temp.TempBatchId;
+        }
+
+
+
+        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeCombinedDetailDto> employeeDetails = new List<EmployeeCombinedDetailDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    var detail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(batch.SubmittedDataJson);
+                    if (detail != null)
+                    {
+                        detail.BasicDetail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                       
+                        employeeDetails.Add(detail);
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+
+
+        public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
+        {
+            if (educationDetailDto == null)
+                throw new ArgumentNullException(nameof(educationDetailDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { Educationdetail = educationDetailDto};
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = educationDetailDto.EmployeeId;
 
             _context.EmployeeTempBatches.Add(temp);
             await _context.SaveChangesAsync();
 
             return temp.TempBatchId;
         }
-
-
-
 
         public async Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
@@ -1167,7 +1210,27 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+   
+       public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
+        {
+            if (StatutoriesDto == null)
+                throw new ArgumentNullException(nameof(StatutoriesDto));
 
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { Statutorydetail = StatutoriesDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = StatutoriesDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
 
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
@@ -1283,6 +1346,96 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
+                ///educationdetails
+                if (doc.RootElement.TryGetProperty("Educationdetail", out var EducationdetailJson))
+                {
+                    var personalDto = JsonSerializer.Deserialize<EmployeeEducationDetailsDto>(EducationdetailJson.GetRawText());
+                    if (personalDto != null)
+                    {
+                        var existingPersonal = await _context.EmployeeEducationDetails
+                            .FirstOrDefaultAsync(p => p.EmployeeEducationDetailsId == personalDto.EmployeeEducationDetailsId);
+
+                        if (existingPersonal != null)
+                        {
+                            existingPersonal.EmployeeId = personalDto.EmployeeId;
+                            existingPersonal.EmployeeQualification = personalDto.EmployeeQualification;
+                            existingPersonal.EmployeeYearOfPassing = personalDto.EmployeeYearOfPassing;
+                            existingPersonal.EmployeeBoardOrUniversity = personalDto.EmployeeBoardOrUniversity;
+                            existingPersonal.EmployeePercentageSecured = personalDto.EmployeePercentageSecured;
+                            existingPersonal.EmployeeCgpasecured = personalDto.EmployeeCgpasecured;
+                            existingPersonal.EmployeeCertificateImage = personalDto.EmployeeCertificateImage;
+                            existingPersonal.EmployeeMarksheetImage = personalDto.EmployeeMarksheetImage;
+                            existingPersonal.Status = personalDto.Status;
+                            existingPersonal.ModifiedDate = DateTime.Now;
+                            existingPersonal.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var personalEntity = new EmployeeEducationDetail
+                            {
+                                EmployeeEducationDetailsId = personalDto.EmployeeEducationDetailsId != Guid.Empty ? personalDto.EmployeeEducationDetailsId : Guid.NewGuid(),
+                                EmployeeId = personalDto.EmployeeId,
+                                EmployeeQualification = personalDto.EmployeeQualification,
+                                EmployeeYearOfPassing = personalDto.EmployeeYearOfPassing,
+                                EmployeeBoardOrUniversity = personalDto.EmployeeBoardOrUniversity,
+                                EmployeePercentageSecured = personalDto.EmployeePercentageSecured,
+                                EmployeeCgpasecured = personalDto.EmployeeCgpasecured,
+                                EmployeeCertificateImage = personalDto.EmployeeCertificateImage,
+                                EmployeeMarksheetImage  = personalDto.EmployeeMarksheetImage,
+                                Status = personalDto.Status,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeeEducationDetails.Add(personalEntity);
+                        }
+                    }
+                }
+
+                ///identity--
+
+                if (doc.RootElement.TryGetProperty("employeeIdentificationProofs", out var IdentificationdetailJson))
+                {
+                    var identificationDto = JsonSerializer.Deserialize<EmployeeIdentificationProofsDto>(IdentificationdetailJson.GetRawText());
+
+                    if (identificationDto != null && identificationDto.ProofFiles != null && identificationDto.ProofFiles.Any())
+                    {
+                        foreach (var proofFile in identificationDto.ProofFiles)
+                        {
+                            var existingProof = await _context.EmployeeIdentificationProofs
+                                .FirstOrDefaultAsync(p =>
+                                    p.EmployeeIdentificationType == identificationDto.EmployeeIdentificationType &&
+                                    p.EmployeeId == identificationDto.EmployeeId &&
+                                    p.EmployeeIdentificationNo == proofFile.EmployeeIdentificationNo);
+
+                            if (existingProof != null)
+                            {
+                                existingProof.EmployeeIdentificationProofImage = proofFile.EmployeeIdentificationProofImages;
+                                existingProof.Status = identificationDto.Status;
+                                existingProof.ModifiedDate = DateTime.Now;
+                                existingProof.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var identificationEntity = new EmployeeIdentificationProof
+                                {
+                                    EmployeeIdentificationProofId = Guid.NewGuid(),
+                                    EmployeeId = identificationDto.EmployeeId,
+                                    EmployeeIdentificationType = identificationDto.EmployeeIdentificationType,
+                                    EmployeeIdentificationNo = proofFile.EmployeeIdentificationNo,
+                                    EmployeeIdentificationProofImage = proofFile.EmployeeIdentificationProofImages,
+                                    Status = identificationDto.Status,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+
+                                _context.EmployeeIdentificationProofs.Add(identificationEntity);
+                            }
+                        }
+                    }
+                }
+
+
+
 
                 ////bankdetail--
                 if (doc.RootElement.TryGetProperty("Bankdetail", out var bankDetailJson))
@@ -1337,6 +1490,50 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
+                //stautory--
+                if (doc.RootElement.TryGetProperty("Statutorydetail", out var StatutorydetailJson))
+                {
+                    var bankDto = JsonSerializer.Deserialize<EmployeeStatutoriesIdentityNoDto>(StatutorydetailJson.GetRawText());
+                    if (bankDto != null)
+                    {
+                        var existingBank = await _context.EmployeeStatutoryIdentityNos
+                            .FirstOrDefaultAsync(b => b.Id == bankDto.Id);
+
+   
+
+                        if (existingBank != null)
+                        {
+                            existingBank.EmployeeId = bankDto.EmployeeId;
+                            existingBank.EmployeePanno = bankDto.EmployeePanno;
+                            existingBank.TDSRegime = bankDto.TDSRegime;
+                            existingBank.EmployeePfno = bankDto.EmployeePfno;
+                            existingBank.EmployeeUanno = bankDto.EmployeeUanno;
+                            existingBank.EmployeeEsino = bankDto.EmployeeEsino;                      
+                            existingBank.Status = bankDto.Status;                        
+                            existingBank.ModifiedDate = DateTime.Now;
+                            existingBank.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var bankEntity = new EmployeeStatutoryIdentityNo
+                            {
+                                Id = bankDto.Id != Guid.Empty ? bankDto.Id : Guid.NewGuid(),
+                                EmployeeId = bankDto.EmployeeId,
+                                EmployeePanno = bankDto.EmployeePanno,
+                                TDSRegime = bankDto.TDSRegime,
+                                EmployeePfno = bankDto.EmployeePfno,
+                                EmployeeUanno = bankDto.EmployeeUanno,
+                                EmployeeEsino = bankDto.EmployeeEsino,                        
+                                Status = bankDto.Status,            
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeeStatutoryIdentityNos.Add(bankEntity);
+                        }
+                    }
+                }
+
+
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;
                 temp.ApprovedDate = DateTime.Now;
@@ -1344,8 +1541,6 @@ namespace SD.Nemo.DAL.Repositories
 
             await _context.SaveChangesAsync();
         }
-
-
 
         public async Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy)
         {
