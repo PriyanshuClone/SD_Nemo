@@ -790,11 +790,23 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ShiftDto, Shift>();
 
 
-            CreateMap<EmployeeArrearDto, EmployeeArrear>()
-            .ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID
 
-            CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>()
-                .ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()));
+
+            // Parent mapping
+            CreateMap<EmployeeArrearDto, EmployeeArrear>()
+                .ForMember(dest => dest.EmployeeArrearDetails, opt => opt.MapFrom(src => src.EmployeeArrearDetails));
+
+            // Child mapping
+            CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>();
+            //.ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()))
+            // .ForMember(dest => dest.EmployeeArrearId, opt => opt.Ignore()); // we'll set manually in service
+
+
+            //CreateMap<EmployeeArrearDto, EmployeeArrear>()
+            //.ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID
+
+            //CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>()
+            //    .ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()));
 
         }
     }
