@@ -788,25 +788,17 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<Shift, ShiftDto>();
             CreateMap<ShiftDto, Shift>();
+            CreateMap<ShiftAllocation, ShiftAllocationDto>();
+            CreateMap<ShiftAllocationDto, ShiftAllocation>();
+
+            CreateMap<ShiftAllocation, ShiftAllocationResponseDto>();
 
 
-
-
-            // Parent mapping
             CreateMap<EmployeeArrearDto, EmployeeArrear>()
-                .ForMember(dest => dest.EmployeeArrearDetails, opt => opt.MapFrom(src => src.EmployeeArrearDetails));
+            .ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID
 
-            // Child mapping
-            CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>();
-            //.ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()))
-            // .ForMember(dest => dest.EmployeeArrearId, opt => opt.Ignore()); // we'll set manually in service
-
-
-            //CreateMap<EmployeeArrearDto, EmployeeArrear>()
-            //.ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID
-
-            //CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>()
-            //    .ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()));
+            CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>()
+                .ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()));
 
         }
     }
