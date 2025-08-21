@@ -106,7 +106,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("ShiftAllocationById")]
 
-        public async Task<ActionResult<ShiftAllocationDto>> ShiftAllocationById(Guid ShiftAllocationID)
+        public async Task<ActionResult<ShiftAllocationResponseDto>> ShiftAllocationById(Guid ShiftAllocationID)
         {
             var Shift = await _shift_BL.ShiftAllocationById(ShiftAllocationID);
             if (Shift == null)

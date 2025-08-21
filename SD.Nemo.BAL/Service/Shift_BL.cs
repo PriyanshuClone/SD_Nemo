@@ -107,10 +107,10 @@ namespace SD.Nemo.BAL.Service
             return shiftDtos;
         }
 
-        public async Task<ShiftAllocationDto> ShiftAllocationById(Guid ShiftAllocationID)
+        public async Task<ShiftAllocationResponseDto> ShiftAllocationById(Guid ShiftAllocationID)
         {
             var shiftfromdb = await _Shift_DL.ShiftAllocationById(ShiftAllocationID);
-            ShiftAllocationDto shiftAllocationDto = _mapper.Map<ShiftAllocationDto>(shiftfromdb);
+            ShiftAllocationResponseDto shiftAllocationDto = _mapper.Map<ShiftAllocationResponseDto>(shiftfromdb);
             return shiftAllocationDto;
         }
 

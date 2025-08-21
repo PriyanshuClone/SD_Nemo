@@ -25,7 +25,7 @@ namespace SD.Nemo.BAL.IService
 
         List<ShiftAllocationResponseDto> ShiftAllocationList();
 
-        Task<ShiftAllocationDto> ShiftAllocationById(Guid ShiftAllocationID);
+        Task<ShiftAllocationResponseDto> ShiftAllocationById(Guid ShiftAllocationID);
 
 
         Task<ShiftResponseDto> ShiftAllocationUpdate(ShiftAllocationDto UserForShiftDto);

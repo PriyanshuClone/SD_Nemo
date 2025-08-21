@@ -80,9 +80,8 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             var shiftMaster = await _SD_NemoDbContext.ShiftAllocations
-
-                .FindAsync(ShiftID);
-
+                .Include(e => e.EmployeeBasicDetail).Include(s => s.Shift)
+             .FirstOrDefaultAsync(x => x.ShiftAllocationID == ShiftID);
             return shiftMaster;
 
         }
