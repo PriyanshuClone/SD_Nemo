@@ -42,8 +42,6 @@ namespace SD.Nemo.DAL.Models
 
     }
 
-
-
     public class EmployeeIdentificationProofsDto
     {
         public Guid EmployeeIdentificationProofId { get; set; }
@@ -185,6 +183,25 @@ namespace SD.Nemo.DAL.Models
 
         public int Status { get; set; }
 
+    }
+
+    public class PfPreviousEmployeeDetailsDto
+    {
+        public Guid PfPreviousEmployeeDetailId { get; set; }
+
+        public Guid EmployeeId { get; set; }
+
+        public string? CompanyName { get; set; } = null!;
+        public string? UANnumber { get; set; }
+        public DateTime? DateOfJoining { get; set; }
+
+        public DateTime? DateOfExit { get; set; }
+        public bool? IsEPFapplicable { get; set; }
+
+        public decimal? TotalWorkingExperience { get; set; }
+
+
+        public int? Status { get; set; }
     }
 
     public class EmployeeCombinedDetailDto

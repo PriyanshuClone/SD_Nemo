@@ -1104,9 +1104,25 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
         [AllowAnonymous]
+        [HttpPost("PfPreviousEmployeeDetails")]
+        public async Task<IActionResult> CreatePfPreviousEmployeeDetails([FromBody] PfPreviousEmployeeDetailsDto previousDto )
+        {
+            if (previousDto == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var employeeid = await _attendenceSource_BL.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", employeeid });
+        }
+
+
+       
+
+
+[AllowAnonymous]
         [HttpPost("ApproveEmployee")]
         public async Task<IActionResult> ApproveEmployee(Guid employeeId)
         {
