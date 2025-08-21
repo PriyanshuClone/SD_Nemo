@@ -225,13 +225,22 @@ namespace SD.Nemo.DAL.Repositories
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
 
+                            //CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
+                            //      .Select(csi => new CompanyStatutoryIdentity
+                            //      {
+                            //          Id = csi.Id,
+                            //          CompanyPfNo = csi.CompanyPfNo,
+                            //          CompanyEsiNo = csi.CompanyEsiNo,
+                            //      }).ToList(),
+
                             CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
                                   .Select(csi => new CompanyStatutoryIdentity
-                                  {
-                                      Id = csi.Id,
-                                      CompanyPfNo = csi.CompanyPfNo,
-                                      CompanyEsiNo = csi.CompanyEsiNo,
-                                  }).ToList(),
+                                 {
+                                     Id = csi.Id,
+                                     CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
+                                     CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
+                                 }).ToList(),
+
 
                             BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
                             Select(bad => new BranchAddressDetail
