@@ -994,6 +994,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpPost("RegisterByHrBulk")]
+        public async Task<IActionResult> RegisterByHrBulk([FromBody] List<HrRegisterEmployeeDto> models)
+        {
+            var result = await _attendenceSource_BL.RegisterByHrBulk(models);
+            return Ok(new { message = "Employee registered successfully by HR", data = result });
+        }
+
+
+
+        [AllowAnonymous]
         [HttpPost("CreateBasicDetail")]
         public async Task<IActionResult> CreateBasicDetail([FromBody] EmployeeBasicdetaildto basicDetail)
         {
@@ -1024,8 +1034,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpPost("CreateBasicandprsonal")]
-        public async Task<IActionResult> CreateBasicandprsonal([FromBody] EmployeeCombinedDetailDto bankDetail)
+        [HttpPost("CreateEmployeeDetails")]
+        public async Task<IActionResult> CreateEmployeeDetails([FromBody] EmployeeCombinedDetailDto bankDetail)
         {
             if (bankDetail == null)
                 return BadRequest("Invalid data");
@@ -1074,6 +1084,21 @@ namespace SD.Nemo.WebAPI.Controllers
             string submittedBy = "employee@example.com";
 
             var batchId = await _attendenceSource_BL.SaveStatutoriesTempAsync(statutoryDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("Createfamilydetail")]
+        public async Task<IActionResult> Createfamilydetail([FromBody] EmployeeFamilyDetailsDto familyDetail)
+        {
+            if (familyDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveemployeefamilydetailsTempAsync(familyDetail, submittedBy);
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }

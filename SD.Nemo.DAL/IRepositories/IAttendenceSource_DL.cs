@@ -151,7 +151,11 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
 
+        ///register hr on board------
+
         Task<HrRegisterEmployeeDto> RegisterByHr(HrRegisterEmployeeDto model);
+
+        Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models);
 
 
 
@@ -162,6 +166,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
 
+        Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy);
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
 
         Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
