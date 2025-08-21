@@ -135,7 +135,11 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
 
+
+        //onboardprocess
         Task<HrRegisterEmployeeDto> RegisterByHr(HrRegisterEmployeeDto model);
+
+        Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models);
 
 
 

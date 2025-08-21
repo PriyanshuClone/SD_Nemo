@@ -73,6 +73,7 @@ namespace SD.Nemo.DAL.Models
         public string EmployeeIdentificationProofImages { get; set; } = null!;
     }
 
+
     public class EmployeeContactsDetailDto
     {
         public Guid EmployeeContactDetailsId { get; set; }
@@ -195,7 +196,9 @@ namespace SD.Nemo.DAL.Models
        public EmployeeContactsDetailDto employeeContactsDetail { get; set; }
 
         public EmployeeContactDetailsDto contactDetails { get; set; }
-        public EmployeeIdentificationProofsDto employeeIdentificationProofs { get; set; }
+        //public EmployeeIdentificationProofsDto employeeIdentificationProofs { get; set; }
+
+        public List<EmployeeIdentificationProofsDto> IdentificationProofs { get; set; } = new();
 
     }
 

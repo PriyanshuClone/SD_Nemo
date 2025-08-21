@@ -994,6 +994,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpPost("RegisterByHrBulk")]
+        public async Task<IActionResult> RegisterByHrBulk([FromBody] List<HrRegisterEmployeeDto> models)
+        {
+            var result = await _attendenceSource_BL.RegisterByHrBulk(models);
+            return Ok(new { message = "Employee registered successfully by HR", data = result });
+        }
+
+
+
+        [AllowAnonymous]
         [HttpPost("CreateBasicDetail")]
         public async Task<IActionResult> CreateBasicDetail([FromBody] EmployeeBasicdetaildto basicDetail)
         {
@@ -1024,8 +1034,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpPost("CreateBasicandprsonal")]
-        public async Task<IActionResult> CreateBasicandprsonal([FromBody] EmployeeCombinedDetailDto bankDetail)
+        [HttpPost("CreateEmployeeDetails")]
+        public async Task<IActionResult> CreateEmployeeDetails([FromBody] EmployeeCombinedDetailDto bankDetail)
         {
             if (bankDetail == null)
                 return BadRequest("Invalid data");

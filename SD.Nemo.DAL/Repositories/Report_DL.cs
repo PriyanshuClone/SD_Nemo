@@ -219,7 +219,7 @@ namespace SD.Nemo.DAL.Repositories
                             CompanyId = s.EmployeeBasicDetail.Company.CompanyId,
                             CompanyName = s.EmployeeBasicDetail.Company.CompanyName
                         },
-                  
+
                         CompanyBranch = new CompanyBranch
                         {
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
@@ -250,13 +250,22 @@ namespace SD.Nemo.DAL.Repositories
                                     Id = bad.City.Id,
                                     LocationName = bad.City.LocationName
                                 }
-                            }).ToList()
+                            }).ToList(),
+
+                                CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
+                                  .Select(csi => new CompanyStatutoryIdentity
+                              {
+                                  Id = csi.Id,
+                                  CompanyPfNo = csi.CompanyPfNo,
+                                  CompanyEsiNo = csi.CompanyEsiNo,
+
+                       
+                              }).ToList()
                         },
 
 
 
-
-                        EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                    EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                     .Select(si => new EmployeeStatutoryIdentityNo
                     {
                         Id = si.Id,

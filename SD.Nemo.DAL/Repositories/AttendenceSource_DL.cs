@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using EFCore.BulkExtensions;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SD.Nemo.DAL.Data;
@@ -1098,6 +1099,49 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
+        {
+            if (models == null || !models.Any())
+                throw new ArgumentException("Employee list is empty.");
+
+            var emails = models.Select(m => m.Email.ToLower()).ToList();
+            var existingUsers = await _context.Employees
+                .Where(u => emails.Contains(u.Email.ToLower()))
+                .Select(u => u.Email.ToLower())
+                .ToListAsync();
+
+            var newEmployeesList = models
+                .Where(m => !existingUsers.Contains(m.Email.ToLower()))
+                .Select(m =>
+                {
+                    var employee = new Employee
+                    {
+                        FirstName = m.FirstName,
+                        Email = m.Email,
+                        PhoneNumber = m.PhoneNumber,
+                        TenantSchema = "default"
+                    };
+
+                    var passwordHasher = new PasswordHasher<Employee>();
+                    employee.PasswordHash = passwordHasher.HashPassword(employee, m.Password ?? "Nemo@123");
+
+                    return employee;
+                })
+                .ToList();
+
+            if (newEmployeesList.Any())
+            {
+                await _context.BulkInsertAsync(newEmployeesList);
+            }
+
+            return newEmployeesList.Select(e => new HrRegisterEmployeeDto
+            {
+                FirstName = e.FirstName,
+                Email = e.Email,
+                PhoneNumber = e.PhoneNumber
+            }).ToList();
+        }
+
 
         public async Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
         {
@@ -1139,8 +1183,6 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
             return temp.TempBatchId;
         }
-
-
 
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
@@ -1394,49 +1436,62 @@ namespace SD.Nemo.DAL.Repositories
 
                 ///identity--
 
-                if (doc.RootElement.TryGetProperty("employeeIdentificationProofs", out var IdentificationdetailJson))
+                if (doc.RootElement.TryGetProperty("IdentificationProofs", out var identificationDetailJson))
                 {
-                    var identificationDto = JsonSerializer.Deserialize<EmployeeIdentificationProofsDto>(IdentificationdetailJson.GetRawText());
+                    var identificationList = JsonSerializer.Deserialize<List<EmployeeIdentificationProofsDto>>(identificationDetailJson.GetRawText());
 
-                    if (identificationDto != null && identificationDto.ProofFiles != null && identificationDto.ProofFiles.Any())
+                    if (identificationList != null && identificationList.Any())
                     {
-                        foreach (var proofFile in identificationDto.ProofFiles)
-                        {
-                            var existingProof = await _context.EmployeeIdentificationProofs
-                                .FirstOrDefaultAsync(p =>
-                                    p.EmployeeIdentificationType == identificationDto.EmployeeIdentificationType &&
-                                    p.EmployeeId == identificationDto.EmployeeId &&
-                                    p.EmployeeIdentificationNo == proofFile.EmployeeIdentificationNo);
-
-                            if (existingProof != null)
+                        var incomingProofs = identificationList
+                            .SelectMany(dto => dto.ProofFiles.Select(f => new
                             {
-                                existingProof.EmployeeIdentificationProofImage = proofFile.EmployeeIdentificationProofImages;
-                                existingProof.Status = identificationDto.Status;
-                                existingProof.ModifiedDate = DateTime.Now;
-                                existingProof.ModifiedBy = approvedBy;
+                                dto.EmployeeId,
+                                dto.EmployeeIdentificationType,
+                                IdentificationNo = f.EmployeeIdentificationNo,
+                                ProofImage = f.EmployeeIdentificationProofImages,
+                                Status = dto.Status
+                            }))
+                            .ToList();
+
+                        var employeeIds = incomingProofs.Select(p => p.EmployeeId).Distinct().ToList();
+                        var existingProofs = await _context.EmployeeIdentificationProofs
+                            .Where(p => employeeIds.Contains(p.EmployeeId))
+                            .ToListAsync();
+
+                        foreach (var proof in incomingProofs)
+                        {
+                            var existing = existingProofs.FirstOrDefault(p =>
+                                p.EmployeeId == proof.EmployeeId &&
+                                p.EmployeeIdentificationType == proof.EmployeeIdentificationType &&
+                                p.EmployeeIdentificationNo == proof.IdentificationNo);
+
+                            if (existing != null)
+                            {
+                                existing.EmployeeIdentificationProofImage = proof.ProofImage;
+                                existing.Status = proof.Status;
+                                existing.ModifiedDate = DateTime.Now;
+                                existing.ModifiedBy = approvedBy;
                             }
                             else
                             {
-                                var identificationEntity = new EmployeeIdentificationProof
+                                var newEntity = new EmployeeIdentificationProof
                                 {
                                     EmployeeIdentificationProofId = Guid.NewGuid(),
-                                    EmployeeId = identificationDto.EmployeeId,
-                                    EmployeeIdentificationType = identificationDto.EmployeeIdentificationType,
-                                    EmployeeIdentificationNo = proofFile.EmployeeIdentificationNo,
-                                    EmployeeIdentificationProofImage = proofFile.EmployeeIdentificationProofImages,
-                                    Status = identificationDto.Status,
+                                    EmployeeId = proof.EmployeeId,
+                                    EmployeeIdentificationType = proof.EmployeeIdentificationType,
+                                    EmployeeIdentificationNo = proof.IdentificationNo,
+                                    EmployeeIdentificationProofImage = proof.ProofImage,
+                                    Status = proof.Status,
                                     CreatedDate = DateTime.Now,
                                     CreatedBy = approvedBy
                                 };
-
-                                _context.EmployeeIdentificationProofs.Add(identificationEntity);
+                                _context.EmployeeIdentificationProofs.Add(newEntity);
                             }
                         }
+
+                        await _context.SaveChangesAsync();
                     }
                 }
-
-
-
 
                 ////bankdetail--
                 if (doc.RootElement.TryGetProperty("Bankdetail", out var bankDetailJson))

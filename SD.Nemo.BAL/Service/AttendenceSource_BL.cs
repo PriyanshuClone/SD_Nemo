@@ -1342,7 +1342,11 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
-
+       public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
+        {
+            var data = await _attendence.RegisterByHrBulk(models);
+            return data;
+        }
 
 
 
