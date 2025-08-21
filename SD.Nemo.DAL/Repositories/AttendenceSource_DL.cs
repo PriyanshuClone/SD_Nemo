@@ -1322,8 +1322,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
          {
             var pendingBatches = await _context.EmployeeTempBatches
@@ -1392,7 +1390,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 ///personaldetail-------
                 if (doc.RootElement.TryGetProperty("PersonalDetail", out var personalDetailJson))
