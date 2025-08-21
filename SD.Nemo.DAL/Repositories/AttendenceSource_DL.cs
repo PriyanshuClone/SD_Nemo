@@ -1298,6 +1298,31 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        {
+            if (previousDto == null)
+                throw new ArgumentNullException(nameof(previousDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { PreviousEmployeeDetails = previousDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = previousDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+
+
+
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
          {
@@ -1648,6 +1673,47 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
+                //pfpreviousdetails
+
+                if (doc.RootElement.TryGetProperty("PreviousEmployeeDetails", out var PreviousEmployeeDetailsJson))
+                {
+                    var pfDto = JsonSerializer.Deserialize<PfPreviousEmployeeDetailsDto>(PreviousEmployeeDetailsJson.GetRawText());
+                    if (pfDto != null)
+                    {
+                        var existingBank = await _context.PfPreviousEmployeeDetails
+                            .FirstOrDefaultAsync(b => b.PfPreviousEmployeeDetailId == pfDto.PfPreviousEmployeeDetailId);
+
+                        if (existingBank != null)
+                        {
+                            existingBank.CompanyName = pfDto.CompanyName;
+                            existingBank.UANnumber = pfDto.UANnumber;
+                            existingBank.DateOfJoining = pfDto.DateOfJoining;
+                            existingBank.DateOfExit = pfDto.DateOfExit;
+                            existingBank.IsEPFapplicable = pfDto.IsEPFapplicable;
+                            existingBank.Status = pfDto.Status;
+                            existingBank.ModifiedDate = DateTime.Now;
+                            existingBank.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var bankEntity = new PfPreviousEmployeeDetail
+                            {
+                                PfPreviousEmployeeDetailId = pfDto.PfPreviousEmployeeDetailId != Guid.Empty ? pfDto.PfPreviousEmployeeDetailId : Guid.NewGuid(),
+                                EmployeeId = pfDto.EmployeeId,
+                                CompanyName = pfDto.CompanyName,
+                                UANnumber = pfDto.UANnumber,
+                                DateOfJoining = pfDto.DateOfJoining,
+                                DateOfExit = pfDto.DateOfExit,
+                                IsEPFapplicable = pfDto.IsEPFapplicable,
+                                TotalWorkingExperience = pfDto.TotalWorkingExperience,
+                                Status = pfDto.Status,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.PfPreviousEmployeeDetails.Add(bankEntity);
+                        }
+                    }
+                }
 
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;

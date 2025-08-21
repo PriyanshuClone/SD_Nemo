@@ -155,6 +155,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
         Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy);
+
+        Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 

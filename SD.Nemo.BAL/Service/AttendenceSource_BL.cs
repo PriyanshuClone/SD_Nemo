@@ -1407,7 +1407,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
+       public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        {
+            var data = await _attendence.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
+                return data;
+        }
 
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
