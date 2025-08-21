@@ -52,7 +52,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //// Regularization attendence
         Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
-        
+
 
         //AttendenceModuleSetup
         Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
@@ -87,11 +87,11 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         //leaveapply
-       
+
         Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId);
 
         Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(Guid leaveSettingMasterId);
-        
+
 
         Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveTypeIdAsync(string leaveTypeName);
         Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
@@ -102,7 +102,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year);
 
         Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync();
-       
+
 
         Task<List<LeaveApply>> GetAllLeaveApplications();
         Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId);
@@ -151,7 +151,25 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
 
+        Task<HrRegisterEmployeeDto> RegisterByHr(HrRegisterEmployeeDto model);
+
+
+
+        Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy);
+
+        Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto employeeDetailDto, string submittedBy);
+        Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
+
+        Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
+
+        Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
+
+        Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
+
+        ///
+
+        Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
+        Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
     }
 }
-

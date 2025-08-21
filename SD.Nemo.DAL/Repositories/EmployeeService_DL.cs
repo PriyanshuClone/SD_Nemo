@@ -23,12 +23,107 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //Employee common..............x....................x.....................x.................x......................................x.......................x.............x
+        //public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
+        //{
+        //    var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
+        //    _SD_NemoDbContext.SaveChanges();
+        //    return tblEmployeeBasicDetail;
+        //}
+        private string GenerateDepartmentCode(string name)
+        {
+            // Example: take first 3 letters + random number
+            var prefix = new string(name.Where(char.IsLetter).Take(3).ToArray()).ToUpper();
+            if (string.IsNullOrWhiteSpace(prefix))
+                prefix = "DEPT";
+            return $"{prefix}-{Guid.NewGuid().ToString().Substring(0, 4)}";
+        }
+        public async Task<Dictionary<string, Guid>> ResolveAndCreateDepartments(List<string> departmentNames)
+        {
+            var existing = await _SD_NemoDbContext.Departments
+                .Where(d => departmentNames.Contains(d.DepartmentName))
+                .ToListAsync();
+
+            var dict = existing.ToDictionary(x => x.DepartmentName, x => x.DepartmentId);
+
+            foreach (var name in departmentNames.Except(dict.Keys))
+            {
+                var newDept = new Department
+                {
+                    DepartmentId = Guid.NewGuid(),
+                    DepartmentName = name,
+                    DepartmentCode = GenerateDepartmentCode(name),
+                    Status=1
+                };
+                await _SD_NemoDbContext.Departments.AddAsync(newDept);
+                dict[name] = newDept.DepartmentId;
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return dict;
+        }
+
+        public async Task<Dictionary<string, Guid>> ResolveAndCreateDesignations(List<string> designationNames)
+        {
+            var existing = await _SD_NemoDbContext.Designations
+                .Where(d => designationNames.Contains(d.DesignationName))
+                .ToListAsync();
+
+            var dict = existing.ToDictionary(x => x.DesignationName, x => x.Id);
+
+            foreach (var name in designationNames.Except(dict.Keys))
+            {
+                var newDesg = new Designation
+                {
+                    Id = Guid.NewGuid(),
+                    DesignationName = name,
+                    Status=1
+                };
+                await _SD_NemoDbContext.Designations.AddAsync(newDesg);
+                dict[name] = newDesg.Id;
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return dict;
+        }
+
+        public async Task<Dictionary<string, Guid>> ResolveAndCreateMinimumWages(List<string> wageNames)
+        {
+            var existing = await _SD_NemoDbContext.MinimumWagesCategories
+                .Where(w => wageNames.Contains(w.MinimumWagesCategoryName))
+                .ToListAsync();
+
+            var dict = existing.ToDictionary(x => x.MinimumWagesCategoryName, x => x.Id);
+
+            foreach (var name in wageNames.Except(dict.Keys))
+            {
+                var newWage = new MinimumWagesCategory
+                {
+                    Id = Guid.NewGuid(),
+                    MinimumWagesCategoryName = name,
+                    Status=1
+                };
+                await _SD_NemoDbContext.MinimumWagesCategories.AddAsync(newWage);
+                dict[name] = newWage.Id;
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return dict;
+        }
+
         public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
         {
-            var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
-            _SD_NemoDbContext.SaveChanges();
-            return tblEmployeeBasicDetail;
+            await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            var result = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.Designation)
+                .Include(e => e.Department)
+                .Include(e => e.MinimumWagesCategory)
+                .FirstOrDefaultAsync(e => e.EmployeeId == tblEmployeeBasicDetail.EmployeeId);
+            return result!;
         }
+
+
 
 
 
@@ -63,6 +158,8 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
         public async Task<List<string>> GetAllEmployeeColumnNamesAsync()
         {
             var columns = new List<string>
@@ -93,8 +190,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail)
         {
-            var result = await _SD_NemoDbContext.AddAsync(tblEmployeePersonalDetail);
-            _SD_NemoDbContext.SaveChanges();
+            await _SD_NemoDbContext.AddAsync(tblEmployeePersonalDetail);
+            await _SD_NemoDbContext.SaveChangesAsync();
             return tblEmployeePersonalDetail;
         }
 
@@ -119,7 +216,41 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
+        public async Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts)
+        {
+            await _SD_NemoDbContext.EmployeeContactDetails.AddRangeAsync(contacts);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+        public async Task InsertTenantEmployee(Employee identityEmployee, string tenantSchema)
+        {
+            var sql = $@"
+            INSERT INTO [{tenantSchema}].Employees 
+            (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
+             PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, TwoFactorEnabled,
+             LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+            VALUES (@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9,@p10,@p11,@p12,@p13,@p14,@p15,@p16,@p17)";
 
+            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                identityEmployee.Id,
+                identityEmployee.FirstName,
+                identityEmployee.LastName,
+                identityEmployee.UserName,
+                identityEmployee.NormalizedUserName,
+                identityEmployee.Email,
+                identityEmployee.NormalizedEmail,
+                identityEmployee.EmailConfirmed,
+                identityEmployee.PasswordHash,
+                identityEmployee.SecurityStamp,
+                identityEmployee.ConcurrencyStamp,
+                identityEmployee.PhoneNumber,
+                identityEmployee.PhoneNumberConfirmed,
+                identityEmployee.TwoFactorEnabled,
+                identityEmployee.LockoutEnd,
+                identityEmployee.LockoutEnabled,
+                identityEmployee.AccessFailedCount,
+                identityEmployee.TenantSchema
+            );
+        }
 
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 

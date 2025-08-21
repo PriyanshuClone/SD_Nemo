@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -133,6 +134,24 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
+
+        Task<HrRegisterEmployeeDto> RegisterByHr(HrRegisterEmployeeDto model);
+
+
+
+        Task<Guid> SaveBasicDetailAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy);
+
+        Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy);
+
+        Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
+
+        Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
+
+        Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
+
+        Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
+        Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
+        Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
     }
 }

@@ -176,8 +176,14 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeBonusDisbursmentDetail> EmployeeBonusDisbursmentDetails { get; set; }
 
         public DbSet<EmployeeBonusDisbursmentPartAmount> EmployeeBonusDisbursmentPartAmounts { get; set; }
+        public DbSet<ArrearMaster> ArrearMasters { get; set; }
+        public DbSet<EmployeeArrear> EmployeeArrears { get; set; }
+        public DbSet<EmployeeArrearDetail> EmployeeArrearDetails { get; set; }
+        public DbSet<Shift> Shifts { get; set; }
 
+        public DbSet<Gratuity> Gratuities { get; set; }
 
+        public DbSet<EmployeeTempBatch> EmployeeTempBatches { get; set; }
 
 
 
@@ -406,6 +412,14 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeBonusDisbursmentDetail>().ToTable("EmployeeBonusDisbursmentDetails", __currentSchema);
 
             builder.Entity<EmployeeBonusDisbursmentPartAmount>().ToTable("EmployeeBonusDisbursmentPartAmounts", __currentSchema);
+            builder.Entity<ArrearMaster>().ToTable("ArrearMasters", __currentSchema);
+
+            builder.Entity<EmployeeArrear>().ToTable("EmployeeArrears", __currentSchema);
+            builder.Entity<EmployeeArrearDetail>().ToTable("EmployeeArrearDetails", __currentSchema);
+
+            builder.Entity<Shift>().ToTable("Shifts", __currentSchema);
+            builder.Entity<Gratuity>().ToTable("Gratuities", __currentSchema);
+            builder.Entity<EmployeeTempBatch>().ToTable("EmployeeTempBatches", __currentSchema);
 
 
 
@@ -423,7 +437,8 @@ namespace SD.Nemo.DAL.Data
 
 
 
-            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+
+        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 

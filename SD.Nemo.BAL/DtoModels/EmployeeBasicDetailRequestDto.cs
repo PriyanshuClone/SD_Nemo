@@ -10,7 +10,6 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeBasicDetailRequestDto
     {
-        // this table also used in Employeattandece List and ByID Api
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string? Group { get; set; }

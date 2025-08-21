@@ -26,7 +26,7 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch CompanyBranch { get; set; }
         public string LeavetypeName { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public int PaidLeave { get; set; }
 
         public int Carryforward { get; set; }
