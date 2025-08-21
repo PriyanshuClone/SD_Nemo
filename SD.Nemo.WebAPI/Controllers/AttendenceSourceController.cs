@@ -1089,6 +1089,21 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpPost("Createfamilydetail")]
+        public async Task<IActionResult> Createfamilydetail([FromBody] EmployeeFamilyDetailsDto familyDetail)
+        {
+            if (familyDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveemployeefamilydetailsTempAsync(familyDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
 
 
         [AllowAnonymous]

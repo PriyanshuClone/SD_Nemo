@@ -43,19 +43,6 @@ namespace SD.Nemo.DAL.Models
     }
 
 
-    //public class EmployeeIdentificationProofsDto
-    //{
-    //    public Guid EmployeeIdentificationProofId { get; set; }
-
-    //    public Guid EmployeeId { get; set; }
-    //    public string EmployeeIdentificationType { get; set; } = null!;
-    //    public string EmployeeIdentificationNo { get; set; } = null!;
-
-    //    public List<string>? EmployeeIdentificationProofImages { get; set; }
-    //    public int Status { get; set; }
-    //}
-
-
 
     public class EmployeeIdentificationProofsDto
     {
@@ -155,7 +142,6 @@ namespace SD.Nemo.DAL.Models
         public string? CancelledCheque { get; set; }
     }
 
-
     public class EmployeeEducationDetailsDto
     {
         public Guid EmployeeEducationDetailsId { get; set; }
@@ -170,8 +156,6 @@ namespace SD.Nemo.DAL.Models
         public int Status { get; set; }
     }
 
-
-
     public class EmployeeStatutoriesIdentityNoDto
     {
 
@@ -185,6 +169,22 @@ namespace SD.Nemo.DAL.Models
         public string? EmployeeUanno { get; set; }
         public string? EmployeeEsino { get; set; }
         public int Status { get; set; }
+    }
+
+    public class EmployeeFamilyDetailsDto
+    {
+        public Guid EmployeeFamilyId { get; set; }
+
+        [Required]
+        public string MemberName { get; set; } = null!;
+        public string MemberRelation { get; set; } = null!;
+        public DateTime? MemberDob { get; set; }
+
+        public Guid EmployeeId { get; set; }
+
+
+        public int Status { get; set; }
+
     }
 
     public class EmployeeCombinedDetailDto

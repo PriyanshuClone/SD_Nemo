@@ -1276,8 +1276,31 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
+        public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
+            if (familyDto == null)
+                throw new ArgumentNullException(nameof(familyDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { familydetail = familyDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = familyDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+
+        public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
+         {
             var pendingBatches = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId && t.Status == "Pending")
                 .ToListAsync();
@@ -1585,6 +1608,42 @@ namespace SD.Nemo.DAL.Repositories
                                 CreatedBy = approvedBy
                             };
                             _context.EmployeeStatutoryIdentityNos.Add(bankEntity);
+                        }
+                    }
+                }
+
+                //familydetail
+                if (doc.RootElement.TryGetProperty("familydetail", out var familyDetailJson))
+                {
+                    var bankDto = JsonSerializer.Deserialize<EmployeeFamilyDetailsDto>(familyDetailJson.GetRawText());
+                    if (bankDto != null)
+                    {
+                        var existingBank = await _context.EmployeeFamilyDetails
+                            .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
+
+                        if (existingBank != null)
+                        {
+                            existingBank.MemberName = bankDto.MemberName;
+                            existingBank.MemberRelation = bankDto.MemberRelation;
+                            existingBank.MemberDob = bankDto.MemberDob;
+                            existingBank.Status = bankDto.Status;
+                            existingBank.ModifiedDate = DateTime.Now;
+                            existingBank.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var bankEntity = new EmployeeFamilyDetail
+                            {
+                                EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
+                                EmployeeId = bankDto.EmployeeId,
+                                MemberName = bankDto.MemberName,
+                                MemberRelation = bankDto.MemberRelation,
+                                MemberDob = bankDto.MemberDob,
+                                Status = bankDto.Status,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeeFamilyDetails.Add(bankEntity);
                         }
                     }
                 }
