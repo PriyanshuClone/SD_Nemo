@@ -20,7 +20,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpPost("CreateEmployeeCommon")]
-        public async Task<IActionResult> CreateEmployeeCommon([FromBody] CreateEmployeeDto obj_EmployeeCommonDto)
+        public async Task<IActionResult> CreateEmployeeCommon([FromBody] EmployeeCommonDto obj_EmployeeCommonDto)
         {
             if (obj_EmployeeCommonDto == null || !ModelState.IsValid)
                 return BadRequest();
@@ -36,11 +36,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+
         [HttpGet("EmployeeBasicDetailAndPersonalList")]
         public List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList()
         {
             return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
         }
+
+       
+
 
         [AllowAnonymous]
         [HttpPost("PostEmployeeBulkInsertion")]
@@ -53,6 +58,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(resultList); 
         }
+
+
 
         [AllowAnonymous]
         [HttpGet("GetAllEmployeeBankAndStatutory")]
@@ -72,6 +79,11 @@ namespace SD.Nemo.WebAPI.Controllers
             var columnNames = await _EmployeeCommon_BL.GetEmployeeColumnNamesAsync();
             return Ok(columnNames);
         }
+
+
+
+
+
 
 
         [HttpPost("CreateEmployeeContactDetail")]

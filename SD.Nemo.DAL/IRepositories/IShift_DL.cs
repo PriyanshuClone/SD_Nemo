@@ -18,6 +18,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteShift(Guid ShiftID);
 
+        //update code of shift alloation 
         //ShiftAllocation..................x................................x............................x................................x.........................x
         Task<ShiftAllocation> CreateShiftAllocation(ShiftAllocation shift);
         List<ShiftAllocation> ShiftAllocationList();

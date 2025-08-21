@@ -183,13 +183,9 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<Gratuity> Gratuities { get; set; }
 
+        public DbSet<EmployeeTempBatch> EmployeeTempBatches { get; set; }
         public DbSet<ShiftAllocation> ShiftAllocations { get; set; }
         public DbSet<ShiftChangeAndSwap> ShiftChangeAndSwaps { get; set; }
-
-
-
-
-
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -424,8 +420,11 @@ namespace SD.Nemo.DAL.Data
 
             builder.Entity<Shift>().ToTable("Shifts", __currentSchema);
             builder.Entity<Gratuity>().ToTable("Gratuities", __currentSchema);
+            builder.Entity<EmployeeTempBatch>().ToTable("EmployeeTempBatches", __currentSchema);
             builder.Entity<ShiftAllocation>().ToTable("ShiftAllocations", __currentSchema);
             builder.Entity<ShiftChangeAndSwap>().ToTable("ShiftChangeAndSwaps", __currentSchema);
+
+
 
 
 

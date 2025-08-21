@@ -39,10 +39,7 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(CityId))]
         public virtual Location City { get; set; }
-
-
         public int Status { get; set; }
-
 
     }
 }
