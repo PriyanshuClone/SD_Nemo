@@ -40,5 +40,18 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteShiftChange(Guid ShiftChangeID);
 
+
+        //BranchOvertimeSetting........................x.....................................x.........................................x............................................x
+
+        Task<BranchOvertimeSetting> CreateBranchOverTimeSetting(BranchOvertimeSetting shift);
+        List<BranchOvertimeSetting> BranchOverTimeSettingList();
+        Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
+
+
+        Task<BranchOvertimeSetting> BranchOverTimeSettingUpdate(BranchOvertimeSetting shift);
+
+        Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID);
+
+
     }
 }

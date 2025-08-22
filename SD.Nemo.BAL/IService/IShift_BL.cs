@@ -46,5 +46,18 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteShiftChange(Guid ShiftChangeID);
 
+        //BranchOverTime ...................x.................................x..............................x.................................x................................x
+
+        Task<ShiftResponseDto> CreateBranchOverTimeSetting(BranchOvertimeSettingDto UserForShiftDto);
+
+        List<BranchOvertimeSettingDto> BranchOverTimeSettingList();
+
+        Task<BranchOvertimeSettingDto> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
+
+
+        Task<ShiftResponseDto> BranchOverTimeSettingUpdate(BranchOvertimeSettingDto UserForShiftDto);
+
+        Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID);
+
     }
 }

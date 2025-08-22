@@ -160,6 +160,50 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //branchOvertime..................x.....................................x............................................x............................................x
+
+
+        public async Task<BranchOvertimeSetting> CreateBranchOverTimeSetting(BranchOvertimeSetting shift)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(shift);
+            _SD_NemoDbContext.SaveChanges();
+            return shift;
+        }
+
+        public List<BranchOvertimeSetting> BranchOverTimeSettingList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.BranchOvertimeSettings.ToList();
+        }
+
+        public async Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.BranchOvertimeSettings.FindAsync(BranchOvertimeSettingID);
+
+            return shiftMaster;
+
+        }
+
+
+
+
+
+        public async Task<BranchOvertimeSetting> BranchOverTimeSettingUpdate(BranchOvertimeSetting shift)
+        {
+            _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return shift;
+        }
+
+        public async Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID)
+        {
+            var shift = await _SD_NemoDbContext.BranchOvertimeSettings.FirstOrDefaultAsync(x => x.BranchOvertimeSettingID == BranchOvertimeSettingID);
+            var result = _SD_NemoDbContext.BranchOvertimeSettings.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
 
     }
 }
