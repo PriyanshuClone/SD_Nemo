@@ -20,5 +20,31 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteShift(Guid ShiftID);
 
+        //ShiftAllocation
+        Task<ShiftResponseDto> CreateShiftAllocation(ShiftAllocationDto UserForShiftDto);
+
+        List<ShiftAllocationResponseDto> ShiftAllocationList();
+
+        Task<ShiftAllocationResponseDto> ShiftAllocationById(Guid ShiftAllocationID);
+
+
+        Task<ShiftResponseDto> ShiftAllocationUpdate(ShiftAllocationDto UserForShiftDto);
+
+        Task<bool> DeleteShiftAllocation(Guid ShiftAllocationID);
+
+
+
+        //ShiftChange
+        Task<ShiftResponseDto> CreateShiftChange(ShiftChangeAndSwapDto UserForShiftDto);
+
+        List<ShiftChangeAndSwapDto> ShiftChangeList();
+
+        Task<ShiftChangeAndSwapDto> ShiftChangeById(Guid ShiftChangeID);
+
+
+        Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto UserForShiftDto);
+
+        Task<bool> DeleteShiftChange(Guid ShiftChangeID);
+
     }
 }

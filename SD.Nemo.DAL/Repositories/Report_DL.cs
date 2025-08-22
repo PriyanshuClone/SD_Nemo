@@ -219,11 +219,28 @@ namespace SD.Nemo.DAL.Repositories
                             CompanyId = s.EmployeeBasicDetail.Company.CompanyId,
                             CompanyName = s.EmployeeBasicDetail.Company.CompanyName
                         },
-                  
+
                         CompanyBranch = new CompanyBranch
                         {
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
+
+                            //CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
+                            //      .Select(csi => new CompanyStatutoryIdentity
+                            //      {
+                            //          Id = csi.Id,
+                            //          CompanyPfNo = csi.CompanyPfNo,
+                            //          CompanyEsiNo = csi.CompanyEsiNo,
+                            //      }).ToList(),
+
+                            CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
+                                  .Select(csi => new CompanyStatutoryIdentity
+                                 {
+                                     Id = csi.Id,
+                                     CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
+                                     CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
+                                 }).ToList(),
+
 
                             BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
                             Select(bad => new BranchAddressDetail
@@ -250,13 +267,14 @@ namespace SD.Nemo.DAL.Repositories
                                     Id = bad.City.Id,
                                     LocationName = bad.City.LocationName
                                 }
-                            }).ToList()
+                            }).ToList(),
+
+                               
                         },
 
 
 
-
-                        EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                    EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                     .Select(si => new EmployeeStatutoryIdentityNo
                     {
                         Id = si.Id,
