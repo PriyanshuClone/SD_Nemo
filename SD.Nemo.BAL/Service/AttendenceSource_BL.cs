@@ -1342,7 +1342,11 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
-
+       public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
+        {
+            var data = await _attendence.RegisterByHrBulk(models);
+            return data;
+        }
 
 
 
@@ -1396,7 +1400,18 @@ namespace SD.Nemo.BAL.Service
             return data;
          }
 
+       public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
+        {
+            var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
+            return data;
+        }
 
+
+       public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        {
+            var data = await _attendence.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
+                return data;
+        }
 
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)

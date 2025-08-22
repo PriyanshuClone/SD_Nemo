@@ -19,6 +19,7 @@ namespace SD.Nemo.DAL.Migrations
         ISNULL(E.EmployeeMiddleName + ' ', ''), 
         E.EmployeeLastName
     ) AS EmployeeName,
+    C.CompanyName AS CompanyName, 
 	CB.CompanyBranchName As BranchName,
 	D.DepartmentName,
     DS.DesignationName,
@@ -169,6 +170,8 @@ LEFT JOIN
     EmployeeBasicDetailes E ON S.EmployeeId = E.EmployeeId
 LEFT JOIN 
     CompanyBranches CB ON S.BranchId = CB.CompanyBranchId
+LEFT JOIN 
+    Companies C ON CB.CompanyId = C.CompanyId 
 LEFT JOIN 
     EmployeeStatutoryIdentityNos ES ON E.EmployeeId = ES.EmployeeId
 LEFT JOIN 
