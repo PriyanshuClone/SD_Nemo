@@ -37,9 +37,9 @@ namespace SD.Nemo.BAL.IService
         //ShiftChange
         Task<ShiftResponseDto> CreateShiftChange(ShiftChangeAndSwapDto UserForShiftDto);
 
-        List<ShiftChangeAndSwapDto> ShiftChangeList();
+        List<ShiftChangeAndSwapResponseDto> ShiftChangeList(Guid EmployeeID);
 
-        Task<ShiftChangeAndSwapDto> ShiftChangeById(Guid ShiftChangeID);
+        Task<ShiftChangeAndSwapResponseDto> ShiftChangeById(Guid shiftID);
 
 
         Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto UserForShiftDto);

@@ -164,16 +164,16 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("ShiftChangeList")]
-        public List<ShiftChangeAndSwapDto> ShiftChangeList()
+        public List<ShiftChangeAndSwapResponseDto> ShiftChangeList(Guid EmployeeID)
         {
-            return _shift_BL.ShiftChangeList();
+            return _shift_BL.ShiftChangeList( EmployeeID);
         }
 
         [HttpGet("ShiftChangeById")]
 
-        public async Task<ActionResult<ShiftChangeAndSwapDto>> ShiftChangeById(Guid ShiftChangeID)
+        public async Task<ActionResult<ShiftChangeAndSwapResponseDto>> ShiftChangeById(Guid shiftID)
         {
-            var Shift = await _shift_BL.ShiftChangeById(ShiftChangeID);
+            var Shift = await _shift_BL.ShiftChangeById(shiftID);
             if (Shift == null)
             {
                 return NotFound("invalid Id");
