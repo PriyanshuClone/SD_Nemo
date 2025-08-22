@@ -3725,6 +3725,84 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("BranchAddressDetails", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BranchOvertimeSetting", b =>
+                {
+                    b.Property<Guid>("BranchOvertimeSettingID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BranchOvertimeSettingID");
+
+                    b.Property<string>("BookKeeping")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("EarlyEntryIncl")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("HolidayOTRate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HolidayOTRateMultiplierBase")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("MaxHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NormalOTRate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NormalOTRateMultiplierBase")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("OTAnuualyLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OTDailyLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OTMonthlyLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OTQuarterlyLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OTWeeklyLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ThresholdHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("BranchOvertimeSettingID");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.ToTable("BranchOvertimeSettings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.CompanyGroup", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3997,9 +4075,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal?>("DifferenceMonthlySalaryNetAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid?>("EmployeeArrearId1")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid>("EmployeeAttendanceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4065,8 +4140,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("CurrentEmployeeCtcId");
 
                     b.HasIndex("CurrentPayHeadTemplateId");
-
-                    b.HasIndex("EmployeeArrearId1");
 
                     b.HasIndex("EmployeeAttendanceId");
 
@@ -8563,6 +8636,110 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("Shifts", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftAllocation", b =>
+                {
+                    b.Property<Guid>("ShiftAllocationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ShiftAllocationID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ShiftID")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ShiftAllocationID");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ShiftID");
+
+                    b.ToTable("ShiftAllocations", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftChangeAndSwap", b =>
+                {
+                    b.Property<Guid>("ShiftChangeAndSwapId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ShiftChangeAndSwapId");
+
+                    b.Property<Guid?>("ApprovedByEmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ApprovelDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CurrentShiftID")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReplacedEmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("RequestEmployeeID")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RequestShiftID")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Requeststatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ShiftChangeAndSwapId");
+
+                    b.HasIndex("ApprovedByEmployeeID");
+
+                    b.HasIndex("CurrentShiftID");
+
+                    b.HasIndex("ReplacedEmployeeID");
+
+                    b.HasIndex("RequestEmployeeID");
+
+                    b.HasIndex("RequestShiftID");
+
+                    b.ToTable("ShiftChangeAndSwaps", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
                 {
                     b.Property<Guid>("AttendenceModuleId")
@@ -9865,6 +10042,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("State");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BranchOvertimeSetting", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.CompanyGroup", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
@@ -9912,10 +10100,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("CurrentPayHeadTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("SD.Nemo.DAL.Models.EmployeeArrear", null)
-                        .WithMany("EmployeeArrearDetails")
-                        .HasForeignKey("EmployeeArrearId1");
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
                         .WithMany()
@@ -9967,7 +10151,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeArrearDetail", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.EmployeeArrear", "EmployeeArrear")
-                        .WithMany()
+                        .WithMany("EmployeeArrearDetails")
                         .HasForeignKey("EmployeeArrearId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -10626,6 +10810,62 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeLoanRecovery");
 
                     b.Navigation("Salary");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftAllocation", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftChangeAndSwap", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "ApprovedbyEmployee")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByEmployeeID");
+
+                    b.HasOne("SD.Nemo.DAL.Models.Shift", "CurrentShift")
+                        .WithMany()
+                        .HasForeignKey("CurrentShiftID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "ReplacedEmployee")
+                        .WithMany()
+                        .HasForeignKey("ReplacedEmployeeID");
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "RequestEmployee")
+                        .WithMany()
+                        .HasForeignKey("RequestEmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.Shift", "RequestShift")
+                        .WithMany()
+                        .HasForeignKey("RequestShiftID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApprovedbyEmployee");
+
+                    b.Navigation("CurrentShift");
+
+                    b.Navigation("ReplacedEmployee");
+
+                    b.Navigation("RequestEmployee");
+
+                    b.Navigation("RequestShift");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
