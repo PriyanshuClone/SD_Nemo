@@ -161,17 +161,17 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<ShiftChangeAndSwapDto> ShiftChangeList()
+        public List<ShiftChangeAndSwapResponseDto> ShiftChangeList(Guid EmployeeID)
         {
-            List<ShiftChangeAndSwap> shiftfromdb = _Shift_DL.ShiftChangeList();
-            List<ShiftChangeAndSwapDto> shiftDtos = _mapper.Map<List<ShiftChangeAndSwapDto>>(shiftfromdb);
+            List<ShiftChangeAndSwap> shiftfromdb = _Shift_DL.ShiftChangeList(EmployeeID);
+            List<ShiftChangeAndSwapResponseDto> shiftDtos = _mapper.Map<List<ShiftChangeAndSwapResponseDto>>(shiftfromdb);
             return shiftDtos;
         }
 
-        public async Task<ShiftChangeAndSwapDto> ShiftChangeById(Guid ShiftChangeID)
+        public async Task<ShiftChangeAndSwapResponseDto> ShiftChangeById(Guid shiftID)
         {
-            var shiftfromdb = await _Shift_DL.ShiftChangeById(ShiftChangeID);
-            ShiftChangeAndSwapDto shiftDtos = _mapper.Map<ShiftChangeAndSwapDto>(shiftfromdb);
+            var shiftfromdb = await _Shift_DL.ShiftChangeById(shiftID);
+            ShiftChangeAndSwapResponseDto shiftDtos = _mapper.Map<ShiftChangeAndSwapResponseDto>(shiftfromdb);
             return shiftDtos;
         }
 

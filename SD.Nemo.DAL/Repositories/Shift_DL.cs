@@ -117,16 +117,24 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-        public List<ShiftChangeAndSwap> ShiftChangeList()
+        public List<ShiftChangeAndSwap> ShiftChangeList(Guid EmployeeID)
         {
             var result = _SD_NemoDbContext;
-            return result.ShiftChangeAndSwaps.ToList();
+            return result.ShiftChangeAndSwaps
+                 .Include(s => s.CurrentShift).Include(s => s.RequestShiftID)
+                                .Include(s => s.RequestShiftID)
+                .Where(x => x.RequestEmployeeID == EmployeeID)
+                .ToList();
         }
 
-        public async Task<ShiftChangeAndSwap> ShiftChangeById(Guid ShiftChangeID)
+        public async Task<ShiftChangeAndSwap> ShiftChangeById(Guid shiftID)
         {
 
-            var shiftMaster = await _SD_NemoDbContext.ShiftChangeAndSwaps.FindAsync(ShiftChangeID);
+            var shiftMaster = await _SD_NemoDbContext.ShiftChangeAndSwaps
+                .Include(s=>s.CurrentShift).Include(s => s.RequestShiftID)
+                                .Include(s => s.RequestShiftID)
+
+                 .FirstOrDefaultAsync(x => x.ShiftChangeAndSwapId == shiftID);
 
             return shiftMaster;
 

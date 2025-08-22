@@ -32,8 +32,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //ShiftChange..................x................................x............................x................................x.........................x
         Task<ShiftChangeAndSwap> CreateShiftChange(ShiftChangeAndSwap shift);
-        List<ShiftChangeAndSwap> ShiftChangeList();
-        Task<ShiftChangeAndSwap> ShiftChangeById(Guid ShiftChangeID);
+        List<ShiftChangeAndSwap> ShiftChangeList(Guid EmployeeID);
+        Task<ShiftChangeAndSwap> ShiftChangeById(Guid EmployeeID);
 
 
         Task<ShiftChangeAndSwap> ShiftChangeUpdate(ShiftChangeAndSwap shift);
