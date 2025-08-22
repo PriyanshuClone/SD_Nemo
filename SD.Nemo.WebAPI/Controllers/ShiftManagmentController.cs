@@ -209,68 +209,68 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //OvertimeBranchSetting 
+        //OvertimeBranchSetting.............................x.......................................x.......................................x.......................................x
 
-        //[HttpPost("CreateShift")]
-        //public async Task<IActionResult> CreateShift([FromBody] ShiftDto obj_ShiftDto)
-        //{
-        //    if (obj_ShiftDto == null || !ModelState.IsValid)
-        //        return BadRequest();
-        //    var result = await _shift_BL.CreateShift(obj_ShiftDto);
-
-
-        //    if (!result.IsSuccessfulBonusRule)
-        //    {
-
-        //        return BadRequest(new ShiftResponseDto { Errors = result.Errors });
-        //    }
-
-        //    return StatusCode(200);
-
-        //}
-
-        //[HttpGet("ShiftList")]
-        //public List<ShiftDto> ShiftList()
-        //{
-        //    return _shift_BL.ShiftList();
-        //}
-
-        //[HttpGet("ShiftById")]
-
-        //public async Task<ActionResult<ShiftDto>> ShiftById(Guid ShiftID)
-        //{
-        //    var Shift = await _shift_BL.ShiftById(ShiftID);
-        //    if (Shift == null)
-        //    {
-        //        return NotFound("invalid Id");
-        //    }
-        //    return (Shift);
-        //}
+        [HttpPost("CreateBranchOverTimeSetting")]
+        public async Task<IActionResult> CreateBranchOverTimeSetting([FromBody] BranchOvertimeSettingDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateBranchOverTimeSetting(obj_ShiftDto);
 
 
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("BranchOverTimeSettingList")]
+        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList()
+        {
+            return _shift_BL.BranchOverTimeSettingList();
+        }
+
+        [HttpGet("BranchOverTimeSettingById")]
+
+        public async Task<ActionResult<BranchOvertimeSettingDto>> BranchOverTimeSettingById(Guid BranchOvertimeSettingID)
+        {
+            var Shift = await _shift_BL.BranchOverTimeSettingById(BranchOvertimeSettingID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
 
 
 
-        //[HttpPut("ShiftUpdate")]
-        //public async Task<ActionResult> ShiftUpdate([FromBody] ShiftDto shiftDto)
-        //{
-        //    if (shiftDto.ShiftID == null || !ModelState.IsValid)
-        //    {
-        //        return BadRequest();
-        //    }
-        //    await _shift_BL.ShiftUpdate(shiftDto);
-        //    return NoContent();
-        //}
 
 
-        //[HttpDelete("DeleteShift")]
-        //public async Task<bool> DeleteShift(Guid ShiftID)
-        //{
-        //    var ShiftToDelet = await _shift_BL.DeleteShift(ShiftID);
+        [HttpPut("BranchOverTimeSettingUpdate")]
+        public async Task<ActionResult> BranchOverTimeSettingUpdate([FromBody] BranchOvertimeSettingDto shiftDto)
+        {
+            if (shiftDto.BranchOvertimeSettingID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.BranchOverTimeSettingUpdate(shiftDto);
+            return NoContent();
+        }
 
-        //    return ShiftToDelet;
 
-        //}
+        [HttpDelete("DeleteBranchOverTimeSetting")]
+        public async Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteBranchOverTimeSetting(BranchOvertimeSettingID);
+
+            return ShiftToDelet;
+
+        }
 
     }
 }

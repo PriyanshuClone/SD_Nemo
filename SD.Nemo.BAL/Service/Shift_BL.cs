@@ -201,5 +201,71 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //Branchovertime.................x.....................................x.................................x.....................................x.........................x
+
+
+        public async Task<ShiftResponseDto> CreateBranchOverTimeSetting(BranchOvertimeSettingDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<BranchOvertimeSetting>(obj_ShiftDto);
+            var result = await _Shift_DL.CreateBranchOverTimeSetting(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+
+        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList()
+        {
+            List<BranchOvertimeSetting> shiftfromdb = _Shift_DL.BranchOverTimeSettingList();
+            List<BranchOvertimeSettingDto> shiftDtos = _mapper.Map<List<BranchOvertimeSettingDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<BranchOvertimeSettingDto> BranchOverTimeSettingById(Guid BranchOvertimeSettingID)
+        {
+            var shiftfromdb = await _Shift_DL.BranchOverTimeSettingById(BranchOvertimeSettingID);
+            BranchOvertimeSettingDto shiftDtos = _mapper.Map<BranchOvertimeSettingDto>(shiftfromdb);
+            return shiftDtos;
+        }
+
+
+
+        public async Task<ShiftResponseDto> BranchOverTimeSettingUpdate(BranchOvertimeSettingDto shiftDto)
+        {
+            BranchOvertimeSetting branchOvertimeSetting = _mapper.Map<BranchOvertimeSetting>(shiftDto);
+
+            var result = await _Shift_DL.BranchOverTimeSettingUpdate(branchOvertimeSetting);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteBranchOverTimeSetting(BranchOvertimeSettingID);
+            return shiftToDelet != null;
+        }
+
+
+
+
+
+
+
+
     }
 }
