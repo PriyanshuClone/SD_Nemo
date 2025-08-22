@@ -13,18 +13,22 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid ShiftChangeAndSwapId { get; set; }
 
-        public DateTime ApprovelDate { get; set; }
-        public DateTime RequestDate { get; set; }
+        public DateTime? ApprovelDate { get; set; }
+        public DateTime? RequestDate { get; set; }
 
 
         public Guid? RequestEmployeeID { get; set; }
-       
-        public Guid? ReplacedEmployeeID { get; set; }
       
+        public Guid? ReplacedEmployeeID { get; set; }
+       
         public Guid? CurrentShiftID { get; set; }
       
-
         public Guid? RequestShiftID { get; set; }
-      
+       
+
+        public Guid? ApprovedByEmployeeID { get; set; }
+       
+        public string Requeststatus { get; set; }
+
     }
 }
