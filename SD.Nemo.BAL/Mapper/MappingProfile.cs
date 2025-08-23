@@ -82,6 +82,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeCommonDto, EmployeeBasicDetail>();
             CreateMap<EmployeeCommonDto, EmployeePersonalDetail>();
 
+            CreateMap<EmployeeUploadDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeUploadDto, EmployeePersonalDetail>();
+
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
             CreateMap<EmployeeStatutoryIdentityNoDto, EmployeeStatutoryIdentityNo>();
 
