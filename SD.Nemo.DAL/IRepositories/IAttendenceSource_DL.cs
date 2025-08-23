@@ -157,12 +157,16 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models);
 
+        Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync();
 
+        ///end--
 
         Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy);
 
         Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto employeeDetailDto, string submittedBy);
         Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
+        Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId);
+
 
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
 
@@ -171,7 +175,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
 
+
+        //education
         Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
+        Task<List<EmployeeEducationDetailsDto>> GetEmployeeEducationDetailsByIdAsync(Guid employeeId);
 
         ///
 

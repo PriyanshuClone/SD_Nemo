@@ -29,7 +29,6 @@ namespace SD.Nemo.DAL.Models
 
     public class EmployeePersonalDetailsDto
     {
-
         public Guid EmployeePersonalDetailsId { get; set; }
         public Guid EmployeeId { get; set; }
         public String? EmployeeDob { get; set; }
@@ -39,7 +38,6 @@ namespace SD.Nemo.DAL.Models
         public string EmployeeNationality { get; set; } = null!;
         public string? EmployeeBloodGroup { get; set; }
         public string? EmployeePhoto { get; set; }
-
     }
 
     public class EmployeeIdentificationProofsDto
@@ -57,26 +55,6 @@ namespace SD.Nemo.DAL.Models
         public string EmployeeIdentificationNo { get; set; } = null!;
         public string EmployeeIdentificationProofImages { get; set; } = null!;
     }
-
-
-    public class EmployeeContactsDetailDto
-    {
-        public Guid EmployeeContactDetailsId { get; set; }
-        public Guid EmployeeId { get; set; }
-        public string Email { get; set; }
-        public string? PersonalEmailId { get; set; }
-        public string? PrimaryMobileNo { get; set; }
-        public string SecondaryMobileNo { get; set; } = null!;
-        public string? WorkPhoneNo { get; set; }
-        public string? FloorNumber { get; set; }
-        public string? SeatingType { get; set; }
-        public string ExtensionNo { get; set; }
-        public string? Remark { get; set; }
-
-        public int Status { get; set; }
-
-    }
-
 
     public class AddressDetailRequestsDto
     {
@@ -106,16 +84,18 @@ namespace SD.Nemo.DAL.Models
         public string Email { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
-        public string SecondaryMobileNo { get; set; } = null!;
+        public string? SecondaryMobileNo { get; set; } 
         public string? WorkPhoneNo { get; set; }
         public string? FloorNumber { get; set; }
         public string? SeatingType { get; set; }
-        public string ExtensionNo { get; set; }
+        public string? ExtensionNo { get; set; }
         public string? Remark { get; set; }
 
         public int Status { get; set; }
 
     }
+
+
 
     public class EmployeeBankDetaelDto
     {
@@ -139,6 +119,7 @@ namespace SD.Nemo.DAL.Models
         public string? PaymentType { get; set; }
         public string? CancelledCheque { get; set; }
     }
+
 
     public class EmployeeEducationDetailsDto
     {
@@ -185,6 +166,21 @@ namespace SD.Nemo.DAL.Models
 
     }
 
+    public class EmployeeContactDetaalFamilyDto
+    {
+        public Guid Id { get; set; }
+        public Guid EmployeeFamilyId { get; set; }
+
+        public string? WorkEmailId { get; set; }
+        public string? PersonalEmailId { get; set; }
+        public string PrimaryMobileNo { get; set; } = null!;
+        public string? SecondaryMobileNo { get; set; }
+        public string? WorkPhoneNo { get; set; }
+        public bool? EmergencyContactNumber { get; set; }
+        public string? Remark { get; set; }
+        public int Status { get; set; }
+    }
+
     public class PfPreviousEmployeeDetailsDto
     {
         public Guid PfPreviousEmployeeDetailId { get; set; }
@@ -209,11 +205,10 @@ namespace SD.Nemo.DAL.Models
         public EmployeeBasicdetaildto BasicDetail { get; set; }
         public EmployeePersonalDetailsDto PersonalDetail { get; set; }
         public AddressDetailRequestsDto addressDetailRequests { get; set; }
-
-       public EmployeeContactsDetailDto employeeContactsDetail { get; set; }
-
         public EmployeeContactDetailsDto contactDetails { get; set; }
         //public EmployeeIdentificationProofsDto employeeIdentificationProofs { get; set; }
+
+        public EmployeeContactDetaalFamilyDto  contactfamilydto { get; set; }
 
         public List<EmployeeIdentificationProofsDto> IdentificationProofs { get; set; } = new();
 

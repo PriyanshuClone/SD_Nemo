@@ -1002,6 +1002,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetRegisteredEmployees")]
+        public async Task<IActionResult> GetEmployees()
+        {
+            var employees = await _attendenceSource_BL.GetEmployeesAsync();
+            return Ok(employees);
+        }
+
 
         [AllowAnonymous]
         [HttpPost("CreateBasicDetail")]
@@ -1018,6 +1026,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //bankdetail--
         [AllowAnonymous]
         [HttpPost("CreateBankDetail")]
         public async Task<IActionResult> CreateBankDetail([FromBody] EmployeeBankDetaelDto bankDetail)
@@ -1032,7 +1041,21 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeebankDetailsByIdAsync")]
+        public async Task<IActionResult> GetEmployeebankDetailsByIdAsync(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeebankDetailsByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
 
+            return Ok(result);
+        }
+
+
+
+
+        //employeepersonaldetail--
         [AllowAnonymous]
         [HttpPost("CreateEmployeeDetails")]
         public async Task<IActionResult> CreateEmployeeDetails([FromBody] EmployeeCombinedDetailDto bankDetail)
@@ -1060,6 +1083,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //employeeeducation
+
         [AllowAnonymous]
         [HttpPost("Createeducationdetail")]
         public async Task<IActionResult> Createeducationdetail([FromBody] EmployeeEducationDetailsDto educationDetail)
@@ -1074,6 +1099,20 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeeducationDetails")]
+        public async Task<IActionResult> GetEmployeeeducationDetails(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeeducationDetailsByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
+
+            return Ok(result);
+        }
+
+
+        //EmployeeStuatorydetail--
         [AllowAnonymous]
         [HttpPost("Createstuatorydetail")]
         public async Task<IActionResult> Createstuatorydetail([FromBody] EmployeeStatutoriesIdentityNoDto statutoryDetail)
@@ -1089,6 +1128,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //familydetail---
         [AllowAnonymous]
         [HttpPost("Createfamilydetail")]
         public async Task<IActionResult> Createfamilydetail([FromBody] EmployeeFamilyDetailsDto familyDetail)
@@ -1104,6 +1144,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //pfpreviousdetail--
         [AllowAnonymous]
         [HttpPost("PfPreviousEmployeeDetails")]
         public async Task<IActionResult> CreatePfPreviousEmployeeDetails([FromBody] PfPreviousEmployeeDetailsDto previousDto )
@@ -1122,7 +1163,7 @@ namespace SD.Nemo.WebAPI.Controllers
        
 
 
-[AllowAnonymous]
+        [AllowAnonymous]
         [HttpPost("ApproveEmployee")]
         public async Task<IActionResult> ApproveEmployee(Guid employeeId)
         {
