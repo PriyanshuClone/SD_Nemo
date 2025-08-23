@@ -1279,8 +1279,6 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
-
-
         public async Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year)
         {
             var teamMemberIds = await _attendence.GetTeamMemberIdsAsync(managerId);
@@ -1342,9 +1340,18 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+        public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
+        {
+            var data = await _attendence.RegisterByHrBulk(models);
+            return data;
+        }
 
+        public async Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync()
+        {
+           var data = await _attendence.GetEmployeesAsync();
+            return data;
 
-
+        }
 
         public async Task<Guid> SaveBasicDetailAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
         {
@@ -1353,9 +1360,6 @@ namespace SD.Nemo.BAL.Service
 
             return await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
         }
-
-
-
         public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy)
         {
             if (basicDetailDto == null)
@@ -1365,7 +1369,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
+        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
+            return data;
+        }
 
         public async Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
@@ -1375,14 +1383,15 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
         }
 
-     
-        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        public async  Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
-            var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
+            var data = await _attendence.GetEmployeebankDetailsByIdAsync(employeeId);
             return data;
         }
+     
 
 
+        //Education detail--
        public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
         {
             var data = await _attendence.SaveeducationDetailTempAsync(educationDetailDto, submittedBy);
@@ -1390,12 +1399,45 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-         public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
+        public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeeducationDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeEducationDetailsByIdAsync(employeeId);
+            return data;
+        }
+
+
+        public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
          {
             var data = await _attendence.SaveStatutoriesTempAsync(StatutoriesDto , submittedBy);
             return data;
          }
 
+       public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
+        {
+            var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
+            return data;
+        }
+
+
+       public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        {
+            var data = await _attendence.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
+                return data;
+        }
+
+
+        public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
+        {
+            var data = await _attendence.SaveEmployeeMedicalDetailsTempAsync(previousDto, submittedBy);
+            return data;
+        }
+
+
+      public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
+        {
+            var data = await _attendence.SaveEmployeeDecelarationTempAsync(Dto , submittedBy);
+            return data;
+        }
 
 
 

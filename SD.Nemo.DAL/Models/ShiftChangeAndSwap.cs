@@ -16,8 +16,8 @@ namespace SD.Nemo.DAL.Models
         [Column("ShiftChangeAndSwapId")]
         public Guid ShiftChangeAndSwapId { get; set; }
 
-        public DateTime ApprovelDate { get; set; }
-        public DateTime RequestDate { get; set; }
+        public DateTime? ApprovelDate { get; set; }
+        public DateTime? RequestDate { get; set; }
 
 
         public Guid? RequestEmployeeID { get; set; }
@@ -26,7 +26,7 @@ namespace SD.Nemo.DAL.Models
 
         public Guid? ReplacedEmployeeID { get; set; }
         [ForeignKey(nameof(ReplacedEmployeeID))]
-        public EmployeeBasicDetail ReplacedEmployee { get; set; }
+        public EmployeeBasicDetail? ReplacedEmployee { get; set; }
 
         public Guid? CurrentShiftID { get; set; }
         [ForeignKey(nameof(CurrentShiftID))]
@@ -35,6 +35,13 @@ namespace SD.Nemo.DAL.Models
         public Guid? RequestShiftID { get; set; }
         [ForeignKey(nameof(RequestShiftID))]
         public Shift RequestShift { get; set; }
+
+        public Guid? ApprovedByEmployeeID { get; set; }
+        [ForeignKey(nameof(ApprovedByEmployeeID))]
+        public EmployeeBasicDetail? ApprovedbyEmployee { get; set; }
+
+        public string Requeststatus { get; set; }
+
 
     }
 }

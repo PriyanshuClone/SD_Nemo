@@ -184,6 +184,13 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Gratuity> Gratuities { get; set; }
 
         public DbSet<EmployeeTempBatch> EmployeeTempBatches { get; set; }
+        public DbSet<ShiftAllocation> ShiftAllocations { get; set; }
+        public DbSet<ShiftChangeAndSwap> ShiftChangeAndSwaps { get; set; }
+
+        public DbSet<BranchOvertimeSetting> BranchOvertimeSettings { get; set; }
+
+
+
 
 
 
@@ -420,6 +427,9 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Shift>().ToTable("Shifts", __currentSchema);
             builder.Entity<Gratuity>().ToTable("Gratuities", __currentSchema);
             builder.Entity<EmployeeTempBatch>().ToTable("EmployeeTempBatches", __currentSchema);
+            builder.Entity<ShiftAllocation>().ToTable("ShiftAllocations", __currentSchema);
+            builder.Entity<ShiftChangeAndSwap>().ToTable("ShiftChangeAndSwaps", __currentSchema);
+            builder.Entity<BranchOvertimeSetting>().ToTable("BranchOvertimeSettings", __currentSchema);
 
 
 
@@ -437,8 +447,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 
