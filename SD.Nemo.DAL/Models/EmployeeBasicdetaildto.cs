@@ -200,6 +200,42 @@ namespace SD.Nemo.DAL.Models
         public int? Status { get; set; }
     }
 
+    public class EmployeeMedicalDetailDto
+    {
+        public Guid MedicalId { get; set; }
+
+        public Guid EmployeeId { get; set; }
+
+        public bool IsMedicallyFit { get; set; }
+
+        public string? PhysicalDisabilities { get; set; }
+        public string? KnownAllergies { get; set; }
+        public string? CurrentMedications { get; set; }
+
+        public string? MedicalInsuranceProvider { get; set; }
+        public string? PolicyNumber { get; set; }
+
+        public string? MedicalFitnessCertificate { get; set; }   
+        public string? InsuranceCard { get; set; }              
+    }
+
+
+    public class DeclarationAndAgreementDto
+    {
+        public Guid AggrementId { get; set; }
+        public Guid EmployeeId { get; set; }
+
+        public bool? AcceptTermsAndConditions { get; set; }
+        public bool? ConsentBackgroundVerification { get; set; }
+        public bool? MaintainConfidentiality { get; set; }
+        public bool? AbideByCompanyCodeOfConduct { get; set; }
+        public bool? AuthorizeSalaryDisclosure { get; set; }
+
+        public string? SignedOfferLetter { get; set; }   
+        public string? SignedNdaOrConfidentialityAgreement { get; set; } 
+        public string? BackgroundVerificationForm { get; set; } 
+    }
+
     public class EmployeeCombinedDetailDto
     {
         public EmployeeBasicdetaildto BasicDetail { get; set; }

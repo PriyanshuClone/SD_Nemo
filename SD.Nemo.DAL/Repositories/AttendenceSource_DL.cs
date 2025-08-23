@@ -1411,8 +1411,6 @@ namespace SD.Nemo.DAL.Repositories
                    || !string.IsNullOrEmpty(detail.Bank);
         }
 
-
-
         //statutories
         public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
         {
@@ -1508,7 +1506,7 @@ namespace SD.Nemo.DAL.Repositories
                    || !string.IsNullOrEmpty(detail.EmployeeEsino);
         }
 
-
+        //familydetail--
         public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
             if (familyDto == null)
@@ -1530,7 +1528,7 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
-
+        //previousemployeement--
         public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
         {
             if (previousDto == null)
@@ -1553,6 +1551,53 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //medical
+        public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
+        {
+            if (previousDto == null)
+                throw new ArgumentNullException(nameof(previousDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { EmployeeMedicalDetails = previousDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = previousDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+        //Declarationandaggrement
+
+        public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
+        {
+            if (Dto == null)
+                throw new ArgumentNullException(nameof(Dto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { EmployeAggrementDetails = Dto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = Dto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+        ///Approvel--
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
          {

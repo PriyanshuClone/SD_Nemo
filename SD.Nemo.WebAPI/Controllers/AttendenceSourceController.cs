@@ -1160,7 +1160,38 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-       
+        //medical
+        [AllowAnonymous]
+        [HttpPost("Createmedicaldetail")]
+        public async Task<IActionResult> Createmedicaldetail([FromBody] EmployeeMedicalDetailDto medicalDetail)
+        {
+            if (medicalDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveEmployeeMedicalDetailsTempAsync(medicalDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+
+
+
+       [AllowAnonymous]
+        [HttpPost("CreateEmployeeDecelaration")]
+        public async Task<IActionResult> CreateEmployeeDecelaration([FromBody] DeclarationAndAgreementDto aggrementDetail)
+        {
+            if (aggrementDetail == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveEmployeeDecelarationTempAsync(aggrementDetail, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
 
 
         [AllowAnonymous]
