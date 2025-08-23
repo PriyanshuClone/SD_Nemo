@@ -16,9 +16,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeCode { get; set; }
 
         public Guid DesignationId { get; set; }
-        public string? DepartmentName { get; set; }
         public Guid DepartmentId { get; set; }
-        public string? DesignationName { get; set; }
 
         public string? PayCode { get; set; }
         public string? GroupLeader { get; set; }
@@ -32,8 +30,6 @@ namespace SD.Nemo.BAL.DtoModels
 
         public string? PostedInCity { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
-
-        public string MinimumWagesCategoryName { get; set; }
 
 
         public Guid? ManagerId { get; set; }
