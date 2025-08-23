@@ -204,8 +204,8 @@ namespace SD.Nemo.DAL.Repositories
                               ApprovedbyEmployee = abe != null ? new EmployeeBasicDetail
                               {
                                   EmployeeId = abe.EmployeeId,
-                                  EmployeeFirstName = re.EmployeeFirstName,
-                                  EmployeeLastName = re.EmployeeLastName,
+                                  EmployeeFirstName = abe.EmployeeFirstName,
+                                  EmployeeLastName = abe.EmployeeLastName,
                               } : null
                           }).ToList();
 
