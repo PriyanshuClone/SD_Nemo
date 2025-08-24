@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -24,7 +25,7 @@ namespace SD.Nemo.DAL.Repositories
         private readonly ILogger<AccountService_DL> _logger;
 
 
-        public AccountService_DL(UserManager<Employee> userManager, SD_NemoDbContext SD_NemoDbContext,
+        public AccountService_DL(UserManager<Employee> userManager, SD_NemoDbContext SD_NemoDbContext, 
             RoleManager<IdentityRole> roleManager, ILogger<AccountService_DL> logger)
         {
             _userManager = userManager;
@@ -233,7 +234,38 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword)
         {
-            return await _userManager.ChangePasswordAsync(employee, currentPassword, newPassword);
+            // Step 1: Update in dbo (base schema via Identity)
+            var result = await _userManager.ChangePasswordAsync(employee, currentPassword, newPassword);
+            if (!result.Succeeded) return result;
+
+            // Step 2: Update in tenant schema
+            try
+            {
+                var passwordHasher = new PasswordHasher<Employee>();
+                var newHash = passwordHasher.HashPassword(employee, newPassword);
+
+                var sql = $@"
+            UPDATE [dbo].[Employees]
+            SET PasswordHash = @p0, SecurityStamp = @p1, ConcurrencyStamp = @p2
+            WHERE Id = @p3";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    newHash,
+                    Guid.NewGuid().ToString(), // new SecurityStamp
+                    Guid.NewGuid().ToString(), // new ConcurrencyStamp
+                    employee.Id
+                );
+            }
+            catch (Exception ex)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "TenantPasswordUpdateFailed",
+                    Description = $"Failed to update password in tenant schema: {ex.Message}"
+                });
+            }
+
+            return result;
         }
 
 

@@ -290,7 +290,8 @@ namespace SD.Nemo.WebAPI
             //});
             //builder.Services.AddHangfireServer();
             builder.Services.AddHttpClient();
-
+            builder.Services.AddMemoryCache();
+            builder.Services.AddScoped<IOtpService_BL, OtpService_BL>();
 
 
             //TemPrarry code 
