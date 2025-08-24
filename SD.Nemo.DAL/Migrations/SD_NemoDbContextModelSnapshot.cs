@@ -6269,6 +6269,70 @@ namespace SD.Nemo.DAL.Migrations
                             Remarks = "Testing",
                             SrNo = 91,
                             Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Gratuity",
+                            MenuName = "Gratuity",
+                            MenuPath = "/gratuity",
+                            Remarks = "Testing",
+                            SrNo = 92,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Gratuity calculator",
+                            MenuName = "Gratuitycalculator",
+                            MenuParentId = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/gratuity",
+                            Remarks = "Testing",
+                            SrNo = 93,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("15fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Rules",
+                            MenuName = "Rules",
+                            MenuParentId = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/gratuity/GratuityRule",
+                            Remarks = "Testing",
+                            SrNo = 94,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Arrear",
+                            MenuName = "Arrear",
+                            MenuPath = "/arrear",
+                            Remarks = "Testing",
+                            SrNo = 95,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("32fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Arrear masterr",
+                            MenuName = "Arrear-master",
+                            MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/arrear/arrear-master",
+                            Remarks = "Testing",
+                            SrNo = 96,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("33fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Arrear Calculation",
+                            MenuName = "Arrear-Calculation",
+                            MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/arrear/arrear-calculation",
+                            Remarks = "Testing",
+                            SrNo = 96,
+                            Status = 1
                         });
                 });
 
@@ -7559,6 +7623,78 @@ namespace SD.Nemo.DAL.Migrations
                             MenuRoleMappingId = new Guid("92088b66-9c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("a90b9bd6-14a4-4e72-9781-a465aabb3576"),
                             RoleID = new Guid("14488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10418b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10428b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10438b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("15fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10518b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10528b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("32fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10538b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("33fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10448b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10458b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10468b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("15fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10548b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10558b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("32fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10568b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("33fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         });
                 });
 
