@@ -1294,7 +1294,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpGet("summaryDashboard")]
+        [HttpGet("GetDashboardSummaryDistinct")]
         public async Task<IActionResult> GetDashboardSummaryDistinct()
         {
             var result = await _attendenceSource_BL.GetDashboardSummaryDistinctAsync();
