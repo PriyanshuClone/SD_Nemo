@@ -213,6 +213,88 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public List<ShiftChangeAndSwap> ShiftChangesManagerList(Guid employeeId)
+        {
+            var result = (from sc in _SD_NemoDbContext.ShiftChangeAndSwaps
+
+                              // Left join with CurrentShift
+                          join cs in _SD_NemoDbContext.Shifts
+                              on sc.CurrentShiftID equals cs.ShiftID into csGroup
+                          from cs in csGroup.DefaultIfEmpty()
+
+                              // Left join with RequestShift
+                          join rs in _SD_NemoDbContext.Shifts
+                              on sc.RequestShiftID equals rs.ShiftID into rsGroup
+                          from rs in rsGroup.DefaultIfEmpty()
+
+                              // Left join with RequestEmployee
+                          join re in _SD_NemoDbContext.EmployeeBasicDetails
+                              on sc.RequestEmployeeID equals re.EmployeeId into reGroup
+                          from re in reGroup.DefaultIfEmpty()
+
+                              // Left join with ReplacedEmployee
+                          join rpe in _SD_NemoDbContext.EmployeeBasicDetails
+                              on sc.ReplacedEmployeeID equals rpe.EmployeeId into rpeGroup
+                          from rpe in rpeGroup.DefaultIfEmpty()
+
+                              // Left join with ApprovedByEmployee
+                          join abe in _SD_NemoDbContext.EmployeeBasicDetails
+                              on sc.ApprovedByEmployeeID equals abe.EmployeeId into abeGroup
+                          from abe in abeGroup.DefaultIfEmpty()
+
+                          where sc.RequestEmployee.ManagerId == employeeId
+
+                          select new ShiftChangeAndSwap
+                          {
+                              ShiftChangeAndSwapId = sc.ShiftChangeAndSwapId,
+                              ApprovelDate = sc.ApprovelDate,
+                              RequestDate = sc.RequestDate,
+                              Requeststatus = sc.Requeststatus,
+
+                              RequestEmployeeID = sc.RequestEmployeeID,
+                              RequestEmployee = re != null ? new EmployeeBasicDetail
+                              {
+                                  EmployeeId = re.EmployeeId,
+                                  EmployeeFirstName = re.EmployeeFirstName,
+                                  EmployeeLastName = re.EmployeeLastName,
+                                  // add other fields if needed
+                              } : null,
+
+                              ReplacedEmployeeID = sc.ReplacedEmployeeID,
+                              ReplacedEmployee = rpe != null ? new EmployeeBasicDetail
+                              {
+                                  EmployeeId = rpe.EmployeeId,
+                                  EmployeeFirstName = re.EmployeeFirstName,
+                                  EmployeeLastName = re.EmployeeLastName,
+                              } : null,
+
+                              CurrentShiftID = sc.CurrentShiftID,
+                              CurrentShift = cs != null ? new Shift
+                              {
+                                  ShiftID = cs.ShiftID,
+                                  ShiftName = cs.ShiftName
+                                  // add other shift properties
+                              } : null,
+
+                              RequestShiftID = sc.RequestShiftID,
+                              RequestShift = rs != null ? new Shift
+                              {
+                                  ShiftID = rs.ShiftID,
+                                  ShiftName = rs.ShiftName
+                              } : null,
+
+                              ApprovedByEmployeeID = sc.ApprovedByEmployeeID,
+                              ApprovedbyEmployee = abe != null ? new EmployeeBasicDetail
+                              {
+                                  EmployeeId = abe.EmployeeId,
+                                  EmployeeFirstName = abe.EmployeeFirstName,
+                                  EmployeeLastName = abe.EmployeeLastName,
+                              } : null
+                          }).ToList();
+
+            return result;
+        }
+
 
 
         public async Task<ShiftChangeAndSwap?> ShiftChangeById(Guid shiftID)

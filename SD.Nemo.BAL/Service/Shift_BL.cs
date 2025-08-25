@@ -167,6 +167,12 @@ namespace SD.Nemo.BAL.Service
             List<ShiftChangeAndSwapResponseDto> shiftDtos = _mapper.Map<List<ShiftChangeAndSwapResponseDto>>(shiftfromdb);
             return shiftDtos;
         }
+        public List<ShiftChangeAndSwapResponseDto> ShiftChangesManagerList(Guid EmployeeID)
+        {
+            List<ShiftChangeAndSwap> shiftfromdb = _Shift_DL.ShiftChangesManagerList(EmployeeID);
+            List<ShiftChangeAndSwapResponseDto> shiftDtos = _mapper.Map<List<ShiftChangeAndSwapResponseDto>>(shiftfromdb);
+            return shiftDtos;
+        }
 
         public async Task<ShiftChangeAndSwapResponseDto> ShiftChangeById(Guid shiftID)
         {
