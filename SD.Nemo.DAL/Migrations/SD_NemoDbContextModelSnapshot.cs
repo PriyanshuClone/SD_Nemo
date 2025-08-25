@@ -4205,6 +4205,44 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeArrearDetails", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeAttendanceSetup", b =>
+                {
+                    b.Property<Guid>("EmployeeAttendanceSetupID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeAttendanceSetupID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ManagmentCategory")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("OvertimeAllowed")
+                        .HasColumnType("bit");
+
+                    b.HasKey("EmployeeAttendanceSetupID");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.ToTable("EmployeeAttendanceSetups", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
                 {
                     b.Property<Guid>("EmployeeBonusDisbursmentDetailID")
@@ -10301,6 +10339,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeArrear");
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeAttendanceSetup", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
