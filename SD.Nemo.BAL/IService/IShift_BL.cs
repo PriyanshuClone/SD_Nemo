@@ -59,5 +59,19 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID);
 
+
+        //EmployeeAttendenceSetup ...................x.................................x..............................x.................................x................................x
+
+        Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto UserForShiftDto);
+
+        List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList();
+
+        Task<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
+
+
+        Task<ShiftResponseDto> EmployeeAttendanceSetupUpdate(EmployeeAttendanceSetupDto UserForShiftDto);
+
+        Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID);
+
     }
 }
