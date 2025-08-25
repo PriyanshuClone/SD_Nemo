@@ -198,6 +198,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
         }
 
+
+
+
         [AllowAnonymous]
         [HttpPost("SendOtp")]
         public async Task<IActionResult> SendOtp([FromQuery] string email, [FromQuery] string method = "email")

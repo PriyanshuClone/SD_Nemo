@@ -201,5 +201,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
+
+        Task<List<object>> GetEmployeesByStatusAsync(string status);
     }
+
 }
