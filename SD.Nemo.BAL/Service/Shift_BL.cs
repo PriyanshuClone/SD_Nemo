@@ -262,6 +262,64 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //EmployeeAttendenceSetup.................x.....................................x.................................x.....................................x.........................x
+
+
+        public async Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<EmployeeAttendanceSetup>(obj_ShiftDto);
+            var result = await _Shift_DL.CreateEmployeeAttendanceSetup(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+
+        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList()
+        {
+            List<EmployeeAttendanceSetup> shiftfromdb = _Shift_DL.EmployeeAttendanceSetupList();
+            List<EmployeeAttendanceSetupDto> shiftDtos = _mapper.Map<List<EmployeeAttendanceSetupDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID)
+        {
+            var shiftfromdb = await _Shift_DL.EmployeeAttendanceSetupById(EmployeeAttendanceSetupID);
+            EmployeeAttendanceSetupDto shiftDtos = _mapper.Map<EmployeeAttendanceSetupDto>(shiftfromdb);
+            return shiftDtos;
+        }
+
+
+
+        public async Task<ShiftResponseDto> EmployeeAttendanceSetupUpdate(EmployeeAttendanceSetupDto shiftDto)
+        {
+            EmployeeAttendanceSetup branchOvertimeSetting = _mapper.Map<EmployeeAttendanceSetup>(shiftDto);
+
+            var result = await _Shift_DL.EmployeeAttendanceSetupUpdate(branchOvertimeSetting);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteEmployeeAttendanceSetup(EmployeeAttendanceSetupID);
+            return shiftToDelet != null;
+        }
 
 
 
