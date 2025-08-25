@@ -437,7 +437,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //branchOvertime..................x.....................................x............................................x............................................x
+        //CreateEmployeeAttendanceSetup..................x.....................................x............................................x............................................x
 
 
         public async Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift)
@@ -476,6 +476,49 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
+
+
+        //OverTimeDailyDetail..................x.....................................x............................................x............................................x
+
+
+        public async Task<OvertimeDailyDetail> CreateOvertimeDailyDetail(OvertimeDailyDetail shift)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(shift);
+            _SD_NemoDbContext.SaveChanges();
+            return shift;
+        }
+
+        public List<OvertimeDailyDetail> OvertimeDailyDetailList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.OvertimeDailyDetails.ToList();
+        }
+
+        public async Task<OvertimeDailyDetail> OvertimeDailyDetailListById(Guid OvertimeDailyDetailID)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.OvertimeDailyDetails.FindAsync(OvertimeDailyDetailID);
+
+            return shiftMaster;
+
+        }
+
+        public async Task<OvertimeDailyDetail> OvertimeDailyDetailUpdate(OvertimeDailyDetail shift)
+        {
+            _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return shift;
+        }
+
+        public async Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID)
+        {
+            var shift = await _SD_NemoDbContext.OvertimeDailyDetails.FirstOrDefaultAsync(x => x.OvertimeDailyDetailID == OvertimeDailyDetailID);
+            var result = _SD_NemoDbContext.OvertimeDailyDetails.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
 
 
     }
