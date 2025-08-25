@@ -535,7 +535,8 @@ namespace SD.Nemo.DAL.Repositories
                         IBANNumber = s.EmployeeBankDetail.IBANNumber,
                         AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
                         BranchAddress = s.EmployeeBankDetail.BranchAddress, 
-                        BranchName = s.EmployeeBankDetail.BranchName 
+                        BranchName = s.EmployeeBankDetail.BranchName,
+                        PaymentType = s.EmployeeBankDetail.PaymentType,
                     },
 
                     EmployeeAttendance = new EmployeeAttendance

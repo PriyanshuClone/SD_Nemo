@@ -82,6 +82,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeCommonDto, EmployeeBasicDetail>();
             CreateMap<EmployeeCommonDto, EmployeePersonalDetail>();
 
+            CreateMap<EmployeeUploadDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeUploadDto, EmployeePersonalDetail>();
+
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
             CreateMap<EmployeeStatutoryIdentityNoDto, EmployeeStatutoryIdentityNo>();
 
@@ -792,7 +795,13 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ShiftAllocationDto, ShiftAllocation>();
 
             CreateMap<ShiftAllocation, ShiftAllocationResponseDto>();
+            CreateMap<ShiftChangeAndSwap, ShiftChangeAndSwapDto>();
+            CreateMap<ShiftChangeAndSwapDto, ShiftChangeAndSwap>();
 
+            CreateMap<ShiftChangeAndSwap, ShiftChangeAndSwapResponseDto>()
+           .ForMember(dest => dest.ReplacedEmployee, opt => opt.MapFrom(src => src.ReplacedEmployee))
+           .ForMember(dest => dest.CurrentShift, opt => opt.MapFrom(src => src.CurrentShift))
+           .ForMember(dest => dest.RequestShift, opt => opt.MapFrom(src => src.RequestShift));
 
             CreateMap<EmployeeArrearDto, EmployeeArrear>()
             .ForMember(dest => dest.EmployeeArrearId, opt => opt.MapFrom(src => Guid.NewGuid())); // New ID

@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.IService
         Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
-      
+
 
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
@@ -141,7 +141,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models);
 
-
+        Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync();
 
         Task<Guid> SaveBasicDetailAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy);
 
@@ -151,14 +151,34 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
 
+        Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId);
+
+
+
         Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
 
+        Task<List<EmployeeEducationDetailsDto>> GetEmployeeeducationDetailsByIdAsync(Guid employeeId);
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
+
+        Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId);
         Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy);
 
+        Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId);
         Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
+
+        Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy);
+
+        Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy);
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
+
+        //pending
+        Task<List<EmployeeTempBatch>> GetPendingBatchesAsync();
+        //approved
+        Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync();
+
+
+        Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 
     }
 }

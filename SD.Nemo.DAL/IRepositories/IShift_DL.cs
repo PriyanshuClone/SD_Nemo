@@ -32,13 +32,39 @@ namespace SD.Nemo.DAL.IRepositories
 
         //ShiftChange..................x................................x............................x................................x.........................x
         Task<ShiftChangeAndSwap> CreateShiftChange(ShiftChangeAndSwap shift);
-        List<ShiftChangeAndSwap> ShiftChangeList();
-        Task<ShiftChangeAndSwap> ShiftChangeById(Guid ShiftChangeID);
+        List<ShiftChangeAndSwap> ShiftChangeList(Guid EmployeeID);
+        List<ShiftChangeAndSwap> ShiftChangesManagerList(Guid EmployeeID);
+
+        Task<ShiftChangeAndSwap> ShiftChangeById(Guid EmployeeID);
 
 
         Task<ShiftChangeAndSwap> ShiftChangeUpdate(ShiftChangeAndSwap shift);
 
         Task<bool> DeleteShiftChange(Guid ShiftChangeID);
+
+
+        //BranchOvertimeSetting........................x.....................................x.........................................x............................................x
+
+        Task<BranchOvertimeSetting> CreateBranchOverTimeSetting(BranchOvertimeSetting shift);
+        List<BranchOvertimeSetting> BranchOverTimeSettingList();
+        Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
+
+
+        Task<BranchOvertimeSetting> BranchOverTimeSettingUpdate(BranchOvertimeSetting shift);
+
+        Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID);
+
+
+        //EmployeeAttedneceModuleSetup........................x.....................................x.........................................x............................................x
+
+        Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift);
+        List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList();
+        Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
+
+
+        Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupUpdate(EmployeeAttendanceSetup employeeAttendanceSetup);
+        Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID);
+
 
     }
 }

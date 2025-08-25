@@ -37,14 +37,43 @@ namespace SD.Nemo.BAL.IService
         //ShiftChange
         Task<ShiftResponseDto> CreateShiftChange(ShiftChangeAndSwapDto UserForShiftDto);
 
-        List<ShiftChangeAndSwapDto> ShiftChangeList();
+        List<ShiftChangeAndSwapResponseDto> ShiftChangeList(Guid EmployeeID);
+        List<ShiftChangeAndSwapResponseDto> ShiftChangesManagerList(Guid EmployeeID);
 
-        Task<ShiftChangeAndSwapDto> ShiftChangeById(Guid ShiftChangeID);
+
+        Task<ShiftChangeAndSwapResponseDto> ShiftChangeById(Guid shiftID);
 
 
         Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto UserForShiftDto);
 
         Task<bool> DeleteShiftChange(Guid ShiftChangeID);
+
+        //BranchOverTime ...................x.................................x..............................x.................................x................................x
+
+        Task<ShiftResponseDto> CreateBranchOverTimeSetting(BranchOvertimeSettingDto UserForShiftDto);
+
+        List<BranchOvertimeSettingDto> BranchOverTimeSettingList();
+
+        Task<BranchOvertimeSettingDto> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
+
+
+        Task<ShiftResponseDto> BranchOverTimeSettingUpdate(BranchOvertimeSettingDto UserForShiftDto);
+
+        Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID);
+
+
+        //EmployeeAttendenceSetup ...................x.................................x..............................x.................................x................................x
+
+        Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto UserForShiftDto);
+
+        List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList();
+
+        Task<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
+
+
+        Task<ShiftResponseDto> EmployeeAttendanceSetupUpdate(EmployeeAttendanceSetupDto UserForShiftDto);
+
+        Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID);
 
     }
 }
