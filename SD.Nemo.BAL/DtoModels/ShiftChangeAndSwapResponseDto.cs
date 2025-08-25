@@ -18,7 +18,8 @@ namespace SD.Nemo.BAL.DtoModels
 
 
         public Guid? RequestEmployeeID { get; set; }
-      
+        public EmployeeBasicDetail RequestEmployee { get; set; }
+
 
         public Guid? ReplacedEmployeeID { get; set; }
         public EmployeeBasicDetail? ReplacedEmployee { get; set; }
