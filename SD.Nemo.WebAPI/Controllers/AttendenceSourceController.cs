@@ -1002,13 +1002,32 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //[AllowAnonymous]
+        //[HttpGet("GetRegisteredEmployees")]
+        //public async Task<IActionResult> GetEmployees()
+        //{
+        //    var employees = await _attendenceSource_BL.GetEmployeesAsync();
+        //    return Ok(employees);
+        //}
+
+
         [AllowAnonymous]
         [HttpGet("GetRegisteredEmployees")]
         public async Task<IActionResult> GetEmployees()
         {
             var employees = await _attendenceSource_BL.GetEmployeesAsync();
-            return Ok(employees);
+
+            var count = employees.Count;
+
+            return Ok(new
+            {
+                TotalCount = count,
+                Employees = employees
+            });
         }
+
+
+
 
 
         [AllowAnonymous]
@@ -1281,6 +1300,15 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.GetDashboardSummaryDistinctAsync();
             return Ok(result);
         }
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeesByStatusAsync")]
+        public async Task<IActionResult> GetEmployeesByStatusAsync(string status)
+        {
+            var result = await _attendenceSource_BL.GetEmployeesByStatusAsync(status);
+            return Ok(result);
+        }
+
 
     }
 

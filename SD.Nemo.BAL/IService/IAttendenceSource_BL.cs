@@ -180,5 +180,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 
+        Task<List<object>> GetEmployeesByStatusAsync(string status);
+
     }
 }

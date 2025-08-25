@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+//using Newtonsoft.Json;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -1098,6 +1099,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return model;
         }
+
         public async Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync()
         {
             var employees = await _context.Employees
@@ -1112,6 +1114,8 @@ namespace SD.Nemo.DAL.Repositories
 
             return employees;
         }
+
+
         public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
         {
             if (models == null || !models.Any())
@@ -2237,6 +2241,39 @@ namespace SD.Nemo.DAL.Repositories
                 TotalInvitations = totalEmployees
             };
         }
+
+
+
+        public async Task<List<object>> GetEmployeesByStatusAsync(string status)
+        {
+            var allRecords = await _context.EmployeeTempBatches
+                .Where(x => x.Status == status)
+                .ToListAsync();
+
+            var employeeGroups = allRecords
+                .GroupBy(x => x.EmployeeId)
+                .ToList();
+
+            var result = employeeGroups.Select(group => new
+            {
+                EmployeeId = group.Key,
+                Records = group.Select(r => new
+                {
+                    r.TempBatchId,
+                    r.EmployeeId,
+                    r.Status,
+                    r.SubmittedBy,
+                    r.SubmittedDate,
+                    r.ApprovedBy,
+                    r.ApprovedDate,
+                    r.SubmittedDataJson
+                }).ToList()
+            }).ToList();
+
+            return result.Cast<object>().ToList();
+        }
+
+
 
 
     }
