@@ -65,6 +65,16 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupUpdate(EmployeeAttendanceSetup employeeAttendanceSetup);
         Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID);
 
+        //OverTimeDailyDetail........................x.....................................x.........................................x............................................x
+
+        Task<OvertimeDailyDetail> CreateOvertimeDailyDetail(OvertimeDailyDetail overtimeDailyDetail);
+        List<OvertimeDailyDetail> OvertimeDailyDetailList();
+        Task<OvertimeDailyDetail> OvertimeDailyDetailListById(Guid OvertimeDailyDetailID);
+
+
+        Task<OvertimeDailyDetail> OvertimeDailyDetailUpdate(OvertimeDailyDetail overtimeDailyDetail);
+        Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID);
+
 
     }
 }

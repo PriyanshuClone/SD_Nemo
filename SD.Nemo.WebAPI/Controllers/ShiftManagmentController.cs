@@ -345,5 +345,70 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+        //OverTimeDailyDetail..................................x......................................x..................................x........................................x..............x
+
+
+        [HttpPost("CreateOvertimeDailyDetail")]
+        public async Task<IActionResult> CreateOvertimeDailyDetail([FromBody] OvertimeDailyDetailDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateOvertimeDailyDetail(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("OvertimeDailyDetailList")]
+        public List<OvertimeDailyDetailDto> OvertimeDailyDetailList()
+        {
+            return _shift_BL.OvertimeDailyDetailList();
+        }
+
+        [HttpGet("OvertimeDailyDetailListById")]
+
+        public async Task<ActionResult<OvertimeDailyDetailDto>> OvertimeDailyDetailListById(Guid OvertimeDailyDetailID)
+        {
+            var Shift = await _shift_BL.OvertimeDailyDetailListById(OvertimeDailyDetailID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("OvertimeDailyDetailUpdate")]
+        public async Task<ActionResult> OvertimeDailyDetailUpdate([FromBody] OvertimeDailyDetailDto shiftDto)
+        {
+            if (shiftDto.OvertimeDailyDetailID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.OvertimeDailyDetailUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteOvertimeDailyDetail")]
+        public async Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteOvertimeDailyDetail(OvertimeDailyDetailID);
+
+            return ShiftToDelet;
+
+        }
+
     }
 }

@@ -1496,6 +1496,13 @@ namespace SD.Nemo.BAL.Service
             return data;    
 
         }
+
+
+     public async Task<List<object>> GetEmployeesByStatusAsync(string status)
+        {
+            var data = await _attendence.GetEmployeesByStatusAsync(status);
+            return data;
+        }
     }
 
 }

@@ -328,6 +328,64 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //OverTimeEmployee.................x.....................................x.................................x.....................................x.........................x
+
+
+        public async Task<ShiftResponseDto> CreateOvertimeDailyDetail(OvertimeDailyDetailDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<OvertimeDailyDetail>(obj_ShiftDto);
+            var result = await _Shift_DL.CreateOvertimeDailyDetail(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+
+        public List<OvertimeDailyDetailDto> OvertimeDailyDetailList()
+        {
+            List<OvertimeDailyDetail> shiftfromdb = _Shift_DL.OvertimeDailyDetailList();
+            List<OvertimeDailyDetailDto> shiftDtos = _mapper.Map<List<OvertimeDailyDetailDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<OvertimeDailyDetailDto> OvertimeDailyDetailListById(Guid OvertimeDailyDetailID)
+        {
+            var shiftfromdb = await _Shift_DL.OvertimeDailyDetailListById(OvertimeDailyDetailID);
+            OvertimeDailyDetailDto shiftDtos = _mapper.Map<OvertimeDailyDetailDto>(shiftfromdb);
+            return shiftDtos;
+        }
+
+
+
+        public async Task<ShiftResponseDto> OvertimeDailyDetailUpdate(OvertimeDailyDetailDto shiftDto)
+        {
+            OvertimeDailyDetail branchOvertimeSetting = _mapper.Map<OvertimeDailyDetail>(shiftDto);
+
+            var result = await _Shift_DL.OvertimeDailyDetailUpdate(branchOvertimeSetting);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteOvertimeDailyDetail(OvertimeDailyDetailID);
+            return shiftToDelet != null;
+        }
 
 
 
