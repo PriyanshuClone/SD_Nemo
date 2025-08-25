@@ -1127,6 +1127,17 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeStatutoriesById")]
+        public async Task<IActionResult> GetEmployeeStatutoriesById(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeStatutoriesByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
+
+            return Ok(result);
+        }
+
 
         //familydetail---
         [AllowAnonymous]
@@ -1144,10 +1155,22 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeFamilyDetailsById")]
+        public async Task<IActionResult> GetEmployeeFamilyDetailsById(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeFamilyDetailsByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
+
+            return Ok(result);
+        }
+
+
         //pfpreviousdetail--
         [AllowAnonymous]
         [HttpPost("PfPreviousEmployeeDetails")]
-        public async Task<IActionResult> CreatePfPreviousEmployeeDetails([FromBody] PfPreviousEmployeeDetailsDto previousDto )
+        public async Task<IActionResult> CreatePfPreviousEmployeeDetails([FromBody] PfPreviousEmployeeDetailsDto previousDto)
         {
             if (previousDto == null)
                 return BadRequest("Invalid data");
@@ -1179,7 +1202,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-       [AllowAnonymous]
+        [AllowAnonymous]
         [HttpPost("CreateEmployeeDecelaration")]
         public async Task<IActionResult> CreateEmployeeDecelaration([FromBody] DeclarationAndAgreementDto aggrementDetail)
         {
@@ -1200,7 +1223,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                string approvedBy = "hr@example.com"; 
+                string approvedBy = "hr@example.com";
                 await _attendenceSource_BL.ApproveEmployeeDataAsync(employeeId, approvedBy);
                 return Ok(new { message = "Employee approved successfully" });
             }
@@ -1217,7 +1240,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                string approvedBy = "hr@example.com"; 
+                string approvedBy = "hr@example.com";
                 await _attendenceSource_BL.ApproveBasicDetailAsync(tempBatchId, approvedBy);
                 return Ok(new { message = "Employee BasicDetail approved and saved to main table" });
             }
@@ -1229,9 +1252,35 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //pending 
+        [AllowAnonymous]
+        [HttpGet("pending")]
+        public async Task<IActionResult> GetPendingBatches()
+        {
+            var pendingBatches = await _attendenceSource_BL.GetPendingBatchesAsync();
+            return Ok(pendingBatches);
+        }
+
+
+        [HttpGet("approved")]
+        public async Task<IActionResult> GetApprovedBatches()
+        {
+            var approvedBatches = await _attendenceSource_BL.GetApprovedBatchesAsync();
+            return Ok(approvedBatches);
+        }
+
+
+    
 
 
 
+        [AllowAnonymous]
+        [HttpGet("summaryDashboard")]
+        public async Task<IActionResult> GetDashboardSummaryDistinct()
+        {
+            var result = await _attendenceSource_BL.GetDashboardSummaryDistinctAsync();
+            return Ok(result);
+        }
 
     }
 

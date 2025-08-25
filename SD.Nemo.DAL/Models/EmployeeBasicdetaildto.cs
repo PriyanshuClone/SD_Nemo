@@ -250,4 +250,12 @@ namespace SD.Nemo.DAL.Models
 
     }
 
+    public class DashboardSummaryDto
+    {
+        public int TotalInvitations { get; set; }
+        public int Completed { get; set; }
+        public int InProgress { get; set; }
+        public int Pending { get; set; }
+    }
+
 }

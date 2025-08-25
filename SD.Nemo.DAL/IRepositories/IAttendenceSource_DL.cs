@@ -169,8 +169,11 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
+        Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId);
 
         Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy);
+
+        Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId);
 
         Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
@@ -189,5 +192,14 @@ namespace SD.Nemo.DAL.IRepositories
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
+
+        //pending
+        Task<List<EmployeeTempBatch>> GetPendingBatchesAsync();
+
+        //approved
+        Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync();
+
+
+        Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
     }
 }

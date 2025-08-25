@@ -1,5 +1,6 @@
 ﻿using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SD.Nemo.DAL.Data;
@@ -1432,8 +1433,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
-
-
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -1496,7 +1495,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeDetails;
         }
-
         private bool IsValidStatutoryDetail(EmployeeStatutoriesIdentityNoDto detail)
         {
             return !string.IsNullOrEmpty(detail.EmployeePanno)
@@ -1527,6 +1525,75 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+        public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeFamilyDetailsDto> employeeDetails = new List<EmployeeFamilyDetailsDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeFamilyDetailsDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidFamilyDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("Familydetail", out var famElement))
+                            {
+                                var detail = famElement.Deserialize<EmployeeFamilyDetailsDto>();
+                                if (detail != null && IsValidFamilyDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeFamilyDetailsDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidFamilyDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+        private bool IsValidFamilyDetail(EmployeeFamilyDetailsDto detail)
+        {
+            return !string.IsNullOrEmpty(detail.MemberName)
+                   || !string.IsNullOrEmpty(detail.MemberRelation)
+                   || detail.MemberDob.HasValue;
+        }
+
 
         //previousemployeement--
         public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
@@ -2120,16 +2187,66 @@ namespace SD.Nemo.DAL.Repositories
             public EmployeeBasicdetaildto BasicDetail { get; set; }
         }
 
+        //Pending
+        public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
+        {
+            return await _context.EmployeeTempBatches
+                                 .Where(x => x.Status == "Pending")
+                                 .ToListAsync();
+        }
+
+        // Approved list
+        public async Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync()
+        {
+            return await _context.EmployeeTempBatches
+                                 .Where(x => x.Status == "Approved")
+                                 .ToListAsync();
+        }
 
 
+  
+
+        public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
+        {
+            var allRecords = await _context.EmployeeTempBatches.ToListAsync();
+
+            var employeeGroups = allRecords
+                .GroupBy(x => x.EmployeeId)
+                .ToList();
+
+            int totalEmployees = employeeGroups.Count;
+            int pending = 0, approved = 0, inProgress = 0;
+
+            foreach (var group in employeeGroups)
+            {
+                var statuses = group.Select(x => x.Status).ToList();
+
+                if (statuses.Contains("Pending"))
+                    pending++;
+                else if (statuses.Contains("InProgress"))
+                    inProgress++;
+                else if (statuses.All(s => s == "Approved"))
+                    approved++;
+            }
+
+            return new DashboardSummaryDto
+            {
+                Pending = pending,
+                InProgress = inProgress,
+                Completed = approved,
+                TotalInvitations = totalEmployees
+            };
+        }
 
 
     }
 
-
-
-
-
 }
+
+
+
+
+
+
 
 
