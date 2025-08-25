@@ -906,81 +906,59 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {
-            return await _SD_NemoDbContext.EmployeeCtcs
+            var query = _SD_NemoDbContext.EmployeeCtcs
                 .AsNoTracking()
-                     .Where(ctc => companyBranchId == null
-                   || companyBranchId == Guid.Empty
-                   || ctc.EmployeeBasicDetail.CompanyBranchId == companyBranchId).Select(ctc => new EmployeeCtc
+                .Where(ctc => companyBranchId == null
+                           || companyBranchId == Guid.Empty
+                           || ctc.EmployeeBasicDetail.CompanyBranchId == companyBranchId);
+
+            // Project only required fields, avoid deep nested unnecessary properties
+            var result = await query
+                .Select(ctc => new EmployeeCtc
                 {
-                    EmployeeCtcId = ctc.EmployeeCtcId, // From EmployeeCtc table
-                    CtcAmount = ctc.CtcAmount, 
-                    MonthlyCtcAmount = ctc.MonthlyCtcAmount,// Example column
-                    EffectiveDate = ctc.EffectiveDate, // Example column
+                    EmployeeCtcId = ctc.EmployeeCtcId,
+                    CtcAmount = ctc.CtcAmount,
+                    MonthlyCtcAmount = ctc.MonthlyCtcAmount,
+                    EffectiveDate = ctc.EffectiveDate,
                     Status = ctc.Status,
 
-                    // From EmployeeBasicDetail
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {
                         EmployeeId = ctc.EmployeeBasicDetail.EmployeeId,
                         EmployeeFirstName = ctc.EmployeeBasicDetail.EmployeeFirstName,
-                        EmployeeMiddleName = ctc.EmployeeBasicDetail.EmployeeMiddleName,
                         EmployeeLastName = ctc.EmployeeBasicDetail.EmployeeLastName,
-                        EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode, // Example column
+                        EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode,
                         Status = ctc.EmployeeBasicDetail.Status,
                     },
 
-                    // From PayHeadTemplate
                     PayHeadTemplate = new PayHeadTemplate
                     {
                         PayHeadTemplateId = ctc.PayHeadTemplate.PayHeadTemplateId,
-                        SerialNumber = ctc.PayHeadTemplate.SerialNumber,
                         PayHeadTemplateName = ctc.PayHeadTemplate.PayHeadTemplateName,
                         Status = ctc.PayHeadTemplate.Status,
                     },
 
-                    // From EmployeeCtcDetails -> PayHead -> PayHeadGroup
-                    EmployeeCtcDetails = ctc.EmployeeCtcDetails.Select(detail => new EmployeeCtcDetail
-                    {
-                        EmployeeCtcDetailId = detail.EmployeeCtcDetailId,
-                        EmployeeCtcId = detail.EmployeeCtcId,
-                        Value = detail.Value, // Example column
-                        Status = detail.Status,
-                        PayHead = new PayHead
+                    // Only load essentials from details, avoid PayHeadGroup full nesting
+                    EmployeeCtcDetails = ctc.EmployeeCtcDetails
+                        .Select(detail => new EmployeeCtcDetail
                         {
-                            PayHeadId = detail.PayHead.PayHeadId,
-                            SerialNumber = detail.PayHead.SerialNumber,
-                            PayHeadName = detail.PayHead.PayHeadName,
-                            PayHeadDisplayName = detail.PayHead.PayHeadDisplayName,
-                            PayHeadFrequency = detail.PayHead.PayHeadFrequency,
-                            PayHeadType = detail.PayHead.PayHeadType,
-                            EligibilityMaxSalaryLimit = detail.PayHead.EligibilityMaxSalaryLimit,
-                            EligibilityMinSalaryLimit = detail.PayHead.EligibilityMinSalaryLimit,
-                            MinSalaryAmt = detail.PayHead.MinSalaryAmt,
-                            MaxSalaryAmt = detail.PayHead.MaxSalaryAmt,
-                            PayHeadMaxAmount = detail.PayHead.PayHeadMaxAmount,
-                            IsIncludeInCTC = detail.PayHead.IsIncludeInCTC,
-                            IsOverrideAtCompanyLevel = detail.PayHead.IsOverrideAtCompanyLevel,
-                            PayHeadMaxSalaryAmountAsPerCompany = detail.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
-                            IsOverrideAtEmployeeLevel = detail.PayHead.IsOverrideAtEmployeeLevel,
-                            PayHeadMaxSalaryAmountEmployee = detail.PayHead.PayHeadMaxSalaryAmountEmployee,
-                            Status = detail.PayHead.Status,
+                            EmployeeCtcDetailId = detail.EmployeeCtcDetailId,
+                            Value = detail.Value,
+                            Status = detail.Status,
 
-                            PayHeadGroup = new PayHeadGroup
+                            PayHead = new PayHead
                             {
-                                PayHeadGroupId = detail.PayHead.PayHeadGroup.PayHeadGroupId,
-                                SerialNumber = detail.PayHead.PayHeadGroup.SerialNumber,
-                                PayHeadGroupName = detail.PayHead.PayHeadGroup.PayHeadGroupName,
-                                RoundedOff = detail.PayHead.PayHeadGroup.RoundedOff,
-                                EffectiveDate = detail.PayHead.PayHeadGroup.EffectiveDate,
-                                Status = detail.PayHead.PayHeadGroup.Status,
+                                PayHeadId = detail.PayHead.PayHeadId,
+                                PayHeadName = detail.PayHead.PayHeadName,
+                                PayHeadType = detail.PayHead.PayHeadType,
+                                Status = detail.PayHead.Status,
                             }
-                        }
-                    }).ToList()
+                        }).ToList()
                 })
                 .ToListAsync();
+
+            return result;
         }
-
-
 
 
 
