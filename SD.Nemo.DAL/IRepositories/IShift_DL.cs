@@ -33,6 +33,8 @@ namespace SD.Nemo.DAL.IRepositories
         //ShiftChange..................x................................x............................x................................x.........................x
         Task<ShiftChangeAndSwap> CreateShiftChange(ShiftChangeAndSwap shift);
         List<ShiftChangeAndSwap> ShiftChangeList(Guid EmployeeID);
+        List<ShiftChangeAndSwap> ShiftChangesManagerList(Guid EmployeeID);
+
         Task<ShiftChangeAndSwap> ShiftChangeById(Guid EmployeeID);
 
 
@@ -51,6 +53,17 @@ namespace SD.Nemo.DAL.IRepositories
         Task<BranchOvertimeSetting> BranchOverTimeSettingUpdate(BranchOvertimeSetting shift);
 
         Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID);
+
+
+        //EmployeeAttedneceModuleSetup........................x.....................................x.........................................x............................................x
+
+        Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift);
+        List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList();
+        Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
+
+
+        Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupUpdate(EmployeeAttendanceSetup employeeAttendanceSetup);
+        Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID);
 
 
     }

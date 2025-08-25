@@ -166,14 +166,20 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("ShiftChangeList")]
         public List<ShiftChangeAndSwapResponseDto> ShiftChangeList(Guid EmployeeID)
         {
-            return _shift_BL.ShiftChangeList( EmployeeID);
+            return _shift_BL.ShiftChangeList(EmployeeID);
+        }
+
+        [HttpGet("ShiftChangesManagerList")]
+        public List<ShiftChangeAndSwapResponseDto> ShiftChangesManagerList(Guid EmployeeID)
+        {
+            return _shift_BL.ShiftChangesManagerList(EmployeeID);
         }
 
         [HttpGet("ShiftChangeById")]
 
-        public async Task<ActionResult<ShiftChangeAndSwapResponseDto>> ShiftChangeById(Guid shiftID)
+        public async Task<ActionResult<ShiftChangeAndSwapResponseDto>> ShiftChangeById(Guid ShiftChangeAndSwapId)
         {
-            var Shift = await _shift_BL.ShiftChangeById(shiftID);
+            var Shift = await _shift_BL.ShiftChangeById(ShiftChangeAndSwapId);
             if (Shift == null)
             {
                 return NotFound("invalid Id");
@@ -267,6 +273,73 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<bool> DeleteBranchOverTimeSetting(Guid BranchOvertimeSettingID)
         {
             var ShiftToDelet = await _shift_BL.DeleteBranchOverTimeSetting(BranchOvertimeSettingID);
+
+            return ShiftToDelet;
+
+        }
+
+
+
+
+        //EmployeeAttedneceModuleSetup........................x........................................x...........................................x...................................................x
+
+
+        [HttpPost("CreateEmployeeAttendanceSetup")]
+        public async Task<IActionResult> CreateEmployeeAttendanceSetup([FromBody] EmployeeAttendanceSetupDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateEmployeeAttendanceSetup(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("EmployeeAttendanceSetupList")]
+        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList()
+        {
+            return _shift_BL.EmployeeAttendanceSetupList();
+        }
+
+        [HttpGet("EmployeeAttendanceSetupById")]
+
+        public async Task<ActionResult<EmployeeAttendanceSetupDto>> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID)
+        {
+            var Shift = await _shift_BL.EmployeeAttendanceSetupById(EmployeeAttendanceSetupID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("EmployeeAttendanceSetupUpdate")]
+        public async Task<ActionResult> EmployeeAttendanceSetupUpdate([FromBody] EmployeeAttendanceSetupDto shiftDto)
+        {
+            if (shiftDto.EmployeeAttendanceSetupID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.EmployeeAttendanceSetupUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteEmployeeAttendanceSetup")]
+        public async Task<bool> DeleteEmployeeAttendanceSetup(Guid EmployeeAttendanceSetupID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteEmployeeAttendanceSetup(EmployeeAttendanceSetupID);
 
             return ShiftToDelet;
 

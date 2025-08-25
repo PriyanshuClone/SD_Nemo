@@ -4205,6 +4205,44 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeArrearDetails", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeAttendanceSetup", b =>
+                {
+                    b.Property<Guid>("EmployeeAttendanceSetupID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeAttendanceSetupID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ManagmentCategory")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("OvertimeAllowed")
+                        .HasColumnType("bit");
+
+                    b.HasKey("EmployeeAttendanceSetupID");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.ToTable("EmployeeAttendanceSetups", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
                 {
                     b.Property<Guid>("EmployeeBonusDisbursmentDetailID")
@@ -7784,6 +7822,87 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("MinimumWagesCategories", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OvertimeDailyDetail", b =>
+                {
+                    b.Property<Guid>("OvertimeDailyDetailID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("OvertimeDailyDetailID");
+
+                    b.Property<Guid>("ApprovedByEmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ApprovelDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("BranchOTSettingID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CalculatedOT")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("MovementID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("OvertimeDailyDetailID");
+
+                    b.HasIndex("ApprovedByEmployeeID");
+
+                    b.HasIndex("BranchOTSettingID");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.HasIndex("MovementID");
+
+                    b.ToTable("OvertimeDailyDetails", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OverTimeMonthlyDetail", b =>
+                {
+                    b.Property<Guid>("OverTimeMonthlyDetailID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("OverTimeMonthlyDetailID");
+
+                    b.Property<Guid>("BranchOTSettingID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TotalOTHoursINnonth")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalOTHoursInMonth")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("OverTimeMonthlyDetailID");
+
+                    b.HasIndex("BranchOTSettingID");
+
+                    b.ToTable("OverTimeMonthlyDetails", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadCalculation", b =>
                 {
                     b.Property<Guid>("PayHeadCalculationId")
@@ -10303,6 +10422,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHead");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeAttendanceSetup", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.BonusDisbursement", "BonusDisbursement")
@@ -10652,6 +10782,52 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("location");
 
                     b.Navigation("minimumWagesCategory");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OvertimeDailyDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "ApprovedByEmployee")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByEmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.BranchOvertimeSetting", "BranchOvertimeSetting")
+                        .WithMany()
+                        .HasForeignKey("BranchOTSettingID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeMovement", "EmployeeMovement")
+                        .WithMany()
+                        .HasForeignKey("MovementID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApprovedByEmployee");
+
+                    b.Navigation("BranchOvertimeSetting");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("EmployeeMovement");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OverTimeMonthlyDetail", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.BranchOvertimeSetting", "BranchOvertimeSetting")
+                        .WithMany()
+                        .HasForeignKey("BranchOTSettingID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BranchOvertimeSetting");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadCalculation", b =>
