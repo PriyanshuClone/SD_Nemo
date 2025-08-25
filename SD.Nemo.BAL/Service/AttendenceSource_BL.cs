@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -1412,9 +1413,24 @@ namespace SD.Nemo.BAL.Service
             return data;
          }
 
+
+        public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeStatutoriesByIdAsync(employeeId);
+            return data;
+        }
+
+        //familydetail--
+
        public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
             var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
+            return data;
+        }
+
+        public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeFamilyDetailsByIdAsync(employeeId);
             return data;
         }
 
@@ -1454,13 +1470,35 @@ namespace SD.Nemo.BAL.Service
 
 
 
-       
+        //pending
+        public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
+        {
+            var data = await _attendence.GetPendingBatchesAsync();
+            return data;
+        }
 
 
+
+        //approved
+        public async Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync()
+        {
+            var data = await _attendence.GetApprovedBatchesAsync();
+            return data;
+        }
+
+    
+
+
+
+      public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
+        {
+            var data = await _attendence.GetDashboardSummaryDistinctAsync();
+            return data;    
+
+        }
     }
 
 }
-
 
 
 

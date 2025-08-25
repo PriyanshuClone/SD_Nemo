@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.IService
         Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
-      
+
 
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
@@ -159,8 +159,11 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeEducationDetailsDto>> GetEmployeeeducationDetailsByIdAsync(Guid employeeId);
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
+
+        Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId);
         Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy);
 
+        Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId);
         Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
 
         Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy);
@@ -168,6 +171,14 @@ namespace SD.Nemo.BAL.IService
         Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy);
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
+
+        //pending
+        Task<List<EmployeeTempBatch>> GetPendingBatchesAsync();
+        //approved
+        Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync();
+
+
+        Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 
     }
 }
