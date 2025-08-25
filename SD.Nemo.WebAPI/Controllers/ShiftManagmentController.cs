@@ -171,9 +171,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("ShiftChangeById")]
 
-        public async Task<ActionResult<ShiftChangeAndSwapResponseDto>> ShiftChangeById(Guid shiftID)
+        public async Task<ActionResult<ShiftChangeAndSwapResponseDto>> ShiftChangeById(Guid ShiftChangeAndSwapId)
         {
-            var Shift = await _shift_BL.ShiftChangeById(shiftID);
+            var Shift = await _shift_BL.ShiftChangeById(ShiftChangeAndSwapId);
             if (Shift == null)
             {
                 return NotFound("invalid Id");
