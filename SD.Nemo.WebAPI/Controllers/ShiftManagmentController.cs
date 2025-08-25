@@ -169,6 +169,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _shift_BL.ShiftChangeList(EmployeeID);
         }
 
+        [HttpGet("ShiftChangesManagerList")]
+        public List<ShiftChangeAndSwapResponseDto> ShiftChangesManagerList(Guid EmployeeID)
+        {
+            return _shift_BL.ShiftChangesManagerList(EmployeeID);
+        }
+
         [HttpGet("ShiftChangeById")]
 
         public async Task<ActionResult<ShiftChangeAndSwapResponseDto>> ShiftChangeById(Guid ShiftChangeAndSwapId)

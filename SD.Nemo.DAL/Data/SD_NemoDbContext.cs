@@ -189,6 +189,10 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<BranchOvertimeSetting> BranchOvertimeSettings { get; set; }
         public DbSet<EmployeeAttendanceSetup> EmployeeAttendanceSetups { get; set; }
+        public DbSet<OvertimeDailyDetail> OvertimeDailyDetails { get; set; }
+        public DbSet<OverTimeMonthlyDetail> OverTimeMonthlyDetails { get; set; }
+
+
 
 
 
@@ -434,6 +438,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ShiftChangeAndSwap>().ToTable("ShiftChangeAndSwaps", __currentSchema);
             builder.Entity<BranchOvertimeSetting>().ToTable("BranchOvertimeSettings", __currentSchema);
             builder.Entity<EmployeeAttendanceSetup>().ToTable("EmployeeAttendanceSetups", __currentSchema);
+            builder.Entity<OvertimeDailyDetail>().ToTable("OvertimeDailyDetails", __currentSchema);
+            builder.Entity<OverTimeMonthlyDetail>().ToTable("OverTimeMonthlyDetails", __currentSchema);
 
 
 
