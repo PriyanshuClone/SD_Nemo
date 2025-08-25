@@ -692,24 +692,35 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             Log.Information("Entering CreateMultipleEmployeeCtc in Controller with Request: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
 
-            if (obj_EmployeeCtcCommanDtos == null || !ModelState.IsValid)
-                return BadRequest();
+            if (obj_EmployeeCtcCommanDtos == null || obj_EmployeeCtcCommanDtos.Count == 0)
+            {
+                return BadRequest(new EmployeeCtcResponseDto
+                {
+                    IsSuccessfulEmployeeCtc = false,
+                    Errors = new List<string> { "No Employee CTC data provided." }
+                });
+            }
 
-       
-
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new EmployeeCtcResponseDto
+                {
+                    IsSuccessfulEmployeeCtc = false,
+                    Errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList()
+                });
+            }
 
             var result = await _PayRoll_BL.CreateMultipleEmployeeCtc(obj_EmployeeCtcCommanDtos);
 
             if (!result.IsSuccessfulEmployeeCtc)
             {
                 Log.Error("Failed to create multiple Employee CTC records. Errors: {@Errors}", result.Errors);
-                return BadRequest(new EmployeeCtcResponseDto { Errors = result.Errors });
+                return BadRequest(result); // return full response with errors
             }
 
             Log.Information("Successfully created multiple Employee CTC records.");
-            return StatusCode(200);
+            return Ok(result); // return structured response instead of plain 200
         }
-
 
 
 

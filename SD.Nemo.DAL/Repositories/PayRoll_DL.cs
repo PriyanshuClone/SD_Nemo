@@ -845,8 +845,10 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeCtc>> CreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
         {
             Log.Information("Entering CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
-            await _SD_NemoDbContext.AddRangeAsync(employeeCtcs); 
+
+            await _SD_NemoDbContext.EmployeeCtcs.AddRangeAsync(employeeCtcs);
             await _SD_NemoDbContext.SaveChangesAsync();
+
             Log.Information("Exiting CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
             return employeeCtcs;
         }
@@ -855,16 +857,18 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
         public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
-            foreach (var Data in employeeCtcDetails)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+            Log.Information("Entering CreateEmployeeCtcDetailComman in DL with data: {@EmployeeCtcDetails}", employeeCtcDetails);
 
+            await _SD_NemoDbContext.EmployeeCtcDetails.AddRangeAsync(employeeCtcDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            Log.Information("Exiting CreateEmployeeCtcDetailComman in DL with data: {@EmployeeCtcDetails}", employeeCtcDetails);
             return employeeCtcDetails;
         }
+
 
         public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
         {

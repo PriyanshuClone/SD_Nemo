@@ -1143,9 +1143,18 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
         {
-            _logger.LogInformation("Entering CreateMultipleEmployeeCtc in Business Layer with data: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
+            _logger.LogInformation("Entering CreateMultipleEmployeeCtc in BL with data: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
 
-            // 1. Map EmployeeCtc objects from input DTOs
+            if (obj_EmployeeCtcCommanDtos == null || obj_EmployeeCtcCommanDtos.Count == 0)
+            {
+                return new EmployeeCtcResponseDto
+                {
+                    IsSuccessfulEmployeeCtc = false,
+                    Errors = new List<string> { "No CTC records provided" }
+                };
+            }
+
+            // 1. Map EmployeeCtc objects
             var employeeCtcs = _mapper.Map<List<EmployeeCtc>>(obj_EmployeeCtcCommanDtos.Select(dto => dto.employeeCtcRequestDto));
 
             foreach (var employeeCtc in employeeCtcs)
@@ -1156,42 +1165,43 @@ namespace SD.Nemo.BAL.Service
                     employeeCtc.ModifiedBy = "System";
                 }
 
-                // 2. Check for existing CTC records for this employee
+                // 2. Inactivate existing active CTC (if any)
                 var existingCtcId = await _PayRoll_DL.EmployeeCTCExist(employeeCtc.EmployeeId);
                 if (existingCtcId.HasValue)
                 {
-                    // ✅ Mark it inactive
                     await _PayRoll_DL.InactiveCurrentCTC(existingCtcId.Value);
                 }
             }
 
-            // 4. Map CTC Details
-            var employeeCtcDetailsList = _mapper.Map<List<EmployeeCtcDetail>>(
-                obj_EmployeeCtcCommanDtos.SelectMany(dto => dto.employeeCtcDetailRequestDtos)
-            );
-
-            // 5. Insert new CTC records
+            // 3. Insert new CTC records
             var resultEmployeeCtcs = await _PayRoll_DL.CreateMultipleEmployeeCtc(employeeCtcs);
 
-            // 6. Set EmployeeCtcId for related details before inserting
-            foreach (var employeeCtc in resultEmployeeCtcs)
+            // 4. Map CTC Details & link with parent EmployeeCtcId
+            var employeeCtcDetailsList = new List<EmployeeCtcDetail>();
+            for (int i = 0; i < obj_EmployeeCtcCommanDtos.Count; i++)
             {
-                foreach (var detail in employeeCtcDetailsList.Where(d => d.EmployeeCtcId == employeeCtc.EmployeeCtcId))
+                var dto = obj_EmployeeCtcCommanDtos[i];
+                var employeeCtc = resultEmployeeCtcs[i]; // match order of mapping
+
+                foreach (var detailDto in dto.employeeCtcDetailRequestDtos)
                 {
-                    detail.EmployeeCtcId = employeeCtc.EmployeeCtcId;
+                    var detail = _mapper.Map<EmployeeCtcDetail>(detailDto);
+                    detail.EmployeeCtcId = employeeCtc.EmployeeCtcId; // ✅ link parent
+                    employeeCtcDetailsList.Add(detail);
                 }
             }
 
-            // 7. Insert CTC detail records
+            // 5. Insert CTC detail records in bulk
             var resultEmployeeCtcDetails = await _PayRoll_DL.CreateEmployeeCtcDetailComman(employeeCtcDetailsList);
 
-            // 8. Final response
+            // 6. Build response
             var employeeCtcResponseDto = new EmployeeCtcResponseDto
             {
-                IsSuccessfulEmployeeCtc = resultEmployeeCtcs.Count > 0 && resultEmployeeCtcDetails != null
+                IsSuccessfulEmployeeCtc = resultEmployeeCtcs.Count > 0 && resultEmployeeCtcDetails.Count > 0,
+                Errors = new List<string>()
             };
 
-            _logger.LogInformation("Exiting CreateMultipleEmployeeCtc in Business Layer with response: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
+            _logger.LogInformation("Exiting CreateMultipleEmployeeCtc in BL with response: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
             return employeeCtcResponseDto;
         }
 
