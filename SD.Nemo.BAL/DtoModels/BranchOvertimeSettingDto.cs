@@ -21,14 +21,10 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal OTAnuualyLimit { get; set; }
 
         public string NormalOTRateMultiplierBase { get; set; }
-        public string NormalOTRate { get; set; }
+        public decimal NormalOTRate { get; set; }
         public string HolidayOTRateMultiplierBase { get; set; }
-        public string HolidayOTRate { get; set; }
+        public decimal HolidayOTRate { get; set; }
         public string BookKeeping { get; set; }
-
-        public decimal ThresholdHours { get; set; }
-        public decimal MaxHours { get; set; }
-        public decimal EarlyEntryIncl { get; set; }
         public int Status { get; set; }
 
 
