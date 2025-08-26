@@ -210,7 +210,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
         [AllowAnonymous]
         [HttpPost("VerifyOtpAndChangePassword")]
-        public async Task<IActionResult> VerifyOtpAndChangePassword(string email, string otp, string currentPassword, string newPassword)
+        public async Task<IActionResult> VerifyOtpAndChangePassword([FromBody] string email, string otp, string currentPassword, string newPassword)
         {
             if (!_otpService.VerifyOtp(email, otp))
                 return BadRequest("Invalid or expired OTP.");
