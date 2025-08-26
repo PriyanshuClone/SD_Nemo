@@ -1201,6 +1201,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", employeeid });
         }
 
+        [AllowAnonymous]
+        [HttpGet("Getprevioudemployeedetail")]
+        public async Task<IActionResult> Getprevioudemployeedetail( Guid employeeId)
+        {
+            var pendingBatches = await _attendenceSource_BL.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
+            return Ok(pendingBatches);
+        }
+
+
+
 
         //medical
         [AllowAnonymous]
@@ -1217,7 +1227,13 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
-
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeMedicalDetailsById")]
+        public async Task<IActionResult> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
+        {
+            var pendingBatches = await _attendenceSource_BL.GetEmployeeMedicalDetailsByIdAsync(employeeId);
+            return Ok(pendingBatches);
+        }
 
 
 
@@ -1233,6 +1249,14 @@ namespace SD.Nemo.WebAPI.Controllers
             var batchId = await _attendenceSource_BL.SaveEmployeeDecelarationTempAsync(aggrementDetail, submittedBy);
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetDeclarationAndAgreementById")]
+        public async Task<IActionResult> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
+        {
+            var pendingBatches = await _attendenceSource_BL.GetDeclarationAndAgreementByIdAsync(employeeId);
+            return Ok(pendingBatches);
         }
 
 
