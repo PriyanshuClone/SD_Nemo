@@ -93,5 +93,26 @@ namespace SD.Nemo.BAL.Service
                 to: new Twilio.Types.PhoneNumber($"whatsapp:{phone}")
             );
         }
+
+        public async Task SendEmailLinkAsync(string email, string firstName, string link)
+        {
+            var smtpSection = _config.GetSection("Smtp");
+            using var smtp = new SmtpClient(smtpSection["Host"], int.Parse(smtpSection["Port"]))
+            {
+                Credentials = new NetworkCredential(smtpSection["Username"], smtpSection["Password"]),
+                EnableSsl = true
+            };
+
+            var mail = new MailMessage(smtpSection["FromEmail"], email)
+            {
+                Subject = "Account Verification",
+                Body = $"Hello {firstName},\n\nPlease click the link below to verify your account:\n{link}\n\nThis link will expire in 24 hours."
+            };
+
+            await smtp.SendMailAsync(mail);
+        }
+
     }
+
+
 }
