@@ -521,5 +521,48 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        //OverTimeMonthlyDetail..................x.....................................x............................................x............................................x
+
+
+        public async Task<OverTimeMonthlyDetail> CreateOvertimeMonthlyDetail(OverTimeMonthlyDetail shift)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(shift);
+            _SD_NemoDbContext.SaveChanges();
+            return shift;
+        }
+
+        public List<OverTimeMonthlyDetail> OvertimeMonthlyList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.OverTimeMonthlyDetails.ToList();
+        }
+
+        public async Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.OverTimeMonthlyDetails.FindAsync(OverTimeMonthlyDetailID);
+
+            return shiftMaster;
+
+        }
+
+        public async Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetail shift)
+        {
+            _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return shift;
+        }
+
+        public async Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID)
+        {
+            var shift = await _SD_NemoDbContext.OverTimeMonthlyDetails.FirstOrDefaultAsync(x => x.OverTimeMonthlyDetailID == OverTimeMonthlyDetailID);
+            var result = _SD_NemoDbContext.OverTimeMonthlyDetails.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
     }
 }

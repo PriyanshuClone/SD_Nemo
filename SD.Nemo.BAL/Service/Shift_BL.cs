@@ -389,5 +389,71 @@ namespace SD.Nemo.BAL.Service
 
 
 
+
+
+
+
+        //OverTimeMonthlyDetail.................x.....................................x.................................x.....................................x.........................x
+
+
+        public async Task<ShiftResponseDto> CreateOvertimeMonthlyDetail(OverTimeMonthlyDetailDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<OverTimeMonthlyDetail>(obj_ShiftDto);
+            var result = await _Shift_DL.CreateOvertimeMonthlyDetail(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+
+        public List<OverTimeMonthlyDetailDto> OvertimeMonthlyList()
+        {
+            List<OverTimeMonthlyDetail> shiftfromdb = _Shift_DL.OvertimeMonthlyList();
+            List<OverTimeMonthlyDetailDto> shiftDtos = _mapper.Map<List<OverTimeMonthlyDetailDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<OverTimeMonthlyDetailDto> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID)
+        {
+            var shiftfromdb = await _Shift_DL.OvertimeMonthlyDetailListById(OverTimeMonthlyDetailID);
+            OverTimeMonthlyDetailDto shiftDtos = _mapper.Map<OverTimeMonthlyDetailDto>(shiftfromdb);
+            return shiftDtos;
+        }
+
+
+
+        public async Task<ShiftResponseDto> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetailDto shiftDto)
+        {
+            OverTimeMonthlyDetail branchOvertimeSetting = _mapper.Map<OverTimeMonthlyDetail>(shiftDto);
+
+            var result = await _Shift_DL.OvertimeMonthlyDetailUpdate(branchOvertimeSetting);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteOvertimeMonthlyDetail(OverTimeMonthlyDetailID);
+            return shiftToDelet != null;
+        }
+
+
+
+
     }
 }
