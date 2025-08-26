@@ -1310,6 +1310,23 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeRecordsbyid")]
+        public async Task<IActionResult> GetEmployeeRecordsAsync(string status, Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeRecordsAsync(status , employeeId);
+            return Ok(result);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("RegisterByHrBulkmail")]
+        public async Task<IActionResult> RegisterByHrBulkmail([FromBody] List<HrRegisterEmployeeDto> models)
+        {
+            var result = await _attendenceSource_BL.RegisterByHrBulkAsync(models);
+            return Ok(new { message = "Employees registered successfully.", data = result });
+        }
     }
 
 }
