@@ -20,7 +20,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpPost("CreateEmployeeCommon")]
-        public async Task<IActionResult> CreateEmployeeCommon([FromBody] EmployeeCommonDto obj_EmployeeCommonDto)
+        public async Task<IActionResult> CreateEmployeeCommon([FromBody] EmployeeUploadDto obj_EmployeeCommonDto)
         {
             if (obj_EmployeeCommonDto == null || !ModelState.IsValid)
                 return BadRequest();

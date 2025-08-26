@@ -37,7 +37,7 @@ namespace SD.Nemo.BAL.Service
            
         }
 
-        public async Task<EmployeeCommonResponse> CreateEmployeeCommon(EmployeeCommonDto obj_EmployeeCommonDto)
+        public async Task<EmployeeCommonResponse> CreateEmployeeCommon(EmployeeUploadDto obj_EmployeeCommonDto)
         {
             var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
             var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);

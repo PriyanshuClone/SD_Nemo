@@ -845,8 +845,10 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeCtc>> CreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
         {
             Log.Information("Entering CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
-            await _SD_NemoDbContext.AddRangeAsync(employeeCtcs); 
+
+            await _SD_NemoDbContext.EmployeeCtcs.AddRangeAsync(employeeCtcs);
             await _SD_NemoDbContext.SaveChangesAsync();
+
             Log.Information("Exiting CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
             return employeeCtcs;
         }
@@ -855,16 +857,18 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
         public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
-            foreach (var Data in employeeCtcDetails)
-            {
-                var result = await _SD_NemoDbContext.AddAsync(Data);
-                _SD_NemoDbContext.SaveChanges();
-            }
+            Log.Information("Entering CreateEmployeeCtcDetailComman in DL with data: {@EmployeeCtcDetails}", employeeCtcDetails);
 
+            await _SD_NemoDbContext.EmployeeCtcDetails.AddRangeAsync(employeeCtcDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            Log.Information("Exiting CreateEmployeeCtcDetailComman in DL with data: {@EmployeeCtcDetails}", employeeCtcDetails);
             return employeeCtcDetails;
         }
+
 
         public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
         {
@@ -886,9 +890,9 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-       
+
         // EmployeeCtcDetail
-        
+
 
         //public List<EmployeeCtc> EmployeeCtcCommanList()
         //{
@@ -899,84 +903,93 @@ namespace SD.Nemo.DAL.Repositories
         //       .ToList();
         //}
 
-
         public async Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {
-            return await _SD_NemoDbContext.EmployeeCtcs
+            var query = _SD_NemoDbContext.EmployeeCtcs
                 .AsNoTracking()
-                     .Where(ctc => companyBranchId == null
-                   || companyBranchId == Guid.Empty
-                   || ctc.EmployeeBasicDetail.CompanyBranchId == companyBranchId).Select(ctc => new EmployeeCtc
+                .Include(ctc => ctc.EmployeeBasicDetail)
+                .Include(ctc => ctc.PayHeadTemplate)
+                .Include(ctc => ctc.EmployeeCtcDetails)
+                    .ThenInclude(detail => detail.PayHead)
+                        .ThenInclude(ph => ph.PayHeadGroup)
+                .AsQueryable();
+
+            // ✅ Apply filter before projection
+            if (companyBranchId != null && companyBranchId != Guid.Empty)
+            {
+                query = query.Where(ctc => ctc.EmployeeBasicDetail.CompanyBranchId == companyBranchId);
+            }
+
+            // ✅ Select only required columns
+            var result = await query.Select(ctc => new EmployeeCtc
+            {
+                EmployeeCtcId = ctc.EmployeeCtcId,
+                CtcAmount = ctc.CtcAmount,
+                MonthlyCtcAmount = ctc.MonthlyCtcAmount,
+                EffectiveDate = ctc.EffectiveDate,
+                Status = ctc.Status,
+
+                EmployeeBasicDetail = new EmployeeBasicDetail
                 {
-                    EmployeeCtcId = ctc.EmployeeCtcId, // From EmployeeCtc table
-                    CtcAmount = ctc.CtcAmount, 
-                    MonthlyCtcAmount = ctc.MonthlyCtcAmount,// Example column
-                    EffectiveDate = ctc.EffectiveDate, // Example column
-                    Status = ctc.Status,
+                    EmployeeId = ctc.EmployeeBasicDetail.EmployeeId,
+                    EmployeeFirstName = ctc.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeMiddleName = ctc.EmployeeBasicDetail.EmployeeMiddleName,
+                    EmployeeLastName = ctc.EmployeeBasicDetail.EmployeeLastName,
+                    EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode,
+                    Status = ctc.EmployeeBasicDetail.Status
+                },
 
-                    // From EmployeeBasicDetail
-                    EmployeeBasicDetail = new EmployeeBasicDetail
-                    {
-                        EmployeeId = ctc.EmployeeBasicDetail.EmployeeId,
-                        EmployeeFirstName = ctc.EmployeeBasicDetail.EmployeeFirstName,
-                        EmployeeMiddleName = ctc.EmployeeBasicDetail.EmployeeMiddleName,
-                        EmployeeLastName = ctc.EmployeeBasicDetail.EmployeeLastName,
-                        EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode, // Example column
-                        Status = ctc.EmployeeBasicDetail.Status,
-                    },
+                PayHeadTemplate = new PayHeadTemplate
+                {
+                    PayHeadTemplateId = ctc.PayHeadTemplate.PayHeadTemplateId,
+                    SerialNumber = ctc.PayHeadTemplate.SerialNumber,
+                    PayHeadTemplateName = ctc.PayHeadTemplate.PayHeadTemplateName,
+                    Status = ctc.PayHeadTemplate.Status
+                },
 
-                    // From PayHeadTemplate
-                    PayHeadTemplate = new PayHeadTemplate
-                    {
-                        PayHeadTemplateId = ctc.PayHeadTemplate.PayHeadTemplateId,
-                        SerialNumber = ctc.PayHeadTemplate.SerialNumber,
-                        PayHeadTemplateName = ctc.PayHeadTemplate.PayHeadTemplateName,
-                        Status = ctc.PayHeadTemplate.Status,
-                    },
+                // ✅ Don’t call ToList() inside projection, let EF handle it
+                EmployeeCtcDetails = ctc.EmployeeCtcDetails.Select(detail => new EmployeeCtcDetail
+                {
+                    EmployeeCtcDetailId = detail.EmployeeCtcDetailId,
+                    EmployeeCtcId = detail.EmployeeCtcId,
+                    Value = detail.Value,
+                    Status = detail.Status,
 
-                    // From EmployeeCtcDetails -> PayHead -> PayHeadGroup
-                    EmployeeCtcDetails = ctc.EmployeeCtcDetails.Select(detail => new EmployeeCtcDetail
+                    PayHead = new PayHead
                     {
-                        EmployeeCtcDetailId = detail.EmployeeCtcDetailId,
-                        EmployeeCtcId = detail.EmployeeCtcId,
-                        Value = detail.Value, // Example column
-                        Status = detail.Status,
-                        PayHead = new PayHead
+                        PayHeadId = detail.PayHead.PayHeadId,
+                        SerialNumber = detail.PayHead.SerialNumber,
+                        PayHeadName = detail.PayHead.PayHeadName,
+                        PayHeadDisplayName = detail.PayHead.PayHeadDisplayName,
+                        PayHeadFrequency = detail.PayHead.PayHeadFrequency,
+                        PayHeadType = detail.PayHead.PayHeadType,
+                        EligibilityMaxSalaryLimit = detail.PayHead.EligibilityMaxSalaryLimit,
+                        EligibilityMinSalaryLimit = detail.PayHead.EligibilityMinSalaryLimit,
+                        MinSalaryAmt = detail.PayHead.MinSalaryAmt,
+                        MaxSalaryAmt = detail.PayHead.MaxSalaryAmt,
+                        PayHeadMaxAmount = detail.PayHead.PayHeadMaxAmount,
+                        IsIncludeInCTC = detail.PayHead.IsIncludeInCTC,
+                        IsOverrideAtCompanyLevel = detail.PayHead.IsOverrideAtCompanyLevel,
+                        PayHeadMaxSalaryAmountAsPerCompany = detail.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
+                        IsOverrideAtEmployeeLevel = detail.PayHead.IsOverrideAtEmployeeLevel,
+                        PayHeadMaxSalaryAmountEmployee = detail.PayHead.PayHeadMaxSalaryAmountEmployee,
+                        Status = detail.PayHead.Status,
+
+                        PayHeadGroup = new PayHeadGroup
                         {
-                            PayHeadId = detail.PayHead.PayHeadId,
-                            SerialNumber = detail.PayHead.SerialNumber,
-                            PayHeadName = detail.PayHead.PayHeadName,
-                            PayHeadDisplayName = detail.PayHead.PayHeadDisplayName,
-                            PayHeadFrequency = detail.PayHead.PayHeadFrequency,
-                            PayHeadType = detail.PayHead.PayHeadType,
-                            EligibilityMaxSalaryLimit = detail.PayHead.EligibilityMaxSalaryLimit,
-                            EligibilityMinSalaryLimit = detail.PayHead.EligibilityMinSalaryLimit,
-                            MinSalaryAmt = detail.PayHead.MinSalaryAmt,
-                            MaxSalaryAmt = detail.PayHead.MaxSalaryAmt,
-                            PayHeadMaxAmount = detail.PayHead.PayHeadMaxAmount,
-                            IsIncludeInCTC = detail.PayHead.IsIncludeInCTC,
-                            IsOverrideAtCompanyLevel = detail.PayHead.IsOverrideAtCompanyLevel,
-                            PayHeadMaxSalaryAmountAsPerCompany = detail.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
-                            IsOverrideAtEmployeeLevel = detail.PayHead.IsOverrideAtEmployeeLevel,
-                            PayHeadMaxSalaryAmountEmployee = detail.PayHead.PayHeadMaxSalaryAmountEmployee,
-                            Status = detail.PayHead.Status,
-
-                            PayHeadGroup = new PayHeadGroup
-                            {
-                                PayHeadGroupId = detail.PayHead.PayHeadGroup.PayHeadGroupId,
-                                SerialNumber = detail.PayHead.PayHeadGroup.SerialNumber,
-                                PayHeadGroupName = detail.PayHead.PayHeadGroup.PayHeadGroupName,
-                                RoundedOff = detail.PayHead.PayHeadGroup.RoundedOff,
-                                EffectiveDate = detail.PayHead.PayHeadGroup.EffectiveDate,
-                                Status = detail.PayHead.PayHeadGroup.Status,
-                            }
+                            PayHeadGroupId = detail.PayHead.PayHeadGroup.PayHeadGroupId,
+                            SerialNumber = detail.PayHead.PayHeadGroup.SerialNumber,
+                            PayHeadGroupName = detail.PayHead.PayHeadGroup.PayHeadGroupName,
+                            RoundedOff = detail.PayHead.PayHeadGroup.RoundedOff,
+                            EffectiveDate = detail.PayHead.PayHeadGroup.EffectiveDate,
+                            Status = detail.PayHead.PayHeadGroup.Status
                         }
-                    }).ToList()
-                })
-                .ToListAsync();
+                    }
+                }).ToList()
+            }).ToListAsync();
+
+            return result;
         }
-
-
 
 
 

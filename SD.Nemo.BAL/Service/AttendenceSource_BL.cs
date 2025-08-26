@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -27,12 +29,12 @@ namespace SD.Nemo.BAL.Service
 
         private readonly IAttendenceSource_DL _attendence;
         private readonly IMapper _mapper;
-
-        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper)
+        private readonly IOtpService_BL _otpService;
+        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService)
         {
             _attendence = attendence;
             _mapper = mapper;
-
+            _otpService = otpService;
         }
 
 
@@ -1279,8 +1281,6 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
-
-
         public async Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year)
         {
             var teamMemberIds = await _attendence.GetTeamMemberIdsAsync(managerId);
@@ -1342,13 +1342,18 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
-       public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
+        public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
         {
             var data = await _attendence.RegisterByHrBulk(models);
             return data;
         }
 
+        public async Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync()
+        {
+           var data = await _attendence.GetEmployeesAsync();
+            return data;
 
+        }
 
         public async Task<Guid> SaveBasicDetailAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
         {
@@ -1357,8 +1362,6 @@ namespace SD.Nemo.BAL.Service
 
             return await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
         }
-
-
 
         public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy)
         {
@@ -1369,7 +1372,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
+        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
+            return data;
+        }
 
         public async Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
@@ -1379,14 +1386,15 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
         }
 
-     
-        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        public async  Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
-            var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
+            var data = await _attendence.GetEmployeebankDetailsByIdAsync(employeeId);
             return data;
         }
+     
 
 
+        //Education detail--
        public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
         {
             var data = await _attendence.SaveeducationDetailTempAsync(educationDetailDto, submittedBy);
@@ -1394,15 +1402,37 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-         public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
+        public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeeducationDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeEducationDetailsByIdAsync(employeeId);
+            return data;
+        }
+
+
+        public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
          {
             var data = await _attendence.SaveStatutoriesTempAsync(StatutoriesDto , submittedBy);
             return data;
          }
 
+
+        public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeStatutoriesByIdAsync(employeeId);
+            return data;
+        }
+
+        //familydetail--
+
        public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
             var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
+            return data;
+        }
+
+        public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeFamilyDetailsByIdAsync(employeeId);
             return data;
         }
 
@@ -1412,6 +1442,21 @@ namespace SD.Nemo.BAL.Service
             var data = await _attendence.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
                 return data;
         }
+
+
+        public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
+        {
+            var data = await _attendence.SaveEmployeeMedicalDetailsTempAsync(previousDto, submittedBy);
+            return data;
+        }
+
+
+      public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
+        {
+            var data = await _attendence.SaveEmployeeDecelarationTempAsync(Dto , submittedBy);
+            return data;
+        }
+
 
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
@@ -1427,13 +1472,99 @@ namespace SD.Nemo.BAL.Service
 
 
 
-       
+        //pending
+        public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
+        {
+            var data = await _attendence.GetPendingBatchesAsync();
+            return data;
+        }
+
+
+
+        //approved
+        public async Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync()
+        {
+            var data = await _attendence.GetApprovedBatchesAsync();
+            return data;
+        }
+
+    
+
+
+
+      public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
+        {
+            var data = await _attendence.GetDashboardSummaryDistinctAsync();
+            return data;    
+
+        }
+
+
+       public async Task<List<object>> GetEmployeesByStatusAsync(string status)
+        {
+            var data = await _attendence.GetEmployeesByStatusAsync(status);
+            return data;
+        }
+
+        public async Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeRecordsAsync(status, employeeId);
+            return data;
+        }
+
+
+
+        public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulkAsync(List<HrRegisterEmployeeDto> models)
+        {
+            if (models == null || !models.Any())
+                throw new ArgumentException("Employee list is empty.");
+
+            var emails = models.Select(m => m.Email.ToLower()).ToList();
+            var existingUsers = await _attendence.GetExistingEmailsAsync(emails);
+
+            var newEmployeesList = models
+                .Where(m => !existingUsers.Contains(m.Email.ToLower()))
+                .Select(m =>
+                {
+                    var employee = new Employee
+                    {
+                        FirstName = m.FirstName,
+                        Email = m.Email,
+                        PhoneNumber = m.PhoneNumber,
+                        TenantSchema = "default"
+                    };
+
+                    var passwordHasher = new PasswordHasher<Employee>();
+                    employee.PasswordHash = passwordHasher.HashPassword(employee, m.Password ?? "Nemo@123");
+
+                    return employee;
+                }).ToList();
+
+            if (newEmployeesList.Any())
+            {
+                await _attendence.BulkInsertEmployeesAsync(newEmployeesList);
+
+                foreach (var emp in newEmployeesList)
+                {
+                    string verificationLink = $"https://yourfrontend.com/verify?email={emp.Email}";
+                    await _otpService.SendEmailLinkAsync(emp.Email, emp.FirstName, verificationLink);
+                }
+            }
+
+            return newEmployeesList.Select(e => new HrRegisterEmployeeDto
+            {
+                FirstName = e.FirstName,
+                Email = e.Email,
+                PhoneNumber = e.PhoneNumber
+            }).ToList();
+        }
+
+
 
 
     }
 
 }
-
 
 
 

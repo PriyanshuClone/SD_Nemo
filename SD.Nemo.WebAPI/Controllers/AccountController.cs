@@ -22,12 +22,14 @@ namespace SD.Nemo.WebAPI.Controllers
         private readonly IAccountService_BL _accountService_BL;
         private readonly ILogger<AccountController> _logger;
         private readonly JwtOptions _jwtOptions;
+        private readonly IOtpService_BL _otpService;
 
-        public AccountController(IAccountService_BL accountService_BL, ILogger<AccountController> logger, IOptions<JwtOptions> jwtOptions)
+        public AccountController(IAccountService_BL accountService_BL, ILogger<AccountController> logger, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService)
         {
             _accountService_BL = accountService_BL;
             _logger = logger;
             _jwtOptions = jwtOptions.Value;
+            _otpService = otpService;
         }
         //this is Updated code of registration
 
@@ -197,8 +199,31 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-       
-   
+
+
+        [AllowAnonymous]
+        [HttpPost("SendOtp")]
+        public async Task<IActionResult> SendOtp([FromQuery] string email, [FromQuery] string method = "email")
+        {
+            await _otpService.SendOtpAsync(email, method);
+            return Ok(new { message = "OTP sent via email" });
+        }
+        [AllowAnonymous]
+        [HttpPost("VerifyOtpAndChangePassword")]
+        public async Task<IActionResult> VerifyOtpAndChangePassword(string email, string otp, string currentPassword, string newPassword)
+        {
+            if (!_otpService.VerifyOtp(email, otp))
+                return BadRequest("Invalid or expired OTP.");
+
+            var result = await _accountService_BL.ChangePasswordAsync(email, currentPassword, newPassword);
+            if (result.Succeeded)
+                return Ok("Password changed successfully.");
+
+            return BadRequest(result.Errors);
+        }
+
+
+
 
 
 

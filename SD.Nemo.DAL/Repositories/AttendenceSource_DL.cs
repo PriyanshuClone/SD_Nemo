@@ -1,7 +1,9 @@
 ﻿using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json.Linq;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -1098,6 +1100,21 @@ namespace SD.Nemo.DAL.Repositories
             return model;
         }
 
+        public async Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync()
+        {
+            var employees = await _context.Employees
+                .Select(e => new HrRegisterEmployeeDto
+                {
+                    FirstName = e.FirstName,
+                    Email = e.Email,
+                    PhoneNumber = e.PhoneNumber,
+                    Password = null 
+                })
+                .ToListAsync();
+
+            return employees;
+        }
+
 
         public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulk(List<HrRegisterEmployeeDto> models)
         {
@@ -1143,6 +1160,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //personaldetails
         public async Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
         {
             if (basicDetailDto == null)
@@ -1163,7 +1181,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
-
 
         public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto employeeDetailDto, string submittedBy)
         {
@@ -1210,7 +1227,7 @@ namespace SD.Nemo.DAL.Repositories
             return employeeDetails;
         }
 
-
+        ///education--
         public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
         {
             if (educationDetailDto == null)
@@ -1230,6 +1247,78 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
 
             return temp.TempBatchId;
+        }
+        public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeEducationDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeEducationDetailsDto> employeeDetails = new List<EmployeeEducationDetailsDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeEducationDetailsDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidEducationDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("Educationdetail", out var eduElement))
+                            {
+                                var detail = eduElement.Deserialize<EmployeeEducationDetailsDto>();
+                                if (detail != null && IsValidEducationDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeEducationDetailsDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidEducationDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+        private bool IsValidEducationDetail(EmployeeEducationDetailsDto detail)
+        {
+            return !string.IsNullOrEmpty(detail.EmployeeQualification)
+                   || detail.EmployeeYearOfPassing.HasValue
+                   || !string.IsNullOrEmpty(detail.EmployeeBoardOrUniversity)
+                   || detail.EmployeePercentageSecured.HasValue
+                   || detail.EmployeeCgpasecured.HasValue
+                   || !string.IsNullOrEmpty(detail.EmployeeCertificateImage)
+                   || !string.IsNullOrEmpty(detail.EmployeeMarksheetImage);
         }
 
         //save
@@ -1253,8 +1342,81 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
-   
-       public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
+        public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeBankDetaelDto> employeeDetails = new List<EmployeeBankDetaelDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeBankDetaelDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidBankDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("Bankdetail", out var bankElement))
+                            {
+                                var detail = bankElement.Deserialize<EmployeeBankDetaelDto>();
+                                if (detail != null && IsValidBankDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeBankDetaelDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidBankDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+        private bool IsValidBankDetail(EmployeeBankDetaelDto detail)
+        {
+            return !string.IsNullOrEmpty(detail.AccountNumber)
+                   || !string.IsNullOrEmpty(detail.Ifsccode)
+                   || !string.IsNullOrEmpty(detail.AccountHolderName)
+                   || !string.IsNullOrEmpty(detail.BranchName)
+                   || !string.IsNullOrEmpty(detail.AccountType)
+                   || !string.IsNullOrEmpty(detail.Status)
+                   || !string.IsNullOrEmpty(detail.Bank);
+        }
+
+        //statutories
+        public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
         {
             if (StatutoriesDto == null)
                 throw new ArgumentNullException(nameof(StatutoriesDto));
@@ -1274,8 +1436,78 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+        public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
 
+            List<EmployeeStatutoriesIdentityNoDto> employeeDetails = new List<EmployeeStatutoriesIdentityNoDto>();
 
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeStatutoriesIdentityNoDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidStatutoryDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("Statutorydetail", out var statutoryElement))
+                            {
+                                var detail = statutoryElement.Deserialize<EmployeeStatutoriesIdentityNoDto>();
+                                if (detail != null && IsValidStatutoryDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeStatutoriesIdentityNoDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidStatutoryDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+        private bool IsValidStatutoryDetail(EmployeeStatutoriesIdentityNoDto detail)
+        {
+            return !string.IsNullOrEmpty(detail.EmployeePanno)
+                   || !string.IsNullOrEmpty(detail.TDSRegime)
+                   || !string.IsNullOrEmpty(detail.EmployeePfno)
+                   || !string.IsNullOrEmpty(detail.EmployeeUanno)
+                   || !string.IsNullOrEmpty(detail.EmployeeEsino);
+        }
+
+        //familydetail--
         public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
             if (familyDto == null)
@@ -1296,8 +1528,77 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+        public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeFamilyDetailsDto> employeeDetails = new List<EmployeeFamilyDetailsDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeFamilyDetailsDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidFamilyDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("Familydetail", out var famElement))
+                            {
+                                var detail = famElement.Deserialize<EmployeeFamilyDetailsDto>();
+                                if (detail != null && IsValidFamilyDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeFamilyDetailsDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidFamilyDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+        private bool IsValidFamilyDetail(EmployeeFamilyDetailsDto detail)
+        {
+            return !string.IsNullOrEmpty(detail.MemberName)
+                   || !string.IsNullOrEmpty(detail.MemberRelation)
+                   || detail.MemberDob.HasValue;
+        }
 
 
+        //previousemployeement--
         public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
         {
             if (previousDto == null)
@@ -1320,7 +1621,53 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //medical
+        public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
+        {
+            if (previousDto == null)
+                throw new ArgumentNullException(nameof(previousDto));
 
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { EmployeeMedicalDetails = previousDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = previousDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+        //Declarationandaggrement
+
+        public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
+        {
+            if (Dto == null)
+                throw new ArgumentNullException(nameof(Dto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { EmployeAggrementDetails = Dto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = Dto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+
+        ///Approvel--
 
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
          {
@@ -1354,7 +1701,7 @@ namespace SD.Nemo.DAL.Repositories
                             existing.EmployeeLastName = basicDto.EmployeeLastName;
                             existing.DateOfJoining = basicDto.DateOfJoining;
                             existing.DateOfExit = basicDto.DateOfExit;
-                            existing.Status = basicDto.Status;
+                            existing.Status = basicDto.Status ;
                             existing.DesignationId = basicDto.DesignationId;
                             existing.DepartmentId = basicDto.DepartmentId;
                             existing.CompanyId = basicDto.CompanyId;
@@ -1712,6 +2059,54 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
+                //employeefamilycontact
+
+                if (doc.RootElement.TryGetProperty("contactfamilydto", out var contactfamilydtoJson))
+                {
+                    var pfDto = JsonSerializer.Deserialize<EmployeeContactDetaalFamilyDto>(contactfamilydtoJson.GetRawText());
+                    if (pfDto != null)
+                    {
+                        var existingBank = await _context.EmployeeFamilyContactDetails
+                            .FirstOrDefaultAsync(b => b.Id == pfDto.Id);
+
+                        if (existingBank != null)
+                        {
+                            existingBank.WorkEmailId = pfDto.WorkEmailId;
+                            existingBank.PersonalEmailId = pfDto.PersonalEmailId;
+                            existingBank.PrimaryMobileNo = pfDto.PrimaryMobileNo;
+                            existingBank.SecondaryMobileNo = pfDto.SecondaryMobileNo;
+                            existingBank.WorkPhoneNo = pfDto.WorkPhoneNo;
+                            existingBank.EmergencyContactNumber = pfDto.EmergencyContactNumber;
+                            existingBank.Remark = pfDto.Remark;
+                            existingBank.Status = pfDto.Status;
+                            existingBank.ModifiedDate = DateTime.Now;
+                            existingBank.ModifiedBy = approvedBy;
+                        }
+
+       
+                        else
+                        {
+                            var bankEntity = new EmployeeContactDetailsFamily
+                            {
+                                Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(),
+                                EmployeeFamilyId = pfDto.EmployeeFamilyId,
+                                WorkEmailId = pfDto.WorkEmailId,
+                                PersonalEmailId = pfDto.PersonalEmailId,
+                                PrimaryMobileNo = pfDto.PrimaryMobileNo,
+                                SecondaryMobileNo = pfDto.SecondaryMobileNo,
+                                WorkPhoneNo = pfDto.WorkPhoneNo,
+                                EmergencyContactNumber = pfDto.EmergencyContactNumber,
+                                Remark = pfDto.Remark,
+                                Status = pfDto.Status,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeeFamilyContactDetails.Add(bankEntity);
+                        }
+                    }
+                }
+
+
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;
                 temp.ApprovedDate = DateTime.Now;
@@ -1795,16 +2190,143 @@ namespace SD.Nemo.DAL.Repositories
             public EmployeeBasicdetaildto BasicDetail { get; set; }
         }
 
+        //Pending
+        public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
+        {
+            return await _context.EmployeeTempBatches
+                                 .Where(x => x.Status == "Pending")
+                                 .ToListAsync();
+        }
+
+        // Approved list
+        public async Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync()
+        {
+            return await _context.EmployeeTempBatches
+                                 .Where(x => x.Status == "Approved")
+                                 .ToListAsync();
+        }
+
+
+
+        public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
+        {
+            var allRecords = await _context.EmployeeTempBatches.ToListAsync();
+
+            var employeeGroups = allRecords
+                .GroupBy(x => x.EmployeeId)
+                .ToList();
+
+            int totalEmployees = employeeGroups.Count;
+            int pending = 0, approved = 0, inProgress = 0;
+
+            foreach (var group in employeeGroups)
+            {
+                var statuses = group.Select(x => x.Status).ToList();
+
+                if (statuses.Contains("Pending"))
+                    pending++;
+                else if (statuses.Contains("InProgress"))
+                    inProgress++;
+                else if (statuses.All(s => s == "Approved"))
+                    approved++;
+            }
+
+            return new DashboardSummaryDto
+            {
+                Pending = pending,
+                InProgress = inProgress,
+                Completed = approved,
+                TotalInvitations = totalEmployees
+            };
+        }
+
+        public async Task<List<object>> GetEmployeesByStatusAsync(string status)
+        {
+            var allRecords = await _context.EmployeeTempBatches
+                .Where(x => x.Status == status)
+                .ToListAsync();
+
+            var employeeGroups = allRecords
+                .GroupBy(x => x.EmployeeId)
+                .ToList();
+
+            var result = employeeGroups.Select(group => new
+            {
+                EmployeeId = group.Key,
+                Records = group.Select(r => new
+                {
+                    r.TempBatchId,
+                    r.EmployeeId,
+                    r.Status,
+                    r.SubmittedBy,
+                    r.SubmittedDate,
+                    r.ApprovedBy,
+                    r.ApprovedDate,
+                    r.SubmittedDataJson
+                }).ToList()
+            }).ToList();
+
+            return result.Cast<object>().ToList();
+        }
+
+
+        public async Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId)
+        {
+            var records = await _context.EmployeeTempBatches
+                .Where(x => x.Status == status && x.EmployeeId == employeeId)
+                .ToListAsync();
+
+            if (!records.Any())
+                return null;
+
+            var result = new
+            {
+                EmployeeId = employeeId,
+                Status = status,
+                Records = records.Select(r => new
+                {
+                    r.TempBatchId,
+                    r.EmployeeId,
+                    r.Status,
+                    r.SubmittedBy,
+                    r.SubmittedDate,
+                    r.ApprovedBy,
+                    r.ApprovedDate,
+                    r.SubmittedDataJson
+
+                }).ToList()
+            };
+
+            return result;
+        }
+
+
+        public async Task<List<string>> GetExistingEmailsAsync(List<string> emails)
+        {
+            return await _context.Employees
+                .Where(u => emails.Contains(u.Email.ToLower()))
+                .Select(u => u.Email.ToLower())
+                .ToListAsync();
+        }
+
+        public async Task BulkInsertEmployeesAsync(List<Employee> employees)
+        {
+            await _context.BulkInsertAsync(employees);
+        }
+
+
 
 
 
 
     }
 
-
-
-
-
 }
+
+
+
+
+
+
 
 

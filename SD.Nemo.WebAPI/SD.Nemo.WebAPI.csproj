@@ -36,6 +36,8 @@
     <PackageReference Include="ServiceStack.Text" Version="8.5.2" />
 
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+
+    <PackageReference Include="Twilio" Version="7.12.1" />
   </ItemGroup>
 
   <ItemGroup>
