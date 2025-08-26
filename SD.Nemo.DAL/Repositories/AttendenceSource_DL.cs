@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-//using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -1160,7 +1160,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         //personaldetails
         public async Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy)
         {
@@ -2208,7 +2207,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-  
 
         public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
         {
@@ -2242,8 +2240,6 @@ namespace SD.Nemo.DAL.Repositories
             };
         }
 
-
-
         public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
             var allRecords = await _context.EmployeeTempBatches
@@ -2272,6 +2268,53 @@ namespace SD.Nemo.DAL.Repositories
 
             return result.Cast<object>().ToList();
         }
+
+
+        public async Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId)
+        {
+            var records = await _context.EmployeeTempBatches
+                .Where(x => x.Status == status && x.EmployeeId == employeeId)
+                .ToListAsync();
+
+            if (!records.Any())
+                return null;
+
+            var result = new
+            {
+                EmployeeId = employeeId,
+                Status = status,
+                Records = records.Select(r => new
+                {
+                    r.TempBatchId,
+                    r.EmployeeId,
+                    r.Status,
+                    r.SubmittedBy,
+                    r.SubmittedDate,
+                    r.ApprovedBy,
+                    r.ApprovedDate,
+                    r.SubmittedDataJson
+
+                }).ToList()
+            };
+
+            return result;
+        }
+
+
+        public async Task<List<string>> GetExistingEmailsAsync(List<string> emails)
+        {
+            return await _context.Employees
+                .Where(u => emails.Contains(u.Email.ToLower()))
+                .Select(u => u.Email.ToLower())
+                .ToListAsync();
+        }
+
+        public async Task BulkInsertEmployeesAsync(List<Employee> employees)
+        {
+            await _context.BulkInsertAsync(employees);
+        }
+
+
 
 
 

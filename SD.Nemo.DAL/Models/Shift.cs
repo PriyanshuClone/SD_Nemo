@@ -25,6 +25,8 @@ namespace SD.Nemo.DAL.Models
         public string MaximumBreakDuration { get; set; }
         public string MaximumNumberOfBreak { get; set; }
         public string AutoClockOut { get; set; }
+        public decimal ThresholdHours { get; set; }
+        public bool EarlyEntryIncl { get; set; }
 
 
     }

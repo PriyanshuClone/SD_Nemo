@@ -3746,19 +3746,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("EarlyEntryIncl")
+                    b.Property<decimal>("HolidayOTRate")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("HolidayOTRate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HolidayOTRateMultiplierBase")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("MaxHours")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -3767,9 +3760,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("NormalOTRate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal>("NormalOTRate")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("NormalOTRateMultiplierBase")
                         .IsRequired()
@@ -3792,9 +3784,6 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("ThresholdHours")
-                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("BranchOvertimeSettingID");
 
@@ -8925,6 +8914,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("EarlyEntryIncl")
+                        .HasColumnType("bit");
+
                     b.Property<string>("EndTime")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -8963,6 +8955,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("StartTimeGracePeriod")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("ThresholdHours")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("WorkDuration")
                         .IsRequired()

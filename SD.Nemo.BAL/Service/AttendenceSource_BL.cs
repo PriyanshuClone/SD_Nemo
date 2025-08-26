@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -28,12 +29,12 @@ namespace SD.Nemo.BAL.Service
 
         private readonly IAttendenceSource_DL _attendence;
         private readonly IMapper _mapper;
-
-        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper)
+        private readonly IOtpService_BL _otpService;
+        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService)
         {
             _attendence = attendence;
             _mapper = mapper;
-
+            _otpService = otpService;
         }
 
 
@@ -1361,6 +1362,7 @@ namespace SD.Nemo.BAL.Service
 
             return await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
         }
+
         public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy)
         {
             if (basicDetailDto == null)
@@ -1498,11 +1500,68 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-     public async Task<List<object>> GetEmployeesByStatusAsync(string status)
+       public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
             var data = await _attendence.GetEmployeesByStatusAsync(status);
             return data;
         }
+
+        public async Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeRecordsAsync(status, employeeId);
+            return data;
+        }
+
+
+
+        public async Task<List<HrRegisterEmployeeDto>> RegisterByHrBulkAsync(List<HrRegisterEmployeeDto> models)
+        {
+            if (models == null || !models.Any())
+                throw new ArgumentException("Employee list is empty.");
+
+            var emails = models.Select(m => m.Email.ToLower()).ToList();
+            var existingUsers = await _attendence.GetExistingEmailsAsync(emails);
+
+            var newEmployeesList = models
+                .Where(m => !existingUsers.Contains(m.Email.ToLower()))
+                .Select(m =>
+                {
+                    var employee = new Employee
+                    {
+                        FirstName = m.FirstName,
+                        Email = m.Email,
+                        PhoneNumber = m.PhoneNumber,
+                        TenantSchema = "default"
+                    };
+
+                    var passwordHasher = new PasswordHasher<Employee>();
+                    employee.PasswordHash = passwordHasher.HashPassword(employee, m.Password ?? "Nemo@123");
+
+                    return employee;
+                }).ToList();
+
+            if (newEmployeesList.Any())
+            {
+                await _attendence.BulkInsertEmployeesAsync(newEmployeesList);
+
+                foreach (var emp in newEmployeesList)
+                {
+                    string verificationLink = $"https://yourfrontend.com/verify?email={emp.Email}";
+                    await _otpService.SendEmailLinkAsync(emp.Email, emp.FirstName, verificationLink);
+                }
+            }
+
+            return newEmployeesList.Select(e => new HrRegisterEmployeeDto
+            {
+                FirstName = e.FirstName,
+                Email = e.Email,
+                PhoneNumber = e.PhoneNumber
+            }).ToList();
+        }
+
+
+
+
     }
 
 }
