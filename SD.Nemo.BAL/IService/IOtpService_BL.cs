@@ -10,6 +10,6 @@ namespace SD.Nemo.BAL.IService
     {
         Task SendOtpAsync(string email, string method);
         bool VerifyOtp(string email, string otp);
-
+        Task SendEmailLinkAsync(string email, string firstName, string link);
     }
 }

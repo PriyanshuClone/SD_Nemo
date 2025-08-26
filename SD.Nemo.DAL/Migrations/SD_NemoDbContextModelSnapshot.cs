@@ -3746,19 +3746,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("EarlyEntryIncl")
+                    b.Property<decimal>("HolidayOTRate")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("HolidayOTRate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HolidayOTRateMultiplierBase")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("MaxHours")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -3767,9 +3760,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("NormalOTRate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal>("NormalOTRate")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("NormalOTRateMultiplierBase")
                         .IsRequired()
@@ -3792,9 +3784,6 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("ThresholdHours")
-                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("BranchOvertimeSettingID");
 
@@ -5712,6 +5701,50 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift master",
+                            MenuName = "Shift-master",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/shift-master",
+                            Remarks = "Testing",
+                            SrNo = 35,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift allocation",
+                            MenuName = "Shift-allocation",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/shift-allocation",
+                            Remarks = "Testing",
+                            SrNo = 35,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift Change Requests",
+                            MenuName = "Shift-Change-Requests",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/shift-change-requests",
+                            Remarks = "Testing",
+                            SrNo = 35,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift Change Approvals",
+                            MenuName = "Shift-Change-Approvals",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/shift-change-approval",
+                            Remarks = "Testing",
+                            SrNo = 35,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("96c848a7-e087-43ec-ad31-a67fa5904bcf"),
                             MenuDisplayName = "Salary",
                             MenuName = "Salary",
@@ -6914,6 +6947,30 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("92288b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92388b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92588b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("59488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
@@ -7889,6 +7946,20 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("BranchOTSettingID")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("TotalOTHoursINnonth")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -8843,6 +8914,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("EarlyEntryIncl")
+                        .HasColumnType("bit");
+
                     b.Property<string>("EndTime")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -8881,6 +8955,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("StartTimeGracePeriod")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("ThresholdHours")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("WorkDuration")
                         .IsRequired()

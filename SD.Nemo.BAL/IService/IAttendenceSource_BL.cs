@@ -182,5 +182,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<object>> GetEmployeesByStatusAsync(string status);
 
+        Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId);
+
+        Task<List<HrRegisterEmployeeDto>> RegisterByHrBulkAsync(List<HrRegisterEmployeeDto> models);
+
     }
 }

@@ -70,6 +70,11 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("d3d6b137-8187-4841-8825-c0536965c55e"),33, "Upload Attendance By Sheet", "Upload Attendance By Sheet", "/employee/addEmployeeAttendanceBysheet", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),34, "View Attendance By Sheet", "View Attendance By Sheet", "/employee/employeeAttendanceBysheet", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),35, "View", "View Attendance By System", "/employee/employeeAttendance", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-master", "Shift master", "/attendance/shift-master", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-allocation", "Shift allocation", "/attendance/shift-allocation", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Change-Requests", "Shift Change Requests", "/attendance/shift-change-requests", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Change-Approvals", "Shift Change Approvals", "/attendance/shift-change-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+
 
            //Salary
            CreateMenu(Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf"),36,"Salary","Salary","/salary", "Testing", 1,null),

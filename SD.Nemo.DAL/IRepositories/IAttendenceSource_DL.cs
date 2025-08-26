@@ -203,6 +203,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 
         Task<List<object>> GetEmployeesByStatusAsync(string status);
+
+        Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId);
+        Task<List<string>> GetExistingEmailsAsync(List<string> emails);
+        Task BulkInsertEmployeesAsync(List<Employee> employees);
+
     }
 
 }
