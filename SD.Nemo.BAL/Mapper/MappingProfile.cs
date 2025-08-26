@@ -806,6 +806,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeArrearDetailDto, EmployeeArrearDetail>()
                 .ForMember(dest => dest.EmployeeArrearDetailId, opt => opt.MapFrom(src => Guid.NewGuid()));
 
+
+            CreateMap<BranchOvertimeSetting, BranchOvertimeSettingDto>();
+            CreateMap<BranchOvertimeSettingDto, BranchOvertimeSetting>();
+
+
         }
     }
 }
