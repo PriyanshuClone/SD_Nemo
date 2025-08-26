@@ -1620,6 +1620,77 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+        public async Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<PfPreviousEmployeeDetailsDto> employeeDetails = new List<PfPreviousEmployeeDetailsDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<PfPreviousEmployeeDetailsDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidPreviousDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("PfPreviousEmployeeDetail", out var pfElement))
+                            {
+                                var detail = pfElement.Deserialize<PfPreviousEmployeeDetailsDto>();
+                                if (detail != null && IsValidPreviousDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<PfPreviousEmployeeDetailsDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidPreviousDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+        private bool IsValidPreviousDetail(PfPreviousEmployeeDetailsDto detail)
+        {
+            return !string.IsNullOrEmpty(detail.CompanyName)
+                   || !string.IsNullOrEmpty(detail.UANnumber)
+                   || detail.DateOfJoining.HasValue
+                   || detail.DateOfExit.HasValue
+                   || detail.TotalWorkingExperience.HasValue;
+        }
+
 
         //medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
@@ -1643,7 +1714,86 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
-        //Declarationandaggrement
+
+        public async Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeMedicalDetailDto> medicalDetails = new List<EmployeeMedicalDetailDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeMedicalDetailDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidMedicalDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        medicalDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("EmployeeMedicalDetail", out var medElement))
+                            {
+                                var detail = medElement.Deserialize<EmployeeMedicalDetailDto>();
+                                if (detail != null && IsValidMedicalDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    medicalDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                // Direct object mapping
+                                var detail = JsonSerializer.Deserialize<EmployeeMedicalDetailDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidMedicalDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    medicalDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return medicalDetails;
+        }
+        private bool IsValidMedicalDetail(EmployeeMedicalDetailDto detail)
+        {
+            return detail != null &&
+                   detail.IsMedicallyFit ||
+                   !string.IsNullOrEmpty(detail.PhysicalDisabilities) ||
+                   !string.IsNullOrEmpty(detail.KnownAllergies) ||
+                   !string.IsNullOrEmpty(detail.CurrentMedications) ||
+                   !string.IsNullOrEmpty(detail.MedicalInsuranceProvider) ||
+                   !string.IsNullOrEmpty(detail.PolicyNumber) ||
+                   !string.IsNullOrEmpty(detail.MedicalFitnessCertificate) ||
+                   !string.IsNullOrEmpty(detail.InsuranceCard);
+        }
+
+
+
+      //Declarationandaggrement
 
         public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
@@ -1664,6 +1814,82 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
 
             return temp.TempBatchId;
+        }
+
+        public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<DeclarationAndAgreementDto> agreements = new List<DeclarationAndAgreementDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<DeclarationAndAgreementDto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidAgreement(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        agreements.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("DeclarationAndAgreement", out var agrElement))
+                            {
+                                var detail = agrElement.Deserialize<DeclarationAndAgreementDto>();
+                                if (detail != null && IsValidAgreement(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    agreements.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<DeclarationAndAgreementDto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidAgreement(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    agreements.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return agreements;
+        }
+
+        private bool IsValidAgreement(DeclarationAndAgreementDto detail)
+        {
+            return detail != null &&
+                   (detail.AcceptTermsAndConditions == true ||
+                    detail.ConsentBackgroundVerification == true ||
+                    detail.MaintainConfidentiality == true ||
+                    detail.AbideByCompanyCodeOfConduct == true ||
+                    detail.AuthorizeSalaryDisclosure == true ||
+                    !string.IsNullOrEmpty(detail.SignedOfferLetter) ||
+                    !string.IsNullOrEmpty(detail.SignedNdaOrConfidentialityAgreement) ||
+                    !string.IsNullOrEmpty(detail.BackgroundVerificationForm));
         }
 
 
@@ -2269,7 +2495,6 @@ namespace SD.Nemo.DAL.Repositories
             return result.Cast<object>().ToList();
         }
 
-
         public async Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId)
         {
             var records = await _context.EmployeeTempBatches
@@ -2293,13 +2518,11 @@ namespace SD.Nemo.DAL.Repositories
                     r.ApprovedBy,
                     r.ApprovedDate,
                     r.SubmittedDataJson
-
                 }).ToList()
             };
 
             return result;
         }
-
 
         public async Task<List<string>> GetExistingEmailsAsync(List<string> emails)
         {
