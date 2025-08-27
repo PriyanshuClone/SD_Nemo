@@ -1548,8 +1548,11 @@ namespace SD.Nemo.BAL.Service
                     {
                         FirstName = m.FirstName,
                         Email = m.Email,
+                        NormalizedEmail = m.Email.ToUpper(),
                         PhoneNumber = m.PhoneNumber,
-                        TenantSchema = "default"
+                        TenantSchema = "default",
+                        UserName = m.Email,
+                        NormalizedUserName = m.Email.ToUpper()
                     };
 
                     var passwordHasher = new PasswordHasher<Employee>();
