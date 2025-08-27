@@ -94,6 +94,38 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
+
+        public async Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId)
+        {
+            var shiftData = await _SD_NemoDbContext.Shifts
+                .Where(s => s.ShiftID == shiftId)
+                .Select(s => new ShiftEmployeeReportDto
+                {
+                    ShiftId = s.ShiftID,
+                    ShiftName = s.ShiftName,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    ShiftStartDays =s.ShiftStartDays,
+                    ShiftEndDays =s.ShiftEndDays,
+                    NoOFEmployeesInShift = s.NoOFEmployeesInShift,
+                    Employees = s.ShiftAllocations
+                        .Select(sa => new EmployeeBasicDetail
+                        {
+                            EmployeeId = sa.EmployeeBasicDetail.EmployeeId,
+                            EmployeeCode = sa.EmployeeBasicDetail.EmployeeCode,
+                            EmployeeFirstName = sa.EmployeeBasicDetail.EmployeeFirstName,
+                            EmployeeLastName = sa.EmployeeBasicDetail.EmployeeLastName,
+                            Department = sa.EmployeeBasicDetail.Department,
+                            Designation = sa.EmployeeBasicDetail.Designation
+                        }).ToList(),
+                    TotalEmployees = s.ShiftAllocations.Count
+                })
+                .FirstOrDefaultAsync();
+
+            return shiftData;
+        }
+
+
         public List<ShiftAllocation> ShiftAllocationList()
         {
             var result = _SD_NemoDbContext;

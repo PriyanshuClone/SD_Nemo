@@ -104,6 +104,7 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeVpfDetail> EmployeeVpfDetails { get; set; }
         public virtual ICollection<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
 
-        public virtual ICollection<EmployeeNominee> EmployeeNomineeDetails { get;  set; }
+        public virtual ICollection<EmployeeNominee> EmployeeNomineeDetails { get; set; }
+
     }
 }
