@@ -28,6 +28,10 @@ namespace SD.Nemo.DAL.Models
         public decimal ThresholdHours { get; set; }
         public bool EarlyEntryIncl { get; set; }
 
+        public string ShiftStartDays { get; set; }
+        public string ShiftEndDays { get; set; } 
+        public string NoOFEmployeesInShift { get; set; }
+
 
     }
 }

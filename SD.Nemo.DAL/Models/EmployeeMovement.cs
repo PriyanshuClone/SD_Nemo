@@ -20,6 +20,12 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(EmployeeId))]
         public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
+
+        public Guid ShiftID { get; set; }
+
+        [ForeignKey(nameof(ShiftID))]
+        public virtual Shift Shift { get; set; }
+
         public Guid SourceID { get; set; }
 
         [ForeignKey(nameof(SourceID))]
