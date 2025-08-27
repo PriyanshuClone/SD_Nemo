@@ -38,6 +38,9 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch CompanyBranch { get; set; }
 
+        public virtual ICollection<ShiftAllocation> ShiftAllocations { get; set; }
+
+
 
     }
 }
