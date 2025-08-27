@@ -288,6 +288,12 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task BulkInsertAsync(IEnumerable<ShiftAllocationDto> allocationDtos)
+        {
+            var entities = _mapper.Map<IEnumerable<ShiftAllocation>>(allocationDtos);
+            await _Shift_DL.BulkInsertAsync(entities);
+        }
+
         public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)
         {
             List<EmployeeAttendanceSetup> shiftfromdb = _Shift_DL.EmployeeAttendanceSetupList(EmployeeID);

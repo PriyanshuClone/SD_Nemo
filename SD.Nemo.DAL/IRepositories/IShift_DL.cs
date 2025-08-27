@@ -58,6 +58,8 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeAttedneceModuleSetup........................x.....................................x.........................................x............................................x
 
         Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift);
+        Task BulkInsertAsync(IEnumerable<ShiftAllocation> allocations);
+
         List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID);
         Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
 

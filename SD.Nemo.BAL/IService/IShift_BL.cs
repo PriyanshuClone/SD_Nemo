@@ -65,6 +65,8 @@ namespace SD.Nemo.BAL.IService
         //EmployeeAttendenceSetup ...................x.................................x..............................x.................................x................................x
 
         Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto UserForShiftDto);
+        Task BulkInsertAsync(IEnumerable<ShiftAllocationDto> allocationDtos);
+
 
         List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID);
 

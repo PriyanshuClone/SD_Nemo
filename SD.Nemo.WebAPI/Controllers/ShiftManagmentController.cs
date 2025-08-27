@@ -302,6 +302,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+        [HttpPost("BulkEmployeeAttendanceSetupInsert")]
+        public async Task<IActionResult> BulkEmployeeAttendanceSetupInsert([FromBody] IEnumerable<ShiftAllocationDto> allocationDtos)
+        {
+            if (allocationDtos == null || !allocationDtos.Any())
+            {
+                return BadRequest("No data provided for insertion.");
+            }
+
+            await _shift_BL.BulkInsertAsync(allocationDtos);
+            return Ok(new { Message = "Bulk Insert Successful", Count = allocationDtos.Count() });
+        }
+
+
         [HttpGet("EmployeeAttendanceSetupList")]
         public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)
         {

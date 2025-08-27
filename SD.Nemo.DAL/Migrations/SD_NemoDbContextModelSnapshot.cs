@@ -8933,6 +8933,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -9002,6 +9005,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("ShiftID");
+
+                    b.HasIndex("CompanyBranchId");
 
                     b.ToTable("Shifts", "dbo");
                 });
@@ -11247,6 +11252,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeLoanRecovery");
 
                     b.Navigation("Salary");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftAllocation", b =>

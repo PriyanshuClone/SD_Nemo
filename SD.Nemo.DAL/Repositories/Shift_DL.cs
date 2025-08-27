@@ -449,6 +449,11 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
+        public async Task BulkInsertAsync(IEnumerable<ShiftAllocation> allocations)
+        {
+            await _SD_NemoDbContext.ShiftAllocations.AddRangeAsync(allocations);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
         public List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID)
         {
             var result = _SD_NemoDbContext;
