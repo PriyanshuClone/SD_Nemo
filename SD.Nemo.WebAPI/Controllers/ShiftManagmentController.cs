@@ -34,6 +34,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [HttpGet("ShiftByBranchID")]
+        public async Task<IActionResult> ShiftByBranchID(Guid branchId)
+        {
+            var report = await _shift_BL.GetShiftReportByBranchAsync(branchId);
+
+            if (report == null)
+                return NotFound(new { Message = "Branch not found or no shifts available." });
+
+            return Ok(report);
+        }
+
         [HttpGet("ShiftList")]
         public List<ShiftDto> ShiftList()
         {

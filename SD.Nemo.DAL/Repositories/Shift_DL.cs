@@ -26,6 +26,30 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
+        public async Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId)
+        {
+            var branch = await _SD_NemoDbContext.CompanyBranches
+                .Include(b => b.Shifts)
+                .FirstOrDefaultAsync(b => b.Id == branchId);
+
+            if (branch == null)
+                return null;
+
+            return new ShiftReportDto
+            {
+                BranchId = branch.Id,
+                BranchName = branch.CompanyBranchName,
+                TotalShifts = branch.Shifts.Count,
+                Shifts = branch.Shifts.Select(s => new Shift
+                {
+                    ShiftID = s.ShiftID,
+                    ShiftName = s.ShiftName,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime
+                }).ToList()
+            };
+        }
+
         public List<Shift> ShiftList()
         {
             var result = _SD_NemoDbContext;

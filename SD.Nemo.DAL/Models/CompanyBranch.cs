@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
-    public class CompanyBranch :BaseClass
+    public class CompanyBranch : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -33,6 +33,9 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<BranchAddressDetail> BranchAddressDetails { get; set; }
 
         public virtual ICollection<BonusFreezing> BonusFreezings { get; set; }
+
+        public virtual ICollection<Shift> Shifts { get; set; }
+
 
 
 

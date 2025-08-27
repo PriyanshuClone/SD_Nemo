@@ -10,6 +10,9 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IShift_DL
     {
         Task<Shift> CreateShift(Shift shift);
+        Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId);
+
+
         List<Shift> ShiftList();
         Task<Shift> ShiftById(Guid ShiftID);
 
