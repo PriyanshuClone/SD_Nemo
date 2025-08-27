@@ -40,7 +40,10 @@ namespace SD.Nemo.BAL.Service
             return shiftResponseDto;
 
         }
-
+        public async Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId)
+        {
+            return await _Shift_DL.GetShiftReportByBranchAsync(branchId);
+        }
         public List<ShiftDto> ShiftList()
         {
             List<Shift> shiftfromdb = _Shift_DL.ShiftList();
@@ -286,6 +289,12 @@ namespace SD.Nemo.BAL.Service
             }
             return shiftResponseDto;
 
+        }
+
+        public async Task BulkInsertAsync(IEnumerable<ShiftAllocationDto> allocationDtos)
+        {
+            var entities = _mapper.Map<IEnumerable<ShiftAllocation>>(allocationDtos);
+            await _Shift_DL.BulkInsertAsync(entities);
         }
 
         public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)

@@ -10,6 +10,9 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IShift_DL
     {
         Task<Shift> CreateShift(Shift shift);
+        Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId);
+
+
         List<Shift> ShiftList();
         Task<Shift> ShiftById(Guid ShiftID);
 
@@ -58,6 +61,8 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeAttedneceModuleSetup........................x.....................................x.........................................x............................................x
 
         Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift);
+        Task BulkInsertAsync(IEnumerable<ShiftAllocation> allocations);
+
         List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID);
         Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
 

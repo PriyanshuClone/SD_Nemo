@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,7 @@ namespace SD.Nemo.BAL.IService
     public interface IShift_BL
     {
         Task<ShiftResponseDto> CreateShift(ShiftDto UserForShiftDto);
+        Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId);
 
         List<ShiftDto> ShiftList();
 
@@ -65,6 +67,8 @@ namespace SD.Nemo.BAL.IService
         //EmployeeAttendenceSetup ...................x.................................x..............................x.................................x................................x
 
         Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto UserForShiftDto);
+        Task BulkInsertAsync(IEnumerable<ShiftAllocationDto> allocationDtos);
+
 
         List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID);
 

@@ -34,6 +34,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [HttpGet("ShiftByBranchID")]
+        public async Task<IActionResult> ShiftByBranchID(Guid branchId)
+        {
+            var report = await _shift_BL.GetShiftReportByBranchAsync(branchId);
+
+            if (report == null)
+                return NotFound(new { Message = "Branch not found or no shifts available." });
+
+            return Ok(report);
+        }
+
         [HttpGet("ShiftList")]
         public List<ShiftDto> ShiftList()
         {
@@ -301,6 +312,20 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
 
         }
+
+
+        [HttpPost("BulkEmployeeAttendanceSetupInsert")]
+        public async Task<IActionResult> BulkEmployeeAttendanceSetupInsert([FromBody] IEnumerable<ShiftAllocationDto> allocationDtos)
+        {
+            if (allocationDtos == null || !allocationDtos.Any())
+            {
+                return BadRequest("No data provided for insertion.");
+            }
+
+            await _shift_BL.BulkInsertAsync(allocationDtos);
+            return Ok(new { Message = "Bulk Insert Successful", Count = allocationDtos.Count() });
+        }
+
 
         [HttpGet("EmployeeAttendanceSetupList")]
         public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)

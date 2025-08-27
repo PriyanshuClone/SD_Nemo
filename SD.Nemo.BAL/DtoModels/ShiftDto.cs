@@ -25,5 +25,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string ShiftStartDays { get; set; }
         public string ShiftEndDays { get; set; }
         public string NoOFEmployeesInShift { get; set; }
+        public Guid CompanyBranchId { get; set; }
+
     }
 }
