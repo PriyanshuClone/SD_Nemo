@@ -410,5 +410,73 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        //OverTimeDailyDetail..................................x......................................x..................................x........................................x..............x
+
+
+        [HttpPost("CreateOvertimeMonthlyDetail")]
+        public async Task<IActionResult> CreateOvertimeMonthlyDetail([FromBody] OverTimeMonthlyDetailDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateOvertimeMonthlyDetail(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("OvertimeDailyMonthlyList")]
+        public List<OverTimeMonthlyDetailDto> OvertimeMonthlyList()
+        {
+            return _shift_BL.OvertimeMonthlyList();
+        }
+
+        [HttpGet("OvertimeMonthlyDetailListById")]
+
+        public async Task<ActionResult<OverTimeMonthlyDetailDto>> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID)
+        {
+            var Shift = await _shift_BL.OvertimeMonthlyDetailListById(OverTimeMonthlyDetailID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("OvertimeMonthlyDetailUpdate")]
+        public async Task<ActionResult> OvertimeMonthlyDetailUpdate([FromBody] OverTimeMonthlyDetailDto shiftDto)
+        {
+            if (shiftDto.OverTimeMonthlyDetailID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.OvertimeMonthlyDetailUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteOvertimeMonthlyDetail")]
+        public async Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteOvertimeMonthlyDetail(OverTimeMonthlyDetailID);
+
+            return ShiftToDelet;
+
+        }
+
+
+
+
+
     }
 }

@@ -76,5 +76,16 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID);
 
 
+        //OverTimeMonthlyDetail........................x.....................................x.........................................x............................................x
+
+        Task<OverTimeMonthlyDetail> CreateOvertimeMonthlyDetail(OverTimeMonthlyDetail overtimeDailyDetail);
+        List<OverTimeMonthlyDetail> OvertimeMonthlyList();
+        Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID);
+
+
+        Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetail overtimeDailyDetail);
+        Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID);
+
+
     }
 }

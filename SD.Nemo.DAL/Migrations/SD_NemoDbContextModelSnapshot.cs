@@ -5581,6 +5581,17 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("22644069-4752-4c14-af1c-000beeb4f11c"),
+                            MenuDisplayName = "Appraisel letter",
+                            MenuName = "Appraisel-letter",
+                            MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
+                            MenuPath = "/employee/appraisel-letter",
+                            Remarks = "Testing",
+                            SrNo = 98,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuDisplayName = "ALMS",
                             MenuName = "Attendance & Leave",
@@ -6354,8 +6365,8 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Gratuity calculator",
-                            MenuName = "Gratuitycalculator",
+                            MenuDisplayName = "Gratuity calculation",
+                            MenuName = "Gratuitycalculation",
                             MenuParentId = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/gratuity",
                             Remarks = "Testing",
@@ -6402,7 +6413,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/arrear/arrear-calculation",
                             Remarks = "Testing",
-                            SrNo = 96,
+                            SrNo = 97,
                             Status = 1
                         });
                 });
@@ -6571,6 +6582,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("27188b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("22544069-4752-4c14-af1c-000beeb4f11c"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("27288b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("22644069-4752-4c14-af1c-000beeb4f11c"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new

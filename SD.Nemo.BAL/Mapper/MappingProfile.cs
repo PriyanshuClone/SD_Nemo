@@ -812,7 +812,8 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<BranchOvertimeSetting, BranchOvertimeSettingDto>();
             CreateMap<BranchOvertimeSettingDto, BranchOvertimeSetting>();
-
+            CreateMap<EmployeeAttendanceSetup, EmployeeAttendanceSetupDto>();
+            CreateMap<EmployeeAttendanceSetupDto, EmployeeAttendanceSetup>();
 
         }
     }
