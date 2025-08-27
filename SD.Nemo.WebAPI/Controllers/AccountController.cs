@@ -83,16 +83,26 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-
         [AllowAnonymous]
         [HttpPost("ChangePassword")]
-        public async Task<IActionResult> ChangePassword(string Email, string currentPassword, string newPassword)
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
         {
-            var result = await _accountService_BL.ChangePasswordAsync(Email, currentPassword, newPassword);
-            if (result.Succeeded)
-                return Ok("Password changed successfully.");
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _accountService_BL.ChangePasswordAsync(
+                model.Email,
+                model.CurrentPassword,
+                model.NewPassword
+            );
+
+            if (result.IsSuccessful) // ✅ use IsSuccessful from ChangePasswordResponseDto
+                return Ok(new { Message = "Password changed successfully." });
+
             return BadRequest(result.Errors);
         }
+
+
 
 
         [AllowAnonymous]
@@ -208,19 +218,24 @@ namespace SD.Nemo.WebAPI.Controllers
             await _otpService.SendOtpAsync(email, method);
             return Ok(new { message = "OTP sent via email" });
         }
-        [AllowAnonymous]
-        [HttpPost("VerifyOtpAndChangePassword")]
-        public async Task<IActionResult> VerifyOtpAndChangePassword([FromBody] string email, string otp, string currentPassword, string newPassword)
-        {
-            if (!_otpService.VerifyOtp(email, otp))
-                return BadRequest("Invalid or expired OTP.");
+        //[AllowAnonymous]
+        //[HttpPost("VerifyOtpAndChangePassword")]
+        //public async Task<IActionResult> VerifyOtpAndChangePassword([FromBody] VerifyOtpRequestDto model)
+        //{
+        //    if (!_otpService.VerifyOtp(model.Email, model.Otp))
+        //        return BadRequest("Invalid or expired OTP.");
 
-            var result = await _accountService_BL.ChangePasswordAsync(email, currentPassword, newPassword);
-            if (result.Succeeded)
-                return Ok("Password changed successfully.");
+        //    var result = await _accountService_BL.ChangePasswordAsync(
+        //        model.Email,
+        //        model.CurrentPassword,
+        //        model.NewPassword
+        //    );
 
-            return BadRequest(result.Errors);
-        }
+        //    if (result.Succeeded)
+        //        return Ok("Password changed successfully.");
+
+        //    return BadRequest(result.Errors);
+        //}
 
 
 

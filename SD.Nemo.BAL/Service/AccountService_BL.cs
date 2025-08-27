@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
@@ -19,11 +20,13 @@ namespace SD.Nemo.BAL.Service
     {
         private readonly IAccountService_DL _accountService_DL;
         private readonly IMapper _mapper;
+        private readonly UserManager<Employee> _userManager;
         private readonly JwtOptions _jwtOptions;
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IOptions<JwtOptions> jwtOptions)
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions)
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
+            _userManager = userManager;
             _jwtOptions = jwtOptions.Value;
         }
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
@@ -374,13 +377,27 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-        public async Task<IdentityResult> ChangePasswordAsync(string Email, string currentPassword, string newPassword)
+        public async Task<ChangePasswordResponseDto> ChangePasswordAsync(string email, string currentPassword, string newPassword)
         {
-            var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
-            if (employee == null) throw new Exception("User not found.");
-            return await _accountService_DL.ChangePasswordAsync(employee, currentPassword, newPassword);
+            var result = await _accountService_DL.ChangePasswordAsync(email, currentPassword, newPassword);
+
+            return new ChangePasswordResponseDto
+            {
+                IsSuccessful = result.Succeeded,
+                Errors = result.Errors?.Select(e => e.Description) ?? Enumerable.Empty<string>()
+            };
+        }
+
+
+
+        public async Task<IdentityResult> ResetPasswordAsync(string email, string newPassword)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            return await _userManager.ResetPasswordAsync(user, token, newPassword);
         }
 
 
