@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.VisualBasic;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -18,7 +19,7 @@ namespace SD.Nemo.DAL.Models
         public Guid OvertimeDailyDetailID { get; set; }
 
         public decimal CalculatedOT { get; set; }
-        public string ApprovelDate { get; set; }
+        public DateTime? ApprovelDate { get; set; }
         public Guid EmployeeID { get; set; }
 
         [ForeignKey(nameof(EmployeeID))]
@@ -29,15 +30,19 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(BranchOTSettingID))]
         public virtual BranchOvertimeSetting BranchOvertimeSetting { get; set; }
       
-        public Guid MovementID { get; set; }
+        public Guid? CheckinMovementID { get; set; }
 
-        [ForeignKey(nameof(MovementID))]
-        public virtual EmployeeMovement EmployeeMovement { get; set; }
+        [ForeignKey(nameof(CheckinMovementID))]
+        public virtual EmployeeMovement? CheckinMovement { get; set; }
+        public Guid? CheckOutMovementID { get; set; }
 
-        public Guid ApprovedByEmployeeID { get; set; }
+        [ForeignKey(nameof(CheckOutMovementID))]
+        public virtual EmployeeMovement? CheckOutMovement { get; set; }
+
+        public Guid? ApprovedByEmployeeID { get; set; }
 
         [ForeignKey(nameof(ApprovedByEmployeeID))]
-        public virtual EmployeeBasicDetail ApprovedByEmployee { get; set; }
+        public virtual EmployeeBasicDetail? ApprovedByEmployee { get; set; }
         public string RequestStatus { get; set; }
 
 
