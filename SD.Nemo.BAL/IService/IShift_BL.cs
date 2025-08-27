@@ -52,7 +52,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<ShiftResponseDto> CreateBranchOverTimeSetting(BranchOvertimeSettingDto UserForShiftDto);
 
-        List<BranchOvertimeSettingDto> BranchOverTimeSettingList();
+        List<BranchOvertimeSettingDto> BranchOverTimeSettingList(Guid BranchID);
 
         Task<BranchOvertimeSettingDto> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
 
@@ -66,7 +66,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto UserForShiftDto);
 
-        List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList();
+        List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID);
 
         Task<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
 

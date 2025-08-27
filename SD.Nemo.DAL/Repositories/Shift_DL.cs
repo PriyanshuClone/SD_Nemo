@@ -402,10 +402,12 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-        public List<BranchOvertimeSetting> BranchOverTimeSettingList()
+        public List<BranchOvertimeSetting> BranchOverTimeSettingList(Guid BranchID)
         {
             var result = _SD_NemoDbContext;
-            return result.BranchOvertimeSettings.ToList();
+            return result.BranchOvertimeSettings
+                .Where(B =>B.CompanyBranchId == BranchID)
+                .ToList();
         }
 
         public async Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID)
@@ -447,10 +449,12 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-        public List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList()
+        public List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID)
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeAttendanceSetups.ToList();
+            return result.EmployeeAttendanceSetups
+               .Where(B => B.EmployeeID == EmployeeID)
+                .ToList();
         }
 
         public async Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID)
