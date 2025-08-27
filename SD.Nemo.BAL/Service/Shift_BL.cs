@@ -227,9 +227,9 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList()
+        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList(Guid BranchID)
         {
-            List<BranchOvertimeSetting> shiftfromdb = _Shift_DL.BranchOverTimeSettingList();
+            List<BranchOvertimeSetting> shiftfromdb = _Shift_DL.BranchOverTimeSettingList(BranchID);
             List<BranchOvertimeSettingDto> shiftDtos = _mapper.Map<List<BranchOvertimeSettingDto>>(shiftfromdb);
             return shiftDtos;
         }
@@ -288,9 +288,9 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList()
+        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)
         {
-            List<EmployeeAttendanceSetup> shiftfromdb = _Shift_DL.EmployeeAttendanceSetupList();
+            List<EmployeeAttendanceSetup> shiftfromdb = _Shift_DL.EmployeeAttendanceSetupList(EmployeeID);
             List<EmployeeAttendanceSetupDto> shiftDtos = _mapper.Map<List<EmployeeAttendanceSetupDto>>(shiftfromdb);
             return shiftDtos;
         }

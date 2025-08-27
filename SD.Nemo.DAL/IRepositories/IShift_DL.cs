@@ -46,7 +46,7 @@ namespace SD.Nemo.DAL.IRepositories
         //BranchOvertimeSetting........................x.....................................x.........................................x............................................x
 
         Task<BranchOvertimeSetting> CreateBranchOverTimeSetting(BranchOvertimeSetting shift);
-        List<BranchOvertimeSetting> BranchOverTimeSettingList();
+        List<BranchOvertimeSetting> BranchOverTimeSettingList(Guid BranchID);
         Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
 
 
@@ -58,7 +58,7 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeAttedneceModuleSetup........................x.....................................x.........................................x............................................x
 
         Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift);
-        List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList();
+        List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID);
         Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
 
 

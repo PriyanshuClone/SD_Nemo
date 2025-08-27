@@ -236,9 +236,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("BranchOverTimeSettingList")]
-        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList()
+        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList(Guid BranchID)
         {
-            return _shift_BL.BranchOverTimeSettingList();
+            return _shift_BL.BranchOverTimeSettingList(BranchID);
         }
 
         [HttpGet("BranchOverTimeSettingById")]
@@ -303,9 +303,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeAttendanceSetupList")]
-        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList()
+        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)
         {
-            return _shift_BL.EmployeeAttendanceSetupList();
+            return _shift_BL.EmployeeAttendanceSetupList(EmployeeID);
         }
 
         [HttpGet("EmployeeAttendanceSetupById")]
