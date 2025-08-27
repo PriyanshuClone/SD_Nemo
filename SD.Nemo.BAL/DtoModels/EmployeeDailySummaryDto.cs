@@ -14,6 +14,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string ManagerName { get; set; }
         //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public Guid MovementID { get; set; }
+        public Guid ShiftID { get; set; }
+
         public Guid SourceID { get; set; }
         public string EmployeeCode { get; set; }
         public string EmployeeName { get; set; }
