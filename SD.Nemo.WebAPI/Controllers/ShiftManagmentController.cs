@@ -34,6 +34,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [HttpGet("ShiftByBranchID")]
+        public async Task<IActionResult> ShiftByBranchID(Guid branchId)
+        {
+            var report = await _shift_BL.GetShiftReportByBranchAsync(branchId);
+
+            if (report == null)
+                return NotFound(new { Message = "Branch not found or no shifts available." });
+
+            return Ok(report);
+        }
+
         [HttpGet("ShiftList")]
         public List<ShiftDto> ShiftList()
         {
@@ -96,6 +107,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return StatusCode(200);
 
+        }
+
+        [HttpGet("ShiftEmployeesShiftID")]
+        public async Task<IActionResult> ShiftEmployeesShiftID(Guid shiftId)
+        {
+            var report = await _shift_BL.GetShiftEmployeesAsync(shiftId);
+
+            if (report == null)
+                return NotFound(new { Message = "Shift not found or no employees allocated." });
+
+            return Ok(report);
         }
 
         [HttpGet("ShiftAllocationList")]
@@ -236,9 +258,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("BranchOverTimeSettingList")]
-        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList()
+        public List<BranchOvertimeSettingDto> BranchOverTimeSettingList(Guid BranchID)
         {
-            return _shift_BL.BranchOverTimeSettingList();
+            return _shift_BL.BranchOverTimeSettingList(BranchID);
         }
 
         [HttpGet("BranchOverTimeSettingById")]
@@ -302,10 +324,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("EmployeeAttendanceSetupList")]
-        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList()
+
+        [HttpPost("BulkEmployeeAttendanceSetupInsert")]
+        public async Task<IActionResult> BulkEmployeeAttendanceSetupInsert([FromBody] IEnumerable<ShiftAllocationDto> allocationDtos)
         {
-            return _shift_BL.EmployeeAttendanceSetupList();
+            if (allocationDtos == null || !allocationDtos.Any())
+            {
+                return BadRequest("No data provided for insertion.");
+            }
+
+            await _shift_BL.BulkInsertAsync(allocationDtos);
+            return Ok(new { Message = "Bulk Insert Successful", Count = allocationDtos.Count() });
+        }
+
+
+        [HttpGet("EmployeeAttendanceSetupList")]
+        public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)
+        {
+            return _shift_BL.EmployeeAttendanceSetupList(EmployeeID);
         }
 
         [HttpGet("EmployeeAttendanceSetupById")]
@@ -409,6 +445,74 @@ namespace SD.Nemo.WebAPI.Controllers
             return ShiftToDelet;
 
         }
+
+        //OverTimeDailyDetail..................................x......................................x..................................x........................................x..............x
+
+
+        [HttpPost("CreateOvertimeMonthlyDetail")]
+        public async Task<IActionResult> CreateOvertimeMonthlyDetail([FromBody] OverTimeMonthlyDetailDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateOvertimeMonthlyDetail(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("OvertimeDailyMonthlyList")]
+        public List<OverTimeMonthlyDetailDto> OvertimeMonthlyList()
+        {
+            return _shift_BL.OvertimeMonthlyList();
+        }
+
+        [HttpGet("OvertimeMonthlyDetailListById")]
+
+        public async Task<ActionResult<OverTimeMonthlyDetailDto>> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID)
+        {
+            var Shift = await _shift_BL.OvertimeMonthlyDetailListById(OverTimeMonthlyDetailID);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("OvertimeMonthlyDetailUpdate")]
+        public async Task<ActionResult> OvertimeMonthlyDetailUpdate([FromBody] OverTimeMonthlyDetailDto shiftDto)
+        {
+            if (shiftDto.OverTimeMonthlyDetailID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.OvertimeMonthlyDetailUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteOvertimeMonthlyDetail")]
+        public async Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteOvertimeMonthlyDetail(OverTimeMonthlyDetailID);
+
+            return ShiftToDelet;
+
+        }
+
+
+
+
 
     }
 }

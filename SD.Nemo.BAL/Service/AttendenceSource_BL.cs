@@ -1443,6 +1443,12 @@ namespace SD.Nemo.BAL.Service
                 return data;
         }
 
+        public async  Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
+            return data;
+        }
+
 
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
@@ -1450,10 +1456,22 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+        public async  Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeMedicalDetailsByIdAsync(employeeId);
+            return data;
+        }
 
-      public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
+
+        public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
             var data = await _attendence.SaveEmployeeDecelarationTempAsync(Dto , submittedBy);
+            return data;
+        }
+
+          public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetDeclarationAndAgreementByIdAsync(employeeId);
             return data;
         }
 
@@ -1530,8 +1548,11 @@ namespace SD.Nemo.BAL.Service
                     {
                         FirstName = m.FirstName,
                         Email = m.Email,
+                        NormalizedEmail = m.Email.ToUpper(),
                         PhoneNumber = m.PhoneNumber,
-                        TenantSchema = "default"
+                        TenantSchema = "default",
+                        UserName = m.Email,
+                        NormalizedUserName = m.Email.ToUpper()
                     };
 
                     var passwordHasher = new PasswordHasher<Employee>();
@@ -1544,12 +1565,15 @@ namespace SD.Nemo.BAL.Service
             {
                 await _attendence.BulkInsertEmployeesAsync(newEmployeesList);
 
-                foreach (var emp in newEmployeesList)
+                var mailTasks = newEmployeesList.Select(emp =>
                 {
-                    string verificationLink = $"https://yourfrontend.com/verify?email={emp.Email}";
-                    await _otpService.SendEmailLinkAsync(emp.Email, emp.FirstName, verificationLink);
-                }
+                    string verificationLink = "https://fovestta.com/dist/#/onboarding/Employee-Onboarding";
+                    return _otpService.SendEmailLinkAsync(emp.Email, emp.FirstName, verificationLink);
+                });
+
+                await Task.WhenAll(mailTasks);
             }
+
 
             return newEmployeesList.Select(e => new HrRegisterEmployeeDto
             {
@@ -1558,6 +1582,8 @@ namespace SD.Nemo.BAL.Service
                 PhoneNumber = e.PhoneNumber
             }).ToList();
         }
+
+
 
 
 

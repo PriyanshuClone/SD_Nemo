@@ -11,11 +11,13 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid OvertimeDailyDetailID { get; set; }
 
         public decimal CalculatedOT { get; set; }
-        public string ApprovelDate { get; set; }
+        public DateTime? ApprovelDate { get; set; }
         public Guid EmployeeID { get; set; }
         public Guid BranchOTSettingID { get; set; }
-        public Guid MovementID { get; set; }
-        public Guid ApprovedByEmployeeID { get; set; }
+        public Guid? CheckinMovementID { get; set; }
+        public Guid? CheckOutMovementID { get; set; }
+
+        public Guid? ApprovedByEmployeeID { get; set; }
         public string RequestStatus { get; set; }
 
     }

@@ -26,6 +26,30 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
+        public async Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId)
+        {
+            var branch = await _SD_NemoDbContext.CompanyBranches
+                .Include(b => b.Shifts)
+                .FirstOrDefaultAsync(b => b.Id == branchId);
+
+            if (branch == null)
+                return null;
+
+            return new ShiftReportDto
+            {
+                BranchId = branch.Id,
+                BranchName = branch.CompanyBranchName,
+                TotalShifts = branch.Shifts.Count,
+                Shifts = branch.Shifts.Select(s => new Shift
+                {
+                    ShiftID = s.ShiftID,
+                    ShiftName = s.ShiftName,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime
+                }).ToList()
+            };
+        }
+
         public List<Shift> ShiftList()
         {
             var result = _SD_NemoDbContext;
@@ -69,6 +93,38 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return shift;
         }
+
+
+        public async Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId)
+        {
+            var shiftData = await _SD_NemoDbContext.Shifts
+                .Where(s => s.ShiftID == shiftId)
+                .Select(s => new ShiftEmployeeReportDto
+                {
+                    ShiftId = s.ShiftID,
+                    ShiftName = s.ShiftName,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    ShiftStartDays =s.ShiftStartDays,
+                    ShiftEndDays =s.ShiftEndDays,
+                    NoOFEmployeesInShift = s.NoOFEmployeesInShift,
+                    Employees = s.ShiftAllocations
+                        .Select(sa => new EmployeeBasicDetail
+                        {
+                            EmployeeId = sa.EmployeeBasicDetail.EmployeeId,
+                            EmployeeCode = sa.EmployeeBasicDetail.EmployeeCode,
+                            EmployeeFirstName = sa.EmployeeBasicDetail.EmployeeFirstName,
+                            EmployeeLastName = sa.EmployeeBasicDetail.EmployeeLastName,
+                            Department = sa.EmployeeBasicDetail.Department,
+                            Designation = sa.EmployeeBasicDetail.Designation
+                        }).ToList(),
+                    TotalEmployees = s.ShiftAllocations.Count
+                })
+                .FirstOrDefaultAsync();
+
+            return shiftData;
+        }
+
 
         public List<ShiftAllocation> ShiftAllocationList()
         {
@@ -402,10 +458,12 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-        public List<BranchOvertimeSetting> BranchOverTimeSettingList()
+        public List<BranchOvertimeSetting> BranchOverTimeSettingList(Guid BranchID)
         {
             var result = _SD_NemoDbContext;
-            return result.BranchOvertimeSettings.ToList();
+            return result.BranchOvertimeSettings
+                .Where(B =>B.CompanyBranchId == BranchID)
+                .ToList();
         }
 
         public async Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID)
@@ -447,10 +505,17 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-        public List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList()
+        public async Task BulkInsertAsync(IEnumerable<ShiftAllocation> allocations)
+        {
+            await _SD_NemoDbContext.ShiftAllocations.AddRangeAsync(allocations);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+        public List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID)
         {
             var result = _SD_NemoDbContext;
-            return result.EmployeeAttendanceSetups.ToList();
+            return result.EmployeeAttendanceSetups
+               .Where(B => B.EmployeeID == EmployeeID)
+                .ToList();
         }
 
         public async Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID)
@@ -514,6 +579,49 @@ namespace SD.Nemo.DAL.Repositories
         {
             var shift = await _SD_NemoDbContext.OvertimeDailyDetails.FirstOrDefaultAsync(x => x.OvertimeDailyDetailID == OvertimeDailyDetailID);
             var result = _SD_NemoDbContext.OvertimeDailyDetails.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+
+
+        //OverTimeMonthlyDetail..................x.....................................x............................................x............................................x
+
+
+        public async Task<OverTimeMonthlyDetail> CreateOvertimeMonthlyDetail(OverTimeMonthlyDetail shift)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(shift);
+            _SD_NemoDbContext.SaveChanges();
+            return shift;
+        }
+
+        public List<OverTimeMonthlyDetail> OvertimeMonthlyList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.OverTimeMonthlyDetails.ToList();
+        }
+
+        public async Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.OverTimeMonthlyDetails.FindAsync(OverTimeMonthlyDetailID);
+
+            return shiftMaster;
+
+        }
+
+        public async Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetail shift)
+        {
+            _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return shift;
+        }
+
+        public async Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID)
+        {
+            var shift = await _SD_NemoDbContext.OverTimeMonthlyDetails.FirstOrDefaultAsync(x => x.OverTimeMonthlyDetailID == OverTimeMonthlyDetailID);
+            var result = _SD_NemoDbContext.OverTimeMonthlyDetails.Remove(shift);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }

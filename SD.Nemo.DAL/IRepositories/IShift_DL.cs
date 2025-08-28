@@ -10,6 +10,9 @@ namespace SD.Nemo.DAL.IRepositories
     public interface IShift_DL
     {
         Task<Shift> CreateShift(Shift shift);
+        Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId);
+
+
         List<Shift> ShiftList();
         Task<Shift> ShiftById(Guid ShiftID);
 
@@ -21,6 +24,8 @@ namespace SD.Nemo.DAL.IRepositories
         //update code of shift alloation 
         //ShiftAllocation..................x................................x............................x................................x.........................x
         Task<ShiftAllocation> CreateShiftAllocation(ShiftAllocation shift);
+        Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId);
+
         List<ShiftAllocation> ShiftAllocationList();
         Task<ShiftAllocation> ShiftAllocationById(Guid ShiftID);
 
@@ -46,7 +51,7 @@ namespace SD.Nemo.DAL.IRepositories
         //BranchOvertimeSetting........................x.....................................x.........................................x............................................x
 
         Task<BranchOvertimeSetting> CreateBranchOverTimeSetting(BranchOvertimeSetting shift);
-        List<BranchOvertimeSetting> BranchOverTimeSettingList();
+        List<BranchOvertimeSetting> BranchOverTimeSettingList(Guid BranchID);
         Task<BranchOvertimeSetting> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
 
 
@@ -58,7 +63,9 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeAttedneceModuleSetup........................x.....................................x.........................................x............................................x
 
         Task<EmployeeAttendanceSetup> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetup shift);
-        List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList();
+        Task BulkInsertAsync(IEnumerable<ShiftAllocation> allocations);
+
+        List<EmployeeAttendanceSetup> EmployeeAttendanceSetupList(Guid EmployeeID);
         Task<EmployeeAttendanceSetup> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
 
 
@@ -74,6 +81,17 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<OvertimeDailyDetail> OvertimeDailyDetailUpdate(OvertimeDailyDetail overtimeDailyDetail);
         Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID);
+
+
+        //OverTimeMonthlyDetail........................x.....................................x.........................................x............................................x
+
+        Task<OverTimeMonthlyDetail> CreateOvertimeMonthlyDetail(OverTimeMonthlyDetail overtimeDailyDetail);
+        List<OverTimeMonthlyDetail> OvertimeMonthlyList();
+        Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID);
+
+
+        Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetail overtimeDailyDetail);
+        Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID);
 
 
     }

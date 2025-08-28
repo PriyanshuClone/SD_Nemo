@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,7 @@ namespace SD.Nemo.BAL.IService
     public interface IShift_BL
     {
         Task<ShiftResponseDto> CreateShift(ShiftDto UserForShiftDto);
+        Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId);
 
         List<ShiftDto> ShiftList();
 
@@ -22,6 +24,8 @@ namespace SD.Nemo.BAL.IService
 
         //ShiftAllocation
         Task<ShiftResponseDto> CreateShiftAllocation(ShiftAllocationDto UserForShiftDto);
+        Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId);
+
 
         List<ShiftAllocationResponseDto> ShiftAllocationList();
 
@@ -52,7 +56,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<ShiftResponseDto> CreateBranchOverTimeSetting(BranchOvertimeSettingDto UserForShiftDto);
 
-        List<BranchOvertimeSettingDto> BranchOverTimeSettingList();
+        List<BranchOvertimeSettingDto> BranchOverTimeSettingList(Guid BranchID);
 
         Task<BranchOvertimeSettingDto> BranchOverTimeSettingById(Guid BranchOvertimeSettingID);
 
@@ -65,8 +69,10 @@ namespace SD.Nemo.BAL.IService
         //EmployeeAttendenceSetup ...................x.................................x..............................x.................................x................................x
 
         Task<ShiftResponseDto> CreateEmployeeAttendanceSetup(EmployeeAttendanceSetupDto UserForShiftDto);
+        Task BulkInsertAsync(IEnumerable<ShiftAllocationDto> allocationDtos);
 
-        List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList();
+
+        List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID);
 
         Task<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupById(Guid EmployeeAttendanceSetupID);
 
@@ -87,6 +93,19 @@ namespace SD.Nemo.BAL.IService
         Task<ShiftResponseDto> OvertimeDailyDetailUpdate(OvertimeDailyDetailDto UserForOvertimeDailyDetailDto);
 
         Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID);
+
+        //OverTimeMonthly ...................x.................................x..............................x.................................x................................x
+
+        Task<ShiftResponseDto> CreateOvertimeMonthlyDetail(OverTimeMonthlyDetailDto UserForOvertimeDailyDetailDto);
+
+        List<OverTimeMonthlyDetailDto> OvertimeMonthlyList();
+
+        Task<OverTimeMonthlyDetailDto> OvertimeMonthlyDetailListById(Guid OverTimeMonthlyDetailID);
+
+
+        Task<ShiftResponseDto> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetailDto UserForOvertimeDailyDetailDto);
+
+        Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID);
 
     }
 }

@@ -14,9 +14,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid EmployeeID { get; set; }
 
-        [ForeignKey(nameof(EmployeeID))]
-        public virtual EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-
+       
         public string ManagmentCategory { get; set; }
         public bool OvertimeAllowed { get; set; }
     }

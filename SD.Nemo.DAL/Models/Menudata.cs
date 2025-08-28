@@ -57,6 +57,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22344069-4752-4c14-af1c-000beeb4f11c"),22,"CTC","CTC","/employee/employeeCTC", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22444069-4752-4c14-af1c-000beeb4f11c"),23,"TDS","TDS","/employee/employeeTdsList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),24,"AnnualComponent","AnnualComponent","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22644069-4752-4c14-af1c-000beeb4f11c"),98,"Appraisel-letter","Appraisel letter","/employee/appraisel-letter", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+
 
             // AttendenceSource And Leave
            CreateMenu(Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576"),25,"Attendance & Leave", "ALMS", "/attendance", "Testing", 1, null),
@@ -147,13 +149,13 @@ namespace SD.Nemo.DAL.Models
 
              //Gratuity
             CreateMenu(Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141"),92, "Gratuity", "Gratuity", "/gratuity", "Testing", 1, null),
-            CreateMenu(Guid.Parse("14fa1336-63f0-4ac0-8fcf-006ee1297141"),93, "Gratuitycalculator", "Gratuity calculator", "/gratuity", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("14fa1336-63f0-4ac0-8fcf-006ee1297141"),93, "Gratuitycalculation", "Gratuity calculation", "/gratuity", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
             CreateMenu(Guid.Parse("15fa1336-63f0-4ac0-8fcf-006ee1297141"),94, "Rules", "Rules", "/gratuity/GratuityRule", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
             //Arrear
             CreateMenu(Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141"),95, "Arrear", "Arrear", "/arrear", "Testing", 1, null),
             CreateMenu(Guid.Parse("32fa1336-63f0-4ac0-8fcf-006ee1297141"),96, "Arrear-master", "Arrear masterr", "/arrear/arrear-master", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("33fa1336-63f0-4ac0-8fcf-006ee1297141"),96, "Arrear-Calculation", "Arrear Calculation", "/arrear/arrear-calculation", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("33fa1336-63f0-4ac0-8fcf-006ee1297141"),97, "Arrear-Calculation", "Arrear Calculation", "/arrear/arrear-calculation", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
 
            //Pay

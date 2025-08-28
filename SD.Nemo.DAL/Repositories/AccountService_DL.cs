@@ -231,42 +231,90 @@ namespace SD.Nemo.DAL.Repositories
             return employeeRole;
         }
 
-
-        public async Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword)
+        // AccountService_DL
+        public async Task<IdentityResult> ChangePasswordAsync(string email, string currentPassword, string newPassword)
         {
-            // Step 1: Update in dbo (base schema via Identity)
-            var result = await _userManager.ChangePasswordAsync(employee, currentPassword, newPassword);
-            if (!result.Succeeded) return result;
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return IdentityResult.Failed(new IdentityError { Description = "User not found in tenant schema." });
 
-            // Step 2: Update in tenant schema
+            var tenantResult = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (!tenantResult.Succeeded)
+                return tenantResult;
+
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
             try
             {
-                var passwordHasher = new PasswordHasher<Employee>();
-                var newHash = passwordHasher.HashPassword(employee, newPassword);
+                var updatedUser = await _userManager.FindByEmailAsync(email);
+                if (updatedUser == null)
+                {
+                    await transaction.RollbackAsync();
+                    return IdentityResult.Failed(new IdentityError { Description = "User not found after password change." });
+                }
 
-                var sql = $@"
+                var sql = @"
             UPDATE [dbo].[Employees]
-            SET PasswordHash = @p0, SecurityStamp = @p1, ConcurrencyStamp = @p2
-            WHERE Id = @p3";
+            SET PasswordHash = @p0,
+                SecurityStamp = @p1,
+                ConcurrencyStamp = @p2
+            WHERE Email = @p3";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-                    newHash,
-                    Guid.NewGuid().ToString(), // new SecurityStamp
-                    Guid.NewGuid().ToString(), // new ConcurrencyStamp
-                    employee.Id
+                    updatedUser.PasswordHash,
+                    updatedUser.SecurityStamp,
+                    updatedUser.ConcurrencyStamp,
+                    updatedUser.Email
                 );
+
+                await transaction.CommitAsync();
+                return IdentityResult.Success;
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync();
                 return IdentityResult.Failed(new IdentityError
                 {
-                    Code = "TenantPasswordUpdateFailed",
-                    Description = $"Failed to update password in tenant schema: {ex.Message}"
+                    Code = "PasswordChangeFailed",
+                    Description = $"Failed to update dbo.Employees: {ex.Message}"
                 });
             }
-
-            return result;
         }
+
+        //public async Task<IdentityResult> ChangePasswordAsync(Employee employee, string currentPassword, string newPassword)
+        //{
+        //    // Step 1: Update in dbo (base schema via Identity)
+        //    var result = await _userManager.ChangePasswordAsync(employee, currentPassword, newPassword);
+        //    if (!result.Succeeded) return result;
+
+        //    // Step 2: Update in tenant schema
+        //    try
+        //    {
+        //        var passwordHasher = new PasswordHasher<Employee>();
+        //        var newHash = passwordHasher.HashPassword(employee, newPassword);
+
+        //        var sql = $@"
+        //    UPDATE [dbo].[Employees]
+        //    SET PasswordHash = @p0, SecurityStamp = @p1, ConcurrencyStamp = @p2
+        //    WHERE Id = @p3";
+
+        //        await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+        //            newHash,
+        //            Guid.NewGuid().ToString(), // new SecurityStamp
+        //            Guid.NewGuid().ToString(), // new ConcurrencyStamp
+        //            employee.Id
+        //        );
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return IdentityResult.Failed(new IdentityError
+        //        {
+        //            Code = "TenantPasswordUpdateFailed",
+        //            Description = $"Failed to update password in tenant schema: {ex.Message}"
+        //        });
+        //    }
+
+        //    return result;
+        //}
 
 
 
