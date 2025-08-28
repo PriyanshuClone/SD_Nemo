@@ -122,16 +122,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpGet("ShiftEmployeesShiftID")]
-        public async Task<IActionResult> ShiftEmployeesShiftID(Guid shiftId)
-        {
-            var report = await _shift_BL.GetShiftEmployeesAsync(shiftId);
-
-            if (report == null)
-                return NotFound(new { Message = "Shift not found or no employees allocated." });
-
-            return Ok(report);
-        }
+       
 
 
         [HttpGet("ShiftEmployeesShift")]
