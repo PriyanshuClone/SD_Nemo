@@ -238,6 +238,17 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
+        [AllowAnonymous]
+        [HttpPost("BulkRegistration")]
+        public async Task<IActionResult> BulkRegister([FromBody] List<BulkRegistrationRequestDto> employees)
+        {
+            if (employees == null || !employees.Any())
+                return BadRequest("No employees provided for registration.");
+
+            var result = await _accountService_BL.BulkRegister(employees);
+
+            return Ok(result);
+        }
 
 
 
