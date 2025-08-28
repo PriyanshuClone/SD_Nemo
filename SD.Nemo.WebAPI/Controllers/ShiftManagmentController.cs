@@ -133,6 +133,20 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(report);
         }
 
+
+        [HttpGet("ShiftEmployeesShift")]
+        public async Task<IActionResult> ShiftEmployeesShift([FromQuery] Guid? shiftId)  // shiftId optional
+        {
+            var report = await _shift_BL.GetShiftEmployeesAsync(shiftId);
+
+            if (report == null || !report.Any())
+                return NotFound(new { Message = "Shift not found or no employees allocated." });
+
+            return Ok(report);
+        }
+
+
+
         [HttpGet("ShiftAllocationList")]
         public List<ShiftAllocationResponseDto> ShiftAllocationList()
         {
