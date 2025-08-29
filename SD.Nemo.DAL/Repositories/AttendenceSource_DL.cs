@@ -1201,24 +1201,107 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
-        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+
+        public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId)
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
-            List<EmployeeCombinedDetailDto> employeeDetails = new List<EmployeeCombinedDetailDto>();
+            List<EmployeeBasicdetaildto> employeeDetails = new List<EmployeeBasicdetaildto>();
 
             foreach (var batch in tempBatches)
             {
                 if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
                 {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeBasicdetaildto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidBasicDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+
+                            if (doc.RootElement.TryGetProperty("BasicDetail", out var basicElement))
+                            {
+                                var detail = basicElement.Deserialize<EmployeeBasicdetaildto>();
+                                if (detail != null && IsValidBasicDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeBasicdetaildto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidBasicDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+
+        private bool IsValidBasicDetail(EmployeeBasicdetaildto detail)
+        {
+            return !string.IsNullOrEmpty(detail.EmployeeFirstName)
+                   || !string.IsNullOrEmpty(detail.EmployeeLastName)
+                   || detail.DateOfJoining != null
+                   || detail.DateOfExit != null
+                   || detail.DesignationId != Guid.Empty
+                   || detail.DepartmentId != Guid.Empty
+                   || detail.CompanyId != Guid.Empty
+                   || detail.CompanyBranchId != Guid.Empty;
+        }
+
+       
+        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        {
+            var employeeDetails = new List<EmployeeCombinedDetailDto>();
+
+            var batches = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .ToListAsync();
+
+            foreach (var batch in batches)
+            {
+                if (!string.IsNullOrWhiteSpace(batch.SubmittedDataJson))
+                {
                     var detail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(batch.SubmittedDataJson);
+
                     if (detail != null)
                     {
-                        detail.BasicDetail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
-                       
+                        // EmployeeId assign kar diya
+                        if (detail.BasicDetail != null)
+                        {
+                            detail.BasicDetail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                        }
+
+                        // ✅ Ab list me add karo
                         employeeDetails.Add(detail);
                     }
                 }
@@ -1226,6 +1309,23 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeDetails;
         }
+
+
+        public async Task<EmployeeCombinedDetailDto?> GetEmployeeDetailByIdAsync(Guid employeeId)
+        {
+            var record = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate) 
+                .FirstOrDefaultAsync();
+
+            if (record == null || string.IsNullOrWhiteSpace(record.SubmittedDataJson))
+                return null;
+
+            var employeeDetail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(record.SubmittedDataJson);
+
+            return employeeDetail;
+        }
+
 
         ///education--
         public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
@@ -1436,6 +1536,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches

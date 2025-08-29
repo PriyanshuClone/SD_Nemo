@@ -629,9 +629,6 @@ namespace SD.Nemo.BAL.Service
         //    return responseList;
         //}
 
-
-
-
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
             var responseList = new List<RegistrationResponseDto>();
