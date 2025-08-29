@@ -95,6 +95,15 @@ namespace SD.Nemo.DAL.Repositories
 
         //EmployeeMovement DAL Code ---------
 
+        public async Task<bool> IsOvertimeAllowedAsync(Guid employeeId)
+        {
+            var setup = await _context.EmployeeAttendanceSetups
+                .FirstOrDefaultAsync(x => x.EmployeeID == employeeId);
+
+            return setup != null && setup.OvertimeAllowed;
+        }
+
+
         public async Task CreateMovementAsync(EmployeeMovement movement)
         {
             await _context.EmployeeMovements.AddAsync(movement);
