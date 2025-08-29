@@ -616,6 +616,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("NormalDayOvertime")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("PresentDays")
                         .HasColumnType("decimal(18,2)");
 
@@ -627,6 +630,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("WeekOfDayOvetime")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("WeekOffDays")
                         .HasColumnType("decimal(18,2)");

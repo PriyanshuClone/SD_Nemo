@@ -824,7 +824,9 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.EndTimeGracePeriod, opt => opt.MapFrom(src => TimeSpan.Parse(src.EndTimeGracePeriod)))
                 .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.HalfDayDuration)))
                 .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.MaximumBreakDuration)))
-                .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
+                .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.WorkDuration)));
+
+               // .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
 
 
 
