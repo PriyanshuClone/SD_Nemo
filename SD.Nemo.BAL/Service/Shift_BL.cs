@@ -102,7 +102,9 @@ namespace SD.Nemo.BAL.Service
             return shiftResponseDto;
 
         }
-        public async Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId)
+        
+
+        public async Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId)
         {
             return await _Shift_DL.GetShiftEmployeesAsync(shiftId);
         }

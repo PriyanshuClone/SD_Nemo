@@ -109,16 +109,34 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [HttpGet("ShiftEmployeesShiftID")]
-        public async Task<IActionResult> ShiftEmployeesShiftID(Guid shiftId)
+        [HttpPost("BulkEmployeeshiftInsert")]
+        public async Task<IActionResult> BulkEmployeeshiftInsert([FromBody] IEnumerable<ShiftAllocationDto> allocationDtos)
+        {
+            if (allocationDtos == null || !allocationDtos.Any())
+            {
+                return BadRequest("No data provided for insertion.");
+            }
+
+            await _shift_BL.BulkInsertAsync(allocationDtos);
+            return Ok(new { Message = "Bulk Insert Successful", Count = allocationDtos.Count() });
+        }
+
+
+       
+
+
+        [HttpGet("ShiftEmployeesShift")]
+        public async Task<IActionResult> ShiftEmployeesShift([FromQuery] Guid? shiftId)  // shiftId optional
         {
             var report = await _shift_BL.GetShiftEmployeesAsync(shiftId);
 
-            if (report == null)
+            if (report == null || !report.Any())
                 return NotFound(new { Message = "Shift not found or no employees allocated." });
 
             return Ok(report);
         }
+
+
 
         [HttpGet("ShiftAllocationList")]
         public List<ShiftAllocationResponseDto> ShiftAllocationList()
@@ -325,18 +343,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [HttpPost("BulkEmployeeAttendanceSetupInsert")]
-        public async Task<IActionResult> BulkEmployeeAttendanceSetupInsert([FromBody] IEnumerable<ShiftAllocationDto> allocationDtos)
-        {
-            if (allocationDtos == null || !allocationDtos.Any())
-            {
-                return BadRequest("No data provided for insertion.");
-            }
-
-            await _shift_BL.BulkInsertAsync(allocationDtos);
-            return Ok(new { Message = "Bulk Insert Successful", Count = allocationDtos.Count() });
-        }
-
+       
 
         [HttpGet("EmployeeAttendanceSetupList")]
         public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)

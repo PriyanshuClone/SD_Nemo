@@ -461,40 +461,40 @@ namespace SD.Nemo.DAL.Repositories
                     return result;
                 }
 
-//                string schemaName = "dbo";
+                string schemaName = "dbo";
 
-//                // Step 2: Insert into schema-specific Employees table manually
-//                var tableName = $"[{schemaName}].[Employees]";
+                // Step 2: Insert into schema-specific Employees table manually
+                var tableName = $"[{schemaName}].[Employees]";
 
-//                var sql = $@"
-//INSERT INTO {tableName} 
-//    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-//     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-//     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
-//VALUES 
-//    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-//     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
+                var sql = $@"
+INSERT INTO {tableName} 
+    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+VALUES 
+    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
 
-//                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-//                    tblEmployee.Id,
-//                    tblEmployee.FirstName,
-//                    tblEmployee.LastName,
-//                    tblEmployee.UserName,
-//                    tblEmployee.NormalizedUserName,
-//                    tblEmployee.Email,
-//                    tblEmployee.NormalizedEmail,
-//                    tblEmployee.EmailConfirmed,
-//                    tblEmployee.PasswordHash,
-//                    tblEmployee.SecurityStamp,
-//                    tblEmployee.ConcurrencyStamp,
-//                    tblEmployee.PhoneNumber,
-//                    tblEmployee.PhoneNumberConfirmed,
-//                    tblEmployee.TwoFactorEnabled,
-//                    tblEmployee.LockoutEnd,
-//                    tblEmployee.LockoutEnabled,
-//                    tblEmployee.AccessFailedCount,
-//                    tblEmployee.TenantSchema
-//                );
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    tblEmployee.Id,
+                    tblEmployee.FirstName,
+                    tblEmployee.LastName,
+                    tblEmployee.UserName,
+                    tblEmployee.NormalizedUserName,
+                    tblEmployee.Email,
+                    tblEmployee.NormalizedEmail,
+                    tblEmployee.EmailConfirmed,
+                    tblEmployee.PasswordHash,
+                    tblEmployee.SecurityStamp,
+                    tblEmployee.ConcurrencyStamp,
+                    tblEmployee.PhoneNumber,
+                    tblEmployee.PhoneNumberConfirmed,
+                    tblEmployee.TwoFactorEnabled,
+                    tblEmployee.LockoutEnd,
+                    tblEmployee.LockoutEnabled,
+                    tblEmployee.AccessFailedCount,
+                    tblEmployee.TenantSchema
+                );
 
                 await transaction.CommitAsync();
                 return result;
@@ -1256,6 +1256,19 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             }
         }
 
+
+        public async Task<(string Email, string FirstName, string TenantSchema)?> GetEmployeeSchemaAsync(string employeeId)
+        {
+            var employee = await _SD_NemoDbContext.Employees
+                .Where(e => e.Id == employeeId)
+                .Select(e => new { e.Email, e.FirstName, e.TenantSchema })
+                .FirstOrDefaultAsync();
+
+            if (employee == null)
+                return null;
+
+            return (employee.Email, employee.FirstName, employee.TenantSchema);
+        }
 
 
 

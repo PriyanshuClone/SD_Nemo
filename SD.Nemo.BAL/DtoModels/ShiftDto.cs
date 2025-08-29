@@ -11,20 +11,20 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid ShiftID { get; set; }
 
         public string ShiftName { get; set; }
-        public string StartTime { get; set; }
-        public string EndTime { get; set; }
-        public string StartTimeGracePeriod { get; set; }
-        public string EndTimeGracePeriod { get; set; }
-        public string WorkDuration { get; set; }
-        public string HalfDayDuration { get; set; }
-        public string MaximumBreakDuration { get; set; }
-        public string MaximumNumberOfBreak { get; set; }
-        public string AutoClockOut { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
+        public TimeSpan StartTimeGracePeriod { get; set; }
+        public TimeSpan EndTimeGracePeriod { get; set; }
+        public TimeSpan WorkDuration { get; set; }
+        public TimeSpan HalfDayDuration { get; set; }
+        public TimeSpan MaximumBreakDuration { get; set; }
+        public int MaximumNumberOfBreak { get; set; }
+        public bool AutoClockOut { get; set; }
         public decimal ThresholdHours { get; set; }
         public bool EarlyEntryIncl { get; set; }
         public string ShiftStartDays { get; set; }
         public string ShiftEndDays { get; set; }
-        public string NoOFEmployeesInShift { get; set; }
+        public int NoOFEmployeesInShift { get; set; }
         public Guid CompanyBranchId { get; set; }
 
     }

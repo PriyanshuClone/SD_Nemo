@@ -11,12 +11,14 @@ namespace SD.Nemo.DAL.Models
     {
         public Guid ShiftId { get; set; }
         public string ShiftName { get; set; }
-        public string StartTime { get; set; }
-        public string EndTime { get; set; }
+        public TimeSpan StartTime { get; set; }
+        public TimeSpan EndTime { get; set; }
         public int TotalEmployees { get; set; }
         public string ShiftStartDays { get; set; }
         public string ShiftEndDays { get; set; }
-        public string NoOFEmployeesInShift { get; set; }
+        public int NoOFEmployeesInShift { get; set; }
+        public Guid BranchID { get; set; }
+
         public List<EmployeeBasicDetail> Employees { get; set; }
     }
 }

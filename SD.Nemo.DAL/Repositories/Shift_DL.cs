@@ -95,18 +95,49 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId)
+        //public async Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId)
+        //{
+        //    var shiftData = await _SD_NemoDbContext.Shifts
+        //        .Where(s => s.ShiftID == shiftId)
+        //        .Select(s => new ShiftEmployeeReportDto
+        //        {
+        //            ShiftId = s.ShiftID,
+        //            ShiftName = s.ShiftName,
+        //            StartTime = s.StartTime,
+        //            EndTime = s.EndTime,
+        //            ShiftStartDays =s.ShiftStartDays,
+        //            ShiftEndDays =s.ShiftEndDays,
+        //            NoOFEmployeesInShift = s.NoOFEmployeesInShift,
+        //            Employees = s.ShiftAllocations
+        //                .Select(sa => new EmployeeBasicDetail
+        //                {
+        //                    EmployeeId = sa.EmployeeBasicDetail.EmployeeId,
+        //                    EmployeeCode = sa.EmployeeBasicDetail.EmployeeCode,
+        //                    EmployeeFirstName = sa.EmployeeBasicDetail.EmployeeFirstName,
+        //                    EmployeeLastName = sa.EmployeeBasicDetail.EmployeeLastName,
+        //                    Department = sa.EmployeeBasicDetail.Department,
+        //                    Designation = sa.EmployeeBasicDetail.Designation
+        //                }).ToList(),
+        //            TotalEmployees = s.ShiftAllocations.Count
+        //        })
+        //        .FirstOrDefaultAsync();
+
+        //    return shiftData;
+        //}
+
+        public async Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId)
         {
-            var shiftData = await _SD_NemoDbContext.Shifts
-                .Where(s => s.ShiftID == shiftId)
+            var query = _SD_NemoDbContext.Shifts
+                .Where(s => !shiftId.HasValue || s.ShiftID == shiftId.Value) // If shiftId is null, ignore filter
                 .Select(s => new ShiftEmployeeReportDto
                 {
                     ShiftId = s.ShiftID,
+                    BranchID = s.CompanyBranchId,
                     ShiftName = s.ShiftName,
                     StartTime = s.StartTime,
                     EndTime = s.EndTime,
-                    ShiftStartDays =s.ShiftStartDays,
-                    ShiftEndDays =s.ShiftEndDays,
+                    ShiftStartDays = s.ShiftStartDays,
+                    ShiftEndDays = s.ShiftEndDays,
                     NoOFEmployeesInShift = s.NoOFEmployeesInShift,
                     Employees = s.ShiftAllocations
                         .Select(sa => new EmployeeBasicDetail
@@ -119,12 +150,10 @@ namespace SD.Nemo.DAL.Repositories
                             Designation = sa.EmployeeBasicDetail.Designation
                         }).ToList(),
                     TotalEmployees = s.ShiftAllocations.Count
-                })
-                .FirstOrDefaultAsync();
+                });
 
-            return shiftData;
+            return await query.ToListAsync(); // Always return list (even if one item)
         }
-
 
         public List<ShiftAllocation> ShiftAllocationList()
         {

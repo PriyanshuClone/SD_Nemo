@@ -18,12 +18,27 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeRegistrationWithContactRequestDto, Employee>()
                 .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
+
             CreateMap<EmployeeRegistrationWithContactRequestDto, EmployeeContactDetail>();
 
             CreateMap<MenuMaster, EmployeeRoleLoginDto>();
             //  .ForMember(dest => dest.MenuParent, opt => opt.MapFrom(src => src.MenuParent));
 
+            // CreateMap<BulkRegistrationRequestDto, Employee>()
+            //.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email)); // Identity requires UserName
 
+            CreateMap<BulkRegistrationRequestDto, Employee>()
+           .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email)) // Identity requires UserName
+           .ForMember(dest => dest.NormalizedUserName, opt => opt.MapFrom(src => src.Email.ToUpper()))
+           .ForMember(dest => dest.NormalizedEmail, opt => opt.MapFrom(src => src.Email.ToUpper()))
+           .ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => false))
+           .ForMember(dest => dest.PhoneNumberConfirmed, opt => opt.MapFrom(src => false))
+           .ForMember(dest => dest.SecurityStamp, opt => opt.MapFrom(src => Guid.NewGuid().ToString()))
+           .ForMember(dest => dest.ConcurrencyStamp, opt => opt.MapFrom(src => Guid.NewGuid().ToString()))
+           .ForMember(dest => dest.TenantSchema, opt => opt.MapFrom(src => src.TenantSchema))
+           .ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.FirstName))
+           .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.LastName))
+           .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber));
 
             //RoleModule Mapping......................x.............................x.......................x.......................................x
 
