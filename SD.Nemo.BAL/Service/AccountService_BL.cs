@@ -14,6 +14,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
 using System.Text;
+using System.Web;
 
 namespace SD.Nemo.BAL.Service
 {
@@ -562,6 +563,75 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
+        //public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
+        //{
+        //    var responseList = new List<RegistrationResponseDto>();
+        //    const string defaultPassword = "Nemo@123";
+
+        //    foreach (var empDto in employees)
+        //    {
+        //        try
+        //        {
+        //            var employee = _mapper.Map<Employee>(empDto);
+
+        //            var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
+
+        //            if (!result.Succeeded)
+        //            {
+        //                responseList.Add(new RegistrationResponseDto
+        //                {
+        //                    IsSuccessfulRegistration = false,
+        //                    Errors = result.Errors.Select(e => e.Description).ToList()
+        //                });
+        //                continue;
+        //            }
+
+        //            var registeredEmployee = await _accountService_DL.GetEmployeeSchemaAsync(employee.Id);
+
+        //            if (registeredEmployee == null)
+        //            {
+        //                responseList.Add(new RegistrationResponseDto
+        //                {
+        //                    IsSuccessfulRegistration = false,
+        //                    Errors = new List<string> { "Employee not found after registration." }
+        //                });
+        //                continue;
+        //            }
+
+        //            var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
+        //            token = WebUtility.UrlEncode(token);
+
+        //            string verificationLink =
+        //            $"https://fovestta.com/dist/#/onboarding/create-password?schema={registeredEmployee.Value.TenantSchema}&token={token}&email={registeredEmployee.Value.Email}";
+
+        //            await _otpService.SendEmailLinkAsync(
+        //                registeredEmployee.Value.Email,
+        //                registeredEmployee.Value.FirstName,
+        //                verificationLink
+        //            );
+
+        //            responseList.Add(new RegistrationResponseDto
+        //            {
+        //                IsSuccessfulRegistration = true,
+        //                Errors = new List<string>()
+        //            });
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            responseList.Add(new RegistrationResponseDto
+        //            {
+        //                IsSuccessfulRegistration = false,
+        //                Errors = new List<string> { ex.Message }
+        //            });
+        //        }
+        //    }
+
+        //    return responseList;
+        //}
+
+
+
+
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
             var responseList = new List<RegistrationResponseDto>();
@@ -598,10 +668,13 @@ namespace SD.Nemo.BAL.Service
                     }
 
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
-                    token = WebUtility.UrlEncode(token);
+
+                    var encodedToken = HttpUtility.UrlEncode(token);
+                    var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
+                    var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
                     string verificationLink =
-                    $"https://fovestta.com/dist/#/onboarding/create-password?schema={registeredEmployee.Value.TenantSchema}&token={token}&email={registeredEmployee.Value.Email}";
+                        $"https://fovestta.com/dist/#/onboarding/create-password?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
 
                     await _otpService.SendEmailLinkAsync(
                         registeredEmployee.Value.Email,
@@ -617,6 +690,7 @@ namespace SD.Nemo.BAL.Service
                 }
                 catch (Exception ex)
                 {
+                    // Error case
                     responseList.Add(new RegistrationResponseDto
                     {
                         IsSuccessfulRegistration = false,
@@ -627,7 +701,6 @@ namespace SD.Nemo.BAL.Service
 
             return responseList;
         }
-
 
     }
 
