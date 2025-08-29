@@ -113,7 +113,20 @@ namespace SD.Nemo.BAL.Service
                 movementDto.MovementTime = movementTimeInIST;
                 var movement = _mapper.Map<EmployeeMovement>(movementDto);
                 await _attendence.CreateMovementAsync(movement);
+
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
+
+
+                // If it's a checkout, calculate overtime
+                if (movementDto.MovementType.Equals("CheckOut", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _attendence.UpsertOvertimeAfterCheckoutAsync(
+                        movementDto.EmployeeId,
+                        movementDto.ShiftID,
+                        movementDto.branchOtSettingId,
+                        movementDto.MovementTime
+                    );
+                }
             }
             catch (Exception ex)
             {
