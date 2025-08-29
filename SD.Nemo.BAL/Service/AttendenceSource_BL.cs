@@ -1378,11 +1378,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-         public async  Task<EmployeeCombinedDetailDto?> GetEmployeeDetailByIdAsync(Guid employeeId)
-        {
-            var data = await _attendence.GetEmployeeDetailByIdAsync(employeeId);
-            return data;
-        }
+      
 
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {

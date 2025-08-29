@@ -185,7 +185,6 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
 
-        Task<EmployeeCombinedDetailDto?> GetEmployeeDetailByIdAsync(Guid employeeId);
 
         //medical
         Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy);

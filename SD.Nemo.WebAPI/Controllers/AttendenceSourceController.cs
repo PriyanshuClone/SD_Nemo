@@ -1113,19 +1113,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
-        [HttpGet("GetEmployeepersonalDetails")]
-        public async Task<IActionResult> GetEmployeepersonalDetails(Guid employeeId)
-        {
-            var result = await _attendenceSource_BL.GetEmployeeDetailByIdAsync(employeeId);
-      
-
-            return Ok(result);
-        }
-
-
-
-
 
         //employeeeducation
 
