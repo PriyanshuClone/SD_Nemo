@@ -173,10 +173,7 @@ namespace SD.Nemo.BAL.IService
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
-        //pending
-        Task<List<EmployeeTempBatch>> GetPendingBatchesAsync();
-        //approved
-        Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync();
+
 
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
