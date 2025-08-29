@@ -1257,6 +1257,19 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
+        public async Task<(string Email, string FirstName, string TenantSchema)?> GetEmployeeSchemaAsync(string employeeId)
+        {
+            var employee = await _SD_NemoDbContext.Employees
+                .Where(e => e.Id == employeeId)
+                .Select(e => new { e.Email, e.FirstName, e.TenantSchema })
+                .FirstOrDefaultAsync();
+
+            if (employee == null)
+                return null;
+
+            return (employee.Email, employee.FirstName, employee.TenantSchema);
+        }
+
 
 
 

@@ -11,6 +11,7 @@ using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Claims;
 using System.Text;
 
@@ -513,6 +514,53 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+     //public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
+        //{
+        //    var responseList = new List<RegistrationResponseDto>();
+        //    const string defaultPassword = "Nemo@123";
+
+        //    foreach (var empDto in employees)
+        //    {
+        //        try
+        //        {
+        //            var employee = _mapper.Map<Employee>(empDto);
+
+        //            // Always use default password
+        //            var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
+
+        //            if (!result.Succeeded)
+        //            {
+        //                responseList.Add(new RegistrationResponseDto
+        //                {
+        //                    IsSuccessfulRegistration = false,
+        //                    Errors = result.Errors.Select(e => e.Description).ToList()
+        //                });
+        //                continue;
+        //            }
+
+        //            // Send verification email
+        //            string verificationLink = "https://fovestta.com/dist/#/authentication/login";
+        //            await _otpService.SendEmailLinkAsync(employee.Email, employee.FirstName, verificationLink);
+
+        //            responseList.Add(new RegistrationResponseDto
+        //            {
+        //                IsSuccessfulRegistration = true,
+        //                Errors = new List<string>()
+        //            });
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            responseList.Add(new RegistrationResponseDto
+        //            {
+        //                IsSuccessfulRegistration = false,
+        //                Errors = new List<string> { ex.Message }
+        //            });
+        //        }
+        //    }
+
+        //    return responseList;
+        //}
+
 
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
@@ -525,7 +573,6 @@ namespace SD.Nemo.BAL.Service
                 {
                     var employee = _mapper.Map<Employee>(empDto);
 
-                    // Always use default password
                     var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
 
                     if (!result.Succeeded)
@@ -538,9 +585,29 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                    // Send verification email
-                    string verificationLink = "https://fovestta.com/dist/#/authentication/login";
-                    await _otpService.SendEmailLinkAsync(employee.Email, employee.FirstName, verificationLink);
+                    var registeredEmployee = await _accountService_DL.GetEmployeeSchemaAsync(employee.Id);
+
+                    if (registeredEmployee == null)
+                    {
+                        responseList.Add(new RegistrationResponseDto
+                        {
+                            IsSuccessfulRegistration = false,
+                            Errors = new List<string> { "Employee not found after registration." }
+                        });
+                        continue;
+                    }
+
+                    var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
+                    token = WebUtility.UrlEncode(token);
+
+                    string verificationLink =
+                    $"https://fovestta.com/dist/#/onboarding/create-password?schema={registeredEmployee.Value.TenantSchema}&token={token}&email={registeredEmployee.Value.Email}";
+
+                    await _otpService.SendEmailLinkAsync(
+                        registeredEmployee.Value.Email,
+                        registeredEmployee.Value.FirstName,
+                        verificationLink
+                    );
 
                     responseList.Add(new RegistrationResponseDto
                     {
@@ -562,11 +629,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
     }
-
-
 
 
 }
