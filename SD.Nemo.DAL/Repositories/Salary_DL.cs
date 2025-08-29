@@ -951,6 +951,8 @@ namespace SD.Nemo.DAL.Repositories
                             Holidays = a.Holidays,
                             WeekOffDays = a.WeekOffDays,
                             LeavesAvailed = a.LeavesAvailed,
+                            NormalDayOvertime = a.NormalDayOvertime,
+                            WeekOfDayOvetime = a.WeekOfDayOvetime,
                             TotalDaysPayable = a.TotalDaysPayable,
                         }).ToList(),
 
