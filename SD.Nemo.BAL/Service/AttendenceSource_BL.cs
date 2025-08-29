@@ -1490,21 +1490,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        //pending
-        public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
-        {
-            var data = await _attendence.GetPendingBatchesAsync();
-            return data;
-        }
-
-
-
-        //approved
-        public async Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync()
-        {
-            var data = await _attendence.GetApprovedBatchesAsync();
-            return data;
-        }
+       
 
     
 

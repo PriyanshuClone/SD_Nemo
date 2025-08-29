@@ -199,12 +199,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
 
-        //pending
-        Task<List<EmployeeTempBatch>> GetPendingBatchesAsync();
-
-        //approved
-        Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync();
-
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 

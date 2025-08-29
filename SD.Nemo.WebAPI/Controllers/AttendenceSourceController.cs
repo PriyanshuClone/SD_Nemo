@@ -1295,28 +1295,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //pending 
-        [AllowAnonymous]
-        [HttpGet("pending")]
-        public async Task<IActionResult> GetPendingBatches()
-        {
-            var pendingBatches = await _attendenceSource_BL.GetPendingBatchesAsync();
-            return Ok(pendingBatches);
-        }
-
-
-        [HttpGet("approved")]
-        public async Task<IActionResult> GetApprovedBatches()
-        {
-            var approvedBatches = await _attendenceSource_BL.GetApprovedBatchesAsync();
-            return Ok(approvedBatches);
-        }
-
-
-    
-
-
-
         [AllowAnonymous]
         [HttpGet("GetDashboardSummaryDistinct")]
         public async Task<IActionResult> GetDashboardSummaryDistinct()
