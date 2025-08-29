@@ -804,8 +804,30 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ArrearMasterDto, ArrearMaster>();
 
 
-            CreateMap<Shift, ShiftDto>();
-            CreateMap<ShiftDto, Shift>();
+            //CreateMap<Shift, ShiftDto>();
+            //CreateMap<ShiftDto, Shift>();
+            // Entity → DTO
+            CreateMap<Shift, ShiftDto>()
+                .ForMember(dest => dest.StartTime, opt => opt.MapFrom(src => DateTime.Today.Add(src.StartTime).ToString("hh:mm tt")))
+                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => DateTime.Today.Add(src.EndTime).ToString("hh:mm tt")))
+                .ForMember(dest => dest.StartTimeGracePeriod, opt => opt.MapFrom(src => src.StartTimeGracePeriod.ToString(@"hh\:mm")))
+                .ForMember(dest => dest.EndTimeGracePeriod, opt => opt.MapFrom(src => src.EndTimeGracePeriod.ToString(@"hh\:mm")))
+                .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => src.WorkDuration.ToString(@"hh\:mm")))
+                .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => src.HalfDayDuration.ToString(@"hh\:mm")))
+                .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => src.MaximumBreakDuration.ToString(@"hh\:mm")));
+
+            // DTO → Entity
+            CreateMap<ShiftDto, Shift>()
+                .ForMember(dest => dest.StartTime, opt => opt.MapFrom(src => DateTime.Parse(src.StartTime).TimeOfDay))
+                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => DateTime.Parse(src.EndTime).TimeOfDay))
+                .ForMember(dest => dest.StartTimeGracePeriod, opt => opt.MapFrom(src => TimeSpan.Parse(src.StartTimeGracePeriod)))
+                .ForMember(dest => dest.EndTimeGracePeriod, opt => opt.MapFrom(src => TimeSpan.Parse(src.EndTimeGracePeriod)))
+                .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.HalfDayDuration)))
+                .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.MaximumBreakDuration)))
+                .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
+
+
+
             CreateMap<ShiftAllocation, ShiftAllocationDto>();
             CreateMap<ShiftAllocationDto, ShiftAllocation>();
 

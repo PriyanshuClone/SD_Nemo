@@ -27,6 +27,11 @@ namespace SD.Nemo.BAL.Service
         public async Task<ShiftResponseDto> CreateShift(ShiftDto obj_ShiftDto)
         {
             var shift = _mapper.Map<Shift>(obj_ShiftDto);
+            // Auto-calc WorkDuration
+            if (shift.EndTime > shift.StartTime)
+                shift.WorkDuration = shift.EndTime - shift.StartTime;
+            else
+                shift.WorkDuration = (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
             var result = await _Shift_DL.CreateShift(shift);
             ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
             if (result != null)
