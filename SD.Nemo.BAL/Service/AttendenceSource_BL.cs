@@ -1363,6 +1363,12 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
         }
 
+        public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeBasicDetailsByIdAsync(employeeId);
+            return data;
+        }
+
         public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy)
         {
             if (basicDetailDto == null)
@@ -1371,6 +1377,12 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveEmployeeDetailsTempAsync(basicDetailDto, submittedBy);
         }
 
+
+         public async  Task<EmployeeCombinedDetailDto?> GetEmployeeDetailByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeDetailByIdAsync(employeeId);
+            return data;
+        }
 
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
@@ -1488,11 +1500,6 @@ namespace SD.Nemo.BAL.Service
             await _attendence.ApproveBasicDetailAsync(tempBatchId, approvedBy);
         }
 
-
-
-       
-
-    
 
 
 

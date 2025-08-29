@@ -242,7 +242,6 @@ namespace SD.Nemo.DAL.Models
         public EmployeePersonalDetailsDto PersonalDetail { get; set; }
         public AddressDetailRequestsDto addressDetailRequests { get; set; }
         public EmployeeContactDetailsDto contactDetails { get; set; }
-        //public EmployeeIdentificationProofsDto employeeIdentificationProofs { get; set; }
 
         public EmployeeContactDetaalFamilyDto  contactfamilydto { get; set; }
 
