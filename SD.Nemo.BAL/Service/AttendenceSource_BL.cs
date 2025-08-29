@@ -117,15 +117,27 @@ namespace SD.Nemo.BAL.Service
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
 
 
-                // If it's a checkout, calculate overtime
+               
                 if (movementDto.MovementType.Equals("CheckOut", StringComparison.OrdinalIgnoreCase))
                 {
-                    await _attendence.UpsertOvertimeAfterCheckoutAsync(
-                        movementDto.EmployeeId,
-                        movementDto.ShiftID,
-                        movementDto.branchOtSettingId,
-                        movementDto.MovementTime
-                    );
+                    bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeId);
+
+                    if (isOvertimeAllowed)
+                    {
+                        await _attendence.UpsertOvertimeAfterCheckoutAsync(
+                            movementDto.EmployeeId,
+                            movementDto.ShiftID,
+                            movementDto.branchOtSettingId,
+                            movementDto.MovementTime
+                        );
+                    }
+                    else
+                    {
+                        Console.WriteLine("Overtime not allowed for this employee. Skipping overtime calculation.");
+                    }
+
+
+
                 }
             }
             catch (Exception ex)
