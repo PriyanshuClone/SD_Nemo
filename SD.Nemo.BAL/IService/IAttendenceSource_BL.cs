@@ -149,7 +149,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy);
 
-        Task<EmployeeCombinedDetailDto?> GetEmployeeDetailByIdAsync(Guid employeeId);
         Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
 
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);

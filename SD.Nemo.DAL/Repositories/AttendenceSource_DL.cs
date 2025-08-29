@@ -1295,13 +1295,11 @@ namespace SD.Nemo.DAL.Repositories
 
                     if (detail != null)
                     {
-                        // EmployeeId assign kar diya
                         if (detail.BasicDetail != null)
                         {
                             detail.BasicDetail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
                         }
 
-                        // ✅ Ab list me add karo
                         employeeDetails.Add(detail);
                     }
                 }
@@ -1311,20 +1309,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<EmployeeCombinedDetailDto?> GetEmployeeDetailByIdAsync(Guid employeeId)
-        {
-            var record = await _context.EmployeeTempBatches
-                .Where(x => x.EmployeeId == employeeId)
-                .OrderByDescending(x => x.SubmittedDate) 
-                .FirstOrDefaultAsync();
-
-            if (record == null || string.IsNullOrWhiteSpace(record.SubmittedDataJson))
-                return null;
-
-            var employeeDetail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(record.SubmittedDataJson);
-
-            return employeeDetail;
-        }
+     
 
 
         ///education--
