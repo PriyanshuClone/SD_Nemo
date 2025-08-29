@@ -37,5 +37,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password);
         Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail);
 
+        Task<(string Email, string FirstName, string TenantSchema)?> GetEmployeeSchemaAsync(string employeeId);
+
     }
 }
