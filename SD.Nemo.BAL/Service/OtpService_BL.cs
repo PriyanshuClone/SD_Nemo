@@ -73,6 +73,11 @@ namespace SD.Nemo.BAL.Service
             await smtp.SendMailAsync(mail);
         }
 
+
+
+
+
+
         private async Task SendWhatsappOtpAsync(string email, string otp)
         {
             var emp = await _accountService_DL.getEmployeeBasicData(email);
@@ -112,7 +117,30 @@ namespace SD.Nemo.BAL.Service
             await smtp.SendMailAsync(mail);
         }
 
+
+
+        public async Task SendPasswordResetEmailAsync(string email, string resetLink)
+        {
+            var smtpSection = _config.GetSection("Smtp");
+            using var smtp = new SmtpClient(smtpSection["Host"], int.Parse(smtpSection["Port"]))
+            {
+                Credentials = new NetworkCredential(smtpSection["Username"], smtpSection["Password"]),
+                EnableSsl = true
+            };
+
+            var mail = new MailMessage(smtpSection["FromEmail"], email)
+            {
+                Subject = "Password Reset Request",
+                Body = $"Please reset your password by clicking this link: {resetLink}",
+                IsBodyHtml = true
+            };
+
+            await smtp.SendMailAsync(mail);
+        }
     }
 
 
 }
+
+
+

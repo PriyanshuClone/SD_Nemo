@@ -250,6 +250,29 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
+        [HttpPost("ForgotPassword")]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            var result = await _accountService_BL.ForgotPasswordAsync(email);
+            if (!result)
+                return BadRequest("User not found.");
+
+            return Ok("Password reset link sent to your email.");
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("ResetPassword")]
+        public async Task<IActionResult> ResetPassword(string email, string token, string newPassword)
+        {
+            var result = await _accountService_BL.ResetPasswordAsync(email, token, newPassword);
+            if (!result.Succeeded)
+                return BadRequest(result.Errors);
+
+            return Ok("Password has been reset successfully.");
+        }
+
 
 
 
