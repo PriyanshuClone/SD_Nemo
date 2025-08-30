@@ -1890,7 +1890,7 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("Familydetail", out var famElement))
+                            if (doc.RootElement.TryGetProperty("familydetail", out var famElement))
                             {
                                 var detail = famElement.Deserialize<EmployeeFamilyDetailsDto>();
                                 if (detail != null && IsValidFamilyDetail(detail))
@@ -1982,7 +1982,7 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("PfPreviousEmployeeDetail", out var pfElement))
+                            if (doc.RootElement.TryGetProperty("PreviousEmployeeDetails", out var pfElement))
                             {
                                 var detail = pfElement.Deserialize<PfPreviousEmployeeDetailsDto>();
                                 if (detail != null && IsValidPreviousDetail(detail))
@@ -2021,7 +2021,11 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //medical
+
+
+
+
+       /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
             if (previousDto == null)
@@ -2178,7 +2182,8 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("DeclarationAndAgreement", out var agrElement))
+                            if (doc.RootElement.TryGetProperty("EmployeAggrementDetails", out var agrElement))
+                                
                             {
                                 var detail = agrElement.Deserialize<DeclarationAndAgreementDto>();
                                 if (detail != null && IsValidAgreement(detail))
