@@ -33,6 +33,7 @@ namespace SD.Nemo.DAL.Models
         public string HolidayOTRateMultiplierBase { get; set; }
         public decimal HolidayOTRate { get; set; }
         public decimal? OverTimeWorkingDay { get; set; }
+        public decimal? WorkkingHours { get; set; }
 
         public string BookKeeping { get; set; }
         public int Status { get; set; }

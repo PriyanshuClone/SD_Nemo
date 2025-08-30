@@ -3794,6 +3794,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("WorkkingHours")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("BranchOvertimeSettingID");
 
                     b.HasIndex("CompanyBranchId");
