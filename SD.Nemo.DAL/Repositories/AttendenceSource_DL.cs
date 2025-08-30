@@ -1522,6 +1522,8 @@ namespace SD.Nemo.DAL.Repositories
         }
 
        
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var employeeDetails = new List<EmployeeCombinedDetailDto>();
@@ -1536,7 +1538,13 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     var detail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(batch.SubmittedDataJson);
 
-                    if (detail != null)
+                    if (detail != null
+                        && (detail.BasicDetail != null
+                            || detail.PersonalDetail != null
+                            || detail.addressDetailRequests != null
+                            || detail.contactDetails != null
+                            || detail.contactfamilydto != null
+                            || (detail.IdentificationProofs != null && detail.IdentificationProofs.Any())))
                     {
                         if (detail.BasicDetail != null)
                         {
@@ -1551,8 +1559,6 @@ namespace SD.Nemo.DAL.Repositories
             return employeeDetails;
         }
 
-
-     
 
 
         ///education--
