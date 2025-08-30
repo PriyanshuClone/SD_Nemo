@@ -18,6 +18,8 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid? CheckOutMovementID { get; set; }
 
         public Guid? ApprovedByEmployeeID { get; set; }
+        public DateTime? OverTimeDate { get; set; }
+
         public string RequestStatus { get; set; }
 
     }

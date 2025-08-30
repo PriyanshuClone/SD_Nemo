@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Linq;
+using Org.BouncyCastle.Ocsp;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -313,7 +314,9 @@ namespace SD.Nemo.DAL.Repositories
                     CheckinMovementID = firstCheckIn.MovementID,
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
-                    RequestStatus = "Pending"
+                    RequestStatus = "Pending",
+                    OverTimeDate  = firstCheckIn.MovementTime.Date
+
                 };
                 await _context.OvertimeDailyDetails.AddAsync(newOt);
                 existingOt = newOt;
@@ -1102,6 +1105,22 @@ namespace SD.Nemo.DAL.Repositories
             var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
             var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
 
+            if (!int.TryParse(year, out int yearInt))
+                throw new ArgumentException("Year must be numeric like '2024'");
+            if (!DateTime.TryParseExact(month, "MMMM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedMonth))
+                throw new ArgumentException("Month name must be full English month like 'July', 'November', etc.");
+
+            int monthInt = parsedMonth.Month;
+            var fromDate = new DateTime(yearInt, monthInt, 1);
+            var toDate = fromDate.AddMonths(1).AddDays(-1);
+
+            // --- Sum of OT for that employee in the month ---
+            var totalOvertime = await _context.OvertimeDailyDetails
+                .Where(o => o.EmployeeID == employeeId &&
+                            o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate &&
+                            o.RequestStatus == "Approved")
+                .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
+
             var employeeAttendance = new EmployeeAttendance
             {
                 EmployeeAttendanceId = Guid.NewGuid(),
@@ -1116,6 +1135,7 @@ namespace SD.Nemo.DAL.Repositories
                 LeavesAvailed = leaves,
                 CompOffDays = 0,
                 ArrearDays = 0,
+                NormalDayOvertime = totalOvertime,
                 TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
                 Statu = 1,
                 UtilityFinancialYearId = null,
