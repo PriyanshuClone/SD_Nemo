@@ -1838,7 +1838,8 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("EmployeeMedicalDetail", out var medElement))
+                            if (doc.RootElement.TryGetProperty("EmployeeMedicalDetails", out var medElement))
+                                
                             {
                                 var detail = medElement.Deserialize<EmployeeMedicalDetailDto>();
                                 if (detail != null && IsValidMedicalDetail(detail))
