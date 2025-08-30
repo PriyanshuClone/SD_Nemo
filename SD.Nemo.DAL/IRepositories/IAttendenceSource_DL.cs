@@ -21,7 +21,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //EmployeeMovement DAl interface---
         Task CreateMovementAsync(EmployeeMovement movement);
-        Task<bool> IsOvertimeAllowedAsync(Guid employeeId)
+        Task<bool> IsOvertimeAllowedAsync(Guid employeeId);
         Task<OvertimeDailyDetail?> UpsertOvertimeAfterCheckoutAsync(Guid employeeId, Guid shiftId, Guid branchOtSettingId, DateTime checkoutTime);
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null);
