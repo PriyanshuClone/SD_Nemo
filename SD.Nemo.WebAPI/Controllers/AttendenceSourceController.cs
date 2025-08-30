@@ -1101,6 +1101,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+
         [AllowAnonymous]
         [HttpGet("GetEmployeeTempDetails")]
         public async Task<IActionResult> GetEmployeeTempDetails(Guid employeeId)
@@ -1113,9 +1115,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
         //employeeeducation
-
         [AllowAnonymous]
         [HttpPost("Createeducationdetail")]
         public async Task<IActionResult> Createeducationdetail([FromBody] EmployeeEducationDetailsDto educationDetail)
