@@ -3788,6 +3788,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("OTWeeklyLimit")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("OverTimeWorkingDay")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
