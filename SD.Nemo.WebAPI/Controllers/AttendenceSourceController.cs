@@ -1044,6 +1044,17 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeebasicDetailsById")]
+        public async Task<IActionResult> GetEmployeebasicDetailsById(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeBasicDetailsByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
+
+            return Ok(result);
+        }
+
 
         //bankdetail--
         [AllowAnonymous]
@@ -1100,6 +1111,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
+
 
 
         //employeeeducation
@@ -1292,28 +1304,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
-
-
-
-        //pending 
-        [AllowAnonymous]
-        [HttpGet("pending")]
-        public async Task<IActionResult> GetPendingBatches()
-        {
-            var pendingBatches = await _attendenceSource_BL.GetPendingBatchesAsync();
-            return Ok(pendingBatches);
-        }
-
-
-        [HttpGet("approved")]
-        public async Task<IActionResult> GetApprovedBatches()
-        {
-            var approvedBatches = await _attendenceSource_BL.GetApprovedBatchesAsync();
-            return Ok(approvedBatches);
-        }
-
-
-    
 
 
 

@@ -113,7 +113,32 @@ namespace SD.Nemo.BAL.Service
                 movementDto.MovementTime = movementTimeInIST;
                 var movement = _mapper.Map<EmployeeMovement>(movementDto);
                 await _attendence.CreateMovementAsync(movement);
+
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
+
+
+               
+                if (movementDto.MovementType.Equals("CheckOut", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeId);
+
+                    if (isOvertimeAllowed)
+                    {
+                        await _attendence.UpsertOvertimeAfterCheckoutAsync(
+                            movementDto.EmployeeId,
+                            movementDto.ShiftID,
+                            movementDto.branchOtSettingId,
+                            movementDto.MovementTime
+                        );
+                    }
+                    else
+                    {
+                        Console.WriteLine("Overtime not allowed for this employee. Skipping overtime calculation.");
+                    }
+
+
+
+                }
             }
             catch (Exception ex)
             {
@@ -1363,6 +1388,12 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
         }
 
+        public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
+        {
+            var data = await _attendence.GetEmployeeBasicDetailsByIdAsync(employeeId);
+            return data;
+        }
+
         public async Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy)
         {
             if (basicDetailDto == null)
@@ -1371,6 +1402,8 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveEmployeeDetailsTempAsync(basicDetailDto, submittedBy);
         }
 
+
+      
 
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
@@ -1488,25 +1521,6 @@ namespace SD.Nemo.BAL.Service
             await _attendence.ApproveBasicDetailAsync(tempBatchId, approvedBy);
         }
 
-
-
-        //pending
-        public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
-        {
-            var data = await _attendence.GetPendingBatchesAsync();
-            return data;
-        }
-
-
-
-        //approved
-        public async Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync()
-        {
-            var data = await _attendence.GetApprovedBatchesAsync();
-            return data;
-        }
-
-    
 
 
 

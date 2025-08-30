@@ -616,6 +616,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("NormalDayOvertime")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("PresentDays")
                         .HasColumnType("decimal(18,2)");
 
@@ -627,6 +630,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid?>("UtilityFinancialYearId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("WeekOfDayOvetime")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("WeekOffDays")
                         .HasColumnType("decimal(18,2)");
@@ -8929,9 +8935,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ShiftID");
 
-                    b.Property<string>("AutoClockOut")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("AutoClockOut")
+                        .HasColumnType("bit");
 
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
@@ -8946,25 +8951,20 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<bool>("EarlyEntryIncl")
                         .HasColumnType("bit");
 
-                    b.Property<string>("EndTime")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
 
-                    b.Property<string>("EndTimeGracePeriod")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("EndTimeGracePeriod")
+                        .HasColumnType("time");
 
-                    b.Property<string>("HalfDayDuration")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("HalfDayDuration")
+                        .HasColumnType("time");
 
-                    b.Property<string>("MaximumBreakDuration")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("MaximumBreakDuration")
+                        .HasColumnType("time");
 
-                    b.Property<string>("MaximumNumberOfBreak")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("MaximumNumberOfBreak")
+                        .HasColumnType("int");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -8973,9 +8973,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("NoOFEmployeesInShift")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("NoOFEmployeesInShift")
+                        .HasColumnType("int");
 
                     b.Property<string>("ShiftEndDays")
                         .IsRequired()
@@ -8989,20 +8988,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("StartTime")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
 
-                    b.Property<string>("StartTimeGracePeriod")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("StartTimeGracePeriod")
+                        .HasColumnType("time");
 
                     b.Property<decimal>("ThresholdHours")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("WorkDuration")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<TimeSpan>("WorkDuration")
+                        .HasColumnType("time");
 
                     b.HasKey("ShiftID");
 
@@ -11257,7 +11253,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
-                        .WithMany()
+                        .WithMany("Shifts")
                         .HasForeignKey("CompanyBranchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -11272,7 +11268,7 @@ namespace SD.Nemo.DAL.Migrations
                         .HasForeignKey("EmployeeId");
 
                     b.HasOne("SD.Nemo.DAL.Models.Shift", "Shift")
-                        .WithMany()
+                        .WithMany("ShiftAllocations")
                         .HasForeignKey("ShiftID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -11387,6 +11383,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyBranchContactDetails");
 
                     b.Navigation("CompanyStatutoryIdentities");
+
+                    b.Navigation("Shifts");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.EmployeeBasicDetail", b =>
@@ -11541,6 +11539,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("SalaryDetails");
 
                     b.Navigation("SalaryLoanRecoveries");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
+                {
+                    b.Navigation("ShiftAllocations");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>

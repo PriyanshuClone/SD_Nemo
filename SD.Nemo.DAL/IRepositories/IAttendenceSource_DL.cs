@@ -21,7 +21,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //EmployeeMovement DAl interface---
         Task CreateMovementAsync(EmployeeMovement movement);
-
+        Task<bool> IsOvertimeAllowedAsync(Guid employeeId);
+        Task<OvertimeDailyDetail?> UpsertOvertimeAfterCheckoutAsync(Guid employeeId, Guid shiftId, Guid branchOtSettingId, DateTime checkoutTime);
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
@@ -164,6 +165,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Guid> SaveBasicDetailTempAsync(EmployeeBasicdetaildto basicDetailDto, string submittedBy);
 
         Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto employeeDetailDto, string submittedBy);
+
+        Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId);
         Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
         Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId);
 
@@ -183,6 +186,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
 
+
         //medical
         Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy);
 
@@ -198,12 +202,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
         Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
-
-        //pending
-        Task<List<EmployeeTempBatch>> GetPendingBatchesAsync();
-
-        //approved
-        Task<List<EmployeeTempBatch>> GetApprovedBatchesAsync();
 
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();

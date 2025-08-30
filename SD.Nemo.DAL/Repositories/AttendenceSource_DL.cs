@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -94,10 +95,232 @@ namespace SD.Nemo.DAL.Repositories
 
         //EmployeeMovement DAL Code ---------
 
+        public async Task<bool> IsOvertimeAllowedAsync(Guid employeeId)
+        {
+            var setup = await _context.EmployeeAttendanceSetups
+                .FirstOrDefaultAsync(x => x.EmployeeID == employeeId);
+
+            return setup != null && setup.OvertimeAllowed;
+        }
+
+
         public async Task CreateMovementAsync(EmployeeMovement movement)
         {
             await _context.EmployeeMovements.AddAsync(movement);
             await _context.SaveChangesAsync();
+        }
+
+        //public async Task<OvertimeDailyDetail> CalculateOvertimeAsync(Guid empId, Guid shiftId, Guid branchOtSettingId)
+        //{
+        //    // Get shift details
+        //    var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftID == shiftId);
+        //    if (shift == null) return null;
+
+        //    var shiftDuration = shift.ShiftEnd - shift.ShiftStart;
+
+        //    // Get movements for employee
+        //    var movements = await _context.Movements
+        //        .Where(m => m.EmployeeID == empId)
+        //        .OrderBy(m => m.MovementTime)
+        //        .ToListAsync();
+
+        //    if (!movements.Any()) return null;
+
+        //    // First Check-In and Last Check-Out
+        //    var firstCheckIn = movements.FirstOrDefault(m => m.MovementType == "CheckIn");
+        //    var lastCheckOut = movements.LastOrDefault(m => m.MovementType == "CheckOut");
+
+        //    if (firstCheckIn == null || lastCheckOut == null) return null;
+
+        //    // Total worked duration
+        //    var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
+
+        //    // Check if worked duration exceeds shift duration
+        //    if (workedDuration > shiftDuration)
+        //    {
+        //        var overtime = workedDuration - shiftDuration;
+
+        //        // Check if OT entry already exists
+        //        var existingOt = await _context.OvertimeDailyDetails
+        //            .FirstOrDefaultAsync(o => o.EmployeeID == empId
+        //                                   && o.BranchOTSettingID == branchOtSettingId
+        //                                   && o.CheckOutMovementID == lastCheckOut.MovementID
+        //                                   && o.CheckinMovementID == firstCheckIn.MovementID);
+
+        //        if (existingOt != null)
+        //        {
+        //            existingOt.CalculatedOT = overtime;
+        //            _context.OvertimeDailyDetails.Update(existingOt);
+        //            await _context.SaveChangesAsync();
+        //            return existingOt;
+        //        }
+
+        //        // Insert new record
+        //        var newOt = new OvertimeDailyDetail
+        //        {
+        //            OvertimeDailyDetailID = Guid.NewGuid(),
+        //            EmployeeID = empId,
+        //            BranchOTSettingID = branchOtSettingId,
+        //            CheckinMovementID = firstCheckIn.MovementID,
+        //            CheckOutMovementID = lastCheckOut.MovementID,
+        //            WorkedDuration = workedDuration,
+        //            CalculatedOT = overtime,
+        //            CreatedDate = DateTime.UtcNow
+        //        };
+
+        //        await _context.OvertimeDailyDetails.AddAsync(newOt);
+        //        await _context.SaveChangesAsync();
+
+        //        return newOt;
+        //    }
+
+        //    // If workedDuration <= shiftDuration → no OT record
+        //    return null;
+        //}
+
+
+
+
+
+
+        //public async Task<OvertimeDailyDetail?> UpsertDailyOvertimeAfterCheckoutAsync(
+        //    Guid employeeId,
+        //    DateTime attendanceDate,
+        //    Shift shift,
+        //    BranchOtSetting branchOtSetting)
+        //{
+        //    // 1. Get all movements for employee for this date
+        //    var movements = await _dbContext.Movements
+        //        .Where(m => m.EmployeeId == employeeId && m.MovementDate.Date == attendanceDate.Date)
+        //        .OrderBy(m => m.TimeStamp)
+        //        .ToListAsync();
+
+        //    if (!movements.Any())
+        //        return null;
+
+        //    // 2. Find first check-in and last check-out
+        //    var firstCheckIn = movements.FirstOrDefault(m => m.Type == "CheckIn");
+        //    var lastCheckOut = movements.LastOrDefault(m => m.Type == "CheckOut");
+
+        //    if (firstCheckIn == null || lastCheckOut == null)
+        //        return null;
+
+        //    // 3. Calculate worked duration
+        //    var workedDuration = lastCheckOut.TimeStamp - firstCheckIn.TimeStamp;
+
+        //    // 4. Shift duration
+        //    var shiftDuration = shift.ShiftEnd - shift.ShiftStart;
+
+        //    // 5. Check overtime
+        //    if (workedDuration <= shiftDuration)
+        //        return null;
+
+        //    var overtime = workedDuration - shiftDuration;
+
+        //    // 6. Check against branch setting minimum allowed OT
+        //    if (overtime <= TimeSpan.Zero || overtime < branchOtSetting.MinimumOtAllowed)
+        //        return null;
+
+        //    // 7. Upsert record
+        //    var existingOt = await _dbContext.OvertimeDailyDetails
+        //        .FirstOrDefaultAsync(o => o.EmployeeId == employeeId && o.AttendanceDate.Date == attendanceDate.Date);
+
+        //    if (existingOt != null)
+        //    {
+        //        existingOt.OvertimeDuration = overtime;
+        //        existingOt.UpdatedAt = DateTime.UtcNow;
+        //        _dbContext.OvertimeDailyDetails.Update(existingOt);
+        //    }
+        //    else
+        //    {
+        //        existingOt = new OvertimeDailyDetail
+        //        {
+        //            OvertimeDailyDetailId = Guid.NewGuid(),
+        //            EmployeeId = employeeId,
+        //            AttendanceDate = attendanceDate.Date,
+        //            OvertimeDuration = overtime,
+        //            CreatedAt = DateTime.UtcNow
+        //        };
+
+        //        await _dbContext.OvertimeDailyDetails.AddAsync(existingOt);
+        //    }
+
+        //    await _dbContext.SaveChangesAsync();
+        //    return existingOt;
+        //}
+
+
+
+        public async Task<OvertimeDailyDetail?> UpsertOvertimeAfterCheckoutAsync(Guid employeeId, Guid shiftId, Guid branchOtSettingId, DateTime checkoutTime)
+        {
+            // Get all movements for that employee & shift on the same day
+            var date = checkoutTime.Date;
+            var movements = await _context.EmployeeMovements
+                .Where(m => m.EmployeeId == employeeId &&
+                            m.ShiftID == shiftId &&
+                            m.MovementTime.Date == date)
+                .ToListAsync();
+
+            if (!movements.Any()) return null;
+
+            // Pick first CheckIn and last CheckOut
+            var firstCheckIn = movements
+                .Where(m => m.MovementType == "CheckIn")
+                .OrderBy(m => m.MovementTime)
+                .FirstOrDefault();
+
+            var lastCheckOut = movements
+                .Where(m => m.MovementType == "CheckOut")
+                .OrderByDescending(m => m.MovementTime)
+                .FirstOrDefault();
+
+            if (firstCheckIn == null || lastCheckOut == null)
+                return null;
+
+            // Worked duration
+            var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
+
+            // Shift duration
+            var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftID == shiftId);
+            if (shift == null) return null;
+
+            var shiftDuration = shift.EndTime - shift.StartTime;
+
+            // If worked ≤ shift → no overtime
+            if (workedDuration <= shiftDuration) return null;
+
+            var overtime = workedDuration - shiftDuration;
+
+            // Check existing OT record
+            var existingOt = await _context.OvertimeDailyDetails
+                .FirstOrDefaultAsync(o => o.EmployeeID == employeeId
+                                          && o.BranchOTSettingID == branchOtSettingId
+                                          && o.CheckOutMovementID == lastCheckOut.MovementID
+                                          && o.CheckinMovementID == firstCheckIn.MovementID);
+
+            if (existingOt != null)
+            {
+                existingOt.CalculatedOT = (decimal)overtime.TotalHours;
+                _context.OvertimeDailyDetails.Update(existingOt);
+            }
+            else
+            {
+                var newOt = new OvertimeDailyDetail
+                {
+                    OvertimeDailyDetailID = Guid.NewGuid(),
+                    EmployeeID = employeeId,
+                    BranchOTSettingID = branchOtSettingId,
+                    CheckinMovementID = firstCheckIn.MovementID,
+                    CheckOutMovementID = lastCheckOut.MovementID,
+                    CalculatedOT = (decimal)overtime.TotalHours,
+                    RequestStatus = "Pending"
+                };
+                await _context.OvertimeDailyDetails.AddAsync(newOt);
+                existingOt = newOt;
+            }
+
+            await _context.SaveChangesAsync();
+            return existingOt;
         }
 
 
@@ -1201,24 +1424,105 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
-        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+
+        public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId)
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
-            List<EmployeeCombinedDetailDto> employeeDetails = new List<EmployeeCombinedDetailDto>();
+            List<EmployeeBasicdetaildto> employeeDetails = new List<EmployeeBasicdetaildto>();
 
             foreach (var batch in tempBatches)
             {
                 if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
                 {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var details = JsonSerializer.Deserialize<List<EmployeeBasicdetaildto>>(batch.SubmittedDataJson);
+                            if (details != null)
+                            {
+                                foreach (var detail in details)
+                                {
+                                    if (IsValidBasicDetail(detail))
+                                    {
+                                        detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeDetails.Add(detail);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+
+                            if (doc.RootElement.TryGetProperty("BasicDetail", out var basicElement))
+                            {
+                                var detail = basicElement.Deserialize<EmployeeBasicdetaildto>();
+                                if (detail != null && IsValidBasicDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                            else
+                            {
+                                var detail = JsonSerializer.Deserialize<EmployeeBasicdetaildto>(batch.SubmittedDataJson);
+                                if (detail != null && IsValidBasicDetail(detail))
+                                {
+                                    detail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeDetails.Add(detail);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeDetails;
+        }
+
+        private bool IsValidBasicDetail(EmployeeBasicdetaildto detail)
+        {
+            return !string.IsNullOrEmpty(detail.EmployeeFirstName)
+                   || !string.IsNullOrEmpty(detail.EmployeeLastName)
+                   || detail.DateOfJoining != null
+                   || detail.DateOfExit != null
+                   || detail.DesignationId != Guid.Empty
+                   || detail.DepartmentId != Guid.Empty
+                   || detail.CompanyId != Guid.Empty
+                   || detail.CompanyBranchId != Guid.Empty;
+        }
+
+       
+        public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
+        {
+            var employeeDetails = new List<EmployeeCombinedDetailDto>();
+
+            var batches = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .ToListAsync();
+
+            foreach (var batch in batches)
+            {
+                if (!string.IsNullOrWhiteSpace(batch.SubmittedDataJson))
+                {
                     var detail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(batch.SubmittedDataJson);
+
                     if (detail != null)
                     {
-                        detail.BasicDetail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
-                       
+                        if (detail.BasicDetail != null)
+                        {
+                            detail.BasicDetail.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                        }
+
                         employeeDetails.Add(detail);
                     }
                 }
@@ -1226,6 +1530,10 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeDetails;
         }
+
+
+     
+
 
         ///education--
         public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
@@ -1436,6 +1744,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
