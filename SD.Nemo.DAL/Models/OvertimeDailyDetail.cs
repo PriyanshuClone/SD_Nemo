@@ -43,6 +43,8 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(ApprovedByEmployeeID))]
         public virtual EmployeeBasicDetail? ApprovedByEmployee { get; set; }
+
+        public DateTime? OverTimeDate { get; set; }
         public string RequestStatus { get; set; }
 
 
