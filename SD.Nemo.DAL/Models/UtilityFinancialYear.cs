@@ -9,18 +9,7 @@ namespace SD_Nemo_API.Data
     public  class UtilityFinancialYear : BaseClass
 
     {
-        //     public partial class UtilityFinancialYear    // prvious name of table
-
-        //public TblUtilityFinancialYear()
-        //{
-        //    TblItHomeLoanRepayments = new HashSet<TblItHomeLoanRepayment>();
-        //    TblItHouseRents = new HashSet<TblItHouseRent>();
-        //    TblItInvestmentAmounts = new HashSet<TblItInvestmentAmount>();
-        //    TblItOtherSourcesOfIncomeAmounts = new HashSet<TblItOtherSourcesOfIncomeAmount>();
-        //    TblItPreviousEmployments = new HashSet<TblItPreviousEmployment>();
-        //    TblItRentalIncomes = new HashSet<TblItRentalIncome>();
-        //}
-
+        
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("UtilityFinancialYearId")]

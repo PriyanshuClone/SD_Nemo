@@ -88,6 +88,8 @@ namespace SD.Nemo.DAL.Repositories
             {
                 await CreateAndMigrateSchema(schemaName);
                 await CopyEfMigrationHistoryAsync(schemaName);
+                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                await seeder.SeedTenantSchemaAsync(schemaName);
             }
             catch (Exception ex)
             {
