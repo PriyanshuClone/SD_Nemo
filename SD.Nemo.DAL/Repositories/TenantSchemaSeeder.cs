@@ -77,13 +77,31 @@ namespace SD_Nemo_API.Data
         /// </summary>
         public async Task SeedUtilityFinancialYearAsync(string schemaName)
         {
-           var getCompanyIdSql = $"SELECT TOP 1 CompanyId FROM [{schemaName}].[Companies]";
-           var copyFinancialYearSql = $@"
-                INSERT INTO [{schemaName}].[UtilityFinancialYears]
-                (UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                SELECT UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                FROM [dbo].[UtilityFinancialYears];";
+            // 1. Get CompanyId from schema
+            var getCompanyIdSql = $"SELECT TOP 1 CompanyId FROM [{schemaName}].[Companies]";
+
+
+            // 2. Copy financial years from dbo into tenant schema with correct CompanyId
+            var copyFinancialYearSql = $@"
+        INSERT INTO [{schemaName}].[UtilityFinancialYears]
+        (UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+        SELECT 
+            UtilityFinancialYearId,                               -- New PK for each row (if needed)
+            '{{0}}',                               -- Inject CompanyId
+            FinancialYearStarts, 
+            FinancialYearEnds, 
+            Status, 
+            CreatedBy, 
+            GETUTCDATE(), 
+            ModifiedBy, 
+            GETUTCDATE()
+        FROM [dbo].[UtilityFinancialYears];";
+
+            // Format query with CompanyId
+            copyFinancialYearSql = string.Format(copyFinancialYearSql, getCompanyIdSql);
+
             await _context.Database.ExecuteSqlRawAsync(copyFinancialYearSql);
         }
+
     }
 }
