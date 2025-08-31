@@ -138,7 +138,8 @@ namespace SD.Nemo.DAL.Repositories
                 );
 
                 await transaction.CommitAsync();
-
+                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                await seeder.SeedUtilityFinancialYearAsync(schema);
                 _logger.LogInformation("Company successfully created in both schemas.");
                 return company;
             }
@@ -148,6 +149,7 @@ namespace SD.Nemo.DAL.Repositories
                 _logger.LogError("Error occurred while creating company. Exception: {ExceptionMessage}", exp.Message);
                 throw;
             }
+
         }
 
 

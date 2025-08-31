@@ -450,7 +450,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeLoanRequest, EmployeeloanResponseDto>();
             CreateMap<EmployeeLoanRequest, EmployeeloanResponseDto>().ForMember(A => A.EmployeeBasicDetailRequest, M => M.MapFrom(S => S.EmployeeBasicDetail));
-        
+
 
 
             //Report Module Mapping .....................x.................................x.........................................x................................x............x
@@ -508,7 +508,7 @@ namespace SD.Nemo.BAL.Mapper
                .ForMember(H => H.SalaryLoanRecoveryFieldDtos, M => M.MapFrom(S => S.SalaryLoanRecoveries))
                .ForMember(dest => dest.Currency, opt => opt.MapFrom(src => src.CompanyBranch.Currency));
 
-             CreateMap<Currency, Currencydto>();
+            CreateMap<Currency, Currencydto>();
 
 
             CreateMap<SalaryDetail, SalaryDetailFieldDto>();
@@ -629,11 +629,11 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<TblAttendenceModuleSetup, AttendancebranchSetupDto>()
            .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName)); 
+           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
             CreateMap<AttendancebranchSetupDto, TblAttendenceModuleSetup>()
             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName)); 
+           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
 
 
             CreateMap<Weeklyoff, AttendanceSetupDto>();
@@ -701,13 +701,13 @@ namespace SD.Nemo.BAL.Mapper
 
 
 
-            
-
-     
 
 
 
-        CreateMap<ReimbursementRequestDto, ReimbursementRequest>();
+
+
+
+            CreateMap<ReimbursementRequestDto, ReimbursementRequest>();
             CreateMap<ReimbursementRequest, ReimbursementRequestDto>();
             CreateMap<ReimbursementRequest, ReimbursementRequestFieldDto>();
 
@@ -746,7 +746,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BonusCalculationDto, BonusCalculation>();
             CreateMap<BonusCalculation, BonusCalculationDto>();
 
-            CreateMap<BonusDisbursementDto,BonusDisbursement>();
+            CreateMap<BonusDisbursementDto, BonusDisbursement>();
             CreateMap<BonusDisbursement, BonusDisbursementDto>();
             CreateMap<BonusDisbursement, BonusDisbursementFieldResponseDto>();
 
@@ -764,7 +764,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<AnnualComponents, AnnualComponentsDto>();
             CreateMap<AnnualComponentsDto, AnnualComponents>();
-            CreateMap<AnnualComponents, AnnualComponentsResponseDto> ();
+            CreateMap<AnnualComponents, AnnualComponentsResponseDto>();
 
 
 
@@ -781,7 +781,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<LeaveApply, LeaveapplyDto>();
             CreateMap<LeaveapplyDto, LeaveApply>();
 
-            
+
 
 
             CreateMap<EmployeeleaveDetail, EmployeeleavedetailDto>();
@@ -826,7 +826,7 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.MaximumBreakDuration)))
                 .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.WorkDuration)));
 
-               // .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
+            // .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
 
 
 
@@ -853,6 +853,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<BranchOvertimeSettingDto, BranchOvertimeSetting>();
             CreateMap<EmployeeAttendanceSetup, EmployeeAttendanceSetupDto>();
             CreateMap<EmployeeAttendanceSetupDto, EmployeeAttendanceSetup>();
+
+            CreateMap<OvertimeDailyDetail, OvertimeDailyDetailDto>();
+            CreateMap<OvertimeDailyDetailDto, OvertimeDailyDetail>();
 
         }
     }

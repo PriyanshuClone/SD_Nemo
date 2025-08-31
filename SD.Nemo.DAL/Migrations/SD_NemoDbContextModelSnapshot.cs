@@ -3788,8 +3788,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("OTWeeklyLimit")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("OverTimeWorkingDay")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("WorkkingHours")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("BranchOvertimeSettingID");
 
@@ -7947,6 +7953,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("OverTimeDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RequestStatus")

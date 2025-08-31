@@ -405,7 +405,7 @@ namespace SD.Nemo.BAL.Service
             return await _userManager.ResetPasswordAsync(user, token, newPassword);
         }
 
-
+     
 
 
 
@@ -698,6 +698,34 @@ namespace SD.Nemo.BAL.Service
 
             return responseList;
         }
+
+
+        public async Task<bool> ForgotPasswordAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return false;
+
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+
+            var resetLink = $"http://localhost:4200/dist/#/reset?email={email}&token={Uri.EscapeDataString(token)}";
+
+            await _otpService.SendPasswordResetEmailAsync(email, resetLink);
+
+            return true;
+        }
+
+
+        public async Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword)
+        {
+            var result = await _accountService_DL.ResetPasswordAsync(email, token, newPassword);
+
+            return result;
+        }
+
+
 
     }
 

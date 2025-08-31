@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Linq;
+using Org.BouncyCastle.Ocsp;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Migrations;
@@ -313,7 +314,9 @@ namespace SD.Nemo.DAL.Repositories
                     CheckinMovementID = firstCheckIn.MovementID,
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
-                    RequestStatus = "Pending"
+                    RequestStatus = "Pending",
+                    OverTimeDate  = firstCheckIn.MovementTime.Date
+
                 };
                 await _context.OvertimeDailyDetails.AddAsync(newOt);
                 existingOt = newOt;
@@ -1102,6 +1105,22 @@ namespace SD.Nemo.DAL.Repositories
             var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
             var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
 
+            if (!int.TryParse(year, out int yearInt))
+                throw new ArgumentException("Year must be numeric like '2024'");
+            if (!DateTime.TryParseExact(month, "MMMM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedMonth))
+                throw new ArgumentException("Month name must be full English month like 'July', 'November', etc.");
+
+            int monthInt = parsedMonth.Month;
+            var fromDate = new DateTime(yearInt, monthInt, 1);
+            var toDate = fromDate.AddMonths(1).AddDays(-1);
+
+            // --- Sum of OT for that employee in the month ---
+            var totalOvertime = await _context.OvertimeDailyDetails
+                .Where(o => o.EmployeeID == employeeId &&
+                            o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate &&
+                            o.RequestStatus == "Approved")
+                .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
+
             var employeeAttendance = new EmployeeAttendance
             {
                 EmployeeAttendanceId = Guid.NewGuid(),
@@ -1116,6 +1135,7 @@ namespace SD.Nemo.DAL.Repositories
                 LeavesAvailed = leaves,
                 CompOffDays = 0,
                 ArrearDays = 0,
+                NormalDayOvertime = totalOvertime,
                 TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
                 Statu = 1,
                 UtilityFinancialYearId = null,
@@ -1502,6 +1522,8 @@ namespace SD.Nemo.DAL.Repositories
         }
 
        
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var employeeDetails = new List<EmployeeCombinedDetailDto>();
@@ -1516,7 +1538,13 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     var detail = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(batch.SubmittedDataJson);
 
-                    if (detail != null)
+                    if (detail != null
+                        && (detail.BasicDetail != null
+                            || detail.PersonalDetail != null
+                            || detail.addressDetailRequests != null
+                            || detail.contactDetails != null
+                            || detail.contactfamilydto != null
+                            || (detail.IdentificationProofs != null && detail.IdentificationProofs.Any())))
                     {
                         if (detail.BasicDetail != null)
                         {
@@ -1531,8 +1559,6 @@ namespace SD.Nemo.DAL.Repositories
             return employeeDetails;
         }
 
-
-     
 
 
         ///education--
@@ -1870,7 +1896,7 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("Familydetail", out var famElement))
+                            if (doc.RootElement.TryGetProperty("familydetail", out var famElement))
                             {
                                 var detail = famElement.Deserialize<EmployeeFamilyDetailsDto>();
                                 if (detail != null && IsValidFamilyDetail(detail))
@@ -1962,7 +1988,7 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("PfPreviousEmployeeDetail", out var pfElement))
+                            if (doc.RootElement.TryGetProperty("PreviousEmployeeDetails", out var pfElement))
                             {
                                 var detail = pfElement.Deserialize<PfPreviousEmployeeDetailsDto>();
                                 if (detail != null && IsValidPreviousDetail(detail))
@@ -2001,7 +2027,11 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //medical
+
+
+
+
+       /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
             if (previousDto == null)
@@ -2057,7 +2087,8 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("EmployeeMedicalDetail", out var medElement))
+                            if (doc.RootElement.TryGetProperty("EmployeeMedicalDetails", out var medElement))
+                                
                             {
                                 var detail = medElement.Deserialize<EmployeeMedicalDetailDto>();
                                 if (detail != null && IsValidMedicalDetail(detail))
@@ -2158,7 +2189,8 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("DeclarationAndAgreement", out var agrElement))
+                            if (doc.RootElement.TryGetProperty("EmployeAggrementDetails", out var agrElement))
+                                
                             {
                                 var detail = agrElement.Deserialize<DeclarationAndAgreementDto>();
                                 if (detail != null && IsValidAgreement(detail))

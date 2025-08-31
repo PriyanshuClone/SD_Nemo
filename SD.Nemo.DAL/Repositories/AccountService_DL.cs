@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.Mail;
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -86,6 +88,8 @@ namespace SD.Nemo.DAL.Repositories
             {
                 await CreateAndMigrateSchema(schemaName);
                 await CopyEfMigrationHistoryAsync(schemaName);
+                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                await seeder.SeedTenantSchemaAsync(schemaName);
             }
             catch (Exception ex)
             {
@@ -315,9 +319,6 @@ namespace SD.Nemo.DAL.Repositories
 
         //    return result;
         //}
-
-
-
 
 
         public async Task<Employee> getEmployeeByEmailAsync(string email)
@@ -1269,6 +1270,62 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
 
             return (employee.Email, employee.FirstName, employee.TenantSchema);
         }
+
+
+
+        public async Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return result;
+                }
+
+                var updatedUser = await _userManager.FindByEmailAsync(email);
+                if (updatedUser == null)
+                {
+                    await transaction.RollbackAsync();
+                    return IdentityResult.Failed(new IdentityError { Description = "User not found after reset." });
+                }
+
+                var sql = @"
+            UPDATE [dbo].[Employees]
+            SET PasswordHash = @p0,
+                SecurityStamp = @p1,
+                ConcurrencyStamp = @p2
+            WHERE Email = @p3";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    updatedUser.PasswordHash,
+                    updatedUser.SecurityStamp,
+                    updatedUser.ConcurrencyStamp,
+                    updatedUser.Email
+                );
+
+                await transaction.CommitAsync();
+                return IdentityResult.Success;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "PasswordResetFailed",
+                    Description = $"Failed to update dbo.Employees: {ex.Message}"
+                });
+            }
+        }
+
+
+
 
 
 
