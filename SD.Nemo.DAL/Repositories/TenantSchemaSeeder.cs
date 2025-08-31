@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
+using Microsoft.Data.SqlClient;
 using System;
+using System.ComponentModel.Design;
 using System.Threading.Tasks;
 
 namespace SD_Nemo_API.Data
@@ -77,31 +79,42 @@ namespace SD_Nemo_API.Data
         /// </summary>
         public async Task SeedUtilityFinancialYearAsync(string schemaName)
         {
-            // 1. Get CompanyId from schema
-            var getCompanyIdSql = $"SELECT TOP 1 CompanyId FROM [{schemaName}].[Companies]";
+            try
+            {
+                // 1. Get CompanyId (scalar query)
+                var getCompanyIdSql = $"SELECT TOP 1 CompanyId FROM [{schemaName}].[Companies]";
+                Guid companyId = await _context.Companies
+                    .FromSqlRaw(getCompanyIdSql)
+                    .Select(c => c.CompanyId)
+                    .FirstOrDefaultAsync();
 
+                if (companyId == Guid.Empty)
+                    throw new Exception($"No CompanyId found in schema {schemaName}");
 
-            // 2. Copy financial years from dbo into tenant schema with correct CompanyId
-            var copyFinancialYearSql = $@"
-        INSERT INTO [{schemaName}].[UtilityFinancialYears]
-        (UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-        SELECT 
-            UtilityFinancialYearId,                               -- New PK for each row (if needed)
-            '{{0}}',                               -- Inject CompanyId
-            FinancialYearStarts, 
-            FinancialYearEnds, 
-            Status, 
-            CreatedBy, 
-            GETUTCDATE(), 
-            ModifiedBy, 
-            GETUTCDATE()
-        FROM [dbo].[UtilityFinancialYears];";
+                // 2. Copy UtilityFinancialYears with parameterized CompanyId
+                var copyFinancialYearSql = $@"
+            INSERT INTO [{schemaName}].[UtilityFinancialYears]
+            (UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+            SELECT 
+                NEWID(),
+                @CompanyId,
+                FinancialYearStarts, 
+                FinancialYearEnds, 
+                Status, 
+                CreatedBy, 
+                GETUTCDATE(), 
+                ModifiedBy, 
+                GETUTCDATE()
+            FROM [dbo].[UtilityFinancialYears];";
 
-            // Format query with CompanyId
-            copyFinancialYearSql = string.Format(copyFinancialYearSql, getCompanyIdSql);
+                await _context.Database.ExecuteSqlRawAsync(copyFinancialYearSql,
+                    new SqlParameter("@CompanyId", companyId));
+            }
+            catch
+            {
+                throw;
+            }
 
-            await _context.Database.ExecuteSqlRawAsync(copyFinancialYearSql);
         }
-
     }
 }
