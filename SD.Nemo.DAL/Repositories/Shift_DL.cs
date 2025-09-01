@@ -625,6 +625,26 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<bool> UpdateOvertimeRequestAsync(OvertimeApprovalUpdateDto dto)
+        {
+            var overtime = await _SD_NemoDbContext.OvertimeDailyDetails
+                .FirstOrDefaultAsync(o => o.OvertimeDailyDetailID == dto.OvertimeDailyDetailID
+                                       && o.EmployeeID == dto.EmployeeID);
+
+            if (overtime == null)
+                return false;
+
+            overtime.RequestStatus = dto.RequestStatus;
+            overtime.ApprovedByEmployeeID = dto.ApprovedByEmployeeID;
+            overtime.ApprovelDate = DateTime.UtcNow;
+
+            _SD_NemoDbContext.OvertimeDailyDetails.Update(overtime);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+
 
         //OverTimeMonthlyDetail..................x.....................................x............................................x............................................x
 

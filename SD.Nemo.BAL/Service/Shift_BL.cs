@@ -413,7 +413,10 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
+        public async Task<bool> UpdateOvertimeRequestAsync(OvertimeApprovalUpdateDto dto)
+        {
+            return await _Shift_DL.UpdateOvertimeRequestAsync(dto);
+        }
 
 
         //OverTimeMonthlyDetail.................x.....................................x.................................x.....................................x.........................x
