@@ -118,7 +118,7 @@ namespace SD.Nemo.BAL.Service
 
 
                
-                if (movementDto.MovementType.Equals("CheckOut", StringComparison.OrdinalIgnoreCase))
+                if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
                     bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeId);
 

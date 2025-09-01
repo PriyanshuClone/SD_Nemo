@@ -266,12 +266,12 @@ namespace SD.Nemo.DAL.Repositories
 
             // Pick first CheckIn and last CheckOut
             var firstCheckIn = movements
-                .Where(m => m.MovementType == "CheckIn")
+                .Where(m => m.MovementType == "In")
                 .OrderBy(m => m.MovementTime)
                 .FirstOrDefault();
 
             var lastCheckOut = movements
-                .Where(m => m.MovementType == "CheckOut")
+                .Where(m => m.MovementType == "Out")
                 .OrderByDescending(m => m.MovementTime)
                 .FirstOrDefault();
 
