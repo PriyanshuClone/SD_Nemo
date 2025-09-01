@@ -16,6 +16,8 @@ namespace SD.Nemo.DAL.Models
 
         public string EmployeeName { get; set; }
         public string EmployeeCode { get; set; }
+
+        public decimal? ApprovedOvertimeHours { get; set; }
     }
 
    
