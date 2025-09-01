@@ -7984,6 +7984,12 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("OverTimeMonthlyDetailID");
 
+                    b.Property<string>("AttendanceMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AttendanceYear")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("BranchOTSettingID")
                         .HasColumnType("uniqueidentifier");
 
@@ -7994,6 +8000,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("EmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -8001,16 +8010,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("TotalOTHoursINnonth")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("TotalOTHoursInMonth")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OverTimeMonthlyDetailID");
 
                     b.HasIndex("BranchOTSettingID");
+
+                    b.HasIndex("EmployeeID");
 
                     b.ToTable("OverTimeMonthlyDetails", "dbo");
                 });
@@ -10962,7 +10969,15 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("BranchOvertimeSetting");
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadCalculation", b =>
