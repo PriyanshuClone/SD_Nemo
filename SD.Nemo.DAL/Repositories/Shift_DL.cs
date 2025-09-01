@@ -615,11 +615,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<OvertimeDailyDetail>> GetOvertimeByManagerIdAsync(Guid managerId)
         {
             return await _SD_NemoDbContext.OvertimeDailyDetails
+                .AsNoTracking()
                 .Include(o => o.EmployeeBasicDetail)               // Employee info
-                .Include(o => o.BranchOvertimeSetting)             // Branch OT settings
-                .Include(o => o.CheckinMovement)                   // Check-in
-                .Include(o => o.CheckOutMovement)                  // Check-out
-                .Include(o => o.ApprovedByEmployee)                // Approved by
                 .Where(o => o.EmployeeBasicDetail.ManagerId == managerId)
                 .ToListAsync();
         }
