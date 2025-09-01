@@ -1007,6 +1007,13 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(w => w.WeeklyOffDay)
                 .ToListAsync();
 
+            var approvedOvertimes = await _context.OvertimeDailyDetails
+                .Where(o => o.EmployeeID == employeeId &&
+                o.RequestStatus == "Approved" &&
+                o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate)
+                .ToListAsync();
+
+
             var result = new List<DailyAttendanceDto>();
 
             for (var date = fromDate; date <= toDate; date = date.AddDays(1))
@@ -1053,6 +1060,11 @@ namespace SD.Nemo.DAL.Repositories
                 else
                     status = "Absent";
 
+                var overtimeForDay = approvedOvertimes
+                .FirstOrDefault(o => o.OverTimeDate.HasValue && o.OverTimeDate.Value.Date == date);
+                decimal? approvedOvertime = overtimeForDay?.CalculatedOT ?? 0;
+ 
+
                 result.Add(new DailyAttendanceDto
                 {
                     Date = date,
@@ -1061,7 +1073,9 @@ namespace SD.Nemo.DAL.Repositories
                     LastOut = lastOut,
                     TotalHours = totalHours,
                     EmployeeName = employeeFullName,
-                    EmployeeCode = employeeCode
+                    EmployeeCode = employeeCode,
+                    ApprovedOvertimeHours = approvedOvertime 
+
                 });
             }
 
