@@ -92,6 +92,7 @@ namespace SD.Nemo.BAL.IService
         Task<ShiftResponseDto> OvertimeDailyDetailUpdate(OvertimeDailyDetailDto UserForOvertimeDailyDetailDto);
 
         Task<bool> DeleteOvertimeDailyDetail(Guid OvertimeDailyDetailID);
+        Task<List<OvertimeDailyDetail>> GetManagerOvertimeAsync(Guid managerId);
 
         //OverTimeMonthly ...................x.................................x..............................x.................................x................................x
 
