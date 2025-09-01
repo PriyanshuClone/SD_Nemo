@@ -1534,16 +1534,18 @@ namespace SD.Nemo.DAL.Repositories
                    || detail.CompanyBranchId != Guid.Empty;
         }
 
-       
-
-
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var employeeDetails = new List<EmployeeCombinedDetailDto>();
 
+            //var batches = await _context.EmployeeTempBatches
+            //    .Where(x => x.EmployeeId == employeeId)
+            //    .ToListAsync();
+
             var batches = await _context.EmployeeTempBatches
-                .Where(x => x.EmployeeId == employeeId)
-                .ToListAsync();
+           .Where(x => x.EmployeeId == employeeId && !string.IsNullOrWhiteSpace(x.SubmittedDataJson))
+           .ToListAsync();
+
 
             foreach (var batch in batches)
             {
@@ -1571,8 +1573,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeDetails;
         }
-
-
 
         ///education--
         public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
@@ -2112,7 +2112,7 @@ namespace SD.Nemo.DAL.Repositories
                             }
                             else
                             {
-                                // Direct object mapping
+                                
                                 var detail = JsonSerializer.Deserialize<EmployeeMedicalDetailDto>(batch.SubmittedDataJson);
                                 if (detail != null && IsValidMedicalDetail(detail))
                                 {
@@ -2562,37 +2562,42 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
                 //familydetail
-                if (doc.RootElement.TryGetProperty("familydetail", out var familyDetailJson))
-                {
-                    var bankDto = JsonSerializer.Deserialize<EmployeeFamilyDetailsDto>(familyDetailJson.GetRawText());
-                    if (bankDto != null)
-                    {
-                        var existingBank = await _context.EmployeeFamilyDetails
-                            .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
 
-                        if (existingBank != null)
+                if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
+                {
+                    var familyList = JsonSerializer.Deserialize<List<EmployeeFamilyDetailsDto>>(familyDetailJson.GetRawText());
+
+                    if (familyList != null && familyList.Any())
+                    {
+                        foreach (var bankDto in familyList)
                         {
-                            existingBank.MemberName = bankDto.MemberName;
-                            existingBank.MemberRelation = bankDto.MemberRelation;
-                            existingBank.MemberDob = bankDto.MemberDob;
-                            existingBank.Status = bankDto.Status;
-                            existingBank.ModifiedDate = DateTime.Now;
-                            existingBank.ModifiedBy = approvedBy;
-                        }
-                        else
-                        {
-                            var bankEntity = new EmployeeFamilyDetail
+                            var existingBank = await _context.EmployeeFamilyDetails
+                                .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
+
+                            if (existingBank != null)
                             {
-                                EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
-                                EmployeeId = bankDto.EmployeeId,
-                                MemberName = bankDto.MemberName,
-                                MemberRelation = bankDto.MemberRelation,
-                                MemberDob = bankDto.MemberDob,
-                                Status = bankDto.Status,
-                                CreatedDate = DateTime.Now,
-                                CreatedBy = approvedBy
-                            };
-                            _context.EmployeeFamilyDetails.Add(bankEntity);
+                                existingBank.MemberName = bankDto.MemberName;
+                                existingBank.MemberRelation = bankDto.MemberRelation;
+                                existingBank.MemberDob = bankDto.MemberDob;
+                                existingBank.Status = bankDto.Status;
+                                existingBank.ModifiedDate = DateTime.Now;
+                                existingBank.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var bankEntity = new EmployeeFamilyDetail
+                                {
+                                    EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
+                                    EmployeeId = bankDto.EmployeeId,
+                                    MemberName = bankDto.MemberName,
+                                    MemberRelation = bankDto.MemberRelation,
+                                    MemberDob = bankDto.MemberDob,
+                                    Status = bankDto.Status,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+                                _context.EmployeeFamilyDetails.Add(bankEntity);
+                            }
                         }
                     }
                 }
