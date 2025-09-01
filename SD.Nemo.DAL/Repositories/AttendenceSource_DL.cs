@@ -1095,7 +1095,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
+        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year , Guid BranchOTSettingID)
         {
             var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
 
@@ -1120,6 +1120,19 @@ namespace SD.Nemo.DAL.Repositories
                             o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate &&
                             o.RequestStatus == "Approved")
                 .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
+
+            var OverTimeMonthlyDetail = new OverTimeMonthlyDetail
+            {
+                OverTimeMonthlyDetailID = Guid.NewGuid(),
+                AttendanceMonth = month,
+                AttendanceYear = year,
+                EmployeeID = employeeId,
+                TotalOTHoursInMonth = totalOvertime,
+                BranchOTSettingID = BranchOTSettingID,
+
+            };
+            _context.OverTimeMonthlyDetails.Add(OverTimeMonthlyDetail);
+
 
             var employeeAttendance = new EmployeeAttendance
             {
