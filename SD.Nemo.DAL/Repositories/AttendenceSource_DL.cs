@@ -256,10 +256,15 @@ namespace SD.Nemo.DAL.Repositories
         {
             // Get all movements for that employee & shift on the same day
             var date = checkoutTime.Date;
+
+            var fromUnix = new DateTimeOffset(date).ToUnixTimeSeconds();
+            var toUnix = new DateTimeOffset(date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
             var movements = await _context.EmployeeMovements
                 .Where(m => m.EmployeeId == employeeId &&
                             m.ShiftID == shiftId &&
-                            m.MovementTime.Date == date)
+                             m.MovementTimeUnix >= fromUnix &&
+                    m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
 
             if (!movements.Any()) return null;
@@ -267,25 +272,30 @@ namespace SD.Nemo.DAL.Repositories
             // Pick first CheckIn and last CheckOut
             var firstCheckIn = movements
                 .Where(m => m.MovementType == "In")
-                .OrderBy(m => m.MovementTime)
+                .OrderBy(m => m.MovementTimeUnix)
                 .FirstOrDefault();
 
             var lastCheckOut = movements
                 .Where(m => m.MovementType == "Out")
-                .OrderByDescending(m => m.MovementTime)
+                .OrderByDescending(m => m.MovementTimeUnix)
                 .FirstOrDefault();
 
             if (firstCheckIn == null || lastCheckOut == null)
                 return null;
 
             // Worked duration
-            var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
+            //var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
+            var workedDuration = DateTimeOffset.FromUnixTimeSeconds(lastCheckOut.MovementTimeUnix).UtcDateTime
+                        - DateTimeOffset.FromUnixTimeSeconds(firstCheckIn.MovementTimeUnix).UtcDateTime;
 
             // Shift duration
             var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftID == shiftId);
             if (shift == null) return null;
 
-            var shiftDuration = shift.EndTime - shift.StartTime;
+            //var shiftDuration = shift.EndTime - shift.StartTime;
+            var shiftDuration = shift.EndTime > shift.StartTime
+      ? shift.EndTime - shift.StartTime
+      : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime; // handle overnight shifts
 
             // If worked ≤ shift → no overtime
             if (workedDuration <= shiftDuration) return null;
@@ -296,7 +306,7 @@ namespace SD.Nemo.DAL.Repositories
             var existingOt = await _context.OvertimeDailyDetails
                 .FirstOrDefaultAsync(o => o.EmployeeID == employeeId
                                           && o.BranchOTSettingID == branchOtSettingId
-                                          && o.OverTimeDate == firstCheckIn.MovementTime.Date
+                                          && o.OverTimeDate == date
                                           && o.CheckinMovementID == firstCheckIn.MovementID);
 
             if (existingOt != null)
@@ -315,7 +325,7 @@ namespace SD.Nemo.DAL.Repositories
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
                     RequestStatus = "Pending",
-                    OverTimeDate  = firstCheckIn.MovementTime.Date
+                    OverTimeDate  = date
 
                 };
                 await _context.OvertimeDailyDetails.AddAsync(newOt);
