@@ -998,6 +998,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
             var allMovements = await _context.EmployeeMovements
+                  .Include(m => m.Shift)
                 .Where(m => m.EmployeeId == employeeId &&
                             m.MovementTimeUnix >= fromUnix && m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
@@ -1012,6 +1013,8 @@ namespace SD.Nemo.DAL.Repositories
                 o.RequestStatus == "Approved" &&
                 o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate)
                 .ToListAsync();
+
+           
 
 
             var result = new List<DailyAttendanceDto>();
@@ -1063,7 +1066,11 @@ namespace SD.Nemo.DAL.Repositories
                 var overtimeForDay = approvedOvertimes
                 .FirstOrDefault(o => o.OverTimeDate.HasValue && o.OverTimeDate.Value.Date == date);
                 decimal? approvedOvertime = overtimeForDay?.CalculatedOT ?? 0;
- 
+
+                string shiftName = firstInMovement?.Shift?.ShiftName
+                     ?? lastOutMovement?.Shift?.ShiftName
+                     ?? "Not Assigned";
+
 
                 result.Add(new DailyAttendanceDto
                 {
@@ -1074,7 +1081,8 @@ namespace SD.Nemo.DAL.Repositories
                     TotalHours = totalHours,
                     EmployeeName = employeeFullName,
                     EmployeeCode = employeeCode,
-                    ApprovedOvertimeHours = approvedOvertime 
+                    ApprovedOvertimeHours = approvedOvertime,
+                    ShiftName = shiftName
 
                 });
             }

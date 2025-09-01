@@ -18,7 +18,11 @@ namespace SD.Nemo.DAL.Models
         public string EmployeeCode { get; set; }
 
         public decimal? ApprovedOvertimeHours { get; set; }
+
+        public string? ShiftName { get; set; }
+
+
     }
 
-   
+
 }
