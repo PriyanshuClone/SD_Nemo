@@ -296,7 +296,7 @@ namespace SD.Nemo.DAL.Repositories
             var existingOt = await _context.OvertimeDailyDetails
                 .FirstOrDefaultAsync(o => o.EmployeeID == employeeId
                                           && o.BranchOTSettingID == branchOtSettingId
-                                          && o.CheckOutMovementID == lastCheckOut.MovementID
+                                          && o.OverTimeDate == firstCheckIn.MovementTime.Date
                                           && o.CheckinMovementID == firstCheckIn.MovementID);
 
             if (existingOt != null)

@@ -453,6 +453,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+        [HttpGet("overtimebymanagerId")]
+        public async Task<IActionResult> overtimebymanagerId(Guid managerId)
+        {
+            var overtimeList = await _shift_BL.GetManagerOvertimeAsync(managerId);
+
+            if (overtimeList == null || !overtimeList.Any())
+                return NotFound(new { Message = "No overtime records found for this manager." });
+
+            return Ok(overtimeList);
+        }
+
+
         //OverTimeDailyDetail..................................x......................................x..................................x........................................x..............x
 
 
