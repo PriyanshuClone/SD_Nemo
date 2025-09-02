@@ -173,10 +173,11 @@ namespace SD.Nemo.BAL.IService
         Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy);
         Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId);
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
-        Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
 
+        Task ApproveEmployeeDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
 
+        Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 

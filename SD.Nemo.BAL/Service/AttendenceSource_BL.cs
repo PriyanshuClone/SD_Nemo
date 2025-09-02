@@ -1477,11 +1477,12 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
-          public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
+        public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetDeclarationAndAgreementByIdAsync(employeeId);
             return data;
         }
+
 
 
 
@@ -1491,15 +1492,24 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy)
+
+
+        public async Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy)
         {
-            await _attendence.ApproveBasicDetailAsync(tempBatchId, approvedBy);
+             await _attendence.ApproveEmployeeDataAsync (request, approvedBy);
+        }
+
+
+
+        public async Task ApproveEmployeeDataAsync(ApproveEmployeeRequestDto request, string approvedBy)
+        {
+            await _attendence.ApproveEmployeeDataAsync(request, approvedBy);
         }
 
 
 
 
-      public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
+        public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
         {
             var data = await _attendence.GetDashboardSummaryDistinctAsync();
             return data;    

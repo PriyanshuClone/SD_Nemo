@@ -311,12 +311,14 @@ namespace SD.Nemo.BAL.Service
 
             var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
             var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+           
 
             string? companyName = null;
             Guid? companyId = null;
             string? tenantSchema = null;
             string? branchName = null;
             Guid? branchId = null;
+
 
             Guid? employeeId = null;
             string? employeePhoto = null;
@@ -335,13 +337,25 @@ namespace SD.Nemo.BAL.Service
                 employeeCode = employeeBasicData.EmployeeCode;
                 departmentName = employeeBasicData.Department?.DepartmentName;
                 designationName = employeeBasicData.Designation?.DesignationName;
+                if (employeeId == null || employeeId == Guid.Empty)
+                {
+                    var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
+                    if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
+                    {
+                        employeeId = tempBatchEmployeeIds;
+                    }
+                }
             }
             else
             {
                 var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
                 companyName = companyGroupData?.CompanyName;
                 companyId = companyGroupData?.CompanyId;
-                // Optionally assign branch name and ID if available in group data
+                var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
+                if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
+                {
+                    employeeId = tempBatchEmployeeIds;
+                }
             }
 
             var employeeRoleLoginDtoList = employeeRoleData?
