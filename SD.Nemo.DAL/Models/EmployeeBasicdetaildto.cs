@@ -160,8 +160,6 @@ namespace SD.Nemo.DAL.Models
         public DateTime? MemberDob { get; set; }
 
         public Guid EmployeeId { get; set; }
-
-
         public int Status { get; set; }
 
     }
@@ -243,7 +241,9 @@ namespace SD.Nemo.DAL.Models
         public AddressDetailRequestsDto addressDetailRequests { get; set; }
         public EmployeeContactDetailsDto contactDetails { get; set; }
 
-        public EmployeeContactDetaalFamilyDto  contactfamilydto { get; set; }
+        public List<EmployeeFamilyDetailsDto> employeeFamilyDetailsDto { get; set; } = new();
+        public  List<EmployeeContactDetaalFamilyDto>  contactfamilydto { get; set; } = new();
+
 
         public List<EmployeeIdentificationProofsDto> IdentificationProofs { get; set; } = new();
 

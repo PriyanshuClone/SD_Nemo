@@ -118,7 +118,7 @@ namespace SD.Nemo.BAL.Service
 
 
                
-                if (movementDto.MovementType.Equals("CheckOut", StringComparison.OrdinalIgnoreCase))
+                if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
                     bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeId);
 
@@ -1229,9 +1229,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year)
+        public async Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year, Guid BranchOTSettingID)
         {
-            return await _attendence.SaveEmployeeMonthlyAttendanceAsync(employeeId, month, year);
+            return await _attendence.SaveEmployeeMonthlyAttendanceAsync(employeeId, month, year, BranchOTSettingID);
         }
 
         public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)

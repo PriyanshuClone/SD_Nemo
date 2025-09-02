@@ -453,6 +453,34 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+        [HttpGet("overtimebymanagerId")]
+        public async Task<IActionResult> overtimebymanagerId(Guid managerId)
+        {
+            var overtimeList = await _shift_BL.GetManagerOvertimeAsync(managerId);
+
+            if (overtimeList == null || !overtimeList.Any())
+                return NotFound(new { Message = "No overtime records found for this manager." });
+
+            return Ok(overtimeList);
+        }
+
+        [HttpPut("UpdateOvertimeRequest")]
+        public async Task<IActionResult> UpdateOvertimeRequest([FromBody] OvertimeApprovalUpdateDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _shift_BL.UpdateOvertimeRequestAsync(dto);
+
+            if (!result)
+                return NotFound(new { Message = "Overtime request not found for given EmployeeID and OvertimeDailyDetailID." });
+
+            return Ok(new { Message = "Overtime request updated successfully." });
+        }
+
+
+
         //OverTimeDailyDetail..................................x......................................x..................................x........................................x..............x
 
 

@@ -405,11 +405,18 @@ namespace SD.Nemo.BAL.Service
             var shiftToDelet = await _Shift_DL.DeleteOvertimeDailyDetail(OvertimeDailyDetailID);
             return shiftToDelet != null;
         }
+        public async Task<List<OvertimeDailyDetail>> GetManagerOvertimeAsync(Guid managerId)
+        {
+            return await _Shift_DL.GetOvertimeByManagerIdAsync(managerId);
+        }
 
 
 
 
-
+        public async Task<bool> UpdateOvertimeRequestAsync(OvertimeApprovalUpdateDto dto)
+        {
+            return await _Shift_DL.UpdateOvertimeRequestAsync(dto);
+        }
 
 
         //OverTimeMonthlyDetail.................x.....................................x.................................x.....................................x.........................x

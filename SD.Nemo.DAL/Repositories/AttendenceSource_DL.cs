@@ -256,36 +256,46 @@ namespace SD.Nemo.DAL.Repositories
         {
             // Get all movements for that employee & shift on the same day
             var date = checkoutTime.Date;
+
+            var fromUnix = new DateTimeOffset(date).ToUnixTimeSeconds();
+            var toUnix = new DateTimeOffset(date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
             var movements = await _context.EmployeeMovements
                 .Where(m => m.EmployeeId == employeeId &&
                             m.ShiftID == shiftId &&
-                            m.MovementTime.Date == date)
+                             m.MovementTimeUnix >= fromUnix &&
+                    m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
 
             if (!movements.Any()) return null;
 
             // Pick first CheckIn and last CheckOut
             var firstCheckIn = movements
-                .Where(m => m.MovementType == "CheckIn")
-                .OrderBy(m => m.MovementTime)
+                .Where(m => m.MovementType == "In")
+                .OrderBy(m => m.MovementTimeUnix)
                 .FirstOrDefault();
 
             var lastCheckOut = movements
-                .Where(m => m.MovementType == "CheckOut")
-                .OrderByDescending(m => m.MovementTime)
+                .Where(m => m.MovementType == "Out")
+                .OrderByDescending(m => m.MovementTimeUnix)
                 .FirstOrDefault();
 
             if (firstCheckIn == null || lastCheckOut == null)
                 return null;
 
             // Worked duration
-            var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
+            //var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
+            var workedDuration = DateTimeOffset.FromUnixTimeSeconds(lastCheckOut.MovementTimeUnix).UtcDateTime
+                        - DateTimeOffset.FromUnixTimeSeconds(firstCheckIn.MovementTimeUnix).UtcDateTime;
 
             // Shift duration
             var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftID == shiftId);
             if (shift == null) return null;
 
-            var shiftDuration = shift.EndTime - shift.StartTime;
+            //var shiftDuration = shift.EndTime - shift.StartTime;
+            var shiftDuration = shift.EndTime > shift.StartTime
+      ? shift.EndTime - shift.StartTime
+      : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime; // handle overnight shifts
 
             // If worked ≤ shift → no overtime
             if (workedDuration <= shiftDuration) return null;
@@ -296,7 +306,7 @@ namespace SD.Nemo.DAL.Repositories
             var existingOt = await _context.OvertimeDailyDetails
                 .FirstOrDefaultAsync(o => o.EmployeeID == employeeId
                                           && o.BranchOTSettingID == branchOtSettingId
-                                          && o.CheckOutMovementID == lastCheckOut.MovementID
+                                          && o.OverTimeDate == date
                                           && o.CheckinMovementID == firstCheckIn.MovementID);
 
             if (existingOt != null)
@@ -315,7 +325,7 @@ namespace SD.Nemo.DAL.Repositories
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
                     RequestStatus = "Pending",
-                    OverTimeDate  = firstCheckIn.MovementTime.Date
+                    OverTimeDate  = date
 
                 };
                 await _context.OvertimeDailyDetails.AddAsync(newOt);
@@ -998,6 +1008,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
             var allMovements = await _context.EmployeeMovements
+                  .Include(m => m.Shift)
                 .Where(m => m.EmployeeId == employeeId &&
                             m.MovementTimeUnix >= fromUnix && m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
@@ -1006,6 +1017,15 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(w => w.AttendenceModuleSetups.CompanyBranchId == employeeBranchId)
                 .Select(w => w.WeeklyOffDay)
                 .ToListAsync();
+
+            var approvedOvertimes = await _context.OvertimeDailyDetails
+                .Where(o => o.EmployeeID == employeeId &&
+                o.RequestStatus == "Approved" &&
+                o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate)
+                .ToListAsync();
+
+           
+
 
             var result = new List<DailyAttendanceDto>();
 
@@ -1053,6 +1073,15 @@ namespace SD.Nemo.DAL.Repositories
                 else
                     status = "Absent";
 
+                var overtimeForDay = approvedOvertimes
+                .FirstOrDefault(o => o.OverTimeDate.HasValue && o.OverTimeDate.Value.Date == date);
+                decimal? approvedOvertime = overtimeForDay?.CalculatedOT ?? 0;
+
+                string shiftName = firstInMovement?.Shift?.ShiftName
+                     ?? lastOutMovement?.Shift?.ShiftName
+                     ?? "Not Assigned";
+
+
                 result.Add(new DailyAttendanceDto
                 {
                     Date = date,
@@ -1061,7 +1090,10 @@ namespace SD.Nemo.DAL.Repositories
                     LastOut = lastOut,
                     TotalHours = totalHours,
                     EmployeeName = employeeFullName,
-                    EmployeeCode = employeeCode
+                    EmployeeCode = employeeCode,
+                    ApprovedOvertimeHours = approvedOvertime,
+                    ShiftName = shiftName
+
                 });
             }
 
@@ -1095,7 +1127,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year)
+        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year , Guid BranchOTSettingID)
         {
             var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
 
@@ -1120,6 +1152,19 @@ namespace SD.Nemo.DAL.Repositories
                             o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate &&
                             o.RequestStatus == "Approved")
                 .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
+
+            var OverTimeMonthlyDetail = new OverTimeMonthlyDetail
+            {
+                OverTimeMonthlyDetailID = Guid.NewGuid(),
+                AttendanceMonth = month,
+                AttendanceYear = year,
+                EmployeeID = employeeId,
+                TotalOTHoursInMonth = totalOvertime,
+                BranchOTSettingID = BranchOTSettingID,
+
+            };
+            _context.OverTimeMonthlyDetails.Add(OverTimeMonthlyDetail);
+
 
             var employeeAttendance = new EmployeeAttendance
             {
@@ -1521,16 +1566,18 @@ namespace SD.Nemo.DAL.Repositories
                    || detail.CompanyBranchId != Guid.Empty;
         }
 
-       
-
-
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var employeeDetails = new List<EmployeeCombinedDetailDto>();
 
+            //var batches = await _context.EmployeeTempBatches
+            //    .Where(x => x.EmployeeId == employeeId)
+            //    .ToListAsync();
+
             var batches = await _context.EmployeeTempBatches
-                .Where(x => x.EmployeeId == employeeId)
-                .ToListAsync();
+           .Where(x => x.EmployeeId == employeeId && !string.IsNullOrWhiteSpace(x.SubmittedDataJson))
+           .ToListAsync();
+
 
             foreach (var batch in batches)
             {
@@ -1558,8 +1605,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeDetails;
         }
-
-
 
         ///education--
         public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
@@ -1655,7 +1700,7 @@ namespace SD.Nemo.DAL.Repositories
                    || !string.IsNullOrEmpty(detail.EmployeeMarksheetImage);
         }
 
-        //save
+        //savebank
         public async Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
@@ -2099,7 +2144,7 @@ namespace SD.Nemo.DAL.Repositories
                             }
                             else
                             {
-                                // Direct object mapping
+                                
                                 var detail = JsonSerializer.Deserialize<EmployeeMedicalDetailDto>(batch.SubmittedDataJson);
                                 if (detail != null && IsValidMedicalDetail(detail))
                                 {
@@ -2134,7 +2179,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
       //Declarationandaggrement
-
         public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
             if (Dto == null)
@@ -2235,7 +2279,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
         ///Approvel--
-
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
          {
             var pendingBatches = await _context.EmployeeTempBatches
@@ -2549,37 +2592,42 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
                 //familydetail
-                if (doc.RootElement.TryGetProperty("familydetail", out var familyDetailJson))
-                {
-                    var bankDto = JsonSerializer.Deserialize<EmployeeFamilyDetailsDto>(familyDetailJson.GetRawText());
-                    if (bankDto != null)
-                    {
-                        var existingBank = await _context.EmployeeFamilyDetails
-                            .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
 
-                        if (existingBank != null)
+                if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
+                {
+                    var familyList = JsonSerializer.Deserialize<List<EmployeeFamilyDetailsDto>>(familyDetailJson.GetRawText());
+
+                    if (familyList != null && familyList.Any())
+                    {
+                        foreach (var bankDto in familyList)
                         {
-                            existingBank.MemberName = bankDto.MemberName;
-                            existingBank.MemberRelation = bankDto.MemberRelation;
-                            existingBank.MemberDob = bankDto.MemberDob;
-                            existingBank.Status = bankDto.Status;
-                            existingBank.ModifiedDate = DateTime.Now;
-                            existingBank.ModifiedBy = approvedBy;
-                        }
-                        else
-                        {
-                            var bankEntity = new EmployeeFamilyDetail
+                            var existingBank = await _context.EmployeeFamilyDetails
+                                .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
+
+                            if (existingBank != null)
                             {
-                                EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
-                                EmployeeId = bankDto.EmployeeId,
-                                MemberName = bankDto.MemberName,
-                                MemberRelation = bankDto.MemberRelation,
-                                MemberDob = bankDto.MemberDob,
-                                Status = bankDto.Status,
-                                CreatedDate = DateTime.Now,
-                                CreatedBy = approvedBy
-                            };
-                            _context.EmployeeFamilyDetails.Add(bankEntity);
+                                existingBank.MemberName = bankDto.MemberName;
+                                existingBank.MemberRelation = bankDto.MemberRelation;
+                                existingBank.MemberDob = bankDto.MemberDob;
+                                existingBank.Status = bankDto.Status;
+                                existingBank.ModifiedDate = DateTime.Now;
+                                existingBank.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var bankEntity = new EmployeeFamilyDetail
+                                {
+                                    EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
+                                    EmployeeId = bankDto.EmployeeId,
+                                    MemberName = bankDto.MemberName,
+                                    MemberRelation = bankDto.MemberRelation,
+                                    MemberDob = bankDto.MemberDob,
+                                    Status = bankDto.Status,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+                                _context.EmployeeFamilyDetails.Add(bankEntity);
+                            }
                         }
                     }
                 }
@@ -2628,47 +2676,51 @@ namespace SD.Nemo.DAL.Repositories
 
                 //employeefamilycontact
 
+
+
                 if (doc.RootElement.TryGetProperty("contactfamilydto", out var contactfamilydtoJson))
                 {
-                    var pfDto = JsonSerializer.Deserialize<EmployeeContactDetaalFamilyDto>(contactfamilydtoJson.GetRawText());
-                    if (pfDto != null)
+                    var familyContacts = JsonSerializer.Deserialize<List<EmployeeContactDetaalFamilyDto>>(contactfamilydtoJson.GetRawText());
+
+                    if (familyContacts != null && familyContacts.Any())
                     {
-                        var existingBank = await _context.EmployeeFamilyContactDetails
-                            .FirstOrDefaultAsync(b => b.Id == pfDto.Id);
-
-                        if (existingBank != null)
+                        foreach (var pfDto in familyContacts)
                         {
-                            existingBank.WorkEmailId = pfDto.WorkEmailId;
-                            existingBank.PersonalEmailId = pfDto.PersonalEmailId;
-                            existingBank.PrimaryMobileNo = pfDto.PrimaryMobileNo;
-                            existingBank.SecondaryMobileNo = pfDto.SecondaryMobileNo;
-                            existingBank.WorkPhoneNo = pfDto.WorkPhoneNo;
-                            existingBank.EmergencyContactNumber = pfDto.EmergencyContactNumber;
-                            existingBank.Remark = pfDto.Remark;
-                            existingBank.Status = pfDto.Status;
-                            existingBank.ModifiedDate = DateTime.Now;
-                            existingBank.ModifiedBy = approvedBy;
-                        }
+                            var existingBank = await _context.EmployeeFamilyContactDetails
+                                .FirstOrDefaultAsync(b => b.Id == pfDto.Id);
 
-       
-                        else
-                        {
-                            var bankEntity = new EmployeeContactDetailsFamily
+                            if (existingBank != null)
                             {
-                                Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(),
-                                EmployeeFamilyId = pfDto.EmployeeFamilyId,
-                                WorkEmailId = pfDto.WorkEmailId,
-                                PersonalEmailId = pfDto.PersonalEmailId,
-                                PrimaryMobileNo = pfDto.PrimaryMobileNo,
-                                SecondaryMobileNo = pfDto.SecondaryMobileNo,
-                                WorkPhoneNo = pfDto.WorkPhoneNo,
-                                EmergencyContactNumber = pfDto.EmergencyContactNumber,
-                                Remark = pfDto.Remark,
-                                Status = pfDto.Status,
-                                CreatedDate = DateTime.Now,
-                                CreatedBy = approvedBy
-                            };
-                            _context.EmployeeFamilyContactDetails.Add(bankEntity);
+                                existingBank.WorkEmailId = pfDto.WorkEmailId;
+                                existingBank.PersonalEmailId = pfDto.PersonalEmailId;
+                                existingBank.PrimaryMobileNo = pfDto.PrimaryMobileNo;
+                                existingBank.SecondaryMobileNo = pfDto.SecondaryMobileNo;
+                                existingBank.WorkPhoneNo = pfDto.WorkPhoneNo;
+                                existingBank.EmergencyContactNumber = pfDto.EmergencyContactNumber;
+                                existingBank.Remark = pfDto.Remark;
+                                existingBank.Status = pfDto.Status;
+                                existingBank.ModifiedDate = DateTime.Now;
+                                existingBank.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var bankEntity = new EmployeeContactDetailsFamily
+                                {
+                                    Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(),
+                                    EmployeeFamilyId = pfDto.EmployeeFamilyId,
+                                    WorkEmailId = pfDto.WorkEmailId,
+                                    PersonalEmailId = pfDto.PersonalEmailId,
+                                    PrimaryMobileNo = pfDto.PrimaryMobileNo,
+                                    SecondaryMobileNo = pfDto.SecondaryMobileNo,
+                                    WorkPhoneNo = pfDto.WorkPhoneNo,
+                                    EmergencyContactNumber = pfDto.EmergencyContactNumber,
+                                    Remark = pfDto.Remark,
+                                    Status = pfDto.Status,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+                                _context.EmployeeFamilyContactDetails.Add(bankEntity);
+                            }
                         }
                     }
                 }

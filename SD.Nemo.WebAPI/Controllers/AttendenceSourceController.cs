@@ -886,11 +886,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("SaveEmployeeMonthlyAttendance")]
-        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year)
+        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year , Guid BranchOTSettingID)
         {
             try
             {
-                var result = await _attendenceSource_BL.SaveEmployeeAttendanceAsync(employeeId, month, year);
+                var result = await _attendenceSource_BL.SaveEmployeeAttendanceAsync(employeeId, month, year, BranchOTSettingID);
                 return Ok(result);
             }
             catch (Exception ex)
