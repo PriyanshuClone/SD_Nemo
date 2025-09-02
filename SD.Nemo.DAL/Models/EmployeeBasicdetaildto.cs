@@ -256,5 +256,15 @@ namespace SD.Nemo.DAL.Models
         public int InProgress { get; set; }
         public int Pending { get; set; }
     }
+    public class ApproveEmployeeRequestDto
+    {
+        public Guid EmployeeId { get; set; }
+        public Guid DesignationId { get; set; }
+        public Guid DepartmentId { get; set; }
+        public Guid CompanyId { get; set; }
+        public Guid CompanyBranchId { get; set; }
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+    }
 
 }

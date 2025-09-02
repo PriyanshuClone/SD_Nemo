@@ -1290,20 +1290,38 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpPost("ApproveBasicDetail")]
-        public async Task<IActionResult> ApproveBasicDetail(Guid tempBatchId)
+        [HttpPost("ApproveEmployeepersonalData")]
+        public async Task<IActionResult> ApproveEmployeepersonalData([FromBody] ApproveEmployeeRequestDto request)
         {
             try
             {
                 string approvedBy = "hr@example.com";
-                await _attendenceSource_BL.ApproveBasicDetailAsync(tempBatchId, approvedBy);
-                return Ok(new { message = "Employee BasicDetail approved and saved to main table" });
+                await _attendenceSource_BL.ApproveEmployeepersonalDataAsync(request, approvedBy);
+                return Ok(new { message = "Employee approved successfully" });
             }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
             }
         }
+
+
+        [AllowAnonymous]
+        [HttpPost("ApproveEmployeebasicdetail")]
+        public async Task<IActionResult> ApproveEmployee([FromBody] ApproveEmployeeRequestDto request)
+        {
+            try
+            {
+                string approvedBy = "hr@example.com"; 
+                await _attendenceSource_BL.ApproveEmployeeDataAsync(request, approvedBy);
+                return Ok(new { message = "Employee approved successfully" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
 
 
 
