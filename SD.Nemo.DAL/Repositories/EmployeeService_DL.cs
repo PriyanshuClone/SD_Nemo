@@ -124,6 +124,170 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+    
+
+
+
+        public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync()
+        {
+            var dtoList = await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Select(employee => new EmployeedataDto
+                {
+                    EmployeeId = employee.EmployeeId,
+                    CompanyId = employee.CompanyId,
+                    CompanyBranchId = employee.CompanyBranchId,
+                    EmployeeCode = employee.EmployeeCode,
+                    EmployeeFirstName = employee.EmployeeFirstName,
+                    EmployeeMiddleName = employee.EmployeeMiddleName,
+                    EmployeeLastName = employee.EmployeeLastName,
+                    DateOfJoining = employee.DateOfJoining,
+                    DateOfExit = employee.DateOfExit,
+                    DesignationId = employee.DesignationId,
+                    DesignationName = employee.Designation.DesignationName,
+                    DepartmentId = employee.DepartmentId,
+                    DepartmentName = employee.Department.DepartmentName,
+                    MinimumWagesCategoryId = employee.MinimumWagesCategoryId,
+                    MinimumWagesCategoryName = employee.MinimumWagesCategory.MinimumWagesCategoryName,
+                    Status = employee.Status,
+
+                    employepersonaldetailsdtos = employee.EmployeePersonalDetails
+                        .Select(p => new Employepersonaldetailsdto
+                        {
+                            EmployeePersonalDetailsId = p.EmployeePersonalDetailsId,
+                            EmployeeDob = p.EmployeeDob,
+                            GenderId = p.GenderId.ToString(),
+                            MaritalStatus = p.MaritalStatus,
+                            EmployeeNationality = p.EmployeeNationality,
+                            EmployeeBloodGroup = p.EmployeeBloodGroup,
+                            EmployeePhoto = p.EmployeePhoto
+                        }).ToList(),
+
+                    Employees = employee.EmployeeContactDetails
+                        .Select(c => new EmployeecontactReportsDto
+                        {
+                            WorkEmail = c.Email,
+                            PersonalEmail = c.PersonalEmailId,
+                            PrimaryMobileNo = c.PrimaryMobileNo,
+                            SecondaryMobileNo = c.SecondaryMobileNo,
+                            WorkPhoneNo = c.WorkPhoneNo,
+                            ExtensionNo = c.ExtensionNo
+                        }).ToList(),
+
+                    employeeAddresssdtos = employee.AddressDetailes
+                        .Select(a => new EmployeeAddresssdto
+                        {
+                            AddressType = a.AddressType,
+                            Country = a.Country != null ? a.Country.LocationName : null,
+                            State = a.State != null ? a.State.LocationName : null,
+                            City = a.City != null ? a.City.LocationName : null,
+                            Address = a.AddressLine,
+                            Pincode = a.PinCode
+                        }).ToList(),
+
+                    EmployeeBankDetails = employee.EmployeeBankDetails
+                        .Select(b => new EmployeeBankDetaillsdto
+                        {
+                            AccountNumber = b.AccountNumber,
+                            Bank = b.Bank, 
+                            IfscCode = b.Ifsccode,
+                            AccountType = b.AccountType,
+                            AccountHolderName = b.AccountHolderName,
+                            BranchName = b.BranchName,
+                            BranchAddress = b.BranchAddress,
+                            MicrCode = b.MicrCode,
+                            PaymentType = b.PaymentType
+                        }).ToList(),
+
+                    FamilyDetails = employee.EmployeeFamilyDetails
+                        .Select(f => new EmployeeFamilyDetaielDto
+                        {
+                            EmployeeFamilyId = f.EmployeeFamilyId,
+                            MemberName = f.MemberName,
+                            MemberRelation = f.MemberRelation,
+                            MemberDob = f.MemberDob
+                        }).ToList(),
+
+                    employeeEducationreports = employee.EmployeeEducationDetails
+                        .Select(ed => new EmployeeEducationreport
+                        {
+                            Qualification = ed.EmployeeQualification,
+                            YearOfPassing = ed.EmployeeYearOfPassing,
+                            BoardOrUniversity = ed.EmployeeBoardOrUniversity,
+                            Percentage = ed.EmployeePercentageSecured,
+                            Cgpa = ed.EmployeePercentageSecured
+                        }).ToList(),
+
+                    EmployeeStatutoryIdentityNos = employee.EmployeeStatutoryIdentityNo
+                        .Select(s => new Employeestuatory
+                        {
+                            PanNo = s.EmployeePanno,
+                            PfNo = s.EmployeePfno,
+                            UanNo = s.EmployeeUanno,
+                            EsiNo = s.EmployeeEsino
+                        }).ToList(),
+
+                    itPreviousEmploymentDtos = employee.ItPreviousEmployments
+                        .Select(pe => new ItPreviousEmploymentsDto
+                        {
+                            UtilityFinancialYearId = pe.UtilityFinancialYearId,
+                            EmployeeId = pe.EmployeeId,
+                            IncomeAfterExemptions = pe.IncomeAfterExemptions,
+                            IncomeTaxAmount = pe.IncomeTaxAmount,
+                            ProfessionalTaxAmount = pe.ProfessionalTaxAmount,
+                            EmployeePfamount = pe.EmployeePfamount,
+                            LeaveEncashmentAmountExemptions = pe.LeaveEncashmentAmountExemptions
+                        }).ToList(),
+
+                    Employeepfdetail = employee.EmployeePfDetails
+                        .Select(pf => new EmployeePfDetailsDto
+                        {
+                            EmployeePfApplicable = pf.EmployeePfApplicable,
+                            EmployeePfEffectiveDate = pf.EmployeePfEffectiveDate,
+                            IncludeEdliInCtcOverruleCompanyValue = pf.IncludeEdliInCtcOverruleCompanyValue,
+                            IncludePfAdminChargesInCtcOverruleCompanyValue = pf.IncludePfAdminChargesInCtcOverruleCompanyValue,
+                            IncludePfEmployerContributionInCtcOverruleCompanyValue = pf.IncludePfEmployerContributionInCtcOverruleCompanyValue,
+                            PfCalculationOn = pf.PfCalculationOn,
+                            PfOverridableEmployee = pf.PfOverridableEmployee,
+                            EmployerContributionCalculate = pf.EmployerContributionCalculate,
+                            EmployeeContributionCalculate = pf.EmployeeContributionCalculate
+                        }).ToList(),
+
+                    employeeVpfDetailDtos = employee.EmployeeVpfDetails
+                        .Select(v => new EmployeeVpfDetailsDto
+                        {
+                            EmployeeVpfEffectiveDate = v.EmployeeVpfEffectiveDate,
+                            EmployeeVpfFixedOrPercent = v.EmployeeVpfFixedOrPercent,
+                            EmployeeVpfAmount = v.EmployeeVpfAmount,
+                            EmployeeVpfPercent = v.EmployeeVpfPercent
+                        }).ToList(),
+
+                    employeeEsiDetailRequestDtos = employee.EmployeeEsiDetails
+                        .Select(esi => new EmployeeEsiDetailRequestsDto
+                        {
+                            EmployeeEsiEffectiveDate = esi.EmployeeEsiEffectiveDate,
+                            IncludeEsiEmployerContributionInCtcOverruleCompanyValue = esi.IncludeEsiEmployerContributionInCtcOverruleCompanyValue
+                        }).ToList(),
+
+                    pfPreviousEmployeeDetaillDtos = employee.PfPreviousEmployeeDetails
+                        .Select(pp => new PfPreviousEmployeeDetaillDto
+                        {
+                            PfPreviousEmployeeDetailId = pp.PfPreviousEmployeeDetailId,
+                            EmployeeId = pp.EmployeeId,
+                            CompanyName = pp.CompanyName,
+                            UANnumber = pp.UANnumber,
+                            DateOfJoining = pp.DateOfJoining,
+                            DateOfExit = pp.DateOfExit,
+                            IsEPFapplicable = pp.IsEPFapplicable,
+                            TotalWorkingExperience = pp.TotalWorkingExperience,
+                            Status = pp.Status
+                        }).ToList()
+                })
+                .ToListAsync();
+
+            return dtoList;
+        }
+
 
 
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -71,6 +72,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeedata")]
+        public async Task<IActionResult> GetAllEmployeedata()
+        {
+            var result = await _EmployeeCommon_BL.GetAllEmployeeReportsAsync();
+            if (result == null || !result.Any())
+                return NotFound("No employee data found.");
+
+            return Ok(result);
+        }
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeColumns")]
