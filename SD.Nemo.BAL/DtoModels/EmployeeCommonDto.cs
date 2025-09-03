@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.BAL.DtoModels
 {
@@ -75,6 +76,8 @@ namespace SD.Nemo.BAL.DtoModels
         public List<PfPreviousEmployeeDetailDto>? pfPreviousEmployeeDetailDtos { get; set; }
 
         public List<EmployeeNomineeDto>? employeeNomineeDtos { get; set; }
+
+        public List<EmployeeAddresssdto>? employeeAddresssdtoDtos { get; set; }
 
     }
 }

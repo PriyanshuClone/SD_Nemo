@@ -2074,8 +2074,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
        /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
@@ -2357,7 +2355,7 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
 
-                ///personaldetail-------
+                ///personadetail-------
                 if (doc.RootElement.TryGetProperty("PersonalDetail", out var personalDetailJson))
                 {
                     var personalDto = JsonSerializer.Deserialize<EmployeePersonalDetailsDto>(personalDetailJson.GetRawText());
@@ -2396,6 +2394,101 @@ namespace SD.Nemo.DAL.Repositories
                                 CreatedBy = approvedBy
                             };
                             _context.EmployeePersonalDetails.Add(personalEntity);
+                        }
+                    }
+                }
+
+
+                //Addressdetail-----------
+                if (doc.RootElement.TryGetProperty("addressDetailRequests", out var addressDetailJson))
+                {
+                    var personalDto = JsonSerializer.Deserialize<AddressDetailRequestsDto>(addressDetailJson.GetRawText());
+                    if (personalDto != null)
+                    {
+                        var existingPersonal = await _context.AddressDetails
+                            .FirstOrDefaultAsync(p => p.Id == personalDto.Id);
+
+                        if (existingPersonal != null)
+                        {
+                            existingPersonal.EmployeeId = personalDto.EmployeeId;
+                            existingPersonal.AddressType = personalDto.AddressType;
+                            existingPersonal.AddressLine = personalDto.AddressLine;
+                            existingPersonal.PinCode = personalDto.PinCode;
+                            existingPersonal.Status = personalDto.Status;
+                            existingPersonal.CountryId = personalDto.CountryId;
+                            existingPersonal.StateId = personalDto.StateId;
+                            existingPersonal.CityId = personalDto.CityId;
+                            existingPersonal.ModifiedDate = DateTime.Now;
+                            existingPersonal.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var personalEntity = new AddressDetail
+                            {
+                                Id = personalDto.Id != Guid.Empty ? personalDto.Id : Guid.NewGuid(),
+                                EmployeeId = personalDto.EmployeeId,
+                                AddressType = personalDto.AddressType,
+                                AddressLine = personalDto.AddressLine,
+                                PinCode = personalDto.PinCode,
+                                Status = personalDto.Status,
+                                CountryId = personalDto.CountryId,
+                                CityId = personalDto.CityId,
+                                StateId = personalDto.StateId,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.AddressDetails.Add(personalEntity);
+                        }
+                    }
+                }
+
+
+                //Employeecontact---------
+
+                if (doc.RootElement.TryGetProperty("contactDetails", out var contactDetailJson))
+                {
+                    var personalDto = JsonSerializer.Deserialize<EmployeeContactDetailsDto>(contactDetailJson.GetRawText());
+                    if (personalDto != null)
+                    {
+                        var existingPersonal = await _context.EmployeeContactDetails
+                            .FirstOrDefaultAsync(p => p.EmployeeContactDetailsId == personalDto.EmployeeContactDetailsId);
+
+                        if (existingPersonal != null)
+                        {
+                            existingPersonal.EmployeeId = personalDto.EmployeeId;
+                            existingPersonal.Email = personalDto.Email;
+                            existingPersonal.PersonalEmailId = personalDto.PersonalEmailId;
+                            existingPersonal.PrimaryMobileNo = personalDto.PrimaryMobileNo;
+                            existingPersonal.Status = personalDto.Status;
+                            existingPersonal.SecondaryMobileNo = personalDto.SecondaryMobileNo;
+                            existingPersonal.WorkPhoneNo = personalDto.WorkPhoneNo;
+                            existingPersonal.FloorNumber = personalDto.FloorNumber;
+                            existingPersonal.SeatingType = personalDto.SeatingType;
+                            existingPersonal.ExtensionNo = personalDto.ExtensionNo;
+                            existingPersonal.Remark = personalDto.Remark;
+                            existingPersonal.ModifiedDate = DateTime.Now;
+                            existingPersonal.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var personalEntity = new EmployeeContactDetail
+                            {
+                                EmployeeContactDetailsId = personalDto.EmployeeContactDetailsId != Guid.Empty ? personalDto.EmployeeContactDetailsId : Guid.NewGuid(),
+                                EmployeeId = personalDto.EmployeeId,
+                                Email = personalDto.Email,
+                                PersonalEmailId = personalDto.PersonalEmailId,
+                                PrimaryMobileNo = personalDto.PrimaryMobileNo,
+                                Status = personalDto.Status,
+                                SecondaryMobileNo = personalDto.SecondaryMobileNo,
+                                WorkPhoneNo = personalDto.WorkPhoneNo,
+                                FloorNumber = personalDto.FloorNumber,
+                                SeatingType = personalDto.SeatingType,
+                                ExtensionNo = personalDto.ExtensionNo,
+                                Remark = personalDto.Remark,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+                            _context.EmployeeContactDetails.Add(personalEntity);
                         }
                     }
                 }
@@ -2741,7 +2834,6 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-
         public async Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy)
         {
             var pendingBatches = await _context.EmployeeTempBatches
@@ -2971,7 +3063,6 @@ namespace SD.Nemo.DAL.Repositories
                             }
                         }
 
-                        await _context.SaveChangesAsync();
                     }
                 }
 
@@ -3212,7 +3303,6 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-
         public async Task ApproveEmployeeDataAsync(ApproveEmployeeRequestDto request, string approvedBy)
         {
             var pendingBatches = await _context.EmployeeTempBatches
@@ -3304,6 +3394,8 @@ namespace SD.Nemo.DAL.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+
 
         //Pending
         public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
