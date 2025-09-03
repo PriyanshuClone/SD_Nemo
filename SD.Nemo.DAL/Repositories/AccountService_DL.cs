@@ -16,6 +16,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Text.Json;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -348,6 +349,8 @@ namespace SD.Nemo.DAL.Repositories
                 .FirstOrDefaultAsync(e => e.EmployeeContactDetails.Any(x => x.Email == Email));
             return result;
         }
+
+
 
 
         public async Task<Company?> getCompanyGroupData(string Email)
@@ -1324,6 +1327,35 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             }
         }
 
+        public async Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email)
+        {
+            var tempBatch = await _SD_NemoDbContext.EmployeeTempBatches
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync(x => EF.Functions.Like(x.SubmittedDataJson, $"%{email}%"));
+
+            if (tempBatch == null)
+                return null;
+
+            try
+            {
+                using var jsonDoc = JsonDocument.Parse(tempBatch.SubmittedDataJson);
+
+                if (jsonDoc.RootElement.TryGetProperty("BasicDetail", out var basicDetail))
+                {
+                    var empIdStr = basicDetail.GetProperty("EmployeeId").GetString();
+                    if (!string.IsNullOrEmpty(empIdStr) && Guid.TryParse(empIdStr, out var empId))
+                    {
+                        return empId;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+
+            return null;
+        }
 
 
 

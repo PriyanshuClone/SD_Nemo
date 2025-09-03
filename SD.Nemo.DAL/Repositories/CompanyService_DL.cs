@@ -137,6 +137,30 @@ namespace SD.Nemo.DAL.Repositories
 
                 );
 
+                // ---------------------------
+                // 3. Insert default branch only in tenant schema
+                // ---------------------------
+                var fixedBranchId = new Guid("C969F260-FE89-486C-54C2-08DDD0F4AACD");
+                var fixedCurrencyId = new Guid("571D98C0-6B29-4C8D-3D45-08DDE4576057");
+                var branchCreatedDate = DateTime.UtcNow;
+
+                var sqlBranch = $@"
+                INSERT INTO [{schema}].[CompanyBranches] 
+                (CompanyBranchId, CompanyBranchName, CurrencyId, Status, CompanyId, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy)
+                VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sqlBranch,
+                    fixedBranchId,
+                    company.CompanyName,          // branch name = company name
+                    fixedCurrencyId,              // fixed CurrencyId
+                    true,                         // Status = Active
+                    company.CompanyId,
+                    branchCreatedDate,
+                    branchCreatedDate,
+                    "System",
+                    "System"
+                );
+
                 await transaction.CommitAsync();
                 var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
                 await seeder.SeedUtilityFinancialYearAsync(schema);

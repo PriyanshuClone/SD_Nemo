@@ -41,5 +41,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
 
+        Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email);
+
     }
 }

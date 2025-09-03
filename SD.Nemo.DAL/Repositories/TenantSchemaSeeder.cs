@@ -59,56 +59,129 @@ namespace SD_Nemo_API.Data
                 FROM [dbo].[MinimumWages];";
             await _context.Database.ExecuteSqlRawAsync(copyMinWagesSql);
 
-            // --- PayHeadGroup ---
-            var copyPayHeadGroupSql = $@"
-                INSERT INTO [{schemaName}].[PayHeadGroups]
-                (PayHeadGroupId, SerialNumber, PayHeadGroupName, RoundedOff, EffectiveDate, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                SELECT PayHeadGroupId, SerialNumber, PayHeadGroupName, RoundedOff, EffectiveDate, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                FROM [dbo].[PayHeadGroups];";
-            await _context.Database.ExecuteSqlRawAsync(copyPayHeadGroupSql);
+            // --- CustomFormulas ---
+            var copyCustomFormulaSql = $@"
+            INSERT INTO [{schemaName}].[CustomFormulas]
+            (CustomFormulaId, CustomFormulaName, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+            SELECT CustomFormulaId, CustomFormulaName, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+            FROM [dbo].[CustomFormulas];";
+            await _context.Database.ExecuteSqlRawAsync(copyCustomFormulaSql);
 
-            // --- PayHeadGroupMapping ---
-            var copyPayHeadGroupMappingSql = $@"
-                INSERT INTO [{schemaName}].[PayHeadGroupMappings]
-                (PayHeadGroupMappingId, PayHeadGroupId, CompanyBranchId, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                SELECT PayHeadGroupMappingId, PayHeadGroupId, CompanyBranchId, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                FROM [dbo].[PayHeadGroupMappings];";
-            await _context.Database.ExecuteSqlRawAsync(copyPayHeadGroupMappingSql);
         }
-        /// Seed UtilityFinancialYear AFTER company creation
-        /// </summary>
+        // Seed UtilityFinancialYear AFTER company creation
         public async Task SeedUtilityFinancialYearAsync(string schemaName)
         {
             try
             {
                 // 1. Get CompanyId (scalar query)
                 var getCompanyIdSql = $"SELECT TOP 1 CompanyId FROM [{schemaName}].[Companies]";
+                var getCompanyBranchIdSql = $"SELECT TOP 1 CompanyBranchId FROM [{schemaName}].[CompanyBranches]";
                 Guid companyId = await _context.Companies
                     .FromSqlRaw(getCompanyIdSql)
                     .Select(c => c.CompanyId)
                     .FirstOrDefaultAsync();
-
+                Guid companyBranchId = await _context.CompanyBranches
+                    .FromSqlRaw(getCompanyBranchIdSql)
+                    .Select(c => c.Id)
+                    .FirstOrDefaultAsync();
                 if (companyId == Guid.Empty)
                     throw new Exception($"No CompanyId found in schema {schemaName}");
 
+                if (companyBranchId == Guid.Empty)
+                    throw new Exception($"No CompanyBranchId found in schema {schemaName}");
+
                 // 2. Copy UtilityFinancialYears with parameterized CompanyId
                 var copyFinancialYearSql = $@"
-            INSERT INTO [{schemaName}].[UtilityFinancialYears]
-            (UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-            SELECT 
-                NEWID(),
-                @CompanyId,
-                FinancialYearStarts, 
-                FinancialYearEnds, 
-                Status, 
-                CreatedBy, 
-                GETUTCDATE(), 
-                ModifiedBy, 
-                GETUTCDATE()
-            FROM [dbo].[UtilityFinancialYears];";
+                INSERT INTO [{schemaName}].[UtilityFinancialYears]
+                (UtilityFinancialYearId, CompanyId, FinancialYearStarts, FinancialYearEnds, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT 
+                    NEWID(),
+                    @CompanyId,
+                    FinancialYearStarts, 
+                    FinancialYearEnds, 
+                    Status, 
+                    CreatedBy, 
+                    GETUTCDATE(), 
+                    ModifiedBy, 
+                    GETUTCDATE()
+                FROM [dbo].[UtilityFinancialYears];";
 
                 await _context.Database.ExecuteSqlRawAsync(copyFinancialYearSql,
                     new SqlParameter("@CompanyId", companyId));
+
+                // --- PayHeadGroup ---
+                var copyPayHeadGroupSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadGroups]
+                (PayHeadGroupId, SerialNumber, PayHeadGroupName, RoundedOff, EffectiveDate, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT PayHeadGroupId, SerialNumber, PayHeadGroupName, RoundedOff, EffectiveDate, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[PayHeadGroups];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadGroupSql);
+
+                // --- PayHeadGroupMapping ---
+                var copyPayHeadGroupMappingSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadGroupMappings]
+                (PayHeadGroupMappingId, PayHeadGroupId, CompanyBranchId, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT PayHeadGroupMappingId, PayHeadGroupId, @CompanyBranchId, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[PayHeadGroupMappings];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadGroupMappingSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId));
+
+                // --- PayHeads ---
+                var copyPayHeadsSql = $@"
+                INSERT INTO [{schemaName}].[PayHeads]
+                (PayHeadId, PayHeadName, PayHeadDisplayName, Status, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy,
+                 EligibilityMaxSalaryLimit, EligibilityMinSalaryLimit, IsIncludeInCTC, IsOverrideAtCompanyLevel, IsOverrideAtEmployeeLevel,
+                 MaxSalaryAmt, MinSalaryAmt, PayHeadFrequency, PayHeadGroupId, PayHeadMaxAmount, PayHeadMaxSalaryAmountAsPerCompany,
+                 PayHeadMaxSalaryAmountEmployee, PayHeadType, SerialNumber, IncludeInSalarySlip, DisbursementFrequency,
+                 MonthsToSpread, StartMonthOfDisbursement)
+                SELECT PayHeadId, PayHeadName, PayHeadDisplayName, Status, GETUTCDATE(), GETUTCDATE(), CreatedBy, ModifiedBy,
+                       EligibilityMaxSalaryLimit, EligibilityMinSalaryLimit, IsIncludeInCTC, IsOverrideAtCompanyLevel, IsOverrideAtEmployeeLevel,
+                       MaxSalaryAmt, MinSalaryAmt, PayHeadFrequency, PayHeadGroupId, PayHeadMaxAmount, PayHeadMaxSalaryAmountAsPerCompany,
+                       PayHeadMaxSalaryAmountEmployee, PayHeadType, SerialNumber, IncludeInSalarySlip, DisbursementFrequency,
+                       MonthsToSpread, StartMonthOfDisbursement
+                FROM [dbo].[PayHeads];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadsSql);
+
+                // --- PayHeadDetails ---
+                var copyPayHeadDetailsSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadDetails]
+                (PayHeadDetailId, PayHeadId, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy, CalculationType, PayHeadValue)
+                SELECT PayHeadDetailId, PayHeadId, GETUTCDATE(), GETUTCDATE(), CreatedBy, ModifiedBy, CalculationType, PayHeadValue
+                FROM [dbo].[PayHeadDetails];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadDetailsSql);
+
+                // --- PayHeadCalculations ---
+                var copyPayHeadCalculationsSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadCalculations]
+                (PayHeadCalculationId, PayHeadId, PayHeadDetailId, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT PayHeadCalculationId, PayHeadId, PayHeadDetailId, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[PayHeadCalculations];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadCalculationsSql);
+
+                // --- PayHeadTemplates ---
+                var copyPayHeadTemplatesSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadTemplates]
+                (PayHeadTemplateId, PayHeadTemplateName, PayHeadTemplateDescription, Status, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy, SerialNumber)
+                SELECT PayHeadTemplateId, PayHeadTemplateName, PayHeadTemplateDescription, Status, GETUTCDATE(), GETUTCDATE(), CreatedBy, ModifiedBy, SerialNumber
+                FROM [dbo].[PayHeadTemplates];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplatesSql);
+
+                // --- PayHeadTemplateDetails ---
+                var copyPayHeadTemplateDetailsSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadTemplateDetails]
+                (PayHeadTemplateDetailsId, Status, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy, PayHeadTemplateMappingId, PayHeadTemplateId, CustomFormulaId, PayHeadId)
+                SELECT PayHeadTemplateDetailsId, Status, GETUTCDATE(), GETUTCDATE(), CreatedBy, ModifiedBy, PayHeadTemplateMappingId, PayHeadTemplateId, CustomFormulaId, PayHeadId
+                FROM [dbo].[PayHeadTemplateDetails];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplateDetailsSql);
+
+                // --- PayHeadTemplateMappings ---
+                var copyPayHeadTemplateMappingsSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadTemplateMappings]
+                (PayHeadTemplateMappingId, PayHeadId, PayHeadTemplateId, PayHeadCalculationBasedOnFixedOrPercent, PayHeadValue, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT PayHeadTemplateMappingId, PayHeadId, PayHeadTemplateId, PayHeadCalculationBasedOnFixedOrPercent, PayHeadValue, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[PayHeadTemplateMappings];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplateMappingsSql);
+
             }
             catch
             {

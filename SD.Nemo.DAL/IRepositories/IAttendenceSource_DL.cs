@@ -200,9 +200,10 @@ namespace SD.Nemo.DAL.IRepositories
         ///
 
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
-        Task ApproveBasicDetailAsync(Guid tempBatchId, string approvedBy);
 
+        Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
 
+        Task ApproveEmployeeDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 

@@ -238,6 +238,15 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+      
+
+
+        public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync()
+        {
+            return await _EmployeeService_DL.GetAllEmployeeReportsAsync();
+        }
+
         public async Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync()
         {
             return await _EmployeeService_DL.GetAllEmployeeBankAndStatutoryAsync();
