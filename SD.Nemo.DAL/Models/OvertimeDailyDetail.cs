@@ -46,6 +46,7 @@ namespace SD.Nemo.DAL.Models
 
         public DateTime? OverTimeDate { get; set; }
         public string RequestStatus { get; set; }
+        public string OverTimeType { get; set; }
 
 
     }

@@ -294,13 +294,26 @@ namespace SD.Nemo.DAL.Repositories
 
             //var shiftDuration = shift.EndTime - shift.StartTime;
             var shiftDuration = shift.EndTime > shift.StartTime
-      ? shift.EndTime - shift.StartTime
-      : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime; // handle overnight shifts
+               ? shift.EndTime - shift.StartTime
+            : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime; // handle overnight shifts
 
             // If worked ≤ shift → no overtime
             if (workedDuration <= shiftDuration) return null;
 
             var overtime = workedDuration - shiftDuration;
+
+            string overtimeType;
+            var dayOfWeek = checkoutTime.DayOfWeek; // Sunday=0, Monday=1, ...
+
+            // Static weekend assumption: Saturday & Sunday
+            if (dayOfWeek == DayOfWeek.Saturday || dayOfWeek == DayOfWeek.Sunday)
+            {
+                overtimeType = "Weekend";
+            }
+            else
+            {
+                overtimeType = "Weekday";
+            }
 
             // Check existing OT record
             var existingOt = await _context.OvertimeDailyDetails
@@ -312,6 +325,7 @@ namespace SD.Nemo.DAL.Repositories
             if (existingOt != null)
             {
                 existingOt.CalculatedOT = (decimal)overtime.TotalHours;
+                existingOt.OverTimeType = overtimeType;
                 _context.OvertimeDailyDetails.Update(existingOt);
             }
             else
@@ -325,7 +339,9 @@ namespace SD.Nemo.DAL.Repositories
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
                     RequestStatus = "Pending",
-                    OverTimeDate  = date
+                    OverTimeDate  = date,
+                    OverTimeType = overtimeType
+
 
                 };
                 await _context.OvertimeDailyDetails.AddAsync(newOt);
