@@ -166,6 +166,14 @@ namespace SD_Nemo_API.Data
                 FROM [dbo].[PayHeadTemplates];";
                 await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplatesSql);
 
+                // --- PayHeadTemplateMappings ---
+                var copyPayHeadTemplateMappingsSql = $@"
+                INSERT INTO [{schemaName}].[PayHeadTemplateMappings]
+                (PayHeadTemplateMappingId, PayHeadId, PayHeadTemplateId, PayHeadCalculationBasedOnFixedOrPercent, PayHeadValue, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT PayHeadTemplateMappingId, PayHeadId, PayHeadTemplateId, PayHeadCalculationBasedOnFixedOrPercent, PayHeadValue, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[PayHeadTemplateMappings];";
+                await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplateMappingsSql);
+
                 // --- PayHeadTemplateDetails ---
                 var copyPayHeadTemplateDetailsSql = $@"
                 INSERT INTO [{schemaName}].[PayHeadTemplateDetails]
@@ -174,13 +182,6 @@ namespace SD_Nemo_API.Data
                 FROM [dbo].[PayHeadTemplateDetails];";
                 await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplateDetailsSql);
 
-                // --- PayHeadTemplateMappings ---
-                var copyPayHeadTemplateMappingsSql = $@"
-                INSERT INTO [{schemaName}].[PayHeadTemplateMappings]
-                (PayHeadTemplateMappingId, PayHeadId, PayHeadTemplateId, PayHeadCalculationBasedOnFixedOrPercent, PayHeadValue, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                SELECT PayHeadTemplateMappingId, PayHeadId, PayHeadTemplateId, PayHeadCalculationBasedOnFixedOrPercent, PayHeadValue, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                FROM [dbo].[PayHeadTemplateMappings];";
-                await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplateMappingsSql);
 
             }
             catch
