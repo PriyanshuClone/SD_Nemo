@@ -1163,10 +1163,21 @@ namespace SD.Nemo.DAL.Repositories
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
             // --- Sum of OT for that employee in the month ---
-            var totalOvertime = await _context.OvertimeDailyDetails
-                .Where(o => o.EmployeeID == employeeId &&
-                            o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate &&
-                            o.RequestStatus == "Approved")
+            var totalWeeklyOvertime = await _context.OvertimeDailyDetails
+               .Where(o => o.EmployeeID == employeeId
+              && o.OverTimeDate >= fromDate
+              && o.OverTimeDate <= toDate
+              && o.RequestStatus == "Approved"
+              && o.OverTimeType == "Weekday")
+              .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
+
+            // Fetch total weekly-off OT
+            var totalWeeklyOffOvertime = await _context.OvertimeDailyDetails
+                .Where(o => o.EmployeeID == employeeId
+                         && o.OverTimeDate >= fromDate
+                         && o.OverTimeDate <= toDate
+                         && o.RequestStatus == "Approved"
+                         && o.OverTimeType == "Weekend")
                 .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
 
             var OverTimeMonthlyDetail = new OverTimeMonthlyDetail
@@ -1175,7 +1186,10 @@ namespace SD.Nemo.DAL.Repositories
                 AttendanceMonth = month,
                 AttendanceYear = year,
                 EmployeeID = employeeId,
-                TotalOTHoursInMonth = totalOvertime,
+                TotalOTHoursInMonth = totalWeeklyOvertime,
+                TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,        
+                ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,         
+                ProvidedTotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
                 BranchOTSettingID = BranchOTSettingID,
 
             };
@@ -1196,7 +1210,8 @@ namespace SD.Nemo.DAL.Repositories
                 LeavesAvailed = leaves,
                 CompOffDays = 0,
                 ArrearDays = 0,
-                NormalDayOvertime = totalOvertime,
+                NormalDayOvertime = totalWeeklyOvertime,
+                WeekOfDayOvetime = totalWeeklyOffOvertime,
                 TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
                 Statu = 1,
                 UtilityFinancialYearId = null,
