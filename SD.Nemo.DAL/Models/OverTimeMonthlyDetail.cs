@@ -33,7 +33,6 @@ namespace SD.Nemo.DAL.Models
         public decimal ProvidedTotalOTHoursInMonth { get; set; }
         public decimal ProvidedTotalWeekofOTHoursInMonth { get; set; }
 
-        public List<OvertimeDailyDetail> DailyDetails { get; set; } = new();
 
 
     }
