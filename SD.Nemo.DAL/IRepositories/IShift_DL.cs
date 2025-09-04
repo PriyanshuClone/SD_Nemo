@@ -95,6 +95,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<OverTimeMonthlyDetail> OvertimeMonthlyDetailUpdate(OverTimeMonthlyDetail overtimeDailyDetail);
         Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID);
 
+        Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year);
+
 
     }
 }
