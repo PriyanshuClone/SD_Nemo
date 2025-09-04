@@ -14,5 +14,6 @@ namespace SD.Nemo.DAL.Models
         public decimal RevisedCalculatedOT { get; set; }
         public string RequestStatus { get; set; }
         public string OverTimeType { get; set; }
+        public string ShiftName { get; set; }
     }
 }
