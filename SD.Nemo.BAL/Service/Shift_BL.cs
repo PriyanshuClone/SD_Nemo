@@ -488,6 +488,13 @@ namespace SD.Nemo.BAL.Service
             await _Shift_DL.BulkInsertOvertimeAsync(request);
         }
 
+        public async Task<List<OvertimeMonthlyDetailModelDto>> GetOvertimeReportAsync(Guid branchId, string month, string year)
+        {
+            return await _Shift_DL.GetOvertimeReportAsync(branchId, month, year);
+        }
+
+
+
 
     }
 }

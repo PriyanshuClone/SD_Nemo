@@ -111,5 +111,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year);
 
         Task BulkInsertOvertimeAsync(OvertimeBulkInsertRequestDto request);
+
+        Task<List<OvertimeMonthlyDetailModelDto>> GetOvertimeReportAsync(Guid branchId, string month, string year);
     }
 }

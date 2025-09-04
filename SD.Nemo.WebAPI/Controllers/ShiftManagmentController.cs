@@ -122,7 +122,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-       
+
 
 
         [HttpGet("ShiftEmployeesShift")]
@@ -343,7 +343,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-       
+
 
         [HttpGet("EmployeeAttendanceSetupList")]
         public List<EmployeeAttendanceSetupDto> EmployeeAttendanceSetupList(Guid EmployeeID)
@@ -565,6 +565,17 @@ namespace SD.Nemo.WebAPI.Controllers
             await _shift_BL.BulkInsertOvertimeAsync(request);
             return Ok(new { Message = "Overtime data inserted successfully." });
         }
+
+        [HttpGet("GetOvertimeReport")]
+        public async Task<IActionResult> GetOvertimeReport(Guid branchId, string month, string year)
+        {
+            var result = await _shift_BL.GetOvertimeReportAsync(branchId, month, year);
+            if (result == null || !result.Any())
+                return NotFound("No overtime records found for given criteria.");
+
+            return Ok(result);
+        }
+
 
 
     }
