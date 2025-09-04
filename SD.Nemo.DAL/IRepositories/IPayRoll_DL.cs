@@ -156,6 +156,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
+        Task<List<EmployeeCtc>> EmployeeCtcCommanAllList(Guid? companyBranchId = null);
 
         Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById);
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);

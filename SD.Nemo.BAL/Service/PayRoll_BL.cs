@@ -1102,43 +1102,6 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        ////public async Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
-        ////{
-        ////    _logger.LogInformation("Entering CreateMultipleEmployeeCtc in Business Layer with data: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
-
-        ////    var employeeCtcs = _mapper.Map<List<EmployeeCtc>>(obj_EmployeeCtcCommanDtos.Select(dto => dto.employeeCtcRequestDto));
-
-        ////    foreach (var employeeCtc in employeeCtcs)
-        ////    {
-        ////        if (string.IsNullOrEmpty(employeeCtc.CreatedBy))
-        ////        {
-        ////            employeeCtc.CreatedBy = "System";  
-        ////            employeeCtc.ModifiedBy = "System";
-        ////        }
-        ////    }
-        ////    var employeeCtcDetailsList = _mapper.Map<List<EmployeeCtcDetail>>(obj_EmployeeCtcCommanDtos.SelectMany(dto => dto.employeeCtcDetailRequestDtos));
-
-
-        ////    var resultEmployeeCtcs = await _PayRoll_DL.CreateMultipleEmployeeCtc(employeeCtcs);
-
-        ////    foreach (var employeeCtc in resultEmployeeCtcs)
-        ////    {
-        ////        foreach (var detail in employeeCtcDetailsList.Where(d => d.EmployeeCtcId == employeeCtc.EmployeeCtcId))
-        ////        {
-        ////            detail.EmployeeCtcId = employeeCtc.EmployeeCtcId;
-        ////        }
-        ////    }
-
-        ////    var resultEmployeeCtcDetails = await _PayRoll_DL.CreateEmployeeCtcDetailComman(employeeCtcDetailsList);
-
-        ////    EmployeeCtcResponseDto employeeCtcResponseDto = new EmployeeCtcResponseDto
-        ////    {
-        ////        IsSuccessfulEmployeeCtc = resultEmployeeCtcs.Count > 0 && resultEmployeeCtcDetails != null
-        ////    };
-
-        ////    _logger.LogInformation("Exiting CreateMultipleEmployeeCtc in Business Layer with response: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
-        ////    return employeeCtcResponseDto;
-        ////}
 
 
         public async Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
@@ -1244,6 +1207,29 @@ namespace SD.Nemo.BAL.Service
 
             return employeeCtcFieldResponses;
         }
+
+
+
+        public async Task<List<EmployeeCtcDto>> GetEmployeeCtcList(Guid? companyBranchId = null)
+        {
+            var entities = await _PayRoll_DL.EmployeeCtcCommanAllList(companyBranchId);
+
+            var result = entities.Select(ctc => new EmployeeCtcDto
+            {
+                EmployeeName =
+                    (ctc.EmployeeBasicDetail.EmployeeFirstName ?? "") + " " +
+                    (ctc.EmployeeBasicDetail.EmployeeMiddleName ?? "") + " " +
+                    (ctc.EmployeeBasicDetail.EmployeeLastName ?? ""),
+
+                PayHeadTemplateId = ctc.PayHeadTemplate.PayHeadTemplateId,
+                PayHeadTemplateName = ctc.PayHeadTemplate.PayHeadTemplateName,
+                EffectiveDate = ctc.EffectiveDate,
+                CtcAmount = ctc.CtcAmount,
+                Status = ctc.Status
+            }).ToList();
+            return result;
+        }
+
 
 
         public async Task<EmployeeCtcFieldResponse> EmployeeCtcCommanById(Guid EmployeeCtcById)

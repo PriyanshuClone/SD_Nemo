@@ -77,15 +77,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAllEmployeedata")]
-        public async Task<IActionResult> GetAllEmployeedata()
+        public async Task<IActionResult> GetAllEmployeedata([FromQuery] Guid? companyBranchId = null)
         {
-            var result = await _EmployeeCommon_BL.GetAllEmployeeReportsAsync();
+            var result = await _EmployeeCommon_BL.GetAllEmployeeReportsAsync(companyBranchId);
             if (result == null || !result.Any())
                 return NotFound("No employee data found.");
 
             return Ok(result);
         }
 
+
+   
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeColumns")]

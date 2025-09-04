@@ -21,7 +21,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList);
 
 
-        Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync();
+        Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
 
         Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
 
