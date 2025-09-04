@@ -1522,26 +1522,59 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
+        //public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
+        //{
+        //    if (basicDetailDto == null)
+        //        throw new ArgumentNullException(nameof(basicDetailDto));
+
+        //    var existingBatch = await _context.EmployeeTempBatches
+        //        .Where(t => t.EmployeeId == employeeId)
+        //        .OrderByDescending(t => t.SubmittedDate) 
+        //        .FirstOrDefaultAsync();
+
+        //    if (existingBatch == null)
+        //        return false; 
+
+        //    var jsonObj = new { BasicDetail = basicDetailDto };
+        //    existingBatch.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+        //    existingBatch.Status = "Pending"; 
+        //    existingBatch.SubmittedBy = modifiedBy;
+        //    existingBatch.SubmittedDate = DateTime.Now;
+        //    existingBatch.EmployeeId = basicDetailDto.EmployeeId;
+
+        //    _context.EmployeeTempBatches.Update(existingBatch);
+        //    await _context.SaveChangesAsync();
+
+        //    return true;
+        //}
+
+
+
+        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto,string modifiedBy)
         {
             if (basicDetailDto == null)
                 throw new ArgumentNullException(nameof(basicDetailDto));
 
             var existingBatch = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId)
-                .OrderByDescending(t => t.SubmittedDate) 
+                .OrderByDescending(t => t.SubmittedDate)
                 .FirstOrDefaultAsync();
 
             if (existingBatch == null)
-                return false; 
+                return false;
 
-            var jsonObj = new { BasicDetail = basicDetailDto };
-            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
 
-            existingBatch.Status = "Pending"; 
+            existingData.BasicDetail = basicDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
             existingBatch.SubmittedBy = modifiedBy;
             existingBatch.SubmittedDate = DateTime.Now;
-            existingBatch.EmployeeId = basicDetailDto.EmployeeId;
 
             _context.EmployeeTempBatches.Update(existingBatch);
             await _context.SaveChangesAsync();
