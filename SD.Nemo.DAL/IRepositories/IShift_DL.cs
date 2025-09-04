@@ -97,6 +97,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year);
 
+        Task BulkInsertOvertimeAsync(OvertimeBulkInsertRequestDto request);
+
 
     }
 }

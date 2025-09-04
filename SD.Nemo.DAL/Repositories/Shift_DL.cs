@@ -790,5 +790,64 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+
+        public async Task BulkInsertOvertimeAsync(OvertimeBulkInsertRequestDto request)
+        {
+            if (request == null || !request.MonthlyOvertimeDetails.Any())
+                return;
+
+            foreach (var monthly in request.MonthlyOvertimeDetails)
+            {
+                // Map Monthly
+                var monthlyEntity = new OverTimeMonthlyDetail
+                {
+                    OverTimeMonthlyDetailID = monthly.OverTimeMonthlyDetailID,
+                    EmployeeID = monthly.EmployeeID,
+                    AttendanceMonth = monthly.AttendanceMonth,
+                    AttendanceYear = monthly.AttendanceYear,
+                    BranchOTSettingID = monthly.BranchOTSettingID,
+                    TotalOTHoursInMonth = monthly.TotalOTHoursInMonth,
+                    TotalWeekofOTHoursInMonth = monthly.TotalWeekofOTHoursInMonth,
+                    ProvidedTotalOTHoursInMonth = monthly.ProvidedTotalOTHoursInMonth,
+                    ProvidedTotalWeekofOTHoursInMonth = monthly.ProvidedTotalWeekofOTHoursInMonth
+                };
+
+                await _SD_NemoDbContext.OverTimeMonthlyDetails.AddAsync(monthlyEntity);
+
+                // Map Daily
+                var dailyEntities = monthly.DailyDetails.Select(d => new OvertimeDailyDetail
+                {
+                    OvertimeDailyDetailID = d.OvertimeDailyDetailID,
+                    CalculatedOT = d.CalculatedOT,
+                    RevisedCalculatedOT = d.RevisedCalculatedOT,
+                    ApprovelDate = d.ApprovelDate,
+                    EmployeeID = d.EmployeeID,
+                    BranchOTSettingID = d.BranchOTSettingID,
+                    CheckinMovementID = d.CheckinMovementID,
+                    CheckOutMovementID = d.CheckOutMovementID,
+                    ApprovedByEmployeeID = d.ApprovedByEmployeeID,
+                    OverTimeDate = d.OverTimeDate,
+                    RequestStatus = d.RequestStatus,
+                    OverTimeType = d.OverTimeType
+                }).ToList();
+
+                await _SD_NemoDbContext.OvertimeDailyDetails.AddRangeAsync(dailyEntities);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
+
+
+
+
+
+
     }
 }

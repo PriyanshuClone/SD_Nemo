@@ -110,5 +110,6 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteOvertimeMonthlyDetail(Guid OverTimeMonthlyDetailID);
         Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year);
 
+        Task BulkInsertOvertimeAsync(OvertimeBulkInsertRequestDto request);
     }
 }
