@@ -1378,7 +1378,13 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-      
+        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateBasicDetailTempByEmployeeIdAsync(employeeId,basicDetailDto,modifiedBy);
+            return data;
+
+        }
+
 
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
