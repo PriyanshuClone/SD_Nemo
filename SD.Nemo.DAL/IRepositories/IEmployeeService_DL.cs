@@ -216,6 +216,6 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeeBasicDetail> GetEmployeeDocumentsbyEmployeeId(Guid EmployeeId);
 
 
-        Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync();
+        Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
     }
 }

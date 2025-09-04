@@ -548,6 +548,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpGet("overtimeMonthlyRecord")]
+        public async Task<IActionResult> overtimeMonthlyRecord(Guid branchId, int month, int year)
+        {
+            var result = await _shift_BL.GetMonthlyOvertimeAsync(branchId, month, year);
+            return Ok(result);
+        }
+
+
+        [HttpPost("overtime/bulk-insert")]
+        public async Task<IActionResult> BulkInsertOvertime([FromBody] OvertimeBulkInsertRequestDto request)
+        {
+            if (request == null || !request.MonthlyOvertimeDetails.Any())
+                return BadRequest("No overtime data provided.");
+
+            await _shift_BL.BulkInsertOvertimeAsync(request);
+            return Ok(new { Message = "Overtime data inserted successfully." });
+        }
+
 
     }
 }

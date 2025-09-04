@@ -34,6 +34,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
+        Task<List<EmployeeCtcDto>> GetEmployeeCtcList(Guid? companyBranchId = null);
+
         Task<EmployeeCtcFieldResponse> EmployeeCtcCommanById(Guid EmployeeCtcById);
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeId);
 

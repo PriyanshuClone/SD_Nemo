@@ -741,6 +741,17 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeCtcList")]
+        public async Task<IActionResult> GetEmployeeCtcList(Guid? branchId)
+        {
+            var data = await _PayRoll_BL.GetEmployeeCtcList(branchId);
+            return Ok(data);
+        }
+
+
+
+
         [HttpGet("EmployeeCtcCommanById")]
         public async Task<ActionResult<EmployeeCtcFieldResponse>> EmployeeCtcCommanById(Guid EmployeeCtcById)
         {

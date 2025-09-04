@@ -7961,9 +7961,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("OverTimeDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("OverTimeType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RequestStatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RevisedCalculatedOT")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OvertimeDailyDetailID");
 
@@ -8013,7 +8020,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("ProvidedTotalOTHoursInMonth")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ProvidedTotalWeekofOTHoursInMonth")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TotalOTHoursInMonth")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalWeekofOTHoursInMonth")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OverTimeMonthlyDetailID");
