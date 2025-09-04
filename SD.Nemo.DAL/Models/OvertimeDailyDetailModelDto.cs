@@ -15,5 +15,8 @@ namespace SD.Nemo.DAL.Models
         public string RequestStatus { get; set; }
         public string OverTimeType { get; set; }
         public string ShiftName { get; set; }
+        public Guid CheckInId { get; set; }
+        public Guid CheckOutId { get; set; }
+
     }
 }

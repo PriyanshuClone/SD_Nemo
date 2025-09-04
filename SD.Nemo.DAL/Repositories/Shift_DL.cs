@@ -753,7 +753,9 @@ namespace SD.Nemo.DAL.Repositories
                         RevisedCalculatedOT = (decimal)overtime.TotalHours,
                         RequestStatus = "Pending",
                         OverTimeType = overtimeType,
-                        ShiftName = checkIn.Shift.ShiftName
+                        ShiftName = checkIn.Shift.ShiftName,
+                        CheckInId = checkIn.MovementID,
+                        CheckOutId = checkOut.MovementID
                     });
                 }
 
