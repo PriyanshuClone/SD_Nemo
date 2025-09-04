@@ -9,7 +9,7 @@ namespace SD.Nemo.DAL.Models
     public class OvertimeDailyDetailModelDto
     {
         public Guid OvertimeDailyDetailID { get; set; }
-        public DateTime OverTimeDate { get; set; }
+        public DateTime? OverTimeDate { get; set; }
         public decimal CalculatedOT { get; set; }
         public decimal RevisedCalculatedOT { get; set; }
         public string RequestStatus { get; set; }

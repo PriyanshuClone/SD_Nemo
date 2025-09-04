@@ -845,6 +845,54 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<OvertimeMonthlyDetailModelDto>> GetOvertimeReportAsync(Guid branchId, string month, string year)
+        {
+            var monthlyDetails = await _SD_NemoDbContext.OverTimeMonthlyDetails
+                .Include(m => m.EmployeeBasicDetail)
+                .Where(m => m.BranchOTSettingID == branchId &&
+                            m.AttendanceMonth == month &&
+                            m.AttendanceYear == year)
+                .ToListAsync();
+
+            var employeeIds = monthlyDetails.Select(m => m.EmployeeID).ToList();
+
+            var dailyDetails = await _SD_NemoDbContext.OvertimeDailyDetails
+                .Where(d => employeeIds.Contains(d.EmployeeID) &&
+                            d.OverTimeDate.HasValue &&
+                            d.OverTimeDate.Value.Month == int.Parse(month) &&
+                            d.OverTimeDate.Value.Year == int.Parse(year) &&
+                            d.RequestStatus == "Approved")
+                .ToListAsync();
+
+            var result = monthlyDetails.Select(m => new OvertimeMonthlyDetailModelDto
+            {
+                OverTimeMonthlyDetailID = m.OverTimeMonthlyDetailID,
+                EmployeeID = m.EmployeeID,
+                EmployeeFirstName = m.EmployeeBasicDetail.EmployeeFirstName,
+                EmployeeLastName = m.EmployeeBasicDetail.EmployeeLastName,
+                EmployeeCode = m.EmployeeBasicDetail.EmployeeCode, // Assuming you have FullName
+                AttendanceMonth = m.AttendanceMonth,
+                AttendanceYear = m.AttendanceYear,
+                TotalOTHoursInMonth = m.TotalOTHoursInMonth,
+                TotalWeekofOTHoursInMonth = m.TotalWeekofOTHoursInMonth,
+                ProvidedTotalOTHoursInMonth = m.ProvidedTotalOTHoursInMonth,
+                ProvidedTotalWeekofOTHoursInMonth = m.ProvidedTotalWeekofOTHoursInMonth,
+
+                DailyDetails = dailyDetails
+                    .Where(d => d.EmployeeID == m.EmployeeID)
+                    .Select(d => new OvertimeDailyDetailModelDto
+                    {
+                        OvertimeDailyDetailID = d.OvertimeDailyDetailID,
+                        OverTimeDate = d.OverTimeDate,
+                        CalculatedOT = d.CalculatedOT,
+                        RevisedCalculatedOT = d.RevisedCalculatedOT,
+                        OverTimeType = d.OverTimeType,
+                        RequestStatus = d.RequestStatus
+                    }).ToList()
+            }).ToList();
+
+            return result;
+        }
 
 
 
