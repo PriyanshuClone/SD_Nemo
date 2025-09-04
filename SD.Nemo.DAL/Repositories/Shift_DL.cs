@@ -5,6 +5,7 @@ using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -854,12 +855,14 @@ namespace SD.Nemo.DAL.Repositories
                             m.AttendanceYear == year)
                 .ToListAsync();
 
-            var employeeIds = monthlyDetails.Select(m => m.EmployeeID).ToList();
+            var employeeIds = monthlyDetails.Select(m => m.EmployeeID).ToList(); 
+
+            var monthNumber = DateTime.ParseExact(month, "MMMM", CultureInfo.InvariantCulture).Month;
 
             var dailyDetails = await _SD_NemoDbContext.OvertimeDailyDetails
                 .Where(d => employeeIds.Contains(d.EmployeeID) &&
                             d.OverTimeDate.HasValue &&
-                            d.OverTimeDate.Value.Month == int.Parse(month) &&
+                            d.OverTimeDate.Value.Month == monthNumber &&
                             d.OverTimeDate.Value.Year == int.Parse(year) &&
                             d.RequestStatus == "Approved")
                 .ToListAsync();
