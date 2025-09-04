@@ -128,10 +128,11 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync()
+        public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null)
         {
             var dtoList = await _SD_NemoDbContext.EmployeeBasicDetails
                 .AsNoTracking()
+                .Where(e => companyBranchId == null || e.CompanyBranchId == companyBranchId)
                 .Select(employee => new EmployeedataDto
                 {
                     EmployeeId = employee.EmployeeId,

@@ -29,6 +29,11 @@ namespace SD.Nemo.DAL.Models
         public virtual BranchOvertimeSetting BranchOvertimeSetting { get; set; }
 
         public decimal TotalOTHoursInMonth { get; set; }
+        public decimal TotalWeekofOTHoursInMonth { get; set; }
+        public decimal ProvidedTotalOTHoursInMonth { get; set; }
+        public decimal ProvidedTotalWeekofOTHoursInMonth { get; set; }
+
+        public List<OvertimeDailyDetail> DailyDetails { get; set; } = new();
 
 
     }

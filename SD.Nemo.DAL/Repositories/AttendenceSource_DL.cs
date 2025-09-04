@@ -294,13 +294,26 @@ namespace SD.Nemo.DAL.Repositories
 
             //var shiftDuration = shift.EndTime - shift.StartTime;
             var shiftDuration = shift.EndTime > shift.StartTime
-      ? shift.EndTime - shift.StartTime
-      : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime; // handle overnight shifts
+               ? shift.EndTime - shift.StartTime
+            : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime; // handle overnight shifts
 
             // If worked ≤ shift → no overtime
             if (workedDuration <= shiftDuration) return null;
 
             var overtime = workedDuration - shiftDuration;
+
+            string overtimeType;
+            var dayOfWeek = checkoutTime.DayOfWeek; // Sunday=0, Monday=1, ...
+
+            // Static weekend assumption: Saturday & Sunday
+            if (dayOfWeek == DayOfWeek.Saturday || dayOfWeek == DayOfWeek.Sunday)
+            {
+                overtimeType = "Weekend";
+            }
+            else
+            {
+                overtimeType = "Weekday";
+            }
 
             // Check existing OT record
             var existingOt = await _context.OvertimeDailyDetails
@@ -312,6 +325,7 @@ namespace SD.Nemo.DAL.Repositories
             if (existingOt != null)
             {
                 existingOt.CalculatedOT = (decimal)overtime.TotalHours;
+                existingOt.OverTimeType = overtimeType;
                 _context.OvertimeDailyDetails.Update(existingOt);
             }
             else
@@ -325,7 +339,9 @@ namespace SD.Nemo.DAL.Repositories
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
                     RequestStatus = "Pending",
-                    OverTimeDate  = date
+                    OverTimeDate  = date,
+                    OverTimeType = overtimeType
+
 
                 };
                 await _context.OvertimeDailyDetails.AddAsync(newOt);
@@ -1147,10 +1163,21 @@ namespace SD.Nemo.DAL.Repositories
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
             // --- Sum of OT for that employee in the month ---
-            var totalOvertime = await _context.OvertimeDailyDetails
-                .Where(o => o.EmployeeID == employeeId &&
-                            o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate &&
-                            o.RequestStatus == "Approved")
+            var totalWeeklyOvertime = await _context.OvertimeDailyDetails
+               .Where(o => o.EmployeeID == employeeId
+              && o.OverTimeDate >= fromDate
+              && o.OverTimeDate <= toDate
+              && o.RequestStatus == "Approved"
+              && o.OverTimeType == "Weekday")
+              .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
+
+            // Fetch total weekly-off OT
+            var totalWeeklyOffOvertime = await _context.OvertimeDailyDetails
+                .Where(o => o.EmployeeID == employeeId
+                         && o.OverTimeDate >= fromDate
+                         && o.OverTimeDate <= toDate
+                         && o.RequestStatus == "Approved"
+                         && o.OverTimeType == "Weekend")
                 .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
 
             var OverTimeMonthlyDetail = new OverTimeMonthlyDetail
@@ -1159,7 +1186,10 @@ namespace SD.Nemo.DAL.Repositories
                 AttendanceMonth = month,
                 AttendanceYear = year,
                 EmployeeID = employeeId,
-                TotalOTHoursInMonth = totalOvertime,
+                TotalOTHoursInMonth = totalWeeklyOvertime,
+                TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,        
+                ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,         
+                ProvidedTotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
                 BranchOTSettingID = BranchOTSettingID,
 
             };
@@ -1180,7 +1210,8 @@ namespace SD.Nemo.DAL.Repositories
                 LeavesAvailed = leaves,
                 CompOffDays = 0,
                 ArrearDays = 0,
-                NormalDayOvertime = totalOvertime,
+                NormalDayOvertime = totalWeeklyOvertime,
+                WeekOfDayOvetime = totalWeeklyOffOvertime,
                 TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
                 Statu = 1,
                 UtilityFinancialYearId = null,
@@ -1488,6 +1519,36 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
             return temp.TempBatchId;
         }
+
+
+
+        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
+        {
+            if (basicDetailDto == null)
+                throw new ArgumentNullException(nameof(basicDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate) 
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false; 
+
+            var jsonObj = new { BasicDetail = basicDetailDto };
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            existingBatch.Status = "Pending"; 
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+            existingBatch.EmployeeId = basicDetailDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
 
 
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
@@ -2402,42 +2463,47 @@ namespace SD.Nemo.DAL.Repositories
                 //Addressdetail-----------
                 if (doc.RootElement.TryGetProperty("addressDetailRequests", out var addressDetailJson))
                 {
-                    var personalDto = JsonSerializer.Deserialize<AddressDetailRequestsDto>(addressDetailJson.GetRawText());
-                    if (personalDto != null)
-                    {
-                        var existingPersonal = await _context.AddressDetails
-                            .FirstOrDefaultAsync(p => p.Id == personalDto.Id);
+                    var personalDtos = JsonSerializer.Deserialize<List<AddressDetailRequestsDto>>(addressDetailJson.GetRawText());
 
-                        if (existingPersonal != null)
+                    if (personalDtos != null && personalDtos.Count > 0)
+                    {
+                        foreach (var personalDto in personalDtos)
                         {
-                            existingPersonal.EmployeeId = personalDto.EmployeeId;
-                            existingPersonal.AddressType = personalDto.AddressType;
-                            existingPersonal.AddressLine = personalDto.AddressLine;
-                            existingPersonal.PinCode = personalDto.PinCode;
-                            existingPersonal.Status = personalDto.Status;
-                            existingPersonal.CountryId = personalDto.CountryId;
-                            existingPersonal.StateId = personalDto.StateId;
-                            existingPersonal.CityId = personalDto.CityId;
-                            existingPersonal.ModifiedDate = DateTime.Now;
-                            existingPersonal.ModifiedBy = approvedBy;
-                        }
-                        else
-                        {
-                            var personalEntity = new AddressDetail
+                            var existingPersonal = await _context.AddressDetails
+                                .FirstOrDefaultAsync(p => p.Id == personalDto.Id);
+
+                            if (existingPersonal != null)
                             {
-                                Id = personalDto.Id != Guid.Empty ? personalDto.Id : Guid.NewGuid(),
-                                EmployeeId = personalDto.EmployeeId,
-                                AddressType = personalDto.AddressType,
-                                AddressLine = personalDto.AddressLine,
-                                PinCode = personalDto.PinCode,
-                                Status = personalDto.Status,
-                                CountryId = personalDto.CountryId,
-                                CityId = personalDto.CityId,
-                                StateId = personalDto.StateId,
-                                CreatedDate = DateTime.Now,
-                                CreatedBy = approvedBy
-                            };
-                            _context.AddressDetails.Add(personalEntity);
+                                existingPersonal.EmployeeId = personalDto.EmployeeId;
+                                existingPersonal.AddressType = personalDto.AddressType;
+                                existingPersonal.AddressLine = personalDto.AddressLine;
+                                existingPersonal.PinCode = personalDto.PinCode;
+                                existingPersonal.Status = personalDto.Status;
+                                existingPersonal.CountryId = personalDto.CountryId;
+                                existingPersonal.StateId = personalDto.StateId;
+                                existingPersonal.CityId = personalDto.CityId;
+                                existingPersonal.ModifiedDate = DateTime.Now;
+                                existingPersonal.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var personalEntity = new AddressDetail
+                                {
+                                    Id = personalDto.Id != Guid.Empty ? personalDto.Id : Guid.NewGuid(),
+                                    EmployeeId = personalDto.EmployeeId,
+                                    AddressType = personalDto.AddressType,
+                                    AddressLine = personalDto.AddressLine,
+                                    PinCode = personalDto.PinCode,
+                                    Status = personalDto.Status,
+                                    CountryId = personalDto.CountryId,
+                                    CityId = personalDto.CityId,
+                                    StateId = personalDto.StateId,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+
+                                _context.AddressDetails.Add(personalEntity);
+                            }
                         }
                     }
                 }
