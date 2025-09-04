@@ -1521,6 +1521,36 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
+        {
+            if (basicDetailDto == null)
+                throw new ArgumentNullException(nameof(basicDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate) 
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false; 
+
+            var jsonObj = new { BasicDetail = basicDetailDto };
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            existingBatch.Status = "Pending"; 
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+            existingBatch.EmployeeId = basicDetailDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -2433,42 +2463,47 @@ namespace SD.Nemo.DAL.Repositories
                 //Addressdetail-----------
                 if (doc.RootElement.TryGetProperty("addressDetailRequests", out var addressDetailJson))
                 {
-                    var personalDto = JsonSerializer.Deserialize<AddressDetailRequestsDto>(addressDetailJson.GetRawText());
-                    if (personalDto != null)
-                    {
-                        var existingPersonal = await _context.AddressDetails
-                            .FirstOrDefaultAsync(p => p.Id == personalDto.Id);
+                    var personalDtos = JsonSerializer.Deserialize<List<AddressDetailRequestsDto>>(addressDetailJson.GetRawText());
 
-                        if (existingPersonal != null)
+                    if (personalDtos != null && personalDtos.Count > 0)
+                    {
+                        foreach (var personalDto in personalDtos)
                         {
-                            existingPersonal.EmployeeId = personalDto.EmployeeId;
-                            existingPersonal.AddressType = personalDto.AddressType;
-                            existingPersonal.AddressLine = personalDto.AddressLine;
-                            existingPersonal.PinCode = personalDto.PinCode;
-                            existingPersonal.Status = personalDto.Status;
-                            existingPersonal.CountryId = personalDto.CountryId;
-                            existingPersonal.StateId = personalDto.StateId;
-                            existingPersonal.CityId = personalDto.CityId;
-                            existingPersonal.ModifiedDate = DateTime.Now;
-                            existingPersonal.ModifiedBy = approvedBy;
-                        }
-                        else
-                        {
-                            var personalEntity = new AddressDetail
+                            var existingPersonal = await _context.AddressDetails
+                                .FirstOrDefaultAsync(p => p.Id == personalDto.Id);
+
+                            if (existingPersonal != null)
                             {
-                                Id = personalDto.Id != Guid.Empty ? personalDto.Id : Guid.NewGuid(),
-                                EmployeeId = personalDto.EmployeeId,
-                                AddressType = personalDto.AddressType,
-                                AddressLine = personalDto.AddressLine,
-                                PinCode = personalDto.PinCode,
-                                Status = personalDto.Status,
-                                CountryId = personalDto.CountryId,
-                                CityId = personalDto.CityId,
-                                StateId = personalDto.StateId,
-                                CreatedDate = DateTime.Now,
-                                CreatedBy = approvedBy
-                            };
-                            _context.AddressDetails.Add(personalEntity);
+                                existingPersonal.EmployeeId = personalDto.EmployeeId;
+                                existingPersonal.AddressType = personalDto.AddressType;
+                                existingPersonal.AddressLine = personalDto.AddressLine;
+                                existingPersonal.PinCode = personalDto.PinCode;
+                                existingPersonal.Status = personalDto.Status;
+                                existingPersonal.CountryId = personalDto.CountryId;
+                                existingPersonal.StateId = personalDto.StateId;
+                                existingPersonal.CityId = personalDto.CityId;
+                                existingPersonal.ModifiedDate = DateTime.Now;
+                                existingPersonal.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var personalEntity = new AddressDetail
+                                {
+                                    Id = personalDto.Id != Guid.Empty ? personalDto.Id : Guid.NewGuid(),
+                                    EmployeeId = personalDto.EmployeeId,
+                                    AddressType = personalDto.AddressType,
+                                    AddressLine = personalDto.AddressLine,
+                                    PinCode = personalDto.PinCode,
+                                    Status = personalDto.Status,
+                                    CountryId = personalDto.CountryId,
+                                    CityId = personalDto.CityId,
+                                    StateId = personalDto.StateId,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+
+                                _context.AddressDetails.Add(personalEntity);
+                            }
                         }
                     }
                 }
