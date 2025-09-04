@@ -96,7 +96,6 @@ namespace SD.Nemo.DAL.Models
     }
 
 
-
     public class EmployeeBankDetaelDto
     {
 
@@ -234,6 +233,17 @@ namespace SD.Nemo.DAL.Models
         public string? BackgroundVerificationForm { get; set; } 
     }
 
+    public class EmployeeNomineesDto
+    {
+
+        public Guid EmployeeNomineeId { get; set; }
+        public Guid EmployeeFamilyId { get; set; }
+        public Guid EmployeeId { get; set; }
+        public Guid EmployeeNomineeTypeId { get; set; }
+        public decimal NomineePercentOfShare { get; set; }
+
+    }
+
     public class EmployeeCombinedDetailDto
     {
         public EmployeeBasicdetaildto BasicDetail { get; set; }
@@ -244,7 +254,6 @@ namespace SD.Nemo.DAL.Models
 
         public List<EmployeeFamilyDetailsDto> employeeFamilyDetailsDto { get; set; } 
         public  List<EmployeeContactDetaalFamilyDto>  contactfamilydto { get; set; } 
-
 
         public List<EmployeeIdentificationProofsDto> IdentificationProofs { get; set; } 
 
