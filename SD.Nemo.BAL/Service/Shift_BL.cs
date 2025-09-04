@@ -483,6 +483,11 @@ namespace SD.Nemo.BAL.Service
             return await _Shift_DL.GetMonthlyOvertimeAsync(branchId, month, year);
         }
 
+        public async Task BulkInsertOvertimeAsync(OvertimeBulkInsertRequestDto request)
+        {
+            await _Shift_DL.BulkInsertOvertimeAsync(request);
+        }
+
 
     }
 }

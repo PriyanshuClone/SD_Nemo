@@ -556,6 +556,15 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpPost("overtime/bulk-insert")]
+        public async Task<IActionResult> BulkInsertOvertime([FromBody] OvertimeBulkInsertRequestDto request)
+        {
+            if (request == null || !request.MonthlyOvertimeDetails.Any())
+                return BadRequest("No overtime data provided.");
+
+            await _shift_BL.BulkInsertOvertimeAsync(request);
+            return Ok(new { Message = "Overtime data inserted successfully." });
+        }
 
 
     }
