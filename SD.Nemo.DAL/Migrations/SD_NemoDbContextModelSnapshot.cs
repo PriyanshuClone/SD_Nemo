@@ -733,6 +733,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeId");
 
+                    b.Property<int?>("BiometricCode")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 

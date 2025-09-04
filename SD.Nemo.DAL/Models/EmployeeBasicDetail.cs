@@ -59,6 +59,7 @@ namespace SD_Nemo_API.Data
 
         public int Status { get; set; }
 
+        public int? BiometricCode { get; set; }
 
         //public DateTime DtRecordInsertedOn { get; set; }
         //public Guid GuidRecordInsertedBy { get; set; }
