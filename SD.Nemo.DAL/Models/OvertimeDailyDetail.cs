@@ -19,6 +19,8 @@ namespace SD.Nemo.DAL.Models
         public Guid OvertimeDailyDetailID { get; set; }
 
         public decimal CalculatedOT { get; set; }
+        public decimal RevisedCalculatedOT { get; set; }
+
         public DateTime? ApprovelDate { get; set; }
         public Guid EmployeeID { get; set; }
 

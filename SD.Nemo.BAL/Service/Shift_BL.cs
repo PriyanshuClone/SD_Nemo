@@ -478,7 +478,10 @@ namespace SD.Nemo.BAL.Service
             return shiftToDelet != null;
         }
 
-
+        public async Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year)
+        {
+            return await _Shift_DL.GetMonthlyOvertimeAsync(branchId, month, year);
+        }
 
 
     }

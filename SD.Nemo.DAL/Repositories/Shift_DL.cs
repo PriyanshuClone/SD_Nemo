@@ -684,6 +684,110 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year)
+        {
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Where(e => e.CompanyBranchId == branchId)
+                .ToListAsync();
+
+            var results = new List<OvertimeMonthlyDetailModelDto>();
+
+            foreach (var emp in employees)
+            {
+                var startDate = new DateTime(year, month, 1);
+                var endDate = startDate.AddMonths(1).AddTicks(-1);
+
+                var fromUnix = new DateTimeOffset(startDate).ToUnixTimeSeconds();
+                var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+
+                var movements = await _SD_NemoDbContext.EmployeeMovements
+                    .Where(m => m.EmployeeId == emp.EmployeeId &&
+                                m.MovementTimeUnix >= fromUnix &&
+                                m.MovementTimeUnix <= toUnix)
+                    .ToListAsync();
+
+                var dailyOtList = new List<OvertimeDailyDetailModelDto>();
+
+                // Group by Day
+                var groupedByDay = movements.GroupBy(m => DateTimeOffset
+                                                    .FromUnixTimeSeconds(m.MovementTimeUnix)
+                                                    .UtcDateTime.Date);
+
+                foreach (var group in groupedByDay)
+                {
+                    var checkIn = group
+                        .Where(m => m.MovementType == "In")
+                        .OrderBy(m => m.MovementTimeUnix)
+                        .FirstOrDefault();
+
+                    var checkOut = group
+                        .Where(m => m.MovementType == "Out")
+                        .OrderByDescending(m => m.MovementTimeUnix)
+                        .FirstOrDefault();
+
+                    if (checkIn == null || checkOut == null) continue;
+
+                    var workedDuration = DateTimeOffset.FromUnixTimeSeconds(checkOut.MovementTimeUnix).UtcDateTime
+                                         - DateTimeOffset.FromUnixTimeSeconds(checkIn.MovementTimeUnix).UtcDateTime;
+
+                    // Get shift duration
+                    var shift = await _SD_NemoDbContext.Shifts.FirstOrDefaultAsync(s => s.ShiftID == checkIn.ShiftID);
+                    if (shift == null) continue;
+
+                    var shiftDuration = shift.EndTime > shift.StartTime
+                        ? shift.EndTime - shift.StartTime
+                        : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
+
+                    if (workedDuration <= shiftDuration) continue;
+
+                    var overtime = workedDuration - shiftDuration;
+                    var overtimeType = (group.Key.DayOfWeek == DayOfWeek.Saturday || group.Key.DayOfWeek == DayOfWeek.Sunday)
+                        ? "Weekend"
+                        : "Weekday";
+
+                    dailyOtList.Add(new OvertimeDailyDetailModelDto
+                    {
+                        OvertimeDailyDetailID = Guid.NewGuid(),
+                        OverTimeDate = group.Key,
+                        CalculatedOT = (decimal)overtime.TotalHours,
+                        RevisedCalculatedOT = (decimal)overtime.TotalHours,
+                        RequestStatus = "Pending",
+                        OverTimeType = overtimeType
+                    });
+                }
+
+                if (dailyOtList.Any())
+                {
+                    var totalWeeklyOvertime = dailyOtList
+                      .Where(d => d.OverTimeType == "Weekday")
+                      .Sum(d => d.CalculatedOT);
+
+                    var totalWeeklyOffOvertime = dailyOtList
+                        .Where(d => d.OverTimeType == "Weekend")
+                        .Sum(d => d.CalculatedOT);
+
+                    results.Add(new OvertimeMonthlyDetailModelDto
+                    {
+                        EmployeeID = emp.EmployeeId,
+                        EmployeeFirstName = emp.EmployeeFirstName,
+                        EmployeeLastName = emp.EmployeeLastName, 
+                        EmployeeCode =emp.EmployeeCode,
+                        AttendanceMonth = startDate.ToString("MMMM"),
+                        AttendanceYear = year.ToString(),
+                        // TotalOTHoursInMonth = dailyOtList.Sum(d => d.CalculatedOT),
+                        TotalOTHoursInMonth = totalWeeklyOvertime,
+                        TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
+
+                        ProvidedTotalOTHoursInMonth = totalWeeklyOvertime, 
+                        ProvidedTotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
+
+                        DailyDetails = dailyOtList
+                    });
+                }
+            }
+
+            return results;
+        }
 
 
     }

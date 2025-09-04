@@ -7966,6 +7966,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("RevisedCalculatedOT")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("OvertimeDailyDetailID");
 
                     b.HasIndex("ApprovedByEmployeeID");

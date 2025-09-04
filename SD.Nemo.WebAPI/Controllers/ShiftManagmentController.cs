@@ -548,6 +548,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpGet("overtimeMonthlyRecord")]
+        public async Task<IActionResult> overtimeMonthlyRecord(Guid branchId, int month, int year)
+        {
+            var result = await _shift_BL.GetMonthlyOvertimeAsync(branchId, month, year);
+            return Ok(result);
+        }
+
+
+
 
     }
 }
