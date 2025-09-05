@@ -492,7 +492,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.BranchOvertimeSettings
-                .Where(B =>B.CompanyBranchId == BranchID)
+                .Where(B => B.CompanyBranchId == BranchID)
                 .ToList();
         }
 
@@ -774,15 +774,15 @@ namespace SD.Nemo.DAL.Repositories
                     {
                         EmployeeID = emp.EmployeeId,
                         EmployeeFirstName = emp.EmployeeFirstName,
-                        EmployeeLastName = emp.EmployeeLastName, 
-                        EmployeeCode =emp.EmployeeCode,
+                        EmployeeLastName = emp.EmployeeLastName,
+                        EmployeeCode = emp.EmployeeCode,
                         AttendanceMonth = startDate.ToString("MMMM"),
                         AttendanceYear = year.ToString(),
                         // TotalOTHoursInMonth = dailyOtList.Sum(d => d.CalculatedOT),
                         TotalOTHoursInMonth = totalWeeklyOvertime,
                         TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
 
-                        ProvidedTotalOTHoursInMonth = totalWeeklyOvertime, 
+                        ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,
                         ProvidedTotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
 
                         DailyDetails = dailyOtList
@@ -855,7 +855,7 @@ namespace SD.Nemo.DAL.Repositories
                             m.AttendanceYear == year)
                 .ToListAsync();
 
-            var employeeIds = monthlyDetails.Select(m => m.EmployeeID).ToList(); 
+            var employeeIds = monthlyDetails.Select(m => m.EmployeeID).ToList();
 
             var monthNumber = DateTime.ParseExact(month, "MMMM", CultureInfo.InvariantCulture).Month;
 
@@ -898,6 +898,44 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+
+        public async Task<bool> DeleteOvertimeDataAsync(Guid employeeId, string month, string year)
+        {
+            // 1. Delete monthly record
+            var monthlyRecord = await _SD_NemoDbContext.OverTimeMonthlyDetails
+                .FirstOrDefaultAsync(x => x.EmployeeID == employeeId
+                                        && x.AttendanceMonth == month
+                                        && x.AttendanceYear == year);
+
+            if (monthlyRecord != null)
+            {
+                _SD_NemoDbContext.OverTimeMonthlyDetails.Remove(monthlyRecord);
+            }
+
+            // Convert month string to number (e.g., "September" -> 9)
+            int monthInt;
+            if (!int.TryParse(month, out monthInt))
+            {
+                monthInt = DateTime.ParseExact(month, "MMMM", null).Month;
+            }
+            int yearInt = int.Parse(year);
+
+            // 2. Delete daily records
+            var dailyRecords = await _SD_NemoDbContext.OvertimeDailyDetails
+                .Where(x => x.EmployeeID == employeeId
+                         && x.OverTimeDate.HasValue
+                         && x.OverTimeDate.Value.Month == monthInt
+                         && x.OverTimeDate.Value.Year == yearInt)
+                .ToListAsync();
+
+            if (dailyRecords.Any())
+            {
+                _SD_NemoDbContext.OvertimeDailyDetails.RemoveRange(dailyRecords);
+            }
+
+            return await _SD_NemoDbContext.SaveChangesAsync() > 0;
+        }
 
 
 
