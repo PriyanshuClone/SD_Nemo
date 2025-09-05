@@ -1254,6 +1254,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", employeeid });
         }
 
+
         [AllowAnonymous]
         [HttpGet("Getprevioudemployeedetail")]
         public async Task<IActionResult> Getprevioudemployeedetail( Guid employeeId)
@@ -1261,7 +1262,6 @@ namespace SD.Nemo.WebAPI.Controllers
             var pendingBatches = await _attendenceSource_BL.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
             return Ok(pendingBatches);
         }
-
 
 
 
