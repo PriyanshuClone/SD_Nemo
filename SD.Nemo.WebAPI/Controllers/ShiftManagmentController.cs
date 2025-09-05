@@ -578,5 +578,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpDelete("DeleteEmployeeIdMonthYear")]
+        public async Task<IActionResult> DeleteEmployeeIdMonthYear(Guid employeeId, string month, string year)
+        {
+            var result = await _shift_BL.DeleteOvertimeDataAsync(employeeId, month, year);
+
+            if (result)
+                return Ok(new { Message = "Overtime records deleted successfully." });
+            else
+                return NotFound(new { Message = "No records found for the given employee and month/year." });
+        }
+
+
     }
 }
