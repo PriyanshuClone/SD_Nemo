@@ -838,6 +838,18 @@ namespace SD.Nemo.DAL.Repositories
                 }).ToList();
 
                 await _SD_NemoDbContext.OvertimeDailyDetails.AddRangeAsync(dailyEntities);
+                var empAttendance = await _SD_NemoDbContext.EmployeeAttendances
+                    .FirstOrDefaultAsync(x => x.EmployeeId == monthly.EmployeeID
+                                  && x.AttendanceMonth == monthly.AttendanceMonth
+                                  && x.AttendanceYear == monthly.AttendanceYear);
+
+                if (empAttendance != null)
+                {
+                    empAttendance.NormalDayOvertime = monthly.ProvidedTotalOTHoursInMonth;
+                    empAttendance.WeekOfDayOvetime = monthly.ProvidedTotalWeekofOTHoursInMonth;
+
+                    _SD_NemoDbContext.EmployeeAttendances.Update(empAttendance);
+                }
             }
 
             await _SD_NemoDbContext.SaveChangesAsync();
