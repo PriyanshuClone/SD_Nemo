@@ -850,7 +850,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var monthlyDetails = await _SD_NemoDbContext.OverTimeMonthlyDetails
                 .Include(m => m.EmployeeBasicDetail)
-                .Where(m => m.BranchOTSettingID == branchId &&
+                .Where(m => m.EmployeeBasicDetail.CompanyBranchId == branchId &&
                             m.AttendanceMonth == month &&
                             m.AttendanceYear == year)
                 .ToListAsync();
