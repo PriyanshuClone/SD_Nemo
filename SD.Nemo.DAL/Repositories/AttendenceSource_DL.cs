@@ -1815,6 +1815,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
         //previousemployeement--
         public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
         {
@@ -2189,7 +2190,6 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
-
                 ///personadetail-------
                 if (doc.RootElement.TryGetProperty("PersonalDetail", out var personalDetailJson))
                 {
@@ -2232,7 +2232,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 //Addressdetail-----------
                 if (doc.RootElement.TryGetProperty("addressDetailRequests", out var addressDetailJson))
@@ -2281,7 +2280,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 //Employeecontact---------
 
@@ -2374,6 +2372,44 @@ namespace SD.Nemo.DAL.Repositories
                                 CreatedBy = approvedBy
                             };
                             _context.EmployeeEducationDetails.Add(personalEntity);
+                        }
+                    }
+                }
+
+                //nomineedetail
+                if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineedetailJson))
+                {
+                    var nomineeDto = JsonSerializer.Deserialize<EmployeeNomineesDto>(nomineedetailJson.GetRawText());
+                    if (nomineeDto != null)
+                    {
+                        var existingNominee = await _context.EmployeeNominees
+                            .FirstOrDefaultAsync(n => n.EmployeeNomineeId == nomineeDto.EmployeeNomineeId);
+
+                        if (existingNominee != null)
+                        {
+                            existingNominee.EmployeeId = nomineeDto.EmployeeId;
+                            existingNominee.EmployeeFamilyId = nomineeDto.EmployeeFamilyId;
+                            existingNominee.EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId;
+                            existingNominee.NomineePercentOfShare = nomineeDto.NomineePercentOfShare;
+                            existingNominee.ModifiedDate = DateTime.Now;
+                            existingNominee.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var nomineeEntity = new EmployeeNominee
+                            {
+                                EmployeeNomineeId = nomineeDto.EmployeeNomineeId != Guid.Empty
+                                                        ? nomineeDto.EmployeeNomineeId
+                                                        : Guid.NewGuid(),
+                                EmployeeId = nomineeDto.EmployeeId,
+                                EmployeeFamilyId = nomineeDto.EmployeeFamilyId,
+                                EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId,
+                                NomineePercentOfShare = nomineeDto.NomineePercentOfShare,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+
+                            _context.EmployeeNominees.Add(nomineeEntity);
                         }
                     }
                 }
@@ -2664,7 +2700,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;
