@@ -47,19 +47,44 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanDue;
         }
 
+        //public async Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment)
+        //{
+        //   // using var _SD_NemoDbContext = GetDbContext();
+        //    _SD_NemoDbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return employeeLoanPayment;
+        //}
+
+        //public async Task<EmployeeLoanDue> LoanUpdateComman(EmployeeLoanDue employeeLoanDue)
+        //{
+        //   // using var _SD_NemoDbContext = GetDbContext();
+        //    _SD_NemoDbContext.Entry(employeeLoanDue).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return employeeLoanDue;
+        //}
+
+        // Data Layer
         public async Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment)
         {
-           // using var _SD_NemoDbContext = GetDbContext();
-            _SD_NemoDbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
+            var dbContext = _SD_NemoDbContext;
+
+            // Attach and mark as modified for disconnected scenario
+            dbContext.Attach(employeeLoanPayment);
+            dbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
+
+            await dbContext.SaveChangesAsync();
             return employeeLoanPayment;
         }
 
         public async Task<EmployeeLoanDue> LoanUpdateComman(EmployeeLoanDue employeeLoanDue)
         {
-           // using var _SD_NemoDbContext = GetDbContext();
-            _SD_NemoDbContext.Entry(employeeLoanDue).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
+            var dbContext = _SD_NemoDbContext;
+
+            // Attach and mark as modified for disconnected scenario
+            dbContext.Attach(employeeLoanDue);
+            dbContext.Entry(employeeLoanDue).State = EntityState.Modified;
+
+            await dbContext.SaveChangesAsync();
             return employeeLoanDue;
         }
 
