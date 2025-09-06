@@ -124,8 +124,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-    
-
 
 
         public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null)

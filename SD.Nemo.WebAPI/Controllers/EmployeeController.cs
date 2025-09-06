@@ -59,9 +59,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeBasicDetailRequestDto);
         }
 
-
+        [AllowAnonymous]
         [HttpPut("EmployeeBasicDetailUpdate")]
-        public async Task<ActionResult> EmployeeBasicDetailUpdate([FromBody] EmployeeCommonDto employeeBasicDetailRequestDto)
+        public async Task<ActionResult> EmployeeBasicDetailUpdate([FromBody] commondto employeeBasicDetailRequestDto)
         {
             if (employeeBasicDetailRequestDto.EmployeeId == null || employeeBasicDetailRequestDto.CompanyId == null || !ModelState.IsValid)
             {
