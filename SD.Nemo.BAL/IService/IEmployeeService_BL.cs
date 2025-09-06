@@ -15,7 +15,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeBasicDetailFieldResponseDto> EmployeeBasicDetailById(Guid GuidEmployeeId);
 
-        Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeCommonDto UserForEmployee);
+        Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(commondto UserForEmployee);
 
         Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId);
 

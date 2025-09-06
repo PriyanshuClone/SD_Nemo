@@ -611,6 +611,8 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
                 .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
 
+            CreateMap<commondto, EmployeeBasicDetail>().ReverseMap();
+            CreateMap<commondto, EmployeePersonalDetail>().ReverseMap();
 
 
 

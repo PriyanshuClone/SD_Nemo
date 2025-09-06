@@ -39,7 +39,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PostedInCity { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
 
-        public string MinimumWagesCategoryName { get; set; }
+        public string? MinimumWagesCategoryName { get; set; }
 
 
         public Guid? ManagerId { get; set; }
@@ -52,16 +52,16 @@ namespace SD.Nemo.BAL.DtoModels
 
         //public Guid EmployeeId { get; set; }
         public string? EmployeeDob { get; set; }
-        public string GenderId { get; set; }
+        public string? GenderId { get; set; }
         public string? MaritalStatus { get; set; }
         //public int Status { get; set; }
-        public string EmployeeNationality { get; set; } = null!;
+        public string? EmployeeNationality { get; set; } = null!;
         public string? EmployeeBloodGroup { get; set; }
         public string? EmployeePhoto { get; set; }
 
-        public List<ItPreviousEmploymentDto> itPreviousEmploymentDtos { get; set; }
-        public List<EmployeeIdentificationProofDto> EmployeeIdentificationProof { get; set; }
-        public List<EmployeeFamilyDetailDto> FamilyDetails { get; set; }
+        public List<ItPreviousEmploymentDto> ? itPreviousEmploymentDtos { get; set; }
+        public List<EmployeeIdentificationProofDto>? EmployeeIdentificationProof { get; set; }
+        public List<EmployeeFamilyDetailDto>? FamilyDetails { get; set; }
         public List<EmployeeContactDetailDto>? Employees { get; set; }
         public List<EmployeeBankDetailDto>? EmployeeBankDetails { get; set; }
 
@@ -79,5 +79,52 @@ namespace SD.Nemo.BAL.DtoModels
 
         public List<EmployeeAddresssdto>? employeeAddresssdtoDtos { get; set; }
 
+    }
+
+
+    public class commondto
+    {
+        public Guid EmployeeId { get; set; }
+        public Guid CompanyId { get; set; }
+        public Guid CompanyBranchId { get; set; }
+        public string? EmployeeCode { get; set; }
+
+        public Guid DesignationId { get; set; }
+        public string? DepartmentName { get; set; }
+        public Guid DepartmentId { get; set; }
+        public string? DesignationName { get; set; }
+
+        public string? PayCode { get; set; }
+        public string? GroupLeader { get; set; }
+
+        public string EmployeeFirstName { get; set; } = null!;
+        public string? EmployeeMiddleName { get; set; }
+        public string? EmployeeLastName { get; set; }
+        public DateTime? DateOfJoining { get; set; }
+
+        public DateTime? DateOfExit { get; set; }
+
+        public string? PostedInCity { get; set; }
+        public Guid? MinimumWagesCategoryId { get; set; }
+
+        public string? MinimumWagesCategoryName { get; set; }
+
+
+        public Guid? ManagerId { get; set; }
+
+        public int Status { get; set; }
+
+        //EmployePersonal Detail.....................x..................x..................x.................x......................x..................x...........................x
+
+        public Guid EmployeePersonalDetailsId { get; set; }
+
+        //public Guid EmployeeId { get; set; }
+        public string? EmployeeDob { get; set; }
+        public string? GenderId { get; set; }
+        public string? MaritalStatus { get; set; }
+        //public int Status { get; set; }
+        public string? EmployeeNationality { get; set; } = null!;
+        public string? EmployeeBloodGroup { get; set; }
+        public string? EmployeePhoto { get; set; }
     }
 }
