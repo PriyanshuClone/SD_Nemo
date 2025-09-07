@@ -13,7 +13,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [ApiController]
     public class PayRollController : ControllerBase
     {
-        private static IPayRoll_BL _PayRoll_BL;
+        private readonly IPayRoll_BL _PayRoll_BL;
         private readonly ILogger<PayRollController> _logger;
         public PayRollController(IPayRoll_BL payroll_BL, ILogger<PayRollController> logger)
         {

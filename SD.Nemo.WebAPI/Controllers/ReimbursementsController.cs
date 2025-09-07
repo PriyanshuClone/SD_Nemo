@@ -11,7 +11,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [ApiController]
     public class ReimbursementsController: ControllerBase
     {
-        private static IReimbursements_BL _reimbursements_BL;
+        private readonly IReimbursements_BL _reimbursements_BL;
         public ReimbursementsController(IReimbursements_BL reimbursements_BL)
         {
             _reimbursements_BL = reimbursements_BL;
