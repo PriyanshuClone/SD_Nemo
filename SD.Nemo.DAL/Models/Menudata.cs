@@ -58,7 +58,7 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22444069-4752-4c14-af1c-000beeb4f11c"),23,"TDS","TDS","/employee/employeeTdsList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),24,"AnnualComponent","AnnualComponent","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22644069-4752-4c14-af1c-000beeb4f11c"),98,"Appraisel-letter","Appraisel letter","/employee/appraisel-letter", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
-           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","On Boarding","/onboarding/onboarding-request", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","On Boarding","/employee/employeeOnboardingRequest", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
 
 
             // AttendenceSource And Leave

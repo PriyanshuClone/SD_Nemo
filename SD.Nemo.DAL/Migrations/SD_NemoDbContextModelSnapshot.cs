@@ -5616,7 +5616,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuDisplayName = "On Boarding",
                             MenuName = "OnBoarding",
                             MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuPath = "/onboarding/onboarding-request",
+                            MenuPath = "/employee/employeeOnboardingRequest",
                             Remarks = "Testing",
                             SrNo = 99,
                             Status = 1
