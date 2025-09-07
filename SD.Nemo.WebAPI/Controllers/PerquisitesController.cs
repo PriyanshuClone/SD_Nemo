@@ -10,7 +10,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [ApiController]
     public class PerquisitesController: ControllerBase
     {
-        private static IPerquisites_BL _perquisites_BL;
+        private readonly IPerquisites_BL _perquisites_BL;
         public PerquisitesController(IPerquisites_BL perquisites_BL)
         {
             _perquisites_BL = perquisites_BL;
