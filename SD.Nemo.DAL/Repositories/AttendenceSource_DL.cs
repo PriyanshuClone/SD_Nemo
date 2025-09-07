@@ -1521,34 +1521,36 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
+        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto,string modifiedBy)
         {
             if (basicDetailDto == null)
                 throw new ArgumentNullException(nameof(basicDetailDto));
 
             var existingBatch = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId)
-                .OrderByDescending(t => t.SubmittedDate) 
+                .OrderByDescending(t => t.SubmittedDate)
                 .FirstOrDefaultAsync();
 
             if (existingBatch == null)
-                return false; 
+                return false;
 
-            var jsonObj = new { BasicDetail = basicDetailDto };
-            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
 
-            existingBatch.Status = "Pending"; 
+            existingData.BasicDetail = basicDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
             existingBatch.SubmittedBy = modifiedBy;
             existingBatch.SubmittedDate = DateTime.Now;
-            existingBatch.EmployeeId = basicDetailDto.EmployeeId;
 
             _context.EmployeeTempBatches.Update(existingBatch);
             await _context.SaveChangesAsync();
 
             return true;
         }
-
 
 
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
@@ -2038,6 +2040,100 @@ namespace SD.Nemo.DAL.Repositories
                    || detail.MemberDob.HasValue;
         }
 
+        //nomineedetails
+        public async Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy)
+        {
+            if (nomineeDto == null)
+                throw new ArgumentNullException(nameof(nomineeDto));
+
+            var temp = new EmployeeTempBatch();
+
+            var jsonObj = new { Nomineedetail = nomineeDto };
+            temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
+
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+            temp.EmployeeId = nomineeDto.EmployeeId;
+
+            _context.EmployeeTempBatches.Add(temp);
+            await _context.SaveChangesAsync();
+
+            return temp.TempBatchId;
+        }
+
+        public async Task<List<EmployeeNomineesDto>> GetEmployeeNomineesByIdAsync(Guid employeeId)
+        {
+            var tempBatches = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId)
+                .OrderByDescending(t => t.SubmittedDate)
+                .ToListAsync();
+
+            List<EmployeeNomineesDto> employeeNominees = new List<EmployeeNomineesDto>();
+
+            foreach (var batch in tempBatches)
+            {
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+                {
+                    try
+                    {
+                        if (batch.SubmittedDataJson.TrimStart().StartsWith("["))
+                        {
+                            var nominees = JsonSerializer.Deserialize<List<EmployeeNomineesDto>>(batch.SubmittedDataJson);
+                            if (nominees != null)
+                            {
+                                foreach (var nominee in nominees)
+                                {
+                                    if (IsValidNomineeDetail(nominee))
+                                    {
+                                        nominee.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                        employeeNominees.Add(nominee);
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
+                            if (doc.RootElement.TryGetProperty("nomineedetail", out var nomineeElement))
+                            {
+                                var nominee = nomineeElement.Deserialize<EmployeeNomineesDto>();
+                                if (nominee != null && IsValidNomineeDetail(nominee))
+                                {
+                                    nominee.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeNominees.Add(nominee);
+                                }
+                            }
+                            else
+                            {
+                                var nominee = JsonSerializer.Deserialize<EmployeeNomineesDto>(batch.SubmittedDataJson);
+                                if (nominee != null && IsValidNomineeDetail(nominee))
+                                {
+                                    nominee.EmployeeId = batch.EmployeeId ?? Guid.Empty;
+                                    employeeNominees.Add(nominee);
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error deserializing JSON: {ex.Message}");
+                    }
+                }
+            }
+
+            return employeeNominees;
+        }
+
+        private bool IsValidNomineeDetail(EmployeeNomineesDto nominee)
+        {
+
+            return nominee.EmployeeNomineeId != Guid.Empty
+                   && nominee.EmployeeNomineeTypeId != Guid.Empty
+                   && nominee.NomineePercentOfShare > 0;
+        }
+
+
 
         //previousemployeement--
         public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
@@ -2156,8 +2252,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
-
-
         public async Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -2415,7 +2509,6 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
-
                 ///personadetail-------
                 if (doc.RootElement.TryGetProperty("PersonalDetail", out var personalDetailJson))
                 {
@@ -2458,7 +2551,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 //Addressdetail-----------
                 if (doc.RootElement.TryGetProperty("addressDetailRequests", out var addressDetailJson))
@@ -2507,7 +2599,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 //Employeecontact---------
 
@@ -2600,6 +2691,44 @@ namespace SD.Nemo.DAL.Repositories
                                 CreatedBy = approvedBy
                             };
                             _context.EmployeeEducationDetails.Add(personalEntity);
+                        }
+                    }
+                }
+
+                //nomineedetail
+                if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineedetailJson))
+                {
+                    var nomineeDto = JsonSerializer.Deserialize<EmployeeNomineesDto>(nomineedetailJson.GetRawText());
+                    if (nomineeDto != null)
+                    {
+                        var existingNominee = await _context.EmployeeNominees
+                            .FirstOrDefaultAsync(n => n.EmployeeNomineeId == nomineeDto.EmployeeNomineeId);
+
+                        if (existingNominee != null)
+                        {
+                            existingNominee.EmployeeId = nomineeDto.EmployeeId;
+                            existingNominee.EmployeeFamilyId = nomineeDto.EmployeeFamilyId;
+                            existingNominee.EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId;
+                            existingNominee.NomineePercentOfShare = nomineeDto.NomineePercentOfShare;
+                            existingNominee.ModifiedDate = DateTime.Now;
+                            existingNominee.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var nomineeEntity = new EmployeeNominee
+                            {
+                                EmployeeNomineeId = nomineeDto.EmployeeNomineeId != Guid.Empty
+                                                        ? nomineeDto.EmployeeNomineeId
+                                                        : Guid.NewGuid(),
+                                EmployeeId = nomineeDto.EmployeeId,
+                                EmployeeFamilyId = nomineeDto.EmployeeFamilyId,
+                                EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId,
+                                NomineePercentOfShare = nomineeDto.NomineePercentOfShare,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+
+                            _context.EmployeeNominees.Add(nomineeEntity);
                         }
                     }
                 }
@@ -2890,7 +3019,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
 
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;

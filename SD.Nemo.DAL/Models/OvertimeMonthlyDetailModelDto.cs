@@ -19,6 +19,8 @@ namespace SD.Nemo.DAL.Models
         public decimal TotalWeekofOTHoursInMonth { get; set; }
         public decimal ProvidedTotalOTHoursInMonth { get; set; }
         public decimal ProvidedTotalWeekofOTHoursInMonth { get; set; }
+        public Guid OverTimeMonthlyDetailID { get; set; }
+
         public List<OvertimeDailyDetailModelDto> DailyDetails { get; set; } = new();
     }
 }

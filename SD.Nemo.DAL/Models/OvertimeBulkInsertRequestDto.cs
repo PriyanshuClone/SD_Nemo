@@ -8,7 +8,7 @@ namespace SD.Nemo.DAL.Models
 {
     public class OvertimeBulkInsertRequestDto
     {
-        public List<OverTimeMonthlyDetail> MonthlyOvertimeDetails { get; set; } = new();
+        public List<OverTimeMonthlyDetailRequestModelDto> MonthlyOvertimeDetails { get; set; } = new();
 
     }
 }

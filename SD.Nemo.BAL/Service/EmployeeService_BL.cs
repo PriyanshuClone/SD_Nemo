@@ -59,7 +59,7 @@ namespace SD.Nemo.BAL.Service
             return employeeBasicDetailFieldResponseDto;
         }
 
-        public async Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(EmployeeCommonDto employeeBasicDetailRequestDto)
+        public async Task<EmployeeBasicDetailResponseDto> EmployeeBasicDetailUpdate(commondto employeeBasicDetailRequestDto)
         {
             EmployeeBasicDetail tblEmployeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(employeeBasicDetailRequestDto);
             var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(employeeBasicDetailRequestDto);
@@ -78,6 +78,10 @@ namespace SD.Nemo.BAL.Service
             }
             return employeeBasicDetailResponseDto;
         }
+
+
+
+
 
         public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
         {

@@ -1411,6 +1411,8 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
@@ -1468,6 +1470,19 @@ namespace SD.Nemo.BAL.Service
             var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
             return data;
         }
+
+        public async Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy)
+        {
+
+            var data = await _attendence.SaveemployeenomineedetailsTempAsync(nomineeDto, submittedBy);
+            return data;
+        }
+
+         public async  Task<List<EmployeeNomineesDto>> GetEmployeeNomineesByIdAsync(Guid employeeId)
+         {
+            var data = await _attendence.GetEmployeeNomineesByIdAsync(employeeId);
+            return data;
+         }
 
         public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
         {

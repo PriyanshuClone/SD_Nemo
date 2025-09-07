@@ -475,7 +475,7 @@ namespace SD.Nemo.DAL.Data
 
         }
 
-        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             AddCreatedByOrUpdatedBy();
             return await base.SaveChangesAsync(true, cancellationToken);
@@ -487,17 +487,23 @@ namespace SD.Nemo.DAL.Data
             return base.SaveChanges();
         }
 
-
-        public void AddCreatedByOrUpdatedBy()
+        private void AddCreatedByOrUpdatedBy()
         {
             ChangeTracker.DetectChanges();
+
+            var processedEntities = new HashSet<object>();
+
             foreach (var entry in ChangeTracker.Entries())
             {
-                SetAuditFields(entry);
+                if (entry.Entity is BaseClass && !processedEntities.Contains(entry.Entity))
+                {
+                    processedEntities.Add(entry.Entity);
+                    SetAuditFields(entry, processedEntities);
+                }
             }
         }
 
-        private void SetAuditFields(EntityEntry entry)
+        private void SetAuditFields(EntityEntry entry, HashSet<object> processedEntities)
         {
             if (entry.Entity is BaseClass baseEntity)
             {
@@ -515,28 +521,32 @@ namespace SD.Nemo.DAL.Data
                     baseEntity.ModifiedDate = DateTime.UtcNow;
                     baseEntity.ModifiedBy = _currentUserEmail;
                 }
-            }
 
-            foreach (var navigation in entry.Navigations)
-            {
-                if (!navigation.IsLoaded) continue;
-
-                if (navigation.CurrentValue is IEnumerable<object> collection)
+                // Recursively apply audit fields for loaded navigation properties
+                foreach (var navigation in entry.Navigations)
                 {
-                    foreach (var item in collection)
+                    if (!navigation.IsLoaded) continue;
+
+                    if (navigation.CurrentValue is IEnumerable<object> collection)
                     {
-                        if (item is not null)
+                        foreach (var item in collection)
                         {
-                            SetAuditFields(Entry(item));
+                            if (item != null && !processedEntities.Contains(item))
+                            {
+                                var navEntry = Entry(item);
+                                processedEntities.Add(item);
+                                SetAuditFields(navEntry, processedEntities);
+                            }
                         }
                     }
-                }
-                else if (navigation.CurrentValue is object reference)
-                {
-                    SetAuditFields(Entry(reference));
+                    else if (navigation.CurrentValue != null && !processedEntities.Contains(navigation.CurrentValue))
+                    {
+                        var navEntry = Entry(navigation.CurrentValue);
+                        processedEntities.Add(navigation.CurrentValue);
+                        SetAuditFields(navEntry, processedEntities);
+                    }
                 }
             }
-
         }
     }
 }        

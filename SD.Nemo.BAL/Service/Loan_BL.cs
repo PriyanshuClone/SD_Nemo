@@ -62,45 +62,102 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //public async Task<LoanResponse> LoanUpdateComman(EmployeeLoanPaymentDto employeeLoanPaymentDto)
+        //{
+        //    var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(employeeLoanPaymentDto);
+        //    var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
+        //    var EmployeeLoanPaymentId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+
+        //    var existingLoanPayment = await _Loan_DL.EmployeeLoanPaymentByID(EmployeeLoanPaymentId);
+        //    var existingDues = existingLoanPayment.EmployeeLoanDues.ToList();
+
+        //    foreach (var dueDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
+        //    {
+        //        var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
+        //        employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+
+        //        var existingDuedata = existingDues.FirstOrDefault(x => x.EmployeeLoanDueId == dueDto.EmployeeLoanDueId);
+
+        //        if (existingDuedata != null)
+        //        {
+        //            _mapper.Map(dueDto, existingDuedata);
+        //            await _Loan_DL.LoanUpdateComman(existingDuedata);
+        //        }
+        //        else
+        //        {
+        //            await _Loan_DL.CreateLoanComman(employeeLoanDue);
+        //        }
+        //    }
+        //    foreach (var existingDue in existingDues)
+        //    {
+        //        if (!employeeLoanPaymentDto.EmployeeLoanDueFieldDtos.Any(d => d.EmployeeLoanDueId == existingDue.EmployeeLoanDueId))
+        //        {
+        //            await _Loan_DL.LoanDeleteComman(existingDue.EmployeeLoanDueId);
+        //        }
+        //    }
+
+        //    LoanResponse loanResponse = new LoanResponse();
+        //    loanResponse.IsSuccessfulLoan = resultemployeeLoanPayment != null;
+
+        //    return loanResponse;
+        //}
+
+        // Business Layer
         public async Task<LoanResponse> LoanUpdateComman(EmployeeLoanPaymentDto employeeLoanPaymentDto)
         {
-            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(employeeLoanPaymentDto);
-            var resultemployeeLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
-            var EmployeeLoanPaymentId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
+            var loanResponse = new LoanResponse();
 
-            var existingLoanPayment = await _Loan_DL.EmployeeLoanPaymentByID(EmployeeLoanPaymentId);
+            var employeeLoanPayment = _mapper.Map<EmployeeLoanPayment>(employeeLoanPaymentDto);
+
+            // Update the main EmployeeLoanPayment
+            var updatedLoanPayment = await _Loan_DL.LoanUpdateComman(employeeLoanPayment);
+
+            // Get existing dues from DB
+            var existingLoanPayment = await _Loan_DL.EmployeeLoanPaymentByID(updatedLoanPayment.EmployeeLoanPaymentId);
             var existingDues = existingLoanPayment.EmployeeLoanDues.ToList();
+
+            var duesToUpdate = new List<EmployeeLoanDue>();
+            var duesToCreate = new List<EmployeeLoanDue>();
+            var duesToDeleteIds = existingDues.Select(d => d.EmployeeLoanDueId).ToList();
 
             foreach (var dueDto in employeeLoanPaymentDto.EmployeeLoanDueFieldDtos)
             {
-                var employeeLoanDue = _mapper.Map<EmployeeLoanDue>(dueDto);
-                employeeLoanDue.EmployeeLoanPayementId = resultemployeeLoanPayment.EmployeeLoanPaymentId;
-
-                var existingDuedata = existingDues.FirstOrDefault(x => x.EmployeeLoanDueId == dueDto.EmployeeLoanDueId);
-
-                if (existingDuedata != null)
+                var existingDue = existingDues.FirstOrDefault(x => x.EmployeeLoanDueId == dueDto.EmployeeLoanDueId);
+                if (existingDue != null)
                 {
-                    _mapper.Map(dueDto, existingDuedata);
-                    await _Loan_DL.LoanUpdateComman(existingDuedata);
+                    // Map DTO onto the existing entity but avoid remapping IDs or navigation properties
+                    _mapper.Map(dueDto, existingDue);
+                    duesToUpdate.Add(existingDue);
+                    duesToDeleteIds.Remove(existingDue.EmployeeLoanDueId); // Mark as not to delete
                 }
                 else
                 {
-                    await _Loan_DL.CreateLoanComman(employeeLoanDue);
+                    var newDue = _mapper.Map<EmployeeLoanDue>(dueDto);
+                    newDue.EmployeeLoanPayementId = updatedLoanPayment.EmployeeLoanPaymentId;
+                    duesToCreate.Add(newDue);
                 }
             }
-            foreach (var existingDue in existingDues)
+
+            // Process updates, creates, and deletes in batch or iteratively
+            foreach (var due in duesToUpdate)
             {
-                if (!employeeLoanPaymentDto.EmployeeLoanDueFieldDtos.Any(d => d.EmployeeLoanDueId == existingDue.EmployeeLoanDueId))
-                {
-                    await _Loan_DL.LoanDeleteComman(existingDue.EmployeeLoanDueId);
-                }
+                await _Loan_DL.LoanUpdateComman(due);
             }
 
-            LoanResponse loanResponse = new LoanResponse();
-            loanResponse.IsSuccessfulLoan = resultemployeeLoanPayment != null;
+            foreach (var due in duesToCreate)
+            {
+                await _Loan_DL.CreateLoanComman(due);
+            }
 
+            foreach (var dueId in duesToDeleteIds)
+            {
+                await _Loan_DL.LoanDeleteComman(dueId);
+            }
+
+            loanResponse.IsSuccessfulLoan = updatedLoanPayment != null;
             return loanResponse;
         }
+
 
         public async Task<LoanResponse> CreateLoan(LoanDto obj_LoanDto)
         {

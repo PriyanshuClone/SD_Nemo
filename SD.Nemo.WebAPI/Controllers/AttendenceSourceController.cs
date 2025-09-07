@@ -1210,6 +1210,35 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeNomineesByIdAsync")]
+        public async Task<IActionResult> GetEmployeeNomineesByIdAsync(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeNomineesByIdAsync(employeeId);
+            if (result == null || !result.Any())
+                return NotFound(new { message = "No records found" });
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("Createnomineedetail")]
+        public async Task<IActionResult> Createnomineedetail([FromBody] EmployeeNomineesDto nomineeDto)
+        {
+            if (nomineeDto == null)
+                return BadRequest("Invalid data");
+
+            string submittedBy = "employee@example.com";
+
+            var batchId = await _attendenceSource_BL.SaveemployeenomineedetailsTempAsync(nomineeDto, submittedBy);
+
+            return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+
         //pfpreviousdetail--
         [AllowAnonymous]
         [HttpPost("PfPreviousEmployeeDetails")]
@@ -1225,6 +1254,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", employeeid });
         }
 
+
         [AllowAnonymous]
         [HttpGet("Getprevioudemployeedetail")]
         public async Task<IActionResult> Getprevioudemployeedetail( Guid employeeId)
@@ -1232,7 +1262,6 @@ namespace SD.Nemo.WebAPI.Controllers
             var pendingBatches = await _attendenceSource_BL.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
             return Ok(pendingBatches);
         }
-
 
 
 

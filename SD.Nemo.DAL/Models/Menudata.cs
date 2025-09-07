@@ -58,6 +58,7 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22444069-4752-4c14-af1c-000beeb4f11c"),23,"TDS","TDS","/employee/employeeTdsList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),24,"AnnualComponent","AnnualComponent","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22644069-4752-4c14-af1c-000beeb4f11c"),98,"Appraisel-letter","Appraisel letter","/employee/appraisel-letter", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","On Boarding","/employee/employeeOnboardingRequest", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
 
 
             // AttendenceSource And Leave
@@ -76,6 +77,10 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-allocation", "Shift allocation", "/attendance/shift-allocation", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Change-Requests", "Shift Change Requests", "/attendance/shift-change-requests", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Change-Approvals", "Shift Change Approvals", "/attendance/shift-change-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e361-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Report", "Shift Report", "/attendance/shift-report", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e362-cc2d-438a-b2e6-eeb45f243c70"),35, "Overtime", "Overtime", "/attendance/overtime-list", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e363-cc2d-438a-b2e6-eeb45f243c70"),101, "OverTimeApproval", "OverTime Approval", "/attendance/overtime-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+
 
 
            //Salary
@@ -139,7 +144,7 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("94fe850f-d059-48f2-8c2d-6833d256962b"),84, "Approval", "Reimbursement Approval", "/reimbursement/ApproveReimbusementRequest", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"),85, "Documents", "Documents", "/employeeSelfService/documents", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"),86, "Help", "Help", "/employeeSelfService/help", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"),87, "Settings", "Settings", "/employeeSelfService/settings", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"),100, "Settings", "Settings", "/employeeSelfService/settings", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
 
            //userRolesAndPermissions
             CreateMenu(Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141"),88, "userRolesAndPermissions", "User Roles And Permissions", "/userRolesAndPermissions", "Testing", 1, null),
