@@ -685,7 +685,7 @@ namespace SD.Nemo.BAL.Service
                     var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
                     string verificationLink =
-                        $"https://fovestta.com/dist/#/onboarding/create-password?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
+                        $"https://fovesttastag.in/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
 
                     await _otpService.SendEmailLinkAsync(
                         registeredEmployee.Value.Email,
