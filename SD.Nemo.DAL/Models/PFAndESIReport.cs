@@ -36,6 +36,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? PF_Admin { get; set; }
 
         public string? CompanyPfNo { get; set; }
+        public string? CompanyEsiNo { get; set; }
         public decimal? EDLI_Amount { get; set; }
         public decimal? VPF_Amount { get; set; }
         public decimal? TotalPFContribution { get; set; }
