@@ -504,7 +504,6 @@ namespace SD.Nemo.DAL.Repositories
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
-                  .Include(F => F.EmployeeBasicDetail)
 
 
                 .ToList();
