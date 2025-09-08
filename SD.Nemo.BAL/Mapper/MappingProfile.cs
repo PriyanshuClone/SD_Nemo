@@ -616,13 +616,6 @@ namespace SD.Nemo.BAL.Mapper
 
 
 
-
-
-
-
-
-
-
             CreateMap<AttendanceRegularizationRequest, AttendanceRegularizationRequestsDto>();
             CreateMap<AttendanceRegularizationRequestsDto, AttendanceRegularizationRequest>();
 

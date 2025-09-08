@@ -851,6 +851,29 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyBulkDto> employeeFamilies)
+        {
+            List<EmployeeFamilyDetail> allFamilies = new();
+
+            foreach (var empFamily in employeeFamilies)
+            {
+                foreach (var f in empFamily.FamilyDetails)
+                {
+                    var familyEntity = new EmployeeFamilyDetail
+                    {
+                        EmployeeFamilyId = Guid.NewGuid(),
+                        MemberName = f.MemberName,
+                        MemberRelation = f.MemberRelation,
+                        MemberDob = f.MemberDob,
+                        Status = f.Status
+                    };
+                    allFamilies.Add(familyEntity);
+                }
+            }
+
+            return await _employeeService_DL.BulkInsertFamilyDetails(allFamilies);
+        }
+
 
     }
 }

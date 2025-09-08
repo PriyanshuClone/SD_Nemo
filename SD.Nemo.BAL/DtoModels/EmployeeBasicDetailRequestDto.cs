@@ -35,4 +35,10 @@ namespace SD.Nemo.BAL.DtoModels
 
 
     }
+
+    public class EmployeeBasicBulkDto
+    {
+        public List<EmployeeBasicDetailRequestDto> BasicDetails { get; set; } = new();
+    }
+
 }

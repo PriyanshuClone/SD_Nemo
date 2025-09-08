@@ -28,4 +28,10 @@ namespace SD.Nemo.BAL.DtoModels
 
         public int Status { get; set; }
     }
+
+    public class AddressDetailBulkDto
+    {
+        public List<AddressDetailRequestDto> AddressDetails { get; set; } = new();
+    }
+
 }

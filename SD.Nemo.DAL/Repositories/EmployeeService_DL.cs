@@ -125,7 +125,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null)
         {
             var dtoList = await _SD_NemoDbContext.EmployeeBasicDetails
@@ -360,6 +359,14 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeePersonalDetail>> BulkInsertPersonalDetails(List<EmployeePersonalDetail> personalEntities)
+        {
+            await _SD_NemoDbContext.EmployeePersonalDetails.AddRangeAsync(personalEntities);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return personalEntities;
+        }
+
+
 
         public List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList()
         {
@@ -384,6 +391,17 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.EmployeeContactDetails.AddRangeAsync(contacts);
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+
+        public async Task<List<EmployeeContactDetail>> BulkInsertContactDetails(List<EmployeeContactDetail> contacts)
+        {
+            await _SD_NemoDbContext.EmployeeContactDetails.AddRangeAsync(contacts);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return contacts;
+        }
+
+
+
         public async Task InsertTenantEmployee(Employee identityEmployee, string tenantSchema)
         {
             var sql = $@"
@@ -424,6 +442,16 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return tblEmployeeBasicDetail;
         }
+
+
+        public async Task<List<EmployeeBasicDetail>> BulkInsertBasicDetails(List<EmployeeBasicDetail> basics)
+        {
+            await _SD_NemoDbContext.EmployeeBasicDetails.AddRangeAsync(basics);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return basics;
+        }
+
+
 
 
         public List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null)
@@ -533,6 +561,16 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeContactDetailsFamily;
         }
 
+
+        public async Task<List<EmployeeContactDetailsFamily>> BulkInsertContactFamilyDetails(List<EmployeeContactDetailsFamily> contactFamilies)
+        {
+            await _SD_NemoDbContext.EmployeeFamilyContactDetails.AddRangeAsync(contactFamilies);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return contactFamilies;
+        }
+
+
+
         public List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList()
         {
             var result = _SD_NemoDbContext;
@@ -615,6 +653,15 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeBankDetail;
         }
 
+
+        public async Task<List<EmployeeBankDetail>> BulkInsertBankDetails(List<EmployeeBankDetail> bankDetails)
+        {
+            await _SD_NemoDbContext.EmployeeBankDetails.AddRangeAsync(bankDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return bankDetails;
+        }
+
+
         public List<EmployeeBankDetail> EmployeeBankDetailList()
         {
             var result = _SD_NemoDbContext;
@@ -668,6 +715,13 @@ namespace SD.Nemo.DAL.Repositories
             return employeeFamilyDetail;
         }
 
+        public async Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyDetail> familyEntities)
+        {
+            await _SD_NemoDbContext.EmployeeFamilyDetails.AddRangeAsync(familyEntities);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return familyEntities;
+        }
+
         public List<EmployeeFamilyDetail> EmployeeFamilyDetailList()
         {
             var result = _SD_NemoDbContext;
@@ -717,6 +771,13 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.AddAsync(employeeEducationDetail);
             _SD_NemoDbContext.SaveChanges();
             return employeeEducationDetail;
+        }
+
+        public async Task<List<EmployeeEducationDetail>> BulkInsertEducationDetails(List<EmployeeEducationDetail> educationDetails)
+        {
+            await _SD_NemoDbContext.EmployeeEducationDetails.AddRangeAsync(educationDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return educationDetails;
         }
 
 
@@ -834,6 +895,16 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task<List<EmployeeIdentificationProof>> BulkInsertIdentificationProofs(List<EmployeeIdentificationProof> proofs)
+        {
+            await _SD_NemoDbContext.EmployeeIdentificationProofs.AddRangeAsync(proofs);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return proofs;
+        }
+
+
+
         public List<EmployeeIdentificationProof> EmployeeIdentificationDetailList()
         {
             var result = _SD_NemoDbContext.EmployeeIdentificationProofs.ToList();
@@ -901,6 +972,16 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return employeeStatutoryIdentityNo;
         }
+
+
+        public async Task<List<EmployeeStatutoryIdentityNo>> BulkInsertStatutoryIdentities(List<EmployeeStatutoryIdentityNo> identities)
+        {
+            await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.AddRangeAsync(identities);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return identities;
+        }
+
+
 
         public List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityList()
         {
@@ -1001,6 +1082,22 @@ namespace SD.Nemo.DAL.Repositories
             return pfPreviousEmployeeDetail;
         }
 
+        public async Task<List<PfPreviousEmployeeDetail>> BulkInsertPfPreviousEmployeeDetails(List<PfPreviousEmployeeDetail> details)
+        {
+            try
+            {
+                await _SD_NemoDbContext.PfPreviousEmployeeDetails.AddRangeAsync(details);
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return details;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error while bulk inserting PfPreviousEmployeeDetails", ex);
+            }
+        }
+
+
+
         public List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailList()
         {
             var result = _SD_NemoDbContext;
@@ -1051,6 +1148,51 @@ namespace SD.Nemo.DAL.Repositories
                                     .Where(x => x.EmployeeId == EmployeeId).ToList();
             return PfpreiviousEmployeeDetail;
         }
+
+
+
+        public async Task<List<AddressDetail>> BulkInsertAddressDetails(List<AddressDetail> details)
+        {
+            try
+            {
+                await _SD_NemoDbContext.AddressDetails.AddRangeAsync(details);
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return details;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error while bulk inserting AddressDetails", ex);
+            }
+        }
+
+
+
+        public async Task<List<EmployeeNominee>> BulkInsertNominees(List<EmployeeNominee> nominees)
+        {
+            try
+            {
+                await _SD_NemoDbContext.EmployeeNominees.AddRangeAsync(nominees);
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return nominees;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error while bulk inserting EmployeeNominees", ex);
+            }
+        }
+
+
+        public async Task<List<ItPreviousEmployment>> BulkInsertItPreviousEmployments(List<ItPreviousEmployment> previousEmployments)
+        {
+            if (previousEmployments == null || !previousEmployments.Any())
+                return new List<ItPreviousEmployment>();
+
+            await _SD_NemoDbContext.ItPreviousEmployments.AddRangeAsync(previousEmployments);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return previousEmployments;
+        }
+
 
 
 

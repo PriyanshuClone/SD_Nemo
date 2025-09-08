@@ -32,4 +32,12 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeePhoto { get; set; }
 
     }
+
+
+
+    public class EmployeePersonalBulkDto
+    {
+        public List<EmployeePersonalDetailDto> PersonalDetails { get; set; } = new();
+    }
+
 }

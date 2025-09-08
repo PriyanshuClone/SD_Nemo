@@ -24,4 +24,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeMarksheetImage { get; set; }
         public int Status { get; set; }
     }
+
+    public class EmployeeEducationBulkDto
+    {
+        public List<EmployeeEducationDetailDto> EducationDetails { get; set; } = new();
+    }
+
 }
