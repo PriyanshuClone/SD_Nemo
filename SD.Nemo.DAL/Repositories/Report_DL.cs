@@ -499,11 +499,12 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.EmployeeFamilyDetails
+                .AsNoTracking()
                   .Include(Fd => Fd.EmployeeContactDetailsFamilies)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
                   .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
-                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Company)
+                  .Include(F => F.EmployeeBasicDetail)
 
 
                 .ToList();
