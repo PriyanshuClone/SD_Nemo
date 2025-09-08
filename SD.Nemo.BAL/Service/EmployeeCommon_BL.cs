@@ -260,12 +260,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-
-
-
-
         public async Task<EmployeeContactDetailResponseDto> CreateEmployeeContactDetail(EmployeeContactDetailDto obj_EmployeeContactDetailDto)
         {
             var tblEmployeeContactDetail = _mapper.Map<EmployeeContactDetail>(obj_EmployeeContactDetailDto);
@@ -282,6 +276,386 @@ namespace SD.Nemo.BAL.Service
             return employeeContactDetailResponseDto;
         }
 
+
+        public async Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyBulkDto> employeeFamilies)
+        {
+            List<EmployeeFamilyDetail> allFamilies = new();
+
+            foreach (var empFamily in employeeFamilies)
+            {
+                foreach (var f in empFamily.FamilyDetails)
+                {
+                    var familyEntity = new EmployeeFamilyDetail
+                    {
+                        EmployeeFamilyId = Guid.NewGuid(),
+                        MemberName = f.MemberName,
+                        MemberRelation = f.MemberRelation,
+                        MemberDob = f.MemberDob,
+                        Status = f.Status,
+                        EmployeeId = f.EmployeeId   
+                    };
+                    allFamilies.Add(familyEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertFamilyDetails(allFamilies);
+        }
+
+        public async Task<List<EmployeePersonalDetail>> BulkInsertPersonalDetails(List<EmployeePersonalBulkDto> personalList)
+        {
+            List<EmployeePersonalDetail> allPersonals = new();
+
+            foreach (var empPersonal in personalList)
+            {
+                foreach (var p in empPersonal.PersonalDetails)
+                {
+                    var personalEntity = new EmployeePersonalDetail
+                    {
+                        EmployeePersonalDetailsId = Guid.NewGuid(),   
+                        EmployeeId = p.EmployeeId,                   
+                        EmployeeDob = p.EmployeeDob,
+                        GenderId = p.GenderId,
+                        MaritalStatus = p.MaritalStatus,
+                        Status = p.Status,
+                        EmployeeNationality = p.EmployeeNationality,
+                        EmployeeBloodGroup = p.EmployeeBloodGroup,
+                        EmployeePhoto = p.EmployeePhoto
+                    };
+
+                    allPersonals.Add(personalEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertPersonalDetails(allPersonals);
+        }
+
+        public async Task<List<EmployeeContactDetail>> BulkInsertContactDetails(List<EmployeeContactBulkDto> contacts)
+        {
+            List<EmployeeContactDetail> allContacts = new();
+
+            foreach (var empContact in contacts)
+            {
+                foreach (var c in empContact.ContactDetails)
+                {
+                    var contactEntity = new EmployeeContactDetail
+                    {
+                        EmployeeContactDetailsId = Guid.NewGuid(),
+                        EmployeeId = c.EmployeeId,
+                        Email = c.Email,
+                        PersonalEmailId = c.PersonalEmailId,
+                        PrimaryMobileNo = c.PrimaryMobileNo,
+                        SecondaryMobileNo = c.SecondaryMobileNo,
+                        WorkPhoneNo = c.WorkPhoneNo,
+                        FloorNumber = c.FloorNumber,
+                        SeatingType = c.SeatingType,
+                        ExtensionNo = c.ExtensionNo,
+                        Remark = c.Remark,
+                        Status = c.Status
+                    };
+
+                    allContacts.Add(contactEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertContactDetails(allContacts);
+        }
+
+
+        public async Task<List<EmployeeBasicDetail>> BulkInsertBasicDetails(List<EmployeeBasicBulkDto> basicList)
+        {
+            List<EmployeeBasicDetail> allBasics = new();
+
+            foreach (var empBasic in basicList)
+            {
+                foreach (var b in empBasic.BasicDetails)
+                {
+                    var basicEntity = new EmployeeBasicDetail
+                    {
+                        EmployeeId = b.EmployeeId == Guid.Empty ? Guid.NewGuid() : b.EmployeeId,
+                        EmployeeCode = b.EmployeeCode,
+                        GroupLeader = b.Group,
+                        DesignationId = b.DesignationId,
+                        DepartmentId = b.DepartmentId,
+                        EmployeeFirstName = b.EmployeeFirstName,
+                        EmployeeMiddleName = b.EmployeeMiddleName,
+                        EmployeeLastName = b.EmployeeLastName,
+                        DateOfJoining = b.DateOfJoining,
+                        DateOfExit = b.DateOfExit,
+                        Status = b.Status,
+                        CompanyId = b.CompanyId,
+                        CompanyBranchId = b.CompanyBranchId,
+                        MinimumWagesCategoryId = b.MinimumWagesCategoryId
+                    };
+
+                    allBasics.Add(basicEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertBasicDetails(allBasics);
+        }
+
+
+        public async Task<List<EmployeeContactDetailsFamily>> BulkInsertContactFamilyDetails(List<EmployeeContactFamilyBulkDto> contactList)
+        {
+            List<EmployeeContactDetailsFamily> allContacts = new();
+
+            foreach (var empContact in contactList)
+            {
+                foreach (var c in empContact.ContactFamilyDetails)
+                {
+                    var contactEntity = new EmployeeContactDetailsFamily
+                    {
+                        Id = c.Id == Guid.Empty ? Guid.NewGuid() : c.Id,
+                        EmployeeFamilyId = c.EmployeeFamilyId,
+                        WorkEmailId = c.WorkEmailId,
+                        PersonalEmailId = c.PersonalEmailId,
+                        PrimaryMobileNo = c.PrimaryMobileNo,
+                        SecondaryMobileNo = c.SecondaryMobileNo,
+                        WorkPhoneNo = c.WorkPhoneNo,
+                        EmergencyContactNumber = c.EmergencyContactNumber,
+                        Remark = c.Remark,
+                        Status = c.Status
+                    };
+
+                    allContacts.Add(contactEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertContactFamilyDetails(allContacts);
+        }
+
+
+        public async Task<List<EmployeeBankDetail>> BulkInsertBankDetails(List<EmployeeBankBulkDto> bankList)
+        {
+            List<EmployeeBankDetail> allBanks = new();
+
+            foreach (var empBank in bankList)
+            {
+                foreach (var b in empBank.BankDetails)
+                {
+                    var bankEntity = new EmployeeBankDetail
+                    {
+                        Id = b.Id == Guid.Empty ? Guid.NewGuid() : b.Id,
+                        BankMasterId = b.BankMasterId,
+                        EmployeeId = b.EmployeeId,
+                        AccountNumber = b.AccountNumber,
+                        Ifsccode = b.Ifsccode,
+                        MicrCode = b.MicrCode,
+                        AccountHolderName = b.AccountHolderName,
+                        BranchName = b.BranchName,
+                        BranchAddress = b.BranchAddress,
+                        Bank = b.Bank,
+                        AccountType = b.AccountType,
+                        IBANNumber = b.IBANNumber,
+                        Status = b.Status,
+                        PaymentType = b.PaymentType,
+                        CancelledCheque = b.CancelledCheque
+                    };
+
+                    allBanks.Add(bankEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertBankDetails(allBanks);
+        }
+
+
+        public async Task<List<EmployeeEducationDetail>> BulkInsertEducationDetails(List<EmployeeEducationBulkDto> educationList)
+        {
+            List<EmployeeEducationDetail> allEducations = new();
+
+            foreach (var empEdu in educationList)
+            {
+                foreach (var e in empEdu.EducationDetails)
+                {
+                    var eduEntity = new EmployeeEducationDetail
+                    {
+                        EmployeeEducationDetailsId = e.EmployeeEducationDetailsId == Guid.Empty
+                                                      ? Guid.NewGuid()
+                                                      : e.EmployeeEducationDetailsId,
+                        EmployeeId = e.EmployeeId,
+                        EmployeeQualification = e.EmployeeQualification,
+                        EmployeeYearOfPassing = e.EmployeeYearOfPassing,
+                        EmployeeBoardOrUniversity = e.EmployeeBoardOrUniversity,
+                        EmployeePercentageSecured = e.EmployeePercentageSecured,
+                        EmployeeCgpasecured = e.EmployeeCgpasecured,
+                        EmployeeCertificateImage = e.EmployeeCertificateImage,
+                        EmployeeMarksheetImage = e.EmployeeMarksheetImage,
+                        Status = e.Status
+                    };
+
+                    allEducations.Add(eduEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertEducationDetails(allEducations);
+        }
+
+
+
+        public async Task<List<EmployeeIdentificationProof>> BulkInsertIdentificationProofs(List<EmployeeIdentificationBulkDto> identificationList)
+        {
+            List<EmployeeIdentificationProof> allProofs = new();
+
+            foreach (var empProof in identificationList)
+            {
+                foreach (var p in empProof.IdentificationProofs)
+                {
+                    var proofEntity = new EmployeeIdentificationProof
+                    {
+                        EmployeeIdentificationProofId = p.EmployeeIdentificationProofId == Guid.Empty
+                                                        ? Guid.NewGuid()
+                                                        : p.EmployeeIdentificationProofId,
+                        EmployeeId = p.EmployeeId,
+                        EmployeeIdentificationType = p.EmployeeIdentificationType,
+                        EmployeeIdentificationNo = p.EmployeeIdentificationNo,
+                        EmployeeIdentificationProofImage = p.EmployeeIdentificationProofImage,
+                        Status = p.Status
+                    };
+
+                    allProofs.Add(proofEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertIdentificationProofs(allProofs);
+        }
+
+
+        public async Task<List<EmployeeStatutoryIdentityNo>> BulkInsertStatutoryIdentities(List<EmployeeStatutoryBulkDto> statutoryList)
+        {
+            List<EmployeeStatutoryIdentityNo> allIdentities = new();
+
+            foreach (var empStat in statutoryList)
+            {
+                foreach (var s in empStat.StatutoryIdentities)
+                {
+                    var statEntity = new EmployeeStatutoryIdentityNo
+                    {
+                        Id = s.Id == Guid.Empty ? Guid.NewGuid() : s.Id,
+                        EmployeeId = s.EmployeeId,
+                        EmployeePanno = s.EmployeePanno,
+                        TDSRegime = s.TDSRegime,
+                        EmployeePfno = s.EmployeePfno,
+                        EmployeeUanno = s.EmployeeUanno,
+                        EmployeeEsino = s.EmployeeEsino,
+                        Status = s.Status
+                    };
+
+                    allIdentities.Add(statEntity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertStatutoryIdentities(allIdentities);
+        }
+
+        public async Task<List<PfPreviousEmployeeDetail>> BulkInsertPfPreviousEmployeeDetails(List<PfPreviousEmployeeBulkDto> bulkDtos)
+        {
+            List<PfPreviousEmployeeDetail> allDetails = new();
+
+            foreach (var bulk in bulkDtos)
+            {
+                foreach (var dto in bulk.PfPreviousEmployeeDetails)
+                {
+                    var entity = new PfPreviousEmployeeDetail
+                    {
+                        PfPreviousEmployeeDetailId = Guid.NewGuid(),
+                        EmployeeId = dto.EmployeeId,
+                        CompanyName = dto.CompanyName,
+                        UANnumber = dto.UANnumber,
+                        DateOfJoining = dto.DateOfJoining,
+                        DateOfExit = dto.DateOfExit,
+                        IsEPFapplicable = dto.IsEPFapplicable,
+                        TotalWorkingExperience = dto.TotalWorkingExperience,
+                        Status = dto.Status ?? 1
+                    };
+
+                    allDetails.Add(entity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertPfPreviousEmployeeDetails(allDetails);
+        }
+
+
+        public async Task<List<AddressDetail>> BulkInsertAddressDetails(List<AddressDetailBulkDto> addressBulkDtos)
+        {
+            List<AddressDetail> allAddresses = new();
+
+            foreach (var bulk in addressBulkDtos)
+            {
+                foreach (var dto in bulk.AddressDetails)
+                {
+                    var entity = new AddressDetail
+                    {
+                        Id = Guid.NewGuid(),
+                        EmployeeId = dto.EmployeeId,
+                        AddressType = dto.AddressType,
+                        AddressLine = dto.AddressLine,
+                        PinCode = dto.PinCode,
+                        CountryId = dto.CountryId,
+                        StateId = dto.StateId,
+                        CityId = dto.CityId,
+                        Status = dto.Status
+                    };
+
+                    allAddresses.Add(entity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertAddressDetails(allAddresses);
+        }
+
+
+        public async Task<List<EmployeeNominee>> BulkInsertNominees(List<EmployeeNomineeBulkDto> nomineeBulkDtos)
+        {
+            List<EmployeeNominee> allNominees = new();
+
+            foreach (var bulk in nomineeBulkDtos)
+            {
+                foreach (var dto in bulk.Nominees)
+                {
+                    var entity = new EmployeeNominee
+                    {
+                        EmployeeNomineeId = Guid.NewGuid(),
+                        EmployeeFamilyId = dto.EmployeeFamilyId,
+                        EmployeeId = dto.EmployeeId,
+                        EmployeeNomineeTypeId = dto.EmployeeNomineeTypeId,
+                        NomineePercentOfShare = dto.NomineePercentOfShare
+                    };
+
+                    allNominees.Add(entity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertNominees(allNominees);
+        }
+
+
+        public async Task<List<ItPreviousEmployment>> BulkInsertItPreviousEmployments(List<ItPreviousEmploymentBulkDto> previousEmployments)
+        {
+            List<ItPreviousEmployment> allPrev = new();
+
+            foreach (var emp in previousEmployments)
+            {
+                foreach (var p in emp.PreviousEmployments)
+                {
+                    var entity = new ItPreviousEmployment
+                    {
+                        Id = Guid.NewGuid(),
+                        EmployeeId = p.EmployeeId,
+                        UtilityFinancialYearId = p.UtilityFinancialYearId,
+                        IncomeAfterExemptions = p.IncomeAfterExemptions,
+                        IncomeTaxAmount = p.IncomeTaxAmount,
+                        ProfessionalTaxAmount = p.ProfessionalTaxAmount,
+                        EmployeePfamount = p.EmployeePfamount,
+                        LeaveEncashmentAmountExemptions = p.LeaveEncashmentAmountExemptions
+                    };
+                    allPrev.Add(entity);
+                }
+            }
+
+            return await _EmployeeService_DL.BulkInsertItPreviousEmployments(allPrev);
+        }
 
 
     }

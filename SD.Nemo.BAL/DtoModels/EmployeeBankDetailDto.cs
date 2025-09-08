@@ -31,4 +31,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PaymentType { get; set; }
         public string? CancelledCheque { get; set; }
     }
+
+    public class EmployeeBankBulkDto
+    {
+        public List<EmployeeBankDetailDto> BankDetails { get; set; } = new();
+    }
+
 }

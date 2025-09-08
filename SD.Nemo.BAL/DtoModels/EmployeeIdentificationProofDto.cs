@@ -21,4 +21,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeIdentificationProofImage { get; set; }
         public int Status { get; set; }
     }
+    public class EmployeeIdentificationBulkDto
+    {
+        public List<EmployeeIdentificationProofDto> IdentificationProofs { get; set; } = new();
+    }
+
 }

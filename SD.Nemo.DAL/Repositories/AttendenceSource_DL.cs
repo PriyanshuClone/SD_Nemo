@@ -1521,13 +1521,15 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto,string modifiedBy)
+
+        public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
         {
             if (basicDetailDto == null)
                 throw new ArgumentNullException(nameof(basicDetailDto));
 
             var existingBatch = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"BasicDetail\":"))
                 .OrderByDescending(t => t.SubmittedDate)
                 .FirstOrDefaultAsync();
 
@@ -1551,7 +1553,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
-
 
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {

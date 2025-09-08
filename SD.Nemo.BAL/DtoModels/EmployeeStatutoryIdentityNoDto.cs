@@ -22,4 +22,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeEsino { get; set; }
         public int Status { get; set; }
     }
+
+    public class EmployeeStatutoryBulkDto
+    {
+        public List<EmployeeStatutoryIdentityNoDto> StatutoryIdentities { get; set; } = new();
+    }
+
 }
