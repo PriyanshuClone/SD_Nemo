@@ -13,4 +13,11 @@ namespace SD.Nemo.BAL.DtoModels
         public string EmployeeEsiEffectiveDate { get; set; }
         public bool IncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
     }
+
+
+    public class Employeeesibulkdetails
+    {
+        public List<EmployeeEsiDetailRequestDto> esiDetailRequestDtos { get; set; }
+    }
+
 }

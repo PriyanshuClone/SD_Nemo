@@ -46,7 +46,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
         }
 
-       
+
 
 
         [AllowAnonymous]
@@ -58,7 +58,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var resultList = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(employeeList);
 
-            return Ok(resultList); 
+            return Ok(resultList);
         }
 
 
@@ -88,7 +88,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-   
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeColumns")]
@@ -160,7 +160,7 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return BadRequest(ex.Message);
             }
-         }
+        }
 
 
         [AllowAnonymous]
@@ -326,10 +326,63 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpPost("BulkInsertEmployeepfDetails")]
+        public async Task<IActionResult> BulkInsertEmployeepfDetails([FromBody] EmployeePfbulkDetailDto employeePfBulkDetailDto)
+        {
+          
+            try
+            {
+                var result = await _EmployeeCommon_BL.BulkInsertEmployeePfDetails(employeePfBulkDetailDto);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("BulkInsertEmployeevpfDetails")]
+        public async Task<IActionResult> BulkInsertEmployeevpfDetails([FromBody] EmployeebulkVpfDetailDto employeePfBulkDetailDto)
+        {
+
+            try
+            {
+                var result = await _EmployeeCommon_BL.BulkInsertEmployeeVpfDetails(employeePfBulkDetailDto);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("BulkInsertEmployeeEsiDetails")]
+        public async Task<IActionResult> BulkInsertEmployeeEsiDetails([FromBody] Employeeesibulkdetails employeeEsiBulkDetailDto)
+        {
+            if (employeeEsiBulkDetailDto == null || employeeEsiBulkDetailDto.esiDetailRequestDtos == null || employeeEsiBulkDetailDto.esiDetailRequestDtos.Count == 0)
+            {
+                return BadRequest("No ESI details provided.");
+            }
+
+            try
+            {
+                var result = await _EmployeeCommon_BL.BulkInsertEmployeeEsiDetails(employeeEsiBulkDetailDto);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+
 
 
 
     }
-
 }
 

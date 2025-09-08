@@ -1195,6 +1195,41 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeePfDetail>> BulkInsertPfdetails(List<EmployeePfDetail> pfDetails)
+        {
+            if (pfDetails == null || !pfDetails.Any())
+                return new List<EmployeePfDetail>();
+
+            await _SD_NemoDbContext.EmployeePfDetails.AddRangeAsync(pfDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return pfDetails;
+        }
+
+
+
+        public async Task<List<EmployeeVpfDetail>> BulkInsertVPfdetails(List<EmployeeVpfDetail> vpfDetails)
+        {
+            if (vpfDetails == null || !vpfDetails.Any())
+                return new List<EmployeeVpfDetail>();
+
+            await _SD_NemoDbContext.EmployeeVpfDetails.AddRangeAsync(vpfDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return vpfDetails;
+        }
+
+
+        public async Task<List<EmployeeEsiDetail>> BulkInsertVPfdetails(List<EmployeeEsiDetail> vpfDetails)
+        {
+            if (vpfDetails == null || !vpfDetails.Any())
+                return new List<EmployeeEsiDetail>();
+
+            await _SD_NemoDbContext.EmployeeEsiDetails.AddRangeAsync(vpfDetails);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return vpfDetails;
+        }
 
 
 

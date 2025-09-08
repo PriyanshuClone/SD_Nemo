@@ -45,6 +45,12 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeNominee>> BulkInsertNominees(List<EmployeeNomineeBulkDto> nomineeBulkDtos);
 
         Task<List<ItPreviousEmployment>> BulkInsertItPreviousEmployments(List<ItPreviousEmploymentBulkDto> previousEmployments);
+
+        Task<List<EmployeePfDetail>> BulkInsertEmployeePfDetails(EmployeePfbulkDetailDto employeePfBulkDetailDto);
+
+        Task<List<EmployeeVpfDetail>> BulkInsertEmployeeVpfDetails(EmployeebulkVpfDetailDto employeeVpfBulkDetailDto);
+
+        Task<List<EmployeeEsiDetail>> BulkInsertEmployeeEsiDetails(Employeeesibulkdetails employeeEsiBulkDetailDto);
         Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
 
         Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
