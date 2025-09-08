@@ -657,6 +657,78 @@ namespace SD.Nemo.BAL.Service
             return await _EmployeeService_DL.BulkInsertItPreviousEmployments(allPrev);
         }
 
+        public async Task<List<EmployeePfDetail>> BulkInsertEmployeePfDetails(EmployeePfbulkDetailDto employeePfBulkDetailDto)
+        {
+            List<EmployeePfDetail> allPfDetails = new();
+
+            foreach (var pfDto in employeePfBulkDetailDto.EmployeePfDetailDtos)
+            {
+                var entity = new EmployeePfDetail
+                {
+                    Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(), 
+                    EmployeeId = pfDto.EmployeeId,
+                    EmployeePfApplicable = pfDto.EmployeePfApplicable,
+                    EmployeePfEffectiveDate = pfDto.EmployeePfEffectiveDate,
+                    IncludeEdliInCtcOverruleCompanyValue = pfDto.IncludeEdliInCtcOverruleCompanyValue,
+                    IncludePfAdminChargesInCtcOverruleCompanyValue = pfDto.IncludePfAdminChargesInCtcOverruleCompanyValue,
+                    IncludePfEmployerContributionInCtcOverruleCompanyValue = pfDto.IncludePfEmployerContributionInCtcOverruleCompanyValue,
+                    PfCalculationOn = pfDto.PfCalculationOn,
+                    PfOverridableEmployee = pfDto.PfOverridableEmployee,
+                    EmployerContributionCalculate = pfDto.EmployerContributionCalculate,
+                    EmployeeContributionCalculate = pfDto.EmployeeContributionCalculate,
+                    Status = pfDto.Status
+                };
+
+                allPfDetails.Add(entity);
+            }
+
+            return await _EmployeeService_DL.BulkInsertPfdetails(allPfDetails);
+        }
+
+
+        public async Task<List<EmployeeVpfDetail>> BulkInsertEmployeeVpfDetails(EmployeebulkVpfDetailDto employeeVpfBulkDetailDto)
+        {
+            List<EmployeeVpfDetail> allVpfDetails = new();
+
+            foreach (var vpfDto in employeeVpfBulkDetailDto.EmployeevPfDetailDtos)
+            {
+                var entity = new EmployeeVpfDetail
+                {
+                    Id = vpfDto.Id != Guid.Empty ? vpfDto.Id : Guid.NewGuid(),
+                    EmployeeId = vpfDto.EmployeeId,
+                    EmployeeVpfEffectiveDate = vpfDto.EmployeeVpfEffectiveDate,
+                    EmployeeVpfFixedOrPercent = vpfDto.EmployeeVpfFixedOrPercent,
+                    EmployeeVpfAmount = vpfDto.EmployeeVpfAmount,
+                    EmployeeVpfPercent = vpfDto.EmployeeVpfPercent
+                };
+
+                allVpfDetails.Add(entity);
+            }
+
+            return await _EmployeeService_DL.BulkInsertVPfdetails(allVpfDetails);
+        }
+
+        public async Task<List<EmployeeEsiDetail>> BulkInsertEmployeeEsiDetails(Employeeesibulkdetails employeeEsiBulkDetailDto)
+        {
+            List<EmployeeEsiDetail> allEsiDetails = new();
+
+            foreach (var esiDto in employeeEsiBulkDetailDto.esiDetailRequestDtos)
+            {
+                var entity = new EmployeeEsiDetail
+                {
+                    Id = esiDto.Id != Guid.Empty ? esiDto.Id : Guid.NewGuid(),
+                    EmployeeId = esiDto.EmployeeId,
+                    EmployeeEsiEffectiveDate = esiDto.EmployeeEsiEffectiveDate,
+                    IncludeEsiEmployerContributionInCtcOverruleCompanyValue = esiDto.IncludeEsiEmployerContributionInCtcOverruleCompanyValue
+                };
+
+                allEsiDetails.Add(entity);
+            }
+
+            return await _EmployeeService_DL.BulkInsertVPfdetails(allEsiDetails);
+        }
+
+
 
     }
 }

@@ -235,6 +235,12 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeNominee>> BulkInsertNominees(List<EmployeeNominee> nominees);
 
         Task<List<ItPreviousEmployment>> BulkInsertItPreviousEmployments(List<ItPreviousEmployment> previousEmployments);
+
+        Task<List<EmployeePfDetail>> BulkInsertPfdetails(List<EmployeePfDetail> pfDetails);
+
+        Task<List<EmployeeVpfDetail>> BulkInsertVPfdetails(List<EmployeeVpfDetail> vpfDetails);
+
+        Task<List<EmployeeEsiDetail>> BulkInsertVPfdetails(List<EmployeeEsiDetail> vpfDetails);
         Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
     }
 }
