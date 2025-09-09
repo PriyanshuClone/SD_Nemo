@@ -240,7 +240,11 @@ namespace SD.Nemo.DAL.Repositories
                                      CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
                                      CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
                                  }).ToList(),
-
+                            Currency = new Currency
+                            {
+                                CurrencyName = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencyName,
+                                CurrencySymbol = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencySymbol
+                            },
 
                             BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
                             Select(bad => new BranchAddressDetail
