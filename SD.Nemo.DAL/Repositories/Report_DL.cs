@@ -651,6 +651,7 @@ namespace SD.Nemo.DAL.Repositories
                                   PreviousExperience = e.PreviousExperience,
                                   ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
                                   TotalExperience = e.TotalExperience,
+                                  Status = e.Status,
 
                               }).ToListAsync();
 
