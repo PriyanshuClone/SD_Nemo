@@ -5221,19 +5221,26 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("EmployeeAttendanceId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Enddate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("LeaveSettingMasterId")
+                    b.Property<Guid?>("LeaveSettingMasterId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("LeavetypeId")
+                    b.Property<Guid?>("LeavetypeId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("RequestStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -5241,6 +5248,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("LeaveApplyId");
+
+                    b.HasIndex("EmployeeAttendanceId");
 
                     b.HasIndex("EmployeeId");
 
@@ -10912,6 +10921,10 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>
                 {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceId");
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -10920,15 +10933,13 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD.Nemo.DAL.Models.TblLeaveSettingMaster", "LeaveSettingMaster")
                         .WithMany()
-                        .HasForeignKey("LeaveSettingMasterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LeaveSettingMasterId");
 
                     b.HasOne("SD.Nemo.DAL.Models.TblLeaveTypeMaster", "LeaveTypeMaster")
                         .WithMany()
-                        .HasForeignKey("LeavetypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LeavetypeId");
+
+                    b.Navigation("EmployeeAttendance");
 
                     b.Navigation("EmployeeBasicDetails");
 

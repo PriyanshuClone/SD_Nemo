@@ -188,6 +188,22 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
+
+
+        [AllowAnonymous]
+        [HttpPost("InsertDynamicLeaves")]
+        public async Task<IActionResult> InsertDynamicLeaves([FromBody] EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
+        {
+            if (obj_EmployeeAttendanceListDto == null || obj_EmployeeAttendanceListDto.employeeAttendanceDtos == null)
+                return BadRequest("Invalid data.");
+
+            var result = await _EmployeeAttendance_BL.CreateDynamicLeaveApply(obj_EmployeeAttendanceListDto);
+
+            if (result.IsSuccessfulLeaveApply)
+                return Ok(result);
+            else
+                return StatusCode(500, result.Errors);
+        }
     }
 }
 

@@ -594,18 +594,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        //[HttpGet("GetAllLeaveSettingMasterbyid")]
-        //public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)
-        //{
-        //    var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
-        //    if (master == null)
-        //    {
-        //        //return NotFound();
-        //        throw new KeyNotFoundException("No  records found.");
-        //    }
-
-        //    return Ok(master);
-        //}
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveSettingMasterbyid")]
@@ -981,7 +969,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound("Leave details not found for this employee.");
         }
 
-
+        //-----------------------------------------end attendence-----------------
 
         [AllowAnonymous]
         [HttpPost("RegisterByHr")]

@@ -97,6 +97,80 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<tblLeaveApplyResponseDto> CreateDynamicLeaveApply(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
+        {
+            tblLeaveApplyResponseDto responseDto = new tblLeaveApplyResponseDto
+            {
+                IsSuccessfulLeaveApply = false,
+                Errors = new List<string>()
+            };
+
+            var leaveTypes = await _EmployeeAttendance_DL.GetAllLeaveTypes();
+
+            var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
+
+            foreach (var employeeAttendance in obj_EmployeeAttendanceListDto.employeeAttendanceDtos)
+            {
+                var previousEmployeeData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
+                    employeeAttendance.EmployeeId,
+                    employeeAttendance.AttendanceMonth,
+                    employeeAttendance.AttendanceYear
+                );
+
+                if (previousEmployeeData != null)
+                {
+
+
+                    await _EmployeeAttendance_DL.DeleteLeaveAppliesByAttendanceId(previousEmployeeData.EmployeeAttendanceId);
+
+                    await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousEmployeeData.EmployeeAttendanceId);
+                }
+
+
+                var empAttendanceEntity = employeeAttendanceList.First(e => e.EmployeeId == employeeAttendance.EmployeeId);
+                var createdAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(empAttendanceEntity);
+
+                if (createdAttendance == null)
+                {
+                    responseDto.Errors.Add($"Failed to create attendance for EmployeeId: {employeeAttendance.EmployeeId}");
+                    continue;
+                }
+
+                foreach (var leaveType in leaveTypes)
+                {
+                    if (!employeeAttendance.LeaveTypes.ContainsKey(leaveType.LeavetypeName))
+                        continue;
+
+                    int leaveDays = Convert.ToInt32(employeeAttendance.LeaveTypes[leaveType.LeavetypeName]);
+                    if (leaveDays <= 0) continue;
+
+                    LeaveApply leaveApply = new LeaveApply
+                    {
+                        EmployeeId = employeeAttendance.EmployeeId,
+                        EmployeeAttendanceId = createdAttendance.EmployeeAttendanceId,
+                        Startdate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), 1),
+                        Enddate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), leaveDays),
+                        RequestStatus = "Approved",
+                        Description = $"{leaveType.LeavetypeName} - {leaveDays} day(s)",
+                        LeavetypeId = leaveType.LeavetypeId,
+                        Source = "System Insert"
+                    };
+
+                    var createdLeave = await _EmployeeAttendance_DL.CreateLeaveApply(leaveApply);
+                    if (createdLeave == null)
+                    {
+                        responseDto.Errors.Add($"Failed to create leave for EmployeeId: {employeeAttendance.EmployeeId}, LeaveType: {leaveType.LeavetypeName}");
+                    }
+                }
+            }
+
+            if (!responseDto.Errors.Any())
+            {
+                responseDto.IsSuccessfulLeaveApply = true;
+            }
+
+            return responseDto;
+        }
 
 
         public List<EmployeeAttendanceFieldDto> EmployeeAttendanceListByMonth(string Month)
