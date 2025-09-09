@@ -689,6 +689,12 @@ namespace SD.Nemo.DAL.Repositories
         {
             var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(e => e.CompanyBranchId == branchId)
+            .Join(_SD_NemoDbContext.EmployeeAttendanceSetups,
+              e => e.EmployeeId,
+              a => a.EmployeeID,
+              (e, a) => new { Employee = e, Attendance = a })
+            .Where(x => x.Attendance.OvertimeAllowed)  
+            .Select(x => x.Employee)
                 .ToListAsync();
 
             var results = new List<OvertimeMonthlyDetailModelDto>();
