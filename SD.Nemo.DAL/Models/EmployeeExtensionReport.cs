@@ -57,6 +57,8 @@ namespace SD.Nemo.DAL.Models
         public decimal? ExperinceWithCurrentCompany { get; set; }
         public decimal? TotalExperience { get; set; }
 
+        public int Status { get; set; }
+
 
 
 
