@@ -220,6 +220,32 @@ namespace SD.Nemo.DAL.Repositories
             return groupedByMonthYear;
         }
 
+
+
+
+        public async Task<LeaveApply> CreateLeaveApply(LeaveApply leaveApply)
+        {
+            await _SD_NemoDbContext.LeaveApplys.AddAsync(leaveApply);  
+            await _SD_NemoDbContext.SaveChangesAsync();                
+
+            return leaveApply;
+        }
+
+        public async Task<List<TblLeaveTypeMaster>> GetAllLeaveTypes()
+        {
+            return await _SD_NemoDbContext.LeaveTypeMasters.ToListAsync();
+        }
+
+        public async Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId)
+        {
+            var leaves = _SD_NemoDbContext.LeaveApplys
+                                          .Where(l => l.EmployeeAttendanceId == employeeAttendanceId);
+
+            _SD_NemoDbContext.LeaveApplys.RemoveRange(leaves);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
     }
 
 }
