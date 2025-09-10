@@ -1311,6 +1311,11 @@ namespace SD.Nemo.WebAPI.Controllers
                 await _attendenceSource_BL.ApproveEmployeeDataAsync(employeeId, approvedBy);
                 return Ok(new { message = "Employee approved successfully" });
             }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = errorMessage });
+            }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
