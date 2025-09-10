@@ -180,13 +180,29 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
-        [AllowAnonymous]
+        //[AllowAnonymous]
+        //[HttpGet("GetMenPowerReport")]
+        //public async Task<IActionResult> GetMenPowerReport()
+        //{
+        //    var data = await _Report_BL.GetMenPowerReport();
+        //    return Ok(data);
+        //}
+
         [HttpGet("GetMenPowerReport")]
-        public async Task<IActionResult> GetMenPowerReport()
+        public async Task<IActionResult> GetMenPowerReport(
+    [FromQuery] string? branchName,
+    [FromQuery] string? departmentName,
+    [FromQuery] string? designationName,
+    [FromQuery] int? month,
+    [FromQuery] int? year,
+    [FromQuery] int? status)
         {
-            var data = await _Report_BL.GetMenPowerReport();
-            return Ok(data);
+            var result = await _Report_BL.GetMenPowerReport(branchName, departmentName, designationName, month, year, status);
+
+            return Ok(result);
         }
+
+
 
 
         [AllowAnonymous]
