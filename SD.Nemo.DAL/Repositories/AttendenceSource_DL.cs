@@ -2041,6 +2041,7 @@ namespace SD.Nemo.DAL.Repositories
                    || detail.MemberDob.HasValue;
         }
 
+
         //nomineedetails
         public async Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy)
         {
@@ -2096,7 +2097,7 @@ namespace SD.Nemo.DAL.Repositories
                         else
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
-                            if (doc.RootElement.TryGetProperty("nomineedetail", out var nomineeElement))
+                            if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineeElement))
                             {
                                 var nominee = nomineeElement.Deserialize<EmployeeNomineesDto>();
                                 if (nominee != null && IsValidNomineeDetail(nominee))
@@ -2130,8 +2131,8 @@ namespace SD.Nemo.DAL.Repositories
         {
 
             return nominee.EmployeeNomineeId != Guid.Empty
-                   && nominee.EmployeeNomineeTypeId != Guid.Empty
-                   && nominee.NomineePercentOfShare > 0;
+                   && nominee.EmployeeNomineeTypeId != Guid.Empty;
+                   //&& nominee.NomineePercentOfShare > 0;
         }
 
 
@@ -2509,6 +2510,10 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
+                //familydetail
+
+             
+
 
                 ///personadetail-------
                 if (doc.RootElement.TryGetProperty("PersonalDetail", out var personalDetailJson))
@@ -2696,43 +2701,9 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
-                //nomineedetail
-                if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineedetailJson))
-                {
-                    var nomineeDto = JsonSerializer.Deserialize<EmployeeNomineesDto>(nomineedetailJson.GetRawText());
-                    if (nomineeDto != null)
-                    {
-                        var existingNominee = await _context.EmployeeNominees
-                            .FirstOrDefaultAsync(n => n.EmployeeNomineeId == nomineeDto.EmployeeNomineeId);
+    
 
-                        if (existingNominee != null)
-                        {
-                            existingNominee.EmployeeId = nomineeDto.EmployeeId;
-                            existingNominee.EmployeeFamilyId = nomineeDto.EmployeeFamilyId;
-                            existingNominee.EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId;
-                            existingNominee.NomineePercentOfShare = nomineeDto.NomineePercentOfShare;
-                            existingNominee.ModifiedDate = DateTime.Now;
-                            existingNominee.ModifiedBy = approvedBy;
-                        }
-                        else
-                        {
-                            var nomineeEntity = new EmployeeNominee
-                            {
-                                EmployeeNomineeId = nomineeDto.EmployeeNomineeId != Guid.Empty
-                                                        ? nomineeDto.EmployeeNomineeId
-                                                        : Guid.NewGuid(),
-                                EmployeeId = nomineeDto.EmployeeId,
-                                EmployeeFamilyId = nomineeDto.EmployeeFamilyId,
-                                EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId,
-                                NomineePercentOfShare = nomineeDto.NomineePercentOfShare,
-                                CreatedDate = DateTime.Now,
-                                CreatedBy = approvedBy
-                            };
 
-                            _context.EmployeeNominees.Add(nomineeEntity);
-                        }
-                    }
-                }
 
                 ///identity--
 
@@ -2889,46 +2860,7 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
-                //familydetail
-
-                if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
-                {
-                    var familyList = JsonSerializer.Deserialize<List<EmployeeFamilyDetailsDto>>(familyDetailJson.GetRawText());
-
-                    if (familyList != null && familyList.Any())
-                    {
-                        foreach (var bankDto in familyList)
-                        {
-                            var existingBank = await _context.EmployeeFamilyDetails
-                                .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
-
-                            if (existingBank != null)
-                            {
-                                existingBank.MemberName = bankDto.MemberName;
-                                existingBank.MemberRelation = bankDto.MemberRelation;
-                                existingBank.MemberDob = bankDto.MemberDob;
-                                existingBank.Status = bankDto.Status;
-                                existingBank.ModifiedDate = DateTime.Now;
-                                existingBank.ModifiedBy = approvedBy;
-                            }
-                            else
-                            {
-                                var bankEntity = new EmployeeFamilyDetail
-                                {
-                                    EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
-                                    EmployeeId = bankDto.EmployeeId,
-                                    MemberName = bankDto.MemberName,
-                                    MemberRelation = bankDto.MemberRelation,
-                                    MemberDob = bankDto.MemberDob,
-                                    Status = bankDto.Status,
-                                    CreatedDate = DateTime.Now,
-                                    CreatedBy = approvedBy
-                                };
-                                _context.EmployeeFamilyDetails.Add(bankEntity);
-                            }
-                        }
-                    }
-                }
+          
 
                 //pfpreviousdetails
 
@@ -3021,6 +2953,97 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
+                //nomineedetail
+
+                // FAMILY DETAIL FIRST
+                if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
+                {
+                    var familyList = JsonSerializer.Deserialize<List<EmployeeFamilyDetailsDto>>(familyDetailJson.GetRawText());
+
+                    if (familyList != null && familyList.Any())
+                    {
+                        foreach (var familyDto in familyList)
+                        {
+                            var existingFamily = await _context.EmployeeFamilyDetails
+                                .FirstOrDefaultAsync(f => f.EmployeeFamilyId == familyDto.EmployeeFamilyId);
+
+                            if (existingFamily != null)
+                            {
+                                existingFamily.MemberName = familyDto.MemberName;
+                                existingFamily.MemberRelation = familyDto.MemberRelation;
+                                existingFamily.MemberDob = familyDto.MemberDob;
+                                existingFamily.Status = familyDto.Status;
+                                existingFamily.ModifiedDate = DateTime.Now;
+                                existingFamily.ModifiedBy = approvedBy;
+                            }
+                            else
+                            {
+                                var familyEntity = new EmployeeFamilyDetail
+                                {
+                                    EmployeeFamilyId = familyDto.EmployeeFamilyId != Guid.Empty ? familyDto.EmployeeFamilyId : Guid.NewGuid(),
+                                    EmployeeId = familyDto.EmployeeId,
+                                    MemberName = familyDto.MemberName,
+                                    MemberRelation = familyDto.MemberRelation,
+                                    MemberDob = familyDto.MemberDob,
+                                    Status = familyDto.Status,
+                                    CreatedDate = DateTime.Now,
+                                    CreatedBy = approvedBy
+                                };
+                                _context.EmployeeFamilyDetails.Add(familyEntity);
+
+                                // IMPORTANT: agar DTO me FamilyId empty ho to naya GUID assign karke wapas DTO me dal do
+                                if (familyDto.EmployeeFamilyId == Guid.Empty)
+                                {
+                                    familyDto.EmployeeFamilyId = familyEntity.EmployeeFamilyId;
+                                }
+                            }
+                        }
+
+                        // pehle family ko persist kar do
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                // NOMINEE DETAIL NEXT
+                //if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineedetailJson))
+                //{
+                //    var nomineeDto = JsonSerializer.Deserialize<EmployeeNomineesDto>(nomineedetailJson.GetRawText());
+                //    if (nomineeDto != null)
+                //    {
+                //        // ab family id DB me available hai
+                //        var existingNominee = await _context.EmployeeNominees
+                //            .FirstOrDefaultAsync(n => n.EmployeeNomineeId == nomineeDto.EmployeeNomineeId);
+
+                //        if (existingNominee != null)
+                //        {
+                //            existingNominee.EmployeeId = nomineeDto.EmployeeId;
+                //            existingNominee.EmployeeFamilyId = nomineeDto.EmployeeFamilyId; // already valid
+                //            existingNominee.EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId;
+                //            existingNominee.NomineePercentOfShare = nomineeDto.NomineePercentOfShare;
+                //            existingNominee.ModifiedDate = DateTime.Now;
+                //            existingNominee.ModifiedBy = approvedBy;
+                //        }
+                //        else
+                //        {
+                //            var nomineeEntity = new EmployeeNominee
+                //            {
+                //                EmployeeNomineeId = nomineeDto.EmployeeNomineeId != Guid.Empty
+                //                                        ? nomineeDto.EmployeeNomineeId
+                //                                        : Guid.NewGuid(),
+                //                EmployeeId = nomineeDto.EmployeeId,
+                //                EmployeeFamilyId = nomineeDto.EmployeeFamilyId, // safe now
+                //                EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId,
+                //                NomineePercentOfShare = nomineeDto.NomineePercentOfShare,
+                //                CreatedDate = DateTime.Now,
+                //                CreatedBy = approvedBy
+                //            };
+
+                //            _context.EmployeeNominees.Add(nomineeEntity);
+                //        }
+
+                //        await _context.SaveChangesAsync();
+                //    }
+                //}
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;
                 temp.ApprovedDate = DateTime.Now;
