@@ -693,18 +693,19 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     query = query.Where(e => e.Status == 0);
                 }
+              
                 else if (status == "Active" && month.HasValue && year.HasValue)
                 {
                     var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
 
                     query = query.Where(e =>
-                        // Employee joined before or on given date
-                        (e.DateOfJoining.HasValue && e.DateOfJoining.Value <= tillDate)
-                        &&
-                        // Employee is either not exited OR exited after given date
-                        (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate)
+                              e.DateOfJoining.HasValue &&
+                              e.DateOfJoining.Value <= tillDate &&
+                              (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
+                              (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit) // ensure logical data
                     );
                 }
+
             }
             else
             {
