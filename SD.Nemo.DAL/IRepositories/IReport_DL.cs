@@ -51,7 +51,7 @@ namespace SD.Nemo.DAL.IRepositories
       string? designationName = null,
       int? month = null,
       int? year = null,
-      int? status = null);
+      string? status = null);
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
 

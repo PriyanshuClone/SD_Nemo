@@ -51,7 +51,7 @@ namespace SD.Nemo.BAL.IService
    string? designationName = null,
    int? month = null,
    int? year = null,
-   int? status = null);
+   string? status = null);
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
         Task<List<SalarySummaryDTO>> GetSalarySummaries();
