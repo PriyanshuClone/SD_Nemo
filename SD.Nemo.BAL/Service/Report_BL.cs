@@ -340,9 +340,25 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetEmployeeExtensionReportAsync();
         }
 
-        public async Task<List<EmployeeExtensionReport>> GetMenPowerReport()
+        //public async Task<List<EmployeeExtensionReport>> GetMenPowerReport()
+        //{
+        //    return await _Report_DL.GetMenPowerReportAsync();
+        //}
+
+        public async Task<object> GetMenPowerReport(
+    string? branchName = null,
+    string? departmentName = null,
+    string? designationName = null,
+    int? month = null,
+    int? year = null,
+    int? status = null)
         {
-            return await _Report_DL.GetMenPowerReportAsync();
+            var result = await _Report_DL.GetMenPowerReportAsync(branchName, departmentName, designationName, month, year, status);
+
+            if (result == null || !result.Any())
+                return new { Message = "No Any Record under this Criteria" };
+
+            return result;
         }
 
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()

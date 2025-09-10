@@ -630,37 +630,97 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+        //public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+        //{
+        //    var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
+        //                      select new EmployeeExtensionReport
+        //                      {
+        //                          EmployeeId = e.EmployeeId,
+        //                          EmployeeName = e.EmployeeName,
+        //                          EmployeeCode = e.EmployeeCode,
+        //                          CompanyName = e.CompanyName,
+        //                          CompanyBranchName = e.CompanyBranchName,
+        //                          FatherName = e.FatherName,
+        //                          EmployeeUanno = e.EmployeeUanno,
+        //                          EmployeeEsino = e.EmployeeEsino,
+        //                          EmployeeDob = e.EmployeeDob,
+        //                          DateOfJoining = e.DateOfJoining,
+        //                          DateOfExit = e.DateOfExit,
+        //                          PostedInCity = e.PostedInCity,
+        //                          DepartmentName = e.DepartmentName,
+        //                          DesignationName = e.DesignationName,
+        //                          ManagerName = e.ManagerName,
+        //                          EmployeeQualification = e.EmployeeQualification,
+        //                          ProfessionaleQualification = e.ProfessionaleQualification,
+        //                          PreviousExperience = e.PreviousExperience,
+        //                          ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+        //                          TotalExperience = e.TotalExperience,
+        //                          Status = e.Status,
+
+        //                      }).ToListAsync();
+
+        //    return data;
+        //}
+
+        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
+      string? branchName = null,
+      string? departmentName = null,
+      string? designationName = null,
+      int? month = null,
+      int? year = null,
+      int? status = null)
         {
-            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
-                              select new EmployeeExtensionReport
-                              {
-                                  EmployeeId = e.EmployeeId,
-                                  EmployeeName = e.EmployeeName,
-                                  EmployeeCode = e.EmployeeCode,
-                                  CompanyName = e.CompanyName,
-                                  CompanyBranchName = e.CompanyBranchName,
-                                  FatherName = e.FatherName,
-                                  EmployeeUanno = e.EmployeeUanno,
-                                  EmployeeEsino = e.EmployeeEsino,
-                                  EmployeeDob = e.EmployeeDob,
-                                  DateOfJoining = e.DateOfJoining,
-                                  DateOfExit = e.DateOfExit,
-                                  PostedInCity = e.PostedInCity,
-                                  DepartmentName = e.DepartmentName,
-                                  DesignationName = e.DesignationName,
-                                  ManagerName = e.ManagerName,
-                                  EmployeeQualification = e.EmployeeQualification,
-                                  ProfessionaleQualification = e.ProfessionaleQualification,
-                                  PreviousExperience = e.PreviousExperience,
-                                  ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
-                                  TotalExperience = e.TotalExperience,
-                                  Status = e.Status,
+            var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
 
-                              }).ToListAsync();
+            if (!string.IsNullOrEmpty(branchName))
+                query = query.Where(e => e.CompanyBranchName == branchName);
 
-            return data;
+            if (!string.IsNullOrEmpty(departmentName))
+                query = query.Where(e => e.DepartmentName == departmentName);
+
+            if (!string.IsNullOrEmpty(designationName))
+                query = query.Where(e => e.DesignationName == designationName);
+
+            if (status.HasValue)
+                query = query.Where(e => e.Status == status.Value);
+
+            if (month.HasValue && year.HasValue)
+            {
+                query = query.Where(e =>
+                    (e.DateOfJoining.HasValue && e.DateOfJoining.Value.Month == month.Value && e.DateOfJoining.Value.Year == year.Value) ||
+                    (e.DateOfExit.HasValue && e.DateOfExit.Value.Month == month.Value && e.DateOfExit.Value.Year == year.Value));
+            }
+
+            // Only project specific columns
+            return await query.Select(e => new EmployeeExtensionReport
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeName = e.EmployeeName,
+                EmployeeCode = e.EmployeeCode,
+                CompanyName = e.CompanyName,
+                CompanyBranchName = e.CompanyBranchName,
+                DepartmentName = e.DepartmentName,
+                DesignationName = e.DesignationName,
+                DateOfJoining = e.DateOfJoining,
+                DateOfExit = e.DateOfExit,                                         
+                FatherName = e.FatherName,
+                EmployeeUanno = e.EmployeeUanno,
+                EmployeeEsino = e.EmployeeEsino,
+                EmployeeDob = e.EmployeeDob,
+                PostedInCity = e.PostedInCity,
+                ManagerName = e.ManagerName,
+                EmployeeQualification = e.EmployeeQualification,
+                ProfessionaleQualification = e.ProfessionaleQualification,
+                PreviousExperience = e.PreviousExperience,
+                ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+                TotalExperience = e.TotalExperience,
+                Status = e.Status,
+
+            }).ToListAsync();
         }
+
+
+
 
 
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
