@@ -2988,52 +2988,52 @@ namespace SD.Nemo.DAL.Repositories
 
                 //employeefamilycontact
 
-                if (doc.RootElement.TryGetProperty("contactfamilydto", out var contactfamilydtoJson))
-                {
-                    var familyContacts = JsonSerializer.Deserialize<List<EmployeeContactDetaalFamilyDto>>(contactfamilydtoJson.GetRawText());
+                //if (doc.RootElement.TryGetProperty("contactfamilydto", out var contactfamilydtoJson))
+                //{
+                //    var familyContacts = JsonSerializer.Deserialize<List<EmployeeContactDetaalFamilyDto>>(contactfamilydtoJson.GetRawText());
 
-                    if (familyContacts != null && familyContacts.Any())
-                    {
-                        foreach (var pfDto in familyContacts)
-                        {
-                            var existingBank = await _context.EmployeeFamilyContactDetails
-                                .FirstOrDefaultAsync(b => b.Id == pfDto.Id);
+                //    if (familyContacts != null && familyContacts.Any())
+                //    {
+                //        foreach (var pfDto in familyContacts)
+                //        {
+                //            var existingBank = await _context.EmployeeFamilyContactDetails
+                //                .FirstOrDefaultAsync(b => b.Id == pfDto.Id);
 
-                            if (existingBank != null)
-                            {
-                                existingBank.WorkEmailId = pfDto.WorkEmailId;
-                                existingBank.PersonalEmailId = pfDto.PersonalEmailId;
-                                existingBank.PrimaryMobileNo = pfDto.PrimaryMobileNo;
-                                existingBank.SecondaryMobileNo = pfDto.SecondaryMobileNo;
-                                existingBank.WorkPhoneNo = pfDto.WorkPhoneNo;
-                                existingBank.EmergencyContactNumber = pfDto.EmergencyContactNumber;
-                                existingBank.Remark = pfDto.Remark;
-                                existingBank.Status = pfDto.Status;
-                                existingBank.ModifiedDate = DateTime.Now;
-                                existingBank.ModifiedBy = approvedBy;
-                            }
-                            else
-                            {
-                                var bankEntity = new EmployeeContactDetailsFamily
-                                {
-                                    Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(),
-                                    EmployeeFamilyId = pfDto.EmployeeFamilyId,
-                                    WorkEmailId = pfDto.WorkEmailId,
-                                    PersonalEmailId = pfDto.PersonalEmailId,
-                                    PrimaryMobileNo = pfDto.PrimaryMobileNo,
-                                    SecondaryMobileNo = pfDto.SecondaryMobileNo,
-                                    WorkPhoneNo = pfDto.WorkPhoneNo,
-                                    EmergencyContactNumber = pfDto.EmergencyContactNumber,
-                                    Remark = pfDto.Remark,
-                                    Status = pfDto.Status,
-                                    CreatedDate = DateTime.Now,
-                                    CreatedBy = approvedBy
-                                };
-                                _context.EmployeeFamilyContactDetails.Add(bankEntity);
-                            }
-                        }
-                    }
-                }
+                //            if (existingBank != null)
+                //            {
+                //                existingBank.WorkEmailId = pfDto.WorkEmailId;
+                //                existingBank.PersonalEmailId = pfDto.PersonalEmailId;
+                //                existingBank.PrimaryMobileNo = pfDto.PrimaryMobileNo;
+                //                existingBank.SecondaryMobileNo = pfDto.SecondaryMobileNo;
+                //                existingBank.WorkPhoneNo = pfDto.WorkPhoneNo;
+                //                existingBank.EmergencyContactNumber = pfDto.EmergencyContactNumber;
+                //                existingBank.Remark = pfDto.Remark;
+                //                existingBank.Status = pfDto.Status;
+                //                existingBank.ModifiedDate = DateTime.Now;
+                //                existingBank.ModifiedBy = approvedBy;
+                //            }
+                //            else
+                //            {
+                //                var bankEntity = new EmployeeContactDetailsFamily
+                //                {
+                //                    Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(),
+                //                    EmployeeFamilyId = pfDto.EmployeeFamilyId,
+                //                    WorkEmailId = pfDto.WorkEmailId,
+                //                    PersonalEmailId = pfDto.PersonalEmailId,
+                //                    PrimaryMobileNo = pfDto.PrimaryMobileNo,
+                //                    SecondaryMobileNo = pfDto.SecondaryMobileNo,
+                //                    WorkPhoneNo = pfDto.WorkPhoneNo,
+                //                    EmergencyContactNumber = pfDto.EmergencyContactNumber,
+                //                    Remark = pfDto.Remark,
+                //                    Status = pfDto.Status,
+                //                    CreatedDate = DateTime.Now,
+                //                    CreatedBy = approvedBy
+                //                };
+                //                _context.EmployeeFamilyContactDetails.Add(bankEntity);
+                //            }
+                //        }
+                //    }
+                //}
 
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;
