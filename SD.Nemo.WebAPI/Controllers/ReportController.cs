@@ -195,7 +195,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [FromQuery] string? designationName,
     [FromQuery] int? month,
     [FromQuery] int? year,
-    [FromQuery] int? status)
+    [FromQuery] string? status)
         {
             var result = await _Report_BL.GetMenPowerReport(branchName, departmentName, designationName, month, year, status);
 

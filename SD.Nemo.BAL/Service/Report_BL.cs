@@ -351,7 +351,7 @@ namespace SD.Nemo.BAL.Service
     string? designationName = null,
     int? month = null,
     int? year = null,
-    int? status = null)
+    string? status = null)
         {
             var result = await _Report_DL.GetMenPowerReportAsync(branchName, departmentName, designationName, month, year, status);
 
