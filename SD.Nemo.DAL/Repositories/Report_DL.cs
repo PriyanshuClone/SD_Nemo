@@ -668,7 +668,7 @@ namespace SD.Nemo.DAL.Repositories
       string? designationName = null,
       int? month = null,
       int? year = null,
-      int? status = null)
+      string? status = null)
         {
             var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
 
@@ -681,15 +681,41 @@ namespace SD.Nemo.DAL.Repositories
             if (!string.IsNullOrEmpty(designationName))
                 query = query.Where(e => e.DesignationName == designationName);
 
-            if (status.HasValue)
-                query = query.Where(e => e.Status == status.Value);
-
-            if (month.HasValue && year.HasValue)
+            if (!string.IsNullOrEmpty(status))
             {
+                status = status.ToLower();
+
+                if (status == "Joined")
+                {
+                    query = query.Where(e => e.Status == 1);
+                }
+                else if (status == "Exited")
+                {
+                    query = query.Where(e => e.Status == 0);
+                }
+                else if (status == "Active" && month.HasValue && year.HasValue)
+                {
+                    var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
+                    query = query.Where(e =>
+                        // Employee joined before or on given date
+                        (e.DateOfJoining.HasValue && e.DateOfJoining.Value <= tillDate)
+                        &&
+                        // Employee is either not exited OR exited after given date
+                        (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate)
+                    );
+                }
+            }
+            else
+            {
+                if (month.HasValue && year.HasValue)
+                {
                 query = query.Where(e =>
                     (e.DateOfJoining.HasValue && e.DateOfJoining.Value.Month == month.Value && e.DateOfJoining.Value.Year == year.Value) ||
                     (e.DateOfExit.HasValue && e.DateOfExit.Value.Month == month.Value && e.DateOfExit.Value.Year == year.Value));
+                }
             }
+
 
             // Only project specific columns
             return await query.Select(e => new EmployeeExtensionReport
