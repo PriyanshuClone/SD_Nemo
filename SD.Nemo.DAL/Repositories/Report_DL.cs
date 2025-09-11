@@ -681,41 +681,93 @@ namespace SD.Nemo.DAL.Repositories
             if (!string.IsNullOrEmpty(designationName))
                 query = query.Where(e => e.DesignationName == designationName);
 
-            if (!string.IsNullOrEmpty(status))
+
+            if (!string.IsNullOrEmpty(status) && month.HasValue && year.HasValue)
             {
+                var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
                 status = status.ToLower();
 
-                if (status == "Joined")
+                switch (status)
                 {
-                    query = query.Where(e => e.Status == 1);
-                }
-                else if (status == "Exited")
-                {
-                    query = query.Where(e => e.Status == 0);
-                }
-              
-                else if (status == "Active" && month.HasValue && year.HasValue)
-                {
-                    var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+                    case "active": 
+                        query = query.Where(e => e.Status == 1);
+                        break;
 
-                    query = query.Where(e =>
-                              e.DateOfJoining.HasValue &&
+                    case "joined": 
+                        query = query.Where(e =>
+                            e.DateOfJoining.HasValue &&
+                            e.DateOfJoining.Value.Month == month.Value &&
+                            e.DateOfJoining.Value.Year == year.Value);
+                        break;
+
+                    case "notactive": 
+                        query = query.Where(e => e.Status == 0);
+                        break;
+
+                    case "resigned":
+                        query = query.Where(e =>
+                            e.DateOfExit.HasValue &&
+                            e.DateOfExit.Value.Month == month.Value &&
+                            e.DateOfExit.Value.Year == year.Value);
+                        break;
+
+                    case "tillactive":
+                        query = query.Where(e =>
+                             e.DateOfJoining.HasValue &&
                               e.DateOfJoining.Value <= tillDate &&
                               (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
-                              (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit) // ensure logical data
-                    );
+                              (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit)); // ensure logical data
+                        break;
                 }
-
             }
-            else
+            else if (month.HasValue && year.HasValue)
             {
-                if (month.HasValue && year.HasValue)
-                {
                 query = query.Where(e =>
-                    (e.DateOfJoining.HasValue && e.DateOfJoining.Value.Month == month.Value && e.DateOfJoining.Value.Year == year.Value) ||
-                    (e.DateOfExit.HasValue && e.DateOfExit.Value.Month == month.Value && e.DateOfExit.Value.Year == year.Value));
-                }
+                    (e.DateOfJoining.HasValue &&
+                     e.DateOfJoining.Value.Month == month.Value &&
+                     e.DateOfJoining.Value.Year == year.Value) ||
+                    (e.DateOfExit.HasValue &&
+                     e.DateOfExit.Value.Month == month.Value &&
+                     e.DateOfExit.Value.Year == year.Value));
             }
+
+
+            //if (!string.IsNullOrEmpty(status))
+            //{
+            //    status = status.ToLower();
+
+            //    if (status == "active")
+            //    {
+            //        query = query.Where(e => e.Status == 1);
+            //    }
+            //    else if (status == "notactive")
+            //    {
+            //        query = query.Where(e => e.Status == 0);
+            //    }
+
+            //    else if (status == "tillactive" && month.HasValue && year.HasValue)
+            //    {
+            //        var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
+            //        query = query.Where(e =>
+            //                  e.DateOfJoining.HasValue &&
+            //                  e.DateOfJoining.Value <= tillDate &&
+            //                  (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
+            //                  (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit) // ensure logical data
+            //        );
+            //    }
+
+            //}
+            //else
+            //{
+            //    if (month.HasValue && year.HasValue)
+            //    {
+            //    query = query.Where(e =>
+            //        (e.DateOfJoining.HasValue && e.DateOfJoining.Value.Month == month.Value && e.DateOfJoining.Value.Year == year.Value) ||
+            //        (e.DateOfExit.HasValue && e.DateOfExit.Value.Month == month.Value && e.DateOfExit.Value.Year == year.Value));
+            //    }
+            //}
 
 
             // Only project specific columns
