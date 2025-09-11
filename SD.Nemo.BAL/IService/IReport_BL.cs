@@ -35,9 +35,10 @@ namespace SD.Nemo.BAL.IService
         //List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport();
 
         List<EmployeeEducationDetailReportsDto> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
-        List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport();
-        List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
-
+        //List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport();
+        List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+        //List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
+        List<EmployeeFamilyContactDetailReportsDto> EmployeeFamilyContactReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
 
         Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth);
         Task<List<Employeeform11DetailsDto>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
@@ -45,7 +46,12 @@ namespace SD.Nemo.BAL.IService
 
         List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
         List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate);
-        Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
+
+        //Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
+        Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+     
+
+        
        // Task<List<EmployeeExtensionReport>> GetMenPowerReport();
        Task<object> GetMenPowerReport(
    string? branchName = null,
@@ -54,6 +60,7 @@ namespace SD.Nemo.BAL.IService
    int? month = null,
    int? year = null,
    string? status = null);
+
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
         Task<List<SalarySummaryDTO>> GetSalarySummaries();

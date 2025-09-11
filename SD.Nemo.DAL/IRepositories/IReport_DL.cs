@@ -32,10 +32,11 @@ namespace SD.Nemo.DAL.IRepositories
         //List<EmployeeEducationDetail> EmployeeEducationDetailReport();
 
         List<EmployeeEducationDetail> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
-        List<EmployeeNominee> EmployeeNomnieDetailReport();
+        //List<EmployeeNominee> EmployeeNomnieDetailReport();
 
-        List<EmployeeFamilyDetail> EmployeeFamilyDetailReport();
-
+        List<EmployeeNominee> EmployeeNomnieDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+        //List<EmployeeFamilyDetail> EmployeeFamilyDetailReport();
+        List<EmployeeFamilyDetail> EmployeeFamilyDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
 
 
         Task<List<Salary>> EpfReport(string? EstablishmentID,  string AttendanceMonth);
@@ -46,7 +47,12 @@ namespace SD.Nemo.DAL.IRepositories
         List<ReimbursementRequest> ReimbursementRequestListByType(Guid type, DateTime startDate, DateTime endDate);
 
         List<ReimbursementRequest> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate);
-        Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
+
+        //Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
+        Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+        
+
+        
         //Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync();
         Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
       string? branchName = null,
@@ -55,6 +61,7 @@ namespace SD.Nemo.DAL.IRepositories
       int? month = null,
       int? year = null,
       string? status = null);
+
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
 
