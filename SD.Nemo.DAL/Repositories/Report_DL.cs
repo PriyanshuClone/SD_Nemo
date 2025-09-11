@@ -747,9 +747,8 @@ namespace SD.Nemo.DAL.Repositories
                 query = query.Where(e => e.DesignationName == designationName);
 
 
-            if (!string.IsNullOrEmpty(status) && month.HasValue && year.HasValue)
+            if (!string.IsNullOrEmpty(status) || month.HasValue || year.HasValue)
             {
-                var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
 
                 status = status.ToLower();
 
@@ -778,6 +777,8 @@ namespace SD.Nemo.DAL.Repositories
                         break;
 
                     case "tillactive":
+                        var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
                         query = query.Where(e =>
                              e.DateOfJoining.HasValue &&
                               e.DateOfJoining.Value <= tillDate &&
