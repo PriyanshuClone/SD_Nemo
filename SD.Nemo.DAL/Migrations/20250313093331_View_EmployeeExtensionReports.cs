@@ -20,8 +20,12 @@ namespace SD.Nemo.DAL.Migrations
                     ) AS EmployeeName,
                     E.GroupLeader,
                     E.Status,
+                    C.CompanyId,   
                     C.CompanyName,
+
+                    CB.CompanyBranchId, 
                     CB.CompanyBranchName,
+
                     E.PostedInCity,
                     E.DateOfJoining,
                     E.DateOfExit,
@@ -30,7 +34,9 @@ namespace SD.Nemo.DAL.Migrations
                     EP.MaritalStatus,
                     EP.EmployeeNationality AS EmployeeNationality,
                     EP.EmployeeBloodGroup AS EmployeeBloodGroup,
+                     D.DepartmentId, 
                     D.DepartmentName,
+                     DS.DesignationId,
                     DS.DesignationName,
                     EC.Email,
                     EC.PersonalEmailId AS PersonalEmailId,

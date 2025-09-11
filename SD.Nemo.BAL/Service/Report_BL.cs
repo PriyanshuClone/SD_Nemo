@@ -211,22 +211,75 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
+        //public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
+        //{
+        //    List<EmployeeNominee> Emplpoyeefromdb = _Report_DL.EmployeeNomnieDetailReport();
+        //    List<EmployeeNomineeReportDto> employeeNomineeReportDtos = _mapper.Map<List<EmployeeNomineeReportDto>>(Emplpoyeefromdb);
+        //    return employeeNomineeReportDtos;
+        //}
+
+        public List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+
         {
-            List<EmployeeNominee> Emplpoyeefromdb = _Report_DL.EmployeeNomnieDetailReport();
-            List<EmployeeNomineeReportDto> employeeNomineeReportDtos = _mapper.Map<List<EmployeeNomineeReportDto>>(Emplpoyeefromdb);
-            return employeeNomineeReportDtos;
+            var nomineeFromDb = _Report_DL.EmployeeNomnieDetailReport(
+                 companyId, branchId, departmentId, designationId, status
+            );
+
+            var nomineeReportDtos = nomineeFromDb.Select(n => new EmployeeNomineeReportsDto
+            {
+                EmployeeNomineeId = n.EmployeeNomineeId,
+                NomineePercentOfShare = n.NomineePercentOfShare,
+                EmployeeFamilyId = n.EmployeeFamilyId,
+                EmployeeNomineeTypeId = n.EmployeeNomineeTypeId,
+                EmployeeId = n.EmployeeId,
+                EmployeeCode = n.EmployeeBasicDetail?.EmployeeCode,
+                EmployeeFirstName = n.EmployeeBasicDetail?.EmployeeFirstName,
+                EmployeeLastName = n.EmployeeBasicDetail?.EmployeeLastName
+            }).ToList();
+
+            return nomineeReportDtos;
         }
 
 
+        //public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
+        //{
+        //    List<EmployeeFamilyDetail> Emplpoyeefromdb = _Report_DL.EmployeeFamilyDetailReport();
+        //    List<EmployeeFamilyContactDetailReportDto> employeeFamilyContactDetailReportDtos = _mapper.Map<List<EmployeeFamilyContactDetailReportDto>>(Emplpoyeefromdb);
+        //    return employeeFamilyContactDetailReportDtos;
+        //}
 
-        public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
+
+       public List<EmployeeFamilyContactDetailReportsDto> EmployeeFamilyContactReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+
         {
-            List<EmployeeFamilyDetail> Emplpoyeefromdb = _Report_DL.EmployeeFamilyDetailReport();
-            List<EmployeeFamilyContactDetailReportDto> employeeFamilyContactDetailReportDtos = _mapper.Map<List<EmployeeFamilyContactDetailReportDto>>(Emplpoyeefromdb);
-            return employeeFamilyContactDetailReportDtos;
-        }
+            var familyFromDb = _Report_DL.EmployeeFamilyDetailReport(companyId, branchId, departmentId, designationId, status);
 
+            var familyReportDtos = familyFromDb.Select(f => new EmployeeFamilyContactDetailReportsDto
+            {
+                EmployeeFamilyId = f.EmployeeFamilyId,
+                MemberName = f.MemberName,
+                MemberRelation = f.MemberRelation,
+                EmployeeId = f.EmployeeId,
+                EmployeeCode = f.EmployeeBasicDetail?.EmployeeCode,
+                EmployeeFirstName = f.EmployeeBasicDetail?.EmployeeFirstName,
+                EmployeeLastName = f.EmployeeBasicDetail?.EmployeeLastName,
+                Status = f.Status,
+
+                EmployeeContactDetailsFamilyDtos = f.EmployeeContactDetailsFamilies?.Select(c => new EmployeeContactDetailsFamilyDto
+                {
+
+                   Id = c.Id,
+                    PersonalEmailId = c.PersonalEmailId,
+                    PrimaryMobileNo = c.PrimaryMobileNo,
+                    SecondaryMobileNo = c.SecondaryMobileNo,
+                     WorkPhoneNo = c.WorkPhoneNo,
+                     EmergencyContactNumber = c.EmergencyContactNumber,
+                      Remark = c.Remark,
+    }).ToList() ?? new List<EmployeeContactDetailsFamilyDto>()
+            }).ToList();
+
+            return familyReportDtos;
+        }
 
 
         public async Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth)
@@ -398,12 +451,22 @@ namespace SD.Nemo.BAL.Service
 
 
 
-
-
-        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
+        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
-            return await _Report_DL.GetEmployeeExtensionReportAsync();
+
+            var data = await _Report_DL.GetEmployeeExtensionReportAsync(
+                companyId, branchId, departmentId, designationId, status);
+
+            return data;
         }
+
+
+        //    public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
+        //{
+        //    return await _Report_DL.GetEmployeeExtensionReportAsync();
+        //}
+
+
 
         public async Task<List<EmployeeExtensionReport>> GetMenPowerReport()
         {

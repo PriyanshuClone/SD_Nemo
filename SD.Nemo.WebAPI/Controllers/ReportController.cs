@@ -139,9 +139,49 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("EmployeenomineeDetailReport")]
+        public IActionResult EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        {
+            try
+            {
+                var result = _Report_BL.EmployeenomineeDetailReport(companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee contact details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+
+        }
 
 
-        //10 manager h keval unhi mnager ka  data chahiye 
+
+        [AllowAnonymous]
+        [HttpGet("EmployeeFamilyDetailReport")]
+        public IActionResult EmployeeFamilyDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        {
+            try
+            {
+                var result = _Report_BL.EmployeeFamilyContactReport(companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee contact details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+
+        }
+
+        //
 
         //[AllowAnonymous]
         //[HttpGet("EmployeeEducationDetailReport")]
@@ -150,19 +190,19 @@ namespace SD.Nemo.WebAPI.Controllers
         //    return _Report_BL.EmployeeEducationDetailReport();
         //}
 
-        [AllowAnonymous]
-        [HttpGet("EmployeeNomnieDetailReport")]
-        public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
-        {
-            return _Report_BL.EmployeeNomnieDetailReport();
-        }
+        //    [AllowAnonymous]
+        //[HttpGet("EmployeeNomnieDetailReport")]
+        //public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
+        //{
+        //    return _Report_BL.EmployeeNomnieDetailReport();
+        //}
 
-        [AllowAnonymous]
-        [HttpGet("EmployeeFamilyDetailReport")]
-        public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
-        {
-            return _Report_BL.EmployeeFamilyDetailReport();
-        }
+        //[AllowAnonymous]
+        //[HttpGet("EmployeeFamilyDetailReport")]
+        //public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
+        //{
+        //    return _Report_BL.EmployeeFamilyDetailReport();
+        //}
 
 
         [HttpGet("EpfReport")]
@@ -219,13 +259,41 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        //[AllowAnonymous]
+        //[HttpGet("GetEmployeeExtensionReport")]
+        //public async Task<IActionResult> GetEmployeeExtensionReport()
+        //{
+        //    var data = await _Report_BL.GetEmployeeExtensionReportAsync();
+        //    return Ok(data);
+        //}
+
         [AllowAnonymous]
         [HttpGet("GetEmployeeExtensionReport")]
-        public async Task<IActionResult> GetEmployeeExtensionReport()
+        public async Task<IActionResult> GetEmployeeExtensionReport(
+     Guid? companyId = null,
+     Guid? branchId = null,
+     Guid? departmentId = null,
+     Guid? designationId = null,
+     int? status = null)
         {
-            var data = await _Report_BL.GetEmployeeExtensionReportAsync();
-            return Ok(data);
+            try
+            {
+                var result = await _Report_BL.GetEmployeeExtensionReportAsync(
+                    companyId, branchId, departmentId, designationId, status);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
+
+
+
+
+
+
 
         [AllowAnonymous]
         [HttpGet("GetMenPowerReport")]
