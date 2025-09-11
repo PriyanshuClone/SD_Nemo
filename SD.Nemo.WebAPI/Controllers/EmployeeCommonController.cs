@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
@@ -156,21 +157,17 @@ namespace SD.Nemo.WebAPI.Controllers
                 var result = await _EmployeeCommon_BL.BulkInsertContactDetails(contact);
                 return Ok(result);
             }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = errorMessage });
+            }
             catch (Exception ex)
             {
-                var errorMessage = ex.InnerException?.InnerException?.Message
-                                   ?? ex.InnerException?.Message
-                                   ?? ex.Message;
-
-                return BadRequest(new
-                {
-                    Message = "Error while inserting bulk contact details",
-                    DetailedError = errorMessage,
-                    ExceptionType = ex.GetType().ToString(),
-                    Source = ex.Source
-                });
+                return BadRequest(new { message = ex.Message });
             }
         }
+        
 
 
 
@@ -315,20 +312,16 @@ namespace SD.Nemo.WebAPI.Controllers
                 var result = await _EmployeeCommon_BL.BulkInsertAddressDetails(addressBulkDtos);
                 return Ok(result);
             }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = errorMessage });
+            }
             catch (Exception ex)
             {
-                var errorMessage = ex.InnerException?.InnerException?.Message
-                                   ?? ex.InnerException?.Message
-                                   ?? ex.Message;
-
-                return BadRequest(new
-                {
-                    Message = "Error while inserting bulk address details",
-                    DetailedError = errorMessage,
-                    ExceptionType = ex.GetType().ToString(),
-                    Source = ex.Source
-                });
+                return BadRequest(new { message = ex.Message });
             }
+
         }
 
 
