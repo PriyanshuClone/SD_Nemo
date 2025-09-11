@@ -90,27 +90,74 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
-        [HttpGet("EmployeeContactdetailReport")]
-        public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
-        {
-            return _Report_BL.EmployeeContactdetailReport();
+        //[AllowAnonymous]
+        //[HttpGet("EmployeeContactdetailReport")]
+        //public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
+        //{
+        //    return _Report_BL.EmployeeContactdetailReport();
+        //}
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeContactDetails")]
+        public IActionResult GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+       {
+            try
+            {
+                var result = _Report_BL.EmployeeContactdetailReport(companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee contact details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
 
+
+        [AllowAnonymous]
         [HttpGet("EmployeeEducationDetailReport")]
-        public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+        public IActionResult EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
-            return _Report_BL.EmployeeEducationDetailReport();
+            try
+            {
+                var result = _Report_BL.EmployeeEducationDetailReport( companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee contact details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
 
+
+        //10 manager h keval unhi mnager ka  data chahiye 
+
+        //[AllowAnonymous]
+        //[HttpGet("EmployeeEducationDetailReport")]
+        //public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+        //{
+        //    return _Report_BL.EmployeeEducationDetailReport();
+        //}
+
+        [AllowAnonymous]
         [HttpGet("EmployeeNomnieDetailReport")]
         public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
         {
             return _Report_BL.EmployeeNomnieDetailReport();
         }
 
-
+        [AllowAnonymous]
         [HttpGet("EmployeeFamilyDetailReport")]
         public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
         {
@@ -172,7 +219,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
+        [AllowAnonymous]
         [HttpGet("GetEmployeeExtensionReport")]
         public async Task<IActionResult> GetEmployeeExtensionReport()
         {

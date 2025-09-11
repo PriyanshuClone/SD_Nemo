@@ -458,30 +458,95 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeContactDetail> EmployeeContactdetailReport()
+        //public List<EmployeeContactDetail> EmployeeContactdetailReport()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeContactDetails
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+        //           .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+
+
+        //        .ToList();
+        //}
+
+
+        public List<EmployeeContactDetail> EmployeeContactdetailReport(Guid ? companyId = null, Guid? branchId = null,Guid? departmentId = null,Guid? designationId = null, int? status = null)
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeContactDetails
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+            var query = _SD_NemoDbContext.EmployeeContactDetails
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.CompanyBranch)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.Company)
+                .AsQueryable();
 
 
-                .ToList();
+            if (companyId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.CompanyId == companyId.Value);
+
+            if (branchId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+            if (departmentId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+            if (designationId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+            if (status.HasValue)
+                query = query.Where(e => e.Status == status.Value);
+
+            return query.ToList();
         }
 
-        public List<EmployeeEducationDetail> EmployeeEducationDetailReport()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeEducationDetails
-                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+        //public List<EmployeeEducationDetail> EmployeeEducationDetailReport()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeEducationDetails
+        //          .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+        //           .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
 
-                .ToList();
+        //        .ToList();
+        //}
+
+
+        public List<EmployeeEducationDetail> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        {
+            var query = _SD_NemoDbContext.EmployeeEducationDetails
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.CompanyBranch)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.Company)
+                .AsQueryable();
+
+
+            if (companyId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.CompanyId == companyId.Value);
+
+            if (branchId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+            if (departmentId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+            if (designationId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+            if (status.HasValue)
+                query = query.Where(e => e.Status == status.Value);
+
+            return query.ToList();
         }
+
+
+
+      
+
+
+
 
         public List<EmployeeNominee> EmployeeNomnieDetailReport()
         {

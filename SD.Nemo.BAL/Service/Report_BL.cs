@@ -130,19 +130,84 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
+        public List<EmployeeContactDetailReportsDto> EmployeeContactdetailReport(Guid ? companyId = null,Guid? branchId = null,Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
-            List<EmployeeContactDetail> Emplpoyeefromdb = _Report_DL.EmployeeContactdetailReport();
-            List<EmployeeContactDetailReportDto> employeeContactDetailReportDtos = _mapper.Map<List<EmployeeContactDetailReportDto>>(Emplpoyeefromdb);
+            var employeesFromDb = _Report_DL.EmployeeContactdetailReport( companyId, branchId, departmentId, designationId, status);
+
+            var employeeContactDetailReportDtos = employeesFromDb.Select(e => new EmployeeContactDetailReportsDto
+            {
+                Id = e.EmployeeContactDetailsId,
+                WorkEmailId = e.Email,
+                PersonalEmailId = e.PersonalEmailId,
+                PrimaryMobileNo = e.PrimaryMobileNo,
+                SecondaryMobileNo = e.SecondaryMobileNo,
+                WorkPhoneNo = e.WorkPhoneNo,
+                ExtensionNo = string.IsNullOrEmpty(e.ExtensionNo) ? 0 : Convert.ToInt32(e.ExtensionNo),
+                EmployeeId = e.EmployeeId,
+                Status = e.Status,
+                EmployeeCode = e.EmployeeBasicDetail?.EmployeeCode,
+                EmployeeFirstName = e.EmployeeBasicDetail?.EmployeeFirstName,
+                EmployeeLastName = e.EmployeeBasicDetail?.EmployeeLastName
+            }).ToList();
+
             return employeeContactDetailReportDtos;
         }
 
-        public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+
+
+
+
+        //public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
+        //{
+        //    List<EmployeeContactDetail> Emplpoyeefromdb = _Report_DL.EmployeeContactdetailReport();
+        //    List<EmployeeContactDetailReportDto> employeeContactDetailReportDtos = _mapper.Map<List<EmployeeContactDetailReportDto>>(Emplpoyeefromdb);
+        //    return employeeContactDetailReportDtos;
+        //}
+
+
+
+        //public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+        //{
+        //    List<EmployeeEducationDetail> Emplpoyeefromdb = _Report_DL.EmployeeEducationDetailReport();
+        //    List<EmployeeEducationDetailReportDto> employeeEducationDetailReportDtos = _mapper.Map<List<EmployeeEducationDetailReportDto>>(Emplpoyeefromdb);
+        //    return employeeEducationDetailReportDtos;
+        //}
+
+
+
+      public List<EmployeeEducationDetailReportsDto> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+
         {
-            List<EmployeeEducationDetail> Emplpoyeefromdb = _Report_DL.EmployeeEducationDetailReport();
-            List<EmployeeEducationDetailReportDto> employeeEducationDetailReportDtos = _mapper.Map<List<EmployeeEducationDetailReportDto>>(Emplpoyeefromdb);
-            return employeeEducationDetailReportDtos;
+            var educationFromDb = _Report_DL.EmployeeEducationDetailReport(
+                 companyId, branchId, departmentId, designationId, status
+            );
+
+            var educationDetailReportDtos = educationFromDb.Select(e => new EmployeeEducationDetailReportsDto
+            {
+                Id = e.EmployeeEducationDetailsId,  
+                EmployeeQualification = e.EmployeeQualification,
+                EmployeeYearOfPassing = e.EmployeeYearOfPassing,
+                EmployeeBoardOrUniversity = e.EmployeeBoardOrUniversity,
+                EmployeePercentageSecured = e.EmployeePercentageSecured,
+                EmployeeCgpasecured = e.EmployeeCgpasecured,
+                EmployeeCertificateImage = e.EmployeeCertificateImage,
+                EmployeeMarksheetImage = e.EmployeeMarksheetImage,
+
+                EmployeeId = e.EmployeeId,
+                EmployeeCode = e.EmployeeBasicDetail?.EmployeeCode,
+                EmployeeFirstName = e.EmployeeBasicDetail?.EmployeeFirstName,
+                EmployeeLastName = e.EmployeeBasicDetail?.EmployeeLastName,
+
+                Status = e.Status
+            }).ToList();
+
+            return educationDetailReportDtos;
         }
+
+
+
+
+
 
 
 
@@ -488,5 +553,6 @@ namespace SD.Nemo.BAL.Service
             return gratuityRuleDtos;
         }
 
+      
     }
 }
