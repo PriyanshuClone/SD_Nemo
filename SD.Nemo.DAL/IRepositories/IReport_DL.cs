@@ -26,9 +26,12 @@ namespace SD.Nemo.DAL.IRepositories
        // List<Salary> SalaryReportList();
 
 
-        List<EmployeeContactDetail> EmployeeContactdetailReport();
-        List<EmployeeEducationDetail> EmployeeEducationDetailReport();
+        //List<EmployeeContactDetail> EmployeeContactdetailReport();
 
+        List<EmployeeContactDetail> EmployeeContactdetailReport(Guid ? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+        //List<EmployeeEducationDetail> EmployeeEducationDetailReport();
+
+        List<EmployeeEducationDetail> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
         List<EmployeeNominee> EmployeeNomnieDetailReport();
 
         List<EmployeeFamilyDetail> EmployeeFamilyDetailReport();

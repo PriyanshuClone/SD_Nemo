@@ -3605,7 +3605,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         //Pending
         public async Task<List<EmployeeTempBatch>> GetPendingBatchesAsync()
         {
@@ -3621,7 +3620,6 @@ namespace SD.Nemo.DAL.Repositories
                                  .Where(x => x.Status == "Approved")
                                  .ToListAsync();
         }
-
 
 
         public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()

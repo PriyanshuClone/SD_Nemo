@@ -171,6 +171,12 @@ namespace SD.Nemo.BAL.Service
                     employeeBasicDetail.EmployeeNomineeDetails = nomineeList;
                 }
 
+                if (emp.AddressDTos != null && emp.AddressDTos.Any())
+                {
+                    var nomineeList = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
+                    employeeBasicDetail.AddressDetailes = nomineeList;
+                }
+
                 // 🔹 save employee basic
                 var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
 
