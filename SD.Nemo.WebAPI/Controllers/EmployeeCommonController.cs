@@ -158,9 +158,20 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                var errorMessage = ex.InnerException?.InnerException?.Message
+                                   ?? ex.InnerException?.Message
+                                   ?? ex.Message;
+
+                return BadRequest(new
+                {
+                    Message = "Error while inserting bulk contact details",
+                    DetailedError = errorMessage,
+                    ExceptionType = ex.GetType().ToString(),
+                    Source = ex.Source
+                });
             }
         }
+
 
 
         [AllowAnonymous]
@@ -296,12 +307,30 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("BulkInsertAddressDetails")]
         public async Task<IActionResult> BulkInsertAddressDetails([FromBody] List<AddressDetailBulkDto> addressBulkDtos)
         {
-            if (addressBulkDtos == null || !addressBulkDtos.Any())
-                return BadRequest("Address details are required.");
+            try
+            {
+                if (addressBulkDtos == null || !addressBulkDtos.Any())
+                    return BadRequest("Address details are required.");
 
-            var result = await _EmployeeCommon_BL.BulkInsertAddressDetails(addressBulkDtos);
-            return Ok(result);
+                var result = await _EmployeeCommon_BL.BulkInsertAddressDetails(addressBulkDtos);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = ex.InnerException?.InnerException?.Message
+                                   ?? ex.InnerException?.Message
+                                   ?? ex.Message;
+
+                return BadRequest(new
+                {
+                    Message = "Error while inserting bulk address details",
+                    DetailedError = errorMessage,
+                    ExceptionType = ex.GetType().ToString(),
+                    Source = ex.Source
+                });
+            }
         }
+
 
 
 
