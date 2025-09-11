@@ -292,16 +292,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
-
-        [AllowAnonymous]
         [HttpGet("GetMenPowerReport")]
-        public async Task<IActionResult> GetMenPowerReport()
+        public async Task<IActionResult> GetMenPowerReport(
+    [FromQuery] string? branchName,
+    [FromQuery] string? departmentName,
+    [FromQuery] string? designationName,
+    [FromQuery] int? month,
+    [FromQuery] int? year,
+    [FromQuery] string? status)
         {
-            var data = await _Report_BL.GetMenPowerReport();
-            return Ok(data);
+            var result = await _Report_BL.GetMenPowerReport(branchName, departmentName, designationName, month, year, status);
+
+            return Ok(result);
         }
+
+
 
 
         [AllowAnonymous]

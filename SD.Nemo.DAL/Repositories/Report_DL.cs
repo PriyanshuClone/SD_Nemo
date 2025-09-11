@@ -794,37 +794,178 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+        //public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+        //{
+        //    var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
+        //                      select new EmployeeExtensionReport
+        //                      {
+        //                          EmployeeId = e.EmployeeId,
+        //                          EmployeeName = e.EmployeeName,
+        //                          EmployeeCode = e.EmployeeCode,
+        //                          CompanyName = e.CompanyName,
+        //                          CompanyBranchName = e.CompanyBranchName,
+        //                          FatherName = e.FatherName,
+        //                          EmployeeUanno = e.EmployeeUanno,
+        //                          EmployeeEsino = e.EmployeeEsino,
+        //                          EmployeeDob = e.EmployeeDob,
+        //                          DateOfJoining = e.DateOfJoining,
+        //                          DateOfExit = e.DateOfExit,
+        //                          PostedInCity = e.PostedInCity,
+        //                          DepartmentName = e.DepartmentName,
+        //                          DesignationName = e.DesignationName,
+        //                          ManagerName = e.ManagerName,
+        //                          EmployeeQualification = e.EmployeeQualification,
+        //                          ProfessionaleQualification = e.ProfessionaleQualification,
+        //                          PreviousExperience = e.PreviousExperience,
+        //                          ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+        //                          TotalExperience = e.TotalExperience,
+        //                          Status = e.Status,
+
+        //                      }).ToListAsync();
+
+        //    return data;
+        //}
+
+        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
+      string? branchName = null,
+      string? departmentName = null,
+      string? designationName = null,
+      int? month = null,
+      int? year = null,
+      string? status = null)
+
         {
-            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
-                              select new EmployeeExtensionReport
-                              {
-                                  EmployeeId = e.EmployeeId,
-                                  EmployeeName = e.EmployeeName,
-                                  EmployeeCode = e.EmployeeCode,
-                                  CompanyName = e.CompanyName,
-                                  CompanyBranchName = e.CompanyBranchName,
-                                  FatherName = e.FatherName,
-                                  EmployeeUanno = e.EmployeeUanno,
-                                  EmployeeEsino = e.EmployeeEsino,
-                                  EmployeeDob = e.EmployeeDob,
-                                  DateOfJoining = e.DateOfJoining,
-                                  DateOfExit = e.DateOfExit,
-                                  PostedInCity = e.PostedInCity,
-                                  DepartmentName = e.DepartmentName,
-                                  DesignationName = e.DesignationName,
-                                  ManagerName = e.ManagerName,
-                                  EmployeeQualification = e.EmployeeQualification,
-                                  ProfessionaleQualification = e.ProfessionaleQualification,
-                                  PreviousExperience = e.PreviousExperience,
-                                  ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
-                                  TotalExperience = e.TotalExperience,
-                                  Status = e.Status,
+            var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
 
-                              }).ToListAsync();
+            if (!string.IsNullOrEmpty(branchName))
+                query = query.Where(e => e.CompanyBranchName == branchName);
 
-            return data;
+            if (!string.IsNullOrEmpty(departmentName))
+                query = query.Where(e => e.DepartmentName == departmentName);
+
+            if (!string.IsNullOrEmpty(designationName))
+                query = query.Where(e => e.DesignationName == designationName);
+
+
+            if (!string.IsNullOrEmpty(status) || month.HasValue || year.HasValue)
+            {
+
+                status = status.ToLower();
+
+                switch (status)
+                {
+                    case "active": 
+                        query = query.Where(e => e.Status == 1);
+                        break;
+
+                    case "joined": 
+                        query = query.Where(e =>
+                            e.DateOfJoining.HasValue &&
+                            e.DateOfJoining.Value.Month == month.Value &&
+                            e.DateOfJoining.Value.Year == year.Value);
+                        break;
+
+                    case "notactive": 
+                        query = query.Where(e => e.Status == 0);
+                        break;
+
+                    case "resigned":
+                        query = query.Where(e =>
+                            e.DateOfExit.HasValue &&
+                            e.DateOfExit.Value.Month == month.Value &&
+                            e.DateOfExit.Value.Year == year.Value);
+                        break;
+
+                    case "tillactive":
+                        var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
+                        query = query.Where(e =>
+                             e.DateOfJoining.HasValue &&
+                              e.DateOfJoining.Value <= tillDate &&
+                              (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
+                              (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit)); // ensure logical data
+                        break;
+                }
+            }
+            else if (month.HasValue && year.HasValue)
+            {
+                query = query.Where(e =>
+                    (e.DateOfJoining.HasValue &&
+                     e.DateOfJoining.Value.Month == month.Value &&
+                     e.DateOfJoining.Value.Year == year.Value) ||
+                    (e.DateOfExit.HasValue &&
+                     e.DateOfExit.Value.Month == month.Value &&
+                     e.DateOfExit.Value.Year == year.Value));
+            }
+
+
+            //if (!string.IsNullOrEmpty(status))
+            //{
+            //    status = status.ToLower();
+
+            //    if (status == "active")
+            //    {
+            //        query = query.Where(e => e.Status == 1);
+            //    }
+            //    else if (status == "notactive")
+            //    {
+            //        query = query.Where(e => e.Status == 0);
+            //    }
+
+            //    else if (status == "tillactive" && month.HasValue && year.HasValue)
+            //    {
+            //        var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
+            //        query = query.Where(e =>
+            //                  e.DateOfJoining.HasValue &&
+            //                  e.DateOfJoining.Value <= tillDate &&
+            //                  (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
+            //                  (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit) // ensure logical data
+            //        );
+            //    }
+
+            //}
+            //else
+            //{
+            //    if (month.HasValue && year.HasValue)
+            //    {
+            //    query = query.Where(e =>
+            //        (e.DateOfJoining.HasValue && e.DateOfJoining.Value.Month == month.Value && e.DateOfJoining.Value.Year == year.Value) ||
+            //        (e.DateOfExit.HasValue && e.DateOfExit.Value.Month == month.Value && e.DateOfExit.Value.Year == year.Value));
+            //    }
+            //}
+
+
+            // Only project specific columns
+            return await query.Select(e => new EmployeeExtensionReport
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeName = e.EmployeeName,
+                EmployeeCode = e.EmployeeCode,
+                CompanyName = e.CompanyName,
+                CompanyBranchName = e.CompanyBranchName,
+                DepartmentName = e.DepartmentName,
+                DesignationName = e.DesignationName,
+                DateOfJoining = e.DateOfJoining,
+                DateOfExit = e.DateOfExit,                                         
+                FatherName = e.FatherName,
+                EmployeeUanno = e.EmployeeUanno,
+                EmployeeEsino = e.EmployeeEsino,
+                EmployeeDob = e.EmployeeDob,
+                PostedInCity = e.PostedInCity,
+                ManagerName = e.ManagerName,
+                EmployeeQualification = e.EmployeeQualification,
+                ProfessionaleQualification = e.ProfessionaleQualification,
+                PreviousExperience = e.PreviousExperience,
+                ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+                TotalExperience = e.TotalExperience,
+                Status = e.Status,
+
+            }).ToListAsync();
         }
+
+
+
 
 
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
