@@ -15,6 +15,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public DateTime? ApprovelDate { get; set; }
         public DateTime? RequestDate { get; set; }
+        public DateTime? ToDate { get; set; }
 
 
         public Guid? RequestEmployeeID { get; set; }

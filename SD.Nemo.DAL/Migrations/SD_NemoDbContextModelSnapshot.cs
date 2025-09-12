@@ -4516,6 +4516,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("SecondaryMobileNo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("TotalExperience")
                         .HasColumnType("decimal(18,2)");
 
@@ -8368,6 +8371,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("BranchName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CompanyEsiNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CompanyPfNo")
                         .HasColumnType("nvarchar(max)");
 
@@ -9195,6 +9201,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("Requeststatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToDate")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("ShiftChangeAndSwapId");
 

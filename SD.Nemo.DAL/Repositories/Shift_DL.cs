@@ -253,6 +253,7 @@ namespace SD.Nemo.DAL.Repositories
                               ShiftChangeAndSwapId = sc.ShiftChangeAndSwapId,
                               ApprovelDate = sc.ApprovelDate,
                               RequestDate = sc.RequestDate,
+                              ToDate = sc.ToDate,
                               Requeststatus = sc.Requeststatus,
 
                               RequestEmployeeID = sc.RequestEmployeeID,
@@ -334,6 +335,7 @@ namespace SD.Nemo.DAL.Repositories
                           {
                               ShiftChangeAndSwapId = sc.ShiftChangeAndSwapId,
                               ApprovelDate = sc.ApprovelDate,
+                              ToDate = sc.ToDate,
                               RequestDate = sc.RequestDate,
                               Requeststatus = sc.Requeststatus,
 
