@@ -474,12 +474,16 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<ShiftAllocation> GetLastShiftAllocationByEmployeeId(Guid employeeId)
         {
+            var today = DateTime.Today;
+
             return await _SD_NemoDbContext.ShiftAllocations
-            .Include(sa => sa.Shift) // eager load shift details
-                .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate <= DateTime.Today)
-                .OrderByDescending(sa => sa.EffectiveDate)
+                .AsNoTracking()
+                .Include(sa => sa.Shift) // eager load shift details
+                .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate <= today)
+                .OrderByDescending(sa => sa.EffectiveDate) // nearest past date
                 .FirstOrDefaultAsync();
         }
+
 
         // Insert allocation
         public async Task InsertShiftAllocation(ShiftAllocation allocation)
