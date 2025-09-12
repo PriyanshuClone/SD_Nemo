@@ -129,11 +129,22 @@ namespace SD.Nemo.BAL.Service
                     employeeBasicDetail.EmployeeFamilyDetails = families;
                 }
 
+
                 if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
                 {
                     var ids = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
+
+                    foreach (var id in ids)
+                    {
+                        if (!string.IsNullOrWhiteSpace(id.EmployeeIdentificationNo))
+                        {
+                            id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
+                        }
+                    }
+
                     employeeBasicDetail.EmployeeIdentificationProofs = ids;
                 }
+
 
                 if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
                 {
