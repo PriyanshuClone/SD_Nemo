@@ -242,6 +242,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
+        [HttpGet("ShiftAllocationByemployeeId")]
+        public async Task<IActionResult> ShiftAllocationByemployeeId(Guid employeeId)
+        {
+            var result = await _shift_BL.GetLastShiftAllocationWithDetails(employeeId);
+
+            if (result == null)
+                return NotFound(new { Message = "No shift allocation found for this employee" });
+
+            return Ok(result);
+        }
 
         [HttpDelete("DeleteShiftChange")]
         public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)

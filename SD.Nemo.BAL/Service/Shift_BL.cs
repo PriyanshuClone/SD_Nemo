@@ -314,7 +314,23 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<ShiftAllocationResponseDto> GetLastShiftAllocationWithDetails(Guid employeeId)
+        {
+            var allocation = await _Shift_DL.GetLastShiftAllocationByEmployeeId(employeeId);
 
+            if (allocation == null)
+                return null;
+
+            return new ShiftAllocationResponseDto
+            {
+                ShiftAllocationID = allocation.ShiftAllocationID,
+                EmployeeId = allocation.EmployeeId,
+                ShiftID = allocation.ShiftID,
+                EffectiveDate = allocation.EffectiveDate,
+                Status = allocation.Status,
+                Shift = allocation.Shift,
+            };
+        }
 
 
         public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)

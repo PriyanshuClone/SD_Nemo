@@ -48,7 +48,7 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto UserForShiftDto);
-
+        Task<ShiftAllocationResponseDto> GetLastShiftAllocationWithDetails(Guid employeeId);
         Task<bool> DeleteShiftChange(Guid ShiftChangeID);
 
         //BranchOverTime ...................x.................................x..............................x.................................x................................x
