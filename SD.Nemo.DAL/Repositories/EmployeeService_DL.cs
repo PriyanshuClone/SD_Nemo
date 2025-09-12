@@ -885,8 +885,6 @@ namespace SD.Nemo.DAL.Repositories
         //// Employe Identification  Detail.................x......x...........x..............x......x.........x..
 
 
-
-
         public async Task<EmployeeIdentificationProof> CreateEmployeeIdentificationDetail(EmployeeIdentificationProof employeeIdentificationProof)
         {
             employeeIdentificationProof.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(employeeIdentificationProof.EmployeeIdentificationNo);
