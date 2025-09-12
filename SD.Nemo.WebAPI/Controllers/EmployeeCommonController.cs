@@ -327,6 +327,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
         [AllowAnonymous]
         [HttpPost("BulkInsertNominees")]
         public async Task<IActionResult> BulkInsertNominees([FromBody] List<EmployeeNomineeBulkDto> nomineeBulkDtos)

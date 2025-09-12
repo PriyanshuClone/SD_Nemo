@@ -100,12 +100,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpGet("GetEmployeeContactDetails")]
-        public IActionResult GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        [HttpGet("GetEmployeeContactDetailsReport")]
+        public async  Task<IActionResult> GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
        {
             try
             {
-                var result = _Report_BL.EmployeeContactdetailReport(companyId, branchId, departmentId, designationId, status);
+                var result = await _Report_BL.EmployeeContactDetailReportAsync(companyId, branchId, departmentId, designationId, status);
 
                 if (result == null || !result.Any())
                     return NotFound("No employee contact details found for the given filters.");
@@ -122,14 +122,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("EmployeeEducationDetailReport")]
-        public IActionResult EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        public async Task<IActionResult> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
             try
             {
-                var result = _Report_BL.EmployeeEducationDetailReport( companyId, branchId, departmentId, designationId, status);
+                var result = await _Report_BL.EmployeeEducationDetailReportAsync( companyId, branchId, departmentId, designationId, status);
 
                 if (result == null || !result.Any())
-                    return NotFound("No employee contact details found for the given filters.");
+                    return NotFound("No employee education details found for the given filters.");
 
                 return Ok(result);
             }
@@ -141,14 +141,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("EmployeenomineeDetailReport")]
-        public IActionResult EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        public  async Task<IActionResult> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
             try
             {
-                var result = _Report_BL.EmployeenomineeDetailReport(companyId, branchId, departmentId, designationId, status);
+                var result = await _Report_BL.EmployeeNomineeDetailReportAsync(companyId, branchId, departmentId, designationId, status);
 
                 if (result == null || !result.Any())
-                    return NotFound("No employee contact details found for the given filters.");
+                    return NotFound("No employee nominee details found for the given filters.");
 
                 return Ok(result);
             }
@@ -158,19 +158,24 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
         }
-
 
 
         [AllowAnonymous]
         [HttpGet("EmployeeFamilyDetailReport")]
-        public IActionResult EmployeeFamilyDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        public async Task<IActionResult> EmployeeFamilyDetailReport(
+            Guid? companyId = null,
+            Guid? branchId = null,
+            Guid? departmentId = null,
+            Guid? designationId = null,
+            int? status = null)
         {
             try
             {
-                var result = _Report_BL.EmployeeFamilyContactReport(companyId, branchId, departmentId, designationId, status);
+                var result = await _Report_BL.EmployeeFamilyContactReportAsync(
+                    companyId, branchId, departmentId, designationId, status);
 
                 if (result == null || !result.Any())
-                    return NotFound("No employee contact details found for the given filters.");
+                    return NotFound("No employee family details found for the given filters.");
 
                 return Ok(result);
             }
@@ -178,8 +183,8 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
-
         }
+
 
         //
 

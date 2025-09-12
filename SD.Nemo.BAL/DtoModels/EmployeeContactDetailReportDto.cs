@@ -32,7 +32,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PrimaryMobileNo { get; set; }
         public string SecondaryMobileNo { get; set; } = null!;
         public string? WorkPhoneNo { get; set; }
-        public int ExtensionNo { get; set; }
+        public string? ExtensionNo { get; set; }
         public Guid EmployeeId { get; set; }
         public int Status { get; set; }
         public string? EmployeeCode { get; set; }

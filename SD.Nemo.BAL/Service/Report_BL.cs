@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -130,31 +131,36 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public List<EmployeeContactDetailReportsDto> EmployeeContactdetailReport(Guid ? companyId = null,Guid? branchId = null,Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        public async Task<List<EmployeeContactDetailReportsDto>> EmployeeContactDetailReportAsync(
+              Guid? companyId = null,
+              Guid? branchId = null,
+              Guid? departmentId = null,
+              Guid? designationId = null,
+               int? status = null)
         {
-            var employeesFromDb = _Report_DL.EmployeeContactdetailReport( companyId, branchId, departmentId, designationId, status);
+            var employeesQuery = _Report_DL.EmployeeContactdetailReport(
+                companyId, branchId, departmentId, designationId, status);
 
-            var employeeContactDetailReportDtos = employeesFromDb.Select(e => new EmployeeContactDetailReportsDto
-            {
-                Id = e.EmployeeContactDetailsId,
-                WorkEmailId = e.Email,
-                PersonalEmailId = e.PersonalEmailId,
-                PrimaryMobileNo = e.PrimaryMobileNo,
-                SecondaryMobileNo = e.SecondaryMobileNo,
-                WorkPhoneNo = e.WorkPhoneNo,
-                ExtensionNo = string.IsNullOrEmpty(e.ExtensionNo) ? 0 : Convert.ToInt32(e.ExtensionNo),
-                EmployeeId = e.EmployeeId,
-                Status = e.Status,
-                EmployeeCode = e.EmployeeBasicDetail?.EmployeeCode,
-                EmployeeFirstName = e.EmployeeBasicDetail?.EmployeeFirstName,
-                EmployeeLastName = e.EmployeeBasicDetail?.EmployeeLastName
-            }).ToList();
+            var employeeContactDetailReportDtos = await employeesQuery
+                .Select(e => new EmployeeContactDetailReportsDto
+                {
+                    Id = e.EmployeeContactDetailsId,
+                    WorkEmailId = e.Email,
+                    PersonalEmailId = e.PersonalEmailId,
+                    PrimaryMobileNo = e.PrimaryMobileNo,
+                    SecondaryMobileNo = e.SecondaryMobileNo,
+                    WorkPhoneNo = e.WorkPhoneNo,
+                    ExtensionNo = e.ExtensionNo,
+                    EmployeeId = e.EmployeeId,
+                    Status = e.Status,
+                    EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName
+                })
+                .ToListAsync(); 
 
             return employeeContactDetailReportDtos;
         }
-
-
-
 
 
         //public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
@@ -175,41 +181,36 @@ namespace SD.Nemo.BAL.Service
 
 
 
-      public List<EmployeeEducationDetailReportsDto> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
-
+       public async Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null,Guid? branchId = null, Guid? departmentId = null,
+        Guid? designationId = null,
+        int? status = null)
         {
-            var educationFromDb = _Report_DL.EmployeeEducationDetailReport(
-                 companyId, branchId, departmentId, designationId, status
-            );
+            var educationQuery = _Report_DL.EmployeeEducationDetailReport(
+                companyId, branchId, departmentId, designationId, status);
 
-            var educationDetailReportDtos = educationFromDb.Select(e => new EmployeeEducationDetailReportsDto
-            {
-                Id = e.EmployeeEducationDetailsId,  
-                EmployeeQualification = e.EmployeeQualification,
-                EmployeeYearOfPassing = e.EmployeeYearOfPassing,
-                EmployeeBoardOrUniversity = e.EmployeeBoardOrUniversity,
-                EmployeePercentageSecured = e.EmployeePercentageSecured,
-                EmployeeCgpasecured = e.EmployeeCgpasecured,
-                EmployeeCertificateImage = e.EmployeeCertificateImage,
-                EmployeeMarksheetImage = e.EmployeeMarksheetImage,
+            var educationDetailReportDtos = await educationQuery
+                .Select(e => new EmployeeEducationDetailReportsDto
+                {
+                    Id = e.EmployeeEducationDetailsId,
+                    EmployeeQualification = e.EmployeeQualification,
+                    EmployeeYearOfPassing = e.EmployeeYearOfPassing,
+                    EmployeeBoardOrUniversity = e.EmployeeBoardOrUniversity,
+                    EmployeePercentageSecured = e.EmployeePercentageSecured,
+                    EmployeeCgpasecured = e.EmployeeCgpasecured,
+                    EmployeeCertificateImage = e.EmployeeCertificateImage,
+                    EmployeeMarksheetImage = e.EmployeeMarksheetImage,
 
-                EmployeeId = e.EmployeeId,
-                EmployeeCode = e.EmployeeBasicDetail?.EmployeeCode,
-                EmployeeFirstName = e.EmployeeBasicDetail?.EmployeeFirstName,
-                EmployeeLastName = e.EmployeeBasicDetail?.EmployeeLastName,
+                    EmployeeId = e.EmployeeId,
+                    EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
 
-                Status = e.Status
-            }).ToList();
+                    Status = e.Status
+                })
+                .ToListAsync(); 
 
             return educationDetailReportDtos;
         }
-
-
-
-
-
-
-
 
         //public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
         //{
@@ -218,27 +219,56 @@ namespace SD.Nemo.BAL.Service
         //    return employeeNomineeReportDtos;
         //}
 
-        public List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        //public List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
 
+        //{
+        //    var nomineeFromDb = _Report_DL.EmployeeNomineeDetailReport(
+        //         companyId, branchId, departmentId, designationId, status
+        //    );
+
+        //    var nomineeReportDtos = nomineeFromDb.Select(n => new EmployeeNomineeReportsDto
+        //    {
+        //        EmployeeNomineeId = n.EmployeeNomineeId,
+        //        NomineePercentOfShare = n.NomineePercentOfShare,
+        //        EmployeeFamilyId = n.EmployeeFamilyId,
+        //        EmployeeNomineeTypeId = n.EmployeeNomineeTypeId,
+        //        EmployeeId = n.EmployeeId,
+        //        EmployeeCode = n.EmployeeBasicDetail?.EmployeeCode,
+        //        EmployeeFirstName = n.EmployeeBasicDetail?.EmployeeFirstName,
+        //        EmployeeLastName = n.EmployeeBasicDetail?.EmployeeLastName
+        //    }).ToListAsync();
+
+        //    return nomineeReportDtos;
+        //}
+
+        public async Task<List<EmployeeNomineeReportsDto>> EmployeeNomineeDetailReportAsync( Guid? companyId = null,Guid? branchId = null,Guid? departmentId = null,Guid? designationId = null,
+         int? status = null)
         {
-            var nomineeFromDb = _Report_DL.EmployeeNomnieDetailReport(
-                 companyId, branchId, departmentId, designationId, status
-            );
+            var nomineeQuery = _Report_DL.EmployeeNomineeDetailReport(companyId, branchId, departmentId, designationId, status);
 
-            var nomineeReportDtos = nomineeFromDb.Select(n => new EmployeeNomineeReportsDto
-            {
-                EmployeeNomineeId = n.EmployeeNomineeId,
-                NomineePercentOfShare = n.NomineePercentOfShare,
-                EmployeeFamilyId = n.EmployeeFamilyId,
-                EmployeeNomineeTypeId = n.EmployeeNomineeTypeId,
-                EmployeeId = n.EmployeeId,
-                EmployeeCode = n.EmployeeBasicDetail?.EmployeeCode,
-                EmployeeFirstName = n.EmployeeBasicDetail?.EmployeeFirstName,
-                EmployeeLastName = n.EmployeeBasicDetail?.EmployeeLastName
-            }).ToList();
+            var nomineeReportDtos = await nomineeQuery
+                .Select(n => new EmployeeNomineeReportsDto
+                {
+                    EmployeeNomineeId = n.EmployeeNomineeId,
+                    NomineePercentOfShare = n.NomineePercentOfShare,
+                    EmployeeFamilyId = n.EmployeeFamilyId,
+                    EmployeeNomineeTypeId = n.EmployeeNomineeTypeId,
+                    NomineeType = n.EmployeeNomineeType.NomineeType,
+                    EmployeeId = n.EmployeeId,
+                    EmployeeCode = n.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = n.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeLastName = n.EmployeeBasicDetail.EmployeeLastName,
+                    MemberName = n.EmployeeFamilyDetail.MemberName,
+                    MemberRelation = n.EmployeeFamilyDetail.MemberRelation,
+                    MemberDob = n.EmployeeFamilyDetail.MemberDob
+
+                })
+                .ToListAsync();
 
             return nomineeReportDtos;
         }
+
+
 
 
         //public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
@@ -249,36 +279,74 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-       public List<EmployeeFamilyContactDetailReportsDto> EmployeeFamilyContactReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        //   public List<EmployeeFamilyContactDetailReportsDto> EmployeeFamilyContactReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
 
+        //    {
+        //        var familyFromDb = _Report_DL.EmployeeFamilyDetailReport(companyId, branchId, departmentId, designationId, status);
+
+        //        var familyReportDtos = familyFromDb.Select(f => new EmployeeFamilyContactDetailReportsDto
+        //        {
+        //            EmployeeFamilyId = f.EmployeeFamilyId,
+        //            MemberName = f.MemberName,
+        //            MemberRelation = f.MemberRelation,
+        //            EmployeeId = f.EmployeeId,
+        //            EmployeeCode = f.EmployeeBasicDetail?.EmployeeCode,
+        //            EmployeeFirstName = f.EmployeeBasicDetail?.EmployeeFirstName,
+        //            EmployeeLastName = f.EmployeeBasicDetail?.EmployeeLastName,
+        //            Status = f.Status,
+
+        //            EmployeeContactDetailsFamilyDtos = f.EmployeeContactDetailsFamilies?.Select(c => new EmployeeContactDetailsFamilyDto
+        //            {
+
+        //               Id = c.Id,
+        //                PersonalEmailId = c.PersonalEmailId,
+        //                PrimaryMobileNo = c.PrimaryMobileNo,
+        //                SecondaryMobileNo = c.SecondaryMobileNo,
+        //                 WorkPhoneNo = c.WorkPhoneNo,
+        //                 EmergencyContactNumber = c.EmergencyContactNumber,
+        //                  Remark = c.Remark,
+        //}).ToList() ?? new List<EmployeeContactDetailsFamilyDto>()
+        //        }).ToList();
+
+        //        return familyReportDtos;
+        //    }
+
+
+        public async Task<List<EmployeeFamilyContactDetailReportsDto>> EmployeeFamilyContactReportAsync(
+    Guid? companyId = null,
+    Guid? branchId = null,
+    Guid? departmentId = null,
+    Guid? designationId = null,
+    int? status = null)
         {
-            var familyFromDb = _Report_DL.EmployeeFamilyDetailReport(companyId, branchId, departmentId, designationId, status);
+            var query = _Report_DL.EmployeeFamilyDetailReport(companyId, branchId, departmentId, designationId, status);
 
-            var familyReportDtos = familyFromDb.Select(f => new EmployeeFamilyContactDetailReportsDto
-            {
-                EmployeeFamilyId = f.EmployeeFamilyId,
-                MemberName = f.MemberName,
-                MemberRelation = f.MemberRelation,
-                EmployeeId = f.EmployeeId,
-                EmployeeCode = f.EmployeeBasicDetail?.EmployeeCode,
-                EmployeeFirstName = f.EmployeeBasicDetail?.EmployeeFirstName,
-                EmployeeLastName = f.EmployeeBasicDetail?.EmployeeLastName,
-                Status = f.Status,
-
-                EmployeeContactDetailsFamilyDtos = f.EmployeeContactDetailsFamilies?.Select(c => new EmployeeContactDetailsFamilyDto
+            var result = await query
+                .Select(f => new EmployeeFamilyContactDetailReportsDto
                 {
+                    EmployeeFamilyId = f.EmployeeFamilyId,
+                    MemberName = f.MemberName,
+                    MemberRelation = f.MemberRelation,
+                    EmployeeId = f.EmployeeId,
+                    EmployeeCode = f.EmployeeBasicDetail.EmployeeCode,
+                    EmployeeFirstName = f.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeLastName = f.EmployeeBasicDetail.EmployeeLastName,
+                    Status = f.Status,
+                    EmployeeContactDetailsFamilyDtos = f.EmployeeContactDetailsFamilies
+                        .Select(c => new EmployeeContactDetailsFamilyDto
+                        {
+                            Id = c.Id,
+                            PersonalEmailId = c.PersonalEmailId,
+                            PrimaryMobileNo = c.PrimaryMobileNo,
+                            SecondaryMobileNo = c.SecondaryMobileNo,
+                            WorkPhoneNo = c.WorkPhoneNo,
+                            EmergencyContactNumber = c.EmergencyContactNumber,
+                            Remark = c.Remark
+                        }).ToList()
+                })
+                .ToListAsync();
 
-                   Id = c.Id,
-                    PersonalEmailId = c.PersonalEmailId,
-                    PrimaryMobileNo = c.PrimaryMobileNo,
-                    SecondaryMobileNo = c.SecondaryMobileNo,
-                     WorkPhoneNo = c.WorkPhoneNo,
-                     EmergencyContactNumber = c.EmergencyContactNumber,
-                      Remark = c.Remark,
-    }).ToList() ?? new List<EmployeeContactDetailsFamilyDto>()
-            }).ToList();
-
-            return familyReportDtos;
+            return result;
         }
 
 
