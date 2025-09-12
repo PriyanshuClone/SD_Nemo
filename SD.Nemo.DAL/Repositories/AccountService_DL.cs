@@ -511,8 +511,6 @@ VALUES
         }
 
 
-
-
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
         {
             var result = await _SD_NemoDbContext.AddAsync(employeeContactDetail);

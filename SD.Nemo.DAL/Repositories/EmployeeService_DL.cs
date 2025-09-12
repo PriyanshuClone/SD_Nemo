@@ -512,6 +512,7 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeContactDetail;
         }
 
+
         public List<EmployeeContactDetail> EmployeeContactDetailList()
         {
             var result = _SD_NemoDbContext;

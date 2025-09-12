@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -206,6 +207,19 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
             return StatusCode(200);
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("BulkRegisterEmployeesWithContact")]
+        public async Task<IActionResult> BulkRegisterEmployeesWithContact([FromBody] List<EmployeeRegistrationWithContactRequestDto> employees)
+        {
+            if (employees == null || !employees.Any())
+                return BadRequest("At least one employee registration is required.");
+
+            var result = await _accountService_BL.BulkEmployeeRegisterWithContactID(employees);
+            return Ok(result);
         }
 
 
