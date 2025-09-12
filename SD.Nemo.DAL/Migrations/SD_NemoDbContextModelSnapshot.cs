@@ -9156,6 +9156,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("ShiftAllocationID");
 
                     b.HasIndex("EmployeeId");

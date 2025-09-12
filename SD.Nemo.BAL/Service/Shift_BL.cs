@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -196,22 +197,125 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //public async Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto shiftDto)
+        //{
+        //    ShiftChangeAndSwap shift = _mapper.Map<ShiftChangeAndSwap>(shiftDto);
+
+        //    var result = await _Shift_DL.ShiftChangeUpdate(shift);
+        //    ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+        //    if (result != null)
+        //    {
+        //        shiftResponseDto.IsSuccessfulBonusRule = true;
+        //    }
+        //    else
+        //    {
+        //        shiftResponseDto.Errors = new List<string>();
+        //    }
+        //    return shiftResponseDto;
+        //}
+
+
         public async Task<ShiftResponseDto> ShiftChangeUpdate(ShiftChangeAndSwapDto shiftDto)
         {
             ShiftChangeAndSwap shift = _mapper.Map<ShiftChangeAndSwap>(shiftDto);
-
             var result = await _Shift_DL.ShiftChangeUpdate(shift);
+
             ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
-            if (result != null)
+
+            if (result != null && shiftDto.Requeststatus == "Approved")
             {
-                shiftResponseDto.IsSuccessfulBonusRule = true;
+                try
+                {
+                    // STEP 1: Get previous allocations first
+                    ShiftAllocation lastRequestAllocation = null;
+                    ShiftAllocation lastReplacedAllocation = null;
+
+                    if (shiftDto.RequestEmployeeID.HasValue)
+                        lastRequestAllocation = await _Shift_DL.GetLastShiftAllocationByEmployeeId(shiftDto.RequestEmployeeID.Value);
+
+                    if (shiftDto.ReplacedEmployeeID.HasValue)
+                        lastReplacedAllocation = await _Shift_DL.GetLastShiftAllocationByEmployeeId(shiftDto.ReplacedEmployeeID.Value);
+
+                    // STEP 2: Build new allocations
+                    var allocationsToInsert = new List<ShiftAllocation>();
+
+                    if (shiftDto.RequestEmployeeID.HasValue)
+                    {
+                        allocationsToInsert.Add(new ShiftAllocation
+                        {
+                            ShiftAllocationID = Guid.NewGuid(),
+                            EmployeeId = shiftDto.RequestEmployeeID.Value,
+                            ShiftID = shiftDto.RequestShiftID,
+                            EffectiveDate = shiftDto.RequestDate ?? DateTime.Now,
+                            Status = 1
+                        });
+                    }
+
+                    if (shiftDto.ReplacedEmployeeID.HasValue)
+                    {
+                        allocationsToInsert.Add(new ShiftAllocation
+                        {
+                            ShiftAllocationID = Guid.NewGuid(),
+                            EmployeeId = shiftDto.ReplacedEmployeeID.Value,
+                            ShiftID = shiftDto.CurrentShiftID,
+                            EffectiveDate = shiftDto.RequestDate ?? DateTime.Now,
+                            Status = 1
+                        });
+                    }
+
+                    // STEP 3: If ToDate exists → restore previous allocations
+                    if (shiftDto.ToDate.HasValue)
+                    {
+                        var nextEffectiveDate = shiftDto.ToDate.Value.AddDays(1);
+
+                        if (lastRequestAllocation != null)
+                        {
+                            allocationsToInsert.Add(new ShiftAllocation
+                            {
+                                ShiftAllocationID = Guid.NewGuid(),
+                                EmployeeId = lastRequestAllocation.EmployeeId,
+                                ShiftID = lastRequestAllocation.ShiftID,
+                                EffectiveDate = nextEffectiveDate,
+                                Status = 1
+                            });
+                        }
+
+                        if (lastReplacedAllocation != null)
+                        {
+                            allocationsToInsert.Add(new ShiftAllocation
+                            {
+                                ShiftAllocationID = Guid.NewGuid(),
+                                EmployeeId = lastReplacedAllocation.EmployeeId,
+                                ShiftID = lastReplacedAllocation.ShiftID,
+                                EffectiveDate = nextEffectiveDate,
+                                Status = 1
+                            });
+                        }
+                    }
+
+                    // STEP 4: Save all allocations in one transaction
+                    if (allocationsToInsert.Any())
+                        await _Shift_DL.InsertShiftAllocationsWithTransactionAsync(allocationsToInsert);
+
+                    shiftResponseDto.IsSuccessfulBonusRule = true;
+                }
+                catch (Exception ex)
+                {
+                    shiftResponseDto.Errors = new List<string> { ex.Message };
+                }
             }
             else
             {
-                shiftResponseDto.Errors = new List<string>();
+                shiftResponseDto.Errors = new List<string> { "Shift change not approved or update failed." };
             }
+
             return shiftResponseDto;
         }
+
+
+
+
+
 
         public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)
         {

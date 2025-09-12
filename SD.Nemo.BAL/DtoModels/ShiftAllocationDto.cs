@@ -16,9 +16,11 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime EffectiveDate { get; set; }
 
         public Guid? EmployeeId { get; set; }
-       
+
 
         public Guid? ShiftID { get; set; }
-       
+        public int Status { get; set; }
+
+
     }
 }
