@@ -79,6 +79,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public List<AddressDTo>? AddressDTos { get; set; }
 
+        public List<EmployeeEducationDetailDto>? employeeEducationDetailDtos { get; set; }
+
     }
 
 
