@@ -18,6 +18,7 @@ namespace SD.Nemo.DAL.Models
 
         public DateTime? ApprovelDate { get; set; }
         public DateTime? RequestDate { get; set; }
+        public DateTime? ToDate { get; set; }
 
 
         public Guid? RequestEmployeeID { get; set; }
