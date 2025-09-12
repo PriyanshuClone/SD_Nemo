@@ -45,7 +45,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<ShiftChangeAndSwap> ShiftChangeUpdate(ShiftChangeAndSwap shift);
-
+        Task<ShiftAllocation> GetLastShiftAllocationByEmployeeId(Guid employeeId);
+        Task InsertShiftAllocation(ShiftAllocation allocation);
+        Task InsertShiftAllocationsWithTransactionAsync(List<ShiftAllocation> allocations);
         Task<bool> DeleteShiftChange(Guid ShiftChangeID);
 
 

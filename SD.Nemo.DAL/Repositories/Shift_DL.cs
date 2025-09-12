@@ -471,6 +471,39 @@ namespace SD.Nemo.DAL.Repositories
             return shiftChangeAndSwap;
         }
 
+
+        public async Task<ShiftAllocation> GetLastShiftAllocationByEmployeeId(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.ShiftAllocations
+                .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate <= DateTime.Today)
+                .OrderByDescending(sa => sa.EffectiveDate)
+                .FirstOrDefaultAsync();
+        }
+
+        // Insert allocation
+        public async Task InsertShiftAllocation(ShiftAllocation allocation)
+        {
+            _SD_NemoDbContext.ShiftAllocations.Add(allocation);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        public async Task InsertShiftAllocationsWithTransactionAsync(List<ShiftAllocation> allocations)
+        {
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            try
+            {
+                _SD_NemoDbContext.ShiftAllocations.AddRange(allocations);
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
         public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)
         {
             var shift = await _SD_NemoDbContext.ShiftChangeAndSwaps.FirstOrDefaultAsync(x => x.ShiftChangeAndSwapId == ShiftChangeID);
