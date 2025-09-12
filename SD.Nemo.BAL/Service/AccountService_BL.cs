@@ -499,6 +499,41 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task<List<RegistrationResponseDto>> BulkEmployeeRegisterWithContactID(List<EmployeeRegistrationWithContactRequestDto> usersForEmployeeRegistrationWithContactRequestDto)
+        {
+            var responses = new List<RegistrationResponseDto>();
+
+            foreach (var userDto in usersForEmployeeRegistrationWithContactRequestDto)
+            {
+                try
+                {
+                    var employee = _mapper.Map<Employee>(userDto);
+                    var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userDto);
+
+                    var result = await _accountService_DL.EmployeerRegister(employee, userDto.Password);
+
+                    employeeContactDetail.Email = employee.Email;
+                    var contactResult = await _accountService_DL.CreateEmployeeContact(employeeContactDetail);
+
+                    responses.Add(new RegistrationResponseDto
+                    {
+                        IsSuccessfulRegistration = result.Succeeded,
+                        Errors = result.Succeeded ? null : result.Errors.Select(e => e.Description)
+                    });
+                }
+                catch (Exception ex)
+                {
+                    responses.Add(new RegistrationResponseDto
+                    {
+                        IsSuccessfulRegistration = false,
+                        Errors = new List<string> { ex.Message }
+                    });
+                }
+            }
+
+            return responses;
+        }
+
 
         public async Task<Employee> GetOrAddUserAsync(string FirstName,  string LastName , string email)
         {
