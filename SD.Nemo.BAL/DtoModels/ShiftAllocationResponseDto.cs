@@ -20,6 +20,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public Guid? ShiftID { get; set; }
         public Shift Shift { get; set; }
+        public int Status { get; set; }
+
 
     }
 }

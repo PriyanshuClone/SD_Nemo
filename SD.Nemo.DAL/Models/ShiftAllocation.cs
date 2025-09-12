@@ -25,6 +25,7 @@ namespace SD.Nemo.DAL.Models
         public Guid? ShiftID { get; set; }
         [ForeignKey(nameof(ShiftID))]
         public Shift Shift { get; set; }
+        public int Status { get; set; }
 
     }
 }
