@@ -30,16 +30,35 @@ namespace SD.Nemo.BAL.IService
         Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId);
 
         //List<SalaryReportFieldDto> SalaryReportList();
-        List<EmployeeContactDetailReportsDto> EmployeeContactdetailReport(Guid ? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
         //List<EmployeeContactDetailReportDto> EmployeeContactdetailReport();
         //List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport();
+        Task<List<EmployeeContactDetailReportsDto>> EmployeeContactDetailReportAsync(
+              Guid? companyId = null,
+              Guid? branchId = null,
+              Guid? departmentId = null,
+              Guid? designationId = null,
+               int? status = null);
+        Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null,
+            Guid? designationId = null,
+            int? status = null);
 
-        List<EmployeeEducationDetailReportsDto> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+      Task<List<EmployeeNomineeReportsDto>> EmployeeNomineeDetailReportAsync(
+    Guid? companyId = null,
+    Guid? branchId = null,
+    Guid? departmentId = null,
+    Guid? designationId = null,
+    int? status = null);
         //List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport();
-        List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+        //List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
         //List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
-        List<EmployeeFamilyContactDetailReportsDto> EmployeeFamilyContactReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
+        //List<EmployeeFamilyContactDetailReportsDto> EmployeeFamilyContactReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
 
+        Task<List<EmployeeFamilyContactDetailReportsDto>> EmployeeFamilyContactReportAsync(
+    Guid? companyId = null,
+    Guid? branchId = null,
+    Guid? departmentId = null,
+    Guid? designationId = null,
+    int? status = null);
         Task<List<SalaryReportFieldDto>> EpfReport(string? EstablishmentID, string AttendanceMonth);
         Task<List<Employeeform11DetailsDto>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
         Task<Form3AReportDto> GetForm3AReportsdetailasync(Guid EmployeeId);
