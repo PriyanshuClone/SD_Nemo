@@ -478,11 +478,12 @@ namespace SD.Nemo.DAL.Repositories
 
             return await _SD_NemoDbContext.ShiftAllocations
                 .AsNoTracking()
-                .Include(sa => sa.Shift) // eager load shift details
-                .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate <= today)
-                .OrderByDescending(sa => sa.EffectiveDate) // nearest past date
+                .Include(sa => sa.Shift)
+                .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate.Date <= today)
+                .OrderByDescending(sa => sa.EffectiveDate)
                 .FirstOrDefaultAsync();
         }
+
 
 
         // Insert allocation
