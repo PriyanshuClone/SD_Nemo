@@ -2903,46 +2903,50 @@ namespace SD.Nemo.DAL.Repositories
                                 _context.EmployeeFamilyDetails.Add(bankEntity);
                             }
                         }
+                        await _context.SaveChangesAsync();
                     }
                 }
 
-                ////nomineedetail
-                //if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineedetailJson))
-                //{
-                //    var nomineeDto = JsonSerializer.Deserialize<EmployeeNomineesDto>(nomineedetailJson.GetRawText());
-                //    if (nomineeDto != null)
-                //    {
-                //        var existingNominee = await _context.EmployeeNominees
-                //            .FirstOrDefaultAsync(n => n.EmployeeNomineeId == nomineeDto.EmployeeNomineeId);
 
-                //        if (existingNominee != null)
-                //        {
-                //            existingNominee.EmployeeId = nomineeDto.EmployeeId;
-                //            existingNominee.EmployeeFamilyId = nomineeDto.EmployeeFamilyId;
-                //            existingNominee.EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId;
-                //            existingNominee.NomineePercentOfShare = nomineeDto.NomineePercentOfShare;
-                //            existingNominee.ModifiedDate = DateTime.Now;
-                //            existingNominee.ModifiedBy = approvedBy;
-                //        }
-                //        else
-                //        {
-                //            var nomineeEntity = new EmployeeNominee
-                //            {
-                //                EmployeeNomineeId = nomineeDto.EmployeeNomineeId != Guid.Empty
-                //                                        ? nomineeDto.EmployeeNomineeId
-                //                                        : Guid.NewGuid(),
-                //                EmployeeId = nomineeDto.EmployeeId,
-                //                EmployeeFamilyId = nomineeDto.EmployeeFamilyId,
-                //                EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId,
-                //                NomineePercentOfShare = nomineeDto.NomineePercentOfShare,
-                //                CreatedDate = DateTime.Now,
-                //                CreatedBy = approvedBy
-                //            };
+                //nomineedetail
+                if (doc.RootElement.TryGetProperty("Nomineedetail", out var nomineedetailJson))
+                {
+                    var nomineeDto = JsonSerializer.Deserialize<EmployeeNomineesDto>(nomineedetailJson.GetRawText());
+                    if (nomineeDto != null)
+                    {
+                        var existingNominee = await _context.EmployeeNominees
+                            .FirstOrDefaultAsync(n => n.EmployeeNomineeId == nomineeDto.EmployeeNomineeId);
 
-                //            _context.EmployeeNominees.Add(nomineeEntity);
-                //        }
-                //    }
-                //}
+                        if (existingNominee != null)
+                        {
+                            existingNominee.EmployeeId = nomineeDto.EmployeeId;
+                            existingNominee.EmployeeFamilyId = nomineeDto.EmployeeFamilyId;
+                            existingNominee.EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId;
+                            existingNominee.NomineePercentOfShare = nomineeDto.NomineePercentOfShare;
+                            existingNominee.ModifiedDate = DateTime.Now;
+                            existingNominee.ModifiedBy = approvedBy;
+                        }
+                        else
+                        {
+                            var nomineeEntity = new EmployeeNominee
+                            {
+                                EmployeeNomineeId = nomineeDto.EmployeeNomineeId != Guid.Empty
+                                                        ? nomineeDto.EmployeeNomineeId
+                                                        : Guid.NewGuid(),
+                                EmployeeId = nomineeDto.EmployeeId,
+                                EmployeeFamilyId = nomineeDto.EmployeeFamilyId,
+                                EmployeeNomineeTypeId = nomineeDto.EmployeeNomineeTypeId,
+                                NomineePercentOfShare = nomineeDto.NomineePercentOfShare,
+                                CreatedDate = DateTime.Now,
+                                CreatedBy = approvedBy
+                            };
+
+                            _context.EmployeeNominees.Add(nomineeEntity);
+                        }
+                    }
+                }
+
+
 
                 //pfpreviousdetails
 
@@ -2983,57 +2987,12 @@ namespace SD.Nemo.DAL.Repositories
                             };
                             _context.PfPreviousEmployeeDetails.Add(bankEntity);
                         }
+
                     }
                 }
 
                 //employeefamilycontact
 
-                //if (doc.RootElement.TryGetProperty("contactfamilydto", out var contactfamilydtoJson))
-                //{
-                //    var familyContacts = JsonSerializer.Deserialize<List<EmployeeContactDetaalFamilyDto>>(contactfamilydtoJson.GetRawText());
-
-                //    if (familyContacts != null && familyContacts.Any())
-                //    {
-                //        foreach (var pfDto in familyContacts)
-                //        {
-                //            var existingBank = await _context.EmployeeFamilyContactDetails
-                //                .FirstOrDefaultAsync(b => b.Id == pfDto.Id);
-
-                //            if (existingBank != null)
-                //            {
-                //                existingBank.WorkEmailId = pfDto.WorkEmailId;
-                //                existingBank.PersonalEmailId = pfDto.PersonalEmailId;
-                //                existingBank.PrimaryMobileNo = pfDto.PrimaryMobileNo;
-                //                existingBank.SecondaryMobileNo = pfDto.SecondaryMobileNo;
-                //                existingBank.WorkPhoneNo = pfDto.WorkPhoneNo;
-                //                existingBank.EmergencyContactNumber = pfDto.EmergencyContactNumber;
-                //                existingBank.Remark = pfDto.Remark;
-                //                existingBank.Status = pfDto.Status;
-                //                existingBank.ModifiedDate = DateTime.Now;
-                //                existingBank.ModifiedBy = approvedBy;
-                //            }
-                //            else
-                //            {
-                //                var bankEntity = new EmployeeContactDetailsFamily
-                //                {
-                //                    Id = pfDto.Id != Guid.Empty ? pfDto.Id : Guid.NewGuid(),
-                //                    EmployeeFamilyId = pfDto.EmployeeFamilyId,
-                //                    WorkEmailId = pfDto.WorkEmailId,
-                //                    PersonalEmailId = pfDto.PersonalEmailId,
-                //                    PrimaryMobileNo = pfDto.PrimaryMobileNo,
-                //                    SecondaryMobileNo = pfDto.SecondaryMobileNo,
-                //                    WorkPhoneNo = pfDto.WorkPhoneNo,
-                //                    EmergencyContactNumber = pfDto.EmergencyContactNumber,
-                //                    Remark = pfDto.Remark,
-                //                    Status = pfDto.Status,
-                //                    CreatedDate = DateTime.Now,
-                //                    CreatedBy = approvedBy
-                //                };
-                //                _context.EmployeeFamilyContactDetails.Add(bankEntity);
-                //            }
-                //        }
-                //    }
-                //}
 
                 temp.Status = "Approved";
                 temp.ApprovedBy = approvedBy;
