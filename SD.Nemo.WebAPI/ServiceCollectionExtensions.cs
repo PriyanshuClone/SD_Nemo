@@ -1,7 +1,9 @@
 ﻿using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using SD.Nemo.BAL.Utilities;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Repositories;
+using IJwtUtils = SD.Nemo.BAL.Utilities.IJwtUtils;
 
 namespace SD.Nemo.WebAPI
 {
@@ -57,6 +59,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IShift_BL, Shift_BL>();
             services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
             services.AddScoped<IOtpService_BL, OtpService_BL>();
+            services.AddScoped<IJwtUtils, JwtUtils_old>();
             return services;
         }
 
