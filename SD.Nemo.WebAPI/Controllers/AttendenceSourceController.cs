@@ -980,23 +980,20 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
         [AllowAnonymous]
         [HttpPost("RegisterByHrBulk")]
         public async Task<IActionResult> RegisterByHrBulk([FromBody] List<HrRegisterEmployeeDto> models)
         {
             var result = await _attendenceSource_BL.RegisterByHrBulk(models);
+
+            if (result == null || !result.Any())
+            {
+                return BadRequest(new { message = "No employees were registered", data = result });
+            }
+
             return Ok(new { message = "Employee registered successfully by HR", data = result });
         }
 
-
-        //[AllowAnonymous]
-        //[HttpGet("GetRegisteredEmployees")]
-        //public async Task<IActionResult> GetEmployees()
-        //{
-        //    var employees = await _attendenceSource_BL.GetEmployeesAsync();
-        //    return Ok(employees);
-        //}
 
 
         [AllowAnonymous]
