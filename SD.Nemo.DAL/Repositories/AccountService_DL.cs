@@ -510,18 +510,17 @@ VALUES
             }
         }
 
-        //public async Task InsertOnboardingStatusAsync(string email)
-        //{
-        //    var onboardingStatus = new OnboardingStatus
-        //    {
-        //        Email = email,
-        //        Status = "Pending",
-        //        CreatedDate = DateTime.UtcNow
-        //    };
+        public async Task InsertOnboardingStatusAsync(string email)
+        {
+            var onboardingStatus = new OnBoardstatus
+            {
+                Email = email,
+                Status = "Pending",
+            };
 
-        //    await _SD_NemoDbContext.OnboardingStatuses.AddAsync(onboardingStatus);
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //}
+            await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
