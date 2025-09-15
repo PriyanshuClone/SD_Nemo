@@ -1537,6 +1537,13 @@ namespace SD.Nemo.BAL.Service
             await _attendence.ApproveEmployeeDataAsync(employeeId, approvedBy);
         }
 
+   
+
+
+        public async Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string? approvedBy)
+        {
+            await _attendence.ApproveEmployeeFamilyContacts(employeeFamilyId, approvedBy);
+        }
 
 
 
@@ -1544,6 +1551,9 @@ namespace SD.Nemo.BAL.Service
         {
              await _attendence.ApproveEmployeeDataAsync (request, approvedBy);
         }
+
+
+
 
 
 

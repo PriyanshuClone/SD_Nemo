@@ -1323,6 +1323,27 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+   
+
+        [AllowAnonymous]
+        [HttpPost("ApproveFamilyContacts")]
+        public async Task<IActionResult> ApproveFamilyContacts([FromQuery] Guid employeeFamilyId, string? approvedBy = null)
+        {
+            if (employeeFamilyId == Guid.Empty)
+                return BadRequest("EmployeeFamilyId is required");
+
+            try
+            {
+                await _attendenceSource_BL.ApproveEmployeeFamilyContacts(employeeFamilyId, approvedBy);
+                return Ok(new { Message = "Employee family contacts approved successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
+            }
+        }
+
+
         [AllowAnonymous]
         [HttpPost("ApproveEmployeepersonalData")]
         public async Task<IActionResult> ApproveEmployeepersonalData([FromBody] ApproveEmployeeRequestDto request)

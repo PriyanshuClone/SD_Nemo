@@ -2853,8 +2853,10 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
      
-                 //family
-                if (doc.RootElement.TryGetProperty("familydetail", out var familyDetailJson))
+               
+
+
+                if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
                 {
                     List<EmployeeFamilyDetailsDto> familyList = new();
 
@@ -2873,36 +2875,39 @@ namespace SD.Nemo.DAL.Repositories
 
                     if (familyList != null && familyList.Any())
                     {
-                        foreach (var bankDto in familyList)
+                        foreach (var familyDto in familyList)
                         {
-                            var existingBank = await _context.EmployeeFamilyDetails
-                                .FirstOrDefaultAsync(b => b.EmployeeFamilyId == bankDto.EmployeeFamilyId);
+                            var existingFamily = await _context.EmployeeFamilyDetails
+                                .FirstOrDefaultAsync(f => f.EmployeeFamilyId == familyDto.EmployeeFamilyId);
 
-                            if (existingBank != null)
+                            if (existingFamily != null)
                             {
-                                existingBank.MemberName = bankDto.MemberName;
-                                existingBank.MemberRelation = bankDto.MemberRelation;
-                                existingBank.MemberDob = bankDto.MemberDob;
-                                existingBank.Status = bankDto.Status;
-                                existingBank.ModifiedDate = DateTime.Now;
-                                existingBank.ModifiedBy = approvedBy;
+                                existingFamily.MemberName = familyDto.MemberName;
+                                existingFamily.MemberRelation = familyDto.MemberRelation;
+                                existingFamily.MemberDob = familyDto.MemberDob;
+                                existingFamily.Status = familyDto.Status;
+                                existingFamily.ModifiedDate = DateTime.Now;
+                                existingFamily.ModifiedBy = approvedBy;
                             }
                             else
                             {
-                                var bankEntity = new EmployeeFamilyDetail
+                                var familyEntity = new EmployeeFamilyDetail
                                 {
-                                    EmployeeFamilyId = bankDto.EmployeeFamilyId != Guid.Empty ? bankDto.EmployeeFamilyId : Guid.NewGuid(),
-                                    EmployeeId = bankDto.EmployeeId,
-                                    MemberName = bankDto.MemberName,
-                                    MemberRelation = bankDto.MemberRelation,
-                                    MemberDob = bankDto.MemberDob,
-                                    Status = bankDto.Status,
+                                    EmployeeFamilyId = familyDto.EmployeeFamilyId != Guid.Empty
+                                        ? familyDto.EmployeeFamilyId
+                                        : Guid.NewGuid(),
+                                    EmployeeId = familyDto.EmployeeId,
+                                    MemberName = familyDto.MemberName,
+                                    MemberRelation = familyDto.MemberRelation,
+                                    MemberDob = familyDto.MemberDob,
+                                    Status = familyDto.Status,
                                     CreatedDate = DateTime.Now,
                                     CreatedBy = approvedBy
                                 };
-                                _context.EmployeeFamilyDetails.Add(bankEntity);
+                                _context.EmployeeFamilyDetails.Add(familyEntity);
                             }
                         }
+
                         await _context.SaveChangesAsync();
                     }
                 }
@@ -3001,6 +3006,85 @@ namespace SD.Nemo.DAL.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+        public async Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string? approvedBy)
+        {
+            var family = await _context.EmployeeFamilyDetails
+                .FirstOrDefaultAsync(f => f.EmployeeFamilyId == employeeFamilyId);
+
+            if (family == null)
+                throw new Exception($"FamilyId {employeeFamilyId} not found in EmployeeFamilyDetails.");
+
+            var employeeId = family.EmployeeId;
+
+            var tempBatch = await _context.EmployeeTempBatches
+                .FirstOrDefaultAsync(tb => tb.EmployeeId == employeeId && tb.Status == "Approved");
+
+            if (tempBatch == null)
+                throw new Exception($"No temp batch found for EmployeeId {employeeId}");
+
+            using var doc = JsonDocument.Parse(tempBatch.SubmittedDataJson);
+
+            if (!doc.RootElement.TryGetProperty("contactfamilydto", out var contactsJson))
+                throw new Exception($"contactfamilydto section not found in JSON for EmployeeId {employeeId}");
+
+            var contacts = JsonSerializer.Deserialize<List<EmployeeContactDetaalFamilyDto>>(contactsJson.GetRawText());
+
+            var familyContacts = contacts
+                ?.Where(c => c.EmployeeFamilyId == employeeFamilyId)
+                .ToList();
+
+            if (familyContacts == null || !familyContacts.Any())
+                throw new Exception($"No contactfamilydto found in temp batch JSON for EmployeeFamilyId {employeeFamilyId}");
+
+            foreach (var contactDto in familyContacts)
+            {
+                var existingContact = await _context.EmployeeFamilyContactDetails
+                    .FirstOrDefaultAsync(c => c.Id == contactDto.Id);
+
+                if (existingContact != null)
+                {
+                    existingContact.WorkEmailId = contactDto.WorkEmailId;
+                    existingContact.PersonalEmailId = contactDto.PersonalEmailId;
+                    existingContact.PrimaryMobileNo = contactDto.PrimaryMobileNo;
+                    existingContact.SecondaryMobileNo = contactDto.SecondaryMobileNo;
+                    existingContact.WorkPhoneNo = contactDto.WorkPhoneNo;
+                    existingContact.EmergencyContactNumber = contactDto.EmergencyContactNumber;
+                    existingContact.Remark = contactDto.Remark;
+                    existingContact.Status = contactDto.Status;
+                    existingContact.ModifiedDate = DateTime.Now;
+                    existingContact.ModifiedBy = approvedBy;
+                }
+                else
+                {
+                    var newContact = new EmployeeContactDetailsFamily
+                    {
+                        Id = contactDto.Id != Guid.Empty ? contactDto.Id : Guid.NewGuid(),
+                        EmployeeFamilyId = employeeFamilyId,
+                        WorkEmailId = contactDto.WorkEmailId,
+                        PersonalEmailId = contactDto.PersonalEmailId,
+                        PrimaryMobileNo = contactDto.PrimaryMobileNo,
+                        SecondaryMobileNo = contactDto.SecondaryMobileNo,
+                        WorkPhoneNo = contactDto.WorkPhoneNo,
+                        EmergencyContactNumber = contactDto.EmergencyContactNumber,
+                        Remark = contactDto.Remark,
+                        Status = contactDto.Status,
+                        CreatedDate = DateTime.Now,
+                        CreatedBy = approvedBy
+                    };
+
+                    _context.EmployeeFamilyContactDetails.Add(newContact);
+                }
+            }
+
+            tempBatch.Status = "Approved";
+            tempBatch.ApprovedBy = approvedBy;
+            tempBatch.ApprovedDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+        }
+
+
 
         public async Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy)
         {
@@ -3689,7 +3773,9 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-    }
+
+
+}
 
 }
 
