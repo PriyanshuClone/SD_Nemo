@@ -192,6 +192,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<OvertimeDailyDetail> OvertimeDailyDetails { get; set; }
         public DbSet<OverTimeMonthlyDetail> OverTimeMonthlyDetails { get; set; }
 
+        public DbSet<OnBoardstatus> OnBoardstatuses { get; set; }   
 
 
 
@@ -440,6 +441,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeAttendanceSetup>().ToTable("EmployeeAttendanceSetups", __currentSchema);
             builder.Entity<OvertimeDailyDetail>().ToTable("OvertimeDailyDetails", __currentSchema);
             builder.Entity<OverTimeMonthlyDetail>().ToTable("OverTimeMonthlyDetails", __currentSchema);
+            builder.Entity<OnBoardstatus>().ToTable("OnBoardstatuses", __currentSchema);
 
 
 
@@ -456,8 +458,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 
