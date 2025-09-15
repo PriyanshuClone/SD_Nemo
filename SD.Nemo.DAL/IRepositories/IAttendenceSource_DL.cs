@@ -203,6 +203,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         ///
 
+        Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string approvedBy);
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
 
         Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
