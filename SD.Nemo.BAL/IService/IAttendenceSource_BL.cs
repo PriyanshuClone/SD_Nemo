@@ -180,6 +180,7 @@ namespace SD.Nemo.BAL.IService
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
 
 
+        Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string approvedBy);
         Task ApproveEmployeeDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
 
         Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy);

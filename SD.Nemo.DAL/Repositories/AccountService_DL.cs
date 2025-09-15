@@ -510,6 +510,18 @@ VALUES
             }
         }
 
+        public async Task InsertOnboardingStatusAsync(string email)
+        {
+            var onboardingStatus = new OnBoardstatus
+            {
+                Email = email,
+                Status = "Pending",
+            };
+
+            await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
         {

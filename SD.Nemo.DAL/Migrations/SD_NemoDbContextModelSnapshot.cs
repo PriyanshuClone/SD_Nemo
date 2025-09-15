@@ -8011,6 +8011,26 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("MinimumWagesCategories", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OnBoardstatus", b =>
+                {
+                    b.Property<Guid>("BoardId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BoardId");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("BoardId");
+
+                    b.ToTable("OnBoardstatuses", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.OvertimeDailyDetail", b =>
                 {
                     b.Property<Guid>("OvertimeDailyDetailID")
