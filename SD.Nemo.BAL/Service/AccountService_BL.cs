@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
@@ -713,6 +714,8 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
+
+               
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
 
                     var encodedToken = HttpUtility.UrlEncode(token);

@@ -4413,8 +4413,14 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeExtensionReport", b =>
                 {
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CompanyBranchName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CompanyName")
                         .HasColumnType("nvarchar(max)");
@@ -4425,8 +4431,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("DateOfJoining")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("DepartmentName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("DesignationName")
                         .HasColumnType("nvarchar(max)");
@@ -7994,6 +8006,26 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("MinimumWagesCategories", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OnBoardstatus", b =>
+                {
+                    b.Property<Guid>("BoardId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BoardId");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("BoardId");
+
+                    b.ToTable("OnBoardstatuses", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.OvertimeDailyDetail", b =>
