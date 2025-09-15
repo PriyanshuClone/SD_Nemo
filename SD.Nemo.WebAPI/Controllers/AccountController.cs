@@ -252,6 +252,8 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
+
+
         [AllowAnonymous]
         [HttpPost("BulkRegistration")]
         public async Task<IActionResult> BulkRegister([FromBody] List<BulkRegistrationRequestDto> employees)
@@ -259,10 +261,23 @@ namespace SD.Nemo.WebAPI.Controllers
             if (employees == null || !employees.Any())
                 return BadRequest("No employees provided for registration.");
 
-            var result = await _accountService_BL.BulkRegister(employees);
+            try
+            {
+                var result = await _accountService_BL.BulkRegister(employees);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "An error occurred while registering employees.",
+                    details = ex.Message   
+                });
+            }
 
-            return Ok(result);
         }
+
+
 
         [AllowAnonymous]
         [HttpPost("ForgotPassword")]
