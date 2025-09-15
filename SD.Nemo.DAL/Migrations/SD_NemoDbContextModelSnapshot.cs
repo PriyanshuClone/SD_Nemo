@@ -3745,6 +3745,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("BranchOTHoursRule")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4413,8 +4416,14 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeExtensionReport", b =>
                 {
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CompanyBranchName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CompanyName")
                         .HasColumnType("nvarchar(max)");
@@ -4425,8 +4434,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("DateOfJoining")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("DepartmentName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("DesignationName")
                         .HasColumnType("nvarchar(max)");
