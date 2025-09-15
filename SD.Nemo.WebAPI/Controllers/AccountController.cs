@@ -264,6 +264,12 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 var result = await _accountService_BL.BulkRegister(employees);
+
+                if (result.Any(r => !r.IsSuccessfulRegistration))
+                {
+                    return StatusCode(500, result);
+                }
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -271,11 +277,11 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, new
                 {
                     message = "An error occurred while registering employees.",
-                    details = ex.Message   
+                    details = ex.Message
                 });
             }
-
         }
+
 
 
 
