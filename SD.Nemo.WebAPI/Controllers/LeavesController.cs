@@ -10,7 +10,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [ApiController]
     public class LeavesController : ControllerBase
     {
-        private static ILeaves_BL _leaves_BL;
+        private readonly ILeaves_BL _leaves_BL;
         public LeavesController(ILeaves_BL leaves_BL)
         {
             _leaves_BL = leaves_BL;

@@ -10,7 +10,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [ApiController]
     public class IncomeTaxController: ControllerBase
     {
-        private static I_IncomeTax_BL _IncomeTax_BL;
+        private readonly I_IncomeTax_BL _IncomeTax_BL;
         public IncomeTaxController(I_IncomeTax_BL IncomeTax_BL)
         {
             _IncomeTax_BL = IncomeTax_BL;

@@ -911,7 +911,7 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeavetypeId, leave.Startdate, leave.Enddate);
+            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeavetypeId.Value, leave.Startdate, leave.Enddate);
 
             if (!updated)
             {
@@ -929,7 +929,7 @@ namespace SD.Nemo.BAL.Service
             var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
             if (employee == null) throw new Exception("Employee not found");
 
-            var leaveSetting = await _attendence.GetLeaveSettingByLeaveSettingMasterIdAsync(leave.LeaveSettingMasterId);
+            var leaveSetting = await _attendence.GetLeaveSettingByLeaveSettingMasterIdAsync(leave.LeaveSettingMasterId.Value);
             if (leaveSetting == null) throw new Exception("Leave setting not found");
 
             var probationEndDate = employee.DateOfJoining?.AddMonths(leaveSetting.ProbationPeriod);
@@ -937,7 +937,7 @@ namespace SD.Nemo.BAL.Service
 
             int totalLeaveDays = (leave.Enddate - leave.Startdate).Days + 1;
 
-            var empLeaveBalance = await _attendence.GetEmployeeLeaveDetailsAsync(leave.EmployeeId, leave.LeavetypeId, financialYearId);
+            var empLeaveBalance = await _attendence.GetEmployeeLeaveDetailsAsync(leave.EmployeeId, leave.LeavetypeId.Value, financialYearId);
             if (empLeaveBalance == null)
             {
                 throw new Exception("Leave balance not found");
@@ -954,7 +954,7 @@ namespace SD.Nemo.BAL.Service
 
             var appliedLeavesThisMonth = await _attendence.GetTotalLeavesAppliedThisMonthAsync(
                 leave.EmployeeId,
-                leave.LeavetypeId,
+                leave.LeavetypeId.Value,
                 leave.Startdate.Month,
                 leave.Startdate.Year
             );
@@ -1537,6 +1537,13 @@ namespace SD.Nemo.BAL.Service
             await _attendence.ApproveEmployeeDataAsync(employeeId, approvedBy);
         }
 
+   
+
+
+        public async Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string? approvedBy)
+        {
+            await _attendence.ApproveEmployeeFamilyContacts(employeeFamilyId, approvedBy);
+        }
 
 
 
@@ -1544,6 +1551,9 @@ namespace SD.Nemo.BAL.Service
         {
              await _attendence.ApproveEmployeeDataAsync (request, approvedBy);
         }
+
+
+
 
 
 

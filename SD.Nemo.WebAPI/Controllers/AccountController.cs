@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -210,6 +211,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpPost("BulkRegisterEmployeesWithContact")]
+        public async Task<IActionResult> BulkRegisterEmployeesWithContact([FromBody] List<EmployeeRegistrationWithContactRequestDto> employees)
+        {
+            if (employees == null || !employees.Any())
+                return BadRequest("At least one employee registration is required.");
+
+            var result = await _accountService_BL.BulkEmployeeRegisterWithContactID(employees);
+            return Ok(result);
+        }
+
+
+
 
         [AllowAnonymous]
         [HttpPost("SendOtp")]
@@ -238,6 +252,8 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
+
+
         [AllowAnonymous]
         [HttpPost("BulkRegistration")]
         public async Task<IActionResult> BulkRegister([FromBody] List<BulkRegistrationRequestDto> employees)
@@ -245,10 +261,29 @@ namespace SD.Nemo.WebAPI.Controllers
             if (employees == null || !employees.Any())
                 return BadRequest("No employees provided for registration.");
 
-            var result = await _accountService_BL.BulkRegister(employees);
+            try
+            {
+                var result = await _accountService_BL.BulkRegister(employees);
 
-            return Ok(result);
+                if (result.Any(r => !r.IsSuccessfulRegistration))
+                {
+                    return StatusCode(500, result);
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "An error occurred while registering employees.",
+                    details = ex.Message
+                });
+            }
         }
+
+
+
 
         [AllowAnonymous]
         [HttpPost("ForgotPassword")]

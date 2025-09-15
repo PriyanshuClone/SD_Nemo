@@ -77,7 +77,31 @@ namespace SD.Nemo.BAL.DtoModels
 
         public List<EmployeeNomineeDto>? employeeNomineeDtos { get; set; }
 
-        public List<EmployeeAddresssdto>? employeeAddresssdtoDtos { get; set; }
+        public List<AddressDTo>? AddressDTos { get; set; }
+
+        public List<EmployeeEducationDetailDto>? employeeEducationDetailDtos { get; set; }
+
+    }
+
+
+
+    public class AddressDTo 
+    {
+        public Guid Id { get; set; }
+
+        [Required]
+        public Guid EmployeeId { get; set; }
+        public string? AddressType { get; set; }
+
+        public string? AddressLine { get; set; }
+        public string? PinCode { get; set; }
+
+        public Guid? CountryId { get; set; }
+
+        public Guid? StateId { get; set; }
+
+        public Guid? CityId { get; set; }
+
 
     }
 

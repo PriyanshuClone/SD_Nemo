@@ -117,6 +117,10 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AddressDetail, AddressDetaillFieldResponseDto>();
             CreateMap<AddressDetail, AddressDetailRequestDto>();
 
+            CreateMap<AddressDetail, AddressDTo>().ReverseMap();
+
+
+
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();
             CreateMap<EmployeeBankDetail, EmployeeBankDetailDto>();
             CreateMap<EmployeeBankDetail, EmployeeBankDetailFieldDto>();
@@ -613,13 +617,6 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<commondto, EmployeeBasicDetail>().ReverseMap();
             CreateMap<commondto, EmployeePersonalDetail>().ReverseMap();
-
-
-
-
-
-
-
 
 
 

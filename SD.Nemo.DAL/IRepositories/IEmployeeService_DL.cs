@@ -15,6 +15,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeePersonalDetail> CreateEmployeeCommon(EmployeePersonalDetail tblEmployeePersonalDetail);
 
+
+        Task<List<EmployeePersonalDetail>> BulkInsertPersonalDetails(List<EmployeePersonalDetail> personalEntities);
         Task<Dictionary<string, Guid>> ResolveAndCreateDepartments(List<string> departmentNames);
         Task<Dictionary<string, Guid>> ResolveAndCreateDesignations(List<string> designationNames);
         Task<Dictionary<string, Guid>> ResolveAndCreateMinimumWages(List<string> wageNames);
@@ -26,12 +28,15 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<string>> GetAllEmployeeColumnNamesAsync();
 
         Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts);
+
+        Task<List<EmployeeContactDetail>> BulkInsertContactDetails(List<EmployeeContactDetail> contacts);
         Task InsertTenantEmployee(Employee identityEmployee, string tenantSchema);
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 
 
         Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail);
 
+        Task<List<EmployeeBasicDetail>> BulkInsertBasicDetails(List<EmployeeBasicDetail> basics);
         List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId);
@@ -67,6 +72,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeContactDetailsFamily> CreateEmployeeFamilyContactDetail(EmployeeContactDetailsFamily tblEmployeeFamilyDetail);
 
+        Task<List<EmployeeContactDetailsFamily>> BulkInsertContactFamilyDetails(List<EmployeeContactDetailsFamily> contactFamilies);
         List<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailList();
 
         Task<EmployeeContactDetailsFamily> EmployeeFamilyContactDetailById(Guid GuidEmployeeContactDetailsFamilyId);
@@ -85,6 +91,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeBankDetail> CreateEmployeeBankDetail(EmployeeBankDetail tblEmployeeBankDetail);
 
+        Task<List<EmployeeBankDetail>> BulkInsertBankDetails(List<EmployeeBankDetail> bankDetails);
         List<EmployeeBankDetail> EmployeeBankDetailList();
 
         Task<EmployeeBankDetail> EmployeeBankDetailById(Guid GuidEmployeeBankDetailsId);
@@ -102,6 +109,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeFamilyDetail> CreateEmployeeFamilyDetail(EmployeeFamilyDetail employeeFamilyDetail);
 
+        Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyDetail> familyEntities);
         List<EmployeeFamilyDetail> EmployeeFamilyDetailList();
 
         Task<EmployeeFamilyDetail> EmployeeFamilyDetailById(Guid Id);
@@ -117,6 +125,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeEducationDetail> CreateEmployeeEducationDetail(EmployeeEducationDetail employeeEducationDetail);
+
+        Task<List<EmployeeEducationDetail>> BulkInsertEducationDetails(List<EmployeeEducationDetail> educationDetails);
 
         List<EmployeeEducationDetail> EmployeeEducationDetailList();
 
@@ -152,6 +162,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeIdentificationProof> CreateEmployeeIdentificationDetail(EmployeeIdentificationProof employeeIdentificationDetail);
 
+        Task<List<EmployeeIdentificationProof>> BulkInsertIdentificationProofs(List<EmployeeIdentificationProof> proofs);
+
         List<EmployeeIdentificationProof> EmployeeIdentificationDetailList();
 
         Task<EmployeeIdentificationProof> EmployeeIdentificationDetailById(Guid Id);
@@ -171,6 +183,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeStatutoryIdentityNo> CreateEmployeeStatutoryIdentityNo(EmployeeStatutoryIdentityNo employeeStatutoryIdentityNo);
+
+        Task<List<EmployeeStatutoryIdentityNo>> BulkInsertStatutoryIdentities(List<EmployeeStatutoryIdentityNo> identities);
 
         List<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityList();
 
@@ -203,6 +217,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<PfPreviousEmployeeDetail> CreatePfPreviousEmployeeDetail(PfPreviousEmployeeDetail pfPreviousEmployeeDetail);
+        Task<List<PfPreviousEmployeeDetail>> BulkInsertPfPreviousEmployeeDetails(List<PfPreviousEmployeeDetail> details);
         List<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailList();
 
         Task<PfPreviousEmployeeDetail> PfPreviousEmployeeDetailById(Guid PfPreviousEmployeeDetailId);
@@ -215,7 +230,17 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<EmployeeBasicDetail> GetEmployeeDocumentsbyEmployeeId(Guid EmployeeId);
 
+        Task<List<AddressDetail>> BulkInsertAddressDetails(List<AddressDetail> details);
 
+        Task<List<EmployeeNominee>> BulkInsertNominees(List<EmployeeNominee> nominees);
+
+        Task<List<ItPreviousEmployment>> BulkInsertItPreviousEmployments(List<ItPreviousEmployment> previousEmployments);
+
+        Task<List<EmployeePfDetail>> BulkInsertPfdetails(List<EmployeePfDetail> pfDetails);
+
+        Task<List<EmployeeVpfDetail>> BulkInsertVPfdetails(List<EmployeeVpfDetail> vpfDetails);
+
+        Task<List<EmployeeEsiDetail>> BulkInsertVPfdetails(List<EmployeeEsiDetail> vpfDetails);
         Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
     }
 }

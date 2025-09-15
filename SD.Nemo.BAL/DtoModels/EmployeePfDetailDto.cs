@@ -29,4 +29,10 @@ namespace SD.Nemo.BAL.DtoModels
 
 
     }
+
+
+    public class EmployeePfbulkDetailDto
+    {
+        public List<EmployeePfDetailDto> EmployeePfDetailDtos { get; set; } = new();
+    }
 }

@@ -26,4 +26,23 @@ namespace SD.Nemo.BAL.DtoModels
 
 
     }
+    public class EmployeeFamilyContactDetailReportsDto
+    {
+        public Guid EmployeeFamilyId { get; set; }
+
+        public string MemberName { get; set; } = null!;
+        public string MemberRelation { get; set; } = null!;
+
+        public Guid EmployeeId { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? EmployeeFirstName { get; set; }
+        public string? EmployeeLastName { get; set; }
+        public int Status { get; set; }
+
+        public ICollection<EmployeeContactDetailsFamilyDto> EmployeeContactDetailsFamilyDtos { get; set; }
+
+
+    }
+
+
 }

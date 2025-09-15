@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -183,7 +184,7 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeDocumentImagesDto> GetEmployeeDocuments(Guid employeeId);
 
 
-
+        Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyBulkDto> employeeFamilies);
 
 
 

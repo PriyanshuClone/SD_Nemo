@@ -25,4 +25,11 @@ namespace SD.Nemo.BAL.DtoModels
         public int Status { get; set; }
 
     }
+
+
+    public class EmployeeContactBulkDto
+    {
+        public List<EmployeeContactDetailDto> ContactDetails { get; set; } = new();
+    }
+
 }

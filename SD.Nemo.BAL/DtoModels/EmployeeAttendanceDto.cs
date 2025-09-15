@@ -33,8 +33,10 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? TotalDaysPayable { get; set; }
         public decimal? NormalDayOvertime { get; set; }
         public decimal? WeekOfDayOvetime { get; set; }
-        public int Statu { get; set; }
+       
 
+        public Dictionary<string, decimal> LeaveTypes { get; set; } = new();
+        public int Statu { get; set; }
 
     }
     

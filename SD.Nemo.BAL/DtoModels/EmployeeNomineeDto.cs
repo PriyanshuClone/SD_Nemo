@@ -18,4 +18,10 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal NomineePercentOfShare { get; set; }
 
     }
+
+    public class EmployeeNomineeBulkDto
+    {
+        public List<EmployeeNomineeDto> Nominees { get; set; } = new();
+    }
+
 }

@@ -240,7 +240,11 @@ namespace SD.Nemo.DAL.Repositories
                                      CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
                                      CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
                                  }).ToList(),
-
+                            Currency = new Currency
+                            {
+                                CurrencyName = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencyName,
+                                CurrencySymbol = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencySymbol
+                            },
 
                             BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
                             Select(bad => new BranchAddressDetail
@@ -454,59 +458,253 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeContactDetail> EmployeeContactdetailReport()
+        //public List<EmployeeContactDetail> EmployeeContactdetailReport()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeContactDetails
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+        //           .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+
+
+        //        .ToList();
+        //}
+
+
+        //public List<EmployeeContactDetail> EmployeeContactdetailReport(Guid ? companyId = null, Guid? branchId = null,Guid? departmentId = null,Guid? designationId = null, int? status = null)
+        //{
+        //    var query = _SD_NemoDbContext.EmployeeContactDetails
+        //       .AsNoTracking()
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.CompanyBranch)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.Company)
+        //        .AsQueryable();
+
+
+        //    if (companyId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyId == companyId.Value);
+
+        //    if (branchId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+        //    if (departmentId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+        //    if (designationId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+        //    if (status.HasValue)
+        //        query = query.Where(e => e.Status == status.Value);
+
+        //    return query.ToList();
+        //}
+
+
+        public IQueryable<EmployeeContactDetail> EmployeeContactdetailReport(
+Guid? companyId = null,
+Guid? branchId = null,
+Guid? departmentId = null,
+Guid? designationId = null,
+int? status = null)
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeContactDetails
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+            var query = _SD_NemoDbContext.EmployeeContactDetails
+                .AsNoTracking()
+                .Where(e => !companyId.HasValue || e.EmployeeBasicDetail.CompanyId == companyId.Value)
+                .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
+                .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
+                .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
+                .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
 
-
-                .ToList();
+            return query;
         }
 
-        public List<EmployeeEducationDetail> EmployeeEducationDetailReport()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeEducationDetails
-                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+        //public List<EmployeeEducationDetail> EmployeeEducationDetailReport()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeEducationDetails
+        //          .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+        //           .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
 
-                .ToList();
+        //        .ToList();
+        //}
+
+
+        //public List<EmployeeEducationDetail> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        //{
+        //    var query = _SD_NemoDbContext.EmployeeEducationDetails
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.CompanyBranch)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.Company)
+        //        .AsQueryable();
+
+
+        //    if (companyId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyId == companyId.Value);
+
+        //    if (branchId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+        //    if (departmentId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+        //    if (designationId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+        //    if (status.HasValue)
+        //        query = query.Where(e => e.Status == status.Value);
+
+        //    return query.ToList();
+        //}
+
+
+
+        public IQueryable<EmployeeEducationDetail> EmployeeEducationDetailReport(
+  Guid? companyId = null,
+  Guid? branchId = null,
+  Guid? departmentId = null,
+  Guid? designationId = null,
+  int? status = null)
+        {
+            var query = _SD_NemoDbContext.EmployeeEducationDetails
+                .AsNoTracking()
+                .Where(e => !companyId.HasValue || e.EmployeeBasicDetail.CompanyId == companyId.Value)
+                .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
+                .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
+                .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
+                .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
+
+            return query;
         }
 
-        public List<EmployeeNominee> EmployeeNomnieDetailReport()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeNominees
-                .Include(Nt => Nt.EmployeeNomineeType)
-                .Include(F => F.EmployeeFamilyDetail).ThenInclude(Fd => Fd.EmployeeContactDetailsFamilies)
-                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
 
-                .ToList();
+        //public List<EmployeeNominee> EmployeeNomnieDetailReport()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeNominees
+        //        .Include(Nt => Nt.EmployeeNomineeType)
+        //        .Include(F => F.EmployeeFamilyDetail).ThenInclude(Fd => Fd.EmployeeContactDetailsFamilies)
+        //          .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //        .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.CompanyBranch)
+        //           .Include(E => E.EmployeeBasicDetail).ThenInclude(B => B.Company)
+
+        //        .ToList();
+        //}
+
+
+        //public List<EmployeeNominee> EmployeeNomnieDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        //{
+        //    var query = _SD_NemoDbContext.EmployeeNominees
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.CompanyBranch)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.Company)
+        //        .AsQueryable();
+
+
+        //    if (companyId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyId == companyId.Value);
+
+        //    if (branchId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+        //    if (departmentId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+        //    if (designationId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+        //    if (status.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.Status == status.Value);
+
+        //    return query.ToList();
+        //}
+
+        public IQueryable<EmployeeNominee> EmployeeNomineeDetailReport(
+   Guid? companyId = null,
+   Guid? branchId = null,
+   Guid? departmentId = null,
+   Guid? designationId = null,
+   int? status = null)
+        {
+            var query = _SD_NemoDbContext.EmployeeNominees
+                .AsNoTracking()
+                .Where(e => !companyId.HasValue || e.EmployeeBasicDetail.CompanyId == companyId.Value)
+                .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
+                .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
+                .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
+                .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
+
+            return query;
         }
 
+        //public List<EmployeeFamilyDetail> EmployeeFamilyDetailReport()
+        //{
+        //    var result = _SD_NemoDbContext;
+        //    return result.EmployeeFamilyDetails
+        //        .AsNoTracking()
+        //          .Include(Fd => Fd.EmployeeContactDetailsFamilies)
+        //          .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
+        //          .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
+        //          .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
 
 
-        public List<EmployeeFamilyDetail> EmployeeFamilyDetailReport()
+        //        .ToList();
+        //}
+
+
+
+        //public List<EmployeeFamilyDetail> EmployeeFamilyDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        //{
+        //    var query = _SD_NemoDbContext.EmployeeFamilyDetails
+        //        .AsNoTracking()
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.CompanyBranch)
+        //        .Include(e => e.EmployeeBasicDetail).ThenInclude(b => b.Company)
+        //        .AsQueryable();
+
+
+        //    if (companyId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyId == companyId.Value);
+
+        //    if (branchId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+        //    if (departmentId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+        //    if (designationId.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+        //    if (status.HasValue)
+        //        query = query.Where(e => e.EmployeeBasicDetail.Status == status.Value);
+
+        //    return query.ToList();
+        //}
+
+
+        public IQueryable<EmployeeFamilyDetail> EmployeeFamilyDetailReport(
+     Guid? companyId = null,
+     Guid? branchId = null,
+     Guid? departmentId = null,
+     Guid? designationId = null,
+     int? status = null)
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeFamilyDetails
-                  .Include(Fd => Fd.EmployeeContactDetailsFamilies)
-                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
-                  .Include(F => F.EmployeeBasicDetail).ThenInclude(D => D.Company)
+            var query = _SD_NemoDbContext.EmployeeFamilyDetails
+                .AsNoTracking()
+                .Where(e => !companyId.HasValue || e.EmployeeBasicDetail.CompanyId == companyId.Value)
+                .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
+                .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
+                .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
+                .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
 
-
-                .ToList();
+            return query;
         }
 
 
@@ -600,62 +798,250 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
-        {
-            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
-                              select new EmployeeExtensionReport
-                              {
-                                  EmployeeId = e.EmployeeId,
-                                  EmployeeName = e.EmployeeName,
-                                  EmployeeCode = e.EmployeeCode,
-                                  CompanyBranchName = e.CompanyBranchName,
-                                  DepartmentName = e.DepartmentName,
-                                  DesignationName = e.DesignationName,
-                                  FloorNumber = e.FloorNumber,
-                                  SeatingType = e.SeatingType,
-                                  GroupLeader = e.GroupLeader,
-                                  ExtensionNo = e.ExtensionNo,
-                                  WorkPhoneNo = e.WorkPhoneNo,
-                                  PrimaryMobileNo = e.PrimaryMobileNo,
-                                  EmergencyContactNumber = e.EmergencyContactNumber,
-                                  EmployeeBloodGroup = e.EmployeeBloodGroup,
-                                  Email = e.Email,
+        //public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync()
+        //{
+        //    var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
+        //                      select new EmployeeExtensionReport
+        //                      {
+        //                          EmployeeId = e.EmployeeId,
+        //                          EmployeeName = e.EmployeeName,
+        //                          EmployeeCode = e.EmployeeCode,
+        //                          CompanyBranchName = e.CompanyBranchName,
+        //                          DepartmentName = e.DepartmentName,
+        //                          DesignationName = e.DesignationName,
+        //                          FloorNumber = e.FloorNumber,
+        //                          SeatingType = e.SeatingType,
+        //                          GroupLeader = e.GroupLeader,
+        //                          ExtensionNo = e.ExtensionNo,
+        //                          WorkPhoneNo = e.WorkPhoneNo,
+        //                          PrimaryMobileNo = e.PrimaryMobileNo,
+        //                          EmergencyContactNumber = e.EmergencyContactNumber,
+        //                          EmployeeBloodGroup = e.EmployeeBloodGroup,
+        //                          Email = e.Email,
 
-                              }).ToListAsync();
+        //                      }).ToListAsync();
+
+        //    return data;
+        //}
+
+
+
+        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null,Guid? departmentId = null,Guid? designationId = null,int? status = null)
+        {
+            var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
+
+            if (companyId.HasValue)
+                query = query.Where(e => e.CompanyId == companyId.Value);
+
+            if (branchId.HasValue)
+                query = query.Where(e => e.CompanyBranchId == branchId.Value);
+
+            if (departmentId.HasValue)
+                query = query.Where(e => e.DepartmentId == departmentId.Value);
+
+            if (designationId.HasValue)
+                query = query.Where(e => e.DesignationId == designationId.Value);
+
+            if (status.HasValue)
+                query = query.Where(e => e.Status == status.Value);
+
+            var data = await query
+                .Select(e => new EmployeeExtensionReport
+                {
+                    EmployeeId = e.EmployeeId,
+                    EmployeeName = e.EmployeeName,
+                    EmployeeCode = e.EmployeeCode,
+                    CompanyBranchName = e.CompanyBranchName,
+                    DepartmentName = e.DepartmentName,
+                    DesignationName = e.DesignationName,
+                    FloorNumber = e.FloorNumber,
+                    SeatingType = e.SeatingType,
+                    GroupLeader = e.GroupLeader,
+                    ExtensionNo = e.ExtensionNo,
+                    WorkPhoneNo = e.WorkPhoneNo,
+                    PrimaryMobileNo = e.PrimaryMobileNo,
+                    EmergencyContactNumber = e.EmergencyContactNumber,
+                    EmployeeBloodGroup = e.EmployeeBloodGroup,
+                    Email = e.Email,
+                })
+                .ToListAsync();
 
             return data;
         }
 
-        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+
+        //public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync()
+        //{
+        //    var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
+        //                      select new EmployeeExtensionReport
+        //                      {
+        //                          EmployeeId = e.EmployeeId,
+        //                          EmployeeName = e.EmployeeName,
+        //                          EmployeeCode = e.EmployeeCode,
+        //                          CompanyName = e.CompanyName,
+        //                          CompanyBranchName = e.CompanyBranchName,
+        //                          FatherName = e.FatherName,
+        //                          EmployeeUanno = e.EmployeeUanno,
+        //                          EmployeeEsino = e.EmployeeEsino,
+        //                          EmployeeDob = e.EmployeeDob,
+        //                          DateOfJoining = e.DateOfJoining,
+        //                          DateOfExit = e.DateOfExit,
+        //                          PostedInCity = e.PostedInCity,
+        //                          DepartmentName = e.DepartmentName,
+        //                          DesignationName = e.DesignationName,
+        //                          ManagerName = e.ManagerName,
+        //                          EmployeeQualification = e.EmployeeQualification,
+        //                          ProfessionaleQualification = e.ProfessionaleQualification,
+        //                          PreviousExperience = e.PreviousExperience,
+        //                          ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+        //                          TotalExperience = e.TotalExperience,
+        //                          Status = e.Status,
+
+        //                      }).ToListAsync();
+
+        //    return data;
+        //}
+
+        public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
+      string? branchName = null,
+      string? departmentName = null,
+      string? designationName = null,
+      int? month = null,
+      int? year = null,
+      string? status = null)
+
         {
-            var data = await (from e in _SD_NemoDbContext.EmployeeExtensionReport
-                              select new EmployeeExtensionReport
-                              {
-                                  EmployeeId = e.EmployeeId,
-                                  EmployeeName = e.EmployeeName,
-                                  EmployeeCode = e.EmployeeCode,
-                                  CompanyName = e.CompanyName,
-                                  CompanyBranchName = e.CompanyBranchName,
-                                  FatherName = e.FatherName,
-                                  EmployeeUanno = e.EmployeeUanno,
-                                  EmployeeEsino = e.EmployeeEsino,
-                                  EmployeeDob = e.EmployeeDob,
-                                  DateOfJoining = e.DateOfJoining,
-                                  DateOfExit = e.DateOfExit,
-                                  PostedInCity = e.PostedInCity,
-                                  DepartmentName = e.DepartmentName,
-                                  DesignationName = e.DesignationName,
-                                  ManagerName = e.ManagerName,
-                                  EmployeeQualification = e.EmployeeQualification,
-                                  ProfessionaleQualification = e.ProfessionaleQualification,
-                                  PreviousExperience = e.PreviousExperience,
-                                  ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
-                                  TotalExperience = e.TotalExperience,
+            var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
 
-                              }).ToListAsync();
+            if (!string.IsNullOrEmpty(branchName))
+                query = query.Where(e => e.CompanyBranchName == branchName);
 
-            return data;
+            if (!string.IsNullOrEmpty(departmentName))
+                query = query.Where(e => e.DepartmentName == departmentName);
+
+            if (!string.IsNullOrEmpty(designationName))
+                query = query.Where(e => e.DesignationName == designationName);
+
+
+            if (!string.IsNullOrEmpty(status) || month.HasValue || year.HasValue)
+            {
+
+                status = status.ToLower();
+
+                switch (status)
+                {
+                    case "active": 
+                        query = query.Where(e => e.Status == 1);
+                        break;
+
+                    case "joined": 
+                        query = query.Where(e =>
+                            e.DateOfJoining.HasValue &&
+                            e.DateOfJoining.Value.Month == month.Value &&
+                            e.DateOfJoining.Value.Year == year.Value);
+                        break;
+
+                    case "notactive": 
+                        query = query.Where(e => e.Status == 0);
+                        break;
+
+                    case "resigned":
+                        query = query.Where(e =>
+                            e.DateOfExit.HasValue &&
+                            e.DateOfExit.Value.Month == month.Value &&
+                            e.DateOfExit.Value.Year == year.Value);
+                        break;
+
+                    case "tillactive":
+                        var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
+                        query = query.Where(e =>
+                             e.DateOfJoining.HasValue &&
+                              e.DateOfJoining.Value <= tillDate &&
+                              (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
+                              (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit)); // ensure logical data
+                        break;
+                }
+            }
+            else if (month.HasValue && year.HasValue)
+            {
+                query = query.Where(e =>
+                    (e.DateOfJoining.HasValue &&
+                     e.DateOfJoining.Value.Month == month.Value &&
+                     e.DateOfJoining.Value.Year == year.Value) ||
+                    (e.DateOfExit.HasValue &&
+                     e.DateOfExit.Value.Month == month.Value &&
+                     e.DateOfExit.Value.Year == year.Value));
+            }
+
+
+            //if (!string.IsNullOrEmpty(status))
+            //{
+            //    status = status.ToLower();
+
+            //    if (status == "active")
+            //    {
+            //        query = query.Where(e => e.Status == 1);
+            //    }
+            //    else if (status == "notactive")
+            //    {
+            //        query = query.Where(e => e.Status == 0);
+            //    }
+
+            //    else if (status == "tillactive" && month.HasValue && year.HasValue)
+            //    {
+            //        var tillDate = new DateTime(year.Value, month.Value, DateTime.DaysInMonth(year.Value, month.Value));
+
+            //        query = query.Where(e =>
+            //                  e.DateOfJoining.HasValue &&
+            //                  e.DateOfJoining.Value <= tillDate &&
+            //                  (!e.DateOfExit.HasValue || e.DateOfExit.Value > tillDate) &&
+            //                  (e.DateOfExit == null || e.DateOfJoining <= e.DateOfExit) // ensure logical data
+            //        );
+            //    }
+
+            //}
+            //else
+            //{
+            //    if (month.HasValue && year.HasValue)
+            //    {
+            //    query = query.Where(e =>
+            //        (e.DateOfJoining.HasValue && e.DateOfJoining.Value.Month == month.Value && e.DateOfJoining.Value.Year == year.Value) ||
+            //        (e.DateOfExit.HasValue && e.DateOfExit.Value.Month == month.Value && e.DateOfExit.Value.Year == year.Value));
+            //    }
+            //}
+
+
+            // Only project specific columns
+            return await query.Select(e => new EmployeeExtensionReport
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeName = e.EmployeeName,
+                EmployeeCode = e.EmployeeCode,
+                CompanyName = e.CompanyName,
+                CompanyBranchName = e.CompanyBranchName,
+                DepartmentName = e.DepartmentName,
+                DesignationName = e.DesignationName,
+                DateOfJoining = e.DateOfJoining,
+                DateOfExit = e.DateOfExit,                                         
+                FatherName = e.FatherName,
+                EmployeeUanno = e.EmployeeUanno,
+                EmployeeEsino = e.EmployeeEsino,
+                EmployeeDob = e.EmployeeDob,
+                PostedInCity = e.PostedInCity,
+                ManagerName = e.ManagerName,
+                EmployeeQualification = e.EmployeeQualification,
+                ProfessionaleQualification = e.ProfessionaleQualification,
+                PreviousExperience = e.PreviousExperience,
+                ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
+                TotalExperience = e.TotalExperience,
+                Status = e.Status,
+
+            }).ToListAsync();
         }
+
+
+
 
 
         public async Task<List<PFAndESIReport>> GetEmployeePFReport()
@@ -708,6 +1094,7 @@ namespace SD.Nemo.DAL.Repositories
                                   EmployeeId = e.EmployeeId,
                                   EmployeeCode = e.EmployeeCode,
                                   EmployeeName = e.EmployeeName,
+                                  CompanyEsiNo = e.CompanyEsiNo,
                                   BranchName = e.BranchName,
                                   DepartmentName = e.DepartmentName,
                                   DesignationName = e.DesignationName,
@@ -1370,7 +1757,7 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-
+      
     }
 }
 

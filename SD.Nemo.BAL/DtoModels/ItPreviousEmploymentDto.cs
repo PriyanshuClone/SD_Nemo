@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -20,4 +21,10 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal EmployeePfamount { get; set; }
         public decimal LeaveEncashmentAmountExemptions { get; set; }
     }
+
+    public class ItPreviousEmploymentBulkDto
+    {
+        public List<ItPreviousEmploymentDto> PreviousEmployments { get; set; } = new();
+    }
+
 }

@@ -90,32 +90,124 @@ namespace SD.Nemo.WebAPI.Controllers
         //}
 
 
-        [HttpGet("EmployeeContactdetailReport")]
-        public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
-        {
-            return _Report_BL.EmployeeContactdetailReport();
+        //[AllowAnonymous]
+        //[HttpGet("EmployeeContactdetailReport")]
+        //public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
+        //{
+        //    return _Report_BL.EmployeeContactdetailReport();
+        //}
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeContactDetailsReport")]
+        public async  Task<IActionResult> GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+       {
+            try
+            {
+                var result = await _Report_BL.EmployeeContactDetailReportAsync(companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee contact details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
 
+
+        [AllowAnonymous]
         [HttpGet("EmployeeEducationDetailReport")]
-        public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+        public async Task<IActionResult> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
-            return _Report_BL.EmployeeEducationDetailReport();
+            try
+            {
+                var result = await _Report_BL.EmployeeEducationDetailReportAsync( companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee education details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("EmployeenomineeDetailReport")]
+        public  async Task<IActionResult> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        {
+            try
+            {
+                var result = await _Report_BL.EmployeeNomineeDetailReportAsync(companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee nominee details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+
         }
 
 
-        [HttpGet("EmployeeNomnieDetailReport")]
-        public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
-        {
-            return _Report_BL.EmployeeNomnieDetailReport();
-        }
-
-
+        [AllowAnonymous]
         [HttpGet("EmployeeFamilyDetailReport")]
-        public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
+        public async Task<IActionResult> EmployeeFamilyDetailReport(
+            Guid? companyId = null,
+            Guid? branchId = null,
+            Guid? departmentId = null,
+            Guid? designationId = null,
+            int? status = null)
         {
-            return _Report_BL.EmployeeFamilyDetailReport();
+            try
+            {
+                var result = await _Report_BL.EmployeeFamilyContactReportAsync(
+                    companyId, branchId, departmentId, designationId, status);
+
+                if (result == null || !result.Any())
+                    return NotFound("No employee family details found for the given filters.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
+
+
+        //
+
+        //[AllowAnonymous]
+        //[HttpGet("EmployeeEducationDetailReport")]
+        //public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
+        //{
+        //    return _Report_BL.EmployeeEducationDetailReport();
+        //}
+
+        //    [AllowAnonymous]
+        //[HttpGet("EmployeeNomnieDetailReport")]
+        //public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
+        //{
+        //    return _Report_BL.EmployeeNomnieDetailReport();
+        //}
+
+        //[AllowAnonymous]
+        //[HttpGet("EmployeeFamilyDetailReport")]
+        //public List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport()
+        //{
+        //    return _Report_BL.EmployeeFamilyDetailReport();
+        //}
 
 
         [HttpGet("EpfReport")]
@@ -172,21 +264,54 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-        [HttpGet("GetEmployeeExtensionReport")]
-        public async Task<IActionResult> GetEmployeeExtensionReport()
-        {
-            var data = await _Report_BL.GetEmployeeExtensionReportAsync();
-            return Ok(data);
-        }
+        //[AllowAnonymous]
+        //[HttpGet("GetEmployeeExtensionReport")]
+        //public async Task<IActionResult> GetEmployeeExtensionReport()
+        //{
+        //    var data = await _Report_BL.GetEmployeeExtensionReportAsync();
+        //    return Ok(data);
+        //}
 
         [AllowAnonymous]
-        [HttpGet("GetMenPowerReport")]
-        public async Task<IActionResult> GetMenPowerReport()
+        [HttpGet("GetEmployeeExtensionReport")]
+        public async Task<IActionResult> GetEmployeeExtensionReport(
+     Guid? companyId = null,
+     Guid? branchId = null,
+     Guid? departmentId = null,
+     Guid? designationId = null,
+     int? status = null)
         {
-            var data = await _Report_BL.GetMenPowerReport();
-            return Ok(data);
+            try
+            {
+                var result = await _Report_BL.GetEmployeeExtensionReportAsync(
+                    companyId, branchId, departmentId, designationId, status);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
+
+
+
+
+        [HttpGet("GetMenPowerReport")]
+        public async Task<IActionResult> GetMenPowerReport(
+    [FromQuery] string? branchName,
+    [FromQuery] string? departmentName,
+    [FromQuery] string? designationName,
+    [FromQuery] int? month,
+    [FromQuery] int? year,
+    [FromQuery] string? status)
+        {
+            var result = await _Report_BL.GetMenPowerReport(branchName, departmentName, designationName, month, year, status);
+
+            return Ok(result);
+        }
+
+
 
 
         [AllowAnonymous]

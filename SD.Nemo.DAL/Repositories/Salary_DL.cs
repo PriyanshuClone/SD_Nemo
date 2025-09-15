@@ -1,22 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using EFCore.BulkExtensions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Org.BouncyCastle.Asn1.Mozilla;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
-using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
-using EFCore.BulkExtensions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static System.Runtime.CompilerServices.RuntimeHelpers;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.AspNetCore.Http;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -24,10 +13,9 @@ namespace SD.Nemo.DAL.Repositories
     {
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private IDbContextTransaction _transaction;
-        private readonly IHttpContextAccessor _httpContextAccessor;
-        public Salary_DL(SD_NemoDbContext SD_NemoDbContext, IHttpContextAccessor httpContextAccessor)
+
+        public Salary_DL(SD_NemoDbContext SD_NemoDbContext)
         {
-            _httpContextAccessor = httpContextAccessor;
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
@@ -50,10 +38,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
-       
         //Salary APi ...............................x..............................................x..............................x...........................................x
-
-
 
         public async Task<Salary> CreateSalary(Salary salary)
         {
@@ -61,7 +46,6 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SaveChanges();
             return salary;
         }
-
 
         public async Task<List<SalaryDetail>> CreateSalary(List<SalaryDetail> salaryDetails)
         {
@@ -74,7 +58,6 @@ namespace SD.Nemo.DAL.Repositories
             return salaryDetails;
         }
 
-
         public async Task<List<SalaryLoanRecovery>> CreateSalary(List<SalaryLoanRecovery> salaryLoanRecoveries)
         {
             foreach (var Data in salaryLoanRecoveries)
@@ -85,10 +68,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return salaryLoanRecoveries;
         }
-
-
-
-        
 
         public async Task<Salary> SalaryByMonth(string Month)
         {
@@ -107,34 +86,6 @@ namespace SD.Nemo.DAL.Repositories
             return Salarydto;
 
         }
-
-
-
-
-
-
-
-
-        //public async Task<List<Salary>> SalaryList()
-        //{
-        //    return await _SD_NemoDbContext.Salaries
-        //          .AsNoTracking() // Apply AsNoTracking here
-        //        .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-        //        .Include(B => B.EmployeeBankDetail)
-        //        .Include(A => A.EmployeeAttendance)
-        //        .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-        //        .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-        //        .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-        //        .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
-        //        .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan)
-
-        //        .ToListAsync();
-        //}
-
-
-
-
-
 
         public async Task<List<Salary>> SalaryList(Guid? branchId, string? month, string? year)
         {
@@ -314,12 +265,6 @@ namespace SD.Nemo.DAL.Repositories
             return query;
         }
 
-
-
-
-
-
-
         public async Task<Salary> SalaryById(Guid guidSalaryId)
         {
 
@@ -341,7 +286,6 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-
         public async Task<IDbContextTransaction> BeginTransactionAsync()
         {
             _transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
@@ -350,7 +294,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task CommitTransactionAsync() => await _transaction?.CommitAsync();
         public async Task RollbackTransactionAsync() => await _transaction?.RollbackAsync();
-        public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month , string Year)
+        public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month, string Year)
         {
             Log.Information("Entering SalaryByEmployeeIdandMonth  in DAl from the database.");
             return await _SD_NemoDbContext.Salaries
@@ -362,7 +306,6 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Successfully retrieved salary data for EmployeeId: {EmployeeId} and Month: {Month}.", guidEmployeeId, month);
             Log.Information("Exiting SalaryByEmployeeIdandMonth in DAL");
         }
-
 
         public async Task<Salary> SalaryUpdate(Salary salary)
         {
@@ -385,7 +328,6 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return employeeAttendance;
         }
-
         public async Task<List<SalaryDetail>> SalaryUpdate(List<SalaryDetail> salaryDetails)
         {
             foreach (var Data in salaryDetails)
@@ -396,8 +338,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return salaryDetails;
         }
-
-
         public async Task<List<SalaryLoanRecovery>> SalaryUpdate(List<SalaryLoanRecovery> salaryLoanRecoveries)
         {
             foreach (var Data in salaryLoanRecoveries)
@@ -408,9 +348,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return salaryLoanRecoveries;
         }
-
-
-
         public async Task<bool> DeleteSalary(Guid guidSalaryId)
         {
 
@@ -421,8 +358,6 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Successfully deleted Salary for SalaryID: {SalaryID}", guidSalaryId);
             return true;
         }
-
-
         public async Task<bool> DeleteEmployeeLoanRecoverySalary(Guid EmployeeLoanRecoveryId)
         {
             Log.Information("Enter DeleteEmployeeLoanRecoverySalary with EmployeeLoanRecoveryId: {EmployeeLoanRecoveryId}", EmployeeLoanRecoveryId);
@@ -433,33 +368,6 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Exit DeleteEmployeeLoanRecoverySalary with EmployeeLoanRecoveryId: {EmployeeLoanRecoveryId}", EmployeeLoanRecoveryId);
             return true;
         }
-
-
-        //SalaryPaySlip............................x..........................................x...............................................x......................................x
-
-
-
-        //public List<Salary> SalaryPaySlipList()
-        //{
-        //    return _SD_NemoDbContext.Salaries
-        //         .AsNoTracking() // Apply AsNoTracking here
-        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Department)
-        //          .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeIdentificationProofs)
-        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeStatutoryIdentityNo)
-        //         .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.EmployeeFamilyDetails)
-        //         .Include(B => B.EmployeeBankDetail)
-        //         .Include(A => A.EmployeeAttendance)
-        //         .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-        //         .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-        //         .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-        //         .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
-        //         .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
-        //         .ToList();
-        //}
-
-
-
         public async Task<List<Salary>> SalaryPaySlipList(Guid employeeId, string month, string salaryYear)
         {
             var salaries = await _SD_NemoDbContext.Salaries
@@ -483,7 +391,7 @@ namespace SD.Nemo.DAL.Repositories
                     {
                         EmployeeId = s.EmployeeBasicDetail.EmployeeId,
                         EmployeeCode = s.EmployeeBasicDetail.EmployeeCode,
-                        PayCode = s.EmployeeBasicDetail.PayCode,    
+                        PayCode = s.EmployeeBasicDetail.PayCode,
                         EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
                         EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
                         EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
@@ -501,12 +409,13 @@ namespace SD.Nemo.DAL.Repositories
                         },
                         EmployeeIdentificationProofs = s.EmployeeBasicDetail.EmployeeIdentificationProofs
                             .Select(p => new EmployeeIdentificationProof
-                            { EmployeeIdentificationProofId = p.EmployeeIdentificationProofId,
+                            {
+                                EmployeeIdentificationProofId = p.EmployeeIdentificationProofId,
                                 EmployeeIdentificationType = p.EmployeeIdentificationType,
                                 EmployeeIdentificationNo = p.EmployeeIdentificationNo
                             }).ToList(),
                         EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
-                        .Select( x => new EmployeeStatutoryIdentityNo
+                        .Select(x => new EmployeeStatutoryIdentityNo
                         {
                             Id = x.Id,
                             EmployeePanno = x.EmployeePanno,
@@ -517,7 +426,7 @@ namespace SD.Nemo.DAL.Repositories
                         }).ToList(),
                         EmployeeFamilyDetails = s.EmployeeBasicDetail.EmployeeFamilyDetails
                             .Select(f => new EmployeeFamilyDetail
-                            { 
+                            {
                                 EmployeeFamilyId = f.EmployeeFamilyId,
                                 MemberName = f.MemberName,
                                 MemberRelation = f.MemberRelation,
@@ -534,14 +443,14 @@ namespace SD.Nemo.DAL.Repositories
                         AccountType = s.EmployeeBankDetail.AccountType,
                         IBANNumber = s.EmployeeBankDetail.IBANNumber,
                         AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
-                        BranchAddress = s.EmployeeBankDetail.BranchAddress, 
+                        BranchAddress = s.EmployeeBankDetail.BranchAddress,
                         BranchName = s.EmployeeBankDetail.BranchName,
                         PaymentType = s.EmployeeBankDetail.PaymentType,
                     },
 
                     EmployeeAttendance = new EmployeeAttendance
                     {
-                        EmployeeAttendanceId=s.EmployeeAttendanceId,
+                        EmployeeAttendanceId = s.EmployeeAttendanceId,
                         AttendanceMonth = s.EmployeeAttendance.AttendanceMonth,
                         AttendanceYear = s.EmployeeAttendance.AttendanceYear,
                         PresentDays = s.EmployeeAttendance.PresentDays,
@@ -562,7 +471,7 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             Id = s.CompanyBranch.Currency.Id,
                             CurrencyName = s.CompanyBranch.Currency.CurrencyName,
-                            CurrencySymbol = s.CompanyBranch.Currency.CurrencySymbol    
+                            CurrencySymbol = s.CompanyBranch.Currency.CurrencySymbol
                         },
                         Company = new Company
                         {
@@ -571,15 +480,15 @@ namespace SD.Nemo.DAL.Repositories
                             Companylogo = s.CompanyBranch.Company.Companylogo,
 
                         },
-                       
+
 
                         BranchAddressDetails = s.CompanyBranch.BranchAddressDetails
                         .Select(b => new BranchAddressDetail
                         {
-                          Id = b.Id,
-                          AddressLine = b.AddressLine,
-                          PinCode = b.PinCode,
-                          CountryId = b.CountryId,
+                            Id = b.Id,
+                            AddressLine = b.AddressLine,
+                            PinCode = b.PinCode,
+                            CountryId = b.CountryId,
                             StateId = b.StateId,
                             CityId = b.CityId,
                             Country = b.Country != null ? new Location
@@ -606,7 +515,7 @@ namespace SD.Nemo.DAL.Repositories
                     {
                         SalaryDetailId = sd.SalaryDetailId,
                         SalaryID = sd.SalaryID,
-                        PayHeadId = sd.PayHeadId,   
+                        PayHeadId = sd.PayHeadId,
                         Amount = sd.Amount,
                         EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
 
@@ -647,7 +556,7 @@ namespace SD.Nemo.DAL.Repositories
                         },
                         EmployeeCtcDetail = new EmployeeCtcDetail
                         {
-                           // CTC = sd.EmployeeCtcDetail.CTC
+                            // CTC = sd.EmployeeCtcDetail.CTC
                             EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
                             Value = sd.EmployeeCtcDetail.Value,
                             PayHeadId = sd.EmployeeCtcDetail.PayHeadId,
@@ -694,7 +603,7 @@ namespace SD.Nemo.DAL.Repositories
                                     Balance = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Balance,
                                     LoanStatus = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.LoanStatus,
 
-                                   // PaymentDate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.PaymentDate,
+                                    // PaymentDate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.PaymentDate,
 
                                     Loan = new Loan
                                     {
@@ -718,77 +627,12 @@ namespace SD.Nemo.DAL.Repositories
             return salaries;
         }
 
-
-
-
-
-        //SalaryBulk API .........................x.................................x..................................x.......................................x
-
-
-        
-
-
-        //public async Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth)
-        //{
-        //    // Start with the base query
-        //    var query = _SD_NemoDbContext.EmployeeBasicDetails.AsQueryable();
-
-        //    // Apply filters based on the presence of the parameters
-        //    if (BranchID.HasValue)
-        //    {
-        //        query = query.Where(x => x.CompanyBranchId == BranchID.Value);
-        //    }
-
-        //    if (DepartmetId.HasValue)
-        //    {
-        //        query = query.Where(x => x.DepartmentId == DepartmetId.Value);
-        //    }
-
-        //    if (DesignationID.HasValue)
-        //    {
-        //        query = query.Where(x => x.DesignationId == DesignationID.Value);
-        //    }
-
-        //    if (!string.IsNullOrEmpty(AttendanceMonth))
-        //    {
-        //        query = query.Include(at => at.EmployeeAttendances.Where(x => x.AttendanceMonth == AttendanceMonth));
-        //    }
-
-
-        //    // Apply the necessary includes
-        //    query = query
-        //        .Include(ctc => ctc.EmployeeCtcs)
-        //            .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
-        //            .ThenInclude(p => p.PayHead)
-        //            .ThenInclude(g => g.PayHeadGroup)
-        //        .Include(bd => bd.EmployeeBankDetails)
-        //        .Include(lp => lp.EmployeeLoanPayments)
-        //            .ThenInclude(lpl => lpl.Loan)
-        //            .ThenInclude(p => p.PayHead)
-        //            .ThenInclude(g => g.PayHeadGroup)
-        //        .Include(lp => lp.EmployeeLoanPayments)
-        //            .ThenInclude(lpD => lpD.EmployeeLoanDues)
-        //           .ThenInclude(lpD => lpD.EmployeeLoanRecoveries)
-
-        //        .AsNoTracking();
-
-        //    // Return the result as a list
-        //    return await query.ToListAsync();
-        //}
-
-        //Salary bulk List Code 1/17/2025 ------------------------x--------------------x---------------------------x-------------------------------------x
-       
-
-       
-
-
-
-   public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
-    Guid? BranchID,
-    Guid? DepartmetId,
-    Guid? DesignationID,
-    string AttendanceMonth,
-    string AttendanceYear)
+        public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
+         Guid? BranchID,
+         Guid? DepartmetId,
+         Guid? DesignationID,
+         string AttendanceMonth,
+         string AttendanceYear)
         {
 
             var monthMapping = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
@@ -866,7 +710,7 @@ namespace SD.Nemo.DAL.Repositories
                         Id = c.Id,
                         EmployeeContributionCalculate = c.EmployeeContributionCalculate,
                         EmployerContributionCalculate = c.EmployerContributionCalculate,
-                        PfCalculationOn  = c.PfCalculationOn
+                        PfCalculationOn = c.PfCalculationOn
 
                     }).ToList(),
                     // Employee Loan Payments and related entities (filter dues by AttendanceMonth and Year)
@@ -1005,14 +849,7 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-
-
-
         //Salary bulk List Code 1/17/2025 ------------------------x--------------------x---------------------------x-------------------------------------x
-
-
-       
-
         public async Task<Salary> CreateBulkSalary(Salary salary)
         {
             Log.Information("Entering CreateBulkSalary  in DAl from the database.");
@@ -1022,43 +859,35 @@ namespace SD.Nemo.DAL.Repositories
 
             return salary;
         }
-
         public async Task<SalaryDetail> CreateSalaryDetail(SalaryDetail salaryDetails)
         {
             Log.Information("Entering CreateSalaryDetail  in DAl from the database.");
             var result = await _SD_NemoDbContext.AddAsync(salaryDetails);
-                _SD_NemoDbContext.SaveChanges();
+            _SD_NemoDbContext.SaveChanges();
             Log.Information("Exiting CreateSalaryDetail in DAL", result);
 
             return salaryDetails;
         }
-
-
         public async Task<SalaryLoanRecovery> CreateBulkSalaryLoanRecovery(SalaryLoanRecovery salaryLoanRecoveries)
         {
             Log.Information("Entering CreateBulkSalaryLoanRecovery  in DAl from the database.");
 
             var result = await _SD_NemoDbContext.AddAsync(salaryLoanRecoveries);
-                _SD_NemoDbContext.SaveChanges();
+            _SD_NemoDbContext.SaveChanges();
             Log.Information("Exiting CreateBulkSalaryLoanRecovery in DAL", result);
 
             return salaryLoanRecoveries;
         }
 
-
         public async Task<EmployeeLoanRecovery> CreateBulkEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecoveries)
         {
             Log.Information("Entering CreateBulkEmployeeLoanRecovery  in DAl from the database.");
             var result = await _SD_NemoDbContext.AddAsync(employeeLoanRecoveries);
-                _SD_NemoDbContext.SaveChanges();
+            _SD_NemoDbContext.SaveChanges();
 
             Log.Information("Exiting CreateBulkEmployeeLoanRecovery in DAL", result);
             return employeeLoanRecoveries;
         }
-
-
-
-
 
         public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid EmployeeLoanDueId)
         {
@@ -1116,9 +945,6 @@ namespace SD.Nemo.DAL.Repositories
                 salaries.Count, salaryDetails.Count, employeeLoanRecoveries.Count, salaryLoanRecoveries.Count);
 
             var bulkConfig = new BulkConfig { PreserveInsertOrder = true, SetOutputIdentity = true };
-
-                    var currentUserId = _httpContextAccessor.HttpContext?.User?.Identity?.Name
-            ?? _httpContextAccessor.HttpContext?.User?.FindFirst("email")?.Value;
             var now = DateTime.UtcNow;
 
             foreach (var salary in salaries)
@@ -1159,16 +985,6 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.BulkInsertAsync(employeeLoanRecoveries, bulkConfig);
             await _SD_NemoDbContext.BulkInsertAsync(salaryLoanRecoveries, bulkConfig);
         }
-
-
-
-
-
-
-
-
-
-
 
         public async Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId, Guid? EmployeeID, string Month, string Year)
         {
@@ -1225,12 +1041,6 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanDue;
         }
 
-
-
-
-
-
-
         public async Task<bool> UpdateColumnLoanPayment(Guid id, decimal? newValue)
         {
             var entity = await _SD_NemoDbContext.EmployeeLoanPayments.FirstOrDefaultAsync(e => e.EmployeeLoanPaymentId == id);
@@ -1248,7 +1058,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
-
 
         public async Task<bool> UpdateModeLoanDue(Guid id, string? newValue)
         {
@@ -1268,7 +1077,6 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-
         public async Task<bool> UpdateColumnLoanDue(Guid id, string? newValue)
         {
             var entity = await _SD_NemoDbContext.EmployeeLoanDues.FirstOrDefaultAsync(e => e.EmployeeLoanDueId == id);
@@ -1287,7 +1095,6 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-
         public async Task<bool> UpdateColumnLoanPaymentStatus(Guid id, string? newValue)
         {
             var entity = await _SD_NemoDbContext.EmployeeLoanPayments.FirstOrDefaultAsync(e => e.EmployeeLoanPaymentId == id);
@@ -1305,8 +1112,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
-
-
 
         //SalaryFreezing.............x.................x.................x.................................x...................................x....................................x
         public async Task<SalaryFreezing> CreateSalaryFreezing(SalaryFreezing salaryFreezing)
@@ -1363,8 +1168,6 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return salaries;
         }
-
-
         public async Task<List<Salary>> PaymentAdviceReport(string type, string month, string salaryYear)
         {
             // Convert the month string to its numeric value
@@ -1394,8 +1197,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return salaries;
         }
-
-
         public async Task<List<EmployeeLoanPayment>> GetLoanPaymentsAsync(List<Guid?> employeeIds, int month, int year)
         {
             return await _SD_NemoDbContext.EmployeeLoanPayments
@@ -1406,8 +1207,5 @@ namespace SD.Nemo.DAL.Repositories
                 .AsNoTracking()
                 .ToListAsync();
         }
-
-
-
     }
 }

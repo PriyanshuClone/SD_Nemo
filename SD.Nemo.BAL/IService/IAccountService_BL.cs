@@ -22,6 +22,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<RegistrationResponseDto> EmployeeRegisterWithContactID(EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto);
 
+        Task<List<RegistrationResponseDto>> BulkEmployeeRegisterWithContactID(List<EmployeeRegistrationWithContactRequestDto> usersForEmployeeRegistrationWithContactRequestDto);
+
         Task<Employee> GetOrAddUserAsync(string FirstName, string LastName, string email);
 
         Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees);

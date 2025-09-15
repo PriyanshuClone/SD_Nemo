@@ -12,18 +12,17 @@ namespace SD.Nemo.BAL.DtoModels
     {
 
         public Guid Id { get; set; }
-        //public Guid EmployeeVpfDetailsId { get; set; }
         public Guid EmployeeId { get; set; }
 
-        //[ForeignKey(nameof(EmployeeId))]
-        //public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-        //public Guid PayHeadDeductionId { get; set; }
-        //[ForeignKey(nameof(PayHeadDeductionId))]
-        //public PayHeadDeduction PayHeadDeduction { get; set; }
         public string EmployeeVpfEffectiveDate { get; set; }
         public string EmployeeVpfFixedOrPercent { get; set; } = null!;
         public decimal? EmployeeVpfAmount { get; set; }
         public decimal? EmployeeVpfPercent { get; set; }
 
+    }
+
+    public class EmployeebulkVpfDetailDto
+    {
+        public List<EmployeeVpfDetailDto> EmployeevPfDetailDtos { get; set; } = new();
     }
 }

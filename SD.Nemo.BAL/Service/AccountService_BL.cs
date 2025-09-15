@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
@@ -499,6 +500,41 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task<List<RegistrationResponseDto>> BulkEmployeeRegisterWithContactID(List<EmployeeRegistrationWithContactRequestDto> usersForEmployeeRegistrationWithContactRequestDto)
+        {
+            var responses = new List<RegistrationResponseDto>();
+
+            foreach (var userDto in usersForEmployeeRegistrationWithContactRequestDto)
+            {
+                try
+                {
+                    var employee = _mapper.Map<Employee>(userDto);
+                    var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userDto);
+
+                    var result = await _accountService_DL.EmployeerRegister(employee, userDto.Password);
+
+                    employeeContactDetail.Email = employee.Email;
+                    var contactResult = await _accountService_DL.CreateEmployeeContact(employeeContactDetail);
+
+                    responses.Add(new RegistrationResponseDto
+                    {
+                        IsSuccessfulRegistration = result.Succeeded,
+                        Errors = result.Succeeded ? null : result.Errors.Select(e => e.Description)
+                    });
+                }
+                catch (Exception ex)
+                {
+                    responses.Add(new RegistrationResponseDto
+                    {
+                        IsSuccessfulRegistration = false,
+                        Errors = new List<string> { ex.Message }
+                    });
+                }
+            }
+
+            return responses;
+        }
+
 
         public async Task<Employee> GetOrAddUserAsync(string FirstName,  string LastName , string email)
         {
@@ -529,54 +565,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-     //public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
-        //{
-        //    var responseList = new List<RegistrationResponseDto>();
-        //    const string defaultPassword = "Nemo@123";
-
-        //    foreach (var empDto in employees)
-        //    {
-        //        try
-        //        {
-        //            var employee = _mapper.Map<Employee>(empDto);
-
-        //            // Always use default password
-        //            var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
-
-        //            if (!result.Succeeded)
-        //            {
-        //                responseList.Add(new RegistrationResponseDto
-        //                {
-        //                    IsSuccessfulRegistration = false,
-        //                    Errors = result.Errors.Select(e => e.Description).ToList()
-        //                });
-        //                continue;
-        //            }
-
-        //            // Send verification email
-        //            string verificationLink = "https://fovestta.com/dist/#/authentication/login";
-        //            await _otpService.SendEmailLinkAsync(employee.Email, employee.FirstName, verificationLink);
-
-        //            responseList.Add(new RegistrationResponseDto
-        //            {
-        //                IsSuccessfulRegistration = true,
-        //                Errors = new List<string>()
-        //            });
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            responseList.Add(new RegistrationResponseDto
-        //            {
-        //                IsSuccessfulRegistration = false,
-        //                Errors = new List<string> { ex.Message }
-        //            });
-        //        }
-        //    }
-
-        //    return responseList;
-        //}
 
 
+       
         //public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         //{
         //    var responseList = new List<RegistrationResponseDto>();
@@ -612,11 +603,16 @@ namespace SD.Nemo.BAL.Service
         //                continue;
         //            }
 
+
+        //            await _accountService_DL.InsertOnboardingStatusAsync(registeredEmployee.Value.Email);
         //            var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
-        //            token = WebUtility.UrlEncode(token);
+
+        //            var encodedToken = HttpUtility.UrlEncode(token);
+        //            var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
+        //            var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
         //            string verificationLink =
-        //            $"https://fovestta.com/dist/#/onboarding/create-password?schema={registeredEmployee.Value.TenantSchema}&token={token}&email={registeredEmployee.Value.Email}";
+        //                $"https://fovestta.com/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
 
         //            await _otpService.SendEmailLinkAsync(
         //                registeredEmployee.Value.Email,
@@ -632,6 +628,7 @@ namespace SD.Nemo.BAL.Service
         //        }
         //        catch (Exception ex)
         //        {
+        //            // Error case
         //            responseList.Add(new RegistrationResponseDto
         //            {
         //                IsSuccessfulRegistration = false,
@@ -643,6 +640,8 @@ namespace SD.Nemo.BAL.Service
         //    return responseList;
         //}
 
+
+
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
             var responseList = new List<RegistrationResponseDto>();
@@ -652,8 +651,9 @@ namespace SD.Nemo.BAL.Service
             {
                 try
                 {
+                   
                     var employee = _mapper.Map<Employee>(empDto);
-
+               
                     var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
 
                     if (!result.Succeeded)
@@ -666,6 +666,7 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
+                  
                     var registeredEmployee = await _accountService_DL.GetEmployeeSchemaAsync(employee.Id);
 
                     if (registeredEmployee == null)
@@ -678,14 +679,30 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                    var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
+                   
+                    try
+                    {
+                        await _accountService_DL.InsertOnboardingStatusAsync(registeredEmployee.Value.Email);
+                    }
+                    catch (Exception ex)
+                    {
+                     
+                        responseList.Add(new RegistrationResponseDto
+                        {
+                            IsSuccessfulRegistration = false,
+                            Errors = new List<string> { "Failed to insert OnboardingStatus: " + ex.Message }
+                        });
+                        continue;
+                    }
 
+                 
+                    var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
                     var encodedToken = HttpUtility.UrlEncode(token);
                     var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
                     var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
                     string verificationLink =
-                        $"https://fovesttastag.in/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
+                        $"https://fovestta.com/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
 
                     await _otpService.SendEmailLinkAsync(
                         registeredEmployee.Value.Email,
@@ -693,6 +710,7 @@ namespace SD.Nemo.BAL.Service
                         verificationLink
                     );
 
+                    
                     responseList.Add(new RegistrationResponseDto
                     {
                         IsSuccessfulRegistration = true,
@@ -701,18 +719,18 @@ namespace SD.Nemo.BAL.Service
                 }
                 catch (Exception ex)
                 {
-                    // Error case
+                
+                    var inner = ex.InnerException?.Message;
                     responseList.Add(new RegistrationResponseDto
                     {
                         IsSuccessfulRegistration = false,
-                        Errors = new List<string> { ex.Message }
+                        Errors = new List<string> { ex.Message + (inner != null ? " | Inner: " + inner : "") }
                     });
                 }
             }
 
             return responseList;
         }
-
 
         public async Task<bool> ForgotPasswordAsync(string email)
         {

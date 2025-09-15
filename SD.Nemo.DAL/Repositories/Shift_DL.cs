@@ -253,6 +253,7 @@ namespace SD.Nemo.DAL.Repositories
                               ShiftChangeAndSwapId = sc.ShiftChangeAndSwapId,
                               ApprovelDate = sc.ApprovelDate,
                               RequestDate = sc.RequestDate,
+                              ToDate = sc.ToDate,
                               Requeststatus = sc.Requeststatus,
 
                               RequestEmployeeID = sc.RequestEmployeeID,
@@ -334,6 +335,7 @@ namespace SD.Nemo.DAL.Repositories
                           {
                               ShiftChangeAndSwapId = sc.ShiftChangeAndSwapId,
                               ApprovelDate = sc.ApprovelDate,
+                              ToDate = sc.ToDate,
                               RequestDate = sc.RequestDate,
                               Requeststatus = sc.Requeststatus,
 
@@ -467,6 +469,45 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.Entry(shiftChangeAndSwap).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return shiftChangeAndSwap;
+        }
+
+
+        public async Task<ShiftAllocation> GetLastShiftAllocationByEmployeeId(Guid employeeId)
+        {
+            var today = DateTime.Today;
+
+            return await _SD_NemoDbContext.ShiftAllocations
+                .AsNoTracking()
+                .Include(sa => sa.Shift)
+                .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate.Date <= today)
+                .OrderByDescending(sa => sa.EffectiveDate)
+                .FirstOrDefaultAsync();
+        }
+
+
+
+        // Insert allocation
+        public async Task InsertShiftAllocation(ShiftAllocation allocation)
+        {
+            _SD_NemoDbContext.ShiftAllocations.Add(allocation);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        public async Task InsertShiftAllocationsWithTransactionAsync(List<ShiftAllocation> allocations)
+        {
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            try
+            {
+                _SD_NemoDbContext.ShiftAllocations.AddRange(allocations);
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<bool> DeleteShiftChange(Guid ShiftChangeID)
@@ -689,6 +730,12 @@ namespace SD.Nemo.DAL.Repositories
         {
             var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(e => e.CompanyBranchId == branchId)
+            .Join(_SD_NemoDbContext.EmployeeAttendanceSetups,
+              e => e.EmployeeId,
+              a => a.EmployeeID,
+              (e, a) => new { Employee = e, Attendance = a })
+            .Where(x => x.Attendance.OvertimeAllowed)  
+            .Select(x => x.Employee)
                 .ToListAsync();
 
             var results = new List<OvertimeMonthlyDetailModelDto>();

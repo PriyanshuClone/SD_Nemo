@@ -22,4 +22,22 @@ namespace SD.Nemo.BAL.DtoModels
         public EmployeeBasicDetail employeeBasicDetail { get; set; }
         public int Status { get; set; }
     }
+
+    public class EmployeeContactDetailReportsDto
+    {
+        public Guid Id { get; set; }
+        public Guid? AddressId { get; set; }
+        public string? WorkEmailId { get; set; }
+        public string? PersonalEmailId { get; set; }
+        public string? PrimaryMobileNo { get; set; }
+        public string SecondaryMobileNo { get; set; } = null!;
+        public string? WorkPhoneNo { get; set; }
+        public string? ExtensionNo { get; set; }
+        public Guid EmployeeId { get; set; }
+        public int Status { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? EmployeeFirstName { get; set; }
+        public string? EmployeeLastName { get; set; }
+    }
+
 }

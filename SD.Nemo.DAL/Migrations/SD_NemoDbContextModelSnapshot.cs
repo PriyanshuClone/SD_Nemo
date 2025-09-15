@@ -4413,8 +4413,14 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeExtensionReport", b =>
                 {
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("CompanyBranchName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CompanyName")
                         .HasColumnType("nvarchar(max)");
@@ -4425,8 +4431,14 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("DateOfJoining")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("DepartmentName")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("DesignationName")
                         .HasColumnType("nvarchar(max)");
@@ -4518,6 +4530,9 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("SecondaryMobileNo")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("TotalExperience")
                         .HasColumnType("decimal(18,2)");
@@ -5221,19 +5236,26 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("EmployeeAttendanceId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Enddate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("LeaveSettingMasterId")
+                    b.Property<Guid?>("LeaveSettingMasterId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("LeavetypeId")
+                    b.Property<Guid?>("LeavetypeId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("RequestStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -5241,6 +5263,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("LeaveApplyId");
+
+                    b.HasIndex("EmployeeAttendanceId");
 
                     b.HasIndex("EmployeeId");
 
@@ -7984,6 +8008,26 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("MinimumWagesCategories", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.OnBoardstatus", b =>
+                {
+                    b.Property<Guid>("BoardId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BoardId");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("BoardId");
+
+                    b.ToTable("OnBoardstatuses", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.OvertimeDailyDetail", b =>
                 {
                     b.Property<Guid>("OvertimeDailyDetailID")
@@ -8369,6 +8413,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("BranchName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompanyEsiNo")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompanyPfNo")
@@ -9141,6 +9188,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("ShiftAllocationID");
 
                     b.HasIndex("EmployeeId");
@@ -9198,6 +9248,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("Requeststatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToDate")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("ShiftChangeAndSwapId");
 
@@ -10912,6 +10965,10 @@ namespace SD.Nemo.DAL.Migrations
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>
                 {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceId");
+
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -10920,15 +10977,13 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasOne("SD.Nemo.DAL.Models.TblLeaveSettingMaster", "LeaveSettingMaster")
                         .WithMany()
-                        .HasForeignKey("LeaveSettingMasterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LeaveSettingMasterId");
 
                     b.HasOne("SD.Nemo.DAL.Models.TblLeaveTypeMaster", "LeaveTypeMaster")
                         .WithMany()
-                        .HasForeignKey("LeavetypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LeavetypeId");
+
+                    b.Navigation("EmployeeAttendance");
 
                     b.Navigation("EmployeeBasicDetails");
 

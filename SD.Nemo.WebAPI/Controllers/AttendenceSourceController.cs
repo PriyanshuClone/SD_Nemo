@@ -594,18 +594,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        //[HttpGet("GetAllLeaveSettingMasterbyid")]
-        //public async Task<ActionResult<LeaveSettingmasterDto>> GetAllLeaveSettingMasterbyid(int id)
-        //{
-        //    var master = await _attendenceSource_BL.GetAllLeaveSettingMasterbyid(id);
-        //    if (master == null)
-        //    {
-        //        //return NotFound();
-        //        throw new KeyNotFoundException("No  records found.");
-        //    }
-
-        //    return Ok(master);
-        //}
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveSettingMasterbyid")]
@@ -981,7 +969,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound("Leave details not found for this employee.");
         }
 
-
+        //-----------------------------------------end attendence-----------------
 
         [AllowAnonymous]
         [HttpPost("RegisterByHr")]
@@ -992,23 +980,20 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
         [AllowAnonymous]
         [HttpPost("RegisterByHrBulk")]
         public async Task<IActionResult> RegisterByHrBulk([FromBody] List<HrRegisterEmployeeDto> models)
         {
             var result = await _attendenceSource_BL.RegisterByHrBulk(models);
+
+            if (result == null || !result.Any())
+            {
+                return BadRequest(new { message = "No employees were registered", data = result });
+            }
+
             return Ok(new { message = "Employee registered successfully by HR", data = result });
         }
 
-
-        //[AllowAnonymous]
-        //[HttpGet("GetRegisteredEmployees")]
-        //public async Task<IActionResult> GetEmployees()
-        //{
-        //    var employees = await _attendenceSource_BL.GetEmployeesAsync();
-        //    return Ok(employees);
-        //}
 
 
         [AllowAnonymous]
@@ -1323,9 +1308,35 @@ namespace SD.Nemo.WebAPI.Controllers
                 await _attendenceSource_BL.ApproveEmployeeDataAsync(employeeId, approvedBy);
                 return Ok(new { message = "Employee approved successfully" });
             }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = errorMessage });
+            }
             catch (Exception ex)
             {
                 return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+   
+
+        [AllowAnonymous]
+        [HttpPost("ApproveFamilyContacts")]
+        public async Task<IActionResult> ApproveFamilyContacts([FromQuery] Guid employeeFamilyId, string? approvedBy = null)
+        {
+            if (employeeFamilyId == Guid.Empty)
+                return BadRequest("EmployeeFamilyId is required");
+
+            try
+            {
+                await _attendenceSource_BL.ApproveEmployeeFamilyContacts(employeeFamilyId, approvedBy);
+                return Ok(new { Message = "Employee family contacts approved successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
             }
         }
 

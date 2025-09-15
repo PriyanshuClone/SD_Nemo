@@ -28,6 +28,7 @@ namespace SD.Nemo.DAL.Migrations
 	ES.EmployeePfno AS PF,
 	ES.EmployeeEsino AS ESI,
     CSI.CompanyPfNo AS CompanyPFNo, 
+    CSI.CompanyEsiNo AS CompanyEsiNo, 
     S.Month As SalaryMonth,
 	S.SalaryYear As SalaryYear,
     S.MonthlySalaryAmount,
