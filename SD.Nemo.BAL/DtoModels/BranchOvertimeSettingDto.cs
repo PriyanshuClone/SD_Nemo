@@ -26,6 +26,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal HolidayOTRate { get; set; }
         public string BookKeeping { get; set; }
         public decimal? WorkkingHours { get; set; }
+        public decimal? BranchOTHoursRule { get; set; }
 
         public decimal? OverTimeWorkingDay { get; set; }
 
