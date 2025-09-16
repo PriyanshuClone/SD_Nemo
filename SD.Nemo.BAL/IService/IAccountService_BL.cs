@@ -30,6 +30,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> ForgotPasswordAsync(string email);
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
 
+
     }
 }
 

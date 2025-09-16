@@ -3770,12 +3770,140 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+    public async Task UpdateOnboardingStatusFromTempBatchByEmailAsync(string email)
+        {
+            string emailLower = email.ToLower();
+
+            var batch = await _context.EmployeeTempBatches
+                .Where(x => x.SubmittedBy.ToLower() == emailLower)
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (batch == null) return;
+
+            var onboard = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(o => o.Email.ToLower() == emailLower);
+
+            if (onboard == null) return;
+
+            var status = (batch.Status ?? string.Empty).Trim().ToLower();
+
+            if (status == "pending")
+                onboard.Status = "InProgress";
+            else if (status == "approved")
+                onboard.Status = "Completed";
+
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task UpdateOnboardingStatusFromTempBatchAsync(Guid employeeId)
+        {
+            var batch = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (batch == null) return;
+
+            string employeeEmail = null;
+            if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+            {
+                var jsonDoc = JsonDocument.Parse(batch.SubmittedDataJson);
+                if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact))
+                {
+                    if (contact.TryGetProperty("Email", out var emailProp))
+                    {
+                        employeeEmail = emailProp.GetString();
+                    }
+                }
+            }
+
+            if (string.IsNullOrEmpty(employeeEmail)) return;
+
+            var onboard = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(o => o.Email.ToLower() == employeeEmail.ToLower());
+
+            if (onboard == null) return;
+
+            var status = (batch.Status ?? string.Empty).Trim().ToLower();
+            if (status == "pending")
+                onboard.Status = "InProgress";
+            else if (status == "approved")
+                onboard.Status = "Completed";
+
+
+            await _context.SaveChangesAsync();
+        }
 
 
 
+        public async Task UpdateAllOnboardingStatusesFromTempBatchAsync()
+        {
+            var allBatches = await _context.EmployeeTempBatches
+                .ToListAsync(); 
+
+            var latestBatches = allBatches
+                .GroupBy(x => x.EmployeeId)
+                .Select(g => g.OrderByDescending(x => x.SubmittedDate).First())
+                .ToList();
+
+           
+            var emails = latestBatches
+                .Select(batch => GetEmailFromJson(batch.SubmittedDataJson))
+                .Where(email => !string.IsNullOrEmpty(email))
+                .Select(email => email.ToLower())
+                .ToList();
+
+            if (!emails.Any()) return;
+
+         
+            var onboardStatuses = await _context.OnBoardstatuses
+                .Where(o => emails.Contains(o.Email.ToLower()))
+                .ToListAsync();
+
+           
+            foreach (var batch in latestBatches)
+            {
+                string email = GetEmailFromJson(batch.SubmittedDataJson);
+                if (string.IsNullOrEmpty(email)) continue;
+
+                var onboard = onboardStatuses.FirstOrDefault(o => o.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+                if (onboard == null) continue;
+
+                MapStatus(batch.Status, onboard);
+            }
+
+            await _context.SaveChangesAsync();
+        }
 
 
-}
+        private string GetEmailFromJson(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return null;
+
+            var jsonDoc = JsonDocument.Parse(json);
+            if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact) &&
+                contact.TryGetProperty("Email", out var emailProp))
+            {
+                return emailProp.GetString();
+            }
+
+            return null;
+        }
+
+        private void MapStatus(string batchStatus, OnBoardstatus onboard)
+        {
+            var status = (batchStatus ?? string.Empty).Trim().ToLower();
+            if (status == "pending")
+                onboard.Status = "InProgress";
+            else if (status == "approved")
+                onboard.Status = "Completed";
+        }
+
+
+
+    }
 
 }
 

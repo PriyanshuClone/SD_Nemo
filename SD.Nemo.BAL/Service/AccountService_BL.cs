@@ -565,9 +565,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
-       
         //public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         //{
         //    var responseList = new List<RegistrationResponseDto>();
@@ -641,7 +638,6 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
             var responseList = new List<RegistrationResponseDto>();
@@ -651,9 +647,9 @@ namespace SD.Nemo.BAL.Service
             {
                 try
                 {
-                   
+
                     var employee = _mapper.Map<Employee>(empDto);
-               
+
                     var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
 
                     if (!result.Succeeded)
@@ -666,7 +662,7 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                  
+
                     var registeredEmployee = await _accountService_DL.GetEmployeeSchemaAsync(employee.Id);
 
                     if (registeredEmployee == null)
@@ -679,14 +675,14 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                   
+
                     try
                     {
                         await _accountService_DL.InsertOnboardingStatusAsync(registeredEmployee.Value.Email);
                     }
                     catch (Exception ex)
                     {
-                     
+
                         responseList.Add(new RegistrationResponseDto
                         {
                             IsSuccessfulRegistration = false,
@@ -695,7 +691,7 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                 
+
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
                     var encodedToken = HttpUtility.UrlEncode(token);
                     var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
@@ -710,7 +706,7 @@ namespace SD.Nemo.BAL.Service
                         verificationLink
                     );
 
-                    
+
                     responseList.Add(new RegistrationResponseDto
                     {
                         IsSuccessfulRegistration = true,
@@ -719,7 +715,7 @@ namespace SD.Nemo.BAL.Service
                 }
                 catch (Exception ex)
                 {
-                
+
                     var inner = ex.InnerException?.Message;
                     responseList.Add(new RegistrationResponseDto
                     {
@@ -731,6 +727,13 @@ namespace SD.Nemo.BAL.Service
 
             return responseList;
         }
+
+
+   
+
+
+
+
 
         public async Task<bool> ForgotPasswordAsync(string email)
         {

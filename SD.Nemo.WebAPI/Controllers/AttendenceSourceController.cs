@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
@@ -874,7 +875,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("SaveEmployeeMonthlyAttendance")]
-        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year , Guid BranchOTSettingID)
+        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid BranchOTSettingID)
         {
             try
             {
@@ -1242,7 +1243,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("Getprevioudemployeedetail")]
-        public async Task<IActionResult> Getprevioudemployeedetail( Guid employeeId)
+        public async Task<IActionResult> Getprevioudemployeedetail(Guid employeeId)
         {
             var pendingBatches = await _attendenceSource_BL.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
             return Ok(pendingBatches);
@@ -1320,7 +1321,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-   
+
 
         [AllowAnonymous]
         [HttpPost("ApproveFamilyContacts")]
@@ -1364,7 +1365,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                string approvedBy = "hr@example.com"; 
+                string approvedBy = "hr@example.com";
                 await _attendenceSource_BL.ApproveEmployeeDataAsync(request, approvedBy);
                 return Ok(new { message = "Employee approved successfully" });
             }
@@ -1398,7 +1399,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("GetEmployeeRecordsbyid")]
         public async Task<IActionResult> GetEmployeeRecordsAsync(string status, Guid employeeId)
         {
-            var result = await _attendenceSource_BL.GetEmployeeRecordsAsync(status , employeeId);
+            var result = await _attendenceSource_BL.GetEmployeeRecordsAsync(status, employeeId);
             return Ok(result);
         }
 
@@ -1411,8 +1412,65 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.RegisterByHrBulkAsync(models);
             return Ok(new { message = "Employees registered successfully.", data = result });
         }
-    }
 
+
+        [AllowAnonymous]
+        [HttpPost("update-onboarding-status")]
+        public async Task<IActionResult> UpdateOnboardingStatus(string email)
+        {
+            await _attendenceSource_BL.UpdateOnboardingFromBatchAsync(email);
+            return Ok("Onboarding status updated successfully.");
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("UpdateOnboardingStatusbyemployeeId")]
+        public async Task<IActionResult> UpdateOnboardingStatus(Guid employeeId)
+        {
+            if (employeeId == Guid.Empty)
+                return BadRequest("Invalid Employee Id");
+
+            try
+            {
+                await _attendenceSource_BL.UpdateOnboardingStatusFromTempBatchAsync(employeeId);
+                return Ok(new { message = "Onboarding status updated successfully." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Failed to update onboarding status.",
+                    details = ex.Message
+                });
+            }
+
+
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPost("UpdateOnboardingStatusAll")]
+        public async Task<IActionResult> UpdateAllOnboardingStatuses()
+        {
+            try
+            {
+                await _attendenceSource_BL.UpdateAllOnboardingStatusesAsync();
+                return Ok(new { message = "Onboarding statuses updated successfully for all employees." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Failed to update onboarding statuses.",
+                    details = ex.Message
+                });
+            }
+        }
+    }
 }
+
+    
 
 
