@@ -1424,40 +1424,32 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
-        [HttpPost("UpdateOnboardingStatusbyemployeeId")]
-        public async Task<IActionResult> UpdateOnboardingStatus(Guid employeeId)
-        {
-            if (employeeId == Guid.Empty)
-                return BadRequest("Invalid Employee Id");
 
+        [AllowAnonymous]
+        [HttpPost("UpdateOnboardingStatusesByemployeeid")]
+        public async Task<IActionResult> UpdateAllOnboardingStatusbyemployeeid(Guid employeeId)
+        {
             try
             {
-                await _attendenceSource_BL.UpdateOnboardingStatusFromTempBatchAsync(employeeId);
-                return Ok(new { message = "Onboarding status updated successfully." });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new
+                var summary = await _attendenceSource_BL.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
+
+                if (summary.TotalUpdated == 0)
                 {
-                    message = "Failed to update onboarding status.",
-                    details = ex.Message
+                    return NotFound(new
+                    {
+                        message = "No onboarding statuses were updated. Either no batches found or no matching emails.",
+                        summary
+                    });
+                }
+
+                return Ok(new
+                {
+                    message = "Onboarding statuses updated successfully for all employees.",
+                    summary.Pending,
+                    summary.InProgress,
+                    summary.Completed,
+                    summary.TotalUpdated
                 });
-            }
-
-
-        }
-
-
-
-        [AllowAnonymous]
-        [HttpPost("UpdateOnboardingStatusAll")]
-        public async Task<IActionResult> UpdateAllOnboardingStatuses()
-        {
-            try
-            {
-                await _attendenceSource_BL.UpdateAllOnboardingStatusesAsync();
-                return Ok(new { message = "Onboarding statuses updated successfully for all employees." });
             }
             catch (Exception ex)
             {
@@ -1468,6 +1460,48 @@ namespace SD.Nemo.WebAPI.Controllers
                 });
             }
         }
+
+
+
+
+
+        [AllowAnonymous]
+        [HttpPost("UpdateOnboardingStatusesAll")]
+        public async Task<IActionResult> UpdateAllOnboardingStatus()
+        {
+            try
+            {
+                var summary = await _attendenceSource_BL.UpdateAllOnboardingStatusesFromTempBatchesAsync();
+
+                if (summary.TotalUpdated == 0)
+                {
+                    return NotFound(new
+                    {
+                        message = "No onboarding statuses were updated. Either no batches found or no matching emails.",
+                        summary
+                    });
+                }
+
+                return Ok(new
+                {
+                    message = "Onboarding statuses updated successfully for all employees.",
+                    summary.Pending,
+                    summary.InProgress,
+                    summary.Completed,
+                    summary.TotalUpdated
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Failed to update onboarding statuses.",
+                    details = ex.Message
+                });
+            }
+        }
+
+
     }
 }
 

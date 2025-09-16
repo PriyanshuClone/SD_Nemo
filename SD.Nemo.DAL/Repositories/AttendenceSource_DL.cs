@@ -3797,14 +3797,17 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task UpdateOnboardingStatusFromTempBatchAsync(Guid employeeId)
+    
+
+
+        public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
         {
             var batch = await _context.EmployeeTempBatches
                 .Where(x => x.EmployeeId == employeeId)
                 .OrderByDescending(x => x.SubmittedDate)
                 .FirstOrDefaultAsync();
 
-            if (batch == null) return;
+            if (batch == null) return new OnboardingStatusSummary();
 
             string employeeEmail = null;
             if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
@@ -3812,70 +3815,96 @@ namespace SD.Nemo.DAL.Repositories
                 var jsonDoc = JsonDocument.Parse(batch.SubmittedDataJson);
                 if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact))
                 {
-                    if (contact.TryGetProperty("Email", out var emailProp))
+                    if (contact.TryGetProperty("email", out var emailProp))
                     {
                         employeeEmail = emailProp.GetString();
                     }
                 }
             }
 
-            if (string.IsNullOrEmpty(employeeEmail)) return;
+            if (string.IsNullOrEmpty(employeeEmail)) return new OnboardingStatusSummary();
 
-            var onboard = await _context.OnBoardstatuses
-                .FirstOrDefaultAsync(o => o.Email.ToLower() == employeeEmail.ToLower());
+            var onboardList = await _context.OnBoardstatuses
+                .Where(o => o.Email.ToLower() == employeeEmail.ToLower())
+                .ToListAsync();
 
-            if (onboard == null) return;
+            if (!onboardList.Any()) return new OnboardingStatusSummary();
 
             var status = (batch.Status ?? string.Empty).Trim().ToLower();
-            if (status == "pending")
-                onboard.Status = "InProgress";
-            else if (status == "approved")
-                onboard.Status = "Completed";
-
+            foreach (var onboard in onboardList)
+            {
+                if (status == "pending")
+                    onboard.Status = "InProgress";
+                else if (status == "approved")
+                    onboard.Status = "Completed";
+            }
 
             await _context.SaveChangesAsync();
+
+            var summary = new OnboardingStatusSummary
+            {
+                Pending = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Pending"),
+                InProgress = await _context.OnBoardstatuses.CountAsync(x => x.Status == "InProgress"),
+                Completed = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Completed"),
+                TotalUpdated = onboardList.Count
+            };
+
+            return summary;
         }
 
 
-
-        public async Task UpdateAllOnboardingStatusesFromTempBatchAsync()
+        public async Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
         {
-            var allBatches = await _context.EmployeeTempBatches
-                .ToListAsync(); 
+            var allBatches = await _context.EmployeeTempBatches.ToListAsync();
 
             var latestBatches = allBatches
                 .GroupBy(x => x.EmployeeId)
                 .Select(g => g.OrderByDescending(x => x.SubmittedDate).First())
                 .ToList();
 
-           
             var emails = latestBatches
                 .Select(batch => GetEmailFromJson(batch.SubmittedDataJson))
                 .Where(email => !string.IsNullOrEmpty(email))
                 .Select(email => email.ToLower())
                 .ToList();
 
-            if (!emails.Any()) return;
+            if (!emails.Any())
+                return new OnboardingStatusSummary();
 
-         
             var onboardStatuses = await _context.OnBoardstatuses
                 .Where(o => emails.Contains(o.Email.ToLower()))
                 .ToListAsync();
 
-           
+            int updatedCount = 0;
+
             foreach (var batch in latestBatches)
             {
                 string email = GetEmailFromJson(batch.SubmittedDataJson);
                 if (string.IsNullOrEmpty(email)) continue;
 
-                var onboard = onboardStatuses.FirstOrDefault(o => o.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+                var onboard = onboardStatuses
+                    .FirstOrDefault(o => o.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
                 if (onboard == null) continue;
 
                 MapStatus(batch.Status, onboard);
+                updatedCount++;
             }
 
             await _context.SaveChangesAsync();
+
+            var summary = new OnboardingStatusSummary
+            {
+                Pending = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Pending"),
+                InProgress = await _context.OnBoardstatuses.CountAsync(x => x.Status == "InProgress"),
+                Completed = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Completed"),
+                TotalUpdated = updatedCount
+            };
+
+            return summary;
         }
+
+
+
 
 
         private string GetEmailFromJson(string json)
