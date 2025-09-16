@@ -861,6 +861,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<OvertimeDailyDetail, OvertimeDailyDetailDto>();
             CreateMap<OvertimeDailyDetailDto, OvertimeDailyDetail>();
 
+            CreateMap<EmployeeArrear, EmployeeArrearDto>();
+            CreateMap<EmployeeArrearDetail, EmployeeArrearDetailDto>();
+
         }
     }
 }
