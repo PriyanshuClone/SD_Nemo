@@ -55,7 +55,7 @@ namespace SD.Nemo.BAL.Service
             return arrearMasterDtos;
         }
 
-     
+
 
         public async Task<ArrearMasterResponseDto> ArrearMasterUpdate(ArrearMasterDto arrearMasterDto)
         {
@@ -147,6 +147,15 @@ namespace SD.Nemo.BAL.Service
             }
 
             await _Arrear_DL.AddBulkEmployeeArrearsAsync(arrears);
+        }
+
+
+
+        public async Task<List<EmployeeArrearDto>> GetEmployeeArrearsAsync(
+       Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear)
+        {
+            var arrears = await _Arrear_DL.GetEmployeeArrearsAsync(branchId, departmentId, designationId, monthYear);
+            return _mapper.Map<List<EmployeeArrearDto>>(arrears);
         }
 
 
