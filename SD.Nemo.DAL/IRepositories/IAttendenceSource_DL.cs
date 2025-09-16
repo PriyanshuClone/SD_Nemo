@@ -218,6 +218,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<string>> GetExistingEmailsAsync(List<string> emails);
         Task BulkInsertEmployeesAsync(List<Employee> employees);
 
+        Task UpdateOnboardingStatusFromTempBatchByEmailAsync(string email);
+
+        Task UpdateOnboardingStatusFromTempBatchAsync(Guid employeeId);
+
+        Task UpdateAllOnboardingStatusesFromTempBatchAsync();
     }
 
 }

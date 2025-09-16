@@ -1413,6 +1413,24 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        // Jab bhi EmployeeTempBatch insert/update ho
+        public async Task UpdateOnboardingFromBatchAsync(string email)
+        {
+            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(email);
+        }
+
+        public async Task UpdateOnboardingStatusFromTempBatchAsync(Guid employeeId)
+        {
+            await _attendence.UpdateOnboardingStatusFromTempBatchAsync(employeeId);
+        }
+
+        public async Task UpdateAllOnboardingStatusesAsync()
+        {
+            await _attendence.UpdateAllOnboardingStatusesFromTempBatchAsync();
+        }
+
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
