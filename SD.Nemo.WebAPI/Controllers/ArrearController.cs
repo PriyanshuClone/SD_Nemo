@@ -117,5 +117,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
+
+
+        [HttpGet("ArrearReport")]
+        public async Task<IActionResult> ArrearReport(
+       [FromQuery] Guid? branchId,
+       [FromQuery] Guid? departmentId,
+       [FromQuery] Guid? designationId,
+       [FromQuery] DateTime? monthYear) // pass like 2025-09-01
+        {
+            var result = await _Arrear_BL.GetEmployeeArrearsAsync(branchId, departmentId, designationId, monthYear);
+            return Ok(result);
+        }
+
+
     }
 }

@@ -241,7 +241,35 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
         }
 
+        public async Task<List<EmployeeArrear>> GetEmployeeArrearsAsync(
+       Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear)
+        {
+            var query = _SD_NemoDbContext.EmployeeArrears
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(e => e.CompanyBranch)
+                .Include(e => e.ArrearMaster)
+                .Include(e => e.EmployeeAttendance)
+                .Include(e => e.EmployeeArrearDetails)
+                .AsQueryable();
 
+            if (branchId.HasValue && branchId != Guid.Empty)
+                query = query.Where(e => e.CompanyBranchId == branchId);
+
+            if (departmentId.HasValue && departmentId != Guid.Empty)
+                query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId);
+
+            if (designationId.HasValue && designationId != Guid.Empty)
+                query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId);
+
+            if (monthYear.HasValue)
+            {
+                query = query.Where(e =>
+                    e.MonthYearOFArrear.Month == monthYear.Value.Month &&
+                    e.MonthYearOFArrear.Year == monthYear.Value.Year);
+            }
+
+            return await query.ToListAsync();
+        }
 
 
     }
