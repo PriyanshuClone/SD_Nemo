@@ -220,9 +220,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task UpdateOnboardingStatusFromTempBatchByEmailAsync(string email);
 
-        Task UpdateOnboardingStatusFromTempBatchAsync(Guid employeeId);
+        Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId);
 
-        Task UpdateAllOnboardingStatusesFromTempBatchAsync();
+        Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync();
     }
 
 }

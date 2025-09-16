@@ -1419,14 +1419,19 @@ namespace SD.Nemo.BAL.Service
             await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(email);
         }
 
-        public async Task UpdateOnboardingStatusFromTempBatchAsync(Guid employeeId)
+    
+
+
+       public async  Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
         {
-            await _attendence.UpdateOnboardingStatusFromTempBatchAsync(employeeId);
+           var data =   await _attendence.UpdateAllOnboardingStatusesFromTempBatchesAsync();
+            return data;
         }
 
-        public async Task UpdateAllOnboardingStatusesAsync()
+        public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
         {
-            await _attendence.UpdateAllOnboardingStatusesFromTempBatchAsync();
+            var data = await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
+            return data;
         }
 
 
