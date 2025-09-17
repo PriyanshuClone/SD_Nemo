@@ -151,11 +151,11 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<EmployeeArrearDto>> GetEmployeeArrearsAsync(
+        public async Task<List<EmployeeArrearResponseDto>> GetEmployeeArrearsAsync(
        Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear)
         {
             var arrears = await _Arrear_DL.GetEmployeeArrearsAsync(branchId, departmentId, designationId, monthYear);
-            return _mapper.Map<List<EmployeeArrearDto>>(arrears);
+            return _mapper.Map<List<EmployeeArrearResponseDto>>(arrears);
         }
 
 
