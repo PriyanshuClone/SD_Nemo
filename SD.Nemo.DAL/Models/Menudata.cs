@@ -161,6 +161,7 @@ namespace SD.Nemo.DAL.Models
             CreateMenu(Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141"),95, "Arrear", "Arrear", "/arrear", "Testing", 1, null),
             CreateMenu(Guid.Parse("32fa1336-63f0-4ac0-8fcf-006ee1297141"),96, "Arrear-master", "Arrear masterr", "/arrear/arrear-master", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
             CreateMenu(Guid.Parse("33fa1336-63f0-4ac0-8fcf-006ee1297141"),97, "Arrear-Calculation", "Arrear Calculation", "/arrear/arrear-calculation", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("34fa1336-63f0-4ac0-8fcf-006ee1297141"),102, "Arrear-report", "Arrear Report", "/arrear/arrear-report", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
 
            //Pay
