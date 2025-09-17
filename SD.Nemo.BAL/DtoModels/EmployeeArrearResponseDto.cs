@@ -15,6 +15,7 @@ namespace SD.Nemo.BAL.DtoModels
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
         public Guid CompanyBranchId { get; set; }
+        public CompanyBranch CompanyBranch { get; set; }
 
         public Guid ArrearMasterId { get; set; }
 
