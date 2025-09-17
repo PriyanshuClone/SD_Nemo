@@ -22,7 +22,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeDataResponseDto>> GetEmployeeFullDetails(List<EmployeeRequestDto> employeeRequests);
         Task AddBulkEmployeeArrearsAsync(List<EmployeeArrear> employeeArrears);
-
+        Task<List<EmployeeArrear>> GetEmployeeArrearsAsync(
+       Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear);
 
     }
 }

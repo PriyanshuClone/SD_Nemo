@@ -789,6 +789,14 @@ namespace SD.Nemo.DAL.Repositories
                     if (workedDuration <= shiftDuration) continue;
 
                     var overtime = workedDuration - shiftDuration;
+
+                    var branchOTSetting = await _SD_NemoDbContext.BranchOvertimeSettings
+                       .AsNoTracking()
+                       .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId);
+
+                    // If branch rule exists and overtime < BranchOTHoursRule, skip this day
+                    if (branchOTSetting != null && overtime.TotalHours < (double)branchOTSetting.BranchOTHoursRule.GetValueOrDefault())
+                        continue;
                     var overtimeType = (group.Key.DayOfWeek == DayOfWeek.Saturday || group.Key.DayOfWeek == DayOfWeek.Sunday)
                         ? "Weekend"
                         : "Weekday";

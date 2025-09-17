@@ -6506,6 +6506,17 @@ namespace SD.Nemo.DAL.Migrations
                             Remarks = "Testing",
                             SrNo = 97,
                             Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("34fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Arrear Report",
+                            MenuName = "Arrear-report",
+                            MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/arrear/arrear-report",
+                            Remarks = "Testing",
+                            SrNo = 102,
+                            Status = 1
                         });
                 });
 
@@ -7921,6 +7932,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("10568b66-7c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("33fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10578b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("34fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         });
                 });
