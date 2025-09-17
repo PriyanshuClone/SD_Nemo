@@ -326,6 +326,7 @@ namespace SD.Nemo.DAL.Models
             CreateMenuRole(Guid.Parse("10548b66-7c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
             CreateMenuRole(Guid.Parse("10558b66-7c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("32fa1336-63f0-4ac0-8fcf-006ee1297141"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
             CreateMenuRole(Guid.Parse("10568b66-7c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("33fa1336-63f0-4ac0-8fcf-006ee1297141"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
+            CreateMenuRole(Guid.Parse("10578b66-7c5b-46fe-f2d3-08dd49ca0c67"),Guid.Parse("34fa1336-63f0-4ac0-8fcf-006ee1297141"), Guid.Parse("24c37ee9-70f2-4ac0-fa83-08dd49b50109")),
 
         };
     }
