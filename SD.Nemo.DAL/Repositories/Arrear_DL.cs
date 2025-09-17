@@ -245,6 +245,7 @@ namespace SD.Nemo.DAL.Repositories
        Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear)
         {
             var query = _SD_NemoDbContext.EmployeeArrears
+                .AsNoTracking()
                 .Include(e => e.EmployeeBasicDetail)
                 .Include(e => e.CompanyBranch)
                 .Include(e => e.ArrearMaster)
