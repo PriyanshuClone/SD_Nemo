@@ -235,11 +235,11 @@ namespace SD.Nemo.DAL.Repositories
 
                             CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
                                   .Select(csi => new CompanyStatutoryIdentity
-                                 {
-                                     Id = csi.Id,
-                                     CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
-                                     CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
-                                 }).ToList(),
+                                  {
+                                      Id = csi.Id,
+                                      CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
+                                      CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
+                                  }).ToList(),
                             Currency = new Currency
                             {
                                 CurrencyName = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencyName,
@@ -273,12 +273,12 @@ namespace SD.Nemo.DAL.Repositories
                                 }
                             }).ToList(),
 
-                               
+
                         },
 
 
 
-                    EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
+                        EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
                     .Select(si => new EmployeeStatutoryIdentityNo
                     {
                         Id = si.Id,
@@ -826,7 +826,7 @@ int? status = null)
 
 
 
-        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null,Guid? departmentId = null,Guid? designationId = null,int? status = null)
+        public async Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
             var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
 
@@ -930,18 +930,18 @@ int? status = null)
 
                 switch (status)
                 {
-                    case "active": 
+                    case "active":
                         query = query.Where(e => e.Status == 1);
                         break;
 
-                    case "joined": 
+                    case "joined":
                         query = query.Where(e =>
                             e.DateOfJoining.HasValue &&
                             e.DateOfJoining.Value.Month == month.Value &&
                             e.DateOfJoining.Value.Year == year.Value);
                         break;
 
-                    case "notactive": 
+                    case "notactive":
                         query = query.Where(e => e.Status == 0);
                         break;
 
@@ -1023,7 +1023,7 @@ int? status = null)
                 DepartmentName = e.DepartmentName,
                 DesignationName = e.DesignationName,
                 DateOfJoining = e.DateOfJoining,
-                DateOfExit = e.DateOfExit,                                         
+                DateOfExit = e.DateOfExit,
                 FatherName = e.FatherName,
                 EmployeeUanno = e.EmployeeUanno,
                 EmployeeEsino = e.EmployeeEsino,
@@ -1660,7 +1660,7 @@ int? status = null)
         }
 
 
-       
+
 
         public async Task<GratuityRule> AddGratuityRules(GratuityRule gratuity)
         {
@@ -1706,11 +1706,11 @@ int? status = null)
 
 
 
-    
 
 
 
-      
+
+
 
 
         public async Task<List<GratuityGetDto>> GetAllGratuitiesAsync()
@@ -1741,7 +1741,7 @@ int? status = null)
             var result = await (from g in _SD_NemoDbContext.Gratuities
                                 join e in _SD_NemoDbContext.EmployeeBasicDetails on g.EmployeeId equals e.EmployeeId
                                 join p in _SD_NemoDbContext.GratuityRules on g.GratuityRuleId equals p.Id
-                                where g.EmployeeId == employeeId   
+                                where g.EmployeeId == employeeId
                                 select new GratuityGetDto
                                 {
                                     GratuityId = g.GratuityId,
@@ -1757,7 +1757,41 @@ int? status = null)
             return result;
         }
 
-      
+
+
+        public async Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
+                        Guid? branchId, Guid? departmentId, Guid? designationId)
+        {
+            var query = _SD_NemoDbContext.EmployeePersonalDetails
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.CompanyBranch)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Company)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeContactDetails)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeStatutoryIdentityNo)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeBankDetails)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes)
+                .AsQueryable();
+
+            // ✅ Only Active Employees
+            query = query.Where(e => e.EmployeeBasicDetail.Status == 1);
+
+            // ✅ Apply Filters (optional)
+            if (branchId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
+
+            if (departmentId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+            if (designationId.HasValue)
+                query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+            return await query.AsNoTracking().ToListAsync();
+        }
+
+
+
+
     }
 }
 

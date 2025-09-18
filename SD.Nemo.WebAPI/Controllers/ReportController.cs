@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -530,6 +531,19 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("EmployeeBasicDetailReportbyFiltered")]
+        public async Task<ActionResult<List<EmployeePersonalDetailFieldDto>>> EmployeeBasicDetailReportbyFiltered(
+            Guid? branchId = null,
+            Guid? departmentId = null,
+            Guid? designationId = null)
+        {
+            var result = await _Report_BL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId);
+
+            if (result == null || result.Count == 0)
+                return NotFound("No active employees found with the given filters.");
+
+            return Ok(result);
+        }
 
 
 
