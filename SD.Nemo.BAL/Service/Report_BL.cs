@@ -678,6 +678,20 @@ namespace SD.Nemo.BAL.Service
             return gratuityRuleDtos;
         }
 
-      
+
+        public async Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListFiltered(
+              Guid? branchId, Guid? departmentId, Guid? designationId)
+        {
+            var employeePersonalFromDb = await _Report_DL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId);
+
+            List<EmployeePersonalDetailFieldDto> employeePersonalDetailDtos =
+                _mapper.Map<List<EmployeePersonalDetailFieldDto>>(employeePersonalFromDb);
+
+            return employeePersonalDetailDtos;
+        }
+
+
+
+
     }
 }

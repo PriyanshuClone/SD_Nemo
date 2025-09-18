@@ -35,18 +35,18 @@ namespace SD.Nemo.DAL.IRepositories
               Guid? departmentId = null,
               Guid? designationId = null,
               int? status = null);
-     public IQueryable<EmployeeContactDetail> EmployeeContactdetailReport(
-                Guid? companyId = null,
-                Guid? branchId = null,
-                Guid? departmentId = null,
-                Guid? designationId = null,
-                int? status = null);
-     public IQueryable<EmployeeNominee> EmployeeNomineeDetailReport(
-                Guid? companyId = null,
-                Guid? branchId = null,
-                Guid? departmentId = null,
-                Guid? designationId = null,
-                int? status = null);
+        public IQueryable<EmployeeContactDetail> EmployeeContactdetailReport(
+                   Guid? companyId = null,
+                   Guid? branchId = null,
+                   Guid? departmentId = null,
+                   Guid? designationId = null,
+                   int? status = null);
+        public IQueryable<EmployeeNominee> EmployeeNomineeDetailReport(
+                   Guid? companyId = null,
+                   Guid? branchId = null,
+                   Guid? departmentId = null,
+                   Guid? designationId = null,
+                   int? status = null);
         //List<EmployeeEducationDetail> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
         //List<EmployeeEducationDetail> EmployeeEducationDetailReport();
         //List<EmployeeContactDetail> EmployeeContactdetailReport();
@@ -57,15 +57,15 @@ namespace SD.Nemo.DAL.IRepositories
         //List<EmployeeFamilyDetail> EmployeeFamilyDetailReport();
         //List<EmployeeFamilyDetail> EmployeeFamilyDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
 
-     public IQueryable<EmployeeFamilyDetail> EmployeeFamilyDetailReport(
-          Guid? companyId = null,
-          Guid? branchId = null,
-          Guid? departmentId = null,
-          Guid? designationId = null,
-          int? status = null);
+        public IQueryable<EmployeeFamilyDetail> EmployeeFamilyDetailReport(
+             Guid? companyId = null,
+             Guid? branchId = null,
+             Guid? departmentId = null,
+             Guid? designationId = null,
+             int? status = null);
 
 
-        Task<List<Salary>> EpfReport(string? EstablishmentID,  string AttendanceMonth);
+        Task<List<Salary>> EpfReport(string? EstablishmentID, string AttendanceMonth);
 
         Task<List<EmployeeBasicDetail>> GetForm11ReportsDetailsAsync(Guid branchId, string month);
         Task<EmployeeBasicDetail> GetForm3AReportsdetailasync(Guid EmployeeId);
@@ -75,9 +75,9 @@ namespace SD.Nemo.DAL.IRepositories
         List<ReimbursementRequest> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate);
 
         Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
-        
 
-        
+
+
         //Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync();
         Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
       string? branchName = null,
@@ -114,5 +114,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<GratuityGetDto>> GetAllGratuitiesAsync();
         Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
+
+        Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
+                        Guid? branchId, Guid? departmentId, Guid? designationId);
+
     }
 }
