@@ -196,5 +196,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<HrRegisterEmployeeDto>> RegisterByHrBulkAsync(List<HrRegisterEmployeeDto> models);
 
+        Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId);
+
+        Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
+        Task<HRReview> GetHRReviewAsync(Guid employeeId);
     }
 }

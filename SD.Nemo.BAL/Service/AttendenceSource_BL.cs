@@ -1663,7 +1663,23 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId)
+        {
+            return await _attendence.GetEmployeeFormStatusesAsync(employeeId);
+        }
 
+
+
+        public async  Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
+        {
+            return await  _attendence.SaveHRReviewAsync(employeeId, status, remark);    
+
+        }
+
+        public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
+        {
+            return await _attendence.GetHRReviewAsync(employeeId);  
+        }
 
 
     }

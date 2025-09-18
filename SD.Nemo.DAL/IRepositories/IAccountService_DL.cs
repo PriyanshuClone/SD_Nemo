@@ -40,7 +40,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task InsertOnboardingStatusAsync(string email);
 
 
-
+        Task<List<OnBoardstatus>> Getbustatus(string status);
         Task<(string Email, string FirstName, string TenantSchema)?> GetEmployeeSchemaAsync(string employeeId);
 
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);

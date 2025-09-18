@@ -729,7 +729,14 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-   
+        public async  Task<List<OnBoardstatus>> Getbustatus(string status)
+        {
+            var result = await _accountService_DL.Getbustatus(status);
+            return result;  
+        }
+
+
+
 
 
 
