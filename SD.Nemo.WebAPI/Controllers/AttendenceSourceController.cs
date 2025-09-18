@@ -1464,7 +1464,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [AllowAnonymous]
         [HttpPost("UpdateOnboardingStatusesAll")]
         public async Task<IActionResult> UpdateAllOnboardingStatus()
@@ -1502,6 +1501,53 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeFormStatusesbyemployeeId")]
+        public async Task<IActionResult> GetEmployeeFormStatuses(Guid employeeId)
+        {
+            var statuses = await _attendenceSource_BL.GetEmployeeFormStatusesAsync(employeeId);
+            return Ok(statuses);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("SaveHRReview")]
+        public async Task<IActionResult> SaveHRReview([FromBody] HRReviewRequest request)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.SaveHRReviewAsync(
+                    request.EmployeeId,
+                    request.Status,
+                    request.Remark
+                );
+
+                return Ok(result); 
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message }); 
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetHRReview")]
+        public async Task<IActionResult> GetHRReview(Guid employeeId)
+        {
+            var review = await _attendenceSource_BL.GetHRReviewAsync(employeeId);
+
+            if (review == null)
+                return NotFound("No HR review found for this employee");
+
+            return Ok(review);
+        }
+
+        public class HRReviewRequest
+        {
+            public Guid EmployeeId { get; set; }
+            public string Status { get; set; }   
+            public string? Remark { get; set; }
+        }
     }
 }
 

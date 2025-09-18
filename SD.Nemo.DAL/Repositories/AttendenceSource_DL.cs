@@ -3932,6 +3932,221 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+        public async Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId)
+        {
+            var batches = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .ToListAsync();
+
+            var batchWithEmail = batches
+                .Select(b => new { Batch = b, Email = GetEmailFromJson(b.SubmittedDataJson) })
+                .FirstOrDefault(x => !string.IsNullOrEmpty(x.Email));
+
+            if (batchWithEmail == null)
+                throw new Exception("Email not found in EmployeeTempBatch JSON");
+
+            var employeeEmail = batchWithEmail.Email;
+
+            var board = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
+
+            if (board == null)
+                throw new Exception("OnBoardstatus not found for email: " + employeeEmail);
+
+            var employee = await _context.Employees
+                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
+
+            if (employee == null)
+                throw new Exception("Employee not found for email: " + employeeEmail);
+
+            var forms = new List<string>
+    {
+        "BasicDetail",
+        "PersonalDetail",
+        "contactDetails",
+        "addressDetailRequests",
+        "employeeFamilyDetailsDto",
+        "contactfamilydto",
+        "IdentificationProofs",
+        "Nomineedetail",
+        "familydetail",
+        "Bankdetail",
+        "Educationdetail",
+        "Statutorydetail",
+        "PreviousEmployeeDetails",
+        "EmployeeMedicalDetails",
+        "EmployeAggrementDetails"
+    };
+
+            var result = new List<EmployeeFormStatus>();
+
+            foreach (var form in forms)
+            {
+                bool isFilled = batches.Any(b =>
+                {
+                    try
+                    {
+                        var json = JObject.Parse(b.SubmittedDataJson);
+                        return json[form] != null;
+                    }
+                    catch
+                    {
+                        return false;
+                    }
+                });
+
+                var status = isFilled ? "Completed" : "Inprogress";
+
+                var existing = await _context.EmployeeFormStatuses
+                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.FormName == form);
+
+                if (existing != null)
+                {
+                    existing.Status = status;
+                    existing.UpdatedDate = DateTime.UtcNow;
+                    result.Add(existing);
+                }
+                else
+                {
+                    var newFormStatus = new EmployeeFormStatus
+                    {
+                        Id = Guid.NewGuid(),
+                        EmployeeId = employeeId,
+                        BoardId = board.BoardId,
+                        FormName = form,
+                        Status = status,
+                        CreatedDate = DateTime.UtcNow
+                    };
+
+                    await _context.EmployeeFormStatuses.AddAsync(newFormStatus);
+                    result.Add(newFormStatus);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+
+            var allFormStatuses = await _context.EmployeeFormStatuses
+                .Where(x => x.EmployeeId == employeeId)
+                .ToListAsync();
+
+            bool anyInProgress = allFormStatuses.Any(f => f.Status == "Inprogress");
+
+            if (board != null)
+            {
+                board.Status = anyInProgress ? "Inprogress" : "Completed";
+                await _context.SaveChangesAsync();
+            }
+
+            return result;
+        }
+
+        public async Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
+        {
+            var latestBatch = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (latestBatch == null)
+                throw new Exception("No EmployeeTempBatch found for this employee");
+
+            if (latestBatch.Status == "Approved")
+            {
+                status = "Completed";
+                remark ??= "Auto completed after batch approval";
+            }
+            else
+            {
+                if (status == "Hold" && string.IsNullOrWhiteSpace(remark))
+                    throw new Exception("Remark is required when status is Hold.");
+            }
+
+            var existing = await _context.HRReviews
+                .FirstOrDefaultAsync(x => x.EId == employeeId);
+
+            if (existing != null)
+            {
+                existing.Status = status;
+                existing.Remark = remark;
+                existing.UpdatedDate = DateTime.UtcNow;
+            }
+            else
+            {
+                existing = new HRReview
+                {
+                    HrId = Guid.NewGuid(),
+                    EId = employeeId,
+                    Status = status,
+                    Remark = remark,
+                    CreatedDate = DateTime.UtcNow
+                };
+                await _context.HRReviews.AddAsync(existing);
+            }
+
+            await _context.SaveChangesAsync();
+            return existing;
+        }
+        public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
+        {
+            var batches = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .ToListAsync();
+
+            var batchWithEmail = batches
+                .Select(b => new { Batch = b, Email = GetEmailFromJson(b.SubmittedDataJson) })
+                .FirstOrDefault(x => !string.IsNullOrEmpty(x.Email));
+
+            string employeeEmail = batchWithEmail?.Email;
+            var board = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
+
+            string status = "Inprogress";
+
+            if (board != null && board.Status == "Completed")
+                status = "Pending";
+
+            var latestBatch = batches.FirstOrDefault();
+            if (latestBatch != null && latestBatch.Status == "Approved")
+                status = "Completed";
+
+            var existing = await _context.HRReviews
+                .FirstOrDefaultAsync(x => x.EId == employeeId);
+
+            if (existing != null)
+            {
+                existing.Status = status;
+                existing.UpdatedDate = DateTime.UtcNow;
+            }
+            else
+            {
+                existing = new HRReview
+                {
+                    HrId = Guid.NewGuid(),
+                    EId = employeeId,
+                    Status = status,
+                    Remark = null,
+                    CreatedDate = DateTime.UtcNow
+                };
+                await _context.HRReviews.AddAsync(existing);
+            }
+
+            await _context.SaveChangesAsync(); 
+
+            return existing;
+        }
+
+       
+
+        public class EmployeeFormStatuses
+        {
+            public Guid EmployeeId { get; set; }
+            public string FormName { get; set; }
+            public string Status { get; set; } 
+        }
+
     }
 
 }

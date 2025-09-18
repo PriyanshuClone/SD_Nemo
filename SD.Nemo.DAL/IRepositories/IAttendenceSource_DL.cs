@@ -223,6 +223,12 @@ namespace SD.Nemo.DAL.IRepositories
         Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId);
 
         Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync();
+
+        Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId);
+
+        Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
+
+        Task<HRReview> GetHRReviewAsync(Guid employeeId);
     }
 
 }
