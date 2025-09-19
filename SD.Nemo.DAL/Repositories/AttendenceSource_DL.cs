@@ -4042,6 +4042,7 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+
         public async Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
         {
             var latestBatch = await _context.EmployeeTempBatches
@@ -4088,6 +4089,8 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
             return existing;
         }
+
+
         public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
         {
             var batches = await _context.EmployeeTempBatches

@@ -135,6 +135,7 @@ namespace SD.Nemo.DAL.Repositories
                     EmployeeId = employee.EmployeeId,
                     CompanyId = employee.CompanyId,
                     CompanyBranchId = employee.CompanyBranchId,
+                    Branchname = employee.CompanyBranch.CompanyBranchName,
                     EmployeeCode = employee.EmployeeCode,
                     EmployeeFirstName = employee.EmployeeFirstName,
                     EmployeeMiddleName = employee.EmployeeMiddleName,
