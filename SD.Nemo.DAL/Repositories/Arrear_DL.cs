@@ -242,7 +242,13 @@ namespace SD.Nemo.DAL.Repositories
         }
 
         public async Task<List<EmployeeArrear>> GetEmployeeArrearsAsync(
-       Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear)
+     Guid? branchId,
+     Guid? departmentId,
+     Guid? designationId,
+     Guid? financialYearId,
+     Guid? arrearMasterId,
+     DateTime? fromDate,
+     DateTime? toDate)
         {
             var query = _SD_NemoDbContext.EmployeeArrears
                 .AsNoTracking()
@@ -263,15 +269,31 @@ namespace SD.Nemo.DAL.Repositories
             if (designationId.HasValue && designationId != Guid.Empty)
                 query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId);
 
-            if (monthYear.HasValue)
+            if (financialYearId.HasValue && financialYearId != Guid.Empty)
+                query = query.Where(e => e.UtilityFinancialYearId == financialYearId);
+
+            if (arrearMasterId.HasValue && arrearMasterId != Guid.Empty)
+                query = query.Where(e => e.ArrearMasterId == arrearMasterId);
+
+            // Apply only Date Range filter
+            if (fromDate.HasValue && toDate.HasValue)
             {
                 query = query.Where(e =>
-                    e.MonthYearOFArrear.Month == monthYear.Value.Month &&
-                    e.MonthYearOFArrear.Year == monthYear.Value.Year);
+                    e.MonthYearOFArrear >= fromDate.Value &&
+                    e.MonthYearOFArrear <= toDate.Value);
+            }
+            else if (fromDate.HasValue) // only fromDate
+            {
+                query = query.Where(e => e.MonthYearOFArrear >= fromDate.Value);
+            }
+            else if (toDate.HasValue) // only toDate
+            {
+                query = query.Where(e => e.MonthYearOFArrear <= toDate.Value);
             }
 
             return await query.ToListAsync();
         }
+
 
 
     }
