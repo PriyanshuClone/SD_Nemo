@@ -257,7 +257,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.CompanyBranch)
                 .Include(e => e.ArrearMaster)
                 .Include(e => e.EmployeeAttendance)
-                .Include(e => e.EmployeeArrearDetails)
+                .Include(e => e.EmployeeArrearDetails).ThenInclude(d => d.PayHead)
                 .AsQueryable();
 
             if (branchId.HasValue && branchId != Guid.Empty)
