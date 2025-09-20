@@ -4213,13 +4213,12 @@ namespace SD.Nemo.DAL.Repositories
                 if (byEmployeeId.HasValue && parsedEmpId != byEmployeeId.Value)
                     continue;
 
-                // Match check
                 var statusRecord = onboardStatuses
                     .FirstOrDefault(o =>
                         string.Equals(o.Email?.Trim(), email?.Trim(), StringComparison.OrdinalIgnoreCase));
 
                 if (statusRecord == null)
-                    continue; // agar match nahi mila to skip kar do
+                    continue; 
 
                 employeeList.Add(new EmployeeOnBoardDto
                 {
@@ -4230,7 +4229,6 @@ namespace SD.Nemo.DAL.Repositories
                 });
             }
 
-            // agar kuch bhi match nahi mila
             if (!employeeList.Any())
                 throw new Exception("Email does not match in both tables");
 
@@ -4239,16 +4237,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
-
-
-        public class EmployeeOnBoardDto
-        {
-            public Guid EmployeeId { get; set; }
-            public string EmployeeCode { get; set; }
-            public string EmployeeName { get; set; }
-            public string Email { get; set; }
-        }
 
         public class EmployeeFormStatuses
         {
