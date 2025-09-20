@@ -78,8 +78,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-      
-
         [HttpGet("GetFilteredCtcList")]
         public async Task<IActionResult> GetFilteredCtcList(int fromMonth, int fromYear, int toMonth, int toYear)
         {
@@ -102,9 +100,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-
-
-
         [HttpPost("bulkArrearcreate")]
         public async Task<IActionResult> bulkArrearcreate([FromBody] BulkEmployeeArrearDto bulkDto)
         {
@@ -114,10 +109,6 @@ namespace SD.Nemo.WebAPI.Controllers
             await _Arrear_BL.AddBulkEmployeeArrearsAsync(bulkDto);
             return Ok(new { Message = "Employee arrears created successfully" });
         }
-
-
-
-
 
 
         [HttpGet("ArrearReport")]
