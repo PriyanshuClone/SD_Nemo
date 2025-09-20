@@ -11,27 +11,42 @@ namespace Biometric.Controllers
     {
         [HttpPost]
         [Route("api/biometric/upload")]
-        public IHttpActionResult Upload(EmployeeDto dto)
+        public IHttpActionResult UploadMultiple([FromBody] List<EmployeeDto> dtos)
         {
+            if (dtos == null || !dtos.Any())
+                return BadRequest("Employee data is required.");
+
             try
             {
-                var cmdTrans = new FKWebCmdTrans();
-                byte[] strParam;
-                cmdTrans.CreateBSCommBufferFromString(dto.JsonData, out strParam);
+                var results = new List<object>();
 
-                string transId = FKWebTools.MakeCmd(
-                    Database.GetConnection(),
-                    "SET_USER_INFO",
-                    dto.DeviceId,
-                    strParam);
+                foreach (var dto in dtos)
+                {
+                    if (dto == null || string.IsNullOrEmpty(dto.DeviceId) || string.IsNullOrEmpty(dto.JsonData))
+                    {
+                        continue; // Skip invalid dto or handle as needed
+                    }
 
-                return Ok(new { Success = true, TransactionId = transId });
+                    var cmdTrans = new FKWebCmdTrans();
+                    byte[] strParam;
+                    cmdTrans.CreateBSCommBufferFromString(dto.JsonData, out strParam);
+                    string transId = FKWebTools.MakeCmd(
+                        Database.GetConnection(),
+                        "SET_USER_INFO",
+                        dto.DeviceId,
+                        strParam);
+
+                    results.Add(new { DeviceId = dto.DeviceId, Success = true, TransactionId = transId });
+                }
+
+                return Ok(results);
             }
             catch (Exception ex)
             {
                 return InternalServerError(ex);
             }
         }
+
     }
 
 }

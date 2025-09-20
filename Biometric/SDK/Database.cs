@@ -28,7 +28,7 @@ using System.Threading.Tasks;
 public class Database
 {
     private static string _connectionString =
-            "Server=USER14\\SQLEXPRESS;Database=AttDB;User Id=sa;Password=abc@123;TrustServerCertificate=True;Encrypt=False";
+            "Server=localhost\\SQLEXPRESS;Database=AttDB;User Id=sdnemo;Password=Sprint@97202070;TrustServerCertificate=True;Encrypt=False";
 
     public static SqlConnection GetConnection()
     {
