@@ -1323,6 +1323,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
         [AllowAnonymous]
         [HttpPost("ApproveFamilyContacts")]
         public async Task<IActionResult> ApproveFamilyContacts([FromQuery] Guid employeeFamilyId, string? approvedBy = null)
@@ -1377,7 +1378,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [AllowAnonymous]
         [HttpGet("GetDashboardSummaryDistinct")]
         public async Task<IActionResult> GetDashboardSummaryDistinct()
@@ -1385,6 +1385,26 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.GetDashboardSummaryDistinctAsync();
             return Ok(result);
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetDashboardEmployeeOnboard")]
+        public async Task<IActionResult> GetDashboardEmployeeOnboard()
+        {
+            var result = await _attendenceSource_BL.GetDashboardSummaryFromOnBoardStatusesAsync();
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetHRDashboard")]
+        public async Task<IActionResult> GetHRDashboard()
+        {
+            var result = await _attendenceSource_BL.GetHRDashboardSummaryFromOnBoardStatusesAsync();
+            return Ok(result);
+        }
+
+
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeesByStatusAsync")]
@@ -1541,6 +1561,19 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(review);
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetHRReviewstatus")]
+        public async Task<IActionResult> GetHRReviewstatus(string status)
+        {
+            var result = await _attendenceSource_BL.GetHRReview(status);
+            return Ok(result);
+        }
+
+
+
+
 
         public class HRReviewRequest
         {

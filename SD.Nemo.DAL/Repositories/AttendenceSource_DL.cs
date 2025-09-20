@@ -339,7 +339,7 @@ namespace SD.Nemo.DAL.Repositories
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
                     RequestStatus = "Pending",
-                    OverTimeDate  = date,
+                    OverTimeDate = date,
                     OverTimeType = overtimeType
 
 
@@ -1040,7 +1040,7 @@ namespace SD.Nemo.DAL.Repositories
                 o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate)
                 .ToListAsync();
 
-           
+
 
 
             var result = new List<DailyAttendanceDto>();
@@ -1143,7 +1143,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year , Guid BranchOTSettingID)
+        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year, Guid BranchOTSettingID)
         {
             var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
 
@@ -1187,8 +1187,8 @@ namespace SD.Nemo.DAL.Repositories
                 AttendanceYear = year,
                 EmployeeID = employeeId,
                 TotalOTHoursInMonth = totalWeeklyOvertime,
-                TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,        
-                ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,         
+                TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
+                ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,
                 ProvidedTotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
                 BranchOTSettingID = BranchOTSettingID,
 
@@ -1427,7 +1427,7 @@ namespace SD.Nemo.DAL.Repositories
                     FirstName = e.FirstName,
                     Email = e.Email,
                     PhoneNumber = e.PhoneNumber,
-                    Password = null 
+                    Password = null
                 })
                 .ToListAsync();
 
@@ -1513,8 +1513,8 @@ namespace SD.Nemo.DAL.Repositories
             temp.Status = "Pending";
             temp.SubmittedBy = submittedBy;
             temp.SubmittedDate = DateTime.Now;
-            temp.EmployeeId = employeeDetailDto.BasicDetail.EmployeeId; 
-             
+            temp.EmployeeId = employeeDetailDto.BasicDetail.EmployeeId;
+
             _context.EmployeeTempBatches.Add(temp);
             await _context.SaveChangesAsync();
             return temp.TempBatchId;
@@ -1678,7 +1678,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var temp = new EmployeeTempBatch();
 
-            var jsonObj = new { Educationdetail = educationDetailDto};
+            var jsonObj = new { Educationdetail = educationDetailDto };
             temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
 
             temp.Status = "Pending";
@@ -2132,7 +2132,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return nominee.EmployeeNomineeId != Guid.Empty
                    && nominee.EmployeeNomineeTypeId != Guid.Empty;
-                   //&& nominee.NomineePercentOfShare > 0;
+            //&& nominee.NomineePercentOfShare > 0;
         }
 
 
@@ -2233,7 +2233,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-       /// medical
+        /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
             if (previousDto == null)
@@ -2288,7 +2288,7 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
                             if (doc.RootElement.TryGetProperty("EmployeeMedicalDetails", out var medElement))
-                                
+
                             {
                                 var detail = medElement.Deserialize<EmployeeMedicalDetailDto>();
                                 if (detail != null && IsValidMedicalDetail(detail))
@@ -2299,7 +2299,7 @@ namespace SD.Nemo.DAL.Repositories
                             }
                             else
                             {
-                                
+
                                 var detail = JsonSerializer.Deserialize<EmployeeMedicalDetailDto>(batch.SubmittedDataJson);
                                 if (detail != null && IsValidMedicalDetail(detail))
                                 {
@@ -2333,7 +2333,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-      //Declarationandaggrement
+        //Declarationandaggrement
         public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
             if (Dto == null)
@@ -2389,7 +2389,7 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
                             if (doc.RootElement.TryGetProperty("EmployeAggrementDetails", out var agrElement))
-                                
+
                             {
                                 var detail = agrElement.Deserialize<DeclarationAndAgreementDto>();
                                 if (detail != null && IsValidAgreement(detail))
@@ -2435,7 +2435,7 @@ namespace SD.Nemo.DAL.Repositories
 
         ///Approvel--
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
-         {
+        {
             var pendingBatches = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId && t.Status == "Pending")
                 .ToListAsync();
@@ -2474,7 +2474,7 @@ namespace SD.Nemo.DAL.Repositories
                             existing.EmployeeLastName = basicDto.EmployeeLastName;
                             existing.DateOfJoining = basicDto.DateOfJoining;
                             existing.DateOfExit = basicDto.DateOfExit;
-                            existing.Status = 1; 
+                            existing.Status = 1;
                             existing.DesignationId = basicDto.DesignationId;
                             existing.DepartmentId = basicDto.DepartmentId;
                             existing.CompanyId = basicDto.CompanyId;
@@ -2495,7 +2495,7 @@ namespace SD.Nemo.DAL.Repositories
                                 EmployeeLastName = basicDto.EmployeeLastName,
                                 DateOfJoining = basicDto.DateOfJoining,
                                 DateOfExit = basicDto.DateOfExit,
-                                Status = 1, 
+                                Status = 1,
                                 DesignationId = basicDto.DesignationId,
                                 DepartmentId = basicDto.DepartmentId,
                                 CompanyId = basicDto.CompanyId,
@@ -2687,7 +2687,7 @@ namespace SD.Nemo.DAL.Repositories
                                 EmployeePercentageSecured = personalDto.EmployeePercentageSecured,
                                 EmployeeCgpasecured = personalDto.EmployeeCgpasecured,
                                 EmployeeCertificateImage = personalDto.EmployeeCertificateImage,
-                                EmployeeMarksheetImage  = personalDto.EmployeeMarksheetImage,
+                                EmployeeMarksheetImage = personalDto.EmployeeMarksheetImage,
                                 Status = personalDto.Status,
                                 CreatedDate = DateTime.Now,
                                 CreatedBy = approvedBy
@@ -2819,7 +2819,7 @@ namespace SD.Nemo.DAL.Repositories
                         var existingBank = await _context.EmployeeStatutoryIdentityNos
                             .FirstOrDefaultAsync(b => b.Id == bankDto.Id);
 
-   
+
 
                         if (existingBank != null)
                         {
@@ -2828,8 +2828,8 @@ namespace SD.Nemo.DAL.Repositories
                             existingBank.TDSRegime = bankDto.TDSRegime;
                             existingBank.EmployeePfno = bankDto.EmployeePfno;
                             existingBank.EmployeeUanno = bankDto.EmployeeUanno;
-                            existingBank.EmployeeEsino = bankDto.EmployeeEsino;                      
-                            existingBank.Status = bankDto.Status;                        
+                            existingBank.EmployeeEsino = bankDto.EmployeeEsino;
+                            existingBank.Status = bankDto.Status;
                             existingBank.ModifiedDate = DateTime.Now;
                             existingBank.ModifiedBy = approvedBy;
                         }
@@ -2843,8 +2843,8 @@ namespace SD.Nemo.DAL.Repositories
                                 TDSRegime = bankDto.TDSRegime,
                                 EmployeePfno = bankDto.EmployeePfno,
                                 EmployeeUanno = bankDto.EmployeeUanno,
-                                EmployeeEsino = bankDto.EmployeeEsino,                        
-                                Status = bankDto.Status,            
+                                EmployeeEsino = bankDto.EmployeeEsino,
+                                Status = bankDto.Status,
                                 CreatedDate = DateTime.Now,
                                 CreatedBy = approvedBy
                             };
@@ -2852,8 +2852,8 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-     
-               
+
+
 
 
                 if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
@@ -3006,6 +3006,8 @@ namespace SD.Nemo.DAL.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+
 
         public async Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string? approvedBy)
         {
@@ -3588,7 +3590,7 @@ namespace SD.Nemo.DAL.Repositories
                             throw new Exception("Designation, Department, Company and Branch must be filled by HR at approval.");
                         }
 
-                     
+
 
                         var existing = await _context.EmployeeBasicDetails
                             .FirstOrDefaultAsync(e => e.EmployeeId == basicDto.EmployeeId);
@@ -3602,7 +3604,7 @@ namespace SD.Nemo.DAL.Repositories
                             existing.EmployeeLastName = basicDto.EmployeeLastName;
                             existing.DateOfJoining = basicDto.DateOfJoining;
                             existing.DateOfExit = basicDto.DateOfExit;
-                            existing.Status = 1; 
+                            existing.Status = 1;
                             existing.DesignationId = basicDto.DesignationId;
                             existing.DepartmentId = basicDto.DepartmentId;
                             existing.CompanyId = basicDto.CompanyId;
@@ -3696,6 +3698,51 @@ namespace SD.Nemo.DAL.Repositories
                 TotalInvitations = totalEmployees
             };
         }
+
+
+        public async Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var allRecords = await _context.OnBoardstatuses.ToListAsync();
+
+            int total = allRecords.Count;
+            int pending = allRecords.Count(x => x.Status.ToLower() == "pending");
+            int inProgress = allRecords.Count(x => x.Status.ToLower() == "inprogress");
+            int completed = allRecords.Count(x => x.Status.ToLower() == "approved"
+                                               || x.Status.ToLower() == "completed");
+
+            return new DashboardSummaryDto
+            {
+                TotalInvitations = total,
+                Pending = pending,
+                InProgress = inProgress,
+                Completed = completed
+            };
+        }
+
+        public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var allRecords = await _context.HRReviews.ToListAsync();
+
+            int total = allRecords.Count;
+            int pending = allRecords.Count(x => x.Status.ToLower() == "pending");
+            int inProgress = allRecords.Count(x => x.Status.ToLower() == "inprogress");
+            int hold = allRecords.Count(x => x.Status.ToLower() == "hold");
+            int completed = allRecords.Count(x => x.Status.ToLower() == "approved"
+                                               || x.Status.ToLower() == "completed");
+
+            return new DashboardSummaryDto
+            {
+                TotalInvitations = total,
+                Pending = pending,           
+                Completed = completed,
+                InProgress = inProgress,
+                Hold = hold
+            };
+        }
+
+
+
+
 
         public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
@@ -3902,8 +3949,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return summary;
         }
-
-
 
 
 
@@ -4141,7 +4186,16 @@ namespace SD.Nemo.DAL.Repositories
             return existing;
         }
 
-       
+
+        public async Task<List<HRReview>> GetHRReview(string status)
+        {
+            var records = await _context.HRReviews
+                                     .Where(x => x.Status.ToLower() == status.ToLower())
+                                     .ToListAsync();
+            return records;
+        }
+
+
 
         public class EmployeeFormStatuses
         {
