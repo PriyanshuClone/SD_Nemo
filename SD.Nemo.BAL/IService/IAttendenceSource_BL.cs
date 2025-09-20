@@ -190,6 +190,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 
+
+        Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync();
+
+        Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();
         Task<List<object>> GetEmployeesByStatusAsync(string status);
 
         Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId);
@@ -200,5 +204,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
         Task<HRReview> GetHRReviewAsync(Guid employeeId);
+
+        Task<List<HRReview>> GetHRReview(string status);
     }
 }
