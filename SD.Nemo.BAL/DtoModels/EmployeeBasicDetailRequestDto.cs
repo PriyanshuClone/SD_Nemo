@@ -31,7 +31,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid CompanyBranchId { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
 
-
+        public int? BiometricCode { get; set; }
 
 
     }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
@@ -874,7 +875,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("SaveEmployeeMonthlyAttendance")]
-        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year , Guid BranchOTSettingID)
+        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid BranchOTSettingID)
         {
             try
             {
@@ -1242,7 +1243,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("Getprevioudemployeedetail")]
-        public async Task<IActionResult> Getprevioudemployeedetail( Guid employeeId)
+        public async Task<IActionResult> Getprevioudemployeedetail(Guid employeeId)
         {
             var pendingBatches = await _attendenceSource_BL.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
             return Ok(pendingBatches);
@@ -1320,7 +1321,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-   
+
+
 
         [AllowAnonymous]
         [HttpPost("ApproveFamilyContacts")]
@@ -1364,7 +1366,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                string approvedBy = "hr@example.com"; 
+                string approvedBy = "hr@example.com";
                 await _attendenceSource_BL.ApproveEmployeeDataAsync(request, approvedBy);
                 return Ok(new { message = "Employee approved successfully" });
             }
@@ -1376,7 +1378,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [AllowAnonymous]
         [HttpGet("GetDashboardSummaryDistinct")]
         public async Task<IActionResult> GetDashboardSummaryDistinct()
@@ -1384,6 +1385,26 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.GetDashboardSummaryDistinctAsync();
             return Ok(result);
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetDashboardEmployeeOnboard")]
+        public async Task<IActionResult> GetDashboardEmployeeOnboard()
+        {
+            var result = await _attendenceSource_BL.GetDashboardSummaryFromOnBoardStatusesAsync();
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetHRDashboard")]
+        public async Task<IActionResult> GetHRDashboard()
+        {
+            var result = await _attendenceSource_BL.GetHRDashboardSummaryFromOnBoardStatusesAsync();
+            return Ok(result);
+        }
+
+
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeesByStatusAsync")]
@@ -1398,7 +1419,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("GetEmployeeRecordsbyid")]
         public async Task<IActionResult> GetEmployeeRecordsAsync(string status, Guid employeeId)
         {
-            var result = await _attendenceSource_BL.GetEmployeeRecordsAsync(status , employeeId);
+            var result = await _attendenceSource_BL.GetEmployeeRecordsAsync(status, employeeId);
             return Ok(result);
         }
 
@@ -1411,8 +1432,158 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.RegisterByHrBulkAsync(models);
             return Ok(new { message = "Employees registered successfully.", data = result });
         }
-    }
 
+
+        [AllowAnonymous]
+        [HttpPost("update-onboarding-status")]
+        public async Task<IActionResult> UpdateOnboardingStatus(string email)
+        {
+            await _attendenceSource_BL.UpdateOnboardingFromBatchAsync(email);
+            return Ok("Onboarding status updated successfully.");
+        }
+
+
+
+
+        [AllowAnonymous]
+        [HttpPost("UpdateOnboardingStatusesByemployeeid")]
+        public async Task<IActionResult> UpdateAllOnboardingStatusbyemployeeid(Guid employeeId)
+        {
+            try
+            {
+                var summary = await _attendenceSource_BL.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
+
+                if (summary.TotalUpdated == 0)
+                {
+                    return NotFound(new
+                    {
+                        message = "No onboarding statuses were updated. Either no batches found or no matching emails.",
+                        summary
+                    });
+                }
+
+                return Ok(new
+                {
+                    message = "Onboarding statuses updated successfully for all employees.",
+                    summary.Pending,
+                    summary.InProgress,
+                    summary.Completed,
+                    summary.TotalUpdated
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Failed to update onboarding statuses.",
+                    details = ex.Message
+                });
+            }
+        }
+
+
+
+
+        [AllowAnonymous]
+        [HttpPost("UpdateOnboardingStatusesAll")]
+        public async Task<IActionResult> UpdateAllOnboardingStatus()
+        {
+            try
+            {
+                var summary = await _attendenceSource_BL.UpdateAllOnboardingStatusesFromTempBatchesAsync();
+
+                if (summary.TotalUpdated == 0)
+                {
+                    return NotFound(new
+                    {
+                        message = "No onboarding statuses were updated. Either no batches found or no matching emails.",
+                        summary
+                    });
+                }
+
+                return Ok(new
+                {
+                    message = "Onboarding statuses updated successfully for all employees.",
+                    summary.Pending,
+                    summary.InProgress,
+                    summary.Completed,
+                    summary.TotalUpdated
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Failed to update onboarding statuses.",
+                    details = ex.Message
+                });
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeFormStatusesbyemployeeId")]
+        public async Task<IActionResult> GetEmployeeFormStatuses(Guid employeeId)
+        {
+            var statuses = await _attendenceSource_BL.GetEmployeeFormStatusesAsync(employeeId);
+            return Ok(statuses);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("SaveHRReview")]
+        public async Task<IActionResult> SaveHRReview([FromBody] HRReviewRequest request)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.SaveHRReviewAsync(
+                    request.EmployeeId,
+                    request.Status,
+                    request.Remark
+                );
+
+                return Ok(result); 
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message }); 
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetHRReview")]
+        public async Task<IActionResult> GetHRReview(Guid employeeId)
+        {
+            var review = await _attendenceSource_BL.GetHRReviewAsync(employeeId);
+
+            if (review == null)
+                return NotFound("No HR review found for this employee");
+
+            return Ok(review);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetHRReviewstatus")]
+        public async Task<IActionResult> GetHRReviewstatus(string status)
+        {
+            var result = await _attendenceSource_BL.GetHRReview(status);
+            return Ok(result);
+        }
+
+
+
+
+
+        public class HRReviewRequest
+        {
+            public Guid EmployeeId { get; set; }
+            public string Status { get; set; }   
+            public string? Remark { get; set; }
+        }
+    }
 }
+
+    
 
 

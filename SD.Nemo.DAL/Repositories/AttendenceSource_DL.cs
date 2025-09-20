@@ -339,7 +339,7 @@ namespace SD.Nemo.DAL.Repositories
                     CheckOutMovementID = lastCheckOut.MovementID,
                     CalculatedOT = (decimal)overtime.TotalHours,
                     RequestStatus = "Pending",
-                    OverTimeDate  = date,
+                    OverTimeDate = date,
                     OverTimeType = overtimeType
 
 
@@ -1040,7 +1040,7 @@ namespace SD.Nemo.DAL.Repositories
                 o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate)
                 .ToListAsync();
 
-           
+
 
 
             var result = new List<DailyAttendanceDto>();
@@ -1143,7 +1143,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year , Guid BranchOTSettingID)
+        public async Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year, Guid BranchOTSettingID)
         {
             var dailyAttendanceList = await GetEmployeeAttendanceSummaryAsync(employeeId, month, year);
 
@@ -1187,8 +1187,8 @@ namespace SD.Nemo.DAL.Repositories
                 AttendanceYear = year,
                 EmployeeID = employeeId,
                 TotalOTHoursInMonth = totalWeeklyOvertime,
-                TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,        
-                ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,         
+                TotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
+                ProvidedTotalOTHoursInMonth = totalWeeklyOvertime,
                 ProvidedTotalWeekofOTHoursInMonth = totalWeeklyOffOvertime,
                 BranchOTSettingID = BranchOTSettingID,
 
@@ -1427,7 +1427,7 @@ namespace SD.Nemo.DAL.Repositories
                     FirstName = e.FirstName,
                     Email = e.Email,
                     PhoneNumber = e.PhoneNumber,
-                    Password = null 
+                    Password = null
                 })
                 .ToListAsync();
 
@@ -1513,8 +1513,8 @@ namespace SD.Nemo.DAL.Repositories
             temp.Status = "Pending";
             temp.SubmittedBy = submittedBy;
             temp.SubmittedDate = DateTime.Now;
-            temp.EmployeeId = employeeDetailDto.BasicDetail.EmployeeId; 
-             
+            temp.EmployeeId = employeeDetailDto.BasicDetail.EmployeeId;
+
             _context.EmployeeTempBatches.Add(temp);
             await _context.SaveChangesAsync();
             return temp.TempBatchId;
@@ -1678,7 +1678,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var temp = new EmployeeTempBatch();
 
-            var jsonObj = new { Educationdetail = educationDetailDto};
+            var jsonObj = new { Educationdetail = educationDetailDto };
             temp.SubmittedDataJson = JsonSerializer.Serialize(jsonObj);
 
             temp.Status = "Pending";
@@ -2132,7 +2132,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return nominee.EmployeeNomineeId != Guid.Empty
                    && nominee.EmployeeNomineeTypeId != Guid.Empty;
-                   //&& nominee.NomineePercentOfShare > 0;
+            //&& nominee.NomineePercentOfShare > 0;
         }
 
 
@@ -2233,7 +2233,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-       /// medical
+        /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
             if (previousDto == null)
@@ -2288,7 +2288,7 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
                             if (doc.RootElement.TryGetProperty("EmployeeMedicalDetails", out var medElement))
-                                
+
                             {
                                 var detail = medElement.Deserialize<EmployeeMedicalDetailDto>();
                                 if (detail != null && IsValidMedicalDetail(detail))
@@ -2299,7 +2299,7 @@ namespace SD.Nemo.DAL.Repositories
                             }
                             else
                             {
-                                
+
                                 var detail = JsonSerializer.Deserialize<EmployeeMedicalDetailDto>(batch.SubmittedDataJson);
                                 if (detail != null && IsValidMedicalDetail(detail))
                                 {
@@ -2333,7 +2333,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-      //Declarationandaggrement
+        //Declarationandaggrement
         public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
             if (Dto == null)
@@ -2389,7 +2389,7 @@ namespace SD.Nemo.DAL.Repositories
                         {
                             using var doc = JsonDocument.Parse(batch.SubmittedDataJson);
                             if (doc.RootElement.TryGetProperty("EmployeAggrementDetails", out var agrElement))
-                                
+
                             {
                                 var detail = agrElement.Deserialize<DeclarationAndAgreementDto>();
                                 if (detail != null && IsValidAgreement(detail))
@@ -2435,7 +2435,7 @@ namespace SD.Nemo.DAL.Repositories
 
         ///Approvel--
         public async Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy)
-         {
+        {
             var pendingBatches = await _context.EmployeeTempBatches
                 .Where(t => t.EmployeeId == employeeId && t.Status == "Pending")
                 .ToListAsync();
@@ -2474,7 +2474,7 @@ namespace SD.Nemo.DAL.Repositories
                             existing.EmployeeLastName = basicDto.EmployeeLastName;
                             existing.DateOfJoining = basicDto.DateOfJoining;
                             existing.DateOfExit = basicDto.DateOfExit;
-                            existing.Status = 1; 
+                            existing.Status = 1;
                             existing.DesignationId = basicDto.DesignationId;
                             existing.DepartmentId = basicDto.DepartmentId;
                             existing.CompanyId = basicDto.CompanyId;
@@ -2495,7 +2495,7 @@ namespace SD.Nemo.DAL.Repositories
                                 EmployeeLastName = basicDto.EmployeeLastName,
                                 DateOfJoining = basicDto.DateOfJoining,
                                 DateOfExit = basicDto.DateOfExit,
-                                Status = 1, 
+                                Status = 1,
                                 DesignationId = basicDto.DesignationId,
                                 DepartmentId = basicDto.DepartmentId,
                                 CompanyId = basicDto.CompanyId,
@@ -2687,7 +2687,7 @@ namespace SD.Nemo.DAL.Repositories
                                 EmployeePercentageSecured = personalDto.EmployeePercentageSecured,
                                 EmployeeCgpasecured = personalDto.EmployeeCgpasecured,
                                 EmployeeCertificateImage = personalDto.EmployeeCertificateImage,
-                                EmployeeMarksheetImage  = personalDto.EmployeeMarksheetImage,
+                                EmployeeMarksheetImage = personalDto.EmployeeMarksheetImage,
                                 Status = personalDto.Status,
                                 CreatedDate = DateTime.Now,
                                 CreatedBy = approvedBy
@@ -2819,7 +2819,7 @@ namespace SD.Nemo.DAL.Repositories
                         var existingBank = await _context.EmployeeStatutoryIdentityNos
                             .FirstOrDefaultAsync(b => b.Id == bankDto.Id);
 
-   
+
 
                         if (existingBank != null)
                         {
@@ -2828,8 +2828,8 @@ namespace SD.Nemo.DAL.Repositories
                             existingBank.TDSRegime = bankDto.TDSRegime;
                             existingBank.EmployeePfno = bankDto.EmployeePfno;
                             existingBank.EmployeeUanno = bankDto.EmployeeUanno;
-                            existingBank.EmployeeEsino = bankDto.EmployeeEsino;                      
-                            existingBank.Status = bankDto.Status;                        
+                            existingBank.EmployeeEsino = bankDto.EmployeeEsino;
+                            existingBank.Status = bankDto.Status;
                             existingBank.ModifiedDate = DateTime.Now;
                             existingBank.ModifiedBy = approvedBy;
                         }
@@ -2843,8 +2843,8 @@ namespace SD.Nemo.DAL.Repositories
                                 TDSRegime = bankDto.TDSRegime,
                                 EmployeePfno = bankDto.EmployeePfno,
                                 EmployeeUanno = bankDto.EmployeeUanno,
-                                EmployeeEsino = bankDto.EmployeeEsino,                        
-                                Status = bankDto.Status,            
+                                EmployeeEsino = bankDto.EmployeeEsino,
+                                Status = bankDto.Status,
                                 CreatedDate = DateTime.Now,
                                 CreatedBy = approvedBy
                             };
@@ -2852,8 +2852,8 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-     
-               
+
+
 
 
                 if (doc.RootElement.TryGetProperty("employeeFamilyDetailsDto", out var familyDetailJson))
@@ -3006,6 +3006,8 @@ namespace SD.Nemo.DAL.Repositories
 
             await _context.SaveChangesAsync();
         }
+
+
 
         public async Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string? approvedBy)
         {
@@ -3588,7 +3590,7 @@ namespace SD.Nemo.DAL.Repositories
                             throw new Exception("Designation, Department, Company and Branch must be filled by HR at approval.");
                         }
 
-                     
+
 
                         var existing = await _context.EmployeeBasicDetails
                             .FirstOrDefaultAsync(e => e.EmployeeId == basicDto.EmployeeId);
@@ -3602,7 +3604,7 @@ namespace SD.Nemo.DAL.Repositories
                             existing.EmployeeLastName = basicDto.EmployeeLastName;
                             existing.DateOfJoining = basicDto.DateOfJoining;
                             existing.DateOfExit = basicDto.DateOfExit;
-                            existing.Status = 1; 
+                            existing.Status = 1;
                             existing.DesignationId = basicDto.DesignationId;
                             existing.DepartmentId = basicDto.DepartmentId;
                             existing.CompanyId = basicDto.CompanyId;
@@ -3697,6 +3699,51 @@ namespace SD.Nemo.DAL.Repositories
             };
         }
 
+
+        public async Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var allRecords = await _context.OnBoardstatuses.ToListAsync();
+
+            int total = allRecords.Count;
+            int pending = allRecords.Count(x => x.Status.ToLower() == "pending");
+            int inProgress = allRecords.Count(x => x.Status.ToLower() == "inprogress");
+            int completed = allRecords.Count(x => x.Status.ToLower() == "approved"
+                                               || x.Status.ToLower() == "completed");
+
+            return new DashboardSummaryDto
+            {
+                TotalInvitations = total,
+                Pending = pending,
+                InProgress = inProgress,
+                Completed = completed
+            };
+        }
+
+        public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var allRecords = await _context.HRReviews.ToListAsync();
+
+            int total = allRecords.Count;
+            int pending = allRecords.Count(x => x.Status.ToLower() == "pending");
+            int inProgress = allRecords.Count(x => x.Status.ToLower() == "inprogress");
+            int hold = allRecords.Count(x => x.Status.ToLower() == "hold");
+            int completed = allRecords.Count(x => x.Status.ToLower() == "approved"
+                                               || x.Status.ToLower() == "completed");
+
+            return new DashboardSummaryDto
+            {
+                TotalInvitations = total,
+                Pending = pending,           
+                Completed = completed,
+                InProgress = inProgress,
+                Hold = hold
+            };
+        }
+
+
+
+
+
         public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
             var allRecords = await _context.EmployeeTempBatches
@@ -3770,12 +3817,394 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+    public async Task UpdateOnboardingStatusFromTempBatchByEmailAsync(string email)
+        {
+            string emailLower = email.ToLower();
+
+            var batch = await _context.EmployeeTempBatches
+                .Where(x => x.SubmittedBy.ToLower() == emailLower)
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (batch == null) return;
+
+            var onboard = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(o => o.Email.ToLower() == emailLower);
+
+            if (onboard == null) return;
+
+            var status = (batch.Status ?? string.Empty).Trim().ToLower();
+
+            if (status == "pending")
+                onboard.Status = "InProgress";
+            else if (status == "approved")
+                onboard.Status = "Completed";
+
+            await _context.SaveChangesAsync();
+        }
+
+
+    
+
+
+        public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
+        {
+            var batch = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (batch == null) return new OnboardingStatusSummary();
+
+            string employeeEmail = null;
+            if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+            {
+                var jsonDoc = JsonDocument.Parse(batch.SubmittedDataJson);
+                if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact))
+                {
+                    if (contact.TryGetProperty("email", out var emailProp))
+                    {
+                        employeeEmail = emailProp.GetString();
+                    }
+                }
+            }
+
+            if (string.IsNullOrEmpty(employeeEmail)) return new OnboardingStatusSummary();
+
+            var onboardList = await _context.OnBoardstatuses
+                .Where(o => o.Email.ToLower() == employeeEmail.ToLower())
+                .ToListAsync();
+
+            if (!onboardList.Any()) return new OnboardingStatusSummary();
+
+            var status = (batch.Status ?? string.Empty).Trim().ToLower();
+            foreach (var onboard in onboardList)
+            {
+                if (status == "pending")
+                    onboard.Status = "InProgress";
+                else if (status == "approved")
+                    onboard.Status = "Completed";
+            }
+
+            await _context.SaveChangesAsync();
+
+            var summary = new OnboardingStatusSummary
+            {
+                Pending = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Pending"),
+                InProgress = await _context.OnBoardstatuses.CountAsync(x => x.Status == "InProgress"),
+                Completed = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Completed"),
+                TotalUpdated = onboardList.Count
+            };
+
+            return summary;
+        }
+
+
+        public async Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
+        {
+            var allBatches = await _context.EmployeeTempBatches.ToListAsync();
+
+            var latestBatches = allBatches
+                .GroupBy(x => x.EmployeeId)
+                .Select(g => g.OrderByDescending(x => x.SubmittedDate).First())
+                .ToList();
+
+            var emails = latestBatches
+                .Select(batch => GetEmailFromJson(batch.SubmittedDataJson))
+                .Where(email => !string.IsNullOrEmpty(email))
+                .Select(email => email.ToLower())
+                .ToList();
+
+            if (!emails.Any())
+                return new OnboardingStatusSummary();
+
+            var onboardStatuses = await _context.OnBoardstatuses
+                .Where(o => emails.Contains(o.Email.ToLower()))
+                .ToListAsync();
+
+            int updatedCount = 0;
+
+            foreach (var batch in latestBatches)
+            {
+                string email = GetEmailFromJson(batch.SubmittedDataJson);
+                if (string.IsNullOrEmpty(email)) continue;
+
+                var onboard = onboardStatuses
+                    .FirstOrDefault(o => o.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+                if (onboard == null) continue;
+
+                MapStatus(batch.Status, onboard);
+                updatedCount++;
+            }
+
+            await _context.SaveChangesAsync();
+
+            var summary = new OnboardingStatusSummary
+            {
+                Pending = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Pending"),
+                InProgress = await _context.OnBoardstatuses.CountAsync(x => x.Status == "InProgress"),
+                Completed = await _context.OnBoardstatuses.CountAsync(x => x.Status == "Completed"),
+                TotalUpdated = updatedCount
+            };
+
+            return summary;
+        }
+
+
+
+        private string GetEmailFromJson(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return null;
+
+            var jsonDoc = JsonDocument.Parse(json);
+            if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact) &&
+                contact.TryGetProperty("Email", out var emailProp))
+            {
+                return emailProp.GetString();
+            }
+
+            return null;
+        }
+
+        private void MapStatus(string batchStatus, OnBoardstatus onboard)
+        {
+            var status = (batchStatus ?? string.Empty).Trim().ToLower();
+            if (status == "pending")
+                onboard.Status = "InProgress";
+            else if (status == "approved")
+                onboard.Status = "Completed";
+        }
 
 
 
 
+        public async Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId)
+        {
+            var batches = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .ToListAsync();
 
-}
+            var batchWithEmail = batches
+                .Select(b => new { Batch = b, Email = GetEmailFromJson(b.SubmittedDataJson) })
+                .FirstOrDefault(x => !string.IsNullOrEmpty(x.Email));
+
+            if (batchWithEmail == null)
+                throw new Exception("Email not found in EmployeeTempBatch JSON");
+
+            var employeeEmail = batchWithEmail.Email;
+
+            var board = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
+
+            if (board == null)
+                throw new Exception("OnBoardstatus not found for email: " + employeeEmail);
+
+            var employee = await _context.Employees
+                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
+
+            if (employee == null)
+                throw new Exception("Employee not found for email: " + employeeEmail);
+
+            var forms = new List<string>
+    {
+        "BasicDetail",
+        "PersonalDetail",
+        "contactDetails",
+        "addressDetailRequests",
+        "employeeFamilyDetailsDto",
+        "contactfamilydto",
+        "IdentificationProofs",
+        "Nomineedetail",
+        "familydetail",
+        "Bankdetail",
+        "Educationdetail",
+        "Statutorydetail",
+        "PreviousEmployeeDetails",
+        "EmployeeMedicalDetails",
+        "EmployeAggrementDetails"
+    };
+
+            var result = new List<EmployeeFormStatus>();
+
+            foreach (var form in forms)
+            {
+                bool isFilled = batches.Any(b =>
+                {
+                    try
+                    {
+                        var json = JObject.Parse(b.SubmittedDataJson);
+                        return json[form] != null;
+                    }
+                    catch
+                    {
+                        return false;
+                    }
+                });
+
+                var status = isFilled ? "Completed" : "Inprogress";
+
+                var existing = await _context.EmployeeFormStatuses
+                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.FormName == form);
+
+                if (existing != null)
+                {
+                    existing.Status = status;
+                    existing.UpdatedDate = DateTime.UtcNow;
+                    result.Add(existing);
+                }
+                else
+                {
+                    var newFormStatus = new EmployeeFormStatus
+                    {
+                        Id = Guid.NewGuid(),
+                        EmployeeId = employeeId,
+                        BoardId = board.BoardId,
+                        FormName = form,
+                        Status = status,
+                        CreatedDate = DateTime.UtcNow
+                    };
+
+                    await _context.EmployeeFormStatuses.AddAsync(newFormStatus);
+                    result.Add(newFormStatus);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+
+            var allFormStatuses = await _context.EmployeeFormStatuses
+                .Where(x => x.EmployeeId == employeeId)
+                .ToListAsync();
+
+            bool anyInProgress = allFormStatuses.Any(f => f.Status == "Inprogress");
+
+            if (board != null)
+            {
+                board.Status = anyInProgress ? "Inprogress" : "Completed";
+                await _context.SaveChangesAsync();
+            }
+
+            return result;
+        }
+
+
+        public async Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
+        {
+            var latestBatch = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (latestBatch == null)
+                throw new Exception("No EmployeeTempBatch found for this employee");
+
+            if (latestBatch.Status == "Approved")
+            {
+                status = "Completed";
+                remark ??= "Auto completed after batch approval";
+            }
+            else
+            {
+                if (status == "Hold" && string.IsNullOrWhiteSpace(remark))
+                    throw new Exception("Remark is required when status is Hold.");
+            }
+
+            var existing = await _context.HRReviews
+                .FirstOrDefaultAsync(x => x.EId == employeeId);
+
+            if (existing != null)
+            {
+                existing.Status = status;
+                existing.Remark = remark;
+                existing.UpdatedDate = DateTime.UtcNow;
+            }
+            else
+            {
+                existing = new HRReview
+                {
+                    HrId = Guid.NewGuid(),
+                    EId = employeeId,
+                    Status = status,
+                    Remark = remark,
+                    CreatedDate = DateTime.UtcNow
+                };
+                await _context.HRReviews.AddAsync(existing);
+            }
+
+            await _context.SaveChangesAsync();
+            return existing;
+        }
+
+
+        public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
+        {
+            var batches = await _context.EmployeeTempBatches
+                .Where(x => x.EmployeeId == employeeId)
+                .OrderByDescending(x => x.SubmittedDate)
+                .ToListAsync();
+
+            var batchWithEmail = batches
+                .Select(b => new { Batch = b, Email = GetEmailFromJson(b.SubmittedDataJson) })
+                .FirstOrDefault(x => !string.IsNullOrEmpty(x.Email));
+
+            string employeeEmail = batchWithEmail?.Email;
+            var board = await _context.OnBoardstatuses
+                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
+
+            string status = "Inprogress";
+
+            if (board != null && board.Status == "Completed")
+                status = "Pending";
+
+            var latestBatch = batches.FirstOrDefault();
+            if (latestBatch != null && latestBatch.Status == "Approved")
+                status = "Completed";
+
+            var existing = await _context.HRReviews
+                .FirstOrDefaultAsync(x => x.EId == employeeId);
+
+            if (existing != null)
+            {
+                existing.Status = status;
+                existing.UpdatedDate = DateTime.UtcNow;
+            }
+            else
+            {
+                existing = new HRReview
+                {
+                    HrId = Guid.NewGuid(),
+                    EId = employeeId,
+                    Status = status,
+                    Remark = null,
+                    CreatedDate = DateTime.UtcNow
+                };
+                await _context.HRReviews.AddAsync(existing);
+            }
+
+            await _context.SaveChangesAsync(); 
+
+            return existing;
+        }
+
+
+        public async Task<List<HRReview>> GetHRReview(string status)
+        {
+            var records = await _context.HRReviews
+                                     .Where(x => x.Status.ToLower() == status.ToLower())
+                                     .ToListAsync();
+            return records;
+        }
+
+
+
+        public class EmployeeFormStatuses
+        {
+            public Guid EmployeeId { get; set; }
+            public string FormName { get; set; }
+            public string Status { get; set; } 
+        }
+
+    }
 
 }
 

@@ -204,6 +204,7 @@ namespace SD.Nemo.DAL.IRepositories
         ///
 
         Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string approvedBy);
+
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
 
         Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
@@ -217,6 +218,23 @@ namespace SD.Nemo.DAL.IRepositories
         Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId);
         Task<List<string>> GetExistingEmailsAsync(List<string> emails);
         Task BulkInsertEmployeesAsync(List<Employee> employees);
+
+        Task UpdateOnboardingStatusFromTempBatchByEmailAsync(string email);
+
+        Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId);
+
+        Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync();
+
+        Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId);
+
+        Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
+
+        Task<HRReview> GetHRReviewAsync(Guid employeeId);
+        Task<List<HRReview>> GetHRReview(string status);
+
+        Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync();
+        Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();
+
 
     }
 

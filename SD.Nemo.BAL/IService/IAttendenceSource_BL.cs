@@ -150,7 +150,10 @@ namespace SD.Nemo.BAL.IService
         Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy);
 
         Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy);
+        Task UpdateOnboardingFromBatchAsync( string email);
+        Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync();
 
+        Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId);
         Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
 
         Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId);
@@ -187,11 +190,21 @@ namespace SD.Nemo.BAL.IService
 
         Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync();
 
+
+        Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync();
+
+        Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();
         Task<List<object>> GetEmployeesByStatusAsync(string status);
 
         Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId);
 
         Task<List<HrRegisterEmployeeDto>> RegisterByHrBulkAsync(List<HrRegisterEmployeeDto> models);
 
+        Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId);
+
+        Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
+        Task<HRReview> GetHRReviewAsync(Guid employeeId);
+
+        Task<List<HRReview>> GetHRReview(string status);
     }
 }

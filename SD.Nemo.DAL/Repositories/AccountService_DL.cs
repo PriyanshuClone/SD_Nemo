@@ -17,6 +17,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -510,17 +511,7 @@ VALUES
             }
         }
 
-        public async Task InsertOnboardingStatusAsync(string email)
-        {
-            var onboardingStatus = new OnBoardstatus
-            {
-                Email = email,
-                Status = "Pending",
-            };
-
-            await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
-            await _SD_NemoDbContext.SaveChangesAsync();
-        }
+     
 
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
@@ -1367,12 +1358,32 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             return null;
         }
 
+        
+
+
+        public async Task InsertOnboardingStatusAsync(string email)
+        {
+            var onboardingStatus = new OnBoardstatus
+            {
+                Email = email,
+                Status = "Pending",
+            };
+
+            await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        public async Task<List<OnBoardstatus>> Getbustatus(string status)
+        {
+            var records = await _SD_NemoDbContext.OnBoardstatuses
+                                     .Where(x => x.Status.ToLower() == status.ToLower())
+                                     .ToListAsync();
+            return records;
+        }
 
 
 
-
-
-        private async Task GenerateAndApplyKeyConstraintsAsync(
+    private async Task GenerateAndApplyKeyConstraintsAsync(
     DbConnection connection,
     DbTransaction dbTransaction,
     string table,
@@ -1463,6 +1474,11 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
 
 
 
+
+
+   
+
+       
 
 
     }

@@ -4589,6 +4589,39 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeFamilyIdentificationProofs", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFormStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FormName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoardId");
+
+                    b.ToTable("EmployeeFormStatuses", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5227,6 +5260,34 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("CompanyBranchId");
 
                     b.ToTable("HolidayMasters", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.HRReview", b =>
+                {
+                    b.Property<Guid>("HrId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("HrId");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("HrId");
+
+                    b.ToTable("HRReviews", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>
@@ -6505,6 +6566,17 @@ namespace SD.Nemo.DAL.Migrations
                             MenuPath = "/arrear/arrear-calculation",
                             Remarks = "Testing",
                             SrNo = 97,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("34fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuDisplayName = "Arrear Report",
+                            MenuName = "Arrear-report",
+                            MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/arrear/arrear-report",
+                            Remarks = "Testing",
+                            SrNo = 102,
                             Status = 1
                         });
                 });
@@ -7921,6 +7993,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("10568b66-7c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("33fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("10578b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("34fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         });
                 });
@@ -10806,6 +10884,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeFamilyDetail");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFormStatus", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.OnBoardstatus", "OnBoardstatus")
+                        .WithMany()
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OnBoardstatus");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeGratuity", b =>

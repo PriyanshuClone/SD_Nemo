@@ -42,12 +42,12 @@ namespace SD.Nemo.BAL.IService
             Guid? designationId = null,
             int? status = null);
 
-      Task<List<EmployeeNomineeReportsDto>> EmployeeNomineeDetailReportAsync(
-    Guid? companyId = null,
-    Guid? branchId = null,
-    Guid? departmentId = null,
-    Guid? designationId = null,
-    int? status = null);
+        Task<List<EmployeeNomineeReportsDto>> EmployeeNomineeDetailReportAsync(
+      Guid? companyId = null,
+      Guid? branchId = null,
+      Guid? departmentId = null,
+      Guid? designationId = null,
+      int? status = null);
         //List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport();
         //List<EmployeeNomineeReportsDto> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
         //List<EmployeeFamilyContactDetailReportDto> EmployeeFamilyDetailReport();
@@ -68,17 +68,17 @@ namespace SD.Nemo.BAL.IService
 
         //Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync();
         Task<List<EmployeeExtensionReport>> GetEmployeeExtensionReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null);
-     
 
-        
-       // Task<List<EmployeeExtensionReport>> GetMenPowerReport();
-       Task<object> GetMenPowerReport(
-   string? branchName = null,
-   string? departmentName = null,
-   string? designationName = null,
-   int? month = null,
-   int? year = null,
-   string? status = null);
+
+
+        // Task<List<EmployeeExtensionReport>> GetMenPowerReport();
+        Task<object> GetMenPowerReport(
+    string? branchName = null,
+    string? departmentName = null,
+    string? designationName = null,
+    int? month = null,
+    int? year = null,
+    string? status = null);
 
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
@@ -106,5 +106,9 @@ namespace SD.Nemo.BAL.IService
         Task<GratuityRuleDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, GratuityRuleDto gratuityRuleDto);
         List<GratuityRuleDto> GratuityRuleList();
+
+        Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListFiltered(
+              Guid? branchId, Guid? departmentId, Guid? designationId);
+
     }
 }

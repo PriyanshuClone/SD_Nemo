@@ -1413,6 +1413,29 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        // Jab bhi EmployeeTempBatch insert/update ho
+        public async Task UpdateOnboardingFromBatchAsync(string email)
+        {
+            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(email);
+        }
+
+    
+
+
+       public async  Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
+        {
+           var data =   await _attendence.UpdateAllOnboardingStatusesFromTempBatchesAsync();
+            return data;
+        }
+
+        public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
+        {
+            var data = await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
+            return data;
+        }
+
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeeTempDetailsByIdAsync(employeeId);
@@ -1572,6 +1595,21 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async  Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var data = await _attendence.GetDashboardSummaryFromOnBoardStatusesAsync();
+            return data;
+        }
+
+           public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
+         {
+            var data = await _attendence.GetHRDashboardSummaryFromOnBoardStatusesAsync();
+            return data;
+         }
+
+
+
+
 
        public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
@@ -1640,9 +1678,30 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId)
+        {
+            return await _attendence.GetEmployeeFormStatusesAsync(employeeId);
+        }
 
 
 
+        public async  Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
+        {
+            return await  _attendence.SaveHRReviewAsync(employeeId, status, remark);    
+
+        }
+
+        public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
+        {
+            return await _attendence.GetHRReviewAsync(employeeId);  
+        }
+
+
+
+       public async Task<List<HRReview>> GetHRReview(string status)
+        {
+            return await _attendence.GetHRReview(status);
+        }
     }
 
 }
