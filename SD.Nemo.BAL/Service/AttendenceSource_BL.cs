@@ -1702,6 +1702,15 @@ namespace SD.Nemo.BAL.Service
         {
             return await _attendence.GetHRReview(status);
         }
+
+
+
+       public async  Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
+        {
+            var data = await _attendence.GetEmployeeOnBoardListAsync(byEmployeeId);
+            return data;
+        }
+
     }
 
 }

@@ -206,5 +206,7 @@ namespace SD.Nemo.BAL.IService
         Task<HRReview> GetHRReviewAsync(Guid employeeId);
 
         Task<List<HRReview>> GetHRReview(string status);
+
+        Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
     }
 }

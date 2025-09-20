@@ -3843,11 +3843,7 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-
-    
-
-
-        public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
+     public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
         {
             var batch = await _context.EmployeeTempBatches
                 .Where(x => x.EmployeeId == employeeId)
@@ -3900,7 +3896,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
+     public async Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
         {
             var allBatches = await _context.EmployeeTempBatches.ToListAsync();
 
@@ -3950,8 +3946,6 @@ namespace SD.Nemo.DAL.Repositories
             return summary;
         }
 
-
-
         private string GetEmailFromJson(string json)
         {
             if (string.IsNullOrEmpty(json)) return null;
@@ -3974,9 +3968,6 @@ namespace SD.Nemo.DAL.Repositories
             else if (status == "approved")
                 onboard.Status = "Completed";
         }
-
-
-
 
         public async Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId)
         {
@@ -4196,6 +4187,68 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
+        {
+            var empBatches = await _context.EmployeeTempBatches.ToListAsync();
+            var onboardStatuses = await _context.OnBoardstatuses.ToListAsync();
+
+            var employeeList = new List<EmployeeOnBoardDto>();
+
+            foreach (var emp in empBatches)
+            {
+                if (string.IsNullOrWhiteSpace(emp.SubmittedDataJson))
+                    continue;
+
+                var jObj = JObject.Parse(emp.SubmittedDataJson);
+
+                string empId = jObj["BasicDetail"]?["EmployeeId"]?.ToString();
+                string empCode = jObj["BasicDetail"]?["EmployeeCode"]?.ToString();
+                string firstName = jObj["BasicDetail"]?["EmployeeFirstName"]?.ToString();
+                string lastName = jObj["BasicDetail"]?["EmployeeLastName"]?.ToString();
+                string email = jObj["contactDetails"]?["Email"]?.ToString();
+
+                Guid parsedEmpId = Guid.TryParse(empId, out var guid) ? guid : Guid.Empty;
+
+                if (byEmployeeId.HasValue && parsedEmpId != byEmployeeId.Value)
+                    continue;
+
+                // Match check
+                var statusRecord = onboardStatuses
+                    .FirstOrDefault(o =>
+                        string.Equals(o.Email?.Trim(), email?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (statusRecord == null)
+                    continue; // agar match nahi mila to skip kar do
+
+                employeeList.Add(new EmployeeOnBoardDto
+                {
+                    EmployeeId = parsedEmpId,
+                    EmployeeCode = empCode,
+                    EmployeeName = $"{firstName} {lastName}".Trim(),
+                    Email = email?.Trim(),
+                });
+            }
+
+            // agar kuch bhi match nahi mila
+            if (!employeeList.Any())
+                throw new Exception("Email does not match in both tables");
+
+            return employeeList;
+        }
+
+
+
+
+
+
+        public class EmployeeOnBoardDto
+        {
+            public Guid EmployeeId { get; set; }
+            public string EmployeeCode { get; set; }
+            public string EmployeeName { get; set; }
+            public string Email { get; set; }
+        }
 
         public class EmployeeFormStatuses
         {

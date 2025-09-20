@@ -235,6 +235,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync();
         Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();
 
+        Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
+
 
     }
 
