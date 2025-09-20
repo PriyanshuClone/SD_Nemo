@@ -1595,6 +1595,21 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async  Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var data = await _attendence.GetDashboardSummaryFromOnBoardStatusesAsync();
+            return data;
+        }
+
+           public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
+         {
+            var data = await _attendence.GetHRDashboardSummaryFromOnBoardStatusesAsync();
+            return data;
+         }
+
+
+
+
 
        public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
@@ -1682,6 +1697,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+       public async Task<List<HRReview>> GetHRReview(string status)
+        {
+            return await _attendence.GetHRReview(status);
+        }
     }
 
 }
