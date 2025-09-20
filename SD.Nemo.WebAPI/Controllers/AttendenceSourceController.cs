@@ -7,6 +7,7 @@ using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
+using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -1377,7 +1378,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+//
         [AllowAnonymous]
         [HttpGet("GetDashboardSummaryDistinct")]
         public async Task<IActionResult> GetDashboardSummaryDistinct()
@@ -1570,6 +1571,18 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.GetHRReview(status);
             return Ok(result);
         }
+
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeOnBoardList")]
+        public async Task<IActionResult> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
+        {
+            var result = await _attendenceSource_BL.GetEmployeeOnBoardListAsync(byEmployeeId);
+            return Ok(result);
+        }
+
 
 
 
