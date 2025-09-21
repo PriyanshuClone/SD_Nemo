@@ -11,6 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid EmployeeArrearDetailId { get; set; }
         public Guid PayheadID { get; set; }
+        public string PayHeadName { get; set; }
+
         public Guid EmployeeArrearId { get; set; }
 
         [Column(TypeName = "decimal(18,6)")]

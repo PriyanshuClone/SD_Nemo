@@ -862,8 +862,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<OvertimeDailyDetailDto, OvertimeDailyDetail>();
 
             CreateMap<EmployeeArrear, EmployeeArrearResponseDto>();
-            CreateMap<EmployeeArrearDetail, EmployeeArrearDetailResponseDto>();
-
+            CreateMap<EmployeeArrearDetail, EmployeeArrearDetailResponseDto>()
+                       .ForMember(dest => dest.PayHeadName,
+                                  opt => opt.MapFrom(src => src.PayHead.PayHeadName));
         }
     }
 }

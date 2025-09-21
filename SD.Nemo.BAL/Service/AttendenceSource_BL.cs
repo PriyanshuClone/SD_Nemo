@@ -103,6 +103,18 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //EmployeeAttendanceSource
+        public async Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync()
+        {
+            var result = await _attendence.GetAllEmployeeAttendanceSourcesAsync();
+            return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
+        }
+
+        public async Task<List<EmployeeAttendanceSourceDto>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId)
+        {
+            var result = await _attendence.GetEmployeeAttendanceSourcesByEmployeeIdAsync(employeeId);
+            return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
+        }
 
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {
@@ -1702,6 +1714,15 @@ namespace SD.Nemo.BAL.Service
         {
             return await _attendence.GetHRReview(status);
         }
+
+
+
+       public async  Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
+        {
+            var data = await _attendence.GetEmployeeOnBoardListAsync(byEmployeeId);
+            return data;
+        }
+
     }
 
 }
