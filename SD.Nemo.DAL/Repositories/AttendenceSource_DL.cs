@@ -94,6 +94,21 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        // EmployeeAttendanceSource
+        public async Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync()
+        {
+            return await _context.EmployeeAttendanceSources
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeAttendanceSource>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _context.EmployeeAttendanceSources
+                .AsNoTracking()
+                .Where(e => e.EmployeeId == employeeId)
+                .ToListAsync();
+        }
         //EmployeeMovement DAL Code ---------
 
         public async Task<bool> IsOvertimeAllowedAsync(Guid employeeId)

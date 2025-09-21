@@ -23,7 +23,8 @@ namespace SD.Nemo.BAL.IService
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
 
-
+        Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync();
+        Task<List<EmployeeAttendanceSourceDto>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId);
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);

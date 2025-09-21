@@ -733,9 +733,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeId");
 
-                    b.Property<int?>("BiometricCode")
-                        .HasColumnType("int");
-
                     b.Property<Guid>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4250,6 +4247,40 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeAttendanceSetups", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeAttendanceSource", b =>
+                {
+                    b.Property<Guid>("EmployeeAttendanceSouceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("BiometricCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SourceID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EmployeeAttendanceSouceId");
+
+                    b.ToTable("EmployeeAttendanceSources", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeBonusDisbursmentDetail", b =>
                 {
                     b.Property<Guid>("EmployeeBonusDisbursmentDetailID")
@@ -5704,9 +5735,20 @@ namespace SD.Nemo.DAL.Migrations
                             MenuDisplayName = "On Boarding",
                             MenuName = "OnBoarding",
                             MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuPath = "/employee/employeeOnboardingRequest",
+                            MenuPath = "/employee/dashboardOnboarding",
                             Remarks = "Testing",
                             SrNo = 99,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("22844069-4752-4c14-af1c-000beeb4f11c"),
+                            MenuDisplayName = "Biometric Allocation",
+                            MenuName = "BiometricAllocation",
+                            MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
+                            MenuPath = "/employee/employeeBiometric",
+                            Remarks = "Testing",
+                            SrNo = 101,
                             Status = 1
                         },
                         new
@@ -5837,7 +5879,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-master",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 103,
                             Status = 1
                         },
                         new
@@ -5848,7 +5890,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-allocation",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 104,
                             Status = 1
                         },
                         new
@@ -5859,7 +5901,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-change-requests",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 105,
                             Status = 1
                         },
                         new
@@ -5870,7 +5912,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-change-approval",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 106,
                             Status = 1
                         },
                         new
@@ -5881,7 +5923,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-report",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 107,
                             Status = 1
                         },
                         new
@@ -5892,7 +5934,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/overtime-list",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 108,
                             Status = 1
                         },
                         new
@@ -5903,7 +5945,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/overtime-approval",
                             Remarks = "Testing",
-                            SrNo = 101,
+                            SrNo = 109,
                             Status = 1
                         },
                         new

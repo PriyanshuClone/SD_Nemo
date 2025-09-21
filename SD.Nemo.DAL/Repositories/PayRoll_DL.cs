@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using EFCore.BulkExtensions;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -840,25 +841,46 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+    public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
+    {
+        return await _SD_NemoDbContext.EmployeeCtcs
+            .Where(c => employeeIds.Contains(c.EmployeeId) && c.Status == 1)
+            .ToListAsync();
+    }
 
-
-        public async Task<List<EmployeeCtc>> CreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
+    // Bulk update status to inactive
+    public async Task BulkInactiveEmployeeCtcs(List<EmployeeCtc> ctcRecords)
+    {
+        foreach (var ctc in ctcRecords)
         {
-            Log.Information("Entering CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
-
-            await _SD_NemoDbContext.EmployeeCtcs.AddRangeAsync(employeeCtcs);
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            Log.Information("Exiting CreateMultipleEmployeeCtc in DL with data: {@EmployeeCtcs}", employeeCtcs);
-            return employeeCtcs;
+            ctc.Status = 0;
         }
+        await _SD_NemoDbContext.BulkUpdateAsync(ctcRecords, options =>
+        {
+            // Update only Status and Modified columns optionally
+            options.PropertiesToInclude = new List<string> { "Status", "ModifiedBy", "ModifiedDate" };
+        });
+    }
+
+    // Bulk insert EmployeeCtc
+    public async Task<List<EmployeeCtc>> BulkCreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
+    {
+        await _SD_NemoDbContext.BulkInsertAsync(employeeCtcs);
+        return employeeCtcs;
+    }
+
+    // Bulk insert EmployeeCtcDetail
+    public async Task BulkCreateEmployeeCtcDetails(List<EmployeeCtcDetail> employeeCtcDetails)
+    {
+        if (employeeCtcDetails.Any())
+            await _SD_NemoDbContext.BulkInsertAsync(employeeCtcDetails);
+    }
 
 
 
 
 
-
-        public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
+    public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
             Log.Information("Entering CreateEmployeeCtcDetailComman in DL with data: {@EmployeeCtcDetails}", employeeCtcDetails);
 

@@ -19,6 +19,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task UpdateAttendenceAsync(AttendenceSource attendence);
         Task DeleteAttendenceAsync(Guid id);
 
+        Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync();
+        Task<List<EmployeeAttendanceSource>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId);
+
         //EmployeeMovement DAl interface---
         Task CreateMovementAsync(EmployeeMovement movement);
         Task<bool> IsOvertimeAllowedAsync(Guid employeeId);
