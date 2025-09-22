@@ -1630,6 +1630,8 @@ namespace SD.Nemo.DAL.Repositories
                    || detail.CompanyBranchId != Guid.Empty;
         }
 
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var employeeDetails = new List<EmployeeCombinedDetailDto>();
@@ -1691,6 +1693,52 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
+
+        public async Task<bool> UpdateEducationDetailTempByEmployeeIdAsync( Guid employeeId,EmployeeEducationDetailsDto educationDetailDto,string submittedBy)
+        {
+            if (educationDetailDto == null)
+                throw new ArgumentNullException(nameof(educationDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Educationdetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false; 
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<combine>(temp.SubmittedDataJson, options)
+                              ?? new combine();
+
+            existingData.Educationdetail = new EmployeeEducationDetailsDto
+            {
+                EmployeeEducationDetailsId = educationDetailDto.EmployeeEducationDetailsId,
+                EmployeeId = educationDetailDto.EmployeeId ?? Guid.Empty,
+                EmployeeQualification = educationDetailDto.EmployeeQualification,
+                EmployeeYearOfPassing = educationDetailDto.EmployeeYearOfPassing,
+                EmployeeBoardOrUniversity = educationDetailDto.EmployeeBoardOrUniversity,
+                EmployeePercentageSecured = educationDetailDto.EmployeePercentageSecured,
+                EmployeeCgpasecured = educationDetailDto.EmployeeCgpasecured,
+                EmployeeCertificateImage = educationDetailDto.EmployeeCertificateImage,
+                EmployeeMarksheetImage = educationDetailDto.EmployeeMarksheetImage,
+                Status = educationDetailDto.Status
+            };
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+
         public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeEducationDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -1764,7 +1812,8 @@ namespace SD.Nemo.DAL.Repositories
                    || !string.IsNullOrEmpty(detail.EmployeeMarksheetImage);
         }
 
-        //savebank
+
+       // savebank
         public async Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
@@ -1785,6 +1834,61 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
+
+
+        public async Task<bool> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto, string submittedBy)
+        {
+            if (bankDetailDto == null)
+                throw new ArgumentNullException(nameof(bankDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Bankdetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<combinebank>(temp.SubmittedDataJson, options)
+                              ?? new combinebank();
+
+            existingData.bankdetail = new EmployeeBankDetaelDto
+            {
+                Id = bankDetailDto.Id,
+                BankMasterId = bankDetailDto.BankMasterId,
+                EmployeeId = bankDetailDto.EmployeeId,
+                AccountNumber = bankDetailDto.AccountNumber,
+                Ifsccode = bankDetailDto.Ifsccode,
+                MicrCode = bankDetailDto.MicrCode,
+                AccountHolderName = bankDetailDto.AccountHolderName,
+                BranchName = bankDetailDto.BranchName,
+                BranchAddress = bankDetailDto.BranchAddress,
+                Bank = bankDetailDto.Bank,
+                AccountType = bankDetailDto.AccountType,
+                IBANNumber = bankDetailDto.IBANNumber,
+                Status = bankDetailDto.Status,
+                PaymentType = bankDetailDto.PaymentType,
+                CancelledCheque = bankDetailDto.CancelledCheque
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+
+
+
         public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
