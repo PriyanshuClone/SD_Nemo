@@ -285,7 +285,13 @@ namespace SD.Nemo.DAL.Models
         public EmployeeFamilyDetailsDto familydetail { get; set;} 
     }
 
-    
+
+    public class PfPreviousEmployeeDetails
+    {
+        public PfPreviousEmployeeDetailsDto PreviousEmployeeDetails {  get; set; }  
+    }
+
+
     public class DashboardSummaryDto
     {
         public int TotalInvitations { get; set; }
