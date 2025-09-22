@@ -292,6 +292,12 @@ namespace SD.Nemo.DAL.Models
     }
 
 
+    public class EmployeeMedicalDetail
+    {
+        public EmployeeMedicalDetailDto EmployeeMedicalDetails { get; set; }
+    }
+
+
     public class DashboardSummaryDto
     {
         public int TotalInvitations { get; set; }

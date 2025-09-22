@@ -2023,9 +2023,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
-
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -2376,7 +2373,6 @@ namespace SD.Nemo.DAL.Repositories
                 Status = previousDto.Status
             };
 
-
             temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
             temp.Status = "Pending";
             temp.SubmittedBy = submittedBy;
@@ -2460,8 +2456,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
         /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
@@ -2483,6 +2477,50 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
+        public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string submittedBy)
+        {
+            if (medicaldto == null)
+                throw new ArgumentNullException(nameof(medicaldto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"EmployeeMedicalDetails\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<EmployeeMedicalDetail>(temp.SubmittedDataJson, options)
+                              ?? new EmployeeMedicalDetail();
+
+            existingData.EmployeeMedicalDetails = new EmployeeMedicalDetailDto
+            {
+                MedicalId = medicaldto.MedicalId,
+                EmployeeId = medicaldto.EmployeeId,
+                IsMedicallyFit = medicaldto.IsMedicallyFit,
+                PhysicalDisabilities = medicaldto.PhysicalDisabilities,
+                KnownAllergies = medicaldto.KnownAllergies,
+                CurrentMedications = medicaldto.CurrentMedications,
+                MedicalInsuranceProvider = medicaldto.MedicalInsuranceProvider,
+                PolicyNumber = medicaldto.PolicyNumber,
+                MedicalFitnessCertificate = medicaldto.MedicalFitnessCertificate,
+                InsuranceCard = medicaldto.InsuranceCard
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
