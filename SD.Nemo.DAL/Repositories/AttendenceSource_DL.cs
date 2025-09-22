@@ -1869,7 +1869,7 @@ namespace SD.Nemo.DAL.Repositories
             var existingData = JsonSerializer.Deserialize<combinebank>(temp.SubmittedDataJson, options)
                               ?? new combinebank();
 
-            existingData.bankdetail = new EmployeeBankDetaelDto
+            existingData.Bankdetail = new EmployeeBankDetaelDto
             {
                 Id = bankDetailDto.Id,
                 BankMasterId = bankDetailDto.BankMasterId,
@@ -1899,10 +1899,6 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
-
-
-
-
 
         public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
@@ -2017,7 +2013,7 @@ namespace SD.Nemo.DAL.Repositories
             var existingData = JsonSerializer.Deserialize<Statuatoriesdto>(temp.SubmittedDataJson, options)
                               ?? new Statuatoriesdto();
 
-            existingData.statutories = new EmployeeStatutoriesIdentityNoDto
+            existingData.Statutorydetail = new EmployeeStatutoriesIdentityNoDto
             {
                 Id = statutoriesDetailDto.Id,
                 EmployeeId = statutoriesDetailDto.EmployeeId,
@@ -2137,6 +2133,46 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+        public async Task<bool> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, EmployeeFamilyDetailsDto familyDetailDto, string submittedBy)
+        {
+            if (familyDetailDto == null)
+                throw new ArgumentNullException(nameof(familyDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"familydetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<Familydto>(temp.SubmittedDataJson, options)
+                              ?? new Familydto();
+
+            existingData.familydetail = new EmployeeFamilyDetailsDto
+            {
+                EmployeeFamilyId = familyDetailDto.EmployeeFamilyId,
+                MemberName = familyDetailDto.MemberName,
+                MemberRelation = familyDetailDto.MemberRelation,
+                MemberDob = familyDetailDto.MemberDob,
+                EmployeeId = familyDetailDto.EmployeeId,
+                Status = familyDetailDto.Status
+            };
+
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches

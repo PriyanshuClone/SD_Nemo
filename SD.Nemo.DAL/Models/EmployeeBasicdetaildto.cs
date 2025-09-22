@@ -271,14 +271,21 @@ namespace SD.Nemo.DAL.Models
     public class combinebank
     {
 
-        public EmployeeBankDetaelDto bankdetail { get;set; }
+        public EmployeeBankDetaelDto Bankdetail { get;set; }
     }
 
     public class Statuatoriesdto
     {
-        public  EmployeeStatutoriesIdentityNoDto  statutories {get; set;}
+        public  EmployeeStatutoriesIdentityNoDto Statutorydetail { get; set;}
     }
 
+
+    public class Familydto
+    {
+        public EmployeeFamilyDetailsDto familydetail { get; set;} 
+    }
+
+    
     public class DashboardSummaryDto
     {
         public int TotalInvitations { get; set; }
