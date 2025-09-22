@@ -1091,6 +1091,20 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateBankDetail")]
+        public async Task<IActionResult> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateBankDetailTempByEmployeeIdAsync(employeeId, bankDetailDto, modifiedBy);
+
+            return Ok(new { message = "Basic detail update in temp", result });
+        }
+
+
         [AllowAnonymous]
         [HttpGet("GetEmployeebankDetailsByIdAsync")]
         public async Task<IActionResult> GetEmployeebankDetailsByIdAsync(Guid employeeId)
@@ -1149,6 +1163,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
+
+
+
+         [AllowAnonymous]
+        [HttpPut("UpdateEducationDetail")]
+        public async Task<IActionResult> UpdateEducationDetailTempAsync(  Guid employeeId, [FromBody] EmployeeEducationDetailsDto educationDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEducationDetailTempByEmployeeIdAsync(employeeId,educationDetailDto, modifiedBy);
+
+            return Ok(new { message = "Basic detail update in temp", result });
+        }
+
 
 
         [AllowAnonymous]
