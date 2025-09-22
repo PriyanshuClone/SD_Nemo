@@ -1563,13 +1563,14 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string modifiedBy)
+       
+
+        public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string modifiedby)
         {
-            var data = await _attendence.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+            var data = await _attendence.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedby);
             return data;
 
         }
-
         public async  Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
@@ -1581,6 +1582,14 @@ namespace SD.Nemo.BAL.Service
         {
             var data = await _attendence.SaveEmployeeMedicalDetailsTempAsync(previousDto, submittedBy);
             return data;
+        }
+
+
+        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+            return data;
+
         }
 
         public async  Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)

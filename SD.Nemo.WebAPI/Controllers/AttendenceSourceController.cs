@@ -1329,9 +1329,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
-
         [AllowAnonymous]
         [HttpGet("Getprevioudemployeedetail")]
         public async Task<IActionResult> Getprevioudemployeedetail(Guid employeeId)
@@ -1356,6 +1353,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateMedicalDetail")]
+        public async Task<IActionResult> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeMedicalDetailDto medicaldto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedBy);
+
+            return Ok(new { message = "medical detail update in temp", result });
+        }
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeMedicalDetailsById")]
