@@ -207,6 +207,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         //declaration
         Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy);
+
+        Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string submittedBy);
         //education
         Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
 

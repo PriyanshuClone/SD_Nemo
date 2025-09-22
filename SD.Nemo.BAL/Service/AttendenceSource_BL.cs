@@ -1605,6 +1605,13 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+
+        public async Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEmployeeDecelarationByEmployeeIdAsync(employeeId, declarationDto, modifiedBy);
+            return data;
+
+        }
         public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetDeclarationAndAgreementByIdAsync(employeeId);

@@ -279,6 +279,13 @@ namespace SD.Nemo.DAL.Models
         public  EmployeeStatutoriesIdentityNoDto Statutorydetail { get; set;}
     }
 
+    public class DeclarationAndAgreement
+    {
+        public DeclarationAndAgreementDto EmployeAggrementDetails { get; set; }
+    }
+
+
+
 
     public class Familydto
     {
