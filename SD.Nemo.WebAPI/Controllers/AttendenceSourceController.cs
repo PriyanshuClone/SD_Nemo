@@ -1140,7 +1140,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveeducationDetailTempAsync(educationDetail, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "EducationDetail saved in temp", batchId });
         }
 
 
@@ -1153,7 +1153,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var result = await _attendenceSource_BL.UpdateEducationDetailTempByEmployeeIdAsync(employeeId,educationDetailDto, modifiedBy);
 
-            return Ok(new { message = "Basic detail update in temp", result });
+            return Ok(new { message = "EducationDetail update in temp", result });
         }
 
 
@@ -1182,7 +1182,22 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveStatutoriesTempAsync(statutoryDetail, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "Statutories detail saved in temp", batchId });
+        }
+
+    
+ 
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateStuatoryDetail")]
+        public async Task<IActionResult> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeStatutoriesIdentityNoDto statutoriesDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateStatutoriesTempByEmployeeIdAsync(employeeId, statutoriesDetailDto, modifiedBy);
+
+            return Ok(new { message = "Statutories detail update in temp", result });
         }
 
         [AllowAnonymous]

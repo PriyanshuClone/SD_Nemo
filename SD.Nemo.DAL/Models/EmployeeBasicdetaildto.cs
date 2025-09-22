@@ -274,6 +274,10 @@ namespace SD.Nemo.DAL.Models
         public EmployeeBankDetaelDto bankdetail { get;set; }
     }
 
+    public class Statuatoriesdto
+    {
+        public  EmployeeStatutoriesIdentityNoDto  statutories {get; set;}
+    }
 
     public class DashboardSummaryDto
     {
