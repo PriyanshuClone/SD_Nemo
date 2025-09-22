@@ -266,6 +266,8 @@ namespace SD.Nemo.BAL.Service
                 return new List<EmployeeCommonDto>();
 
             var tenantSchema = _tenantProvider.GetCurrentTenantSchema();
+            var now = DateTime.UtcNow;
+            var auditUser = "System"; // Replace with actual user if available
 
             // Step 1: Collect unique reference names
             var deptNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DepartmentName))
@@ -291,6 +293,7 @@ namespace SD.Nemo.BAL.Service
             foreach (var emp in employeeList)
             {
                 var basicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
+
                 if (!string.IsNullOrWhiteSpace(emp.DepartmentName))
                     basicDetail.DepartmentId = deptDict[emp.DepartmentName.Trim()];
                 if (!string.IsNullOrWhiteSpace(emp.DesignationName))
@@ -298,14 +301,33 @@ namespace SD.Nemo.BAL.Service
                 if (!string.IsNullOrWhiteSpace(emp.MinimumWagesCategoryName) && wageDict.ContainsKey(emp.MinimumWagesCategoryName.Trim()))
                     basicDetail.MinimumWagesCategoryId = wageDict[emp.MinimumWagesCategoryName.Trim()];
 
+                // Set audit fields on basicDetail
+                SetAuditFields(basicDetail, now, auditUser);
+
+                // === Map nested collections and set audit fields individually ===
                 if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
-                    basicDetail.EmployeeBankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+                {
+                    var list = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeBankDetails = list;
+                }
 
                 if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
-                    basicDetail.EmployeeStatutoryIdentityNo = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+                {
+                    var list = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeStatutoryIdentityNo = list;
+                }
 
                 if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
-                    basicDetail.EmployeeFamilyDetails = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
+                {
+                    var list = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeFamilyDetails = list;
+                }
 
                 if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
                 {
@@ -314,44 +336,86 @@ namespace SD.Nemo.BAL.Service
                     {
                         if (!string.IsNullOrWhiteSpace(id.EmployeeIdentificationNo))
                             id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
+                        SetAuditFields(id, now, auditUser);
                     }
                     basicDetail.EmployeeIdentificationProofs = ids;
                 }
 
                 if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
-                    basicDetail.ItPreviousEmployments = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
+                {
+                    var list = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.ItPreviousEmployments = list;
+                }
 
                 if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
-                    basicDetail.EmployeePfDetails = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
+                {
+                    var list = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeePfDetails = list;
+                }
 
                 if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
-                    basicDetail.EmployeeVpfDetails = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
+                {
+                    var list = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeVpfDetails = list;
+                }
 
                 if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
-                    basicDetail.EmployeeEsiDetails = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
+                {
+                    var list = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeEsiDetails = list;
+                }
 
                 if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
-                    basicDetail.PfPreviousEmployeeDetails = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
+                {
+                    var list = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.PfPreviousEmployeeDetails = list;
+                }
 
                 if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
-                    basicDetail.EmployeeNomineeDetails = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
+                {
+                    var list = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeNomineeDetails = list;
+                }
 
                 if (emp.AddressDTos != null && emp.AddressDTos.Any())
-                    basicDetail.AddressDetailes = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
+                {
+                    var list = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.AddressDetailes = list;
+                }
 
                 if (emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
-                    basicDetail.EmployeeEducationDetails = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
+                {
+                    var list = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeEducationDetails = list;
+                }
 
                 basicDetailsToInsert.Add(basicDetail);
 
                 var personalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
+                SetAuditFields(personalDetail, now, auditUser);
+
                 personalDetailsToInsert.Add(personalDetail);
             }
 
-            // Call DL layer method to bulk insert basics and personal details, and return basics with generated EmployeeIds
+            // Call DL method to bulk insert basics and personals
             var insertedBasicDetails = await _EmployeeService_DL.BulkInsertEmployeeBasicsAsync(basicDetailsToInsert);
 
-            // Map EmployeeIds to personalDetails, assign for contacts and identity creation
             for (int i = 0; i < insertedBasicDetails.Count; i++)
             {
                 var basic = insertedBasicDetails[i];
@@ -361,7 +425,7 @@ namespace SD.Nemo.BAL.Service
 
             await _EmployeeService_DL.BulkInsertEmployeePersonalsAsync(personalDetailsToInsert);
 
-            // Prepare contacts for bulk insert and set EmployeeId
+            // Prepare contacts for bulk insert and set EmployeeId and audit fields
             foreach (var empDto in employeeList)
             {
                 if (empDto.Employees != null && empDto.Employees.Any())
@@ -373,8 +437,10 @@ namespace SD.Nemo.BAL.Service
                     {
                         var contacts = _mapper.Map<List<EmployeeContactDetail>>(empDto.Employees);
                         foreach (var c in contacts)
+                        {
                             c.EmployeeId = basic.EmployeeId;
-
+                            SetAuditFields(c, now, auditUser);
+                        }
                         contactsToInsert.AddRange(contacts);
                     }
                 }
@@ -383,7 +449,7 @@ namespace SD.Nemo.BAL.Service
             if (contactsToInsert.Any())
                 await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
 
-            // Create Identity Users for employees
+            // Create Identity Users
             foreach (var empDto in employeeList)
             {
                 if (empDto.Employees != null && empDto.Employees.Any())
@@ -411,7 +477,7 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            // Update DTOs with generated EmployeeIds and reference IDs before returning
+            // Update DTOs returned with generated IDs and reference IDs
             foreach (var empDto in employeeList)
             {
                 var basic = insertedBasicDetails.FirstOrDefault(b =>
@@ -425,8 +491,26 @@ namespace SD.Nemo.BAL.Service
                     empDto.MinimumWagesCategoryId = basic.MinimumWagesCategoryId;
                 }
             }
-
             return employeeList;
+        }
+
+        // Private helper method inside your BL class
+        private static void SetAuditFields(object obj, DateTime dateTime, string user)
+        {
+            if (obj == null) return;
+            var type = obj.GetType();
+            var propCreatedBy = type.GetProperty("CreatedBy");
+            var propModifiedBy = type.GetProperty("ModifiedBy");
+            var propCreatedDate = type.GetProperty("CreatedDate");
+            var propModifiedDate = type.GetProperty("ModifiedDate");
+            if (propCreatedBy != null && (propCreatedBy.GetValue(obj) == null || string.IsNullOrWhiteSpace((string)propCreatedBy.GetValue(obj))))
+                propCreatedBy.SetValue(obj, user);
+            if (propModifiedBy != null && (propModifiedBy.GetValue(obj) == null || string.IsNullOrWhiteSpace((string)propModifiedBy.GetValue(obj))))
+                propModifiedBy.SetValue(obj, user);
+            if (propCreatedDate != null && ((DateTime)propCreatedDate.GetValue(obj) == default))
+                propCreatedDate.SetValue(obj, dateTime);
+            if (propModifiedDate != null && ((DateTime)propModifiedDate.GetValue(obj) == default))
+                propModifiedDate.SetValue(obj, dateTime);
         }
 
 
