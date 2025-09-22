@@ -1505,6 +1505,15 @@ namespace SD.Nemo.BAL.Service
          }
 
 
+        public async Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateStatutoriesTempByEmployeeIdAsync(employeeId, statutoriesDetailDto, modifiedBy);
+            return data;
+
+        }
+
+
+
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeeStatutoriesByIdAsync(employeeId);

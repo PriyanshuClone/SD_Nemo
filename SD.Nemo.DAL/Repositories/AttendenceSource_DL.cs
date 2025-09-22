@@ -1999,6 +1999,52 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+
+        public async Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string submittedBy)
+        {
+            if (statutoriesDetailDto == null)
+                throw new ArgumentNullException(nameof(statutoriesDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Statutorydetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<Statuatoriesdto>(temp.SubmittedDataJson, options)
+                              ?? new Statuatoriesdto();
+
+            existingData.statutories = new EmployeeStatutoriesIdentityNoDto
+            {
+                Id = statutoriesDetailDto.Id,
+                EmployeeId = statutoriesDetailDto.EmployeeId,
+                EmployeePanno = statutoriesDetailDto.EmployeePanno,
+                TDSRegime = statutoriesDetailDto.TDSRegime,
+                EmployeePfno = statutoriesDetailDto.EmployeePfno,
+                EmployeeUanno = statutoriesDetailDto.EmployeeUanno,
+                EmployeeEsino = statutoriesDetailDto.EmployeeEsino,
+                Status = statutoriesDetailDto.Status
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+
+
+
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
