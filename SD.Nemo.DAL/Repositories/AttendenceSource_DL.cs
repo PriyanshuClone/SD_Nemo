@@ -2622,6 +2622,50 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+        public async Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string submittedBy)
+        {
+            if (declarationDto == null)
+                throw new ArgumentNullException(nameof(declarationDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"EmployeAggrementDetails\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<DeclarationAndAgreement>(temp.SubmittedDataJson, options)
+                              ?? new DeclarationAndAgreement();
+
+            existingData.EmployeAggrementDetails = new DeclarationAndAgreementDto
+            {
+                AggrementId = declarationDto.AggrementId,
+                EmployeeId = declarationDto.EmployeeId,
+                AcceptTermsAndConditions = declarationDto.AcceptTermsAndConditions,
+                ConsentBackgroundVerification = declarationDto.ConsentBackgroundVerification,
+                MaintainConfidentiality = declarationDto.MaintainConfidentiality,
+                AbideByCompanyCodeOfConduct = declarationDto.AbideByCompanyCodeOfConduct,
+                AuthorizeSalaryDisclosure = declarationDto.AuthorizeSalaryDisclosure,
+                SignedOfferLetter = declarationDto.SignedOfferLetter,
+                SignedNdaOrConfidentialityAgreement = declarationDto.SignedNdaOrConfidentialityAgreement,
+                BackgroundVerificationForm = declarationDto.BackgroundVerificationForm
+            };
+
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
