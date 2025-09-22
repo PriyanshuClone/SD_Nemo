@@ -134,6 +134,7 @@ namespace SD.Nemo.DAL.Models
         public int Status { get; set; }
     }
 
+
     public class EmployeeStatutoriesIdentityNoDto
     {
 
@@ -257,7 +258,22 @@ namespace SD.Nemo.DAL.Models
 
         public List<EmployeeIdentificationProofsDto> IdentificationProofs { get; set; } 
 
+
     }
+
+    public class combine
+    {
+        public EmployeeEducationDetailsDto Educationdetail { get; set; }
+
+    }
+
+
+    public class combinebank
+    {
+
+        public EmployeeBankDetaelDto bankdetail { get;set; }
+    }
+
 
     public class DashboardSummaryDto
     {

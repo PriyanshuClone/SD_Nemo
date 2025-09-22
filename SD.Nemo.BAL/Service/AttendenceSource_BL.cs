@@ -1425,7 +1425,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        // Jab bhi EmployeeTempBatch insert/update ho
         public async Task UpdateOnboardingFromBatchAsync(string email)
         {
             await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(email);
@@ -1454,6 +1453,7 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+        //bank detail-
         public async Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
@@ -1462,6 +1462,13 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
         }
 
+
+        public async Task<bool> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateBankDetailTempByEmployeeIdAsync(employeeId, bankDetailDto, modifiedBy);
+            return data;
+
+        }
         public async  Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeebankDetailsByIdAsync(employeeId);
@@ -1477,6 +1484,12 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+       public async   Task<bool> UpdateEducationDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeEducationDetailsDto educationDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEducationDetailTempByEmployeeIdAsync(employeeId, educationDetailDto, modifiedBy);
+            return data;
+
+        }
 
         public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeeducationDetailsByIdAsync(Guid employeeId)
         {
