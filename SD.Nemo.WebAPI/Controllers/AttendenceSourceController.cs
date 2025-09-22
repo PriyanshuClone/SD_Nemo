@@ -1312,8 +1312,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var employeeid = await _attendenceSource_BL.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", employeeid });
+            return Ok(new { message = "PfPreviousEmployeeDetails saved in temp", employeeid });
         }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatepfpreviousDetail")]
+        public async Task<IActionResult> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, [FromBody] PfPreviousEmployeeDetailsDto previousDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+
+            return Ok(new { message = "pfprevious detail update in temp", result });
+        }
+
+
+
+
 
 
         [AllowAnonymous]

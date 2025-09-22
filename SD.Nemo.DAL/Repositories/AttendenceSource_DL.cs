@@ -2360,6 +2360,49 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+
+        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        {
+            if (previousDto == null)
+                throw new ArgumentNullException(nameof(previousDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"PreviousEmployeeDetails\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<PfPreviousEmployeeDetails>(temp.SubmittedDataJson, options)
+                              ?? new PfPreviousEmployeeDetails();
+
+            existingData.PreviousEmployeeDetails = new PfPreviousEmployeeDetailsDto
+            {
+                PfPreviousEmployeeDetailId = previousDto.PfPreviousEmployeeDetailId,
+                EmployeeId = previousDto.EmployeeId,
+                CompanyName = previousDto.CompanyName,
+                UANnumber = previousDto.UANnumber,
+                DateOfJoining = previousDto.DateOfJoining,
+                DateOfExit = previousDto.DateOfExit,
+                IsEPFapplicable = previousDto.IsEPFapplicable,
+                TotalWorkingExperience = previousDto.TotalWorkingExperience,
+                Status = previousDto.Status
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches

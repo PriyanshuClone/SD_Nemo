@@ -1561,6 +1561,15 @@ namespace SD.Nemo.BAL.Service
                 return data;
         }
 
+
+
+        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+            return data;
+
+        }
+
         public async  Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
