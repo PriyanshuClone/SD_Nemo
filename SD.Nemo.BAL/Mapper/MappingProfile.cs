@@ -218,6 +218,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendanceRegularizationRequest, ManagerApprovelDto>();
             CreateMap<ManagerApprovelDto, AttendanceRegularizationRequest>();
 
+
+            CreateMap<EmployeeAttendanceSourceDto, EmployeeAttendanceSource>();
+            CreateMap<EmployeeAttendanceSource, EmployeeAttendanceSourceDto>();
+
+
             //Pay Head Module Mapping .............x............................x......................x.................................x.....................................x
 
 
