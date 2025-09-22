@@ -1198,6 +1198,83 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeeBonusReportDto>> GetEmployeeBonusReport(
+    Guid financialYearId, Guid branchId, Guid departmentId, Guid designationId)
+        {
+            var query = from bc in _SD_NemoDbContext.BonusCalculations
+                        join ed in _SD_NemoDbContext.EmployeeEligibiltyDetails
+                            on bc.EmployeeEligibiltyDetailId equals ed.EmployeeEligibiltyDetailId
+                        join emp in _SD_NemoDbContext.EmployeeBasicDetails
+                            on ed.EmployeeId equals emp.EmployeeId
+                        join dept in _SD_NemoDbContext.Departments on emp.DepartmentId equals dept.DepartmentId
+                        join desig in _SD_NemoDbContext.Designations on emp.DesignationId equals desig.Id
+                        join branch in _SD_NemoDbContext.CompanyBranches on emp.CompanyBranchId equals branch.Id
+                        join mgr in _SD_NemoDbContext.EmployeeBasicDetails on emp.ManagerId equals mgr.EmployeeId into mgrJoin
+                        from manager in mgrJoin.DefaultIfEmpty() // LEFT JOIN
+                        where ed.UtilityFinancialYearId == financialYearId
+                              && emp.CompanyBranchId == branchId
+                              && emp.DepartmentId == departmentId
+                              && emp.DesignationId == designationId
+                        group new { bc, ed, emp, dept, desig, branch, manager } by new
+                        {
+                            emp.EmployeeId,
+                            emp.EmployeeCode,
+                            emp.EmployeeFirstName,
+                            emp.EmployeeMiddleName,
+                            emp.EmployeeLastName,
+                            emp.Status,
+                            emp.DateOfJoining,
+                            emp.DateOfExit,
+                            dept.DepartmentName,
+                            desig.DesignationName,
+                            branch.CompanyBranchName,
+                            ed.TotalWorkingDays,
+                            ed.FixedSalary,
+                            ManagerName = manager != null
+                                  ? (manager.EmployeeFirstName + " " +
+                                     (manager.EmployeeMiddleName ?? "") + " " +
+                                     (manager.EmployeeLastName ?? "")).Trim()
+                                  : ""
+                        }
+                        into g
+                        select new EmployeeBonusReportDto
+                        {
+                            EmployeeCode = g.Key.EmployeeCode,
+                            EmployeeName = (g.Key.EmployeeFirstName + " " +
+                                    (g.Key.EmployeeMiddleName ?? "") + " " +
+                                    (g.Key.EmployeeLastName ?? "")).Trim(),
+                            Head = g.Key.ManagerName,   // ✅ Manager Name as Head
+                            Designation = g.Key.DesignationName,
+                            Department = g.Key.DepartmentName,
+                            Branch = g.Key.CompanyBranchName,
+                            Status = g.Key.Status == 1 ? "Active" : "Inactive",
+                            DOJ = g.Key.DateOfJoining,
+
+                            TotalWorkingDays = g.Key.TotalWorkingDays,
+                            BasicSalary = g.Key.FixedSalary,
+
+                            TotalEarningFY = g.Sum(x => x.bc.PaidSalary ?? 0),
+                            SalaryWithdrawnFY = g.Sum(x => x.bc.FixedSalary ?? 0),
+                            Bonus = g.Sum(x => x.bc.BonusCalculationValue ?? 0),
+
+                            // placeholders for now
+                            LeavesAvailed = 0,
+                            BalanceLeaves = 0,
+                            LE = 0,
+                            Total = g.Sum(x => (x.bc.PaidSalary ?? 0) + (x.bc.BonusCalculationValue ?? 0)),
+                            AdvanceAdjusted = 0,
+                            AlreadyPaid = 0,
+                            NetPayable = g.Sum(x => (x.bc.BonusCalculationValue ?? 0)),
+
+                            TallyEntryRemark = "",
+                            Remarks = "",
+                            WorkingPeriodYears = g.Key.DateOfJoining.HasValue
+                                ? DateTime.Now.Year - g.Key.DateOfJoining.Value.Year
+                                : 0
+                        };
+
+            return await query.ToListAsync();
+        }
 
 
 
