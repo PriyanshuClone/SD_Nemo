@@ -1206,9 +1206,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Statutories detail saved in temp", batchId });
         }
 
-    
- 
-
+   
 
         [AllowAnonymous]
         [HttpPut("UpdateStuatoryDetail")]
@@ -1250,6 +1248,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpPut("UpdatefamilyDetail")]
+        public async Task<IActionResult> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeFamilyDetailsDto familyDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatefamilyTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+
+            return Ok(new { message = "Statutories detail update in temp", result });
+        }
+
+
+        [AllowAnonymous]
         [HttpGet("GetEmployeeFamilyDetailsById")]
         public async Task<IActionResult> GetEmployeeFamilyDetailsById(Guid employeeId)
         {
@@ -1285,7 +1295,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveemployeenomineedetailsTempAsync(nomineeDto, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "nominee detail saved in temp", batchId });
         }
 
 
@@ -1302,8 +1312,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var employeeid = await _attendenceSource_BL.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", employeeid });
+            return Ok(new { message = "PfPreviousEmployeeDetails saved in temp", employeeid });
         }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatepfpreviousDetail")]
+        public async Task<IActionResult> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, [FromBody] PfPreviousEmployeeDetailsDto previousDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+
+            return Ok(new { message = "pfprevious detail update in temp", result });
+        }
+
 
 
         [AllowAnonymous]
@@ -1328,8 +1351,22 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveEmployeeMedicalDetailsTempAsync(medicalDetail, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "medical detail saved in temp", batchId });
         }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateMedicalDetail")]
+        public async Task<IActionResult> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeMedicalDetailDto medicaldto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedBy);
+
+            return Ok(new { message = "medical detail update in temp", result });
+        }
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeMedicalDetailsById")]
@@ -1354,6 +1391,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateDecelarationDetail")]
+        public async Task<IActionResult> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, [FromBody] DeclarationAndAgreementDto declarationDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeDecelarationByEmployeeIdAsync(employeeId, declarationDto, modifiedBy);
+
+            return Ok(new { message = "Decelaration detail update in temp", result });
+        }
+
+
 
         [AllowAnonymous]
         [HttpGet("GetDeclarationAndAgreementById")]

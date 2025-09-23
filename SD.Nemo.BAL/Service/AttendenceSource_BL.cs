@@ -1528,6 +1528,13 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+        public async Task<bool> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, EmployeeFamilyDetailsDto familyDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatefamilyTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+            return data;
+
+        }
+
         public async Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy)
         {
 
@@ -1554,6 +1561,16 @@ namespace SD.Nemo.BAL.Service
                 return data;
         }
 
+
+
+       
+
+        public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string modifiedby)
+        {
+            var data = await _attendence.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedby);
+            return data;
+
+        }
         public async  Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
@@ -1565,6 +1582,14 @@ namespace SD.Nemo.BAL.Service
         {
             var data = await _attendence.SaveEmployeeMedicalDetailsTempAsync(previousDto, submittedBy);
             return data;
+        }
+
+
+        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+            return data;
+
         }
 
         public async  Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
@@ -1580,6 +1605,13 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+
+        public async Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEmployeeDecelarationByEmployeeIdAsync(employeeId, declarationDto, modifiedBy);
+            return data;
+
+        }
         public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetDeclarationAndAgreementByIdAsync(employeeId);
