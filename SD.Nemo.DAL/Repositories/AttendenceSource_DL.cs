@@ -1553,6 +1553,72 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
+        public async Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy)
+        {
+            if (personalDetailDto == null)
+                throw new ArgumentNullException(nameof(personalDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"PersonalDetail\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.PersonalDetail = personalDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy)
+        {
+            if (contactDetailDto == null)
+                throw new ArgumentNullException(nameof(contactDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"contactDetails\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.contactDetails = contactDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+
 
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {

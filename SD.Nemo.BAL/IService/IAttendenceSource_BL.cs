@@ -150,6 +150,8 @@ namespace SD.Nemo.BAL.IService
         Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto basicDetailDto, string submittedBy);
 
         Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy);
+        Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy);
+        Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy);
         Task UpdateOnboardingFromBatchAsync( string email);
         Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync();
 
