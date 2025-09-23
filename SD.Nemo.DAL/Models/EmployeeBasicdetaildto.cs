@@ -154,9 +154,8 @@ namespace SD.Nemo.DAL.Models
     {
         public Guid EmployeeFamilyId { get; set; }
 
-        [Required]
-        public string MemberName { get; set; } = null!;
-        public string MemberRelation { get; set; } = null!;
+        public string MemberName { get; set; } 
+        public string MemberRelation { get; set; } 
         public DateTime? MemberDob { get; set; }
 
         public Guid EmployeeId { get; set; }
@@ -244,6 +243,8 @@ namespace SD.Nemo.DAL.Models
         public decimal NomineePercentOfShare { get; set; }
 
     }
+
+
 
     public class EmployeeCombinedDetailDto
     {

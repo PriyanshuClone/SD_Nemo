@@ -1617,6 +1617,146 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+        public async Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId,  AddressDetailRequestsDto addressDetailDto, string modifiedBy)
+        {
+            if (addressDetailDto == null)
+                throw new ArgumentNullException(nameof(addressDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"addressDetailRequests\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                                   existingBatch.SubmittedDataJson, options
+                               ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.addressDetailRequests = new List<AddressDetailRequestsDto> { addressDetailDto };
+
+     
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+       public async Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy)
+
+        {
+            if (familyDetailDto == null)
+                throw new ArgumentNullException(nameof(familyDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"employeeFamilyDetailsDto\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return "No existing batch found for the given employee.";
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            if (existingData.employeeFamilyDetailsDto == null)
+                existingData.employeeFamilyDetailsDto = new List<EmployeeFamilyDetailsDto>();
+
+            existingData.employeeFamilyDetailsDto = familyDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return "Family detail updated successfully.";
+        }
+
+
+
+        public async Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
+        {
+            if (contactfamilydto == null)
+                throw new ArgumentNullException(nameof(contactfamilydto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"contactfamilydto\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return "No existing batch found for the given employee.";
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto(); 
+
+            existingData.contactfamilydto = contactfamilydto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return "Family detail updated successfully.";
+        }
+
+
+
+       public async Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
+        {
+            if (IdentificationProofs == null)
+                throw new ArgumentNullException(nameof(IdentificationProofs));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"IdentificationProofs\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return "No existing batch found for the given employee.";
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.IdentificationProofs = IdentificationProofs;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return "Family detail updated successfully.";
+        }
+
+
+
 
 
 
