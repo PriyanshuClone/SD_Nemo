@@ -1434,6 +1434,37 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+        public async  Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId, AddressDetailRequestsDto addressDetailDto, string modifiedBy)
+        {
+
+            var data = await _attendence.UpdateAddressDetailTempByEmployeeIdAsync(employeeId, addressDetailDto, modifiedBy);
+            return data;
+            
+        }
+
+        public async Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy)
+        {
+
+            var result = await _attendence.UpdateFamilyDetailTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+            return result;
+        }
+
+        public async  Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateFamilycontactDetailTempByEmployeeIdAsync(employeeId, contactfamilydto, modifiedBy);
+            return data;
+        }
+
+
+
+        public async  Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(employeeId, IdentificationProofs, modifiedBy);
+            return data;
+        }
+
+
+
 
         public async Task UpdateOnboardingFromBatchAsync(string email)
         {

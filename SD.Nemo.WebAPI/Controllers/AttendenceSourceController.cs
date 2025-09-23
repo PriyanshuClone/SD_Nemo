@@ -1102,6 +1102,60 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpPut("UpdateAddressDetails")]
+        public async Task<IActionResult> UpdateAddressDetails(Guid employeeId, [FromBody] AddressDetailRequestsDto addressDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateAddressDetailTempByEmployeeIdAsync(employeeId, addressDetailDto, modifiedBy);
+
+            return Ok(new { message = "contact detail update in temp", result });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatefamilyDetails")]
+        public async Task<IActionResult> UpdatefamilyDetails(Guid employeeId, [FromBody] List<EmployeeFamilyDetailsDto> familyDetailDto)
+        {
+            if (familyDetailDto == null || !familyDetailDto.Any())
+                return BadRequest(new { message = "Family details list cannot be null or empty." });
+
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateFamilyDetailTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+
+            return Ok(new { message = "Family details updated in temp", result });
+        }
+
+
+
+       [AllowAnonymous]
+        [HttpPut("UpdatefamilycontactDetails")]
+        public async Task<IActionResult> UpdatefamilycontactDetails(Guid employeeId, [FromBody] List<EmployeeContactDetaalFamilyDto> contactfamilydto)
+        {
+
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateFamilycontactDetailTempByEmployeeIdAsync(employeeId, contactfamilydto, modifiedBy);
+
+            return Ok(new { message = "Family details updated in temp", result });
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateidentificationDetails")]
+        public async Task<IActionResult> UpdateIdentificationDetails(Guid employeeId, [FromBody] List<EmployeeIdentificationProofsDto> IdentificationProofs)
+        {
+
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(employeeId, IdentificationProofs, modifiedBy);
+
+            return Ok(new { message = "Family details updated in temp", result });
+        }
+
 
 
         //bankdetail--
