@@ -1114,18 +1114,23 @@ namespace SD.Nemo.BAL.Service
                     Errors = new List<string> { "No CTC records provided" }
                 };
             }
+            var now = DateTime.UtcNow;
+            var auditUser = "System"; // Set current user if available
 
             // Map DTOs to entities
             var employeeCtcs = _mapper.Map<List<EmployeeCtc>>(obj_EmployeeCtcCommanDtos.Select(dto => dto.employeeCtcRequestDto));
 
-            // Set CreatedBy etc
+            // Set audit fields
             foreach (var ctc in employeeCtcs)
             {
                 if (string.IsNullOrEmpty(ctc.CreatedBy))
-                {
-                    ctc.CreatedBy = "System";
-                    ctc.ModifiedBy = "System";
-                }
+                    ctc.CreatedBy = auditUser;
+                if (string.IsNullOrEmpty(ctc.ModifiedBy))
+                    ctc.ModifiedBy = auditUser;
+                if (ctc.CreatedDate == default)
+                    ctc.CreatedDate = now;
+                if (ctc.ModifiedDate == default)
+                    ctc.ModifiedDate = now;
             }
 
             var employeeIds = employeeCtcs.Select(c => c.EmployeeId).Distinct().ToList();
@@ -1136,6 +1141,13 @@ namespace SD.Nemo.BAL.Service
             // Step 2: Bulk update these CTCs to inactive status
             if (existingCtcs.Any())
             {
+                foreach (var ec in existingCtcs)
+                {
+                    ec.Status = 0;
+                    if (string.IsNullOrEmpty(ec.ModifiedBy))
+                        ec.ModifiedBy = auditUser;
+                    ec.ModifiedDate = now;
+                }
                 await _PayRoll_DL.BulkInactiveEmployeeCtcs(existingCtcs);
             }
 
@@ -1152,6 +1164,17 @@ namespace SD.Nemo.BAL.Service
                 {
                     var detail = _mapper.Map<EmployeeCtcDetail>(detailDto);
                     detail.EmployeeCtcId = employeeCtc.EmployeeCtcId;
+
+                    // --- Audit fields for detail ---
+                    if (string.IsNullOrEmpty(detail.CreatedBy))
+                        detail.CreatedBy = auditUser;
+                    if (string.IsNullOrEmpty(detail.ModifiedBy))
+                        detail.ModifiedBy = auditUser;
+                    if (detail.CreatedDate == default)
+                        detail.CreatedDate = now;
+                    if (detail.ModifiedDate == default)
+                        detail.ModifiedDate = now;
+
                     employeeCtcDetailsList.Add(detail);
                 }
             }
