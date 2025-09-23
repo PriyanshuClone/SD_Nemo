@@ -1076,6 +1076,34 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpPut("UpdatePersonalDetails")]
+        public async Task<IActionResult> UpdatePersonalDetails(Guid employeeId, [FromBody] EmployeePersonalDetailsDto personalDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatepersonalDetailTempByEmployeeIdAsync(employeeId, personalDetailDto, modifiedBy);
+
+            return Ok(new { message = "personal detail update in temp", result });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatecontactDetails")]
+        public async Task<IActionResult> UpdatecontactDetails(Guid employeeId, [FromBody] EmployeeContactDetailsDto contactDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatecontactDetailTempByEmployeeIdAsync(employeeId, contactDetailDto, modifiedBy);
+
+            return Ok(new { message = "contact detail update in temp", result });
+        }
+
+
+
+
+
         //bankdetail--
         [AllowAnonymous]
         [HttpPost("CreateBankDetail")]
