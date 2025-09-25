@@ -137,9 +137,71 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpPost("CreatePolicy")]
+         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicy policy)
+        {
+            if (policy == null)
+                return BadRequest("Policy cannot be null");
+
+            var created = await _attendenceSource_BL.AddPolicyAsync(policy);
+            return Ok(created);
+        }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetPolicies")]
+        public async Task<IActionResult> GetPolicies()
+        {
+            var policies = await _attendenceSource_BL.GetPoliciesAsync();
+            return Ok(policies);
+        }
 
+
+        [AllowAnonymous]
+        [HttpGet("EvaluateAttendance")]
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] DateTime date)
+        {
+            try
+            {
+                var data = await _attendenceSource_BL.EvaluateAttendance(date);
+
+                if (data == null || !data.Any())
+                    return NotFound("No attendance records found for this date.");
+
+                return Ok(data); 
+            }
+            catch (Exception ex)
+            {
+
+
+                return StatusCode(500, new
+                {
+                    Message = "An error occurred while evaluating attendance.",
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("EvaluateAttendancePost")]
+        public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.EvaluateAttendance(dto.Date);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = ex.Message });
+            }
+        }
+        public class DateDto
+        {
+            public DateTime Date { get; set; }
+        }
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)

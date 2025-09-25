@@ -47,6 +47,12 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task InsertEmployeeLeaveAsync(TblLeaveTypeMaster leave)
+        {
+            _SD_NemoDbContext.LeaveTypeMasters.Add(leave);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
 
 
 

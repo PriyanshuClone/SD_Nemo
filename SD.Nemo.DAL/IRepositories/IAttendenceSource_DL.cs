@@ -28,6 +28,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate);
 
+        Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date);
+
+        Task<AttendencePolicy> CreatePolicyAsync(AttendencePolicy policy);
+        Task<List<AttendencePolicy>> GetAllPoliciesAsync();
 
         //Employee Daily Summary
         Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null);
