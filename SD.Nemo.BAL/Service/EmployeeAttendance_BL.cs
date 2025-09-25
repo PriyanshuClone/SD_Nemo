@@ -292,6 +292,87 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        //public async Task<EmployeeAttendanceResponseDto> CreateEmployeesAttendance(List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList)
+        //{
+        //    EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto
+        //    {
+        //        IsSuccessfulEmployeeAttendenceDetail = false,
+        //        Errors = new List<string>()
+        //    };
+
+        //    foreach (var dto in employeeCtcAndAttendanceList)
+        //    {
+        //        var attendanceEntity = new EmployeeAttendance
+        //        {
+        //            EmployeeId = dto.EmployeeId,
+        //            UtilityFinancialYearId = dto.Attendance.UtilityFinancialYearId,
+        //            AttendanceYear = dto.Attendance.AttendanceYear,
+        //            AttendanceMonth = dto.Attendance.AttendanceMonth,
+        //            WorkingDays = dto.Attendance.WorkingDays,
+        //            PresentDays = dto.Attendance.PresentDays,
+        //            AbsentDays = dto.Attendance.AbsentDays,
+        //            Holidays = dto.Attendance.Holidays,
+        //            WeekOffDays = dto.Attendance.WeekOffDays,
+        //            CompOffDays = dto.Attendance.CompOffDays,
+        //            LeavesAvailed = dto.Attendance.LeavesAvailed,
+        //            ArrearDays = dto.Attendance.ArrearDays,
+        //            TotalDaysPayable = dto.Attendance.TotalDaysPayable,
+        //            Statu = dto.Attendance.Statu
+
+        //        };
+        //        var designation = new Designation()
+        //        {
+        //            DesignationName = dto.DesignationName
+        //        };
+
+        //        var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
+        //            attendanceEntity.EmployeeId, attendanceEntity.AttendanceMonth, attendanceEntity.AttendanceYear
+        //        );
+
+        //        if (previousData != null)
+        //        {
+        //            await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousData.EmployeeAttendanceId);
+        //        }
+
+        //        var created = await _EmployeeAttendance_DL.CreateEmployeeAttendanceAsync(attendanceEntity);
+
+        //        if (created == null)
+        //        {
+        //            ((List<string>)employeeAttendanceResponseDto.Errors).Add($"Failed to create attendance for EmployeeId: {dto.EmployeeId}");
+        //            continue;
+        //        }
+
+        //        if (dto.PayHeads != null && dto.PayHeads.Any())
+        //        {
+        //            var ctcRequest = new CtcInsertRequestDto
+        //            {
+        //                EmployeeId = dto.EmployeeId,                      
+        //                PayHeads = dto.PayHeads.Select(ph => new CtcPayHeadDto
+        //                {
+        //                    PayHeadName = ph.PayHeadName,
+        //                    Value = ph.Value
+        //                }).ToList()
+        //            };
+
+        //            var ctcInsertResult = await InsertCtcDetailsAsync(ctcRequest);
+
+        //            if (!ctcInsertResult.Contains("success", StringComparison.OrdinalIgnoreCase))
+        //            {
+        //                ((List<string>)employeeAttendanceResponseDto.Errors).Add($"CTC insert failed for EmployeeId: {dto.EmployeeId} | Error: {ctcInsertResult}");
+
+        //            }
+        //        }
+        //    }
+
+        //    if (!employeeAttendanceResponseDto.Errors.Any())
+        //    {
+        //        employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
+        //    }
+
+        //    return employeeAttendanceResponseDto;
+        //}
+
+
         public async Task<EmployeeAttendanceResponseDto> CreateEmployeesAttendance(List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList)
         {
             EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto
@@ -318,11 +399,6 @@ namespace SD.Nemo.BAL.Service
                     ArrearDays = dto.Attendance.ArrearDays,
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
                     Statu = dto.Attendance.Statu
-
-                };
-                var designation = new Designation()
-                {
-                    DesignationName = dto.DesignationName
                 };
 
                 var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
@@ -346,7 +422,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     var ctcRequest = new CtcInsertRequestDto
                     {
-                        EmployeeId = dto.EmployeeId,                      
+                        EmployeeId = dto.EmployeeId,
                         PayHeads = dto.PayHeads.Select(ph => new CtcPayHeadDto
                         {
                             PayHeadName = ph.PayHeadName,
@@ -359,7 +435,20 @@ namespace SD.Nemo.BAL.Service
                     if (!ctcInsertResult.Contains("success", StringComparison.OrdinalIgnoreCase))
                     {
                         ((List<string>)employeeAttendanceResponseDto.Errors).Add($"CTC insert failed for EmployeeId: {dto.EmployeeId} | Error: {ctcInsertResult}");
+                    }
+                }
 
+                if (dto.LeaveTypes != null && dto.LeaveTypes.Any())
+                {
+                    foreach (var leave in dto.LeaveTypes)
+                    {
+                        var leaveEntity = new TblLeaveTypeMaster
+                        {
+                            EmployeeId = dto.EmployeeId,
+                            LeavetypeName = leave.LeaveTypeName,
+                        };
+
+                        await _EmployeeAttendance_DL.InsertEmployeeLeaveAsync(leaveEntity);
                     }
                 }
             }

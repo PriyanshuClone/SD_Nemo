@@ -224,6 +224,27 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
+        public async Task<AttendencePolicy> AddPolicyAsync(AttendencePolicy policy)
+        {
+            if (policy.LateInToHalfDay <= 0 || policy.EarlyOutToHalfDay <= 0)
+                throw new System.Exception("LateInToHalfDay & EarlyOutToHalfDay must be > 0");
+
+            return await _attendence.CreatePolicyAsync(policy);
+        }
+
+        public async Task<List<AttendencePolicy>> GetPoliciesAsync()
+        {
+            return await _attendence.GetAllPoliciesAsync();
+        }
+
+
+
+        public async  Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
+        {
+            var data = await _attendence.EvaluateAttendance(date);
+            return data;
+
+        }
         //Employee Daily Summary-----------------------------------------
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {

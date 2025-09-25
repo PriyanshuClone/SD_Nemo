@@ -3249,6 +3249,30 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AttendanceRegularizationRequests", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.AttendencePolicy", b =>
+                {
+                    b.Property<Guid>("PolicyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PolicyId");
+
+                    b.Property<int>("EarlyOutToHalfDay")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HalfDaysToLeave")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LateInToHalfDay")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UninformedLeaveDeduction")
+                        .HasColumnType("int");
+
+                    b.HasKey("PolicyId");
+
+                    b.ToTable("AttendencePolicies", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.AttendenceSource", b =>
                 {
                     b.Property<Guid>("SourceID")
@@ -5351,7 +5375,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Source")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("Startdate")
@@ -9497,7 +9520,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("Carryforward")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("CompanyBranchId")
+                    b.Property<Guid?>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
@@ -11643,9 +11666,7 @@ namespace SD.Nemo.DAL.Migrations
                 {
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
                         .WithMany()
-                        .HasForeignKey("CompanyBranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CompanyBranchId");
 
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
                         .WithMany("LeaveTypeMasters")
