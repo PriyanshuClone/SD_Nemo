@@ -463,7 +463,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("GetEmployeeBonusReport")]
         public async Task<IActionResult> GetEmployeeBonusReport(
-    Guid financialYearId, Guid branchId, Guid departmentId, Guid designationId)
+    Guid financialYearId, Guid branchId, Guid? departmentId = null, Guid? designationId = null)
         {
             var result = await _bonus_BL.GetEmployeeBonusReport(financialYearId, branchId, departmentId, designationId);
             return Ok(result);

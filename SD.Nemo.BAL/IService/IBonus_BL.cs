@@ -99,7 +99,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId);
         Task<List<EmployeeBonusReportDto>> GetEmployeeBonusReport(
-    Guid financialYearId, Guid branchId, Guid departmentId, Guid designationId);
+    Guid financialYearId, Guid branchId, Guid? departmentId, Guid? designationId);
 
     }
 }

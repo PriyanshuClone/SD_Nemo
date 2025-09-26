@@ -829,7 +829,7 @@ namespace SD.Nemo.BAL.Service
         }
 
         public async Task<List<EmployeeBonusReportDto>> GetEmployeeBonusReport(
-    Guid financialYearId, Guid branchId, Guid departmentId, Guid designationId)
+    Guid financialYearId, Guid branchId, Guid? departmentId, Guid? designationId )
         {
             return await _Bonus_DL.GetEmployeeBonusReport(financialYearId, branchId, departmentId, designationId);
         }
