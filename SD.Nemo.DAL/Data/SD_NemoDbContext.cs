@@ -58,6 +58,7 @@ namespace SD.Nemo.DAL.Data
         public new DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<CompanyGroup> CompanyGroups { get; set; }
         public DbSet<AttendenceSource> AttendenceSources { get; set; }
+        public DbSet<EmployeeAttendanceSource> EmployeeAttendanceSources { get; set; }
         public DbSet<Company> Companies { get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
         public DbSet<AddressDetail> AddressDetails { get; set; }
@@ -292,6 +293,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeePersonalDetail>().ToTable("EmployeePersonalDetails", __currentSchema);
             builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", __currentSchema);
             builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", __currentSchema);
+            builder.Entity<EmployeeAttendanceSource>().ToTable("EmployeeAttendanceSources", __currentSchema);
             builder.Entity<PayHead>().ToTable("PayHeads", __currentSchema);
             builder.Entity<PayHeadDetail>().ToTable("PayHeadDetails", __currentSchema);
 

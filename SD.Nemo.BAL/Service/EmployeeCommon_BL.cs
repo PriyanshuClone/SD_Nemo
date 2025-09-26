@@ -1,17 +1,14 @@
 ﻿using AutoMapper;
+using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
-using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace SD.Nemo.BAL.Service
 {
@@ -72,196 +69,450 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
+        //{
+        //    List<EmployeeCommonDto> createdEmployees = new List<EmployeeCommonDto>();
+        //    var tenantSchema = _tenantProvider.GetCurrentTenantSchema();
+        //    // 🔹 Step 1: Collect unique values
+        //    var deptNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DepartmentName))
+        //                                .Select(e => e.DepartmentName!.Trim())
+        //                                .Distinct().ToList();
+
+        //    var desgNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DesignationName))
+        //                                .Select(e => e.DesignationName!.Trim())
+        //                                .Distinct().ToList();
+
+        //    var wageNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.MinimumWagesCategoryName))
+        //                                .Select(e => e.MinimumWagesCategoryName!.Trim())
+        //                                .Distinct().ToList();
+
+        //    // 🔹 Step 2: Resolve IDs from DAL
+        //    var deptDict = await _EmployeeService_DL.ResolveAndCreateDepartments(deptNames);
+        //    var desgDict = await _EmployeeService_DL.ResolveAndCreateDesignations(desgNames);
+        //    var wageDict = await _EmployeeService_DL.ResolveAndCreateMinimumWages(wageNames);
+
+        //    // 🔹 Step 3: Process each employee
+        //    foreach (var emp in employeeList)
+        //    {
+        //        var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
+        //        var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
+
+        //        // assign resolved IDs
+        //        if (!string.IsNullOrWhiteSpace(emp.DepartmentName))
+        //            employeeBasicDetail.DepartmentId = deptDict[emp.DepartmentName.Trim()];
+
+        //        if (!string.IsNullOrWhiteSpace(emp.DesignationName))
+        //            employeeBasicDetail.DesignationId = desgDict[emp.DesignationName.Trim()];
+
+        //        if (!string.IsNullOrWhiteSpace(emp.MinimumWagesCategoryName) &&
+        //            wageDict.ContainsKey(emp.MinimumWagesCategoryName.Trim()))
+        //        {
+        //            employeeBasicDetail.MinimumWagesCategoryId = wageDict[emp.MinimumWagesCategoryName.Trim()];
+        //        }
+
+        //        // =======================
+        //        // keep ALL your mappings
+        //        // =======================
+
+        //        if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
+        //            employeeBasicDetail.EmployeeBankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+
+        //        if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
+        //            employeeBasicDetail.EmployeeStatutoryIdentityNo = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+
+        //        if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
+        //        {
+        //            var families = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
+        //            employeeBasicDetail.EmployeeFamilyDetails = families;
+        //        }
+
+
+        //        if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
+        //        {
+        //            var ids = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
+
+        //            foreach (var id in ids)
+        //            {
+        //                if (!string.IsNullOrWhiteSpace(id.EmployeeIdentificationNo))
+        //                {
+        //                    id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
+        //                }
+        //            }
+
+        //            employeeBasicDetail.EmployeeIdentificationProofs = ids;
+        //        }
+
+
+        //        if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
+        //        {
+        //            var prevEmp = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
+        //            employeeBasicDetail.ItPreviousEmployments = prevEmp;
+        //        }
+
+        //        if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
+        //        {
+        //            var pfList = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
+        //            employeeBasicDetail.EmployeePfDetails = pfList;
+        //        }
+
+        //        if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
+        //        {
+        //            var vpfList = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
+        //            employeeBasicDetail.EmployeeVpfDetails = vpfList;
+        //        }
+
+        //        if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
+        //        {
+        //            var esiList = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
+        //            employeeBasicDetail.EmployeeEsiDetails = esiList;
+        //        }
+
+        //        if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
+        //        {
+        //            var prevPfList = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
+        //            employeeBasicDetail.PfPreviousEmployeeDetails = prevPfList;
+        //        }
+
+        //        if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
+        //        {
+        //            var nomineeList = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
+        //            employeeBasicDetail.EmployeeNomineeDetails = nomineeList;
+        //        }
+
+        //        if (emp.AddressDTos != null && emp.AddressDTos.Any())
+        //        {
+        //            var addresslist = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
+        //            employeeBasicDetail.AddressDetailes = addresslist;
+        //        }
+
+        //        if(emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
+        //        {
+        //            var educationlist = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
+        //            employeeBasicDetail.EmployeeEducationDetails = educationlist;
+
+        //        }
+
+
+
+        //        // 🔹 save employee basic
+        //        var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
+
+        //        // 🔹 save employee personal
+        //        employeePersonalDetail.EmployeeId = results.EmployeeId;
+        //        await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
+
+        //        // C. Insert dbo.Employees (Identity)
+        //        Employee identityEmployee = null;
+        //        if (emp.Employees != null && emp.Employees.Any())
+        //        {
+        //            var firstContact = emp.Employees.First();
+        //            var existingIdentity = await _userManager.FindByEmailAsync(firstContact.Email);
+
+        //            if (existingIdentity == null)
+        //            {
+        //                identityEmployee = new Employee
+        //                {
+        //                    UserName = firstContact.Email,
+        //                    Email = firstContact.Email,
+        //                    NormalizedUserName = firstContact.Email.ToUpperInvariant(),
+        //                    NormalizedEmail = firstContact.Email.ToUpperInvariant(),
+        //                    EmailConfirmed = true,
+        //                    FirstName = emp.EmployeeFirstName,
+        //                    LastName = emp.EmployeeLastName,
+        //                    TenantSchema = tenantSchema,
+        //                    SecurityStamp = Guid.NewGuid().ToString()
+        //                };
+
+        //                var result = await _userManager.CreateAsync(identityEmployee, "Nemo@123");
+        //                if (!result.Succeeded)
+        //                    throw new Exception("Identity insert failed: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+        //            }
+        //            else
+        //            {
+        //                identityEmployee = existingIdentity;
+        //            }
+        //        }
+
+
+        //        // Step 3: Create EmployeeContactDetails (if any)
+        //        if (emp.Employees != null && emp.Employees.Any())
+        //        {
+        //            var contacts = _mapper.Map<List<EmployeeContactDetail>>(emp.Employees);
+
+        //            foreach (var c in contacts)
+        //            {
+        //                c.EmployeeId = results.EmployeeId;    // ✅ must match EmployeeBasicDetail.EmployeeId
+
+        //            }
+
+        //            await _EmployeeService_DL.CreateEmployeeContacts(contacts);
+        //        }
+
+        //        // 🔹 return updated DTO
+        //        emp.EmployeeId = results.EmployeeId;
+        //        emp.DepartmentId = employeeBasicDetail.DepartmentId;
+        //        emp.DesignationId = employeeBasicDetail.DesignationId;
+        //        emp.MinimumWagesCategoryId = employeeBasicDetail.MinimumWagesCategoryId;
+
+        //        createdEmployees.Add(emp);
+        //    }
+
+        //    return createdEmployees;
+        //}
+
         public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
         {
-            List<EmployeeCommonDto> createdEmployees = new List<EmployeeCommonDto>();
+            if (employeeList == null || employeeList.Count == 0)
+                return new List<EmployeeCommonDto>();
+
             var tenantSchema = _tenantProvider.GetCurrentTenantSchema();
-            // 🔹 Step 1: Collect unique values
+            var now = DateTime.UtcNow;
+            var auditUser = "System"; // Replace with actual user if available
+
+            // Step 1: Collect unique reference names
             var deptNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DepartmentName))
-                                        .Select(e => e.DepartmentName!.Trim())
-                                        .Distinct().ToList();
-
+                                       .Select(e => e.DepartmentName!.Trim())
+                                       .Distinct().ToList();
             var desgNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DesignationName))
-                                        .Select(e => e.DesignationName!.Trim())
-                                        .Distinct().ToList();
-
+                                       .Select(e => e.DesignationName!.Trim())
+                                       .Distinct().ToList();
             var wageNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.MinimumWagesCategoryName))
-                                        .Select(e => e.MinimumWagesCategoryName!.Trim())
-                                        .Distinct().ToList();
+                                       .Select(e => e.MinimumWagesCategoryName!.Trim())
+                                       .Distinct().ToList();
 
-            // 🔹 Step 2: Resolve IDs from DAL
+            // Step 2: Resolve referenced entities (departments, designations, wages) via DL layer
             var deptDict = await _EmployeeService_DL.ResolveAndCreateDepartments(deptNames);
             var desgDict = await _EmployeeService_DL.ResolveAndCreateDesignations(desgNames);
             var wageDict = await _EmployeeService_DL.ResolveAndCreateMinimumWages(wageNames);
 
-            // 🔹 Step 3: Process each employee
+            // Step 3: Map and prepare entity lists
+            var basicDetailsToInsert = new List<EmployeeBasicDetail>();
+            var personalDetailsToInsert = new List<EmployeePersonalDetail>();
+            var contactsToInsert = new List<EmployeeContactDetail>();
+
             foreach (var emp in employeeList)
             {
-                var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
-                var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
+                var basicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
 
-                // assign resolved IDs
                 if (!string.IsNullOrWhiteSpace(emp.DepartmentName))
-                    employeeBasicDetail.DepartmentId = deptDict[emp.DepartmentName.Trim()];
-
+                    basicDetail.DepartmentId = deptDict[emp.DepartmentName.Trim()];
                 if (!string.IsNullOrWhiteSpace(emp.DesignationName))
-                    employeeBasicDetail.DesignationId = desgDict[emp.DesignationName.Trim()];
+                    basicDetail.DesignationId = desgDict[emp.DesignationName.Trim()];
+                if (!string.IsNullOrWhiteSpace(emp.MinimumWagesCategoryName) && wageDict.ContainsKey(emp.MinimumWagesCategoryName.Trim()))
+                    basicDetail.MinimumWagesCategoryId = wageDict[emp.MinimumWagesCategoryName.Trim()];
 
-                if (!string.IsNullOrWhiteSpace(emp.MinimumWagesCategoryName) &&
-                    wageDict.ContainsKey(emp.MinimumWagesCategoryName.Trim()))
+                // Set audit fields on basicDetail
+                SetAuditFields(basicDetail, now, auditUser);
+
+                // === Map nested collections and set audit fields individually ===
+                if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
                 {
-                    employeeBasicDetail.MinimumWagesCategoryId = wageDict[emp.MinimumWagesCategoryName.Trim()];
+                    var list = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeBankDetails = list;
                 }
 
-                // =======================
-                // keep ALL your mappings
-                // =======================
-
-                if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
-                    employeeBasicDetail.EmployeeBankDetails = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
-
                 if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
-                    employeeBasicDetail.EmployeeStatutoryIdentityNo = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+                {
+                    var list = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeStatutoryIdentityNo = list;
+                }
 
                 if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
                 {
-                    var families = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
-                    employeeBasicDetail.EmployeeFamilyDetails = families;
+                    var list = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeFamilyDetails = list;
                 }
-
 
                 if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
                 {
                     var ids = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
-
                     foreach (var id in ids)
                     {
                         if (!string.IsNullOrWhiteSpace(id.EmployeeIdentificationNo))
-                        {
                             id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
-                        }
+                        SetAuditFields(id, now, auditUser);
                     }
-
-                    employeeBasicDetail.EmployeeIdentificationProofs = ids;
+                    basicDetail.EmployeeIdentificationProofs = ids;
                 }
-
 
                 if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
                 {
-                    var prevEmp = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
-                    employeeBasicDetail.ItPreviousEmployments = prevEmp;
+                    var list = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.ItPreviousEmployments = list;
                 }
 
                 if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
                 {
-                    var pfList = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
-                    employeeBasicDetail.EmployeePfDetails = pfList;
+                    var list = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeePfDetails = list;
                 }
 
                 if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
                 {
-                    var vpfList = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
-                    employeeBasicDetail.EmployeeVpfDetails = vpfList;
+                    var list = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeVpfDetails = list;
                 }
 
                 if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
                 {
-                    var esiList = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
-                    employeeBasicDetail.EmployeeEsiDetails = esiList;
+                    var list = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeEsiDetails = list;
                 }
 
                 if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
                 {
-                    var prevPfList = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
-                    employeeBasicDetail.PfPreviousEmployeeDetails = prevPfList;
+                    var list = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.PfPreviousEmployeeDetails = list;
                 }
 
                 if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
                 {
-                    var nomineeList = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
-                    employeeBasicDetail.EmployeeNomineeDetails = nomineeList;
+                    var list = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeNomineeDetails = list;
                 }
 
                 if (emp.AddressDTos != null && emp.AddressDTos.Any())
                 {
-                    var addresslist = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
-                    employeeBasicDetail.AddressDetailes = addresslist;
+                    var list = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.AddressDetailes = list;
                 }
 
-                if(emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
+                if (emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
                 {
-                    var educationlist = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
-                    employeeBasicDetail.EmployeeEducationDetails = educationlist;
-
+                    var list = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
+                    foreach (var item in list)
+                        SetAuditFields(item, now, auditUser);
+                    basicDetail.EmployeeEducationDetails = list;
                 }
 
+                basicDetailsToInsert.Add(basicDetail);
 
+                var personalDetail = _mapper.Map<EmployeePersonalDetail>(emp);
+                SetAuditFields(personalDetail, now, auditUser);
 
-                // 🔹 save employee basic
-                var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
+                personalDetailsToInsert.Add(personalDetail);
+            }
 
-                // 🔹 save employee personal
-                employeePersonalDetail.EmployeeId = results.EmployeeId;
-                await _EmployeeService_DL.CreateEmployeeCommon(employeePersonalDetail);
+            // Call DL method to bulk insert basics and personals
+            var insertedBasicDetails = await _EmployeeService_DL.BulkInsertEmployeeBasicsAsync(basicDetailsToInsert);
 
-                // C. Insert dbo.Employees (Identity)
-                Employee identityEmployee = null;
-                if (emp.Employees != null && emp.Employees.Any())
+            for (int i = 0; i < insertedBasicDetails.Count; i++)
+            {
+                var basic = insertedBasicDetails[i];
+                var personal = personalDetailsToInsert[i];
+                personal.EmployeeId = basic.EmployeeId;
+            }
+
+            await _EmployeeService_DL.BulkInsertEmployeePersonalsAsync(personalDetailsToInsert);
+
+            // Prepare contacts for bulk insert and set EmployeeId and audit fields
+            foreach (var empDto in employeeList)
+            {
+                if (empDto.Employees != null && empDto.Employees.Any())
                 {
-                    var firstContact = emp.Employees.First();
+                    var basic = insertedBasicDetails.FirstOrDefault(b =>
+                        b.EmployeeFirstName == empDto.EmployeeFirstName &&
+                        b.EmployeeLastName == empDto.EmployeeLastName);
+                    if (basic != null)
+                    {
+                        var contacts = _mapper.Map<List<EmployeeContactDetail>>(empDto.Employees);
+                        foreach (var c in contacts)
+                        {
+                            c.EmployeeId = basic.EmployeeId;
+                            SetAuditFields(c, now, auditUser);
+                        }
+                        contactsToInsert.AddRange(contacts);
+                    }
+                }
+            }
+
+            if (contactsToInsert.Any())
+                await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
+
+            // Create Identity Users
+            foreach (var empDto in employeeList)
+            {
+                if (empDto.Employees != null && empDto.Employees.Any())
+                {
+                    var firstContact = empDto.Employees.First();
                     var existingIdentity = await _userManager.FindByEmailAsync(firstContact.Email);
-
                     if (existingIdentity == null)
                     {
-                        identityEmployee = new Employee
+                        var identityEmployee = new Employee
                         {
                             UserName = firstContact.Email,
                             Email = firstContact.Email,
                             NormalizedUserName = firstContact.Email.ToUpperInvariant(),
                             NormalizedEmail = firstContact.Email.ToUpperInvariant(),
                             EmailConfirmed = true,
-                            FirstName = emp.EmployeeFirstName,
-                            LastName = emp.EmployeeLastName,
+                            FirstName = empDto.EmployeeFirstName,
+                            LastName = empDto.EmployeeLastName,
                             TenantSchema = tenantSchema,
                             SecurityStamp = Guid.NewGuid().ToString()
                         };
-
                         var result = await _userManager.CreateAsync(identityEmployee, "Nemo@123");
                         if (!result.Succeeded)
                             throw new Exception("Identity insert failed: " + string.Join(", ", result.Errors.Select(e => e.Description)));
                     }
-                    else
-                    {
-                        identityEmployee = existingIdentity;
-                    }
                 }
-
-
-                // Step 3: Create EmployeeContactDetails (if any)
-                if (emp.Employees != null && emp.Employees.Any())
-                {
-                    var contacts = _mapper.Map<List<EmployeeContactDetail>>(emp.Employees);
-
-                    foreach (var c in contacts)
-                    {
-                        c.EmployeeId = results.EmployeeId;    // ✅ must match EmployeeBasicDetail.EmployeeId
-                        
-                    }
-
-                    await _EmployeeService_DL.CreateEmployeeContacts(contacts);
-                }
-
-                // 🔹 return updated DTO
-                emp.EmployeeId = results.EmployeeId;
-                emp.DepartmentId = employeeBasicDetail.DepartmentId;
-                emp.DesignationId = employeeBasicDetail.DesignationId;
-                emp.MinimumWagesCategoryId = employeeBasicDetail.MinimumWagesCategoryId;
-
-                createdEmployees.Add(emp);
             }
 
-            return createdEmployees;
+            // Update DTOs returned with generated IDs and reference IDs
+            foreach (var empDto in employeeList)
+            {
+                var basic = insertedBasicDetails.FirstOrDefault(b =>
+                    b.EmployeeFirstName == empDto.EmployeeFirstName &&
+                    b.EmployeeLastName == empDto.EmployeeLastName);
+                if (basic != null)
+                {
+                    empDto.EmployeeId = basic.EmployeeId;
+                    empDto.DepartmentId = basic.DepartmentId;
+                    empDto.DesignationId = basic.DesignationId;
+                    empDto.MinimumWagesCategoryId = basic.MinimumWagesCategoryId;
+                }
+            }
+            return employeeList;
         }
+
+        // Private helper method inside your BL class
+        private static void SetAuditFields(object obj, DateTime dateTime, string user)
+        {
+            if (obj == null) return;
+            var type = obj.GetType();
+            var propCreatedBy = type.GetProperty("CreatedBy");
+            var propModifiedBy = type.GetProperty("ModifiedBy");
+            var propCreatedDate = type.GetProperty("CreatedDate");
+            var propModifiedDate = type.GetProperty("ModifiedDate");
+            if (propCreatedBy != null && (propCreatedBy.GetValue(obj) == null || string.IsNullOrWhiteSpace((string)propCreatedBy.GetValue(obj))))
+                propCreatedBy.SetValue(obj, user);
+            if (propModifiedBy != null && (propModifiedBy.GetValue(obj) == null || string.IsNullOrWhiteSpace((string)propModifiedBy.GetValue(obj))))
+                propModifiedBy.SetValue(obj, user);
+            if (propCreatedDate != null && ((DateTime)propCreatedDate.GetValue(obj) == default))
+                propCreatedDate.SetValue(obj, dateTime);
+            if (propModifiedDate != null && ((DateTime)propModifiedDate.GetValue(obj) == default))
+                propModifiedDate.SetValue(obj, dateTime);
+        }
+
 
 
 

@@ -78,8 +78,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-      
-
         [HttpGet("GetFilteredCtcList")]
         public async Task<IActionResult> GetFilteredCtcList(int fromMonth, int fromYear, int toMonth, int toYear)
         {
@@ -102,9 +100,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-
-
-
         [HttpPost("bulkArrearcreate")]
         public async Task<IActionResult> bulkArrearcreate([FromBody] BulkEmployeeArrearDto bulkDto)
         {
@@ -116,20 +111,24 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-
-
         [HttpGet("ArrearReport")]
         public async Task<IActionResult> ArrearReport(
-       [FromQuery] Guid? branchId,
-       [FromQuery] Guid? departmentId,
-       [FromQuery] Guid? designationId,
-       [FromQuery] DateTime? monthYear) // pass like 2025-09-01
+     [FromQuery] Guid? branchId,
+     [FromQuery] Guid? departmentId,
+     [FromQuery] Guid? designationId,
+     [FromQuery] Guid? financialYearId,
+     [FromQuery] Guid? arrearMasterId,
+     [FromQuery] DateTime? fromDate,
+     [FromQuery] DateTime? toDate)
         {
-            var result = await _Arrear_BL.GetEmployeeArrearsAsync(branchId, departmentId, designationId, monthYear);
+            var result = await _Arrear_BL.GetEmployeeArrearsAsync(
+                branchId, departmentId, designationId,
+                financialYearId, arrearMasterId,
+                fromDate, toDate);
+
             return Ok(result);
         }
+
 
 
     }

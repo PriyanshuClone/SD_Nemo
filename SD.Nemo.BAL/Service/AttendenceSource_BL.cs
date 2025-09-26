@@ -103,6 +103,18 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //EmployeeAttendanceSource
+        public async Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync()
+        {
+            var result = await _attendence.GetAllEmployeeAttendanceSourcesAsync();
+            return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
+        }
+
+        public async Task<List<EmployeeAttendanceSourceDto>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId)
+        {
+            var result = await _attendence.GetEmployeeAttendanceSourcesByEmployeeIdAsync(employeeId);
+            return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
+        }
 
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {

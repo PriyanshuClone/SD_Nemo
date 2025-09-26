@@ -700,10 +700,17 @@ namespace SD.Nemo.BAL.Service
                     string verificationLink =
                         $"https://fovestta.com/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
 
+                    string loginLink = "https://www.fovestta.com/dist";
+
+                    string emailMessage =
+                        $"Welcome! To complete your registration, please use the following link to set your password and sign in for the first time:\n{verificationLink}\n\n" +
+                        $"After your initial sign-in, you can log in anytime using this link:\n{loginLink}\n\n" +
+                        $"If you have any questions or need assistance, feel free to contact our support team.";
+
                     await _otpService.SendEmailLinkAsync(
                         registeredEmployee.Value.Email,
                         registeredEmployee.Value.FirstName,
-                        verificationLink
+                        emailMessage
                     );
 
 

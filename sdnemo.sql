@@ -1,129 +1,86 @@
 ﻿BEGIN TRANSACTION;
 GO
 
-ALTER TABLE [dbo].[LeaveApplys] DROP CONSTRAINT [FK_LeaveApplys_LeaveTypeMasters_LeavetypeId];
-GO
-
 DECLARE @var0 sysname;
 SELECT @var0 = [d].[name]
 FROM [sys].[default_constraints] [d]
 INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
-WHERE ([d].[parent_object_id] = OBJECT_ID(N'[dbo].[LeaveApplys]') AND [c].[name] = N'LeavetypeId');
-IF @var0 IS NOT NULL EXEC(N'ALTER TABLE [dbo].[LeaveApplys] DROP CONSTRAINT [' + @var0 + '];');
-ALTER TABLE [dbo].[LeaveApplys] ALTER COLUMN [LeavetypeId] uniqueidentifier NULL;
+WHERE ([d].[parent_object_id] = OBJECT_ID(N'[dbo].[EmployeeBasicDetailes]') AND [c].[name] = N'BiometricCode');
+IF @var0 IS NOT NULL EXEC(N'ALTER TABLE [dbo].[EmployeeBasicDetailes] DROP CONSTRAINT [' + @var0 + '];');
+ALTER TABLE [dbo].[EmployeeBasicDetailes] DROP COLUMN [BiometricCode];
 GO
 
-ALTER TABLE [dbo].[LeaveApplys] ADD [EmployeeAttendanceId] uniqueidentifier NULL;
-GO
-
-ALTER TABLE [dbo].[LeaveApplys] ADD [Source] nvarchar(max) NOT NULL DEFAULT N'';
-GO
-
-CREATE INDEX [IX_LeaveApplys_EmployeeAttendanceId] ON [dbo].[LeaveApplys] ([EmployeeAttendanceId]);
-GO
-
-ALTER TABLE [dbo].[LeaveApplys] ADD CONSTRAINT [FK_LeaveApplys_EmployeeAttendances_EmployeeAttendanceId] FOREIGN KEY ([EmployeeAttendanceId]) REFERENCES [dbo].[EmployeeAttendances] ([EmployeeAttendanceId]);
-GO
-
-ALTER TABLE [dbo].[LeaveApplys] ADD CONSTRAINT [FK_LeaveApplys_LeaveTypeMasters_LeavetypeId] FOREIGN KEY ([LeavetypeId]) REFERENCES [dbo].[LeaveTypeMasters] ([LeavetypeId]);
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20250908120624_addcolumnnullableintolleaveapply', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-ALTER TABLE [dbo].[LeavesPolicies] DROP CONSTRAINT [FK_LeavesPolicies_LeavesTypes_LeavesTypeId];
-GO
-
-ALTER TABLE [dbo].[LeavesTypes] DROP CONSTRAINT [PK_LeavesTypes];
-GO
-
-EXEC sp_rename N'[dbo].[LeavesTypes]', N'LeavesType';
-GO
-
-ALTER TABLE [dbo].[LeavesType] ADD CONSTRAINT [PK_LeavesType] PRIMARY KEY ([LeavesTypeId]);
-GO
-
-ALTER TABLE [dbo].[LeavesPolicies] ADD CONSTRAINT [FK_LeavesPolicies_LeavesType_LeavesTypeId] FOREIGN KEY ([LeavesTypeId]) REFERENCES [dbo].[LeavesType] ([LeavesTypeId]) ON DELETE CASCADE;
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20250909040646_removetable', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-ALTER TABLE [dbo].[LeaveApplys] DROP CONSTRAINT [FK_LeaveApplys_LeaveSettingMasters_LeaveSettingMasterId];
-GO
-
-DECLARE @var1 sysname;
-SELECT @var1 = [d].[name]
-FROM [sys].[default_constraints] [d]
-INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
-WHERE ([d].[parent_object_id] = OBJECT_ID(N'[dbo].[LeaveApplys]') AND [c].[name] = N'LeaveSettingMasterId');
-IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [dbo].[LeaveApplys] DROP CONSTRAINT [' + @var1 + '];');
-ALTER TABLE [dbo].[LeaveApplys] ALTER COLUMN [LeaveSettingMasterId] uniqueidentifier NULL;
-GO
-
-ALTER TABLE [dbo].[LeaveApplys] ADD CONSTRAINT [FK_LeaveApplys_LeaveSettingMasters_LeaveSettingMasterId] FOREIGN KEY ([LeaveSettingMasterId]) REFERENCES [dbo].[LeaveSettingMasters] ([LeaveSettingMasterId]);
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20250909084045_nullableleavesettingintoleaveapply', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-ALTER TABLE [dbo].[ShiftChangeAndSwaps] ADD [ToDate] datetime2 NULL;
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20250912050322_FromDateToDateShiftChangeAndSwap', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-ALTER TABLE [dbo].[ShiftAllocations] ADD [Status] int NOT NULL DEFAULT 0;
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20250912052322_statusColinShiftAllocation', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-CREATE TABLE [dbo].[OnBoardstatuses] (
-    [BoardId] uniqueidentifier NOT NULL,
-    [Email] nvarchar(max) NOT NULL,
-    [Status] nvarchar(max) NOT NULL,
-    CONSTRAINT [PK_OnBoardstatuses] PRIMARY KEY ([BoardId])
+CREATE TABLE [dbo].[EmployeeAttendanceSources] (
+    [EmployeeAttendanceSouceId] uniqueidentifier NOT NULL,
+    [EmployeeId] uniqueidentifier NOT NULL,
+    [SourceID] uniqueidentifier NOT NULL,
+    [BiometricCode] int NULL,
+    [CreatedDate] datetime2 NOT NULL,
+    [ModifiedDate] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NOT NULL,
+    [ModifiedBy] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_EmployeeAttendanceSources] PRIMARY KEY ([EmployeeAttendanceSouceId])
 );
 GO
 
+UPDATE [dbo].[MenuMasters] SET [MenuPath] = N'/employee/dashboardOnboarding'
+WHERE [MenuID] = '22744069-4752-4c14-af1c-000beeb4f11c';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 103
+WHERE [MenuID] = '8b35e357-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 104
+WHERE [MenuID] = '8b35e358-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 105
+WHERE [MenuID] = '8b35e359-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 106
+WHERE [MenuID] = '8b35e360-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 107
+WHERE [MenuID] = '8b35e361-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 108
+WHERE [MenuID] = '8b35e362-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 109
+WHERE [MenuID] = '8b35e363-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'MenuID', N'MenuDisplayName', N'MenuName', N'MenuParentId', N'MenuPath', N'Remarks', N'SrNo', N'Status') AND [object_id] = OBJECT_ID(N'[dbo].[MenuMasters]'))
+    SET IDENTITY_INSERT [dbo].[MenuMasters] ON;
+INSERT INTO [dbo].[MenuMasters] ([MenuID], [MenuDisplayName], [MenuName], [MenuParentId], [MenuPath], [Remarks], [SrNo], [Status])
+VALUES ('22844069-4752-4c14-af1c-000beeb4f11c', N'Biometric Allocation', N'BiometricAllocation', '22144069-4752-4c14-af1c-000beeb4f11c', N'/employee/employeeBiometric', N'Testing', 101, 1);
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'MenuID', N'MenuDisplayName', N'MenuName', N'MenuParentId', N'MenuPath', N'Remarks', N'SrNo', N'Status') AND [object_id] = OBJECT_ID(N'[dbo].[MenuMasters]'))
+    SET IDENTITY_INSERT [dbo].[MenuMasters] OFF;
+GO
+
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20250915063649_Adtblonboard', N'6.0.20');
+VALUES (N'20250920133137_AddTblEmployeeAttendanceSource', N'6.0.20');
 GO
 
 COMMIT;

@@ -112,7 +112,8 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId);
-
+        Task<List<EmployeeBonusReportDto>> GetEmployeeBonusReport(
+    Guid financialYearId, Guid branchId, Guid? departmentId, Guid? designationId);
 
     }
 }
