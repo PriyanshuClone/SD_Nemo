@@ -46,5 +46,8 @@ namespace SD.Nemo.DAL.Models
 
         [Column("MovementTime")]
         public long MovementTimeUnix { get; set; }
+
+        public int? LateIn { get; set; }
+        public int? EarlyOut { get; set; }
     }
 }

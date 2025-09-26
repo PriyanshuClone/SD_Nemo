@@ -206,6 +206,32 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpGet("EvaluateMonthlyAttendance")]
+        public async Task<IActionResult> EvaluateMonthlyAttendance([FromQuery] Guid employeeId, [FromQuery] int month,[FromQuery] int year)
+        {
+            try
+            {
+                var data = await _attendenceSource_BL.EvaluateMonthlyAttendanceByEmployee(employeeId, month,year);
+
+                if (data == null || !data.Any())
+                    return NotFound("No attendance records found for this date.");
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+
+
+                return StatusCode(500, new
+                {
+                    Message = "An error occurred while evaluating attendance.",
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+        [AllowAnonymous]
         [HttpPost("EvaluateAttendancePost")]
         public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
         {
@@ -781,7 +807,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [HttpGet("GetAllLeaveApply")]
         public async Task<IActionResult> GetAllLeaveApply()
         {
@@ -990,6 +1015,8 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
+        
 
 
 
@@ -1845,7 +1872,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
+        [AllowAnonymous]
+        [HttpGet("GetEmployeePolicy")]
+        public async Task<IActionResult> GetEmployeePolicy(Guid employeeId, int month, int year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetPolicy(employeeId, month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
 
         public class HRReviewRequest

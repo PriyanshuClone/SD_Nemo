@@ -245,6 +245,19 @@ namespace SD.Nemo.BAL.Service
             return data;
 
         }
+
+
+       public async   Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
+        {
+            var data = await _attendence.GetPolicy(employeeId, month, year);
+            return data;
+        }
+
+       public async  Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year)
+        {
+            var data = await _attendence.EvaluateMonthlyAttendanceByEmployee(employeeId, month, year);
+            return data;
+        }
         //Employee Daily Summary-----------------------------------------
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
@@ -905,9 +918,6 @@ namespace SD.Nemo.BAL.Service
         }
 
         ///leave Apply
-
-
-
 
         public async Task AddleaveApply(LeaveapplyDto dto)
         {

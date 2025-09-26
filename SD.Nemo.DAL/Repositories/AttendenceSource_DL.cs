@@ -425,8 +425,27 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.AttendencePolicies.ToListAsync();
         }
 
+
+
+        public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
+        {
+            var policy = await _context.EmployeeAttendencepolicies
+                .FirstOrDefaultAsync(p => p.EmployeeId == employeeId && p.Month == month && p.Year == year);
+
+            if (policy == null)
+                throw new Exception("Attendance policy not found for the specified employee and month.");
+
+            return policy;
+        }
+
+
+
         public async Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
         {
+            var policy = await _context.AttendencePolicies.FirstOrDefaultAsync();
+            if (policy == null)
+                throw new Exception("Attendance policy not configured!");
+
             var startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
             var endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
 
@@ -446,6 +465,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
             var results = new List<AttendanceDtos>();
+            var policiesToSave = new List<EmployeeAttendencepolicy>();
 
             foreach (var emp in allEmployees)
             {
@@ -482,8 +502,6 @@ namespace SD.Nemo.DAL.Repositories
                 if (leave != null)
                 {
                     dto.Status = leave.LeaveTypeMaster?.LeavetypeName ?? "Leave";
-                    if (dto.Status == "Uninformed")
-                        dto.SalaryDeductionDays = 2;
                     results.Add(dto);
                     continue;
                 }
@@ -509,11 +527,15 @@ namespace SD.Nemo.DAL.Repositories
                 if (empMovements.Count == 0 && leave == null)
                 {
                     dto.Status = "Uninformed Leave";
-                    dto.SalaryDeductionDays = 2;
+                    dto.SalaryDeductionDays = policy.UninformedLeaveDeduction;
                 }
 
                 results.Add(dto);
             }
+
+            var existingPolicies = await _context.EmployeeAttendencepolicies
+                .Where(p => p.Month == date.Month && p.Year == date.Year)
+                .ToListAsync();
 
             foreach (var empGroup in results.GroupBy(r => r.EmployeeId))
             {
@@ -521,24 +543,214 @@ namespace SD.Nemo.DAL.Repositories
                 int lateCount = empList.Count(r => r.IsLateIn);
                 int earlyCount = empList.Count(r => r.IsEarlyOut);
 
-                int halfDaysFromLate = lateCount / 3;
-                int halfDaysFromEarly = earlyCount / 3;
-
+                int halfDaysFromLate = lateCount / policy.LateInToHalfDay;
+                int halfDaysFromEarly = earlyCount / policy.EarlyOutToHalfDay;
                 int totalHalfDays = halfDaysFromLate + halfDaysFromEarly;
-                int leavesFromHalfDays = totalHalfDays / 2;
+                int leavesFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
 
                 foreach (var r in empList)
                 {
                     r.HalfDays = totalHalfDays;
                     r.Leaves = leavesFromHalfDays;
+
+                    bool alreadyExists = existingPolicies.Any(p => p.EmployeeId == r.EmployeeId);
+                    if (!alreadyExists)
+                    {
+                        var empPolicy = new EmployeeAttendencepolicy
+                        {
+                            EmployeeId = r.EmployeeId,
+                            Month = date.Month,
+                            Year = date.Year,
+                            LateIn = r.IsLateIn ? 1 : 0,
+                            EarlyOut = r.IsEarlyOut ? 1 : 0
+                        };
+                        policiesToSave.Add(empPolicy);
+                    }
                 }
+            }
+
+            if (policiesToSave.Any())
+            {
+                await _context.EmployeeAttendencepolicies.AddRangeAsync(policiesToSave);
+                await _context.SaveChangesAsync();
             }
 
             return results;
         }
 
+        public async Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year)
+        {
+            var policy = await _context.AttendencePolicies.FirstOrDefaultAsync();
+            if (policy == null)
+                throw new Exception("Attendance policy not configured!");
 
-        //Employee Daily Summary
+            var employee = await _context.EmployeeBasicDetails
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+            if (employee == null)
+                throw new Exception("Employee not found.");
+
+            var existingPolicies = await _context.EmployeeAttendencepolicies
+                .Where(p => p.EmployeeId == employeeId && p.Month == month && p.Year == year)
+                .ToListAsync();
+
+            var results = new List<AttendanceDtos>();
+            var policiesToSave = new List<EmployeeAttendencepolicy>();
+
+            int totalLateCount = 0;
+            int totalEarlyCount = 0;
+
+            int daysInMonth = DateTime.DaysInMonth(year, month);
+            for (int day = 1; day <= daysInMonth; day++)
+            {
+                var date = new DateTime(year, month, day);
+
+                var startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+                var endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
+                var empMovements = await _context.EmployeeMovements
+                    .Include(em => em.Shift)
+                    .Where(m => m.EmployeeId == employeeId &&
+                                m.MovementTimeUnix >= startOfDay &&
+                                m.MovementTimeUnix <= endOfDay)
+                    .ToListAsync();
+
+
+
+
+                var leave = await _context.LeaveApplys
+                    .Include(l => l.LeaveTypeMaster)
+                    .Where(l => l.EmployeeId == employeeId &&
+                                l.RequestStatus == "Approved" &&
+                                l.Startdate.Date <= date.Date &&
+                                l.Enddate.Date >= date.Date)
+                    .FirstOrDefaultAsync();
+
+                var firstIn = empMovements
+               .Where(m => m.MovementType == "In")
+                 .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix)
+                                .ToOffset(TimeSpan.FromHours(5.5))
+                                .DateTime)
+                 .OrderBy(t => t)
+                .FirstOrDefault();
+
+
+                var lastOut = empMovements
+                 .Where(m => m.MovementType == "Out")
+                .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix)
+                                .ToOffset(TimeSpan.FromHours(5.5))
+                                .DateTime)
+                  .OrderByDescending(t => t)
+                 .FirstOrDefault();
+
+
+
+                var shift = empMovements.FirstOrDefault()?.Shift;
+
+                var dto = new AttendanceDtos
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeeName = employee.EmployeeFirstName,
+                    Date = date,
+                    Status = "Present",
+                    IsLateIn = false,
+                    IsEarlyOut = false,
+                    HalfDays = 0,
+                    Leaves = 0,
+                    SalaryDeductionDays = 0
+                };
+
+                if (leave != null)
+                {
+                    dto.Status = leave.LeaveTypeMaster?.LeavetypeName ?? "Leave";
+                    results.Add(dto);
+                    continue;
+                }
+
+                if (shift != null)
+                {
+                    var shiftStart = date.Date + shift.StartTime;
+                    var shiftEnd = date.Date + shift.EndTime;
+
+                    if (firstIn != default && firstIn > shiftStart.Add(shift.StartTimeGracePeriod))
+                    {
+                        dto.IsLateIn = true;
+                        totalLateCount++;
+                        dto.Status = "Late In";
+                    }
+
+                    if (lastOut != default && lastOut < shiftEnd.Subtract(shift.EndTimeGracePeriod))
+                    {
+                        dto.IsEarlyOut = true;
+                        totalEarlyCount++;
+                        dto.Status = dto.Status == "Late In" ? "Late & Early Out" : "Early Out";
+                    }
+                }
+
+                if (empMovements.Count == 0 && leave == null)
+                {
+                    dto.Status = "Uninformed Leave";
+                    dto.SalaryDeductionDays = policy.UninformedLeaveDeduction;
+                }
+
+                results.Add(dto);
+            }
+
+            int halfDaysFromLate = totalLateCount / policy.LateInToHalfDay;
+            int halfDaysFromEarly = totalEarlyCount / policy.EarlyOutToHalfDay;
+            int totalHalfDays = halfDaysFromLate + halfDaysFromEarly;
+            int totalLeavesFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
+            foreach (var r in results)
+            {
+                r.HalfDays = totalHalfDays;
+                r.Leaves = totalLeavesFromHalfDays;
+            }
+
+            int totalSalaryDeductionFromUninformedLeave = results
+        .Where(r => r.Status == "Uninformed Leave")
+        .Sum(r => r.SalaryDeductionDays);
+
+            int totalSalaryDeductionFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
+
+            int totalSalaryDeduction = totalSalaryDeductionFromUninformedLeave + totalSalaryDeductionFromHalfDays;
+
+            var existingPolicy = existingPolicies.FirstOrDefault();
+            if (existingPolicy != null)
+            {
+                existingPolicy.LateIn = totalLateCount;
+                existingPolicy.EarlyOut = totalEarlyCount;
+                existingPolicy.HalfDays = totalHalfDays;
+                existingPolicy.Leaves = totalLeavesFromHalfDays;
+                existingPolicy.SalaryDeductionDays = totalSalaryDeduction;
+
+                _context.EmployeeAttendencepolicies.Update(existingPolicy);
+            }
+            else
+            {
+                var empPolicy = new EmployeeAttendencepolicy
+                {
+                    EmployeeId = employee.EmployeeId,
+                    Month = month,
+                    Year = year,
+                    LateIn = totalLateCount,
+                    EarlyOut = totalEarlyCount,
+                    HalfDays = totalHalfDays,
+                    Leaves = totalLeavesFromHalfDays,
+                     SalaryDeductionDays = totalSalaryDeduction
+                };
+                policiesToSave.Add(empPolicy);
+            }
+
+            if (policiesToSave.Any())
+            {
+                await _context.EmployeeAttendencepolicies.AddRangeAsync(policiesToSave);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return results;
+        }
+
         public async Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null)
         {
             var Employee = await _context.EmployeeMovements
@@ -1305,7 +1517,6 @@ namespace SD.Nemo.DAL.Repositories
             var fromDate = new DateTime(yearInt, monthInt, 1);
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
-            // --- Sum of OT for that employee in the month ---
             var totalWeeklyOvertime = await _context.OvertimeDailyDetails
                .Where(o => o.EmployeeID == employeeId
               && o.OverTimeDate >= fromDate
@@ -1314,7 +1525,6 @@ namespace SD.Nemo.DAL.Repositories
               && o.OverTimeType == "Weekday")
               .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
 
-            // Fetch total weekly-off OT
             var totalWeeklyOffOvertime = await _context.OvertimeDailyDetails
                 .Where(o => o.EmployeeID == employeeId
                          && o.OverTimeDate >= fromDate
@@ -4895,8 +5105,7 @@ namespace SD.Nemo.DAL.Repositories
             return employeeList;
         }
 
-
-
+       
 
         public class EmployeeFormStatuses
         {
