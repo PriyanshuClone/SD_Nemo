@@ -36,6 +36,8 @@ namespace SD.Nemo.BAL.IService
         Task<List<AttendencePolicy>> GetPoliciesAsync();
         Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date);
 
+        Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
+        Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
         // Employee Daily Summary
         Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null);
 

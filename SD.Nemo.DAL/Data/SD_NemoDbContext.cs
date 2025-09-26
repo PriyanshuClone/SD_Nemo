@@ -196,6 +196,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeFormStatus> EmployeeFormStatuses { get; set; }
         public DbSet<HRReview> HRReviews { get; set; }  
         public DbSet<AttendencePolicy> AttendencePolicies { get; set; }
+        public DbSet<EmployeeAttendencepolicy> EmployeeAttendencepolicies { get; set; }
 
 
 
@@ -446,7 +447,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeFormStatus>().ToTable("EmployeeFormStatuses", __currentSchema);
             builder.Entity<HRReview>().ToTable("HRReviews", __currentSchema);
             builder.Entity<AttendencePolicy>().ToTable("AttendencePolicies", __currentSchema);
-
+            builder.Entity<EmployeeAttendencepolicy>().ToTable("EmployeeAttendencepolicies", __currentSchema);
 
 
 
