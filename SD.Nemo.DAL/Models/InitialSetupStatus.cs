@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class InitialSetupStatus
+    public class InitialSetupStatus: BaseClass
     {
         [Key]
         public Guid InitialSetupStatusID { get; set; }

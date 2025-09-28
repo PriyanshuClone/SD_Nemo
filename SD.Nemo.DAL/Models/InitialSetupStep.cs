@@ -9,7 +9,7 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class InitialSetupStep
+    public class InitialSetupStep: BaseClass
     {
         [Key]
         public Guid SetupStepId { get; set; }
