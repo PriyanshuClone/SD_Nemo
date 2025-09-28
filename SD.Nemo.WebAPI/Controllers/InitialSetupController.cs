@@ -12,11 +12,11 @@ namespace SD.Nemo.WebAPI.Controllers
 
         public InitialSetupController(IInitialSetupService_BL service) { _service = service; }
 
-        [HttpGet("{organisationId}/status")]
+        [HttpGet("Initialstatus")]
         public async Task<ActionResult<InitialSetupStatusDto>> GetStatus(Guid CompanyBranchId)
             => Ok(await _service.GetStatus(CompanyBranchId));
 
-        [HttpGet("{organisationId}/steps")]
+        [HttpGet("Initialsteps")]
         public async Task<ActionResult<List<InitialSetupStepDto>>> GetSteps(Guid CompanyBranchId)
             => Ok(await _service.GetSteps(CompanyBranchId));
 
