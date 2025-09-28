@@ -59,6 +59,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IShift_BL, Shift_BL>();
             services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
             services.AddScoped<IOtpService_BL, OtpService_BL>();
+            services.AddScoped<IInitialSetupService_BL, InitialSetupService_BL>();
             services.AddScoped<IJwtUtils, JwtUtils_old>();
             return services;
         }
@@ -116,6 +117,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IArrear_DL, Arrear_DL>();
             services.AddScoped<IShift_DL, Shift_DL>();
             services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+            services.AddScoped<IInitialSetupRepository_DL, InitialSetupRepository_DL>();
             return services;
         }
     }

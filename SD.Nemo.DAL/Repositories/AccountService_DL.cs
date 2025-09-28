@@ -363,6 +363,14 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public async Task<CompanyBranch?> getCompanyBranchData(Guid? companyId)
+        {
+            var result = await _SD_NemoDbContext.CompanyBranches
+                //.Include(e => e.CompanyGroup)
+                // .Include(e => e.CompanyBranch)
+                .FirstOrDefaultAsync(e => e.CompanyId == companyId);
+            return result;
+        }
 
         public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
         {

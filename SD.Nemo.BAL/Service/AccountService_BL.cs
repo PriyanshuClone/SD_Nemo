@@ -352,6 +352,9 @@ namespace SD.Nemo.BAL.Service
                 var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
                 companyName = companyGroupData?.CompanyName;
                 companyId = companyGroupData?.CompanyId;
+                var companyBranchData = await _accountService_DL.getCompanyBranchData(companyId);
+                branchId = companyBranchData.Id;
+                branchName = companyBranchData.CompanyBranchName;
                 var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
                 if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
                 {

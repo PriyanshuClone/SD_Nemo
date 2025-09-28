@@ -100,7 +100,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBasicDetail, EmployeeCommonDto>();
             CreateMap<EmployeePersonalDetail, EmployeeCommonDto>();
 
-
+            CreateMap<InitialSetupStatus, InitialSetupStatusDto>().ReverseMap();
+            CreateMap<InitialSetupStep, InitialSetupStepDto>().ReverseMap();
 
             CreateMap<EmployeeUploadDto, EmployeeBasicDetail>();
             CreateMap<EmployeeUploadDto, EmployeePersonalDetail>();

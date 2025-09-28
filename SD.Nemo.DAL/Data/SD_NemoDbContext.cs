@@ -199,6 +199,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<AttendencePolicy> AttendencePolicies { get; set; }
         public DbSet<EmployeeAttendencepolicy> EmployeeAttendencepolicies { get; set; }
 
+        public DbSet<InitialSetupStep> InitialSetupSteps { get; set; }
+        public DbSet<InitialSetupStatus> InitialSetupStatuses { get; set; }
 
 
 
@@ -451,6 +453,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<AttendencePolicy>().ToTable("AttendencePolicies", __currentSchema);
             builder.Entity<EmployeeAttendencepolicy>().ToTable("EmployeeAttendencepolicies", __currentSchema);
 
+            builder.Entity<InitialSetupStep>().ToTable("InitialSetupSteps", __currentSchema);
+            builder.Entity<InitialSetupStatus>().ToTable("InitialSetupStatuses", __currentSchema);
 
 
 
@@ -465,7 +469,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 

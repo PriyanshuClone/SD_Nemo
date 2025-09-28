@@ -21,7 +21,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Employee> getEmployeeByEmailAsync(string email);
         Task<EmployeeBasicDetail?> getEmployeeBasicData(string Email);
         Task<Company?> getCompanyGroupData(string Email);
-
+        Task<CompanyBranch?> getCompanyBranchData(Guid? companyId);
         Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string Email);
 
         Task<IdentityResult> ChangePasswordAsync(string email, string currentPassword, string newPassword);
