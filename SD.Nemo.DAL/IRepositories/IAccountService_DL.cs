@@ -41,6 +41,9 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<List<OnBoardstatus>> Getbustatus(string status);
+        Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status);
+
+        Task<List<OnBoardStatusDto>> GetBusStatusemail(string status);
         Task<(string Email, string FirstName, string TenantSchema)?> GetEmployeeSchemaAsync(string employeeId);
 
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
