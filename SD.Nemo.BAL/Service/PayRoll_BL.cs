@@ -1106,8 +1106,6 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
         {
-            _logger.LogInformation("Entering CreateMultipleEmployeeCtc in BL with data: {@EmployeeCtcCommanDtos}", obj_EmployeeCtcCommanDtos);
-
             if (obj_EmployeeCtcCommanDtos == null || obj_EmployeeCtcCommanDtos.Count == 0)
             {
                 return new EmployeeCtcResponseDto
@@ -1116,56 +1114,79 @@ namespace SD.Nemo.BAL.Service
                     Errors = new List<string> { "No CTC records provided" }
                 };
             }
+            var now = DateTime.UtcNow;
+            var auditUser = "System"; // Set current user if available
 
-            // 1. Map EmployeeCtc objects
+            // Map DTOs to entities
             var employeeCtcs = _mapper.Map<List<EmployeeCtc>>(obj_EmployeeCtcCommanDtos.Select(dto => dto.employeeCtcRequestDto));
 
-            foreach (var employeeCtc in employeeCtcs)
+            // Set audit fields
+            foreach (var ctc in employeeCtcs)
             {
-                if (string.IsNullOrEmpty(employeeCtc.CreatedBy))
-                {
-                    employeeCtc.CreatedBy = "System";
-                    employeeCtc.ModifiedBy = "System";
-                }
-
-                // 2. Inactivate existing active CTC (if any)
-                var existingCtcId = await _PayRoll_DL.EmployeeCTCExist(employeeCtc.EmployeeId);
-                if (existingCtcId.HasValue)
-                {
-                    await _PayRoll_DL.InactiveCurrentCTC(existingCtcId.Value);
-                }
+                if (string.IsNullOrEmpty(ctc.CreatedBy))
+                    ctc.CreatedBy = auditUser;
+                if (string.IsNullOrEmpty(ctc.ModifiedBy))
+                    ctc.ModifiedBy = auditUser;
+                if (ctc.CreatedDate == default)
+                    ctc.CreatedDate = now;
+                if (ctc.ModifiedDate == default)
+                    ctc.ModifiedDate = now;
             }
 
-            // 3. Insert new CTC records
-            var resultEmployeeCtcs = await _PayRoll_DL.CreateMultipleEmployeeCtc(employeeCtcs);
+            var employeeIds = employeeCtcs.Select(c => c.EmployeeId).Distinct().ToList();
 
-            // 4. Map CTC Details & link with parent EmployeeCtcId
+            // Step 1: Batch fetch active existing CTCs to inactivate
+            var existingCtcs = await _PayRoll_DL.GetActiveEmployeeCtcsByEmployeeIds(employeeIds);
+
+            // Step 2: Bulk update these CTCs to inactive status
+            if (existingCtcs.Any())
+            {
+                foreach (var ec in existingCtcs)
+                {
+                    ec.Status = 0;
+                    if (string.IsNullOrEmpty(ec.ModifiedBy))
+                        ec.ModifiedBy = auditUser;
+                    ec.ModifiedDate = now;
+                }
+                await _PayRoll_DL.BulkInactiveEmployeeCtcs(existingCtcs);
+            }
+
+            // Step 3: Bulk insert new EmployeeCtc records
+            var createdCtcs = await _PayRoll_DL.BulkCreateMultipleEmployeeCtc(employeeCtcs);
+
+            // Step 4: Map and prepare EmployeeCtcDetail list
             var employeeCtcDetailsList = new List<EmployeeCtcDetail>();
             for (int i = 0; i < obj_EmployeeCtcCommanDtos.Count; i++)
             {
                 var dto = obj_EmployeeCtcCommanDtos[i];
-                var employeeCtc = resultEmployeeCtcs[i]; // match order of mapping
-
+                var employeeCtc = createdCtcs[i];
                 foreach (var detailDto in dto.employeeCtcDetailRequestDtos)
                 {
                     var detail = _mapper.Map<EmployeeCtcDetail>(detailDto);
-                    detail.EmployeeCtcId = employeeCtc.EmployeeCtcId; // ✅ link parent
+                    detail.EmployeeCtcId = employeeCtc.EmployeeCtcId;
+
+                    // --- Audit fields for detail ---
+                    if (string.IsNullOrEmpty(detail.CreatedBy))
+                        detail.CreatedBy = auditUser;
+                    if (string.IsNullOrEmpty(detail.ModifiedBy))
+                        detail.ModifiedBy = auditUser;
+                    if (detail.CreatedDate == default)
+                        detail.CreatedDate = now;
+                    if (detail.ModifiedDate == default)
+                        detail.ModifiedDate = now;
+
                     employeeCtcDetailsList.Add(detail);
                 }
             }
 
-            // 5. Insert CTC detail records in bulk
-            var resultEmployeeCtcDetails = await _PayRoll_DL.CreateEmployeeCtcDetailComman(employeeCtcDetailsList);
+            // Step 5: Bulk insert EmployeeCtcDetails
+            await _PayRoll_DL.BulkCreateEmployeeCtcDetails(employeeCtcDetailsList);
 
-            // 6. Build response
-            var employeeCtcResponseDto = new EmployeeCtcResponseDto
+            return new EmployeeCtcResponseDto
             {
-                IsSuccessfulEmployeeCtc = resultEmployeeCtcs.Count > 0 && resultEmployeeCtcDetails.Count > 0,
+                IsSuccessfulEmployeeCtc = true,
                 Errors = new List<string>()
             };
-
-            _logger.LogInformation("Exiting CreateMultipleEmployeeCtc in BL with response: {@EmployeeCtcResponseDto}", employeeCtcResponseDto);
-            return employeeCtcResponseDto;
         }
 
 
@@ -1216,6 +1237,7 @@ namespace SD.Nemo.BAL.Service
 
             var result = entities.Select(ctc => new EmployeeCtcDto
             {
+                EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode,
                 EmployeeName =
                     (ctc.EmployeeBasicDetail.EmployeeFirstName ?? "") + " " +
                     (ctc.EmployeeBasicDetail.EmployeeMiddleName ?? "") + " " +

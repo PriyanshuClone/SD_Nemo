@@ -9,5 +9,6 @@ namespace Biometric.Models
     {
         public string DeviceId { get; set; }
         public string JsonData { get; set; }
+        public string EmployeeCode { get; set; }
     }
 }

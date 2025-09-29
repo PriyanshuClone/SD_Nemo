@@ -106,7 +106,28 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
+        // EmployeeAttendanceSource
 
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeAttendanceSource")]
+        public async Task<IActionResult> GetEmployeeAttendanceSource()
+        {
+            var data = await _attendenceSource_BL.GetAllEmployeeAttendanceSourcesAsync();
+            return Ok(data);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetEmployeeAttendanceSourceByEmployeeId")]
+        public async Task<IActionResult> GetEmployeeAttendanceSourceByEmployeeId(Guid employeeId)
+        {
+            var data = await _attendenceSource_BL.GetEmployeeAttendanceSourcesByEmployeeIdAsync(employeeId);
+            if (data == null || !data.Any())
+            {
+                return NotFound($"No attendance sources found for EmployeeId: {employeeId}");
+            }
+            return Ok(data);
+        }
 
         ///////Employee movement Api controller 
         [AllowAnonymous]

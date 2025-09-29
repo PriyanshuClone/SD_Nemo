@@ -821,13 +821,18 @@ namespace SD.Nemo.BAL.Service
                 return await _Bonus_DL.GetFromDisbursementDetails(disbursementMonth, utilityFinancialYearId);
             }
         }
-
+          
 
         public async Task<List<BonusReportResponseDto>> GetBonusReport(Guid financialYearId, Guid branchId)
         {
             return await _Bonus_DL.GetBonusReport(financialYearId, branchId);
         }
 
+        public async Task<List<EmployeeBonusReportDto>> GetEmployeeBonusReport(
+    Guid financialYearId, Guid branchId, Guid? departmentId, Guid? designationId )
+        {
+            return await _Bonus_DL.GetEmployeeBonusReport(financialYearId, branchId, departmentId, designationId);
+        }
 
 
 

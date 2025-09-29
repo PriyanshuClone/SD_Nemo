@@ -218,6 +218,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendanceRegularizationRequest, ManagerApprovelDto>();
             CreateMap<ManagerApprovelDto, AttendanceRegularizationRequest>();
 
+
+            CreateMap<EmployeeAttendanceSourceDto, EmployeeAttendanceSource>();
+            CreateMap<EmployeeAttendanceSource, EmployeeAttendanceSourceDto>();
+
+
             //Pay Head Module Mapping .............x............................x......................x.................................x.....................................x
 
 
@@ -862,8 +867,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<OvertimeDailyDetailDto, OvertimeDailyDetail>();
 
             CreateMap<EmployeeArrear, EmployeeArrearResponseDto>();
-            CreateMap<EmployeeArrearDetail, EmployeeArrearDetailResponseDto>();
-
+            CreateMap<EmployeeArrearDetail, EmployeeArrearDetailResponseDto>()
+                       .ForMember(dest => dest.PayHeadName,
+                                  opt => opt.MapFrom(src => src.PayHead.PayHeadName));
         }
     }
 }

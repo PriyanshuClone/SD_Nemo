@@ -58,8 +58,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22444069-4752-4c14-af1c-000beeb4f11c"),23,"TDS","TDS","/employee/employeeTdsList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),24,"AnnualComponent","AnnualComponent","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22644069-4752-4c14-af1c-000beeb4f11c"),98,"Appraisel-letter","Appraisel letter","/employee/appraisel-letter", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
-           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","On Boarding","/employee/employeeOnboardingRequest", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
-
+           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","On Boarding","/employee/dashboardOnboarding", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22844069-4752-4c14-af1c-000beeb4f11c"),101,"BiometricAllocation","Biometric Allocation","/employee/employeeBiometric", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
 
             // AttendenceSource And Leave
            CreateMenu(Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576"),25,"Attendance & Leave", "ALMS", "/attendance", "Testing", 1, null),
@@ -73,13 +73,13 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("d3d6b137-8187-4841-8825-c0536965c55e"),33, "Upload Attendance By Sheet", "Upload Attendance By Sheet", "/employee/addEmployeeAttendanceBysheet", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),34, "View Attendance By Sheet", "View Attendance By Sheet", "/employee/employeeAttendanceBysheet", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),35, "View", "View Attendance By System", "/employee/employeeAttendance", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-master", "Shift master", "/attendance/shift-master", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-allocation", "Shift allocation", "/attendance/shift-allocation", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Change-Requests", "Shift Change Requests", "/attendance/shift-change-requests", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Change-Approvals", "Shift Change Approvals", "/attendance/shift-change-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e361-cc2d-438a-b2e6-eeb45f243c70"),35, "Shift-Report", "Shift Report", "/attendance/shift-report", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e362-cc2d-438a-b2e6-eeb45f243c70"),35, "Overtime", "Overtime", "/attendance/overtime-list", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("8b35e363-cc2d-438a-b2e6-eeb45f243c70"),101, "OverTimeApproval", "OverTime Approval", "/attendance/overtime-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),103, "Shift-master", "Shift master", "/attendance/shift-master", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),104, "Shift-allocation", "Shift allocation", "/attendance/shift-allocation", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),105, "Shift-Change-Requests", "Shift Change Requests", "/attendance/shift-change-requests", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),106, "Shift-Change-Approvals", "Shift Change Approvals", "/attendance/shift-change-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e361-cc2d-438a-b2e6-eeb45f243c70"),107, "Shift-Report", "Shift Report", "/attendance/shift-report", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e362-cc2d-438a-b2e6-eeb45f243c70"),108, "Overtime", "Overtime", "/attendance/overtime-list", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("8b35e363-cc2d-438a-b2e6-eeb45f243c70"),109, "OverTimeApproval", "OverTime Approval", "/attendance/overtime-approval", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
 
 
 

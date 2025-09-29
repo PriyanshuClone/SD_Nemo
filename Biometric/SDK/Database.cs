@@ -37,7 +37,6 @@ public class Database
         return conn;
     }
 
-
     public static DataTable dtattendance;
     public static byte[] Picdata;
     public static string menutype="";

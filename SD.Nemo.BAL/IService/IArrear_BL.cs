@@ -28,9 +28,14 @@ namespace SD.Nemo.BAL.IService
 
         Task AddBulkEmployeeArrearsAsync(BulkEmployeeArrearDto bulkDto);
 
-        Task<List<EmployeeArrearResponseDto>> GetEmployeeArrearsAsync(
-        Guid? branchId, Guid? departmentId, Guid? designationId, DateTime? monthYear);
-
+       Task<List<EmployeeArrearResponseDto>> GetEmployeeArrearsAsync(
+   Guid? branchId,
+   Guid? departmentId,
+   Guid? designationId,
+   Guid? financialYearId,
+   Guid? arrearMasterId,
+   DateTime? fromDate,
+   DateTime? toDate);
 
     }
 }
