@@ -18,5 +18,14 @@ namespace SD.Nemo.DAL.Models
         public string Status { get; set; } = "Pending";
 
     }
+
+    public class OnBoardStatusDto
+    {
+        public Guid BoardId { get; set; }
+        public string Email { get; set; }
+        public string Name { get; set; }   
+        public string Status { get; set; }
+    }
+
 }
 
