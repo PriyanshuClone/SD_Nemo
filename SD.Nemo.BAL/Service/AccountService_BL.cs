@@ -736,10 +736,19 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+      public async  Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status)
+        {
+            var result = await _accountService_DL.GetBusStatuswithName(status);
+            return result;
+        }
 
 
 
-
+       public async Task<List<OnBoardStatusDto>> GetBusStatusemail(string status)
+        {
+            var result = await _accountService_DL.GetBusStatusemail(status);
+            return result;
+        }
 
 
         public async Task<bool> ForgotPasswordAsync(string email)

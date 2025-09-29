@@ -324,5 +324,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+      
+        [AllowAnonymous]
+        [HttpGet("GetONboardStatuswithName")]
+        public async Task<IActionResult> Getonboardstatuswithname(string status)
+        {
+            var result = await _accountService_BL.GetBusStatuswithName(status);
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetBusStatusemail")]
+        public async Task<IActionResult> GetBusStatusemail(string status)
+        {
+            var result = await _accountService_BL.GetBusStatusemail(status);
+            return Ok(result);
+        }
+
+
     }
 }
