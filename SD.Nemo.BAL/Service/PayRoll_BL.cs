@@ -1237,6 +1237,8 @@ namespace SD.Nemo.BAL.Service
 
             var result = entities.Select(ctc => new EmployeeCtcDto
             {
+                EmployeeCtcId = ctc.EmployeeId,
+                companyBranchId = ctc.EmployeeBasicDetail.CompanyBranchId,
                 EmployeeCode = ctc.EmployeeBasicDetail.EmployeeCode,
                 EmployeeName =
                     (ctc.EmployeeBasicDetail.EmployeeFirstName ?? "") + " " +
@@ -1251,6 +1253,7 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
             return result;
         }
+
 
 
 

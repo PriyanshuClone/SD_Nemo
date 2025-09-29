@@ -1016,6 +1016,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
         public async Task<List<EmployeeCtc>> EmployeeCtcCommanAllList(Guid? companyBranchId = null)
         {
             var query = _SD_NemoDbContext.EmployeeCtcs
@@ -1031,6 +1032,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return await query.ToListAsync(); 
         }
+
 
 
 
