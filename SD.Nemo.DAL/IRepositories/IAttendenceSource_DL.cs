@@ -265,6 +265,11 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
 
+        Task<BranchLeaveEncashmentSetting> AddAsync(BranchLeaveEncashmentSetting entity);
+        Task<BranchLeaveEncashmentSetting> UpdateAsync(BranchLeaveEncashmentSetting entity);
+        Task DeleteAsync(Guid BranchLeaveId);
+        Task<List<BranchLeaveEncashmentSetting>> GetAllAsync();
+        Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId);
 
     }
 

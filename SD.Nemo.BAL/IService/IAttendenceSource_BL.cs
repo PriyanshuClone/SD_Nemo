@@ -229,5 +229,12 @@ namespace SD.Nemo.BAL.IService
         Task<List<HRReview>> GetHRReview(string status);
 
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
+
+        Task<BranchLeaveEncashmentSettingsDto> AddAsync(BranchLeaveEncashmentSettingsDto dto);
+        Task<BranchLeaveEncashmentSettingDto> UpdateAsync(BranchLeaveEncashmentSettingDto dto);
+        Task DeleteAsync(Guid BranchLeaveId);
+        Task<List<BranchLeaveEncashmentSettingDto>> GetAllAsync();
+
+        Task<BranchLeaveEncashmentSettingDto> GetByIdAsync(Guid BranchLeaveId);
     }
 }

@@ -1849,6 +1849,114 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+
+
+
+
+        public async Task<BranchLeaveEncashmentSettingsDto> AddAsync(BranchLeaveEncashmentSettingsDto dto)
+        {
+            var entity = new BranchLeaveEncashmentSetting
+            {
+                CompanyBranchId = dto.CompanyBranchId,
+                MaxEncashmentDays = dto.MaxEncashmentDays,
+                MinLeaveBalance = dto.MinLeaveBalance,
+                TaxExemptionLimit = dto.TaxExemptionLimit,
+                TDSRate = dto.TDSRate,
+                Remark = dto.Remark,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.AddAsync(entity);
+
+            return new BranchLeaveEncashmentSettingsDto
+            {
+                CompanyBranchId = result.CompanyBranchId,
+                MaxEncashmentDays = result.MaxEncashmentDays,
+                MinLeaveBalance = result.MinLeaveBalance,
+                TaxExemptionLimit = result.TaxExemptionLimit,
+                TDSRate = result.TDSRate,
+                Remark = result.Remark,
+                Status = result.Status
+            };
+        }
+
+
+
+
+        public async Task<BranchLeaveEncashmentSettingDto> UpdateAsync(BranchLeaveEncashmentSettingDto dto)
+        {
+            if (!dto.BranchLeaveId.HasValue || dto.BranchLeaveId == Guid.Empty)
+                throw new Exception("Invalid Id for update.");
+
+            var entity = new BranchLeaveEncashmentSetting
+            {
+                BranchLeaveId = dto.BranchLeaveId.Value,
+                CompanyBranchId = dto.CompanyBranchId,
+                MaxEncashmentDays = dto.MaxEncashmentDays,
+                MinLeaveBalance = dto.MinLeaveBalance,
+                TaxExemptionLimit = dto.TaxExemptionLimit,
+                TDSRate = dto.TDSRate,
+                Remark = dto.Remark,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.UpdateAsync(entity);
+
+            return new BranchLeaveEncashmentSettingDto
+            {
+                BranchLeaveId = result.BranchLeaveId,
+                CompanyBranchId = result.CompanyBranchId,
+                MaxEncashmentDays = result.MaxEncashmentDays,
+                MinLeaveBalance = result.MinLeaveBalance,
+                TaxExemptionLimit = result.TaxExemptionLimit,
+                TDSRate = result.TDSRate,
+                Remark = result.Remark,
+                Status = result.Status
+            };
+        }
+
+
+        public async Task DeleteAsync(Guid BranchLeaveId)
+        {
+            await _attendence.DeleteAsync(BranchLeaveId);
+        }
+
+
+        public async Task<List<BranchLeaveEncashmentSettingDto>> GetAllAsync()
+        {
+            var list = await _attendence.GetAllAsync();
+            return list.Select(x => new BranchLeaveEncashmentSettingDto
+            {
+                BranchLeaveId = x.BranchLeaveId,
+                CompanyBranchId = x.CompanyBranchId,
+                MaxEncashmentDays = x.MaxEncashmentDays,
+                MinLeaveBalance = x.MinLeaveBalance,
+                TaxExemptionLimit = x.TaxExemptionLimit,
+                TDSRate = x.TDSRate,
+                Remark = x.Remark,
+                Status = x.Status
+            }).ToList();
+        }
+
+
+        public async Task<BranchLeaveEncashmentSettingDto> GetByIdAsync(Guid BranchLeaveId)
+        {
+            var x = await _attendence.GetByIdAsync(BranchLeaveId);
+            if (x == null) return null;
+
+            return new BranchLeaveEncashmentSettingDto
+            {
+                BranchLeaveId = x.BranchLeaveId,
+                CompanyBranchId = x.CompanyBranchId,
+                MaxEncashmentDays = x.MaxEncashmentDays,
+                MinLeaveBalance = x.MinLeaveBalance,
+                TaxExemptionLimit = x.TaxExemptionLimit,
+                TDSRate = x.TDSRate,
+                Remark = x.Remark,
+                Status = x.Status
+            };
+        }
+
     }
 
 }
