@@ -11,7 +11,7 @@ namespace SD.Nemo.DAL.Repositories
         public InitialSetupRepository_DL(SD_NemoDbContext context) { _context = context; }
 
         public async Task<InitialSetupStatus> GetStatusAsync(Guid CompanyBranchId) =>
-            await _context.InitialSetupStatuses.FindAsync(CompanyBranchId);
+            await _context.InitialSetupStatuses.Where(x => x.CompanyBranchId == CompanyBranchId).FirstOrDefaultAsync();
 
         public async Task<List<InitialSetupStep>> GetStepsAsync(Guid CompanyBranchId) =>
             await _context.InitialSetupSteps.Where(x => x.CompanyBranchId == CompanyBranchId).ToListAsync();
