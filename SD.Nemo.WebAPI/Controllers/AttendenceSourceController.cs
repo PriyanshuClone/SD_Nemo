@@ -158,9 +158,97 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpPost("CreatePolicy")]
+         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicy policy)
+        {
+            if (policy == null)
+                return BadRequest("Policy cannot be null");
+
+            var created = await _attendenceSource_BL.AddPolicyAsync(policy);
+            return Ok(created);
+        }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetPolicies")]
+        public async Task<IActionResult> GetPolicies()
+        {
+            var policies = await _attendenceSource_BL.GetPoliciesAsync();
+            return Ok(policies);
+        }
 
+
+        [AllowAnonymous]
+        [HttpGet("EvaluateAttendance")]
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] DateTime date)
+        {
+            try
+            {
+                var data = await _attendenceSource_BL.EvaluateAttendance(date);
+
+                if (data == null || !data.Any())
+                    return NotFound("No attendance records found for this date.");
+
+                return Ok(data); 
+            }
+            catch (Exception ex)
+            {
+
+
+                return StatusCode(500, new
+                {
+                    Message = "An error occurred while evaluating attendance.",
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("EvaluateMonthlyAttendance")]
+        public async Task<IActionResult> EvaluateMonthlyAttendance([FromQuery] Guid employeeId, [FromQuery] int month,[FromQuery] int year)
+        {
+            try
+            {
+                var data = await _attendenceSource_BL.EvaluateMonthlyAttendanceByEmployee(employeeId, month,year);
+
+                if (data == null || !data.Any())
+                    return NotFound("No attendance records found for this date.");
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+
+
+                return StatusCode(500, new
+                {
+                    Message = "An error occurred while evaluating attendance.",
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("EvaluateAttendancePost")]
+        public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.EvaluateAttendance(dto.Date);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = ex.Message });
+            }
+        }
+        public class DateDto
+        {
+            public DateTime Date { get; set; }
+        }
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -719,7 +807,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [HttpGet("GetAllLeaveApply")]
         public async Task<IActionResult> GetAllLeaveApply()
         {
@@ -929,6 +1016,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        
+
 
 
         [AllowAnonymous]
@@ -1076,6 +1165,88 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpPut("UpdatePersonalDetails")]
+        public async Task<IActionResult> UpdatePersonalDetails(Guid employeeId, [FromBody] EmployeePersonalDetailsDto personalDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatepersonalDetailTempByEmployeeIdAsync(employeeId, personalDetailDto, modifiedBy);
+
+            return Ok(new { message = "personal detail update in temp", result });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatecontactDetails")]
+        public async Task<IActionResult> UpdatecontactDetails(Guid employeeId, [FromBody] EmployeeContactDetailsDto contactDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatecontactDetailTempByEmployeeIdAsync(employeeId, contactDetailDto, modifiedBy);
+
+            return Ok(new { message = "contact detail update in temp", result });
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateAddressDetails")]
+        public async Task<IActionResult> UpdateAddressDetails(Guid employeeId, [FromBody] AddressDetailRequestsDto addressDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateAddressDetailTempByEmployeeIdAsync(employeeId, addressDetailDto, modifiedBy);
+
+            return Ok(new { message = "contact detail update in temp", result });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatefamilyDetails")]
+        public async Task<IActionResult> UpdatefamilyDetails(Guid employeeId, [FromBody] List<EmployeeFamilyDetailsDto> familyDetailDto)
+        {
+            if (familyDetailDto == null || !familyDetailDto.Any())
+                return BadRequest(new { message = "Family details list cannot be null or empty." });
+
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateFamilyDetailTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+
+            return Ok(new { message = "Family details updated in temp", result });
+        }
+
+
+
+       [AllowAnonymous]
+        [HttpPut("UpdatefamilycontactDetails")]
+        public async Task<IActionResult> UpdatefamilycontactDetails(Guid employeeId, [FromBody] List<EmployeeContactDetaalFamilyDto> contactfamilydto)
+        {
+
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateFamilycontactDetailTempByEmployeeIdAsync(employeeId, contactfamilydto, modifiedBy);
+
+            return Ok(new { message = "Family details updated in temp", result });
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateidentificationDetails")]
+        public async Task<IActionResult> UpdateIdentificationDetails(Guid employeeId, [FromBody] List<EmployeeIdentificationProofsDto> IdentificationProofs)
+        {
+
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(employeeId, IdentificationProofs, modifiedBy);
+
+            return Ok(new { message = "Family details updated in temp", result });
+        }
+
+
+
         //bankdetail--
         [AllowAnonymous]
         [HttpPost("CreateBankDetail")]
@@ -1090,6 +1261,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateBankDetail")]
+        public async Task<IActionResult> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateBankDetailTempByEmployeeIdAsync(employeeId, bankDetailDto, modifiedBy);
+
+            return Ok(new { message = "Basic detail update in temp", result });
+        }
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeebankDetailsByIdAsync")]
@@ -1147,8 +1332,22 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveeducationDetailTempAsync(educationDetail, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "EducationDetail saved in temp", batchId });
         }
+
+
+
+         [AllowAnonymous]
+        [HttpPut("UpdateEducationDetail")]
+        public async Task<IActionResult> UpdateEducationDetailTempAsync(  Guid employeeId, [FromBody] EmployeeEducationDetailsDto educationDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEducationDetailTempByEmployeeIdAsync(employeeId,educationDetailDto, modifiedBy);
+
+            return Ok(new { message = "EducationDetail update in temp", result });
+        }
+
 
 
         [AllowAnonymous]
@@ -1175,7 +1374,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveStatutoriesTempAsync(statutoryDetail, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "Statutories detail saved in temp", batchId });
+        }
+
+   
+
+        [AllowAnonymous]
+        [HttpPut("UpdateStuatoryDetail")]
+        public async Task<IActionResult> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeStatutoriesIdentityNoDto statutoriesDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateStatutoriesTempByEmployeeIdAsync(employeeId, statutoriesDetailDto, modifiedBy);
+
+            return Ok(new { message = "Statutories detail update in temp", result });
         }
 
         [AllowAnonymous]
@@ -1203,6 +1415,18 @@ namespace SD.Nemo.WebAPI.Controllers
             var batchId = await _attendenceSource_BL.SaveemployeefamilydetailsTempAsync(familyDetail, submittedBy);
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatefamilyDetail")]
+        public async Task<IActionResult> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeFamilyDetailsDto familyDetailDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatefamilyTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+
+            return Ok(new { message = "Statutories detail update in temp", result });
         }
 
 
@@ -1242,7 +1466,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveemployeenomineedetailsTempAsync(nomineeDto, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "nominee detail saved in temp", batchId });
         }
 
 
@@ -1259,8 +1483,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var employeeid = await _attendenceSource_BL.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", employeeid });
+            return Ok(new { message = "PfPreviousEmployeeDetails saved in temp", employeeid });
         }
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdatepfpreviousDetail")]
+        public async Task<IActionResult> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, [FromBody] PfPreviousEmployeeDetailsDto previousDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+
+            return Ok(new { message = "pfprevious detail update in temp", result });
+        }
+
 
 
         [AllowAnonymous]
@@ -1285,8 +1522,22 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var batchId = await _attendenceSource_BL.SaveEmployeeMedicalDetailsTempAsync(medicalDetail, submittedBy);
 
-            return Ok(new { message = "Basic detail saved in temp", batchId });
+            return Ok(new { message = "medical detail saved in temp", batchId });
         }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateMedicalDetail")]
+        public async Task<IActionResult> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeMedicalDetailDto medicaldto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedBy);
+
+            return Ok(new { message = "medical detail update in temp", result });
+        }
+
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeMedicalDetailsById")]
@@ -1311,6 +1562,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
+
+
+
+        [AllowAnonymous]
+        [HttpPut("UpdateDecelarationDetail")]
+        public async Task<IActionResult> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, [FromBody] DeclarationAndAgreementDto declarationDto)
+        {
+            string modifiedBy = "employee@example.com";
+
+            var result = await _attendenceSource_BL.UpdateEmployeeDecelarationByEmployeeIdAsync(employeeId, declarationDto, modifiedBy);
+
+            return Ok(new { message = "Decelaration detail update in temp", result });
+        }
+
+
 
         [AllowAnonymous]
         [HttpGet("GetDeclarationAndAgreementById")]
@@ -1606,7 +1872,20 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
+        [AllowAnonymous]
+        [HttpGet("GetEmployeePolicy")]
+        public async Task<IActionResult> GetEmployeePolicy(Guid employeeId, int month, int year)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetPolicy(employeeId, month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
 
         public class HRReviewRequest

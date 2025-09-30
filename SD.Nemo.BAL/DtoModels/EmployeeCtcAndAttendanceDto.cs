@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -15,6 +16,9 @@ namespace SD.Nemo.BAL.DtoModels
         public List<CtcPayHeadDto> PayHeads { get; set; }
 
         public AttendanceDto Attendance { get; set; }
+
+
+        public List<LeavesTypeRequestsDto> LeaveTypes { get; set; } = new();
     }
 
     public class CtcPayHeadsDto
@@ -38,6 +42,12 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? ArrearDays { get; set; }
         public decimal? TotalDaysPayable { get; set; }
         public int Statu { get; set; }
+    }
+
+    public class LeavesTypeRequestsDto
+    {
+        public string LeaveTypeName { get; set; } = null!;
+
     }
 
 }

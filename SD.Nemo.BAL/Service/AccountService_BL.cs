@@ -304,23 +304,27 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeLoginResponseDto> EmployeeLoginDetail(string Email)
         {
+            if (string.IsNullOrWhiteSpace(Email))
+            {
+                throw new ArgumentNullException(nameof(Email), "Email must not be null or empty.");
+            }
+
             var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
             if (employee == null)
             {
-                return null; // Or throw an exception, or return an error DTO depending on your convention
+                // Log: employee not found
+                return null;
             }
 
             var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
             var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
-           
 
+            // Initialize all variables with safe default values
             string? companyName = null;
             Guid? companyId = null;
-            string? tenantSchema = null;
+            string? tenantSchema = employee?.TenantSchema;
             string? branchName = null;
             Guid? branchId = null;
-
-
             Guid? employeeId = null;
             string? employeePhoto = null;
             string? employeeCode = null;
@@ -338,6 +342,8 @@ namespace SD.Nemo.BAL.Service
                 employeeCode = employeeBasicData.EmployeeCode;
                 departmentName = employeeBasicData.Department?.DepartmentName;
                 designationName = employeeBasicData.Designation?.DesignationName;
+
+                // Try getting employeeId from TempBatch if missing/empty
                 if (employeeId == null || employeeId == Guid.Empty)
                 {
                     var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
@@ -352,6 +358,11 @@ namespace SD.Nemo.BAL.Service
                 var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
                 companyName = companyGroupData?.CompanyName;
                 companyId = companyGroupData?.CompanyId;
+
+                var companyBranchData = await _accountService_DL.getCompanyBranchData(companyId);
+                branchId = companyBranchData?.Id;
+                branchName = companyBranchData?.CompanyBranchName;
+
                 var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
                 if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
                 {
@@ -359,8 +370,8 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            var employeeRoleLoginDtoList = employeeRoleData?
-                .Select(roleData => new EmployeeRoleLoginDto
+            var employeeRoleLoginDtoList = employeeRoleData != null
+                ? employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
                 {
                     MenuID = roleData.MenuID,
                     SrNo = roleData.SrNo,
@@ -369,14 +380,14 @@ namespace SD.Nemo.BAL.Service
                     MenuPath = roleData.MenuPath,
                     MenuParentId = roleData.MenuParentId,
                     RoleName = roleData.RoleName,
-                    RoleDisplayName = roleData.RoleDisplayName,
-                }).ToList() ?? new List<EmployeeRoleLoginDto>();
+                    RoleDisplayName = roleData.RoleDisplayName
+                }).ToList()
+                : new List<EmployeeRoleLoginDto>();
 
             var responseDto = new EmployeeLoginResponseDto
             {
                 Email = employee.Email,
-                TenantSchema = employee.TenantSchema,
-
+                TenantSchema = tenantSchema,
                 FirstName = employee.FirstName,
                 LastName = employee.LastName,
                 EmployeId = employeeId,
@@ -743,10 +754,19 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+      public async  Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status)
+        {
+            var result = await _accountService_DL.GetBusStatuswithName(status);
+            return result;
+        }
 
 
 
-
+       public async Task<List<OnBoardStatusDto>> GetBusStatusemail(string status)
+        {
+            var result = await _accountService_DL.GetBusStatusemail(status);
+            return result;
+        }
 
 
         public async Task<bool> ForgotPasswordAsync(string email)

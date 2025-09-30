@@ -250,24 +250,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
+        [AllowAnonymous]
         [HttpGet("PayHeadTemplateListCommon")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
             var result = await _PayRoll_BL.PayHeadTemplateListCommon(companyBranchId);
             return result;
         }
-
-
-
-
-
-
-
-
-
-
-
 
 
 

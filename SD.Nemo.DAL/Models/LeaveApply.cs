@@ -28,7 +28,9 @@ namespace SD.Nemo.DAL.Models
 
         public string Description { get; set; }
 
-        public string Source { get; set; }
+
+        public string? Source { get; set; }
+
 
         public Guid? LeaveSettingMasterId { get; set; }
         [ForeignKey(nameof(LeaveSettingMasterId))]

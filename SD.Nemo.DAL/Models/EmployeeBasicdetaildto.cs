@@ -134,6 +134,7 @@ namespace SD.Nemo.DAL.Models
         public int Status { get; set; }
     }
 
+
     public class EmployeeStatutoriesIdentityNoDto
     {
 
@@ -153,9 +154,8 @@ namespace SD.Nemo.DAL.Models
     {
         public Guid EmployeeFamilyId { get; set; }
 
-        [Required]
-        public string MemberName { get; set; } = null!;
-        public string MemberRelation { get; set; } = null!;
+        public string MemberName { get; set; } 
+        public string MemberRelation { get; set; } 
         public DateTime? MemberDob { get; set; }
 
         public Guid EmployeeId { get; set; }
@@ -244,6 +244,8 @@ namespace SD.Nemo.DAL.Models
 
     }
 
+
+
     public class EmployeeCombinedDetailDto
     {
         public EmployeeBasicdetaildto BasicDetail { get; set; }
@@ -257,7 +259,52 @@ namespace SD.Nemo.DAL.Models
 
         public List<EmployeeIdentificationProofsDto> IdentificationProofs { get; set; } 
 
+
     }
+
+    public class combine
+    {
+        public EmployeeEducationDetailsDto Educationdetail { get; set; }
+
+    }
+
+
+    public class combinebank
+    {
+
+        public EmployeeBankDetaelDto Bankdetail { get;set; }
+    }
+
+    public class Statuatoriesdto
+    {
+        public  EmployeeStatutoriesIdentityNoDto Statutorydetail { get; set;}
+    }
+
+    public class DeclarationAndAgreement
+    {
+        public DeclarationAndAgreementDto EmployeAggrementDetails { get; set; }
+    }
+
+
+
+
+    public class Familydto
+    {
+        public EmployeeFamilyDetailsDto familydetail { get; set;} 
+    }
+
+
+    public class PfPreviousEmployeeDetails
+    {
+        public PfPreviousEmployeeDetailsDto PreviousEmployeeDetails {  get; set; }  
+    }
+
+
+    public class EmployeeMedicalDetail
+    {
+        public EmployeeMedicalDetailDto EmployeeMedicalDetails { get; set; }
+    }
+
 
     public class DashboardSummaryDto
     {

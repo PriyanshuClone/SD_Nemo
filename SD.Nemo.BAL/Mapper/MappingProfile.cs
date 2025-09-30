@@ -100,7 +100,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBasicDetail, EmployeeCommonDto>();
             CreateMap<EmployeePersonalDetail, EmployeeCommonDto>();
 
-
+            CreateMap<InitialSetupStatus, InitialSetupStatusDto>().ReverseMap();
+            CreateMap<InitialSetupStep, InitialSetupStepDto>().ReverseMap();
 
             CreateMap<EmployeeUploadDto, EmployeeBasicDetail>();
             CreateMap<EmployeeUploadDto, EmployeePersonalDetail>();
@@ -217,6 +218,11 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<AttendanceRegularizationRequest, ManagerApprovelDto>();
             CreateMap<ManagerApprovelDto, AttendanceRegularizationRequest>();
+
+
+            CreateMap<EmployeeAttendanceSourceDto, EmployeeAttendanceSource>();
+            CreateMap<EmployeeAttendanceSource, EmployeeAttendanceSourceDto>();
+
 
             //Pay Head Module Mapping .............x............................x......................x.................................x.....................................x
 

@@ -410,7 +410,347 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //Employee Daily Summary
+
+        //Attendencepolicy
+
+        public async Task<AttendencePolicy> CreatePolicyAsync(AttendencePolicy policy)
+        {
+            _context.AttendencePolicies.Add(policy);
+            await _context.SaveChangesAsync();
+            return policy;
+        }
+
+        public async Task<List<AttendencePolicy>> GetAllPoliciesAsync()
+        {
+            return await _context.AttendencePolicies.ToListAsync();
+        }
+
+
+
+        public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
+        {
+            var policy = await _context.EmployeeAttendencepolicies
+                .FirstOrDefaultAsync(p => p.EmployeeId == employeeId && p.Month == month && p.Year == year);
+
+            if (policy == null)
+                throw new Exception("Attendance policy not found for the specified employee and month.");
+
+            return policy;
+        }
+
+
+
+        public async Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
+        {
+            var policy = await _context.AttendencePolicies.FirstOrDefaultAsync();
+            if (policy == null)
+                throw new Exception("Attendance policy not configured!");
+
+            var startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
+            var movements = await _context.EmployeeMovements
+                .Include(em => em.EmployeeBasicDetails)
+                .Include(em => em.Shift)
+                .Where(em => em.MovementTimeUnix >= startOfDay && em.MovementTimeUnix <= endOfDay)
+                .ToListAsync();
+
+            var allEmployees = await _context.EmployeeBasicDetails.ToListAsync();
+
+            var leaves = await _context.LeaveApplys
+                .Include(l => l.LeaveTypeMaster)
+                .Where(l => l.RequestStatus == "Approved"
+                            && l.Startdate.Date <= date.Date
+                            && l.Enddate.Date >= date.Date)
+                .ToListAsync();
+
+            var results = new List<AttendanceDtos>();
+            var policiesToSave = new List<EmployeeAttendencepolicy>();
+
+            foreach (var emp in allEmployees)
+            {
+                var empMovements = movements.Where(m => m.EmployeeId == emp.EmployeeId).ToList();
+
+                var firstIn = empMovements
+                    .Where(m => m.MovementType == "In")
+                    .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix).DateTime)
+                    .OrderBy(t => t)
+                    .FirstOrDefault();
+
+                var lastOut = empMovements
+                    .Where(m => m.MovementType == "Out")
+                    .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix).DateTime)
+                    .OrderByDescending(t => t)
+                    .FirstOrDefault();
+
+                var shift = empMovements.FirstOrDefault()?.Shift;
+
+                var dto = new AttendanceDtos
+                {
+                    EmployeeId = emp.EmployeeId,
+                    EmployeeName = emp.EmployeeFirstName,
+                    Date = date,
+                    Status = "Present",
+                    IsLateIn = false,
+                    IsEarlyOut = false,
+                    HalfDays = 0,
+                    Leaves = 0,
+                    SalaryDeductionDays = 0
+                };
+
+                var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
+                if (leave != null)
+                {
+                    dto.Status = leave.LeaveTypeMaster?.LeavetypeName ?? "Leave";
+                    results.Add(dto);
+                    continue;
+                }
+
+                if (shift != null)
+                {
+                    var shiftStart = date.Date + shift.StartTime;
+                    var shiftEnd = date.Date + shift.EndTime;
+
+                    if (firstIn != default && firstIn > shiftStart.Add(shift.StartTimeGracePeriod))
+                    {
+                        dto.IsLateIn = true;
+                        dto.Status = "Late In";
+                    }
+
+                    if (lastOut != default && lastOut < shiftEnd.Subtract(shift.EndTimeGracePeriod))
+                    {
+                        dto.IsEarlyOut = true;
+                        dto.Status = dto.Status == "Late In" ? "Late & Early Out" : "Early Out";
+                    }
+                }
+
+                if (empMovements.Count == 0 && leave == null)
+                {
+                    dto.Status = "Uninformed Leave";
+                    dto.SalaryDeductionDays = policy.UninformedLeaveDeduction;
+                }
+
+                results.Add(dto);
+            }
+
+            var existingPolicies = await _context.EmployeeAttendencepolicies
+                .Where(p => p.Month == date.Month && p.Year == date.Year)
+                .ToListAsync();
+
+            foreach (var empGroup in results.GroupBy(r => r.EmployeeId))
+            {
+                var empList = empGroup.ToList();
+                int lateCount = empList.Count(r => r.IsLateIn);
+                int earlyCount = empList.Count(r => r.IsEarlyOut);
+
+                int halfDaysFromLate = lateCount / policy.LateInToHalfDay;
+                int halfDaysFromEarly = earlyCount / policy.EarlyOutToHalfDay;
+                int totalHalfDays = halfDaysFromLate + halfDaysFromEarly;
+                int leavesFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
+
+                foreach (var r in empList)
+                {
+                    r.HalfDays = totalHalfDays;
+                    r.Leaves = leavesFromHalfDays;
+
+                    bool alreadyExists = existingPolicies.Any(p => p.EmployeeId == r.EmployeeId);
+                    if (!alreadyExists)
+                    {
+                        var empPolicy = new EmployeeAttendencepolicy
+                        {
+                            EmployeeId = r.EmployeeId,
+                            Month = date.Month,
+                            Year = date.Year,
+                            LateIn = r.IsLateIn ? 1 : 0,
+                            EarlyOut = r.IsEarlyOut ? 1 : 0
+                        };
+                        policiesToSave.Add(empPolicy);
+                    }
+                }
+            }
+
+            if (policiesToSave.Any())
+            {
+                await _context.EmployeeAttendencepolicies.AddRangeAsync(policiesToSave);
+                await _context.SaveChangesAsync();
+            }
+
+            return results;
+        }
+
+        public async Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year)
+        {
+            var policy = await _context.AttendencePolicies.FirstOrDefaultAsync();
+            if (policy == null)
+                throw new Exception("Attendance policy not configured!");
+
+            var employee = await _context.EmployeeBasicDetails
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+            if (employee == null)
+                throw new Exception("Employee not found.");
+
+            var existingPolicies = await _context.EmployeeAttendencepolicies
+                .Where(p => p.EmployeeId == employeeId && p.Month == month && p.Year == year)
+                .ToListAsync();
+
+            var results = new List<AttendanceDtos>();
+            var policiesToSave = new List<EmployeeAttendencepolicy>();
+
+            int totalLateCount = 0;
+            int totalEarlyCount = 0;
+
+            int daysInMonth = DateTime.DaysInMonth(year, month);
+            for (int day = 1; day <= daysInMonth; day++)
+            {
+                var date = new DateTime(year, month, day);
+
+                var startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+                var endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
+                var empMovements = await _context.EmployeeMovements
+                    .Include(em => em.Shift)
+                    .Where(m => m.EmployeeId == employeeId &&
+                                m.MovementTimeUnix >= startOfDay &&
+                                m.MovementTimeUnix <= endOfDay)
+                    .ToListAsync();
+
+
+
+
+                var leave = await _context.LeaveApplys
+                    .Include(l => l.LeaveTypeMaster)
+                    .Where(l => l.EmployeeId == employeeId &&
+                                l.RequestStatus == "Approved" &&
+                                l.Startdate.Date <= date.Date &&
+                                l.Enddate.Date >= date.Date)
+                    .FirstOrDefaultAsync();
+
+                var firstIn = empMovements
+               .Where(m => m.MovementType == "In")
+                 .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix)
+                                .ToOffset(TimeSpan.FromHours(5.5))
+                                .DateTime)
+                 .OrderBy(t => t)
+                .FirstOrDefault();
+
+
+                var lastOut = empMovements
+                 .Where(m => m.MovementType == "Out")
+                .Select(m => DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix)
+                                .ToOffset(TimeSpan.FromHours(5.5))
+                                .DateTime)
+                  .OrderByDescending(t => t)
+                 .FirstOrDefault();
+
+
+
+                var shift = empMovements.FirstOrDefault()?.Shift;
+
+                var dto = new AttendanceDtos
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeeName = employee.EmployeeFirstName,
+                    Date = date,
+                    Status = "Present",
+                    IsLateIn = false,
+                    IsEarlyOut = false,
+                    HalfDays = 0,
+                    Leaves = 0,
+                    SalaryDeductionDays = 0
+                };
+
+                if (leave != null)
+                {
+                    dto.Status = leave.LeaveTypeMaster?.LeavetypeName ?? "Leave";
+                    results.Add(dto);
+                    continue;
+                }
+
+                if (shift != null)
+                {
+                    var shiftStart = date.Date + shift.StartTime;
+                    var shiftEnd = date.Date + shift.EndTime;
+
+                    if (firstIn != default && firstIn > shiftStart.Add(shift.StartTimeGracePeriod))
+                    {
+                        dto.IsLateIn = true;
+                        totalLateCount++;
+                        dto.Status = "Late In";
+                    }
+
+                    if (lastOut != default && lastOut < shiftEnd.Subtract(shift.EndTimeGracePeriod))
+                    {
+                        dto.IsEarlyOut = true;
+                        totalEarlyCount++;
+                        dto.Status = dto.Status == "Late In" ? "Late & Early Out" : "Early Out";
+                    }
+                }
+
+                if (empMovements.Count == 0 && leave == null)
+                {
+                    dto.Status = "Uninformed Leave";
+                    dto.SalaryDeductionDays = policy.UninformedLeaveDeduction;
+                }
+
+                results.Add(dto);
+            }
+
+            int halfDaysFromLate = totalLateCount / policy.LateInToHalfDay;
+            int halfDaysFromEarly = totalEarlyCount / policy.EarlyOutToHalfDay;
+            int totalHalfDays = halfDaysFromLate + halfDaysFromEarly;
+            int totalLeavesFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
+            foreach (var r in results)
+            {
+                r.HalfDays = totalHalfDays;
+                r.Leaves = totalLeavesFromHalfDays;
+            }
+
+            int totalSalaryDeductionFromUninformedLeave = results
+        .Where(r => r.Status == "Uninformed Leave")
+        .Sum(r => r.SalaryDeductionDays);
+
+            int totalSalaryDeductionFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
+
+            int totalSalaryDeduction = totalSalaryDeductionFromUninformedLeave + totalSalaryDeductionFromHalfDays;
+
+            var existingPolicy = existingPolicies.FirstOrDefault();
+            if (existingPolicy != null)
+            {
+                existingPolicy.LateIn = totalLateCount;
+                existingPolicy.EarlyOut = totalEarlyCount;
+                existingPolicy.HalfDays = totalHalfDays;
+                existingPolicy.Leaves = totalLeavesFromHalfDays;
+                existingPolicy.SalaryDeductionDays = totalSalaryDeduction;
+
+                _context.EmployeeAttendencepolicies.Update(existingPolicy);
+            }
+            else
+            {
+                var empPolicy = new EmployeeAttendencepolicy
+                {
+                    EmployeeId = employee.EmployeeId,
+                    Month = month,
+                    Year = year,
+                    LateIn = totalLateCount,
+                    EarlyOut = totalEarlyCount,
+                    HalfDays = totalHalfDays,
+                    Leaves = totalLeavesFromHalfDays,
+                     SalaryDeductionDays = totalSalaryDeduction
+                };
+                policiesToSave.Add(empPolicy);
+            }
+
+            if (policiesToSave.Any())
+            {
+                await _context.EmployeeAttendencepolicies.AddRangeAsync(policiesToSave);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return results;
+        }
+
         public async Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null)
         {
             var Employee = await _context.EmployeeMovements
@@ -1177,7 +1517,6 @@ namespace SD.Nemo.DAL.Repositories
             var fromDate = new DateTime(yearInt, monthInt, 1);
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
-            // --- Sum of OT for that employee in the month ---
             var totalWeeklyOvertime = await _context.OvertimeDailyDetails
                .Where(o => o.EmployeeID == employeeId
               && o.OverTimeDate >= fromDate
@@ -1186,7 +1525,6 @@ namespace SD.Nemo.DAL.Repositories
               && o.OverTimeType == "Weekday")
               .SumAsync(o => (decimal?)o.CalculatedOT) ?? 0;
 
-            // Fetch total weekly-off OT
             var totalWeeklyOffOvertime = await _context.OvertimeDailyDetails
                 .Where(o => o.EmployeeID == employeeId
                          && o.OverTimeDate >= fromDate
@@ -1568,6 +1906,212 @@ namespace SD.Nemo.DAL.Repositories
 
             return true;
         }
+        public async Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy)
+        {
+            if (personalDetailDto == null)
+                throw new ArgumentNullException(nameof(personalDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"PersonalDetail\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.PersonalDetail = personalDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy)
+        {
+            if (contactDetailDto == null)
+                throw new ArgumentNullException(nameof(contactDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"contactDetails\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.contactDetails = contactDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+        public async Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId,  AddressDetailRequestsDto addressDetailDto, string modifiedBy)
+        {
+            if (addressDetailDto == null)
+                throw new ArgumentNullException(nameof(addressDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"addressDetailRequests\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                                   existingBatch.SubmittedDataJson, options
+                               ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.addressDetailRequests = new List<AddressDetailRequestsDto> { addressDetailDto };
+
+     
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+       public async Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy)
+
+        {
+            if (familyDetailDto == null)
+                throw new ArgumentNullException(nameof(familyDetailDto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"employeeFamilyDetailsDto\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return "No existing batch found for the given employee.";
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            if (existingData.employeeFamilyDetailsDto == null)
+                existingData.employeeFamilyDetailsDto = new List<EmployeeFamilyDetailsDto>();
+
+            existingData.employeeFamilyDetailsDto = familyDetailDto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return "Family detail updated successfully.";
+        }
+
+
+
+        public async Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
+        {
+            if (contactfamilydto == null)
+                throw new ArgumentNullException(nameof(contactfamilydto));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"contactfamilydto\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return "No existing batch found for the given employee.";
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto(); 
+
+            existingData.contactfamilydto = contactfamilydto;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return "Family detail updated successfully.";
+        }
+
+
+
+       public async Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
+        {
+            if (IdentificationProofs == null)
+                throw new ArgumentNullException(nameof(IdentificationProofs));
+
+            var existingBatch = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId &&
+                            t.SubmittedDataJson.Contains("\"IdentificationProofs\":"))
+                .OrderByDescending(t => t.SubmittedDate)
+                .FirstOrDefaultAsync();
+
+            if (existingBatch == null)
+                return "No existing batch found for the given employee.";
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var existingData = JsonSerializer.Deserialize<EmployeeCombinedDetailDto>(
+                existingBatch.SubmittedDataJson, options
+            ) ?? new EmployeeCombinedDetailDto();
+
+            existingData.IdentificationProofs = IdentificationProofs;
+
+            existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
+            existingBatch.Status = "Pending";
+            existingBatch.SubmittedBy = modifiedBy;
+            existingBatch.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(existingBatch);
+            await _context.SaveChangesAsync();
+
+            return "Family detail updated successfully.";
+        }
+
+
+
+
+
 
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {
@@ -1645,6 +2189,8 @@ namespace SD.Nemo.DAL.Repositories
                    || detail.CompanyBranchId != Guid.Empty;
         }
 
+
+
         public async Task<List<EmployeeCombinedDetailDto>> GetEmployeeTempDetailsByIdAsync(Guid employeeId)
         {
             var employeeDetails = new List<EmployeeCombinedDetailDto>();
@@ -1706,6 +2252,52 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
+
+        public async Task<bool> UpdateEducationDetailTempByEmployeeIdAsync( Guid employeeId,EmployeeEducationDetailsDto educationDetailDto,string submittedBy)
+        {
+            if (educationDetailDto == null)
+                throw new ArgumentNullException(nameof(educationDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Educationdetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false; 
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<combine>(temp.SubmittedDataJson, options)
+                              ?? new combine();
+
+            existingData.Educationdetail = new EmployeeEducationDetailsDto
+            {
+                EmployeeEducationDetailsId = educationDetailDto.EmployeeEducationDetailsId,
+                EmployeeId = educationDetailDto.EmployeeId ?? Guid.Empty,
+                EmployeeQualification = educationDetailDto.EmployeeQualification,
+                EmployeeYearOfPassing = educationDetailDto.EmployeeYearOfPassing,
+                EmployeeBoardOrUniversity = educationDetailDto.EmployeeBoardOrUniversity,
+                EmployeePercentageSecured = educationDetailDto.EmployeePercentageSecured,
+                EmployeeCgpasecured = educationDetailDto.EmployeeCgpasecured,
+                EmployeeCertificateImage = educationDetailDto.EmployeeCertificateImage,
+                EmployeeMarksheetImage = educationDetailDto.EmployeeMarksheetImage,
+                Status = educationDetailDto.Status
+            };
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+
         public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeEducationDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -1779,7 +2371,8 @@ namespace SD.Nemo.DAL.Repositories
                    || !string.IsNullOrEmpty(detail.EmployeeMarksheetImage);
         }
 
-        //savebank
+
+       // savebank
         public async Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
@@ -1800,6 +2393,57 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
+
+
+        public async Task<bool> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto, string submittedBy)
+        {
+            if (bankDetailDto == null)
+                throw new ArgumentNullException(nameof(bankDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Bankdetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<combinebank>(temp.SubmittedDataJson, options)
+                              ?? new combinebank();
+
+            existingData.Bankdetail = new EmployeeBankDetaelDto
+            {
+                Id = bankDetailDto.Id,
+                BankMasterId = bankDetailDto.BankMasterId,
+                EmployeeId = bankDetailDto.EmployeeId,
+                AccountNumber = bankDetailDto.AccountNumber,
+                Ifsccode = bankDetailDto.Ifsccode,
+                MicrCode = bankDetailDto.MicrCode,
+                AccountHolderName = bankDetailDto.AccountHolderName,
+                BranchName = bankDetailDto.BranchName,
+                BranchAddress = bankDetailDto.BranchAddress,
+                Bank = bankDetailDto.Bank,
+                AccountType = bankDetailDto.AccountType,
+                IBANNumber = bankDetailDto.IBANNumber,
+                Status = bankDetailDto.Status,
+                PaymentType = bankDetailDto.PaymentType,
+                CancelledCheque = bankDetailDto.CancelledCheque
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -1895,6 +2539,49 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+
+        public async Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string submittedBy)
+        {
+            if (statutoriesDetailDto == null)
+                throw new ArgumentNullException(nameof(statutoriesDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Statutorydetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<Statuatoriesdto>(temp.SubmittedDataJson, options)
+                              ?? new Statuatoriesdto();
+
+            existingData.Statutorydetail = new EmployeeStatutoriesIdentityNoDto
+            {
+                Id = statutoriesDetailDto.Id,
+                EmployeeId = statutoriesDetailDto.EmployeeId,
+                EmployeePanno = statutoriesDetailDto.EmployeePanno,
+                TDSRegime = statutoriesDetailDto.TDSRegime,
+                EmployeePfno = statutoriesDetailDto.EmployeePfno,
+                EmployeeUanno = statutoriesDetailDto.EmployeeUanno,
+                EmployeeEsino = statutoriesDetailDto.EmployeeEsino,
+                Status = statutoriesDetailDto.Status
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -1987,6 +2674,46 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+        public async Task<bool> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, EmployeeFamilyDetailsDto familyDetailDto, string submittedBy)
+        {
+            if (familyDetailDto == null)
+                throw new ArgumentNullException(nameof(familyDetailDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"familydetail\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<Familydto>(temp.SubmittedDataJson, options)
+                              ?? new Familydto();
+
+            existingData.familydetail = new EmployeeFamilyDetailsDto
+            {
+                EmployeeFamilyId = familyDetailDto.EmployeeFamilyId,
+                MemberName = familyDetailDto.MemberName,
+                MemberRelation = familyDetailDto.MemberRelation,
+                MemberDob = familyDetailDto.MemberDob,
+                EmployeeId = familyDetailDto.EmployeeId,
+                Status = familyDetailDto.Status
+            };
+
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -2174,6 +2901,48 @@ namespace SD.Nemo.DAL.Repositories
             return temp.TempBatchId;
         }
 
+
+        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        {
+            if (previousDto == null)
+                throw new ArgumentNullException(nameof(previousDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"PreviousEmployeeDetails\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<PfPreviousEmployeeDetails>(temp.SubmittedDataJson, options)
+                              ?? new PfPreviousEmployeeDetails();
+
+            existingData.PreviousEmployeeDetails = new PfPreviousEmployeeDetailsDto
+            {
+                PfPreviousEmployeeDetailId = previousDto.PfPreviousEmployeeDetailId,
+                EmployeeId = previousDto.EmployeeId,
+                CompanyName = previousDto.CompanyName,
+                UANnumber = previousDto.UANnumber,
+                DateOfJoining = previousDto.DateOfJoining,
+                DateOfExit = previousDto.DateOfExit,
+                IsEPFapplicable = previousDto.IsEPFapplicable,
+                TotalWorkingExperience = previousDto.TotalWorkingExperience,
+                Status = previousDto.Status
+            };
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -2246,8 +3015,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
         /// medical
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
@@ -2269,6 +3036,50 @@ namespace SD.Nemo.DAL.Repositories
 
             return temp.TempBatchId;
         }
+
+        public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string submittedBy)
+        {
+            if (medicaldto == null)
+                throw new ArgumentNullException(nameof(medicaldto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"EmployeeMedicalDetails\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<EmployeeMedicalDetail>(temp.SubmittedDataJson, options)
+                              ?? new EmployeeMedicalDetail();
+
+            existingData.EmployeeMedicalDetails = new EmployeeMedicalDetailDto
+            {
+                MedicalId = medicaldto.MedicalId,
+                EmployeeId = medicaldto.EmployeeId,
+                IsMedicallyFit = medicaldto.IsMedicallyFit,
+                PhysicalDisabilities = medicaldto.PhysicalDisabilities,
+                KnownAllergies = medicaldto.KnownAllergies,
+                CurrentMedications = medicaldto.CurrentMedications,
+                MedicalInsuranceProvider = medicaldto.MedicalInsuranceProvider,
+                PolicyNumber = medicaldto.PolicyNumber,
+                MedicalFitnessCertificate = medicaldto.MedicalFitnessCertificate,
+                InsuranceCard = medicaldto.InsuranceCard
+            };
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
@@ -2368,6 +3179,50 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
 
             return temp.TempBatchId;
+        }
+
+        public async Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string submittedBy)
+        {
+            if (declarationDto == null)
+                throw new ArgumentNullException(nameof(declarationDto));
+
+            var temp = await _context.EmployeeTempBatches
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"EmployeAggrementDetails\""))
+                .FirstOrDefaultAsync();
+
+            if (temp == null)
+                return false;
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var existingData = JsonSerializer.Deserialize<DeclarationAndAgreement>(temp.SubmittedDataJson, options)
+                              ?? new DeclarationAndAgreement();
+
+            existingData.EmployeAggrementDetails = new DeclarationAndAgreementDto
+            {
+                AggrementId = declarationDto.AggrementId,
+                EmployeeId = declarationDto.EmployeeId,
+                AcceptTermsAndConditions = declarationDto.AcceptTermsAndConditions,
+                ConsentBackgroundVerification = declarationDto.ConsentBackgroundVerification,
+                MaintainConfidentiality = declarationDto.MaintainConfidentiality,
+                AbideByCompanyCodeOfConduct = declarationDto.AbideByCompanyCodeOfConduct,
+                AuthorizeSalaryDisclosure = declarationDto.AuthorizeSalaryDisclosure,
+                SignedOfferLetter = declarationDto.SignedOfferLetter,
+                SignedNdaOrConfidentialityAgreement = declarationDto.SignedNdaOrConfidentialityAgreement,
+                BackgroundVerificationForm = declarationDto.BackgroundVerificationForm
+            };
+
+
+
+            temp.SubmittedDataJson = JsonSerializer.Serialize(existingData, options);
+            temp.Status = "Pending";
+            temp.SubmittedBy = submittedBy;
+            temp.SubmittedDate = DateTime.Now;
+
+            _context.EmployeeTempBatches.Update(temp);
+            await _context.SaveChangesAsync();
+
+            return true;
         }
 
         public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
@@ -4250,8 +5105,7 @@ namespace SD.Nemo.DAL.Repositories
             return employeeList;
         }
 
-
-
+       
 
         public class EmployeeFormStatuses
         {
