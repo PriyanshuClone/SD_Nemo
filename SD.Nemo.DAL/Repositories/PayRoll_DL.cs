@@ -228,13 +228,18 @@ namespace SD.Nemo.DAL.Repositories
                      t.PayHeadTemplateMappings.Any(m =>
                 m.PayHead.PayHeadGroup.PayHeadGroupMappings.Any(g =>
                     g.CompanyBranchId == companyBranchId)))
+
                 .Select(t => new PayHeadTemplate
                 {
+
                     PayHeadTemplateId = t.PayHeadTemplateId,
                     SerialNumber = t.SerialNumber,
                     PayHeadTemplateName = t.PayHeadTemplateName,
                     PayHeadTemplateDescription = t.PayHeadTemplateDescription,
                     Status = t.Status,
+
+            
+
                     PayHeadTemplateMappings = t.PayHeadTemplateMappings.Select(pmt => new PayHeadTemplateMapping
                     {
                         PayHeadTemplateMappingId = pmt.PayHeadTemplateMappingId,
@@ -359,22 +364,7 @@ namespace SD.Nemo.DAL.Repositories
                 })
                 .ToListAsync();
 
-            // **Grouping Logic**
-            //var groupedResult = result
-            //    .SelectMany(t => t.PayHeadTemplateMappings)
-            //    .GroupBy(pmt => new
-            //    {
-            //        pmt.PayHead.PayHeadGroup.PayHeadGroupName,
-            //        pmt.PayHead.SerialNumber,
-            //        pmt.PayHead.PayHeadName
-            //    })
-            //    .Select(g => new PayHeadTemplate
-            //    {
-            //        PayHeadTemplateId = g.First().PayHeadTemplateId,
-            //        //PayHeadTemplateName = g.First().PayHeadTemplate.PayHeadTemplateName,
-            //        PayHeadTemplateMappings = g.ToList()
-            //    })
-            //    .ToList();
+   
 
 
             var groupedResult = result
