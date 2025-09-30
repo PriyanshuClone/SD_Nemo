@@ -326,10 +326,6 @@ namespace SD.Nemo.BAL.Service
             string? branchName = null;
             Guid? branchId = null;
             Guid? employeeId = null;
-            string? employeePhoto = null;
-            string? employeeCode = null;
-            string? departmentName = null;
-            string? designationName = null;
 
             if (employeeBasicData != null)
             {
@@ -337,12 +333,6 @@ namespace SD.Nemo.BAL.Service
                 companyId = employeeBasicData.Company?.CompanyId;
                 branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
                 branchId = employeeBasicData.CompanyBranch?.Id;
-                employeeId = employeeBasicData.EmployeeId;
-                employeePhoto = employeeBasicData.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto;
-                employeeCode = employeeBasicData.EmployeeCode;
-                departmentName = employeeBasicData.Department?.DepartmentName;
-                designationName = employeeBasicData.Designation?.DesignationName;
-
                 // Try getting employeeId from TempBatch if missing/empty
                 if (employeeId == null || employeeId == Guid.Empty)
                 {
@@ -362,11 +352,6 @@ namespace SD.Nemo.BAL.Service
                 var companyBranchData = await _accountService_DL.getCompanyBranchData(companyId);
                 branchId = companyBranchData?.Id;
                 branchName = companyBranchData?.CompanyBranchName;
-                employeeId = employeeBasicData?.EmployeeId;
-                employeeCode = employeeBasicData?.EmployeeCode;
-                departmentName = employeeBasicData?.Department?.DepartmentName;
-                designationName = employeeBasicData?.Designation?.DesignationName;
-                var Id = employee.Id;
                 var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
                 if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
                 {
@@ -391,18 +376,19 @@ namespace SD.Nemo.BAL.Service
             var responseDto = new EmployeeLoginResponseDto
             {
                 Email = employee.Email,
+                Id = employee.Id,
                 TenantSchema = tenantSchema,
                 FirstName = employee.FirstName,
                 LastName = employee.LastName,
-                EmployeId = employeeId,
-                EmployeePhoto = employeePhoto,
+                EmployeId = employeeBasicData?.EmployeeId,
+                EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
                 CompanyName = companyName,
                 CompanyId = companyId,
                 BranchName = branchName,
                 BranchID = branchId,
-                EmployeeCode = employeeCode,
-                DepartmentName = departmentName,
-                DesignationName = designationName,
+                EmployeeCode = employeeBasicData?.EmployeeCode,
+                DepartmentName = employeeBasicData?.Department?.DepartmentName,
+                DesignationName = employeeBasicData?.Designation?.DesignationName,
                 employeeRoleLoginDtos = employeeRoleLoginDtoList
             };
 
@@ -714,6 +700,7 @@ namespace SD.Nemo.BAL.Service
 
                     string verificationLink =
                         $"https://fovestta.com/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
+
 
                     string loginLink = "https://www.fovestta.com/dist";
 
