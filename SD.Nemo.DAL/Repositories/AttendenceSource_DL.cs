@@ -5057,7 +5057,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
         public async Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
         {
             var empBatches = await _context.EmployeeTempBatches.ToListAsync();
@@ -5105,7 +5104,72 @@ namespace SD.Nemo.DAL.Repositories
             return employeeList;
         }
 
-       
+
+
+        public async Task<BranchLeaveEncashmentSetting> AddAsync(BranchLeaveEncashmentSetting entity)
+        {
+            entity.BranchLeaveId = Guid.NewGuid();
+            await _context.BranchLeaveEncashmentSettings.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+
+        public async Task<BranchLeaveEncashmentSetting> UpdateAsync(BranchLeaveEncashmentSetting entity)
+        {
+            var existing = await _context.BranchLeaveEncashmentSettings
+                                        .FirstOrDefaultAsync(x => x.BranchLeaveId == entity.BranchLeaveId);
+            if (existing == null)
+                throw new Exception("Record not found or already deleted.");
+
+            // Map fields
+            existing.CompanyBranchId = entity.CompanyBranchId;
+            existing.MaxEncashmentDays = entity.MaxEncashmentDays;
+            existing.MinLeaveBalance = entity.MinLeaveBalance;
+            existing.TaxExemptionLimit = entity.TaxExemptionLimit;
+            existing.TDSRate = entity.TDSRate;
+            existing.Remark = entity.Remark;
+            existing.Status = entity.Status;
+
+            await _context.SaveChangesAsync();
+            return existing;
+        }
+
+
+
+
+
+    public async Task DeleteAsync(Guid BranchLeaveId)
+        {
+            var entity = await _context.BranchLeaveEncashmentSettings.FindAsync(BranchLeaveId);
+            if (entity != null)
+            {
+                _context.BranchLeaveEncashmentSettings.Remove(entity);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+
+
+        public async Task<List<BranchLeaveEncashmentSetting>> GetAllAsync()
+        {
+            var data = await _context.BranchLeaveEncashmentSettings
+                        .Include(b => b.CompanyBranch)
+                        .ToListAsync();
+            return data;
+        }
+
+
+
+        public async Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId)
+        {
+            var data = await _context.BranchLeaveEncashmentSettings
+                        .Include(b => b.CompanyBranch)
+                        .FirstOrDefaultAsync(x => x.BranchLeaveId == BranchLeaveId);
+            return data;
+        }
+
+
 
         public class EmployeeFormStatuses
         {

@@ -3755,6 +3755,42 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("BranchAddressDetails", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BranchLeaveEncashmentSetting", b =>
+                {
+                    b.Property<Guid>("BranchLeaveId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BranchLeaveId");
+
+                    b.Property<Guid?>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("MaxEncashmentDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MinLeaveBalance")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("TDSRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TaxExemptionLimit")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("BranchLeaveId");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.ToTable("BranchLeaveEncashmentSettings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.BranchOvertimeSetting", b =>
                 {
                     b.Property<Guid>("BranchOvertimeSettingID")
@@ -10845,6 +10881,15 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Country");
 
                     b.Navigation("State");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BranchLeaveEncashmentSetting", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId");
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BranchOvertimeSetting", b =>
