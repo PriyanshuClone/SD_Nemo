@@ -1887,6 +1887,109 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpPost("createBranchleaveEncashment")]
+        public async Task<IActionResult> createBranchleaveEncashment([FromBody] BranchLeaveEncashmentSettingsDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.AddAsync(dto);
+                return Ok(new { Success = true, Data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPut("updateBranchleaveEncashment")]
+        public async Task<IActionResult> updateBranchleaveEncashment([FromBody] BranchLeaveEncashmentSettingDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.UpdateAsync(dto);
+                return Ok(new { Success = true, Data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+
+
+
+
+
+        [AllowAnonymous]
+        [HttpGet("BranchLeaveEncashmentbyid")]
+       public async Task<IActionResult> GetById(Guid BranchLeaveId)
+        {
+            try
+            {
+                if (BranchLeaveId == Guid.Empty)
+                    return BadRequest(new { Message = "Invalid Id" });
+
+                var result = await _attendenceSource_BL.GetByIdAsync(BranchLeaveId);
+                if (result == null)
+                    return NotFound(new { Success = false, Message = "Record not found" });
+
+                return Ok(new { Success = true, Data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("BranchLeaveEncashmentlist")]
+        public async Task<IActionResult> GetAll()
+        {
+            try
+            {
+                var list = await _attendenceSource_BL.GetAllAsync();
+                return Ok(new { Success = true, Data = list });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+
+
+
+
+        [AllowAnonymous]
+        [HttpDelete("DeleteLeaveEncashment")]
+        public async Task<IActionResult> DeleteLeaveEncashment(Guid BranchLeaveId)
+        {
+            try
+            {
+                if (BranchLeaveId == Guid.Empty)
+                    return BadRequest(new { Message = "Invalid Id" });
+    
+                await _attendenceSource_BL.DeleteAsync(BranchLeaveId);
+                return Ok(new { Success = true, Message = "Deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Success = false, Message = ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
 
         public class HRReviewRequest
         {
