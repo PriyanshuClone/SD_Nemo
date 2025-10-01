@@ -1,3 +1,11 @@
+name: deploy to stagVm
+
+on:
+  push:
+    branches:
+      - stagVm
+  workflow_dispatch:
+
 jobs:
   build-windows:
     runs-on: windows-latest
