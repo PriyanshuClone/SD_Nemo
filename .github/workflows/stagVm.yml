@@ -26,18 +26,9 @@ jobs:
       - name: 📦 Publish SD.Nemo.WebAPI
         run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
 
-      - name: 📤 Upload Build to Azure VM User Directory
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DEPLOY_SERVER }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          password: ${{ secrets.DEPLOY_PASSWORD }}
-          port: 22
-          source: "SD.Nemo.WebAPI/bin/Release/netX/publish/*" # Replace 'netX' with your project's .NET version
-          target: "sdapi-temp"
-          strip_components: 1
-          rm: false
-          debug: true
+      - name: 📤 Upload Build to Azure VM User Directory (Windows SCP)
+        run: |
+          scp -o StrictHostKeyChecking=no -P 22 -r SD.Nemo.WebAPI\bin\Release\netX\publish\* ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
