@@ -24,10 +24,10 @@ jobs:
         run: nuget restore SD_Nemo.sln
 
       - name: 🔨 Build Solution
-        run: msbuild SD_Nemo.sln /p:Configuration=Release
+        run: msbuild SD_Nemo.sln /p:Configuration=Staging
 
       - name: 📦 Publish SD.Nemo.WebAPI
-        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
+        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Staging /p:DeployOnBuild=true
 
       - name: 📁 Set publish path output
         id: set-publish-path
