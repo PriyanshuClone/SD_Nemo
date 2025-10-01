@@ -7,8 +7,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  build-windows:
     runs-on: windows-latest
+    outputs:
+      publish-folder: ${{ steps.get-publish-folder.outputs.publish-folder }}
 
     steps:
       - name: ✅ Checkout Code
@@ -26,24 +28,30 @@ jobs:
       - name: 📦 Publish SD.Nemo.WebAPI
         run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
 
-      - name: 🗜️ Create tar archive of published files
-        run: tar -cf publish.tar -C SD.Nemo.WebAPI\bin\Release\net6.0\publish .
+      - name: 📁 Get publish folder path
+        id: get-publish-folder
+        run: echo "::set-output name=publish-folder::SD.Nemo.WebAPI/bin/Release/net6.0/publish"
 
-      - name: 📤 Upload tar archive to Azure VM
-        run: |
-          scp -o StrictHostKeyChecking=no -P 22 publish.tar ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
+  deploy-on-ubuntu:
+    needs: build-windows
+    runs-on: ubuntu-latest
 
-      - name: 🧠 Extract tar archive on remote VM and clean up
-        uses: appleboy/ssh-action@v1.0.0
+    steps:
+      - name: ✅ Checkout Code
+        uses: actions/checkout@v3
+
+      - name: 📤 Upload Build to Azure VM User Directory
+        uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          script: |
-            cd sdapi-temp
-            tar -xf publish.tar
-            rm publish.tar
+          source: ${{ needs.build-windows.outputs.publish-folder }} + "/*"
+          target: "sdapi-temp"
+          strip_components: 1
+          rm: false
+          debug: true
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
