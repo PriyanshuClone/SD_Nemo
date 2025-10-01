@@ -116,6 +116,16 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IArrear_DL, Arrear_DL>();
             services.AddScoped<IShift_DL, Shift_DL>();
             services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+
+            //code For  SandBox Integration - By Priyanshu - Date : 25/9/2025 -- start 
+           
+            services.AddScoped<ITaxSandBox_BL, TaxSandBox_BL>();
+            services.AddScoped<ITaxSandBox_DL, TaxSandBox_DL>(); // your DL repo
+            services.AddScoped<IExternalApiConfigRepository_DL, ExternalApiConfigRepository_DL>();
+            services.AddScoped<IExternalApiConfigService_BL, ExternalApiConfigService_BL>();
+
+            //code For  SandBox Integration - By Priyanshu - Date : 25/9/2025 -- End 
+
             return services;
         }
     }

@@ -5092,6 +5092,58 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeTempBatches", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ExternalApiConfig", b =>
+                {
+                    b.Property<Guid>("ExternalApiConfigID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ExternalApiConfigID");
+
+                    b.Property<string>("ApiKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ApiSecret")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ApiVersion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BaseUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsSandbox")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ExternalApiConfigID");
+
+                    b.ToTable("ExternalApiConfigs", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Gratuity", b =>
                 {
                     b.Property<Guid>("GratuityId")
@@ -9098,6 +9150,84 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("SalaryLoanRecoveries", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.SandBoxAPIRequest", b =>
+                {
+                    b.Property<Guid>("SandBoxAPIRequestID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SandBoxAPIRequestID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SandBoxAPIRequestID");
+
+                    b.ToTable("SandBoxAPIRequests", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.SandBoxAPIResponse", b =>
+                {
+                    b.Property<Guid>("SandBoxAPIResponseID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SandBoxAPIResponseID");
+
+                    b.Property<int>("Code")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SandBoxAPIRequestID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Timestamp")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Transaction_ID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("SandBoxAPIResponseID");
+
+                    b.HasIndex("SandBoxAPIRequestID");
+
+                    b.ToTable("SandBoxAPIResponses", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
                 {
                     b.Property<Guid>("ShiftID")
@@ -9434,6 +9564,50 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeId");
 
                     b.ToTable("LeaveTypeMasters", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TenantTDSSubscription", b =>
+                {
+                    b.Property<Guid>("TenantTDSSubscriptionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TenantTDSSubscriptionID");
+
+                    b.Property<int>("APIHitCount")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("BranchID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SchemaName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("TenantTDSSubscriptionID");
+
+                    b.HasIndex("BranchID");
+
+                    b.ToTable("TenantTDSSubscriptions", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
@@ -11436,6 +11610,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Salary");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.SandBoxAPIResponse", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.SandBoxAPIRequest", "sandBoxAPIRequest")
+                        .WithMany()
+                        .HasForeignKey("SandBoxAPIRequestID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("sandBoxAPIRequest");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
@@ -11542,6 +11727,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyBranch");
 
                     b.Navigation("EmployeeBasicDetails");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TenantTDSSubscription", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("BranchID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
