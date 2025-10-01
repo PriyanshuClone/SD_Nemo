@@ -17,16 +17,16 @@ jobs:
       - name: ✅ Checkout Code
         uses: actions/checkout@v3
 
-      - name: 🔨 Setup .NET SDK
+      - name: ✅ Setup .NET SDK
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '8.0.x'
 
       - name: 🔧 Restore NuGet Packages
-        run: nuget restore SD_Nemo.sln
+        run: dotnet restore SD_Nemo.sln
 
       - name: 🔨 Build Solution
-        run: msbuild SD_Nemo.sln /p:Configuration=Staging
+        run: dotnet msbuild SD_Nemo.sln /p:Configuration=Staging
 
       - name: 📦 Publish SD.Nemo.WebAPI
         run: dotnet publish SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj -c Staging -o publish_output
