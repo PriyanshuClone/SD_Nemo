@@ -33,6 +33,8 @@ namespace SD.Nemo.DAL.Models
 
         public int Status { get; set; }
 
+        public bool? Encashable { get; set; }
+
         public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
 
     }
