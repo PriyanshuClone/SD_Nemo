@@ -8,41 +8,30 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
       - name: ✅ Checkout Code
         uses: actions/checkout@v3
 
-      - name: ✅ Setup .NET SDK
-        uses: actions/setup-dotnet@v3
-        with:
-          dotnet-version: '8.0.x'
+      - name: 🔨 Setup MSBuild
+        uses: microsoft/setup-msbuild@v1
 
-      - name: 🔧 Restore Dependencies
-        run: dotnet restore
+      - name: 🔧 Restore NuGet Packages
+        run: nuget restore SD_Nemo.sln
 
-      - name: 🔨 Build Project
-        run: dotnet build --configuration Release
+      - name: 🔨 Build Solution
+        run: msbuild SD_Nemo.sln /p:Configuration=Release
 
-      - name: 📦 Publish Project
-        run: dotnet publish -c Release -o SD.Nemo.WebAPI/bin/Release/net6.0/publish
+      - name: 📦 Publish SD.Nemo.WebAPI
+        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
 
       - name: 📁 List published files for debug
-        run: ls -laR SD.Nemo.WebAPI/bin/Release/net6.0/publish
+        run: dir SD.Nemo.WebAPI\bin\Release\net6.0\publish
 
-      - name: 📤 Upload Build to Azure VM User Directory
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DEPLOY_SERVER }}
-          username: ${{ secrets.DEPLOY_USERNAME }}
-          password: ${{ secrets.DEPLOY_PASSWORD }}
-          port: 22
-          source: "SD.Nemo.WebAPI/bin/Release/net6.0/publish/*"
-          target: "sdapi-temp"
-          strip_components: 1
-          rm: false
-          debug: true
+      - name: 📤 Upload Build to Azure VM User Directory (Windows SCP)
+        run: |
+          scp -o StrictHostKeyChecking=no -P 22 -r SD.Nemo.WebAPI\bin\Release\net6.0\publish\* ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
