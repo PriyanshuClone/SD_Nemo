@@ -8,25 +8,26 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
       - name: ✅ Checkout Code
         uses: actions/checkout@v3
 
-      - name: ✅ Setup .NET SDK
-        uses: actions/setup-dotnet@v3
-        with:
-          dotnet-version: '8.0.x'
+      - name: 🔧 Setup NuGet
+        uses: NuGet/setup-nuget@v1.0.2
 
-      - name: 🔧 Restore Dependencies
-        run: dotnet restore
+      - name: 🔨 Setup MSBuild
+        uses: microsoft/setup-msbuild@v1
 
-      - name: 🔨 Build Project
-        run: dotnet build --configuration Release
+      - name: 🔧 Restore NuGet Packages
+        run: nuget restore SD_Nemo.sln
 
-      - name: 📦 Publish Project
-        run: dotnet publish -c Release -o publish_output
+      - name: 🔨 Build Solution (Ensures Biometric builds)
+        run: msbuild SD_Nemo.sln /p:Configuration=Release
+
+      - name: 📦 Publish SD.Nemo.WebAPI
+        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
 
       - name: 📤 Upload Build to Azure VM User Directory
         uses: appleboy/scp-action@v0.1.7
@@ -35,7 +36,7 @@ jobs:
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          source: "publish_output/*"
+          source: "SD.Nemo.WebAPI/bin/Release/netX/publish/*" # Replace 'netX' with your project's .NET version (e.g., net6.0)
           target: "sdapi-temp"
           strip_components: 1
           rm: false
