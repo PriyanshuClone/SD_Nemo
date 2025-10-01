@@ -229,5 +229,25 @@ namespace SD.Nemo.BAL.IService
         Task<List<HRReview>> GetHRReview(string status);
 
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
+
+        Task<BranchLeaveEncashmentSettingsDto> AddAsync(BranchLeaveEncashmentSettingsDto dto);
+        Task<BranchLeaveEncashmentSettingDto> UpdateAsync(BranchLeaveEncashmentSettingDto dto);
+        Task DeleteAsync(Guid BranchLeaveId);
+        Task<List<BranchLeaveEncashmentSettingDto>> GetAllAsync();
+
+        Task<BranchLeaveEncashmentSettingDto> GetByIdAsync(Guid BranchLeaveId);
+        Task<AddLeaveYearDto> AddLeaveYearAsync(AddLeaveYearDto dto);
+        Task<LeaveYearDto> UpdateleaveyearAsync(LeaveYearDto dto);
+        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
+
+        Task<LeaveYearDto?> GetleaveyearByIdAsync(Guid leaveYearId);
+        Task<List<LeaveYearDto>> GetLeaveYearAllAsync();
+        Task<EmployeeLeaveEncashmentDto> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto);
+
+        Task<EmployeeLeaveEncashmentDto> UpdateleaveencashmentAsync(EmployeeLeaveEncashmentDto dto);
+
+        Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
+        Task<EmployeeLeaveEncashmentDto?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
+        Task<List<EmployeeLeaveEncashmentDto>> GetleaveencashmentAllAsync();
     }
 }
