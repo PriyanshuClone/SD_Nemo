@@ -31,7 +31,7 @@ jobs:
 
       - name: 📤 Upload Build to Azure VM User Directory (Windows SCP)
         run: |
-          scp -o StrictHostKeyChecking=no -P 22 -r SD.Nemo.WebAPI\bin\Release\net6.0\publish\* ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
+          scp -o StrictHostKeyChecking=no -P 22 -r SD.Nemo.WebAPI\bin\Release\net6.0\* ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
