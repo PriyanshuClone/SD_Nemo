@@ -1,1 +1,74 @@
-.
+name: deploy to stagVm
+
+on:
+  push:
+    branches:
+      - stagVm
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    outputs:
+      publish-folder: ${{ steps.set-publish-path.outputs.publish-path }}
+
+    steps:
+      - name: ✅ Checkout Code
+        uses: actions/checkout@v3
+
+      - name: 🔨 Setup MSBuild
+        uses: microsoft/setup-msbuild@v1
+
+      - name: 🔧 Restore NuGet Packages
+        run: nuget restore SD_Nemo.sln
+
+      - name: 🔨 Build Solution
+        run: msbuild SD_Nemo.sln /p:Configuration=Release
+
+      - name: 📦 Publish SD.Nemo.WebAPI
+        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
+
+      - name: 📁 Set publish path output
+        id: set-publish-path
+        run: echo "::set-output name=publish-path::SD.Nemo.WebAPI/bin/Release/net6.0/publish"
+
+      - name: 📤 Upload Publish Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-files
+          path: SD.Nemo.WebAPI/bin/Release/net6.0/publish
+
+  deploy-ubuntu:
+    needs: build-windows
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ✅ Download Publish Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: publish-files
+          path: ./publish
+
+      - name: 📤 Upload Build to Azure VM User Directory
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          source: "./publish/*"
+          target: "sdapi-temp"
+          strip_components: 1
+          rm: false
+          debug: true
+
+      - name: 🧠 Run Deployment PowerShell Script on Remote VM
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          script: |
+            powershell.exe -ExecutionPolicy Bypass -File "C:\DeployScripts\DeploySdApi2.ps1"
