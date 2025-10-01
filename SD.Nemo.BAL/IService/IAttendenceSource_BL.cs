@@ -236,5 +236,18 @@ namespace SD.Nemo.BAL.IService
         Task<List<BranchLeaveEncashmentSettingDto>> GetAllAsync();
 
         Task<BranchLeaveEncashmentSettingDto> GetByIdAsync(Guid BranchLeaveId);
+        Task<AddLeaveYearDto> AddLeaveYearAsync(AddLeaveYearDto dto);
+        Task<LeaveYearDto> UpdateleaveyearAsync(LeaveYearDto dto);
+        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
+
+        Task<LeaveYearDto?> GetleaveyearByIdAsync(Guid leaveYearId);
+        Task<List<LeaveYearDto>> GetLeaveYearAllAsync();
+        Task<EmployeeLeaveEncashmentDto> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto);
+
+        Task<EmployeeLeaveEncashmentDto> UpdateleaveencashmentAsync(EmployeeLeaveEncashmentDto dto);
+
+        Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
+        Task<EmployeeLeaveEncashmentDto?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
+        Task<List<EmployeeLeaveEncashmentDto>> GetleaveencashmentAllAsync();
     }
 }

@@ -5170,6 +5170,101 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<LeaveYear> AddleaveyearAsync(LeaveYear entity)
+        {
+            await _context.LeaveYears.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+        public async Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity)
+        {
+            _context.LeaveYears.Update(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+        public async Task<bool> DeleteleaveyearAsync(Guid LeaveYearId)
+        {
+            var entity = await _context.LeaveYears.FindAsync(LeaveYearId);
+            if (entity == null) return false;
+
+            _context.LeaveYears.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+
+        public async Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId)
+        {
+            var data = await _context.LeaveYears
+                .FirstOrDefaultAsync(e => e.LeaveYearId == LeaveYearId);
+            return data;
+        }
+
+
+        public async Task<List<LeaveYear>> GetleaveenyearAllAsync()
+        {
+            var data = await _context.LeaveYears
+                .ToListAsync();
+            return data;
+        }
+
+
+
+
+
+        public async Task<EmployeeLeaveEncashment> AddleaveEncashmentAsync(EmployeeLeaveEncashment entity)
+        {
+            entity.EmployeeLeaveEncashmentId = Guid.NewGuid();
+            await _context.EmployeeLeaveEncashments.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+
+        public async Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity)
+        {
+            _context.EmployeeLeaveEncashments.Update(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+        public async Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            var entity = await _context.EmployeeLeaveEncashments.FindAsync(EmployeeLeaveEncashmentId);
+            if (entity == null) return false;
+
+            _context.EmployeeLeaveEncashments.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+         
+        public async Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            var data = await _context.EmployeeLeaveEncashments
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(e => e.LeaveYear)
+                .Include(e => e.LeaveType)
+                .FirstOrDefaultAsync(e => e.EmployeeLeaveEncashmentId == EmployeeLeaveEncashmentId);
+            return data;
+        }
+
+        public async Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync()
+        {
+            var data = await _context.EmployeeLeaveEncashments
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(e => e.LeaveYear)
+                .Include(e => e.LeaveType)
+                .ToListAsync();
+            return data;
+        }
+
+
+
+
+
 
         public class EmployeeFormStatuses
         {
