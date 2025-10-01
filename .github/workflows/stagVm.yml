@@ -1,11 +1,3 @@
-name: deploy to stagVm
-
-on:
-  push:
-    branches:
-      - stagVm
-  workflow_dispatch:
-
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -31,7 +23,7 @@ jobs:
 
       - name: 📁 Set publish path output
         id: set-publish-path
-        run: echo "::set-output name=publish-path::SD.Nemo.WebAPI/bin/Release/net6.0/publish"
+        run: echo "publish-path=SD.Nemo.WebAPI/bin/Release/net6.0/publish" >> $GITHUB_OUTPUT
 
       - name: 📤 Upload Publish Artifact
         uses: actions/upload-artifact@v4
