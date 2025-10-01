@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.BAL.DtoModels.ApiSettings;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
@@ -871,6 +872,19 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeArrearDetail, EmployeeArrearDetailResponseDto>()
                        .ForMember(dest => dest.PayHeadName,
                                   opt => opt.MapFrom(src => src.PayHead.PayHeadName));
+
+            CreateMap<ApiSetting, ExternalApiConfig>()
+           .ForMember(dest => dest.ExternalApiConfigID, opt => opt.Ignore()) // will be auto-generated
+           .ForMember(dest => dest.Name, opt => opt.Ignore())                // you’ll set it manually
+           .ForMember(dest => dest.Status, opt => opt.MapFrom(src => 1));   // default active
+
+            // Entity → DTO
+            CreateMap<ExternalApiConfig, ApiSetting>();
+            CreateMap<ExternalApiConfigDto, ExternalApiConfig>();
+
+            CreateMap<PanVerifyRequestDto, SandBoxAPIRequest>();
+           //.ForMember(dest => dest.Data, opt => opt.MapFrom(src => JsonSerializer.Serialize(src)));
+
         }
     }
 }
