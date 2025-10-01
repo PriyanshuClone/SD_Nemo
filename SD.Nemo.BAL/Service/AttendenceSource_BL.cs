@@ -1957,9 +1957,222 @@ namespace SD.Nemo.BAL.Service
             };
         }
 
+
+
+
+        public async Task<AddLeaveYearDto> AddLeaveYearAsync(AddLeaveYearDto dto)
+        {
+            var entity = new LeaveYear
+            {
+                LeaveYearId = Guid.NewGuid(),
+                LeaveYearName = dto.LeaveYearName,
+                LeaveyearStartDate = dto.LeaveyearStartDate,
+                LeaveyearEndDate = dto.LeaveyearEndDate,
+                Status = dto.Status ,
+                CompanyId = dto.CompanyId
+            };
+
+            var result = await _attendence.AddleaveyearAsync(entity);
+
+            return new AddLeaveYearDto
+            {
+                LeaveYearName = entity.LeaveYearName,
+                LeaveyearStartDate = entity.LeaveyearStartDate,
+                LeaveyearEndDate = entity.LeaveyearEndDate,
+                Status = entity.Status,
+                CompanyId = entity.CompanyId
+            };
+        }
+
+
+ 
+        public async Task<LeaveYearDto> UpdateleaveyearAsync(LeaveYearDto dto)
+        {
+            if (!dto.LeaveYearId.HasValue || dto.LeaveYearId == Guid.Empty)
+                throw new Exception("Invalid Id for update.");
+
+            var entity = new LeaveYear
+            {
+                LeaveYearId = dto.LeaveYearId.Value,
+                LeaveYearName = dto.LeaveYearName,
+                LeaveyearStartDate = dto.LeaveyearStartDate,
+                LeaveyearEndDate = dto.LeaveyearEndDate,
+                CompanyId = dto.CompanyId,
+                Status = dto.Status
+            };
+
+            var result = await _attendence.UpdateleaveyearAsync(entity);
+
+            return new LeaveYearDto
+            {
+                LeaveYearId = dto.LeaveYearId.Value,
+                LeaveYearName = dto.LeaveYearName,
+                LeaveyearStartDate = dto.LeaveyearStartDate,
+                LeaveyearEndDate = dto.LeaveyearEndDate,
+                CompanyId = dto.CompanyId,
+                Status = dto.Status
+            };
+        }
+
+        public async Task<bool> DeleteleaveyearAsync(Guid LeaveYearId)
+        {
+            return await _attendence.DeleteleaveyearAsync(LeaveYearId);
+        }
+
+        public async Task<LeaveYearDto?> GetleaveyearByIdAsync(Guid leaveYearId)
+        {
+            var result = await _attendence.GetleaveyearByIdAsync(leaveYearId);
+            if (result == null) return null;
+
+            return new LeaveYearDto
+            {
+                LeaveYearId = result.LeaveYearId,
+                LeaveYearName = result.LeaveYearName,
+                LeaveyearStartDate = result.LeaveyearStartDate,
+                LeaveyearEndDate = result.LeaveyearEndDate,
+                Status = result.Status,
+                CompanyId = result.CompanyId
+            };
+        }
+
+        public async Task<List<LeaveYearDto>> GetLeaveYearAllAsync()
+        {
+            var result = await _attendence.GetleaveenyearAllAsync();
+            return result.Select(x => new LeaveYearDto
+            {
+                LeaveYearId = x.LeaveYearId,
+                LeaveYearName = x.LeaveYearName,
+                LeaveyearStartDate = x.LeaveyearStartDate,
+                LeaveyearEndDate = x.LeaveyearEndDate,
+                Status = x.Status,
+                CompanyId = x.CompanyId
+            }).ToList();
+        }
+
+
+
+
+        public async Task<EmployeeLeaveEncashmentDto> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
+        {
+            var entity = new EmployeeLeaveEncashment
+            {
+                EmployeeId = dto.EmployeeId,
+                LeaveYearId = dto.LeaveYearId,
+                ApplicationDate = dto.ApplicationDate,
+                LeavetypeId = dto.LeavetypeId,
+                NoOfDaysToEncash = dto.NoOfDaysToEncash,
+                Reason = dto.Reason,
+                Basic = dto.Basic,
+                DA = dto.DA,
+                NetAmount = dto.NetAmount,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.AddleaveEncashmentAsync(entity);
+
+            return new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = result.EmployeeLeaveEncashmentId,
+                EmployeeId = result.EmployeeId,
+                LeaveYearId = result.LeaveYearId,
+                ApplicationDate = result.ApplicationDate,
+                LeavetypeId = result.LeavetypeId,
+                NoOfDaysToEncash = result.NoOfDaysToEncash,
+                Reason = result.Reason,
+                Basic = result.Basic,
+                DA = result.DA,
+                NetAmount = result.NetAmount,
+                Status = result.Status
+            };
+        }
+
+        public async Task<EmployeeLeaveEncashmentDto> UpdateleaveencashmentAsync(EmployeeLeaveEncashmentDto dto)
+        {
+            if (!dto.EmployeeLeaveEncashmentId.HasValue || dto.EmployeeLeaveEncashmentId == Guid.Empty)
+                throw new Exception("Invalid Id for update.");
+
+            var entity = new EmployeeLeaveEncashment
+            {
+                EmployeeLeaveEncashmentId = dto.EmployeeLeaveEncashmentId.Value,
+                EmployeeId = dto.EmployeeId,
+                LeaveYearId = dto.LeaveYearId,
+                ApplicationDate = dto.ApplicationDate,
+                LeavetypeId = dto.LeavetypeId,
+                NoOfDaysToEncash = dto.NoOfDaysToEncash,
+                Reason = dto.Reason,
+                Basic = dto.Basic,
+                DA = dto.DA,
+                NetAmount = dto.NetAmount,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.UpdateleaveencashmentAsync(entity);
+
+            return new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = result.EmployeeLeaveEncashmentId,
+                EmployeeId = result.EmployeeId,
+                LeaveYearId = result.LeaveYearId,
+                ApplicationDate = result.ApplicationDate,
+                LeavetypeId = result.LeavetypeId,
+                NoOfDaysToEncash = result.NoOfDaysToEncash,
+                Reason = result.Reason,
+                Basic = result.Basic,
+                DA = result.DA,
+                NetAmount = result.NetAmount,
+                Status = result.Status
+            };
+        }
+
+        public async Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            return await _attendence.DeleteleaveencashmentAsync(EmployeeLeaveEncashmentId);
+        }
+
+        public async Task<EmployeeLeaveEncashmentDto?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            var result = await _attendence.GetleaveencashmentByIdAsync(EmployeeLeaveEncashmentId);
+            if (result == null) return null;
+
+            return new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = result.EmployeeLeaveEncashmentId,
+                EmployeeId = result.EmployeeId,
+                LeaveYearId = result.LeaveYearId,
+                ApplicationDate = result.ApplicationDate,
+                LeavetypeId = result.LeavetypeId,
+                NoOfDaysToEncash = result.NoOfDaysToEncash,
+                Reason = result.Reason,
+                Basic = result.Basic,
+                DA = result.DA,
+                NetAmount = result.NetAmount,
+                Status = result.Status
+            };
+        }
+
+        public async Task<List<EmployeeLeaveEncashmentDto>> GetleaveencashmentAllAsync()
+        {
+            var result = await _attendence.GetleaveencashmentAllAsync();
+            return result.Select(e => new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = e.EmployeeLeaveEncashmentId,
+                EmployeeId = e.EmployeeId,
+                LeaveYearId = e.LeaveYearId,
+                ApplicationDate = e.ApplicationDate,
+                LeavetypeId = e.LeavetypeId,
+                NoOfDaysToEncash = e.NoOfDaysToEncash,
+                Reason = e.Reason,
+                Basic = e.Basic,
+                DA = e.DA,
+                NetAmount = e.NetAmount,
+                Status = e.Status
+            }).ToList();
+        }
     }
 
 }
+
+
 
 
 

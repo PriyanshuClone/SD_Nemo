@@ -1982,8 +1982,169 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpPost("AddleaveEncashmentAsync")]
+        public async Task<IActionResult> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.AddleaveEncashmentAsync(dto);
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
 
 
+
+        [HttpPut("UpdateleaveencashmentAsync")]
+        public async Task<IActionResult> UpdateleaveencashmentAsync(EmployeeLeaveEncashmentDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.UpdateleaveencashmentAsync(dto);
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+
+
+        [HttpDelete("DeleteleaveencashmentAsync")]
+        public async Task<IActionResult> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.DeleteleaveencashmentAsync(EmployeeLeaveEncashmentId);
+                if (!result) return NotFound(new { success = false, message = "Record not found" });
+                return Ok(new { success = true, message = "Deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+
+        [HttpGet("GetleaveencashmentByIdAsync")]
+        public async Task<IActionResult> GetleaveencashmentByIdAsync(Guid id)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetleaveencashmentByIdAsync(id);
+                if (result == null) return NotFound(new { success = false, message = "Record not found" });
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+
+
+        [HttpGet("GetleaveencashmentAllAsync")]
+        public async Task<IActionResult> GetleaveencashmentAllAsync()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetleaveencashmentAllAsync();
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+
+      
+
+        [AllowAnonymous]
+        [HttpPost("AddLeaveYearAsync")]
+        public async Task<IActionResult> AddLeaveYearAsync(AddLeaveYearDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.AddLeaveYearAsync(dto);
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPut("UpdateleaveyearAsync")]
+        public async Task<IActionResult> UpdateleaveyearAsync(LeaveYearDto dto)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.UpdateleaveyearAsync(dto);
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpDelete("DeleteleaveyearAsync")]
+        public async Task<IActionResult> DeleteleaveyearAsync(Guid LeaveYearId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.DeleteleaveyearAsync(LeaveYearId);
+                if (!result) return NotFound(new { success = false, message = "Record not found" });
+                return Ok(new { success = true, message = "Deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetleaveyearByIdAsync")]
+        public async Task<IActionResult> GetleaveyearByIdAsync(Guid leaveYearId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetleaveyearByIdAsync(leaveYearId);
+                if (result == null) return NotFound(new { success = false, message = "Record not found" });
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetLeaveYearAllAsync")]
+        public async Task<IActionResult> GetLeaveYearAllAsync()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetLeaveYearAllAsync();
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
 
 
 
