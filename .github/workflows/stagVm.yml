@@ -29,6 +29,9 @@ jobs:
       - name: 📦 Publish SD.Nemo.WebAPI
         run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Staging /p:DeployOnBuild=true
 
+      - name: 📁 List published files before uploading artifact
+        run: dir SD.Nemo.WebAPI\bin\Release\net6.0\publish
+
       - name: 📁 Set publish path output
         id: set-publish-path
         run: echo "publish-path=SD.Nemo.WebAPI/bin/Release/net6.0/publish" >> $GITHUB_OUTPUT
