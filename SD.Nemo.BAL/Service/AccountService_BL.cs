@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
@@ -26,11 +27,12 @@ namespace SD.Nemo.BAL.Service
         private readonly UserManager<Employee> _userManager;
         private readonly JwtOptions _jwtOptions;
         private readonly IOtpService_BL _otpService;
-
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService)
+        private readonly IConfiguration _configuration;
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration, UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService)
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
+            _configuration = configuration;
             _userManager = userManager;
             _jwtOptions = jwtOptions.Value;
             _otpService = otpService;
@@ -698,11 +700,12 @@ namespace SD.Nemo.BAL.Service
                     var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
                     var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
-                    string verificationLink =
-                        $"https://fovestta.com/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
+                    string verificationLink = _configuration["AppLinks:VerificationLink"]
+                    .Replace("{encodedSchema}", encodedSchema)
+                    .Replace("{encodedToken}", encodedToken)
+                    .Replace("{encodedEmail}", encodedEmail);
 
-
-                    string loginLink = "https://www.fovestta.com/dist";
+                    string loginLink = _configuration["AppLinks:LoginLink"];
 
                     string emailMessage =
                         $"Welcome! To complete your registration, please use the following link to set your password and sign in for the first time:\n{verificationLink}\n\n" +
@@ -770,7 +773,9 @@ namespace SD.Nemo.BAL.Service
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
 
-            var resetLink = $"http://localhost:4200/dist/#/reset?email={email}&token={Uri.EscapeDataString(token)}";
+            var resetLink = _configuration["AppLinks:ResetLink"]
+            .Replace("{email}", email)
+            .Replace("{Uri.EscapeDataString(token)}", Uri.EscapeDataString(token));
 
             await _otpService.SendPasswordResetEmailAsync(email, resetLink);
 
