@@ -2168,6 +2168,26 @@ namespace SD.Nemo.BAL.Service
                 Status = e.Status
             }).ToList();
         }
+
+
+        public async Task<List<Leavemasterdto>> GetActiveEncashableLeaveTypesAsync()
+        {
+            var result = await _attendence.GetActiveEncashableLeaveTypesAsync();
+
+            return result.Select(l => new Leavemasterdto
+            {
+                LeavetypeId = l.LeavetypeId,
+                EmployeeId = l.EmployeeId,
+                LeavetypeName = l.LeavetypeName,
+                BranchId = l.CompanyBranchId ?? Guid.Empty, 
+                Description = l.Description,
+                PaidLeave = l.PaidLeave,
+                Carryforward = l.Carryforward,
+                Encashable = l.Encashable,
+                Status = l.Status
+            }).ToList();
+        }
+
     }
 
 }

@@ -282,6 +282,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
 
         Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId);
+        Task<List<TblLeaveTypeMaster>> GetActiveEncashableLeaveTypesAsync();
 
     }
 

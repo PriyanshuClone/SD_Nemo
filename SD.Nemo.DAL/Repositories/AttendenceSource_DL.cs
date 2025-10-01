@@ -5263,6 +5263,12 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<TblLeaveTypeMaster>> GetActiveEncashableLeaveTypesAsync()
+        {
+            return await _context.LeaveTypeMasters
+                .Where(x => x.Status == 1 && x.Encashable == true)
+                .ToListAsync();
+        }
 
 
 
