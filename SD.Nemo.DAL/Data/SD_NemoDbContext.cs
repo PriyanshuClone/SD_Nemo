@@ -58,6 +58,7 @@ namespace SD.Nemo.DAL.Data
         public new DbSet<IdentityRoleClaim<string>> RoleClaims { get; set; }
         public DbSet<CompanyGroup> CompanyGroups { get; set; }
         public DbSet<AttendenceSource> AttendenceSources { get; set; }
+        public DbSet<EmployeeAttendanceSource> EmployeeAttendanceSources { get; set; }
         public DbSet<Company> Companies { get; set; }
         public DbSet<CompanyBranch> CompanyBranches { get; set; }
         public DbSet<AddressDetail> AddressDetails { get; set; }
@@ -193,14 +194,25 @@ namespace SD.Nemo.DAL.Data
         public DbSet<OverTimeMonthlyDetail> OverTimeMonthlyDetails { get; set; }
 
         public DbSet<OnBoardstatus> OnBoardstatuses { get; set; }
+        public DbSet<EmployeeFormStatus> EmployeeFormStatuses { get; set; }
+        public DbSet<HRReview> HRReviews { get; set; }  
+        public DbSet<AttendencePolicy> AttendencePolicies { get; set; }
+        public DbSet<EmployeeAttendencepolicy> EmployeeAttendencepolicies { get; set; }
+
+        public DbSet<InitialSetupStep> InitialSetupSteps { get; set; }
+        public DbSet<InitialSetupStatus> InitialSetupStatuses { get; set; }
+
        public DbSet<ExternalApiConfig> ExternalApiConfigs { get; set; }
         public DbSet<SandBoxAPIRequest> SandBoxAPIRequests { get; set; }
         public DbSet<SandBoxAPIResponse> SandBoxAPIResponses { get; set; }
         public DbSet<TenantTDSSubscription> TenantTDSSubscriptions { get; set; }
+        public DbSet<BranchLeaveEncashmentSetting> BranchLeaveEncashmentSettings { get; set; }
+
+        public DbSet<LeaveYear> LeaveYears { get; set; }    
+        public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
 
 
-
-
+        
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -291,6 +303,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeePersonalDetail>().ToTable("EmployeePersonalDetails", __currentSchema);
             builder.Entity<EmployeeIdentificationProof>().ToTable("EmployeeIdentificationProofs", __currentSchema);
             builder.Entity<EmployeeAttendance>().ToTable("EmployeeAttendances", __currentSchema);
+            builder.Entity<EmployeeAttendanceSource>().ToTable("EmployeeAttendanceSources", __currentSchema);
             builder.Entity<PayHead>().ToTable("PayHeads", __currentSchema);
             builder.Entity<PayHeadDetail>().ToTable("PayHeadDetails", __currentSchema);
 
@@ -443,13 +456,22 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<OvertimeDailyDetail>().ToTable("OvertimeDailyDetails", __currentSchema);
             builder.Entity<OverTimeMonthlyDetail>().ToTable("OverTimeMonthlyDetails", __currentSchema);
             builder.Entity<OnBoardstatus>().ToTable("OnBoardstatuses", __currentSchema);
+
             builder.Entity<ExternalApiConfig>().ToTable("ExternalApiConfigs", __currentSchema);
             builder.Entity<SandBoxAPIRequest>().ToTable("SandBoxAPIRequests", __currentSchema);
             builder.Entity<SandBoxAPIResponse>().ToTable("SandBoxAPIResponses", __currentSchema);
             builder.Entity<TenantTDSSubscription>().ToTable("TenantTDSSubscriptions", __currentSchema);
 
 
+            builder.Entity<HRReview>().ToTable("HRReviews", __currentSchema);
+            builder.Entity<AttendencePolicy>().ToTable("AttendencePolicies", __currentSchema);
+            builder.Entity<EmployeeAttendencepolicy>().ToTable("EmployeeAttendencepolicies", __currentSchema);
 
+            builder.Entity<InitialSetupStep>().ToTable("InitialSetupSteps", __currentSchema);
+            builder.Entity<InitialSetupStatus>().ToTable("InitialSetupStatuses", __currentSchema);
+            builder.Entity<BranchLeaveEncashmentSetting>().ToTable("BranchLeaveEncashmentSettings", __currentSchema);
+            builder.Entity<LeaveYear>().ToTable("LeaveYears", __currentSchema);
+            builder.Entity<EmployeeLeaveEncashment>().ToTable("EmployeeLeaveEncashments", __currentSchema);
 
 
 

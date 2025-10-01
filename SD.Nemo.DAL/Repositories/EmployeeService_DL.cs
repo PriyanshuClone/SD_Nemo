@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using EFCore.BulkExtensions;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -124,8 +125,34 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+    public async Task<List<EmployeeBasicDetail>> BulkInsertEmployeeBasicsAsync(List<EmployeeBasicDetail> basics)
+    {
+        using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+        try
+        {
+            await _SD_NemoDbContext.BulkInsertAsync(basics, new BulkConfig { IncludeGraph = true });
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+        return basics;
+    }
 
-        public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null)
+    public async Task BulkInsertEmployeePersonalsAsync(List<EmployeePersonalDetail> personals)
+    {
+        await _SD_NemoDbContext.BulkInsertAsync(personals);
+    }
+
+    public async Task BulkInsertEmployeeContactsAsync(List<EmployeeContactDetail> contacts)
+    {
+        await _SD_NemoDbContext.BulkInsertAsync(contacts);
+    }
+
+
+    public async Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null)
         {
             var dtoList = await _SD_NemoDbContext.EmployeeBasicDetails
                 .AsNoTracking()
@@ -135,6 +162,7 @@ namespace SD.Nemo.DAL.Repositories
                     EmployeeId = employee.EmployeeId,
                     CompanyId = employee.CompanyId,
                     CompanyBranchId = employee.CompanyBranchId,
+                    Branchname = employee.CompanyBranch.CompanyBranchName,
                     EmployeeCode = employee.EmployeeCode,
                     EmployeeFirstName = employee.EmployeeFirstName,
                     EmployeeMiddleName = employee.EmployeeMiddleName,

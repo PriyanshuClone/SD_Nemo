@@ -103,6 +103,18 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        //EmployeeAttendanceSource
+        public async Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync()
+        {
+            var result = await _attendence.GetAllEmployeeAttendanceSourcesAsync();
+            return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
+        }
+
+        public async Task<List<EmployeeAttendanceSourceDto>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId)
+        {
+            var result = await _attendence.GetEmployeeAttendanceSourcesByEmployeeIdAsync(employeeId);
+            return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
+        }
 
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {
@@ -212,6 +224,40 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
+        public async Task<AttendencePolicy> AddPolicyAsync(AttendencePolicy policy)
+        {
+            if (policy.LateInToHalfDay <= 0 || policy.EarlyOutToHalfDay <= 0)
+                throw new System.Exception("LateInToHalfDay & EarlyOutToHalfDay must be > 0");
+
+            return await _attendence.CreatePolicyAsync(policy);
+        }
+
+        public async Task<List<AttendencePolicy>> GetPoliciesAsync()
+        {
+            return await _attendence.GetAllPoliciesAsync();
+        }
+
+
+
+        public async  Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
+        {
+            var data = await _attendence.EvaluateAttendance(date);
+            return data;
+
+        }
+
+
+       public async   Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
+        {
+            var data = await _attendence.GetPolicy(employeeId, month, year);
+            return data;
+        }
+
+       public async  Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year)
+        {
+            var data = await _attendence.EvaluateMonthlyAttendanceByEmployee(employeeId, month, year);
+            return data;
+        }
         //Employee Daily Summary-----------------------------------------
         public async Task<List<EmployeeDailySummaryDto>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
@@ -873,9 +919,6 @@ namespace SD.Nemo.BAL.Service
 
         ///leave Apply
 
-
-
-
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
             var leave = _mapper.Map<LeaveApply>(dto);
@@ -1410,6 +1453,69 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+      public async  Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatepersonalDetailTempByEmployeeIdAsync(employeeId, personalDetailDto, modifiedBy);
+            return data;
+        }
+
+        public async  Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatecontactDetailTempByEmployeeIdAsync(employeeId, contactDetailDto, modifiedBy);
+            return data;
+        }
+
+        public async  Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId, AddressDetailRequestsDto addressDetailDto, string modifiedBy)
+        {
+
+            var data = await _attendence.UpdateAddressDetailTempByEmployeeIdAsync(employeeId, addressDetailDto, modifiedBy);
+            return data;
+            
+        }
+
+        public async Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy)
+        {
+
+            var result = await _attendence.UpdateFamilyDetailTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+            return result;
+        }
+
+        public async  Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateFamilycontactDetailTempByEmployeeIdAsync(employeeId, contactfamilydto, modifiedBy);
+            return data;
+        }
+
+
+
+        public async  Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(employeeId, IdentificationProofs, modifiedBy);
+            return data;
+        }
+
+
+
+
+        public async Task UpdateOnboardingFromBatchAsync(string email)
+        {
+            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(email);
+        }
+
+    
+
+
+       public async  Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
+        {
+           var data =   await _attendence.UpdateAllOnboardingStatusesFromTempBatchesAsync();
+            return data;
+        }
+
+        public async Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId)
+        {
+            var data = await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
+            return data;
+        }
 
 
 
@@ -1419,6 +1525,7 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+        //bank detail-
         public async Task<Guid> SaveBankDetailAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy)
         {
             if (bankDetailDto == null)
@@ -1427,6 +1534,13 @@ namespace SD.Nemo.BAL.Service
             return await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
         }
 
+
+        public async Task<bool> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateBankDetailTempByEmployeeIdAsync(employeeId, bankDetailDto, modifiedBy);
+            return data;
+
+        }
         public async  Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeebankDetailsByIdAsync(employeeId);
@@ -1442,6 +1556,12 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+       public async   Task<bool> UpdateEducationDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeEducationDetailsDto educationDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEducationDetailTempByEmployeeIdAsync(employeeId, educationDetailDto, modifiedBy);
+            return data;
+
+        }
 
         public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeeducationDetailsByIdAsync(Guid employeeId)
         {
@@ -1457,6 +1577,15 @@ namespace SD.Nemo.BAL.Service
          }
 
 
+        public async Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateStatutoriesTempByEmployeeIdAsync(employeeId, statutoriesDetailDto, modifiedBy);
+            return data;
+
+        }
+
+
+
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeeStatutoriesByIdAsync(employeeId);
@@ -1469,6 +1598,13 @@ namespace SD.Nemo.BAL.Service
         {
             var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
             return data;
+        }
+
+        public async Task<bool> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, EmployeeFamilyDetailsDto familyDetailDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatefamilyTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
+            return data;
+
         }
 
         public async Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy)
@@ -1497,6 +1633,16 @@ namespace SD.Nemo.BAL.Service
                 return data;
         }
 
+
+
+       
+
+        public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string modifiedby)
+        {
+            var data = await _attendence.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedby);
+            return data;
+
+        }
         public async  Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
@@ -1508,6 +1654,14 @@ namespace SD.Nemo.BAL.Service
         {
             var data = await _attendence.SaveEmployeeMedicalDetailsTempAsync(previousDto, submittedBy);
             return data;
+        }
+
+
+        public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
+            return data;
+
         }
 
         public async  Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
@@ -1523,6 +1677,13 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+
+        public async Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string modifiedBy)
+        {
+            var data = await _attendence.UpdateEmployeeDecelarationByEmployeeIdAsync(employeeId, declarationDto, modifiedBy);
+            return data;
+
+        }
         public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetDeclarationAndAgreementByIdAsync(employeeId);
@@ -1571,6 +1732,21 @@ namespace SD.Nemo.BAL.Service
             return data;    
 
         }
+
+        public async  Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
+        {
+            var data = await _attendence.GetDashboardSummaryFromOnBoardStatusesAsync();
+            return data;
+        }
+
+           public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
+         {
+            var data = await _attendence.GetHRDashboardSummaryFromOnBoardStatusesAsync();
+            return data;
+         }
+
+
+
 
 
        public async Task<List<object>> GetEmployeesByStatusAsync(string status)
@@ -1640,12 +1816,363 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId)
+        {
+            return await _attendence.GetEmployeeFormStatusesAsync(employeeId);
+        }
 
 
 
+        public async  Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
+        {
+            return await  _attendence.SaveHRReviewAsync(employeeId, status, remark);    
+
+        }
+
+        public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
+        {
+            return await _attendence.GetHRReviewAsync(employeeId);  
+        }
+
+
+
+       public async Task<List<HRReview>> GetHRReview(string status)
+        {
+            return await _attendence.GetHRReview(status);
+        }
+
+
+
+       public async  Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
+        {
+            var data = await _attendence.GetEmployeeOnBoardListAsync(byEmployeeId);
+            return data;
+        }
+
+
+
+
+
+        public async Task<BranchLeaveEncashmentSettingsDto> AddAsync(BranchLeaveEncashmentSettingsDto dto)
+        {
+            var entity = new BranchLeaveEncashmentSetting
+            {
+                CompanyBranchId = dto.CompanyBranchId,
+                MaxEncashmentDays = dto.MaxEncashmentDays,
+                MinLeaveBalance = dto.MinLeaveBalance,
+                TaxExemptionLimit = dto.TaxExemptionLimit,
+                TDSRate = dto.TDSRate,
+                Remark = dto.Remark,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.AddAsync(entity);
+
+            return new BranchLeaveEncashmentSettingsDto
+            {
+                CompanyBranchId = result.CompanyBranchId,
+                MaxEncashmentDays = result.MaxEncashmentDays,
+                MinLeaveBalance = result.MinLeaveBalance,
+                TaxExemptionLimit = result.TaxExemptionLimit,
+                TDSRate = result.TDSRate,
+                Remark = result.Remark,
+                Status = result.Status
+            };
+        }
+
+
+
+
+        public async Task<BranchLeaveEncashmentSettingDto> UpdateAsync(BranchLeaveEncashmentSettingDto dto)
+        {
+            if (!dto.BranchLeaveId.HasValue || dto.BranchLeaveId == Guid.Empty)
+                throw new Exception("Invalid Id for update.");
+
+            var entity = new BranchLeaveEncashmentSetting
+            {
+                BranchLeaveId = dto.BranchLeaveId.Value,
+                CompanyBranchId = dto.CompanyBranchId,
+                MaxEncashmentDays = dto.MaxEncashmentDays,
+                MinLeaveBalance = dto.MinLeaveBalance,
+                TaxExemptionLimit = dto.TaxExemptionLimit,
+                TDSRate = dto.TDSRate,
+                Remark = dto.Remark,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.UpdateAsync(entity);
+
+            return new BranchLeaveEncashmentSettingDto
+            {
+                BranchLeaveId = result.BranchLeaveId,
+                CompanyBranchId = result.CompanyBranchId,
+                MaxEncashmentDays = result.MaxEncashmentDays,
+                MinLeaveBalance = result.MinLeaveBalance,
+                TaxExemptionLimit = result.TaxExemptionLimit,
+                TDSRate = result.TDSRate,
+                Remark = result.Remark,
+                Status = result.Status
+            };
+        }
+
+
+        public async Task DeleteAsync(Guid BranchLeaveId)
+        {
+            await _attendence.DeleteAsync(BranchLeaveId);
+        }
+
+
+        public async Task<List<BranchLeaveEncashmentSettingDto>> GetAllAsync()
+        {
+            var list = await _attendence.GetAllAsync();
+            return list.Select(x => new BranchLeaveEncashmentSettingDto
+            {
+                BranchLeaveId = x.BranchLeaveId,
+                CompanyBranchId = x.CompanyBranchId,
+                MaxEncashmentDays = x.MaxEncashmentDays,
+                MinLeaveBalance = x.MinLeaveBalance,
+                TaxExemptionLimit = x.TaxExemptionLimit,
+                TDSRate = x.TDSRate,
+                Remark = x.Remark,
+                Status = x.Status
+            }).ToList();
+        }
+
+
+        public async Task<BranchLeaveEncashmentSettingDto> GetByIdAsync(Guid BranchLeaveId)
+        {
+            var x = await _attendence.GetByIdAsync(BranchLeaveId);
+            if (x == null) return null;
+
+            return new BranchLeaveEncashmentSettingDto
+            {
+                BranchLeaveId = x.BranchLeaveId,
+                CompanyBranchId = x.CompanyBranchId,
+                MaxEncashmentDays = x.MaxEncashmentDays,
+                MinLeaveBalance = x.MinLeaveBalance,
+                TaxExemptionLimit = x.TaxExemptionLimit,
+                TDSRate = x.TDSRate,
+                Remark = x.Remark,
+                Status = x.Status
+            };
+        }
+
+
+
+
+        public async Task<AddLeaveYearDto> AddLeaveYearAsync(AddLeaveYearDto dto)
+        {
+            var entity = new LeaveYear
+            {
+                LeaveYearId = Guid.NewGuid(),
+                LeaveYearName = dto.LeaveYearName,
+                LeaveyearStartDate = dto.LeaveyearStartDate,
+                LeaveyearEndDate = dto.LeaveyearEndDate,
+                Status = dto.Status ,
+                CompanyId = dto.CompanyId
+            };
+
+            var result = await _attendence.AddleaveyearAsync(entity);
+
+            return new AddLeaveYearDto
+            {
+                LeaveYearName = entity.LeaveYearName,
+                LeaveyearStartDate = entity.LeaveyearStartDate,
+                LeaveyearEndDate = entity.LeaveyearEndDate,
+                Status = entity.Status,
+                CompanyId = entity.CompanyId
+            };
+        }
+
+
+ 
+        public async Task<LeaveYearDto> UpdateleaveyearAsync(LeaveYearDto dto)
+        {
+            if (!dto.LeaveYearId.HasValue || dto.LeaveYearId == Guid.Empty)
+                throw new Exception("Invalid Id for update.");
+
+            var entity = new LeaveYear
+            {
+                LeaveYearId = dto.LeaveYearId.Value,
+                LeaveYearName = dto.LeaveYearName,
+                LeaveyearStartDate = dto.LeaveyearStartDate,
+                LeaveyearEndDate = dto.LeaveyearEndDate,
+                CompanyId = dto.CompanyId,
+                Status = dto.Status
+            };
+
+            var result = await _attendence.UpdateleaveyearAsync(entity);
+
+            return new LeaveYearDto
+            {
+                LeaveYearId = dto.LeaveYearId.Value,
+                LeaveYearName = dto.LeaveYearName,
+                LeaveyearStartDate = dto.LeaveyearStartDate,
+                LeaveyearEndDate = dto.LeaveyearEndDate,
+                CompanyId = dto.CompanyId,
+                Status = dto.Status
+            };
+        }
+
+        public async Task<bool> DeleteleaveyearAsync(Guid LeaveYearId)
+        {
+            return await _attendence.DeleteleaveyearAsync(LeaveYearId);
+        }
+
+        public async Task<LeaveYearDto?> GetleaveyearByIdAsync(Guid leaveYearId)
+        {
+            var result = await _attendence.GetleaveyearByIdAsync(leaveYearId);
+            if (result == null) return null;
+
+            return new LeaveYearDto
+            {
+                LeaveYearId = result.LeaveYearId,
+                LeaveYearName = result.LeaveYearName,
+                LeaveyearStartDate = result.LeaveyearStartDate,
+                LeaveyearEndDate = result.LeaveyearEndDate,
+                Status = result.Status,
+                CompanyId = result.CompanyId
+            };
+        }
+
+        public async Task<List<LeaveYearDto>> GetLeaveYearAllAsync()
+        {
+            var result = await _attendence.GetleaveenyearAllAsync();
+            return result.Select(x => new LeaveYearDto
+            {
+                LeaveYearId = x.LeaveYearId,
+                LeaveYearName = x.LeaveYearName,
+                LeaveyearStartDate = x.LeaveyearStartDate,
+                LeaveyearEndDate = x.LeaveyearEndDate,
+                Status = x.Status,
+                CompanyId = x.CompanyId
+            }).ToList();
+        }
+
+
+
+
+        public async Task<EmployeeLeaveEncashmentDto> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
+        {
+            var entity = new EmployeeLeaveEncashment
+            {
+                EmployeeId = dto.EmployeeId,
+                LeaveYearId = dto.LeaveYearId,
+                ApplicationDate = dto.ApplicationDate,
+                LeavetypeId = dto.LeavetypeId,
+                NoOfDaysToEncash = dto.NoOfDaysToEncash,
+                Reason = dto.Reason,
+                Basic = dto.Basic,
+                DA = dto.DA,
+                NetAmount = dto.NetAmount,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.AddleaveEncashmentAsync(entity);
+
+            return new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = result.EmployeeLeaveEncashmentId,
+                EmployeeId = result.EmployeeId,
+                LeaveYearId = result.LeaveYearId,
+                ApplicationDate = result.ApplicationDate,
+                LeavetypeId = result.LeavetypeId,
+                NoOfDaysToEncash = result.NoOfDaysToEncash,
+                Reason = result.Reason,
+                Basic = result.Basic,
+                DA = result.DA,
+                NetAmount = result.NetAmount,
+                Status = result.Status
+            };
+        }
+
+        public async Task<EmployeeLeaveEncashmentDto> UpdateleaveencashmentAsync(EmployeeLeaveEncashmentDto dto)
+        {
+            if (!dto.EmployeeLeaveEncashmentId.HasValue || dto.EmployeeLeaveEncashmentId == Guid.Empty)
+                throw new Exception("Invalid Id for update.");
+
+            var entity = new EmployeeLeaveEncashment
+            {
+                EmployeeLeaveEncashmentId = dto.EmployeeLeaveEncashmentId.Value,
+                EmployeeId = dto.EmployeeId,
+                LeaveYearId = dto.LeaveYearId,
+                ApplicationDate = dto.ApplicationDate,
+                LeavetypeId = dto.LeavetypeId,
+                NoOfDaysToEncash = dto.NoOfDaysToEncash,
+                Reason = dto.Reason,
+                Basic = dto.Basic,
+                DA = dto.DA,
+                NetAmount = dto.NetAmount,
+                Status = dto.Status 
+            };
+
+            var result = await _attendence.UpdateleaveencashmentAsync(entity);
+
+            return new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = result.EmployeeLeaveEncashmentId,
+                EmployeeId = result.EmployeeId,
+                LeaveYearId = result.LeaveYearId,
+                ApplicationDate = result.ApplicationDate,
+                LeavetypeId = result.LeavetypeId,
+                NoOfDaysToEncash = result.NoOfDaysToEncash,
+                Reason = result.Reason,
+                Basic = result.Basic,
+                DA = result.DA,
+                NetAmount = result.NetAmount,
+                Status = result.Status
+            };
+        }
+
+        public async Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            return await _attendence.DeleteleaveencashmentAsync(EmployeeLeaveEncashmentId);
+        }
+
+        public async Task<EmployeeLeaveEncashmentDto?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            var result = await _attendence.GetleaveencashmentByIdAsync(EmployeeLeaveEncashmentId);
+            if (result == null) return null;
+
+            return new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = result.EmployeeLeaveEncashmentId,
+                EmployeeId = result.EmployeeId,
+                LeaveYearId = result.LeaveYearId,
+                ApplicationDate = result.ApplicationDate,
+                LeavetypeId = result.LeavetypeId,
+                NoOfDaysToEncash = result.NoOfDaysToEncash,
+                Reason = result.Reason,
+                Basic = result.Basic,
+                DA = result.DA,
+                NetAmount = result.NetAmount,
+                Status = result.Status
+            };
+        }
+
+        public async Task<List<EmployeeLeaveEncashmentDto>> GetleaveencashmentAllAsync()
+        {
+            var result = await _attendence.GetleaveencashmentAllAsync();
+            return result.Select(e => new EmployeeLeaveEncashmentDto
+            {
+                EmployeeLeaveEncashmentId = e.EmployeeLeaveEncashmentId,
+                EmployeeId = e.EmployeeId,
+                LeaveYearId = e.LeaveYearId,
+                ApplicationDate = e.ApplicationDate,
+                LeavetypeId = e.LeavetypeId,
+                NoOfDaysToEncash = e.NoOfDaysToEncash,
+                Reason = e.Reason,
+                Basic = e.Basic,
+                DA = e.DA,
+                NetAmount = e.NetAmount,
+                Status = e.Status
+            }).ToList();
+        }
     }
 
 }
+
+
 
 
 

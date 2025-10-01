@@ -27,8 +27,12 @@ namespace SD.Nemo.BAL.IService
         Task<Employee> GetOrAddUserAsync(string FirstName, string LastName, string email);
 
         Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees);
+        Task<List<OnBoardstatus>> Getbustatus(string status);
+        Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status);
+        Task<List<OnBoardStatusDto>> GetBusStatusemail(string status);
         Task<bool> ForgotPasswordAsync(string email);
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
+
 
     }
 }

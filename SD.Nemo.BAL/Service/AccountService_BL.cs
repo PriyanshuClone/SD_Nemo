@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SD.Nemo.BAL.DtoModels;
@@ -26,11 +27,12 @@ namespace SD.Nemo.BAL.Service
         private readonly UserManager<Employee> _userManager;
         private readonly JwtOptions _jwtOptions;
         private readonly IOtpService_BL _otpService;
-
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService)
+        private readonly IConfiguration _configuration;
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration, UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService)
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
+            _configuration = configuration;
             _userManager = userManager;
             _jwtOptions = jwtOptions.Value;
             _otpService = otpService;
@@ -304,28 +306,28 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeLoginResponseDto> EmployeeLoginDetail(string Email)
         {
+            if (string.IsNullOrWhiteSpace(Email))
+            {
+                throw new ArgumentNullException(nameof(Email), "Email must not be null or empty.");
+            }
+
             var employee = await _accountService_DL.getEmployeeByEmailAsync(Email);
             if (employee == null)
             {
-                return null; // Or throw an exception, or return an error DTO depending on your convention
+                // Log: employee not found
+                return null;
             }
 
             var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
             var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
-           
 
+            // Initialize all variables with safe default values
             string? companyName = null;
             Guid? companyId = null;
-            string? tenantSchema = null;
+            string? tenantSchema = employee?.TenantSchema;
             string? branchName = null;
             Guid? branchId = null;
-
-
             Guid? employeeId = null;
-            string? employeePhoto = null;
-            string? employeeCode = null;
-            string? departmentName = null;
-            string? designationName = null;
 
             if (employeeBasicData != null)
             {
@@ -333,11 +335,7 @@ namespace SD.Nemo.BAL.Service
                 companyId = employeeBasicData.Company?.CompanyId;
                 branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
                 branchId = employeeBasicData.CompanyBranch?.Id;
-                employeeId = employeeBasicData.EmployeeId;
-                employeePhoto = employeeBasicData.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto;
-                employeeCode = employeeBasicData.EmployeeCode;
-                departmentName = employeeBasicData.Department?.DepartmentName;
-                designationName = employeeBasicData.Designation?.DesignationName;
+                // Try getting employeeId from TempBatch if missing/empty
                 if (employeeId == null || employeeId == Guid.Empty)
                 {
                     var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
@@ -352,6 +350,10 @@ namespace SD.Nemo.BAL.Service
                 var companyGroupData = await _accountService_DL.getCompanyGroupData(employee.Email);
                 companyName = companyGroupData?.CompanyName;
                 companyId = companyGroupData?.CompanyId;
+
+                var companyBranchData = await _accountService_DL.getCompanyBranchData(companyId);
+                branchId = companyBranchData?.Id;
+                branchName = companyBranchData?.CompanyBranchName;
                 var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
                 if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
                 {
@@ -359,8 +361,8 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            var employeeRoleLoginDtoList = employeeRoleData?
-                .Select(roleData => new EmployeeRoleLoginDto
+            var employeeRoleLoginDtoList = employeeRoleData != null
+                ? employeeRoleData.Select(roleData => new EmployeeRoleLoginDto
                 {
                     MenuID = roleData.MenuID,
                     SrNo = roleData.SrNo,
@@ -369,25 +371,26 @@ namespace SD.Nemo.BAL.Service
                     MenuPath = roleData.MenuPath,
                     MenuParentId = roleData.MenuParentId,
                     RoleName = roleData.RoleName,
-                    RoleDisplayName = roleData.RoleDisplayName,
-                }).ToList() ?? new List<EmployeeRoleLoginDto>();
+                    RoleDisplayName = roleData.RoleDisplayName
+                }).ToList()
+                : new List<EmployeeRoleLoginDto>();
 
             var responseDto = new EmployeeLoginResponseDto
             {
                 Email = employee.Email,
-                TenantSchema = employee.TenantSchema,
-
+                Id = employee.Id,
+                TenantSchema = tenantSchema,
                 FirstName = employee.FirstName,
                 LastName = employee.LastName,
-                EmployeId = employeeId,
-                EmployeePhoto = employeePhoto,
+                EmployeId = employeeBasicData?.EmployeeId,
+                EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
                 CompanyName = companyName,
                 CompanyId = companyId,
                 BranchName = branchName,
                 BranchID = branchId,
-                EmployeeCode = employeeCode,
-                DepartmentName = departmentName,
-                DesignationName = designationName,
+                EmployeeCode = employeeBasicData?.EmployeeCode,
+                DepartmentName = employeeBasicData?.Department?.DepartmentName,
+                DesignationName = employeeBasicData?.Designation?.DesignationName,
                 employeeRoleLoginDtos = employeeRoleLoginDtoList
             };
 
@@ -565,9 +568,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
-       
         //public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         //{
         //    var responseList = new List<RegistrationResponseDto>();
@@ -641,7 +641,6 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
             var responseList = new List<RegistrationResponseDto>();
@@ -651,9 +650,9 @@ namespace SD.Nemo.BAL.Service
             {
                 try
                 {
-                   
+
                     var employee = _mapper.Map<Employee>(empDto);
-               
+
                     var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
 
                     if (!result.Succeeded)
@@ -666,7 +665,7 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                  
+
                     var registeredEmployee = await _accountService_DL.GetEmployeeSchemaAsync(employee.Id);
 
                     if (registeredEmployee == null)
@@ -679,14 +678,14 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                   
+
                     try
                     {
                         await _accountService_DL.InsertOnboardingStatusAsync(registeredEmployee.Value.Email);
                     }
                     catch (Exception ex)
                     {
-                     
+
                         responseList.Add(new RegistrationResponseDto
                         {
                             IsSuccessfulRegistration = false,
@@ -695,22 +694,31 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
-                 
+
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
                     var encodedToken = HttpUtility.UrlEncode(token);
                     var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
                     var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
-                    string verificationLink =
-                        $"https://fovestta.com/dist/#/employee/createPassword?schema={encodedSchema}&token={encodedToken}&email={encodedEmail}";
+                    string verificationLink = _configuration["AppLinks:VerificationLink"]
+                    .Replace("{encodedSchema}", encodedSchema)
+                    .Replace("{encodedToken}", encodedToken)
+                    .Replace("{encodedEmail}", encodedEmail);
+
+                    string loginLink = _configuration["AppLinks:LoginLink"];
+
+                    string emailMessage =
+                        $"Welcome! To complete your registration, please use the following link to set your password and sign in for the first time:\n{verificationLink}\n\n" +
+                        $"After your initial sign-in, you can log in anytime using this link:\n{loginLink}\n\n" +
+                        $"If you have any questions or need assistance, feel free to contact our support team.";
 
                     await _otpService.SendEmailLinkAsync(
                         registeredEmployee.Value.Email,
                         registeredEmployee.Value.FirstName,
-                        verificationLink
+                        emailMessage
                     );
 
-                    
+
                     responseList.Add(new RegistrationResponseDto
                     {
                         IsSuccessfulRegistration = true,
@@ -719,7 +727,7 @@ namespace SD.Nemo.BAL.Service
                 }
                 catch (Exception ex)
                 {
-                
+
                     var inner = ex.InnerException?.Message;
                     responseList.Add(new RegistrationResponseDto
                     {
@@ -732,6 +740,29 @@ namespace SD.Nemo.BAL.Service
             return responseList;
         }
 
+
+        public async  Task<List<OnBoardstatus>> Getbustatus(string status)
+        {
+            var result = await _accountService_DL.Getbustatus(status);
+            return result;  
+        }
+
+
+      public async  Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status)
+        {
+            var result = await _accountService_DL.GetBusStatuswithName(status);
+            return result;
+        }
+
+
+
+       public async Task<List<OnBoardStatusDto>> GetBusStatusemail(string status)
+        {
+            var result = await _accountService_DL.GetBusStatusemail(status);
+            return result;
+        }
+
+
         public async Task<bool> ForgotPasswordAsync(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
@@ -742,7 +773,9 @@ namespace SD.Nemo.BAL.Service
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
 
-            var resetLink = $"http://localhost:4200/dist/#/reset?email={email}&token={Uri.EscapeDataString(token)}";
+            var resetLink = _configuration["AppLinks:ResetLink"]
+            .Replace("{email}", email)
+            .Replace("{Uri.EscapeDataString(token)}", Uri.EscapeDataString(token));
 
             await _otpService.SendPasswordResetEmailAsync(email, resetLink);
 

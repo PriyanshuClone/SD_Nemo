@@ -19,6 +19,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task UpdateAttendenceAsync(AttendenceSource attendence);
         Task DeleteAttendenceAsync(Guid id);
 
+        Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync();
+        Task<List<EmployeeAttendanceSource>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId);
+
         //EmployeeMovement DAl interface---
         Task CreateMovementAsync(EmployeeMovement movement);
         Task<bool> IsOvertimeAllowedAsync(Guid employeeId);
@@ -28,6 +31,13 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate);
 
+
+        Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
+        Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date);
+
+        Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
+            Task<AttendencePolicy> CreatePolicyAsync(AttendencePolicy policy);
+        Task<List<AttendencePolicy>> GetAllPoliciesAsync();
 
         //Employee Daily Summary
         Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null);
@@ -167,15 +177,28 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Guid> SaveEmployeeDetailsTempAsync(EmployeeCombinedDetailDto employeeDetailDto, string submittedBy);
 
         Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy);
-        Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId);
+        Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy);
+        Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy);
+        Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId, AddressDetailRequestsDto addressDetailDto, string modifiedBy);
+        Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy);
+        Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy);
+        Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy);
+
+            Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId);
         Task<Guid> SaveBankDetailTempAsync(EmployeeBankDetaelDto bankDetailDto, string submittedBy);
+
+        Task<bool> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto, string submittedBy);
         Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId);
 
 
         Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy);
+
+        Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string submittedBy);
         Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId);
 
         Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy);
+
+        Task<bool> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, EmployeeFamilyDetailsDto familyDetailDto, string submittedBy);
 
         Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy);
 
@@ -184,6 +207,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
 
+        Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string submittedBy);
         Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId);
         Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId);
         Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId);
@@ -193,17 +217,22 @@ namespace SD.Nemo.DAL.IRepositories
 
         //medical
         Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy);
+        Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string submittedBy);
 
         //declaration
         Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy);
+
+        Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string submittedBy);
         //education
         Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy);
 
+        Task<bool> UpdateEducationDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeEducationDetailsDto educationDetailDto, string modifiedBy);     
         Task<List<EmployeeEducationDetailsDto>> GetEmployeeEducationDetailsByIdAsync(Guid employeeId);
 
         ///
 
         Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string approvedBy);
+
         Task ApproveEmployeeDataAsync(Guid employeeId, string approvedBy);
 
         Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy);
@@ -217,6 +246,42 @@ namespace SD.Nemo.DAL.IRepositories
         Task<object> GetEmployeeRecordsAsync(string status, Guid employeeId);
         Task<List<string>> GetExistingEmailsAsync(List<string> emails);
         Task BulkInsertEmployeesAsync(List<Employee> employees);
+
+        Task UpdateOnboardingStatusFromTempBatchByEmailAsync(string email);
+
+        Task<OnboardingStatusSummary> UpdateOnboardingStatusFromTempBatchesAsync(Guid employeeId);
+
+        Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync();
+
+        Task<List<EmployeeFormStatus>> GetEmployeeFormStatusesAsync(Guid employeeId);
+
+        Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
+
+        Task<HRReview> GetHRReviewAsync(Guid employeeId);
+        Task<List<HRReview>> GetHRReview(string status);
+
+        Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync();
+        Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();
+
+        Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
+
+        Task<BranchLeaveEncashmentSetting> AddAsync(BranchLeaveEncashmentSetting entity);
+        Task<BranchLeaveEncashmentSetting> UpdateAsync(BranchLeaveEncashmentSetting entity);
+        Task DeleteAsync(Guid BranchLeaveId);
+        Task<List<BranchLeaveEncashmentSetting>> GetAllAsync();
+        Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId);
+        Task<EmployeeLeaveEncashment> AddleaveEncashmentAsync(EmployeeLeaveEncashment entity);
+        Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity);
+        Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
+        Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
+        Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync();
+        Task<LeaveYear> AddleaveyearAsync(LeaveYear entity);
+        Task<List<LeaveYear>> GetleaveenyearAllAsync();
+
+        Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity);
+        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
+
+        Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId);
 
     }
 

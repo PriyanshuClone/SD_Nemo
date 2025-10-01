@@ -17,6 +17,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json.Linq;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -362,6 +364,14 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public async Task<CompanyBranch?> getCompanyBranchData(Guid? companyId)
+        {
+            var result = await _SD_NemoDbContext.CompanyBranches
+                //.Include(e => e.CompanyGroup)
+                // .Include(e => e.CompanyBranch)
+                .FirstOrDefaultAsync(e => e.CompanyId == companyId);
+            return result;
+        }
 
         public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
         {
@@ -510,17 +520,7 @@ VALUES
             }
         }
 
-        public async Task InsertOnboardingStatusAsync(string email)
-        {
-            var onboardingStatus = new OnBoardstatus
-            {
-                Email = email,
-                Status = "Pending",
-            };
-
-            await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
-            await _SD_NemoDbContext.SaveChangesAsync();
-        }
+     
 
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)
@@ -1367,7 +1367,108 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             return null;
         }
 
+        
 
+
+        public async Task InsertOnboardingStatusAsync(string email)
+        {
+            var onboardingStatus = new OnBoardstatus
+            {
+                Email = email,
+                Status = "Pending",
+            };
+
+            await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        public async Task<List<OnBoardstatus>> Getbustatus(string status)
+        {
+            var records = await _SD_NemoDbContext.OnBoardstatuses
+                                     .Where(x => x.Status.ToLower() == status.ToLower())
+                                     .ToListAsync();
+            return records;
+        }
+
+
+        public async Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status)
+        {
+            var onboardRecords = await _SD_NemoDbContext.OnBoardstatuses
+                .Where(x => x.Status.ToLower() == status.ToLower())
+                .ToListAsync();
+
+            var result = new List<OnBoardStatusDto>();
+
+            foreach (var record in onboardRecords)
+            {
+                string fullName = string.Empty;
+
+                var tempBatches = await _SD_NemoDbContext.EmployeeTempBatches
+                    .OrderByDescending(e => e.SubmittedDate)
+                    .ToListAsync();
+
+                var matchedBatch = tempBatches.FirstOrDefault(e =>
+                {
+                    var json = JObject.Parse(e.SubmittedDataJson);
+                    var email = json["contactDetails"]?["Email"]?.ToString();
+                    return email != null && email.Equals(record.Email, StringComparison.OrdinalIgnoreCase);
+                });
+
+                if (matchedBatch != null)
+                {
+                    var json = JObject.Parse(matchedBatch.SubmittedDataJson);
+
+                    var firstName = json["BasicDetail"]?["EmployeeFirstName"]?.ToString() ?? "";
+                    var middleName = json["BasicDetail"]?["EmployeeMiddleName"]?.ToString() ?? "";
+                    var lastName = json["BasicDetail"]?["EmployeeLastName"]?.ToString() ?? "";
+
+                    fullName = $"{firstName} {middleName} {lastName}".Replace("  ", " ").Trim();
+                }
+
+                result.Add(new OnBoardStatusDto
+                {
+                    BoardId = record.BoardId,
+                    Email = record.Email,
+                    Status = record.Status,
+                    Name = string.IsNullOrEmpty(fullName) ? "Not Found" : fullName
+                });
+            }
+
+            return result;
+        }
+
+
+        public async Task<List<OnBoardStatusDto>> GetBusStatusemail(string status)
+        {
+            var onboardRecords = await _SD_NemoDbContext.OnBoardstatuses
+                .Where(x => x.Status.ToLower() == status.ToLower())
+                .ToListAsync();
+
+            var result = new List<OnBoardStatusDto>();
+
+            foreach (var record in onboardRecords)
+            {
+                string fullName = "Not Found";
+
+                var employee = await _SD_NemoDbContext.Employees
+                    .FirstOrDefaultAsync(e => e.Email.ToLower() == record.Email.ToLower());
+
+                if (employee != null)
+                {
+                    fullName = $"{employee.FirstName} {employee.LastName}".Trim();
+                }
+
+                result.Add(new OnBoardStatusDto
+                {
+                    BoardId = record.BoardId,
+                    Email = record.Email,
+                    Status = record.Status,
+                    Name = fullName
+                });
+            }
+
+            return result;
+        }
 
 
 
@@ -1463,6 +1564,11 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
 
 
 
+
+
+   
+
+       
 
 
     }

@@ -112,23 +112,12 @@ namespace SD.Nemo.BAL.Service
                    .ThenBy(d => d.PayHead.SerialNumber)
                    .ToList();
 
-                // Replace original with grouped results
                 salaryDto.SalaryDetailFieldDtos = sortedSalaryDetails;
             }
 
             return salaryFieldResponseDtos;
         }
 
-
-
-
-
-        //public List<SalaryReportFieldDto> SalaryReportList()
-        //{
-        //    List<Salary> Salaryfromdb = _Report_DL.SalaryReportList();
-        //    List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
-        //    return salaryFieldResponseDtos;
-        //}
 
 
         public async Task<List<EmployeeContactDetailReportsDto>> EmployeeContactDetailReportAsync(
@@ -163,22 +152,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public List<EmployeeContactDetailReportDto> EmployeeContactdetailReport()
-        //{
-        //    List<EmployeeContactDetail> Emplpoyeefromdb = _Report_DL.EmployeeContactdetailReport();
-        //    List<EmployeeContactDetailReportDto> employeeContactDetailReportDtos = _mapper.Map<List<EmployeeContactDetailReportDto>>(Emplpoyeefromdb);
-        //    return employeeContactDetailReportDtos;
-        //}
-
-
-
-        //public List<EmployeeEducationDetailReportDto> EmployeeEducationDetailReport()
-        //{
-        //    List<EmployeeEducationDetail> Emplpoyeefromdb = _Report_DL.EmployeeEducationDetailReport();
-        //    List<EmployeeEducationDetailReportDto> employeeEducationDetailReportDtos = _mapper.Map<List<EmployeeEducationDetailReportDto>>(Emplpoyeefromdb);
-        //    return employeeEducationDetailReportDtos;
-        //}
-
+    
 
 
        public async Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null,Guid? branchId = null, Guid? departmentId = null,

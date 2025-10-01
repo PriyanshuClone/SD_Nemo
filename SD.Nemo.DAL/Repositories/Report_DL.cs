@@ -145,8 +145,6 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-
-
         //public List<Salary> SalaryReportList()
         //{
         //    return _SD_NemoDbContext.Salaries
@@ -204,6 +202,13 @@ namespace SD.Nemo.DAL.Repositories
                         DateOfJoining = s.EmployeeBasicDetail.DateOfJoining,
                         GroupLeader = s.EmployeeBasicDetail.GroupLeader,
 
+                        LeaveTypeMasters = s.EmployeeBasicDetail.LeaveTypeMasters
+                       .Select(l => new TblLeaveTypeMaster
+                       {
+                       LeavetypeId = l.LeavetypeId,
+                       LeavetypeName = l.LeavetypeName,                     
+                        }).ToList(),
+
                         Designation = new Designation
                         {
                             Id = s.EmployeeBasicDetail.DesignationId,
@@ -225,13 +230,6 @@ namespace SD.Nemo.DAL.Repositories
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
 
-                            //CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
-                            //      .Select(csi => new CompanyStatutoryIdentity
-                            //      {
-                            //          Id = csi.Id,
-                            //          CompanyPfNo = csi.CompanyPfNo,
-                            //          CompanyEsiNo = csi.CompanyEsiNo,
-                            //      }).ToList(),
 
                             CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
                                   .Select(csi => new CompanyStatutoryIdentity
@@ -322,6 +320,8 @@ namespace SD.Nemo.DAL.Repositories
                         AbsentDays = s.EmployeeAttendance.AbsentDays,
                         TotalDaysPayable = s.EmployeeAttendance.TotalDaysPayable
                     },
+
+
 
                     SalaryDetails = s.SalaryDetails.Select(sd => new SalaryDetail
                     {

@@ -32,6 +32,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
         public async Task<EmployeeAttendance> CreateEmployeeAttendanceAsync(EmployeeAttendance employeeAttendance)
         {
             await _SD_NemoDbContext.EmployeeAttendances.AddAsync(employeeAttendance);
@@ -46,6 +47,12 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task InsertEmployeeLeaveAsync(TblLeaveTypeMaster leave)
+        {
+            _SD_NemoDbContext.LeaveTypeMasters.Add(leave);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
 
 

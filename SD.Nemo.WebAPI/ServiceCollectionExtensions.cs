@@ -59,6 +59,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IShift_BL, Shift_BL>();
             services.AddScoped<IAttendanceSyncService, AttendanceSyncService>();
             services.AddScoped<IOtpService_BL, OtpService_BL>();
+            services.AddScoped<IInitialSetupService_BL, InitialSetupService_BL>();
             services.AddScoped<IJwtUtils, JwtUtils_old>();
             return services;
         }
@@ -126,6 +127,7 @@ namespace SD.Nemo.WebAPI
 
             //code For  SandBox Integration - By Priyanshu - Date : 25/9/2025 -- End 
 
+            services.AddScoped<IInitialSetupRepository_DL, InitialSetupRepository_DL>();
             return services;
         }
     }

@@ -8,6 +8,9 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeCtcDto
     {
+        public Guid EmployeeCtcId { get; set; }
+        public Guid? companyBranchId { get; set; }
+        public string EmployeeCode { get; set; }
         public string EmployeeName { get; set; }
         public Guid PayHeadTemplateId { get; set; }
         public string PayHeadTemplateName { get; set; } = null!;

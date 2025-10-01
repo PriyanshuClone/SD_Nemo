@@ -147,7 +147,10 @@ namespace SD.Nemo.DAL.IRepositories
         
          Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc);
 
-        Task<List<EmployeeCtc>> CreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs);
+        Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds);
+        Task BulkInactiveEmployeeCtcs(List<EmployeeCtc> ctcRecords);
+        Task<List<EmployeeCtc>> BulkCreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs);
+        Task BulkCreateEmployeeCtcDetails(List<EmployeeCtcDetail> employeeCtcDetails);
 
         Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
