@@ -7,8 +7,11 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  build-windows:
     runs-on: windows-latest
+
+    outputs:
+      publish-folder: ${{ steps.set-publish-path.outputs.publish-path }}
 
     steps:
       - name: ✅ Checkout Code
@@ -26,26 +29,39 @@ jobs:
       - name: 📦 Publish SD.Nemo.WebAPI
         run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
 
-      - name: 📁 List published files for debug
-        run: dir SD.Nemo.WebAPI\bin\Release\net6.0\publish
+      - name: 📁 Set publish path output
+        id: set-publish-path
+        run: echo "::set-output name=publish-path::SD.Nemo.WebAPI/bin/Release/net6.0/publish"
 
-      - name: 🗜️ Create tar archive of published files
-        run: tar -cf publish.tar -C SD.Nemo.WebAPI\bin\Release\net6.0\publish .
+      - name: 📤 Upload Publish Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: publish-files
+          path: SD.Nemo.WebAPI/bin/Release/net6.0/publish
 
-      - name: 📤 Upload tar archive to Azure VM
-        run: scp -o StrictHostKeyChecking=no -P 22 publish.tar ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
+  deploy-ubuntu:
+    needs: build-windows
+    runs-on: ubuntu-latest
 
-      - name: 🧠 Extract tar archive and clean up on remote VM
-        uses: appleboy/ssh-action@v1.0.0
+    steps:
+      - name: ✅ Download Publish Artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: publish-files
+          path: ./publish
+
+      - name: 📤 Upload Build to Azure VM User Directory
+        uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.DEPLOY_SERVER }}
           username: ${{ secrets.DEPLOY_USERNAME }}
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
-          script: |
-            cd sdapi-temp
-            tar -xf publish.tar
-            rm publish.tar
+          source: "./publish/*"
+          target: "sdapi-temp"
+          strip_components: 1
+          rm: false
+          debug: true
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
