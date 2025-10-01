@@ -34,7 +34,7 @@ jobs:
         run: echo "::set-output name=publish-path::SD.Nemo.WebAPI/bin/Release/net6.0/publish"
 
       - name: 📤 Upload Publish Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: publish-files
           path: SD.Nemo.WebAPI/bin/Release/net6.0/publish
@@ -45,7 +45,7 @@ jobs:
 
     steps:
       - name: ✅ Download Publish Artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: publish-files
           path: ./publish
