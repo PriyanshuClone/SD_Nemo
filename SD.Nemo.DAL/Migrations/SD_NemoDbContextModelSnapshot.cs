@@ -9781,6 +9781,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool?>("Encashable")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LeavetypeName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

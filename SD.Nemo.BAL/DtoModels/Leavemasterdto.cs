@@ -19,6 +19,7 @@ namespace SD.Nemo.BAL.DtoModels
         public int PaidLeave { get; set; }
 
         public int Carryforward { get; set; }
+        public bool? Encashable { get; set; }
 
         public int Status { get; set; }
     }
@@ -33,6 +34,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string Description { get; set; }
         public int PaidLeave { get; set; }
         public int Carryforward { get; set; }
+        public bool? Encashable { get; set; }
         public int Status { get; set; }
     }
 }
