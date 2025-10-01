@@ -29,9 +29,23 @@ jobs:
       - name: 📁 List published files for debug
         run: dir SD.Nemo.WebAPI\bin\Release\net6.0\publish
 
-      - name: 📤 Upload Build to Azure VM User Directory (Windows SCP)
-        run: |
-          scp -o StrictHostKeyChecking=no -P 22 -r SD.Nemo.WebAPI\bin\Release\net6.0\* ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
+      - name: 🗜️ Create tar archive of published files
+        run: tar -cf publish.tar -C SD.Nemo.WebAPI\bin\Release\net6.0\publish .
+
+      - name: 📤 Upload tar archive to Azure VM
+        run: scp -o StrictHostKeyChecking=no -P 22 publish.tar ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_SERVER }}:sdapi-temp
+
+      - name: 🧠 Extract tar archive and clean up on remote VM
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          script: |
+            cd sdapi-temp
+            tar -xf publish.tar
+            rm publish.tar
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
