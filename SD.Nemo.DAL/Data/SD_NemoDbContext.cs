@@ -204,8 +204,11 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<BranchLeaveEncashmentSetting> BranchLeaveEncashmentSettings { get; set; }
 
-        
+        public DbSet<LeaveYear> LeaveYears { get; set; }    
+        public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
 
+
+        
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -457,6 +460,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<InitialSetupStep>().ToTable("InitialSetupSteps", __currentSchema);
             builder.Entity<InitialSetupStatus>().ToTable("InitialSetupStatuses", __currentSchema);
             builder.Entity<BranchLeaveEncashmentSetting>().ToTable("BranchLeaveEncashmentSettings", __currentSchema);
+            builder.Entity<LeaveYear>().ToTable("LeaveYears", __currentSchema);
+            builder.Entity<EmployeeLeaveEncashment>().ToTable("EmployeeLeaveEncashments", __currentSchema);
 
 
 
@@ -470,9 +475,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-
-        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 

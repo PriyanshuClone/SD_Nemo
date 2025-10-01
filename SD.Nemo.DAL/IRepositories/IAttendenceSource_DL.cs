@@ -270,6 +270,18 @@ namespace SD.Nemo.DAL.IRepositories
         Task DeleteAsync(Guid BranchLeaveId);
         Task<List<BranchLeaveEncashmentSetting>> GetAllAsync();
         Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId);
+        Task<EmployeeLeaveEncashment> AddleaveEncashmentAsync(EmployeeLeaveEncashment entity);
+        Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity);
+        Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
+        Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
+        Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync();
+        Task<LeaveYear> AddleaveyearAsync(LeaveYear entity);
+        Task<List<LeaveYear>> GetleaveenyearAllAsync();
+
+        Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity);
+        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
+
+        Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId);
 
     }
 

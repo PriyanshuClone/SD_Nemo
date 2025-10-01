@@ -4864,6 +4864,54 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeleaveDetails", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLeaveEncashment", b =>
+                {
+                    b.Property<Guid>("EmployeeLeaveEncashmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeLeaveEncashmentId");
+
+                    b.Property<string>("ApplicationDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("Basic")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("DA")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("LeaveYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("LeavetypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("NetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("NoOfDaysToEncash")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("EmployeeLeaveEncashmentId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("LeaveYearId");
+
+                    b.HasIndex("LeavetypeId");
+
+                    b.ToTable("EmployeeLeaveEncashments", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLoanDue", b =>
                 {
                     b.Property<Guid>("EmployeeLoanDueId")
@@ -5607,6 +5655,35 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("RegularizationTypeId");
 
                     b.ToTable("LeaveRequestStatuses", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveYear", b =>
+                {
+                    b.Property<Guid>("LeaveYearId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LeaveYearId");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LeaveYearName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LeaveyearEndDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LeaveyearStartDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("LeaveYearId");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("LeaveYears", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MenuMaster", b =>
@@ -11190,6 +11267,27 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("UtilityFinancialYear");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLeaveEncashment", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.LeaveYear", "LeaveYear")
+                        .WithMany()
+                        .HasForeignKey("LeaveYearId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.TblLeaveTypeMaster", "LeaveType")
+                        .WithMany()
+                        .HasForeignKey("LeavetypeId");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("LeaveType");
+
+                    b.Navigation("LeaveYear");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLoanDue", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeLoanPayment", "EmployeeLoanPayment")
@@ -11382,6 +11480,15 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBasicDetails");
 
                     b.Navigation("RegularizationTypeMasters");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveYear", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId");
+
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.MenuMaster", b =>
