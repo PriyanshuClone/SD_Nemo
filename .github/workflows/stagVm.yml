@@ -26,7 +26,7 @@ jobs:
         run: dotnet restore SD_Nemo.sln
 
       - name: 🔨 Build Solution
-        # Do NOT treat warnings as errors -- add switch below!
+        # Disable warnings as errors to avoid exit code 1 due to warnings
         run: dotnet msbuild SD_Nemo.sln /p:Configuration=Staging /p:TreatWarningsAsErrors=false
 
       - name: 📦 Publish SD.Nemo.WebAPI
