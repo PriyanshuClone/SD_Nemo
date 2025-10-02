@@ -63,9 +63,10 @@ jobs:
           port: 22
           source: "./publish/*"
           target: "sdapi-temp"
-          strip_components: 1
-          rm: false
+          strip_components: 0  # Changed to 0 to avoid path stripping issues
+          rm: true              # Remove remote target folder before uploading to avoid conflicts & permissions issues
           debug: true
+
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
