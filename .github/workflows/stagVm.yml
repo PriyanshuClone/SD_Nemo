@@ -20,14 +20,13 @@ jobs:
       - name: 🔨 Setup .NET SDK
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '6.0.x'
 
       - name: 🔧 Restore NuGet Packages
         run: dotnet restore SD_Nemo.sln
 
       - name: 🔨 Build Solution
-        # Disable warnings as errors to avoid exit code 1 due to warnings
-        run: dotnet msbuild SD_Nemo.sln /p:Configuration=Staging /p:TreatWarningsAsErrors=false
+        run: dotnet msbuild SD_Nemo.sln /p:Configuration=Staging /p:TreatWarningsAsErrors=false /v:detailed
 
       - name: 📦 Publish SD.Nemo.WebAPI
         run: dotnet publish SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj -c Staging -o SD.Nemo.WebAPI/publish_output
