@@ -54,6 +54,18 @@ jobs:
           name: publish-files
           path: ./publish
 
+      - name: 🧹 Cleanup remote deploy folder before SCP
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_SERVER }}
+          username: ${{ secrets.DEPLOY_USERNAME }}
+          password: ${{ secrets.DEPLOY_PASSWORD }}
+          port: 22
+          script: |
+            iisreset /stop
+            Remove-Item -Path "C:\Users\deployuser\sdapi-temp" -Recurse -Force
+            iisreset /start
+
       - name: 📤 Upload Build to Azure VM User Directory
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -62,11 +74,9 @@ jobs:
           password: ${{ secrets.DEPLOY_PASSWORD }}
           port: 22
           source: "./publish/*"
-          target: "sdapi-temp"
-          strip_components: 0  # Changed to 0 to avoid path stripping issues
-          rm: true              # Remove remote target folder before uploading to avoid conflicts & permissions issues
+          target: "C:/Users/deployuser/sdapi-temp"
+          strip_components: 0
           debug: true
-
 
       - name: 🧠 Run Deployment PowerShell Script on Remote VM
         uses: appleboy/ssh-action@v1.0.0
