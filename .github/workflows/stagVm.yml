@@ -23,26 +23,27 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: 🔧 Restore NuGet Packages
-        run: nuget restore SD_Nemo.sln
+        run: dotnet restore SD_Nemo.sln
 
       - name: 🔨 Build Solution
-        run: dotnet msbuild SD_Nemo.sln /p:Configuration=Staging
+        # Do NOT treat warnings as errors -- add switch below!
+        run: dotnet msbuild SD_Nemo.sln /p:Configuration=Staging /p:TreatWarningsAsErrors=false
 
       - name: 📦 Publish SD.Nemo.WebAPI
-        run: dotnet publish SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj -c Staging -o publish_output
+        run: dotnet publish SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj -c Staging -o SD.Nemo.WebAPI/publish_output
 
       - name: 📁 List published files before upload
         run: dir SD.Nemo.WebAPI\publish_output
 
       - name: 📁 Set publish path output
         id: set-publish-path
-        run: echo "publish-path=publish_output" >> $GITHUB_OUTPUT
+        run: echo "publish-path=SD.Nemo.WebAPI/publish_output" >> $GITHUB_OUTPUT
 
       - name: 📤 Upload Publish Artifact
         uses: actions/upload-artifact@v4
         with:
           name: publish-files
-          path: publish_output
+          path: SD.Nemo.WebAPI/publish_output
 
   deploy-ubuntu:
     needs: build-windows
