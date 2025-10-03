@@ -116,7 +116,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
 
         Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
-                        Guid? branchId, Guid? departmentId, Guid? designationId);
+                        Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy);
 
     }
 }

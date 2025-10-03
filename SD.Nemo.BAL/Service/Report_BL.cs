@@ -654,9 +654,9 @@ namespace SD.Nemo.BAL.Service
 
 
         public async Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListFiltered(
-              Guid? branchId, Guid? departmentId, Guid? designationId)
+              Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy)
         {
-            var employeePersonalFromDb = await _Report_DL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId);
+            var employeePersonalFromDb = await _Report_DL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId, orderBy, groupBy);
 
             List<EmployeePersonalDetailFieldDto> employeePersonalDetailDtos =
                 _mapper.Map<List<EmployeePersonalDetailFieldDto>>(employeePersonalFromDb);
