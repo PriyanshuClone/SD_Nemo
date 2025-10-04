@@ -5273,14 +5273,52 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
+        //public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
+        //{
+        //    var leaveDetails = await _context.EmployeeleaveDetails
+        //        .Where(x => x.EmployeeId == employeeId && (x.TotalAvailable ?? 0) > 0)
+        //        .ToListAsync();
+
+        //    if (!leaveDetails.Any())
+        //        return new List<EmployeeLeaveEncashment>(); 
+
+        //    var branchSetting = await _context.BranchLeaveEncashmentSettings
+        //        .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
+
+        //    if (branchSetting == null)
+        //        throw new Exception("Branch setting not found.");
+
+        //    var encashments = new List<EmployeeLeaveEncashment>();
+
+        //    foreach (var leaveDetail in leaveDetails)
+        //    {
+        //        decimal totalAvailable = leaveDetail.TotalAvailable ?? 0;
+        //        decimal noOfDaysToEncash = CalculateNoOfDaysToEncash(totalAvailable, branchSetting);
+
+        //        var encashment = new EmployeeLeaveEncashment
+        //        {
+        //            EmployeeId = employeeId,
+        //            LeavetypeId = leaveDetail.LeavetypeId,
+        //            NoOfDaysToEncash = (int)Math.Round(noOfDaysToEncash),
+        //            Status = 1,
+        //            ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd")
+        //        };
+
+        //        encashments.Add(encashment);
+        //    }
+
+        //    return encashments;
+        //}
+
+
+        public async Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
         {
             var leaveDetails = await _context.EmployeeleaveDetails
                 .Where(x => x.EmployeeId == employeeId && (x.TotalAvailable ?? 0) > 0)
                 .ToListAsync();
 
             if (!leaveDetails.Any())
-                return new List<EmployeeLeaveEncashment>(); 
+                return new List<EmployeeLeavemaxandminEncashmentDto>();
 
             var branchSetting = await _context.BranchLeaveEncashmentSettings
                 .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
@@ -5288,20 +5326,23 @@ namespace SD.Nemo.DAL.Repositories
             if (branchSetting == null)
                 throw new Exception("Branch setting not found.");
 
-            var encashments = new List<EmployeeLeaveEncashment>();
+            var encashments = new List<EmployeeLeavemaxandminEncashmentDto>();
 
             foreach (var leaveDetail in leaveDetails)
             {
                 decimal totalAvailable = leaveDetail.TotalAvailable ?? 0;
                 decimal noOfDaysToEncash = CalculateNoOfDaysToEncash(totalAvailable, branchSetting);
 
-                var encashment = new EmployeeLeaveEncashment
+                var encashment = new EmployeeLeavemaxandminEncashmentDto
                 {
                     EmployeeId = employeeId,
                     LeavetypeId = leaveDetail.LeavetypeId,
                     NoOfDaysToEncash = (int)Math.Round(noOfDaysToEncash),
-                    Status = 1,
-                    ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd")
+                    MaxEncashmentDays = branchSetting.MaxEncashmentDays,
+                    MinLeaveBalance = branchSetting.MinLeaveBalance,
+                    TaxExemptionLimit = branchSetting.TaxExemptionLimit,
+                    ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd"),
+                    Status = 1
                 };
 
                 encashments.Add(encashment);
@@ -5309,6 +5350,7 @@ namespace SD.Nemo.DAL.Repositories
 
             return encashments;
         }
+
 
         private decimal CalculateNoOfDaysToEncash(decimal totalAvailable, BranchLeaveEncashmentSetting branchSetting)
         {
