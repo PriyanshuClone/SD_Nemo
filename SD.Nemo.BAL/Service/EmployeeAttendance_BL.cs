@@ -442,7 +442,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     foreach (var leave in dto.LeaveTypes)
                     {
-                        var leaveEntity = new TblLeaveTypeMaster
+                        var leaveEntity = new LeaveTypeMaster
                         {
                             EmployeeId = dto.EmployeeId,
                             LeavetypeName = leave.LeaveTypeName,

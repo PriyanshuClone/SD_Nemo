@@ -33,10 +33,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeAttendance> CreateEmployeeAttendanceAsync(EmployeeAttendance employeeAttendance);
 
-        Task InsertEmployeeLeaveAsync(TblLeaveTypeMaster leave);
+        Task InsertEmployeeLeaveAsync(LeaveTypeMaster leave);
              Task<Dictionary<string, List<EmployeeAttendance>>> GetMonthlyEmployeeAttendanceAndctc();
         Task<LeaveApply> CreateLeaveApply(LeaveApply leaveApply);
-        Task<List<TblLeaveTypeMaster>> GetAllLeaveTypes();
+        Task<List<LeaveTypeMaster>> GetAllLeaveTypes();
 
         Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId);
 

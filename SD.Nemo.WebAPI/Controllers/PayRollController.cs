@@ -807,66 +807,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return employeeCtcToDelete;
         }
 
-
-
-        // EmployeeAllowedLeaves..............................x..........................x.................................x..................................x..................x
-
-        [HttpPost("CreateEmployeeAllowedLeaves")]
-        public async Task<IActionResult> CreateEmployeeAllowedLeaves([FromBody] EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto)
-        {
-            if (employeeAllowedLeavesRequestDto == null || !ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _PayRoll_BL.CreateEmployeeAllowedLeaves(employeeAllowedLeavesRequestDto);
-
-            if (!result.IsSuccessfulEmployeeAllowedLeaves)
-            {
-
-                return BadRequest(new EmployeeAllowedLeavesResponseDto { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-        }
-
-        [HttpGet("CreateEmployeeAllowedLeavesList")]
-        public List<EmployeeAllowedLeavesRequestDto> EmployeeAllowedLeavesList()
-        {
-            return _PayRoll_BL.EmployeeAllowedLeavesList();
-
-        }
-
-
-        [HttpGet("EmployeeAllowedLeavesById")]
-
-        public async Task<ActionResult<EmployeeAllowedLeavesRequestDto>> EmployeeAllowedLeavesById(Guid EmployeeAllowedLeavesId)
-        {
-            var employeeAllowedLeavesRequestDto = await _PayRoll_BL.EmployeeAllowedLeavesById(EmployeeAllowedLeavesId);
-            if (employeeAllowedLeavesRequestDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeAllowedLeavesRequestDto);
-        }
-
-        [HttpPut("EmployeeAllowedLeavesUpdate")]
-        public async Task<ActionResult> EmployeeAllowedLeavesUpdate([FromBody] EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto)
-        {
-
-            await _PayRoll_BL.EmployeeAllowedLeavesUpdate(employeeAllowedLeavesRequestDto);
-            return NoContent();
-        }
-
-
-        [HttpDelete("DeleteEmployeeAllowedLeaves")]
-        public async Task<bool> DeleteEmployeeAllowedLeaves(Guid EmployeeAllowedLeavesId)
-        {
-            var employeeAllowedLeavesToDelete = await _PayRoll_BL.DeleteEmployeeAllowedLeaves(EmployeeAllowedLeavesId);
-
-            return employeeAllowedLeavesToDelete;
-        }
-
-
         // EmployeeLeavesTaken
 
 

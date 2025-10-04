@@ -1066,46 +1066,6 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-
-
-        // Employee Allowed Leaves..................x................x....................x................x.................x.............................x
-
-        public async Task<EmployeeAllowedLeaves> CreateEmployeeAllowedLeaves(EmployeeAllowedLeaves employeeAllowedLeaves)
-        {
-            var result = await _SD_NemoDbContext.AddAsync(employeeAllowedLeaves);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return employeeAllowedLeaves;
-        }
-
-        public List<EmployeeAllowedLeaves> EmployeeAllowedLeavesList()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeAllowedLeaves.ToList();
-        }
-
-        public async Task<EmployeeAllowedLeaves> EmployeeAllowedLeavesById(Guid employeeAllowedLeavesId)
-        {
-            var result = await _SD_NemoDbContext.EmployeeAllowedLeaves.FindAsync(employeeAllowedLeavesId);
-
-            return result;
-        }
-
-        public async Task<EmployeeAllowedLeaves> EmployeeAllowedLeavesUpdate(EmployeeAllowedLeaves employeeAllowedLeaves)
-        {
-            _SD_NemoDbContext.Entry(employeeAllowedLeaves).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            return employeeAllowedLeaves;
-        }
-
-        public async Task<bool> DeleteEmployeeAllowedLeaves(Guid employeeAllowedLeavesId)
-        {
-            var EmployeeAllowedLeaves = await _SD_NemoDbContext.EmployeeAllowedLeaves.FirstOrDefaultAsync(x => x.Id == employeeAllowedLeavesId);
-            var result = _SD_NemoDbContext.EmployeeAllowedLeaves.Remove(EmployeeAllowedLeaves);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
-        }
-
         // Employee Leaves Taken
 
 

@@ -13,10 +13,6 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeLeavesTakenId")]
         public Guid Id { get; set; }
-        public Guid EmployeeAllowedLeavesId { get; set; }
-
-        [ForeignKey(nameof(EmployeeAllowedLeavesId))]
-        public EmployeeAllowedLeaves EmployeeAllowedLeaves { get; set; }
         public int NoOfLeavesTaken { get; set; }
         public string DateOfLeave { get; set; }
 
