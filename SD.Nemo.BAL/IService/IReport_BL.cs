@@ -37,10 +37,12 @@ namespace SD.Nemo.BAL.IService
               Guid? branchId = null,
               Guid? departmentId = null,
               Guid? designationId = null,
-               int? status = null);
+               int? status = null, string? orderBy = null,
+    string? groupBy = null);
         Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null,
             Guid? designationId = null,
-            int? status = null);
+            int? status = null , string? orderBy = null,
+    string? groupBy = null);
 
         Task<List<EmployeeNomineeReportsDto>> EmployeeNomineeDetailReportAsync(
       Guid? companyId = null,
