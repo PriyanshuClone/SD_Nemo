@@ -129,7 +129,7 @@ namespace SD.Nemo.BAL.Service
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
 
 
-               
+
                 if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
                     bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeId);
@@ -239,7 +239,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async  Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
+        public async Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
         {
             var data = await _attendence.EvaluateAttendance(date);
             return data;
@@ -247,13 +247,13 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-       public async   Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
+        public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
         {
             var data = await _attendence.GetPolicy(employeeId, month, year);
             return data;
         }
 
-       public async  Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year)
+        public async Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year)
         {
             var data = await _attendence.EvaluateMonthlyAttendanceByEmployee(employeeId, month, year);
             return data;
@@ -1418,7 +1418,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<HrRegisterEmployeeDto>> GetEmployeesAsync()
         {
-           var data = await _attendence.GetEmployeesAsync();
+            var data = await _attendence.GetEmployeesAsync();
             return data;
 
         }
@@ -1448,29 +1448,29 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
         {
-            var data = await _attendence.UpdateBasicDetailTempByEmployeeIdAsync(employeeId,basicDetailDto,modifiedBy);
+            var data = await _attendence.UpdateBasicDetailTempByEmployeeIdAsync(employeeId, basicDetailDto, modifiedBy);
             return data;
 
         }
 
-      public async  Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy)
+        public async Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdatepersonalDetailTempByEmployeeIdAsync(employeeId, personalDetailDto, modifiedBy);
             return data;
         }
 
-        public async  Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy)
+        public async Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdatecontactDetailTempByEmployeeIdAsync(employeeId, contactDetailDto, modifiedBy);
             return data;
         }
 
-        public async  Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId, AddressDetailRequestsDto addressDetailDto, string modifiedBy)
+        public async Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId, AddressDetailRequestsDto addressDetailDto, string modifiedBy)
         {
 
             var data = await _attendence.UpdateAddressDetailTempByEmployeeIdAsync(employeeId, addressDetailDto, modifiedBy);
             return data;
-            
+
         }
 
         public async Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy)
@@ -1480,7 +1480,7 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
-        public async  Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
+        public async Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
         {
             var data = await _attendence.UpdateFamilycontactDetailTempByEmployeeIdAsync(employeeId, contactfamilydto, modifiedBy);
             return data;
@@ -1488,7 +1488,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async  Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
+        public async Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
         {
             var data = await _attendence.UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(employeeId, IdentificationProofs, modifiedBy);
             return data;
@@ -1502,12 +1502,12 @@ namespace SD.Nemo.BAL.Service
             await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(email);
         }
 
-    
 
 
-       public async  Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
+
+        public async Task<OnboardingStatusSummary> UpdateAllOnboardingStatusesFromTempBatchesAsync()
         {
-           var data =   await _attendence.UpdateAllOnboardingStatusesFromTempBatchesAsync();
+            var data = await _attendence.UpdateAllOnboardingStatusesFromTempBatchesAsync();
             return data;
         }
 
@@ -1541,22 +1541,22 @@ namespace SD.Nemo.BAL.Service
             return data;
 
         }
-        public async  Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
+        public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeebankDetailsByIdAsync(employeeId);
             return data;
         }
-     
+
 
 
         //Education detail--
-       public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
+        public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
         {
             var data = await _attendence.SaveeducationDetailTempAsync(educationDetailDto, submittedBy);
             return data;
         }
 
-       public async   Task<bool> UpdateEducationDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeEducationDetailsDto educationDetailDto, string modifiedBy)
+        public async Task<bool> UpdateEducationDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeEducationDetailsDto educationDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdateEducationDetailTempByEmployeeIdAsync(employeeId, educationDetailDto, modifiedBy);
             return data;
@@ -1571,10 +1571,10 @@ namespace SD.Nemo.BAL.Service
 
 
         public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
-         {
-            var data = await _attendence.SaveStatutoriesTempAsync(StatutoriesDto , submittedBy);
+        {
+            var data = await _attendence.SaveStatutoriesTempAsync(StatutoriesDto, submittedBy);
             return data;
-         }
+        }
 
 
         public async Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string modifiedBy)
@@ -1594,7 +1594,7 @@ namespace SD.Nemo.BAL.Service
 
         //familydetail--
 
-       public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
+        public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
             var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
             return data;
@@ -1614,11 +1614,11 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
-         public async  Task<List<EmployeeNomineesDto>> GetEmployeeNomineesByIdAsync(Guid employeeId)
-         {
+        public async Task<List<EmployeeNomineesDto>> GetEmployeeNomineesByIdAsync(Guid employeeId)
+        {
             var data = await _attendence.GetEmployeeNomineesByIdAsync(employeeId);
             return data;
-         }
+        }
 
         public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
         {
@@ -1627,15 +1627,15 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-       public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
+        public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
         {
             var data = await _attendence.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
-                return data;
+            return data;
         }
 
 
 
-       
+
 
         public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string modifiedby)
         {
@@ -1643,7 +1643,7 @@ namespace SD.Nemo.BAL.Service
             return data;
 
         }
-        public async  Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
+        public async Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetPfPreviousEmployeeDetailsByIdAsync(employeeId);
             return data;
@@ -1664,7 +1664,7 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public async  Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
+        public async Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
         {
             var data = await _attendence.GetEmployeeMedicalDetailsByIdAsync(employeeId);
             return data;
@@ -1673,7 +1673,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
-            var data = await _attendence.SaveEmployeeDecelarationTempAsync(Dto , submittedBy);
+            var data = await _attendence.SaveEmployeeDecelarationTempAsync(Dto, submittedBy);
             return data;
         }
 
@@ -1698,7 +1698,7 @@ namespace SD.Nemo.BAL.Service
             await _attendence.ApproveEmployeeDataAsync(employeeId, approvedBy);
         }
 
-   
+
 
 
         public async Task ApproveEmployeeFamilyContacts(Guid employeeFamilyId, string? approvedBy)
@@ -1710,7 +1710,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task ApproveEmployeepersonalDataAsync(ApproveEmployeeRequestDto request, string approvedBy)
         {
-             await _attendence.ApproveEmployeeDataAsync (request, approvedBy);
+            await _attendence.ApproveEmployeeDataAsync(request, approvedBy);
         }
 
 
@@ -1729,27 +1729,27 @@ namespace SD.Nemo.BAL.Service
         public async Task<DashboardSummaryDto> GetDashboardSummaryDistinctAsync()
         {
             var data = await _attendence.GetDashboardSummaryDistinctAsync();
-            return data;    
+            return data;
 
         }
 
-        public async  Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
+        public async Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync()
         {
             var data = await _attendence.GetDashboardSummaryFromOnBoardStatusesAsync();
             return data;
         }
 
-           public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
-         {
+        public async Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync()
+        {
             var data = await _attendence.GetHRDashboardSummaryFromOnBoardStatusesAsync();
             return data;
-         }
+        }
 
 
 
 
 
-       public async Task<List<object>> GetEmployeesByStatusAsync(string status)
+        public async Task<List<object>> GetEmployeesByStatusAsync(string status)
         {
             var data = await _attendence.GetEmployeesByStatusAsync(status);
             return data;
@@ -1823,27 +1823,27 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async  Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
+        public async Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null)
         {
-            return await  _attendence.SaveHRReviewAsync(employeeId, status, remark);    
+            return await _attendence.SaveHRReviewAsync(employeeId, status, remark);
 
         }
 
         public async Task<HRReview> GetHRReviewAsync(Guid employeeId)
         {
-            return await _attendence.GetHRReviewAsync(employeeId);  
+            return await _attendence.GetHRReviewAsync(employeeId);
         }
 
 
 
-       public async Task<List<HRReview>> GetHRReview(string status)
+        public async Task<List<HRReview>> GetHRReview(string status)
         {
             return await _attendence.GetHRReview(status);
         }
 
 
 
-       public async  Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
+        public async Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
         {
             var data = await _attendence.GetEmployeeOnBoardListAsync(byEmployeeId);
             return data;
@@ -1863,7 +1863,7 @@ namespace SD.Nemo.BAL.Service
                 TaxExemptionLimit = dto.TaxExemptionLimit,
                 TDSRate = dto.TDSRate,
                 Remark = dto.Remark,
-                Status = dto.Status 
+                Status = dto.Status
             };
 
             var result = await _attendence.AddAsync(entity);
@@ -1897,7 +1897,7 @@ namespace SD.Nemo.BAL.Service
                 TaxExemptionLimit = dto.TaxExemptionLimit,
                 TDSRate = dto.TDSRate,
                 Remark = dto.Remark,
-                Status = dto.Status 
+                Status = dto.Status
             };
 
             var result = await _attendence.UpdateAsync(entity);
@@ -1968,7 +1968,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveYearName = dto.LeaveYearName,
                 LeaveyearStartDate = dto.LeaveyearStartDate,
                 LeaveyearEndDate = dto.LeaveyearEndDate,
-                Status = dto.Status ,
+                Status = dto.Status,
                 CompanyId = dto.CompanyId
             };
 
@@ -1985,7 +1985,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
- 
+
         public async Task<LeaveYearDto> UpdateleaveyearAsync(LeaveYearDto dto)
         {
             if (!dto.LeaveYearId.HasValue || dto.LeaveYearId == Guid.Empty)
@@ -2065,7 +2065,7 @@ namespace SD.Nemo.BAL.Service
                 Basic = dto.Basic,
                 DA = dto.DA,
                 NetAmount = dto.NetAmount,
-                Status = dto.Status 
+                Status = dto.Status
             };
 
             var result = await _attendence.AddleaveEncashmentAsync(entity);
@@ -2103,7 +2103,7 @@ namespace SD.Nemo.BAL.Service
                 Basic = dto.Basic,
                 DA = dto.DA,
                 NetAmount = dto.NetAmount,
-                Status = dto.Status 
+                Status = dto.Status
             };
 
             var result = await _attendence.UpdateleaveencashmentAsync(entity);
@@ -2179,7 +2179,7 @@ namespace SD.Nemo.BAL.Service
                 LeavetypeId = l.LeavetypeId,
                 EmployeeId = l.EmployeeId,
                 LeavetypeName = l.LeavetypeName,
-                BranchId = l.CompanyBranchId ?? Guid.Empty, 
+                BranchId = l.CompanyBranchId ?? Guid.Empty,
                 Description = l.Description,
                 PaidLeave = l.PaidLeave,
                 Carryforward = l.Carryforward,
@@ -2196,12 +2196,12 @@ namespace SD.Nemo.BAL.Service
             var leaveBalances = await _attendence.GetAllLeavedetailsbyEmployeeid(employeeId);
 
             var balanceDict = leaveBalances
-                .Where(b => b.LeavetypeId != null)              
-                .ToDictionary(b => b.LeavetypeId.Value, b => b); 
+                .Where(b => b.LeavetypeId != null)
+                .ToDictionary(b => b.LeavetypeId.Value, b => b);
 
             var result = leaveTypes.Select(l =>
             {
-                
+
                 balanceDict.TryGetValue(l.LeavetypeId, out var balance);
 
                 return new LeavemasterWithBalanceDto
@@ -2228,6 +2228,12 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+        public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
+        {
+            var data = await _attendence.PrepareLeaveEncashment(employeeId, branchId);
+            return data;
+        }
 
     }
 
