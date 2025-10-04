@@ -2149,7 +2149,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 //encashable
         [AllowAnonymous]
-         [HttpGet("active-encashable")]
+       [HttpGet("GetActiveEncashableLeave")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesAsync()
         {
             try
@@ -2165,6 +2165,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, new { success = false, message = ex.Message });
             }
         }
+
 
         public class HRReviewRequest
         {
