@@ -1025,6 +1025,18 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeeCtcDetail>> GetBasicAndDAByEmployeeAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcDetails
+                .Include(x => x.PayHead)
+                .Include(x => x.EmployeeCtc)
+                .Where(x => x.EmployeeCtc.EmployeeId == employeeId
+                            && x.Status == 1
+                            && (x.PayHead.PayHeadName == "Basic" || x.PayHead.PayHeadName == "DA"))
+                .ToListAsync();
+        }
+
+
 
 
 
