@@ -203,5 +203,6 @@ namespace SD.Nemo.BAL.IService
         Task<Guid?> EmployeeCTCExist(Guid employeeId);
 
         Task<string> InactiveCurrentCTC(Guid employeeCtcId);
+        Task<List<EmployeePayHeadDto>> GetBasicAndDAByEmployeeAsync(Guid employeeId);
     }
 }

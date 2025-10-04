@@ -1497,5 +1497,23 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<EmployeePayHeadDto>> GetBasicAndDAByEmployeeAsync(Guid employeeId)
+        {
+            var entities = await _PayRoll_DL.GetBasicAndDAByEmployeeAsync(employeeId);
+
+            var dtos = entities.Select(x => new EmployeePayHeadDto
+            {
+                PayHeadName = x.PayHead.PayHeadName,
+                Value = x.Value,
+                Status = x.Status,
+                EmployeeId = x.EmployeeCtc.EmployeeId
+            }).ToList();
+
+            return dtos;
+        }
+
+
+
+
     }
 }

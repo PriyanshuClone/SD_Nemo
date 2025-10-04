@@ -156,7 +156,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
         Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
-
+        Task<List<EmployeeCtcDetail>> GetBasicAndDAByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
         Task<List<EmployeeCtc>> EmployeeCtcCommanAllList(Guid? companyBranchId = null);
@@ -220,5 +220,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<bool> InactiveCurrentCTC(Guid employeeCtcId);
+
+
     }
 }

@@ -740,6 +740,31 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpGet("GetBasicAndDAByEmployee")]
+        public async Task<IActionResult> GetBasicAndDAByEmployee(Guid employeeId)
+        {
+            try
+            {
+                var result = await _PayRoll_BL.GetBasicAndDAByEmployeeAsync(employeeId);
+
+                if (result == null || !result.Any())
+                    return NotFound("No Basic or DA record found for this employee.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    Message = "An error occurred while fetching Basic and DA details.",
+                    Details = ex.Message 
+                });
+            }
+        }
+
+
 
         [HttpGet("EmployeeCtcCommanById")]
         public async Task<ActionResult<EmployeeCtcFieldResponse>> EmployeeCtcCommanById(Guid EmployeeCtcById)
