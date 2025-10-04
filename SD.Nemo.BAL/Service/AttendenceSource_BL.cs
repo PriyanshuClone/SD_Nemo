@@ -2229,11 +2229,32 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
+        //public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
+        //{
+        //    var data = await _attendence.PrepareLeaveEncashment(employeeId, branchId);
+        //    return data;
+        //}
+
+
+        public async Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
         {
             var data = await _attendence.PrepareLeaveEncashment(employeeId, branchId);
-            return data;
+
+            var result = data.Select(x => new EmployeeLeavemaxandminEncashmentDto
+            {
+                EmployeeId = x.EmployeeId,
+                LeavetypeId = x.LeavetypeId,
+                NoOfDaysToEncash = x.NoOfDaysToEncash,
+                MaxEncashmentDays = x.MaxEncashmentDays,
+                MinLeaveBalance = x.MinLeaveBalance,
+                TaxExemptionLimit = x.TaxExemptionLimit,
+                ApplicationDate = x.ApplicationDate,
+                Status = x.Status
+            }).ToList();
+
+            return result;
         }
+
 
     }
 
