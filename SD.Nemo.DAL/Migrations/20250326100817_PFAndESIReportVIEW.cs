@@ -14,6 +14,7 @@ namespace SD.Nemo.DAL.Migrations
     S.SalaryID,
     E.EmployeeId,
     E.EmployeeCode,
+    E.PayCode,
     CONCAT(
         E.EmployeeFirstName, ' ',
         ISNULL(E.EmployeeMiddleName + ' ', ''), 
@@ -82,6 +83,14 @@ namespace SD.Nemo.DAL.Migrations
          AND EA.AttendanceYear = S.SalaryYear
          AND EA.AttendanceMonth = S.Month
         ) AS NCP_Days,
+
+
+    (SELECT Top (1) EA.TotalDaysPayable
+     FROM EmployeeAttendances EA
+     WHERE EA.EmployeeId = E.EmployeeId
+       AND EA.AttendanceYear = S.SalaryYear
+       AND EA.AttendanceMonth = S.Month
+      ) AS TotalDaysPayable,
 
 	(SELECT Top (1) SD.Amount 
      FROM SalaryDetails SD

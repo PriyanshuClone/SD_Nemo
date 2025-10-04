@@ -11,7 +11,10 @@ namespace SD.Nemo.DAL.Models
         public Guid SalaryId { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
+        public string? PayCode { get; set; }
         public string? EmployeeName { get; set; }
+        public decimal? TotalDaysPayable { get; set; }
+
         public string? BranchName { get; set; }
         public string? DepartmentName { get; set; }
         public string? DesignationName { get; set; }
@@ -42,6 +45,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? TotalPFContribution { get; set; }
         public decimal? ESI_EE { get; set; }
         public decimal? ESI_ER { get; set; }
+
         public decimal? TotalESIContribution { get; set; }
 
     }
