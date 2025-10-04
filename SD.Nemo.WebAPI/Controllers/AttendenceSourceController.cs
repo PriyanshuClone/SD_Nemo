@@ -2190,6 +2190,32 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("GenerateEncashment")]
+        public async Task<IActionResult> GenerateEncashment(Guid employeeId, Guid branchId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.PrepareLeaveEncashment(employeeId, branchId);
+
+                if (result == null)
+                    return NotFound("No encashment data found.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    message = "Error generating leave encashment.",
+                    details = ex.Message
+                });
+            }
+        }
+
+
+
+
         public class HRReviewRequest
         {
             public Guid EmployeeId { get; set; }
