@@ -240,6 +240,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
 
 
+        Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
     }
 
 }
