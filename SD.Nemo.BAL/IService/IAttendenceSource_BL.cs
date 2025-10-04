@@ -249,5 +249,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
         Task<EmployeeLeaveEncashmentDto?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
         Task<List<EmployeeLeaveEncashmentDto>> GetleaveencashmentAllAsync();
+
+        Task<List<Leavemasterdto>> GetActiveEncashableLeaveTypesAsync();
     }
 }

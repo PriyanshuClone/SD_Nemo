@@ -2147,10 +2147,24 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+//encashable
+        [AllowAnonymous]
+         [HttpGet("active-encashable")]
+        public async Task<IActionResult> GetActiveEncashableLeaveTypesAsync()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetActiveEncashableLeaveTypesAsync();
+                if (result == null || !result.Any())
+                    return NotFound(new { success = false, message = "No active encashable leave types found" });
 
-
-
-
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
 
         public class HRReviewRequest
         {
