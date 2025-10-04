@@ -251,5 +251,6 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeLeaveEncashmentDto>> GetleaveencashmentAllAsync();
 
         Task<List<Leavemasterdto>> GetActiveEncashableLeaveTypesAsync();
+        Task<List<LeavemasterWithBalanceDto>> GetActiveEncashableLeaveTypesWithBalanceAsync(Guid employeeId);
     }
 }

@@ -2166,6 +2166,29 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("GetActiveEncashableLeaveTypesWithBalance")]
+        public async Task<IActionResult> GetActiveEncashableLeaveTypesWithBalance(Guid employeeId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetActiveEncashableLeaveTypesWithBalanceAsync(employeeId);
+
+                if (result == null || result.Count == 0)
+                    return NotFound("No leave types or leave balance found for this employee.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    Message = "An error occurred while fetching leave types and balances.",
+                    Details = ex.Message 
+                });
+            }
+        }
 
         public class HRReviewRequest
         {

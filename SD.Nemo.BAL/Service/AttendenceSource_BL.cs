@@ -2188,6 +2188,47 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
         }
 
+
+        public async Task<List<LeavemasterWithBalanceDto>> GetActiveEncashableLeaveTypesWithBalanceAsync(Guid employeeId)
+        {
+            var leaveTypes = await _attendence.GetActiveEncashableLeaveTypesAsync();
+
+            var leaveBalances = await _attendence.GetAllLeavedetailsbyEmployeeid(employeeId);
+
+            var balanceDict = leaveBalances
+                .Where(b => b.LeavetypeId != null)              
+                .ToDictionary(b => b.LeavetypeId.Value, b => b); 
+
+            var result = leaveTypes.Select(l =>
+            {
+                
+                balanceDict.TryGetValue(l.LeavetypeId, out var balance);
+
+                return new LeavemasterWithBalanceDto
+                {
+                    LeavetypeId = l.LeavetypeId,
+                    EmployeeId = employeeId,
+                    LeavetypeName = l.LeavetypeName,
+                    BranchId = l.CompanyBranchId ?? Guid.Empty,
+                    Description = l.Description,
+                    PaidLeave = l.PaidLeave,
+                    Carryforward = l.Carryforward,
+                    Encashable = l.Encashable,
+                    Status = l.Status,
+
+                    TotalEntitlement = balance?.TotalEntitlement ?? 0,
+                    TotalAccumulated = balance?.TotalEcumulated ?? 0,
+                    Availed = balance?.Availed ?? 0,
+                    TotalAvailable = balance?.TotalAvailable ?? 0,
+                    TotalApplied = balance?.TotalApplied ?? 0
+                };
+            }).ToList();
+
+            return result;
+        }
+
+
+
     }
 
 }
