@@ -1982,7 +1982,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
+        [AllowAnonymous]
         [HttpPost("AddleaveEncashmentAsync")]
         public async Task<IActionResult> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
         {
