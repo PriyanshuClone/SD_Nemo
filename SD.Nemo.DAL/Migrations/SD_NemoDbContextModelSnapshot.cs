@@ -4898,8 +4898,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("Reason")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EmployeeLeaveEncashmentId");
 
