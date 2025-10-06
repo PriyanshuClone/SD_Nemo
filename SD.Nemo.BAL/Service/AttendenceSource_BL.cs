@@ -2248,6 +2248,7 @@ namespace SD.Nemo.BAL.Service
                 MaxEncashmentDays = x.MaxEncashmentDays,
                 MinLeaveBalance = x.MinLeaveBalance,
                 TaxExemptionLimit = x.TaxExemptionLimit,
+                TDSRate = x.TDSRate,
                 ApplicationDate = x.ApplicationDate,
                 Status = x.Status
             }).ToList();
