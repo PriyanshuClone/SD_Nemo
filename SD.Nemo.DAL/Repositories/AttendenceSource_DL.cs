@@ -5343,7 +5343,7 @@ namespace SD.Nemo.DAL.Repositories
                     TaxExemptionLimit = branchSetting.TaxExemptionLimit,
                     TDSRate = branchSetting.TDSRate,
                     ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd"),
-                    Status = 1
+                    Status = branchSetting.Status,
                 };
 
                 encashments.Add(encashment);

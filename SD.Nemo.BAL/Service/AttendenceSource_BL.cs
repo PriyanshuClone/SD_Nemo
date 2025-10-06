@@ -1863,7 +1863,7 @@ namespace SD.Nemo.BAL.Service
                 TaxExemptionLimit = dto.TaxExemptionLimit,
                 TDSRate = dto.TDSRate,
                 Remark = dto.Remark,
-                //Status = dto.Status
+                Status = dto.Status
             };
 
             var result = await _attendence.AddAsync(entity);
@@ -1876,7 +1876,7 @@ namespace SD.Nemo.BAL.Service
                 TaxExemptionLimit = result.TaxExemptionLimit,
                 TDSRate = result.TDSRate,
                 Remark = result.Remark,
-                //Status = result.Status
+                Status = result.Status
             };
         }
 
