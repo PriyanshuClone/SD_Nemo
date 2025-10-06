@@ -3775,8 +3775,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("TDSRate")
                         .HasColumnType("decimal(18,2)");

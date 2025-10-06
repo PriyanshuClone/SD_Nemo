@@ -5321,7 +5321,7 @@ namespace SD.Nemo.DAL.Repositories
                 return new List<EmployeeLeavemaxandminEncashmentDto>();
 
             var branchSetting = await _context.BranchLeaveEncashmentSettings
-                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
+                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId);
 
             if (branchSetting == null)
                 throw new Exception("Branch setting not found.");
