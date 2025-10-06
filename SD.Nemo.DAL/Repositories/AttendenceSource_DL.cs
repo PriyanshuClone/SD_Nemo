@@ -5341,6 +5341,7 @@ namespace SD.Nemo.DAL.Repositories
                     MaxEncashmentDays = branchSetting.MaxEncashmentDays,
                     MinLeaveBalance = branchSetting.MinLeaveBalance,
                     TaxExemptionLimit = branchSetting.TaxExemptionLimit,
+                    TDSRate = branchSetting.TDSRate,
                     ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd"),
                     Status = 1
                 };
