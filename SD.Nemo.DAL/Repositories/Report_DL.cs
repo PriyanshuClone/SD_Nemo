@@ -1788,7 +1788,7 @@ int? status = null, string? orderBy = null,
 
 
         public async Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
-                        Guid? branchId, Guid? departmentId, Guid? designationId)
+                        Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy)
         {
             var query = _SD_NemoDbContext.EmployeePersonalDetails
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
@@ -1813,6 +1813,42 @@ int? status = null, string? orderBy = null,
 
             if (designationId.HasValue)
                 query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                switch (orderBy.ToLower())
+                {
+                    case "department":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Department.DepartmentName);
+                        break;
+                    case "designation":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Designation.DesignationName);
+                        break;
+                    case "employeename":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName + " " + e.EmployeeBasicDetail.EmployeeLastName);
+                        break;
+                }
+            }
+
+            // ✅ Apply GroupBy
+            if (!string.IsNullOrEmpty(groupBy))
+            {
+                switch (groupBy.ToLower())
+                {
+                    case "department":
+                        return await query
+                            .GroupBy(e => e.EmployeeBasicDetail.Department.DepartmentName)
+                            .SelectMany(g => g) // flatten group
+                            .ToListAsync();
+
+                    case "designation":
+                        return await query
+                            .GroupBy(e => e.EmployeeBasicDetail.Designation.DesignationName)
+                            .SelectMany(g => g)
+                            .ToListAsync();
+                }
+            }
+
 
             return await query.AsNoTracking().ToListAsync();
         }

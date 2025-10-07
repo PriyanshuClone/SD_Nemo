@@ -132,7 +132,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
         public DbSet<EmployeeCtc> EmployeeCtcs { get; set; }
         public DbSet<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
-        public DbSet<EmployeeLeavesTaken> EmployeeLeavesTakens { get; set; }
         public DbSet<ReimbursementsHead> ReimbursementsHeads { get; set; }
         public DbSet<EmployeeReimbursement> EmployeeReimbursements { get; set; }
         public DbSet<PerquisitesHead> PerquisitesHeads { get; set; }
@@ -195,11 +194,13 @@ namespace SD.Nemo.DAL.Data
         public DbSet<InitialSetupStep> InitialSetupSteps { get; set; }
         public DbSet<InitialSetupStatus> InitialSetupStatuses { get; set; }
 
+        public DbSet<ExternalApiConfig> ExternalApiConfigs { get; set; }
+        public DbSet<SandBoxAPIRequest> SandBoxAPIRequests { get; set; }
+        public DbSet<SandBoxAPIResponse> SandBoxAPIResponses { get; set; }
+        public DbSet<TenantTDSSubscription> TenantTDSSubscriptions { get; set; }
         public DbSet<BranchLeaveEncashmentSetting> BranchLeaveEncashmentSettings { get; set; }
-
-        
-
-
+        public DbSet<LeaveYear> LeaveYears { get; set; }
+        public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -320,7 +321,6 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ProfessionalTaxSlab>().ToTable("ProfessionalTaxSlabs", __currentSchema);
             builder.Entity<EmployeeCtc>().ToTable("EmployeeCtcs", __currentSchema);
             builder.Entity<EmployeeCtcDetail>().ToTable("EmployeeCtcDetails", __currentSchema);
-            builder.Entity<EmployeeLeavesTaken>().ToTable("EmployeeLeavesTakens", __currentSchema);
             builder.Entity<ReimbursementsHead>().ToTable("ReimbursementsHeads", __currentSchema);
             builder.Entity<EmployeeReimbursement>().ToTable("EmployeeReimbursements", __currentSchema);
             builder.Entity<PerquisitesHead>().ToTable("PerquisitesHeads", __currentSchema);
@@ -435,7 +435,12 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<OvertimeDailyDetail>().ToTable("OvertimeDailyDetails", __currentSchema);
             builder.Entity<OverTimeMonthlyDetail>().ToTable("OverTimeMonthlyDetails", __currentSchema);
             builder.Entity<OnBoardstatus>().ToTable("OnBoardstatuses", __currentSchema);
-            builder.Entity<EmployeeFormStatus>().ToTable("EmployeeFormStatuses", __currentSchema);
+
+
+            builder.Entity<ExternalApiConfig>().ToTable("ExternalApiConfigs", __currentSchema);
+            builder.Entity<SandBoxAPIRequest>().ToTable("SandBoxAPIRequests", __currentSchema);
+            builder.Entity<SandBoxAPIResponse>().ToTable("SandBoxAPIResponses", __currentSchema);
+            builder.Entity<TenantTDSSubscription>().ToTable("TenantTDSSubscriptions", __currentSchema);
             builder.Entity<HRReview>().ToTable("HRReviews", __currentSchema);
             builder.Entity<AttendencePolicy>().ToTable("AttendencePolicies", __currentSchema);
             builder.Entity<EmployeeAttendencepolicy>().ToTable("EmployeeAttendencepolicies", __currentSchema);
@@ -443,6 +448,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<InitialSetupStep>().ToTable("InitialSetupSteps", __currentSchema);
             builder.Entity<InitialSetupStatus>().ToTable("InitialSetupStatuses", __currentSchema);
             builder.Entity<BranchLeaveEncashmentSetting>().ToTable("BranchLeaveEncashmentSettings", __currentSchema);
+            builder.Entity<LeaveYear>().ToTable("LeaveYears", __currentSchema);
+            builder.Entity<EmployeeLeaveEncashment>().ToTable("EmployeeLeaveEncashments", __currentSchema);
 
 
 
@@ -457,8 +464,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 

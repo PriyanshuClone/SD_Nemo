@@ -749,7 +749,7 @@ namespace SD.Nemo.DAL.Repositories
                 var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
 
                 var movements = await _SD_NemoDbContext.EmployeeMovements
-                    .Where(m => m.EmployeeId == emp.EmployeeId &&
+                    .Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId &&
                                 m.MovementTimeUnix >= fromUnix &&
                                 m.MovementTimeUnix <= toUnix)
                     .ToListAsync();

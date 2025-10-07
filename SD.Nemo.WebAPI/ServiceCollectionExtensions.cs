@@ -22,7 +22,6 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IDesignation_BL, Designation_BL>();
             services.AddScoped<ICompanyStatutoryIdentity_BL, CompanyStatutoryIdentity_BL>();
             services.AddScoped<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
-            services.AddScoped<ILeaves_BL, Leaves_BL>();
             services.AddScoped<IReimbursements_BL, Reimbursements_BL>();
             services.AddScoped<IPerquisites_BL, Perquisites_BL>();
             services.AddScoped<I_IncomeTax_BL, IncomeTax_BL>();
@@ -76,7 +75,6 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IDesignation_DL, Designation_DL>();
             services.AddScoped<ICompanyStatutoryIdentity_DL, CompanyStatutoryIdentity_DL>();
             services.AddScoped<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
-            services.AddScoped<ILeaves_DL, Leaves_DL>();
             services.AddScoped<IReimbursements_DL, Reimbursements_DL>();
             services.AddScoped<IPerquisites_DL, Perquisites_DL>();
             services.AddScoped<I_IncomeTax_DL, IncomeTax_DL>();

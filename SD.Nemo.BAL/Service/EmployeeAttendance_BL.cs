@@ -147,12 +147,11 @@ namespace SD.Nemo.BAL.Service
                     LeaveApply leaveApply = new LeaveApply
                     {
                         EmployeeId = employeeAttendance.EmployeeId,
-                        EmployeeAttendanceId = createdAttendance.EmployeeAttendanceId,
                         Startdate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), 1),
                         Enddate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), leaveDays),
                         RequestStatus = "Approved",
                         Description = $"{leaveType.LeavetypeName} - {leaveDays} day(s)",
-                        LeavetypeId = leaveType.LeavetypeId,
+                        LeaveTypeMasterId = leaveType.LeaveTypeMasterId,
                         Source = "System Insert"
                     };
 
@@ -386,7 +385,7 @@ namespace SD.Nemo.BAL.Service
                 var attendanceEntity = new EmployeeAttendance
                 {
                     EmployeeId = dto.EmployeeId,
-                    UtilityFinancialYearId = dto.Attendance.UtilityFinancialYearId,
+                    LeaveYearId = dto.Attendance.LeaveYearId,
                     AttendanceYear = dto.Attendance.AttendanceYear,
                     AttendanceMonth = dto.Attendance.AttendanceMonth,
                     WorkingDays = dto.Attendance.WorkingDays,
@@ -398,7 +397,7 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = dto.Attendance.LeavesAvailed,
                     ArrearDays = dto.Attendance.ArrearDays,
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
-                    Statu = dto.Attendance.Statu
+                    Status = dto.Attendance.Status
                 };
 
                 var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
@@ -444,7 +443,6 @@ namespace SD.Nemo.BAL.Service
                     {
                         var leaveEntity = new LeaveTypeMaster
                         {
-                            EmployeeId = dto.EmployeeId,
                             LeavetypeName = leave.LeaveTypeName,
                         };
 

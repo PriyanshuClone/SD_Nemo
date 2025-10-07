@@ -65,27 +65,13 @@ namespace SD.Nemo.BAL.IService
         /////AddRegularizationRequest
         Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto);
 
-        //AttendenceModuleSetup
-        Task AddAttendanceSetupAsync(AttendanceSetupDto dto);
-        Task<List<AttendancebranchSetupDto>> GetAllAttendanceSetupsAsync();
-        Task UpdateAttendenceSetup(Guid id, AttendanceSetupDto attendanceSetup);
-        Task<AttendancebranchSetupDto> GetAttendanceSetupByIdAsync(Guid id);
-        Task DeleteAttendanceSetupAsync(Guid id);
         //Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
 
         //leave type master
         Task AddLeaveMasterAsync(Leavemasterdto dto);
-        Task<IEnumerable<Leavemastersdto>> GetAllLeaveMasterAsync();
-        Task<Leavemastersdto> GetAllLeaveMasterbyid(Guid id);
+        Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync();
+        Task<Leavemasterdto> GetAllLeaveMasterbyid(Guid id);
         Task UpdateLeaveMasterAsync(Guid id, Leavemasterdto leavemasterdto);
-
-        //leaveSettingMaster
-        Task AddLeaveSettingMasterAsync(LeaveSettingmasterDto dto);
-        Task<IEnumerable<LeaveSettingmasterDto>> GetAllLeaveSettingMasterAsync();
-        Task<LeaveSettingmasterDto> GetAllLeaveSettingMasterbyid(Guid id);
-        Task<LeaveSettingbranchmasterDto> GetLeaveSettingMasterByIdAsync(Guid id);
-        Task UpdateLeaveSettingMasterAsync(Guid id, LeaveSettingmasterDto dto);
-        Task DeleteLeaveSettingMastersync(Guid id);
 
         //managerApprovelScreen
 
@@ -94,18 +80,11 @@ namespace SD.Nemo.BAL.IService
         // Employee Dashboard
         Task<List<ManagerApprovelDto>> GetAllEmployeedashboard();
 
-        //leave request status
-        Task AddLeaveRequestAsync(LeaveStatusRequestDto dto);
 
         //leaveapply
         Task AddleaveApply(LeaveapplyDto dto);
 
-        Task AccrueMonthlyLeavesAsync(Guid financialYearId);
 
-
-        //Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
-
-        Task<string> AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
         Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
@@ -122,8 +101,6 @@ namespace SD.Nemo.BAL.IService
         Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);
 
         Task<List<LeaveapplyResponseDto>> GetAllLeaveAction();
-
-        Task<List<LeaveSettingbranchmasterDto>> GetAllLeaveSettingsWithBranchesAsync();
 
         Task<List<DailyAttendanceDto>> GetEmployeeAttendanceAsync(Guid employeeId, string month, string year);
 

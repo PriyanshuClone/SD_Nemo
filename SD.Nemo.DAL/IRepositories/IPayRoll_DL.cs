@@ -164,18 +164,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById);
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);
 
-        // Employee Leaves Taken
-
-        Task<EmployeeLeavesTaken> CreateEmployeeLeavesTaken(EmployeeLeavesTaken employeeLeavesTaken);
-
-        List<EmployeeLeavesTaken> EmployeeLeavesTakenList();
-
-        Task<EmployeeLeavesTaken> EmployeeLeavesTakenById(Guid employeeLeavesTakenId);
-
-        Task<EmployeeLeavesTaken> EmployeeLeavesTakenUpdate(EmployeeLeavesTaken employeeLeavesTaken);
-
-        Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId);
-
         ////=======================================
         Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null);
 

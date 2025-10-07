@@ -787,7 +787,7 @@ namespace SD.Nemo.DAL.Repositories
                         .Select(a => new EmployeeAttendance
                         {
                             EmployeeAttendanceId = a.EmployeeAttendanceId,
-                            UtilityFinancialYear = a.UtilityFinancialYear,
+                            LeaveYearId = a.LeaveYearId,
                             AttendanceMonth = a.AttendanceMonth,
                             AttendanceYear = a.AttendanceYear,
                             PresentDays = a.PresentDays,

@@ -8,7 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class LeavemasterWithBalanceDto
     {
-        public Guid LeavetypeId { get; set; }
+        public Guid LeaveTypeMasterId { get; set; }
         public Guid EmployeeId { get; set; }
         public string LeavetypeName { get; set; }
         public Guid BranchId { get; set; }
