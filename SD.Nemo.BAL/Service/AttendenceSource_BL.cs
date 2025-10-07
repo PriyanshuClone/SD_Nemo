@@ -1901,7 +1901,7 @@ namespace SD.Nemo.BAL.Service
                     LeavetypeName = l.LeavetypeName,
                     BranchId = l.CompanyBranchId ?? Guid.Empty,
                     Description = l.Description,
-                    PaidLeave = l.PaidLeave,
+                    PaidLeave = (int)l.PaidLeave,
                     Carryforward = l.Carryforward,
                     Encashable = l.Encashable,
                     Status = l.Status,
