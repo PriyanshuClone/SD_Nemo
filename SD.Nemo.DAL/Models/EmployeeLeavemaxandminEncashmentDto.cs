@@ -16,6 +16,6 @@ namespace SD.Nemo.DAL.Models
         public decimal? TaxExemptionLimit { get; set; }
         public decimal? TDSRate { get; set; }
         public string? ApplicationDate { get; set; }
-        public int Status { get; set; }
+        public string? Status { get; set; }
     }
 }

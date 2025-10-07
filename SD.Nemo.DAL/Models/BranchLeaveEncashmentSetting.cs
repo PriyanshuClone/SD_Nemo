@@ -29,7 +29,7 @@ namespace SD.Nemo.DAL.Models
         [MaxLength(500)]
         public string? Remark { get; set; }
 
-        public int? Status { get; set; }
+        public string? Status { get; set; }
     }
 }
 
