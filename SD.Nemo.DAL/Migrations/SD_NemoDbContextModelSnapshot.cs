@@ -3626,8 +3626,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("TDSRate")
                         .HasColumnType("decimal(18,2)");
@@ -3716,6 +3716,44 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("CompanyBranchId");
 
                     b.ToTable("BranchOvertimeSettings", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BranchWeeklyoff", b =>
+                {
+                    b.Property<Guid>("BranchWeeklyoffId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BranchWeeklyoffId");
+
+                    b.Property<Guid>("BranchID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WeeklyOffDay")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("isWeeklyOffDayOverridableAtShiftLevel")
+                        .HasColumnType("bit");
+
+                    b.HasKey("BranchWeeklyoffId");
+
+                    b.HasIndex("BranchID");
+
+                    b.ToTable("BranchWeeklyoffs", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.CompanyGroup", b =>
@@ -4758,8 +4796,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("Reason")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("EmployeeLeaveEncashmentId");
 
@@ -10804,6 +10842,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyBranch");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.BranchWeeklyoff", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "companyBranchs")
+                        .WithMany()
+                        .HasForeignKey("BranchID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("companyBranchs");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.CompanyGroup", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
@@ -11785,6 +11834,56 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("RequestEmployee");
 
                     b.Navigation("RequestShift");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftWeeklyoff", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.Shift", "shifts")
+                        .WithMany()
+                        .HasForeignKey("ShiftID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("shifts");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblAttendenceModuleSetup", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveSettingMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TblLeaveTypeMaster", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId");
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
+                        .WithMany("LeaveTypeMasters")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("EmployeeBasicDetails");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TenantTDSSubscription", b =>

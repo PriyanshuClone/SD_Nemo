@@ -600,5 +600,72 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //BranchWeeklyOF.........................x..................................x...................................x........................................x.........................x
+
+
+        [HttpPost("CreateBranchWeeklyOf")]
+        public async Task<IActionResult> CreateBranchWeeklyOf([FromBody] BranchWeeklyoffDto obj_ShiftDto)
+        {
+            if (obj_ShiftDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _shift_BL.CreateBranchWeeklyOf(obj_ShiftDto);
+
+
+            if (!result.IsSuccessfulBonusRule)
+            {
+
+                return BadRequest(new ShiftResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+      
+
+        [HttpGet("BranchWeeklyOfList")]
+        public List<BranchWeeklyoffDto> BranchWeeklyOfList()
+        {
+            return _shift_BL.BranchWeeklyOfList();
+        }
+
+        [HttpGet("BranchWeeklyOfById")]
+
+        public async Task<ActionResult<BranchWeeklyoffDto>> BranchWeeklyOfById(Guid BranchWeeklyoffId)
+        {
+            var Shift = await _shift_BL.BranchWeeklyOfById(BranchWeeklyoffId);
+            if (Shift == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (Shift);
+        }
+
+
+
+
+
+        [HttpPut("BranchWeeklyOfUpdate")]
+        public async Task<ActionResult> BranchWeeklyOfUpdate([FromBody] BranchWeeklyoffDto shiftDto)
+        {
+            if (shiftDto.BranchWeeklyoffId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _shift_BL.BranchWeeklyOfUpdate(shiftDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteBranchWeeklyOf")]
+        public async Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId)
+        {
+            var ShiftToDelet = await _shift_BL.DeleteBranchWeeklyOf(BranchWeeklyoffId);
+
+            return ShiftToDelet;
+
+        }
+
+
     }
 }

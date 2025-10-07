@@ -5118,7 +5118,7 @@ namespace SD.Nemo.DAL.Repositories
                 return new List<EmployeeLeavemaxandminEncashmentDto>();
 
             var branchSetting = await _context.BranchLeaveEncashmentSettings
-                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
+                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId);
 
             if (branchSetting == null)
                 throw new Exception("Branch setting not found.");
@@ -5138,8 +5138,9 @@ namespace SD.Nemo.DAL.Repositories
                     MaxEncashmentDays = branchSetting.MaxEncashmentDays,
                     MinLeaveBalance = branchSetting.MinLeaveBalance,
                     TaxExemptionLimit = branchSetting.TaxExemptionLimit,
+                    TDSRate = branchSetting.TDSRate,
                     ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd"),
-                    Status = 1
+                    Status = branchSetting.Status,
                 };
 
                 encashments.Add(encashment);
