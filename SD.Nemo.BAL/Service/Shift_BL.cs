@@ -25,27 +25,70 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
         }
 
+        //public async Task<ShiftResponseDto> CreateShift(ShiftDto obj_ShiftDto)
+        //{
+        //    var shift = _mapper.Map<Shift>(obj_ShiftDto);
+        //    // Auto-calc WorkDuration
+        //    if (shift.EndTime > shift.StartTime)
+        //        shift.WorkDuration = shift.EndTime - shift.StartTime;
+        //    else
+        //        shift.WorkDuration = (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
+        //    var result = await _Shift_DL.CreateShift(shift);
+        //    ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+        //    if (result != null)
+        //    {
+        //        shiftResponseDto.IsSuccessfulBonusRule = true;
+        //    }
+        //    else
+        //    {
+        //        shiftResponseDto.Errors = new List<string>();
+        //    }
+        //    return shiftResponseDto;
+
+        //}
+
         public async Task<ShiftResponseDto> CreateShift(ShiftDto obj_ShiftDto)
         {
             var shift = _mapper.Map<Shift>(obj_ShiftDto);
-            // Auto-calc WorkDuration
+
             if (shift.EndTime > shift.StartTime)
                 shift.WorkDuration = shift.EndTime - shift.StartTime;
             else
                 shift.WorkDuration = (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
+
             var result = await _Shift_DL.CreateShift(shift);
+
             ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+
             if (result != null)
             {
                 shiftResponseDto.IsSuccessfulBonusRule = true;
+
+                if (obj_ShiftDto.WeeklyOffs != null && obj_ShiftDto.WeeklyOffs.Any())
+                {
+                    foreach (var weeklyOffDto in obj_ShiftDto.WeeklyOffs)
+                    {
+                        var weeklyOff = new ShiftWeeklyoff
+                        {
+                            ShiftWeeklyoffId = Guid.NewGuid(),
+                            ShiftID = result.ShiftID, 
+                            WeeklyOffDay = weeklyOffDto.WeeklyOffDay
+                        };
+
+                        await _Shift_DL.CreateShiftWeeklyOff(weeklyOff);
+                    }
+                }
             }
             else
             {
-                shiftResponseDto.Errors = new List<string>();
+                shiftResponseDto.Errors = new List<string> { "Failed to create shift" };
             }
-            return shiftResponseDto;
 
+            return shiftResponseDto;
         }
+
+
+
         public async Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId)
         {
             return await _Shift_DL.GetShiftReportByBranchAsync(branchId);
@@ -108,7 +151,7 @@ namespace SD.Nemo.BAL.Service
             return shiftResponseDto;
 
         }
-        
+
 
         public async Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId)
         {
@@ -616,6 +659,66 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> DeleteOvertimeDataAsync(Guid employeeId, string month, string year)
         {
             return await _Shift_DL.DeleteOvertimeDataAsync(employeeId, month, year);
+        }
+
+        //WeeklyOfBranch......................x.................................x.............................x.........................................x..............................................x
+
+        public async Task<ShiftResponseDto> CreateBranchWeeklyOf(BranchWeeklyoffDto obj_ShiftDto)
+        {
+            var shift = _mapper.Map<BranchWeeklyoff>(obj_ShiftDto);
+            // Auto-calc WorkDuration
+           
+            var result = await _Shift_DL.CreateBranchWeeklyOf(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+
+        }
+      
+        public List<BranchWeeklyoffDto> BranchWeeklyOfList()
+        {
+            List<BranchWeeklyoff> shiftfromdb = _Shift_DL.BranchWeeklyOfList();
+            List<BranchWeeklyoffDto> shiftDtos = _mapper.Map<List<BranchWeeklyoffDto>>(shiftfromdb);
+            return shiftDtos;
+        }
+
+        public async Task<BranchWeeklyoffDto> BranchWeeklyOfById(Guid BranchWeeklyoffId)
+        {
+            var shiftfromdb = await _Shift_DL.BranchWeeklyOfById(BranchWeeklyoffId);
+            BranchWeeklyoffDto shiftDtos = _mapper.Map<BranchWeeklyoffDto>(shiftfromdb);
+            return shiftDtos;
+        }
+
+
+
+        public async Task<ShiftResponseDto> BranchWeeklyOfUpdate(BranchWeeklyoffDto shiftDto)
+        {
+            BranchWeeklyoff shift = _mapper.Map<BranchWeeklyoff>(shiftDto);
+
+            var result = await _Shift_DL.BranchWeeklyOfUpdate(shift);
+            ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+            if (result != null)
+            {
+                shiftResponseDto.IsSuccessfulBonusRule = true;
+            }
+            else
+            {
+                shiftResponseDto.Errors = new List<string>();
+            }
+            return shiftResponseDto;
+        }
+
+        public async Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId)
+        {
+            var shiftToDelet = await _Shift_DL.DeleteBranchWeeklyOf(BranchWeeklyoffId);
+            return shiftToDelet != null;
         }
 
 

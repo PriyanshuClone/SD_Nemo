@@ -27,8 +27,9 @@ namespace SD.Nemo.BAL.DtoModels
         public int NoOFEmployeesInShift { get; set; }
         public Guid CompanyBranchId { get; set; }
 
+        public List<ShiftWeeklyoffDto> WeeklyOffs { get; set; } = new List<ShiftWeeklyoffDto>();
 
-      
+
 
     }
 }

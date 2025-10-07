@@ -210,9 +210,14 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<LeaveYear> LeaveYears { get; set; }    
         public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
+        public DbSet<BranchWeeklyoff> BranchWeeklyoffs { get; set; }
+        public DbSet<ShiftWeeklyoff> ShiftWeeklyoffs { get; set; }
 
 
-        
+
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -472,6 +477,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BranchLeaveEncashmentSetting>().ToTable("BranchLeaveEncashmentSettings", __currentSchema);
             builder.Entity<LeaveYear>().ToTable("LeaveYears", __currentSchema);
             builder.Entity<EmployeeLeaveEncashment>().ToTable("EmployeeLeaveEncashments", __currentSchema);
+            builder.Entity<BranchWeeklyoff>().ToTable("BranchWeeklyoffs", __currentSchema);
+            builder.Entity<ShiftWeeklyoff>().ToTable("ShiftWeeklyoffs", __currentSchema);
 
 
 
