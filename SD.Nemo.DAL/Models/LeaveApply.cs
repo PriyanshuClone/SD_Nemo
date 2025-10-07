@@ -31,20 +31,9 @@ namespace SD.Nemo.DAL.Models
 
         public string? Source { get; set; }
 
-
-        public Guid? LeaveSettingMasterId { get; set; }
-        [ForeignKey(nameof(LeaveSettingMasterId))]
-        public virtual TblLeaveSettingMaster? LeaveSettingMaster { get; set; }
-
-        public Guid? LeavetypeId { get; set; }
-        [ForeignKey(nameof(LeavetypeId))]
-        public virtual TblLeaveTypeMaster? LeaveTypeMaster { get; set; }
-
-
-        public Guid? EmployeeAttendanceId { get; set; }
-        [ForeignKey(nameof(EmployeeAttendanceId))]
-        public virtual EmployeeAttendance? EmployeeAttendance { get; set; }
-
+        public Guid? LeaveTypeMasterId { get; set; }
+        [ForeignKey(nameof(LeaveTypeMasterId))]
+        public virtual LeaveTypeMaster? LeaveTypeMaster { get; set; }
 
     }
 }

@@ -64,28 +64,11 @@ namespace SD.Nemo.DAL.IRepositories
         //// Regularization attendence
         Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
 
-
-        //AttendenceModuleSetup
-        Task AddAttendanceSetupAsync(TblAttendenceModuleSetup setup);
-        Task AddWeeklyOffAsync(Weeklyoff weeklyOff);
-
-        Task DeleteWeeklyOffsByAttendanceModuleId(Guid attendanceModuleId);
-        Task<List<TblAttendenceModuleSetup>> GetAllAttendanceSetupsAsync();
-        Task<TblAttendenceModuleSetup> GetAttendanceSetupBygIdAsync(Guid id);
-        Task UpdateAttendenceSetup(TblAttendenceModuleSetup master);
-        Task DeleteAttendanceSetupAsync(Guid id);
         // Leave Master
-        Task AddLeaveMasterAsync(TblLeaveTypeMaster leave);
-        Task<List<TblLeaveTypeMaster>> GetAllLeaveMasterAsync();
-        Task<TblLeaveTypeMaster> GetAllLeaveMasterbyid(Guid id);
-        Task UpdateLeaveMasterAsync(TblLeaveTypeMaster master);
-
-        //leaveSettingMaster
-        Task AddLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
-        Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingMasterAsync();
-        Task UpdateLeaveSettingMasterAsync(TblLeaveSettingMaster Master);
-        Task<TblLeaveSettingMaster> GetAllLeaveSettingMasterbyid(Guid id);
-        Task DeleteLeaveSettingMaster(Guid id);
+        Task AddLeaveMasterAsync(LeaveTypeMaster leave);
+        Task<List<LeaveTypeMaster>> GetAllLeaveMasterAsync();
+        Task<LeaveTypeMaster> GetAllLeaveMasterbyid(Guid id);
+        Task UpdateLeaveMasterAsync(LeaveTypeMaster master);
 
         //manager Approvel Screen
 
@@ -93,26 +76,19 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Employee Dashbaord
         Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard();
-        //leave Request
-        Task AddLeaveRequestAsync(LeaveRequestStatus status);
-
 
         //leaveapply
 
         Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId);
 
-        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveSettingMasterIdAsync(Guid leaveSettingMasterId);
-
-
-        Task<TblLeaveSettingMaster> GetLeaveSettingByLeaveTypeIdAsync(string leaveTypeName);
         Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
         Task AddLeaveApply(LeaveApply apply);
 
         Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId);
 
-        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeId, int month, int year);
+        Task<int> GetTotalLeavesAppliedThisMonthAsync(Guid employeeId, Guid leaveTypeMasterId, int month, int year);
 
-        Task<List<TblLeaveTypeMaster>> GetAllLeaveTypesAsync();
+        Task<List<LeaveTypeMaster>> GetAllLeaveTypesAsync();
 
 
         Task<List<LeaveApply>> GetAllLeaveApplications();
@@ -122,7 +98,6 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<List<EmployeeBasicDetail>> GetAllEmployeesAsync();
-        Task<List<TblLeaveSettingMaster>> GetAllLeaveSettingsAsync();
         Task UpdateEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);
 
         Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);
@@ -264,26 +239,23 @@ namespace SD.Nemo.DAL.IRepositories
         Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();
 
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
-
         Task<BranchLeaveEncashmentSetting> AddAsync(BranchLeaveEncashmentSetting entity);
         Task<BranchLeaveEncashmentSetting> UpdateAsync(BranchLeaveEncashmentSetting entity);
         Task DeleteAsync(Guid BranchLeaveId);
         Task<List<BranchLeaveEncashmentSetting>> GetAllAsync();
         Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId);
+        Task<LeaveYear> AddleaveyearAsync(LeaveYear entity);
+        Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity);
+        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
+        Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId);
+        Task<List<LeaveYear>> GetleaveenyearAllAsync();
         Task<EmployeeLeaveEncashment> AddleaveEncashmentAsync(EmployeeLeaveEncashment entity);
         Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity);
         Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
         Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
         Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync();
-        Task<LeaveYear> AddleaveyearAsync(LeaveYear entity);
-        Task<List<LeaveYear>> GetleaveenyearAllAsync();
 
-        Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity);
-        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
-
-        Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId);
-        Task<List<TblLeaveTypeMaster>> GetActiveEncashableLeaveTypesAsync();
-
+        Task<List<LeaveTypeMaster>> GetActiveEncashableLeaveTypesAsync();
         //Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
 
         Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);

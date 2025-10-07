@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using SD.Nemo.BAL.DtoModels;
-using SD.Nemo.BAL.DtoModels.ApiSettings;
 using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
@@ -553,20 +552,6 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
 
-
-            CreateMap<LeavesTypeRequestDto, LeavesType>();
-            CreateMap<LeavesType, LeavesTypeRequestDto>();
-
-            CreateMap<LeavesPolicyRequestDto, LeavesPolicy>();
-            CreateMap<LeavesPolicy, LeavesPolicyRequestDto>();
-
-
-            CreateMap<EmployeeAllowedLeavesRequestDto, EmployeeAllowedLeaves>();
-            CreateMap<EmployeeAllowedLeaves, EmployeeAllowedLeavesRequestDto>();
-
-            CreateMap<EmployeeLeavesTakenRequestDto, EmployeeLeavesTaken>();
-            CreateMap<EmployeeLeavesTaken, EmployeeLeavesTakenRequestDto>();
-
             CreateMap<AttendenceSource, AttendenceSourceDto>();
             CreateMap<AttendenceSourceDto, AttendenceSource>();
 
@@ -574,15 +559,6 @@ namespace SD.Nemo.BAL.Mapper
           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
             CreateMap<AttendenceSourceDto, AttendenceSource>()
              .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-            CreateMap<AttendenceSource, AttendenceSourcesDto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-            CreateMap<AttendenceSourcesDto, AttendenceSource>()
-            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
-
 
 
             CreateMap<EmployeeMovement, EmployeeMovementDto>();
@@ -633,60 +609,16 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
             CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
 
-            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>()
-              .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
-            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>()
-             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-            CreateMap<TblAttendenceModuleSetup, AttendancebranchSetupDto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-            CreateMap<AttendancebranchSetupDto, TblAttendenceModuleSetup>()
-            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
+            CreateMap<LeaveTypeMaster, Leavemasterdto>();
+            CreateMap<Leavemasterdto, LeaveTypeMaster>();
 
 
-            CreateMap<Weeklyoff, AttendanceSetupDto>();
-            CreateMap<AttendanceSetupDto, Weeklyoff>();
-
-
-            CreateMap<TblLeaveTypeMaster, Leavemasterdto>();
-            CreateMap<Leavemasterdto, TblLeaveTypeMaster>();
-
-
-            CreateMap<TblLeaveTypeMaster, Leavemasterdto>()
+            CreateMap<LeaveTypeMaster, Leavemasterdto>()
            .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
 
 
-            CreateMap<Leavemasterdto, TblLeaveTypeMaster>()
+            CreateMap<Leavemasterdto, LeaveTypeMaster>()
            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-
-
-            CreateMap<TblLeaveTypeMaster, Leavemastersdto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-               .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-            CreateMap<Leavemastersdto, TblLeaveTypeMaster>()
-           .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-                       .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
-
-
-            //CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>();
-            //CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>();
-
-            CreateMap<TblLeaveSettingMaster, LeaveSettingmasterDto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
-
-            CreateMap<LeaveSettingmasterDto, TblLeaveSettingMaster>()
-                .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-
-
-            CreateMap<LeaveRequestStatus, LeaveStatusRequestDto>();
-            CreateMap<LeaveStatusRequestDto, LeaveRequestStatus>();
-
 
             CreateMap<LeaveApply, LeaveapplyResponseDto>();
             CreateMap<LeaveapplyResponseDto, LeaveApply>();
@@ -872,19 +804,6 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeArrearDetail, EmployeeArrearDetailResponseDto>()
                        .ForMember(dest => dest.PayHeadName,
                                   opt => opt.MapFrom(src => src.PayHead.PayHeadName));
-
-            CreateMap<ApiSetting, ExternalApiConfig>()
-           .ForMember(dest => dest.ExternalApiConfigID, opt => opt.Ignore()) // will be auto-generated
-           .ForMember(dest => dest.Name, opt => opt.Ignore())                // you’ll set it manually
-           .ForMember(dest => dest.Status, opt => opt.MapFrom(src => 1));   // default active
-
-            // Entity → DTO
-            CreateMap<ExternalApiConfig, ApiSetting>();
-            CreateMap<ExternalApiConfigDto, ExternalApiConfig>();
-
-            CreateMap<PanVerifyRequestDto, SandBoxAPIRequest>();
-           //.ForMember(dest => dest.Data, opt => opt.MapFrom(src => JsonSerializer.Serialize(src)));
-
         }
     }
 }

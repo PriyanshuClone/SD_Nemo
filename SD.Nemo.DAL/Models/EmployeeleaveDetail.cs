@@ -21,12 +21,12 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
 
-        public Guid? UtilityFinancialYearId { get; set; }
-        [ForeignKey(nameof(UtilityFinancialYearId))]
-        public UtilityFinancialYear? UtilityFinancialYear { get; set; }
-        public Guid? LeavetypeId { get; set; }
-        [ForeignKey(nameof(LeavetypeId))]
-        public TblLeaveTypeMaster? TblLeaveTypeMaster { get; set; }
+        public Guid? LeaveYearId { get; set; }
+        [ForeignKey(nameof(LeaveYearId))]
+        public LeaveYear? LeaveYear { get; set; }
+        public Guid? LeaveTypeMasterId { get; set; }
+        [ForeignKey(nameof(LeaveTypeMasterId))]
+        public LeaveTypeMaster? LeaveTypeMaster { get; set; }
         public decimal? TotalEntitlement { get; set; }
         public decimal? TotalEcumulated { get; set; }
         public decimal? Availed { get; set; }

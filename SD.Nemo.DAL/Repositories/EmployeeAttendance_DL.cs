@@ -32,7 +32,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         public async Task<EmployeeAttendance> CreateEmployeeAttendanceAsync(EmployeeAttendance employeeAttendance)
         {
             await _SD_NemoDbContext.EmployeeAttendances.AddAsync(employeeAttendance);
@@ -48,7 +47,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task InsertEmployeeLeaveAsync(TblLeaveTypeMaster leave)
+        public async Task InsertEmployeeLeaveAsync(LeaveTypeMaster leave)
         {
             _SD_NemoDbContext.LeaveTypeMasters.Add(leave);
             await _SD_NemoDbContext.SaveChangesAsync();
@@ -238,15 +237,14 @@ namespace SD.Nemo.DAL.Repositories
             return leaveApply;
         }
 
-        public async Task<List<TblLeaveTypeMaster>> GetAllLeaveTypes()
+        public async Task<List<LeaveTypeMaster>> GetAllLeaveTypes()
         {
             return await _SD_NemoDbContext.LeaveTypeMasters.ToListAsync();
         }
 
         public async Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId)
         {
-            var leaves = _SD_NemoDbContext.LeaveApplys
-                                          .Where(l => l.EmployeeAttendanceId == employeeAttendanceId);
+            var leaves = _SD_NemoDbContext.LeaveApplys;
 
             _SD_NemoDbContext.LeaveApplys.RemoveRange(leaves);
             await _SD_NemoDbContext.SaveChangesAsync();

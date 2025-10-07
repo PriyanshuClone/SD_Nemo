@@ -203,9 +203,9 @@ namespace SD.Nemo.DAL.Repositories
                         GroupLeader = s.EmployeeBasicDetail.GroupLeader,
 
                         LeaveTypeMasters = s.EmployeeBasicDetail.LeaveTypeMasters
-                       .Select(l => new TblLeaveTypeMaster
+                       .Select(l => new LeaveTypeMaster
                        {
-                       LeavetypeId = l.LeavetypeId,
+                       LeaveTypeMasterId = l.LeaveTypeMasterId,
                        LeavetypeName = l.LeavetypeName,                     
                         }).ToList(),
 

@@ -9,7 +9,7 @@ namespace SD.Nemo.DAL.Models
     public class EmployeeLeavemaxandminEncashmentDto
     {
         public Guid? EmployeeId { get; set; }
-        public Guid? LeavetypeId { get; set; }
+        public Guid? LeaveTypeMasterId { get; set; }
         public int? NoOfDaysToEncash { get; set; }
         public int? MaxEncashmentDays { get; set; }
         public int? MinLeaveBalance { get; set; }

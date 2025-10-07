@@ -12,14 +12,12 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("EmployeeAttendanceId")]
         public Guid EmployeeAttendanceId { get; set; }
-
         public Guid EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-
-        public Guid? UtilityFinancialYearId { get; set; }
-        [ForeignKey(nameof(UtilityFinancialYearId))]
-        public UtilityFinancialYear? UtilityFinancialYear { get; set; }
+        public Guid? LeaveYearId { get; set; }
+        [ForeignKey(nameof(LeaveYearId))]
+        public LeaveYear? LeaveYear { get; set; }
         public string? AttendanceMonth { get; set; }
         public string? AttendanceYear { get; set; }
         public decimal? WorkingDays { get; set; }
@@ -32,10 +30,8 @@ namespace SD_Nemo_API.Data
         public decimal? LeavesAvailed { get; set; }
         public decimal? ArrearDays { get; set; }
         public decimal? TotalDaysPayable { get; set; }
-
         public decimal? NormalDayOvertime { get; set; }
         public decimal? WeekOfDayOvetime { get; set; }
-
-        public int Statu {  get; set; }
+        public int Status {  get; set; }
     }
 }
