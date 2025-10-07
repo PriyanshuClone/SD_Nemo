@@ -67,23 +67,23 @@ namespace SD.Nemo.BAL.Service
             await _attendence.DeleteAttendenceAsync(id);
         }
 
-        public async Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id)
+        public async Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id)
         {
             var attendence = await _attendence.GetAttendenceByIdAsync(id);
             if (attendence == null)
             {
                 return null;
             }
-            return _mapper.Map<AttendenceSourcesDto>(attendence);
+            return _mapper.Map<AttendenceSourceDto>(attendence);
         }
 
 
-        public async Task<IEnumerable<AttendenceSourcesDto>> GetAttendencesAsync()
+        public async Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync()
         {
             Log.Information("Entering GetAttendencesAsync method in Business Layer");
             Log.Information("Attempting to fetch GetAttendencesAsync data from the databaselayer...");
             var attendences = await _attendence.GetAttendencesAsync();
-            var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourcesDto>>(attendences);
+            var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourceDto>>(attendences);
             Log.Information("Successfully fetched {AttendanceCount} attendances from databaselayer", attendences.Count());
             Log.Information("Exiting GetAttendencesAsync in Business Layer with processed data: {@AttendenceDtos}", attendenceDtos);
 

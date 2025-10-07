@@ -560,15 +560,6 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<AttendenceSourceDto, AttendenceSource>()
              .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
 
-            CreateMap<AttendenceSource, AttendenceSourcesDto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-            CreateMap<AttendenceSourcesDto, AttendenceSource>()
-            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
-
-
 
             CreateMap<EmployeeMovement, EmployeeMovementDto>();
             CreateMap<EmployeeMovementDto, EmployeeMovement>();

@@ -48,7 +48,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
         [HttpGet("GetAttendences")]
-        public async Task<ActionResult<IEnumerable<AttendenceSourcesDto>>> GetAttendences()
+        public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
             Log.Information("Entering GetAttendences in controller .");
             var attendences = await _attendenceSource_BL.GetAttendencesAsync();
@@ -64,7 +64,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
         [HttpGet("GetAttendenceById")]
-        public async Task<ActionResult<AttendenceSourcesDto>> GetAttendenceById(Guid id)
+        public async Task<ActionResult<AttendenceSourceDto>> GetAttendenceById(Guid id)
         {
             Log.Verbose("Entering GetAttendenceById in Controller with request:  {Id}", id);
             var attendence = await _attendenceSource_BL.GetAttendenceByIdAsync(id);
@@ -228,25 +228,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
-        [HttpPost("EvaluateAttendancePost")]
-        public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
-        {
-            try
-            {
-                var result = await _attendenceSource_BL.EvaluateAttendance(dto.Date);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = ex.Message });
-            }
-        }
-        public class DateDto
-        {
-            public DateTime Date { get; set; }
-        }
-
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -358,9 +339,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = masterDto.HolidayId }, masterDto);
         }
 
-
-
-        
         [HttpGet("GetAllHolidayMaster")]
         public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster(Guid? companyBranchId = null)
         {

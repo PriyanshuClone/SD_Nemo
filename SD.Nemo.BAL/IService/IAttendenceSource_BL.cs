@@ -1,15 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SD.Nemo.BAL.DtoModels;
+﻿using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.DAL.Models;
-using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
-using static SD.Nemo.BAL.Service.AttendenceSource_BL;
-using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.BAL.IService
 {
@@ -18,8 +9,8 @@ namespace SD.Nemo.BAL.IService
 
         Task AddAttendenceAsync(AttendenceSourceDto attendenceDto);
         Task<bool> IsNameDuplicateAsync(string name);//unique name 
-        Task<IEnumerable<AttendenceSourcesDto>> GetAttendencesAsync();
-        Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id);
+        Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync();
+        Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
 
