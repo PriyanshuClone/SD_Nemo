@@ -14,8 +14,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string LeavetypeName { get; set; }
         public Guid BranchId { get; set; }
         public string? BranchName { get; set; }
-        public string Description { get; set; }
-        public int PaidLeave { get; set; }
+        public string? Description { get; set; }
+        public int? PaidLeave { get; set; }
         public int Carryforward { get; set; }
         public int ProbationPeriod { get; set; }
 
@@ -24,7 +24,6 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal ProbationLeaveAccrual { get; set; }
 
         public string AccrualFrequency { get; set; }
-        public string? LeaveType { get; set; }
 
         public int AccrualDay { get; set; }
 
