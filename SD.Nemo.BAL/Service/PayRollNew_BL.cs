@@ -1,20 +1,11 @@
 ﻿using AutoMapper;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
-using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
-using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
-using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
 {

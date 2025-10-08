@@ -15,7 +15,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? TaxExemptionLimit { get; set; }
         public decimal? TDSRate { get; set; }
         public string? Remark { get; set; }
-        public int? Status { get; set; }
+        public string? Status { get; set; }
     }
 
     public class BranchLeaveEncashmentSettingsDto
@@ -26,6 +26,6 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? TaxExemptionLimit { get; set; }
         public decimal? TDSRate { get; set; }
         public string? Remark { get; set; }
-        public int? Status { get; set; }
+        public string? Status { get; set; }
     }
 }

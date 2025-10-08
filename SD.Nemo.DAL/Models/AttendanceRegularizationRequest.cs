@@ -18,7 +18,7 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(EmployeeId))]
         public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
-        public Guid? RegularizationTypeId { get; set; }
+        public Guid RegularizationTypeId { get; set; }
         [ForeignKey(nameof(RegularizationTypeId))]
         public virtual RegularizationTypeMaster RegularizationTypeMasters { get; set; }
         public DateTime StartDate { get; set; }

@@ -244,8 +244,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId)
         {
-            var leaves = _SD_NemoDbContext.LeaveApplys
-                                          .Where(l => l.EmployeeAttendanceId == employeeAttendanceId);
+            var leaves = _SD_NemoDbContext.LeaveApplys;
 
             _SD_NemoDbContext.LeaveApplys.RemoveRange(leaves);
             await _SD_NemoDbContext.SaveChangesAsync();

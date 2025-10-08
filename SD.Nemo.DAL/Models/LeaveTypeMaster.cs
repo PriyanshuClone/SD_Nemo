@@ -21,7 +21,7 @@ namespace SD.Nemo.DAL.Models
         public CompanyBranch? CompanyBranch { get; set; }
         public string LeaveTypeName { get; set; }
         public string? Description { get; set; }
-        public int PaidLeave { get; set; }
+        public int? PaidLeave { get; set; }
 
         public int Carryforward { get; set; }
 

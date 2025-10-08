@@ -26,6 +26,6 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? DA { get; set; }
         public decimal? NetAmount { get; set; }
 
-        public int Status { get; set; }
+        public string? Status { get; set; }
     }
 }
