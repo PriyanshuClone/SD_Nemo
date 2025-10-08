@@ -9,8 +9,8 @@ namespace SD.Nemo.BAL.IService
 
         Task AddAttendenceAsync(AttendenceSourceDto attendenceDto);
         Task<bool> IsNameDuplicateAsync(string name);//unique name 
-        Task<IEnumerable<AttendenceSourcesDto>> GetAttendencesAsync();
-        Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id);
+        Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync();
+        Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task DeleteAttendenceAsync(Guid id);
 
@@ -73,9 +73,6 @@ namespace SD.Nemo.BAL.IService
 
         //leaveapply
         Task AddleaveApply(LeaveapplyDto dto);
-
-
-        //Task AddLeaveApplyAsync(LeaveapplyDto dto, Guid financialYearId);
 
         Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();

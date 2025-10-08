@@ -10,12 +10,14 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class Leavemasterdto
     {
+
         public Guid LeaveTypeMasterId { get; set; }
         public string LeaveTypeName { get; set; }
         public Guid BranchId { get; set; }
         public string? BranchName { get; set; }
         public string Description { get; set; }
         public int PaidLeave { get; set; }
+
         public int Carryforward { get; set; }
         public int ProbationPeriod { get; set; }
 

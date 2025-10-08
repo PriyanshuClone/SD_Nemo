@@ -11,7 +11,8 @@ namespace SD.Nemo.BAL.DtoModels
      
             public Guid EmployeeleaveDetailID { get; set; }
             public Guid EmployeeId { get; set; }
-            public Guid? LeaveYeadId { get; set; }
+
+            public Guid? LeaveYearId { get; set; }
             public Guid? LeaveTypeMasterId { get; set; }
 
             public decimal? TotalEntitlement { get; set; }
@@ -28,7 +29,9 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeleaveDetailID { get; set; }
         public Guid EmployeeId { get; set; }
         public string? EmployeeName { get; set; }
-        public Guid? LeaveYeadId { get; set; }
+
+        public Guid? LeaveYearId { get; set; }
+
         public Guid? LeaveTypeMasterId { get; set; }
         public string? LeaveTypeName { get; set; }
 

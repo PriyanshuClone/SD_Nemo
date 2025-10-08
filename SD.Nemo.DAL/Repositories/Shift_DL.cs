@@ -27,6 +27,13 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
+        public async Task<ShiftWeeklyoff> CreateShiftWeeklyOff(ShiftWeeklyoff weeklyOff)
+        {
+            _SD_NemoDbContext.ShiftWeeklyoffs.Add(weeklyOff);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return weeklyOff;
+        }
+
         public async Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId)
         {
             var branch = await _SD_NemoDbContext.CompanyBranches
@@ -749,6 +756,7 @@ namespace SD.Nemo.DAL.Repositories
                 var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
 
                 var movements = await _SD_NemoDbContext.EmployeeMovements
+
                     .Where(m => m.EmployeeAttendanceSource.EmployeeBasicDetail.EmployeeId == emp.EmployeeId &&
                                 m.MovementTimeUnix >= fromUnix &&
                                 m.MovementTimeUnix <= toUnix)
@@ -1004,8 +1012,47 @@ namespace SD.Nemo.DAL.Repositories
             return await _SD_NemoDbContext.SaveChangesAsync() > 0;
         }
 
+        //WeeklyOfBranch......................x.................................x.............................x.........................................x..............................................x
+
+        public async Task<BranchWeeklyoff> CreateBranchWeeklyOf(BranchWeeklyoff shift)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(shift);
+            _SD_NemoDbContext.SaveChanges();
+            return shift;
+        }
+
+       
+
+        public List<BranchWeeklyoff> BranchWeeklyOfList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.BranchWeeklyoffs.ToList();
+        }
+
+        public async Task<BranchWeeklyoff> BranchWeeklyOfById(Guid BranchWeeklyoffId)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.BranchWeeklyoffs.FindAsync(BranchWeeklyoffId);
+
+            return shiftMaster;
+
+        }
 
 
+        public async Task<BranchWeeklyoff> BranchWeeklyOfUpdate(BranchWeeklyoff shift)
+        {
+            _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return shift;
+        }
+
+        public async Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId)
+        {
+            var shift = await _SD_NemoDbContext.BranchWeeklyoffs.FirstOrDefaultAsync(x => x.BranchWeeklyoffId== BranchWeeklyoffId);
+            var result = _SD_NemoDbContext.BranchWeeklyoffs.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
 
     }

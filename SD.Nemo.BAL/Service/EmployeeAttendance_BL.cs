@@ -386,7 +386,7 @@ namespace SD.Nemo.BAL.Service
                 var attendanceEntity = new EmployeeAttendance
                 {
                     EmployeeId = dto.EmployeeId,
-                    LeaveYearId = dto.Attendance.UtilityFinancialYearId,
+                    LeaveYearId = dto.Attendance.LeaveYearId,
                     AttendanceYear = dto.Attendance.AttendanceYear,
                     AttendanceMonth = dto.Attendance.AttendanceMonth,
                     WorkingDays = dto.Attendance.WorkingDays,
@@ -398,7 +398,7 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = dto.Attendance.LeavesAvailed,
                     ArrearDays = dto.Attendance.ArrearDays,
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
-                    Status = dto.Attendance.Statu
+                    Status = dto.Attendance.Status
                 };
 
                 var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
