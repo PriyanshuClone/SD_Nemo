@@ -24,9 +24,9 @@ namespace SD.Nemo.BAL.IService
 
         //EmployeeMovement Register
         Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate);
-        Task<AttendencePolicy> AddPolicyAsync(AttendencePolicy policy);
-        Task<List<AttendencePolicy>> GetPoliciesAsync();
-        Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date);
+        Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy);
+        Task<List<AttendencePolicyDto>> GetPoliciesAsync();
+        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date);
 
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);

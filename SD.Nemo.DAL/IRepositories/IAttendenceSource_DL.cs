@@ -33,7 +33,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
-        Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date);
+        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date);
 
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
             Task<AttendencePolicy> CreatePolicyAsync(AttendencePolicy policy);

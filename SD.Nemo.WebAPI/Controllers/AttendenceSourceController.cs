@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using Serilog;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -157,7 +158,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
         [HttpPost("CreatePolicy")]
-         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicy policy)
+         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicyDto policy)
         {
             if (policy == null)
                 return BadRequest("Policy cannot be null");
@@ -178,11 +179,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
         [HttpGet("EvaluateAttendance")]
-        public async Task<IActionResult> EvaluateAttendance([FromQuery] DateTime date)
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftId, DateTime date)
         {
             try
             {
-                var data = await _attendenceSource_BL.EvaluateAttendance(date);
+                if (shiftId == Guid.Empty)
+                    return BadRequest("ShiftId is required");
+
+                var data = await _attendenceSource_BL.EvaluateAttendance(shiftId,date);
 
                 if (data == null || !data.Any())
                     return NotFound("No attendance records found for this date.");

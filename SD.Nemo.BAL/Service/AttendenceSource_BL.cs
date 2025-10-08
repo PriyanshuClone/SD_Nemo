@@ -224,24 +224,29 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
-        public async Task<AttendencePolicy> AddPolicyAsync(AttendencePolicy policy)
+        public async Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy)
         {
             if (policy.LateInToHalfDay <= 0 || policy.EarlyOutToHalfDay <= 0)
                 throw new System.Exception("LateInToHalfDay & EarlyOutToHalfDay must be > 0");
 
-            return await _attendence.CreatePolicyAsync(policy);
+            var entity = _mapper.Map<AttendencePolicy>(policy);
+
+            var createdEntity = await _attendence.CreatePolicyAsync(entity);
+            return _mapper.Map<AttendencePolicyDto>(createdEntity);
+
         }
 
-        public async Task<List<AttendencePolicy>> GetPoliciesAsync()
+        public async Task<List<AttendencePolicyDto>> GetPoliciesAsync()
         {
-            return await _attendence.GetAllPoliciesAsync();
+            var entities = await _attendence.GetAllPoliciesAsync();
+            return _mapper.Map<List<AttendencePolicyDto>>(entities);
         }
 
 
 
-        public async Task<List<AttendanceDtos>> EvaluateAttendance(DateTime date)
+        public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date)
         {
-            var data = await _attendence.EvaluateAttendance(date);
+            var data = await _attendence.EvaluateAttendance(shiftId ,date);
             return data;
 
         }
