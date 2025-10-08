@@ -5,6 +5,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using Serilog;
 using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
@@ -160,7 +161,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("CreatePolicy")]
-         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicy policy)
+         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicyDto policy)
         {
             if (policy == null)
                 return BadRequest("Policy cannot be null");
@@ -181,11 +182,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("EvaluateAttendance")]
-        public async Task<IActionResult> EvaluateAttendance([FromQuery] DateTime date)
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftId, DateTime date)
         {
             try
             {
-                var data = await _attendenceSource_BL.EvaluateAttendance(date);
+                if (shiftId == Guid.Empty)
+                    return BadRequest("ShiftId is required");
+
+                var data = await _attendenceSource_BL.EvaluateAttendance(shiftId,date);
 
                 if (data == null || !data.Any())
                     return NotFound("No attendance records found for this date.");
@@ -231,20 +235,20 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
-        [HttpPost("EvaluateAttendancePost")]
-        public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
-        {
-            try
-            {
-                var result = await _attendenceSource_BL.EvaluateAttendance(dto.Date);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = ex.Message });
-            }
-        }
+        //[AllowAnonymous]
+        //[HttpPost("EvaluateAttendancePost")]
+        //public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
+        //{
+        //    try
+        //    {
+        //        var result = await _attendenceSource_BL.EvaluateAttendance(dto.Date);
+        //        return Ok(result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, new { message = ex.Message });
+        //    }
+        //}
         public class DateDto
         {
             public DateTime Date { get; set; }

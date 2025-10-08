@@ -883,7 +883,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<ExternalApiConfigDto, ExternalApiConfig>();
 
             CreateMap<PanVerifyRequestDto, SandBoxAPIRequest>();
-           //.ForMember(dest => dest.Data, opt => opt.MapFrom(src => JsonSerializer.Serialize(src)));
+            //.ForMember(dest => dest.Data, opt => opt.MapFrom(src => JsonSerializer.Serialize(src)));
+
+
+            CreateMap<AttendencePolicy, AttendencePolicyDto>().ReverseMap();
+
 
         }
     }
