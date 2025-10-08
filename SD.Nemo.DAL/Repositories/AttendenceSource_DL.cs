@@ -746,7 +746,7 @@ namespace SD.Nemo.DAL.Repositories
 
             // Fetch movement, leave, holiday, and weekly off data
             var movements = await _context.EmployeeMovements
-                .Where(m => employeeIds.Contains(m.EmployeeId) &&
+                .Where(m => employeeIds.Contains(m.EmployeeAttendanceSource.EmployeeId) &&
                             m.MovementTimeUnix >= startOfDay &&
                             m.MovementTimeUnix <= endOfDay)
                 .ToListAsync();
@@ -775,7 +775,7 @@ namespace SD.Nemo.DAL.Repositories
                 var emp = allocation.EmployeeBasicDetail;
                 var shift = allocation.Shift;
 
-                var empMovements = movements.Where(m => m.EmployeeId == emp.EmployeeId).ToList();
+                var empMovements = movements.Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId).ToList();
 
                 var firstIn = empMovements
                     .Where(m => m.MovementType == "In" || m.MovementType == "Check-In")
@@ -5409,7 +5409,7 @@ namespace SD.Nemo.DAL.Repositories
                 return new List<EmployeeLeavemaxandminEncashmentDto>();
 
             var branchSetting = await _context.BranchLeaveEncashmentSettings
-                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
+                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && int.Parse(b.Status) == 1);
 
             if (branchSetting == null)
                 throw new Exception("Branch setting not found.");
@@ -5424,13 +5424,13 @@ namespace SD.Nemo.DAL.Repositories
                 var encashment = new EmployeeLeavemaxandminEncashmentDto
                 {
                     EmployeeId = employeeId,
-                    LeavetypeId = leaveDetail.LeaveTypeMasterId,
+                    LeaveTypeMasterId = leaveDetail.LeaveTypeMasterId,
                     NoOfDaysToEncash = (int)Math.Round(noOfDaysToEncash),
                     MaxEncashmentDays = branchSetting.MaxEncashmentDays,
                     MinLeaveBalance = branchSetting.MinLeaveBalance,
                     TaxExemptionLimit = branchSetting.TaxExemptionLimit,
                     ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd"),
-                    Status = 1
+                    Status = 1.ToString()
                 };
 
                 encashments.Add(encashment);

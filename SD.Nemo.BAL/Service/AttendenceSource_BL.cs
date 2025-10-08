@@ -1833,7 +1833,7 @@ namespace SD.Nemo.BAL.Service
             var result = data.Select(x => new EmployeeLeavemaxandminEncashmentDto
             {
                 EmployeeId = x.EmployeeId,
-                LeavetypeId = x.LeavetypeId,
+                LeaveTypeMasterId = x.LeaveTypeMasterId,
                 NoOfDaysToEncash = x.NoOfDaysToEncash,
                 MaxEncashmentDays = x.MaxEncashmentDays,
                 MinLeaveBalance = x.MinLeaveBalance,
