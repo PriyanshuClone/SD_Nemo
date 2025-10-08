@@ -87,12 +87,11 @@ namespace SD_Nemo_API.Data
         public virtual ICollection<EmployeeStatutoryIdentityNo> EmployeeStatutoryIdentityNo { get; set; }
 
         public virtual ICollection<EmployeeMovement> EmployeeMovements { get; set; }
-        public virtual ICollection<TblLeaveTypeMaster> LeaveTypeMasters { get; set; }
+        public virtual ICollection<LeaveTypeMaster> LeaveTypeMasters { get; set; }
         public virtual ICollection<EmployeePersonalDetail> EmployeePersonalDetails { get; set; }
 
         public virtual ICollection<Salary> Salaries { get; set; }
         public virtual ICollection<PfPreviousEmployeeDetail> PfPreviousEmployeeDetails { get; set; }
-        public virtual ICollection<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
 
         public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
 

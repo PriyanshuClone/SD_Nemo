@@ -203,10 +203,10 @@ namespace SD.Nemo.DAL.Repositories
                         GroupLeader = s.EmployeeBasicDetail.GroupLeader,
 
                         LeaveTypeMasters = s.EmployeeBasicDetail.LeaveTypeMasters
-                       .Select(l => new TblLeaveTypeMaster
+                       .Select(l => new LeaveTypeMaster
                        {
-                       LeavetypeId = l.LeavetypeId,
-                       LeavetypeName = l.LeavetypeName,                     
+                       LeaveTypeMasterId = l.LeaveTypeMasterId,
+                       LeaveTypeName = l.LeaveTypeName,                     
                         }).ToList(),
 
                         Designation = new Designation
@@ -1852,6 +1852,7 @@ int? status = null, string? orderBy = null,
 
             return await query.AsNoTracking().ToListAsync();
         }
+
 
 
 

@@ -17,7 +17,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string RegularizationTypeName { get; set; }
         public DateTime DateOfRegularization { get; set; }
         public string ReasonForRegularization { get; set; }
-        public Guid RegularizationTypeId { get; set; }
+        public Guid? RegularizationTypeId { get; set; }
 
         public Guid? ManagerId { get; set; }
         public virtual EmployeeBasicDetail Manager { get; set; }
