@@ -1066,46 +1066,6 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
-        // Employee Leaves Taken
-
-
-        public async Task<EmployeeLeavesTaken> CreateEmployeeLeavesTaken(EmployeeLeavesTaken employeeLeavesTaken)
-        {
-            var result = await _SD_NemoDbContext.AddAsync(employeeLeavesTaken);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return employeeLeavesTaken;
-        }
-
-        public List<EmployeeLeavesTaken> EmployeeLeavesTakenList()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeLeavesTakens.ToList();
-        }
-
-        public async Task<EmployeeLeavesTaken> EmployeeLeavesTakenById(Guid employeeLeavesTakenId)
-        {
-            var result = await _SD_NemoDbContext.EmployeeLeavesTakens.FindAsync(employeeLeavesTakenId);
-
-            return result;
-        }
-
-        public async Task<EmployeeLeavesTaken> EmployeeLeavesTakenUpdate(EmployeeLeavesTaken employeeLeavesTaken)
-        {
-            _SD_NemoDbContext.Entry(employeeLeavesTaken).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            return employeeLeavesTaken;
-        }
-
-        public async Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId)
-        {
-            var EmployeeLeavesTaken = await _SD_NemoDbContext.EmployeeLeavesTakens.FirstOrDefaultAsync(x => x.Id == employeeLeavesTakenId);
-            var result = _SD_NemoDbContext.EmployeeLeavesTakens.Remove(EmployeeLeavesTaken);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
-        }
-
-
         //=================================TDS===================================
 
         public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null)

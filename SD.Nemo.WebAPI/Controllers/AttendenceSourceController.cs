@@ -479,89 +479,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
         }
 
-
-        //AttendenceModuleSetup
-        [AllowAnonymous]
-        [HttpPost("CreateAttendanceSetup")]
-        public async Task<IActionResult> CreateAttendanceSetup([FromBody] AttendanceSetupDto dto)
-        {
-            try
-            {
-                Log.Information("Calling _attendenceSource_BL.AddAttendanceSetupAsync for: {@AttendanceSetupDto}", dto);
-                await _attendenceSource_BL.AddAttendanceSetupAsync(dto);
-
-                Log.Information("Successfully created AttendanceSetup for: {@AttendanceSetupDto}", dto);
-                return Ok(dto);
-            }
-            catch (DbUpdateException ex)
-            {
-                Log.Error(ex, "Error occurred while creating AttendanceSetup for: {@AttendanceSetupDto}", dto);
-                return BadRequest(new { error = ex.InnerException?.Message ?? ex.Message });
-            }
-        }
-
-
-
-        [AllowAnonymous]
-        [HttpGet("GetAttendanceSetupById")]
-        public async Task<IActionResult> GetAttendanceSetupById(Guid id)
-        {
-            try
-            {
-                var setupDto = await _attendenceSource_BL.GetAttendanceSetupByIdAsync(id);
-                return Ok(setupDto);
-            }
-            catch (Exception ex)
-            {
-                return NotFound(new { message = ex.Message });
-            }
-        }
-
-
-        [AllowAnonymous]
-        [HttpPut("UpdateAttendanceSetup")]
-        public async Task<IActionResult> UpdateAttendanceSetup(Guid id, [FromBody] AttendanceSetupDto attendanceSetup)
-        {
-            await _attendenceSource_BL.UpdateAttendenceSetup(id, attendanceSetup);
-            return Ok(new { message = "Attendance Setup updated successfully." });
-        }
-
-        [AllowAnonymous]
-        [HttpDelete("DeleteAttendanceSetup")]
-        public async Task<IActionResult> DeleteAttendanceSetup(Guid id)
-        {
-            await _attendenceSource_BL.DeleteAttendanceSetupAsync(id);
-            return Ok(new { message = "Attendance Setup deleted successfully." });
-        }
-
-
-
-
-        //[HttpGet("GetAllAttendanceSetups")]
-
-        //public async Task<ActionResult<IEnumerable<AttendanceSetupDto>>> GetAllAttendanceSetups()
-        //{
-        //    var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
-        //    if (setups == null || !setups.Any())
-        //    {
-        //        throw new KeyNotFoundException("No  records found.");
-        //    }
-        //    return Ok(setups);
-        //}
-        [AllowAnonymous]
-        [HttpGet("GetAllAttendanceSetups")]
-        public async Task<ActionResult<IEnumerable<AttendancebranchSetupDto>>> GetAllAttendanceSetups()
-        {
-            var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
-            if (setups == null || !setups.Any())
-            {
-                throw new KeyNotFoundException("No  records found.");
-            }
-            return Ok(setups);
-        }
-
-
-
         //LeaveMaster
         [AllowAnonymous]
         [HttpPost("CreateLeaveMaster")]
@@ -577,7 +494,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveMaster")]
-        public async Task<ActionResult<IEnumerable<Leavemastersdto>>> GetAllLeaveMasterAsync()
+        public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
         {
             Log.Verbose("Entering GetAllLeaveMasterAsync controller method.");
 
@@ -597,7 +514,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetAllLeaveMasterbyid")]
-        public async Task<ActionResult<Leavemastersdto>> GetAllLeaveMasterbyid(Guid id)
+        public async Task<ActionResult<Leavemasterdto>> GetAllLeaveMasterbyid(Guid id)
         {
             var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
             if (master == null)
@@ -613,7 +530,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("Updateleavemaster")]
         public async Task<IActionResult> Updateleavemaster(Guid id, [FromBody] Leavemasterdto masterdto)
         {
-            if (id != masterdto.LeavetypeId)
+            if (id != masterdto.LeaveTypeMasterId)
             {
                 return BadRequest();
             }
@@ -621,124 +538,6 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.UpdateLeaveMasterAsync(id, masterdto);
             return NoContent();
         }
-
-        //leave Setting Master
-
-
-        [AllowAnonymous]
-        [HttpPost("CreateLeaveSettingMaster")]
-        public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
-        {
-            var errorMessages = new List<string>();
-            if (dto.ProbationPeriod < 0)
-            {
-                errorMessages.Add("Probation period must be a positive integer.");
-            }
-
-            if (dto.RegularLeaveAccrual <= 0)
-            {
-                errorMessages.Add("RegularLeaveAccrual must be greater than 0.");
-            }
-
-            if (dto.ProbationLeaveAccrual < 0)
-            {
-                errorMessages.Add("ProbationLeaveAccrual must be a positive integer.");
-            }
-
-            if (dto.AccrualDay < 1 || dto.AccrualDay > 31)
-            {
-                errorMessages.Add("AccrualDay must be between 1 and 31.");
-            }
-            if (errorMessages.Any())
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Validation failed.",
-                    errors = errorMessages,
-                    input = dto
-                });
-            }
-
-            try
-            {
-                await _attendenceSource_BL.AddLeaveSettingMasterAsync(dto);
-                return Ok(new { success = true, message = "Leave Setting Master created successfully.", data = dto });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { success = false, message = "An error occurred while processing the request.", error = ex.Message });
-            }
-        }
-
-
-
-        [HttpGet("GetAllLeaveSettingMaster")]
-        public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
-        {
-            var setups = await _attendenceSource_BL.GetAllLeaveSettingMasterAsync();
-            if (setups == null || !setups.Any())
-            {
-
-                throw new KeyNotFoundException("No  records found.");
-            }
-            return Ok(setups);
-        }
-
-
-
-        [AllowAnonymous]
-        [HttpGet("GetAllLeaveSettingsWithBranches")]
-        public async Task<IActionResult> GetAllLeaveSettingsWithBranches()
-        {
-            try
-            {
-                var result = await _attendenceSource_BL.GetAllLeaveSettingsWithBranchesAsync();
-                if (result == null || !result.Any())
-                    return NotFound("No leave settings found.");
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
-        }
-
-
-        [AllowAnonymous]
-        [HttpGet("GetAllLeaveSettingMasterbyid")]
-        public async Task<IActionResult> GetAllLeaveSettingMasterbyid(Guid id)
-        {
-            var result = await _attendenceSource_BL.GetLeaveSettingMasterByIdAsync(id);
-
-            if (result == null)
-                return NotFound("Leave setting not found.");
-
-            return Ok(result);
-        }
-
-
-        [HttpPut("UpdateleaveSettingmaster")]
-        public async Task<IActionResult> Updateleavemaster(Guid id, [FromBody] LeaveSettingmasterDto masterdto)
-        {
-            if (id != masterdto.LeaveSettingMasterId)
-            {
-                return BadRequest();
-            }
-
-            await _attendenceSource_BL.UpdateLeaveSettingMasterAsync(id, masterdto);
-            return NoContent();
-        }
-
-
-        [HttpDelete("DeleteLeaveSetting")]
-        public async Task<IActionResult> DeleteleaveSettingaster(Guid id)
-        {
-            await _attendenceSource_BL.DeleteLeaveSettingMastersync(id);
-            return NoContent();
-        }
-
 
         //Manager Approvel 
         [HttpGet]
@@ -774,24 +573,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
-
-
-        //leave request Status
-        [HttpPost("CreateLeaveRequestStatus")]
-        public async Task<IActionResult> CreateLeaveRequestAsync([FromBody] LeaveStatusRequestDto dto)
-        {
-            try
-            {
-                await _attendenceSource_BL.AddLeaveRequestAsync(dto);
-                return Ok(dto);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-
 
 
         [HttpPost("AddLeaveApply")]
@@ -912,42 +693,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //---------------------------------------------------
-        [AllowAnonymous]
-        [HttpPost("apply")]
-        public async Task<IActionResult> ApplyLeave([FromBody] LeaveapplyDto dto, Guid financialYearId)
-        {
-            try
-            {
-                var requestStatus = await _attendenceSource_BL.AddLeaveApplyAsync(dto, financialYearId);
-
-                return Ok(new
-                {
-                    Message = "Leave Applied Successfully",
-                    Status = requestStatus
-                });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { Error = ex.Message });
-            }
-        }
-
-
-        [AllowAnonymous]
-        [HttpPost("accrue-monthly")]
-        public async Task<IActionResult> AccrueMonthlyLeaves(Guid financialYearId)
-        {
-            try
-            {
-                await _attendenceSource_BL.AccrueMonthlyLeavesAsync(financialYearId);
-                return Ok(new { Message = "Monthly leaves accrued successfully." });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { Error = ex.Message });
-            }
-        }
-
+        
         [AllowAnonymous]
         [HttpPost("carry-forward")]
         public async Task<IActionResult> CarryForwardLeaves(Guid previousFinancialYearId, Guid newFinancialYearId)

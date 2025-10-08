@@ -553,18 +553,9 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
 
 
-            CreateMap<LeavesTypeRequestDto, LeavesType>();
-            CreateMap<LeavesType, LeavesTypeRequestDto>();
+            CreateMap<LeavesTypeRequestDto, LeaveTypeMaster>();
+            CreateMap<LeaveTypeMaster, LeavesTypeRequestDto>();
 
-            CreateMap<LeavesPolicyRequestDto, LeavesPolicy>();
-            CreateMap<LeavesPolicy, LeavesPolicyRequestDto>();
-
-
-            CreateMap<EmployeeAllowedLeavesRequestDto, EmployeeAllowedLeaves>();
-            CreateMap<EmployeeAllowedLeaves, EmployeeAllowedLeavesRequestDto>();
-
-            CreateMap<EmployeeLeavesTakenRequestDto, EmployeeLeavesTaken>();
-            CreateMap<EmployeeLeavesTaken, EmployeeLeavesTakenRequestDto>();
 
             CreateMap<AttendenceSource, AttendenceSourceDto>();
             CreateMap<AttendenceSourceDto, AttendenceSource>();
@@ -632,24 +623,6 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<RegularizationTypeMaster, RegularizationTypeMasterDto>();
             CreateMap<RegularizationTypeMasterDto, RegularizationTypeMaster>();
 
-            CreateMap<TblAttendenceModuleSetup, AttendanceSetupDto>()
-              .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId));
-            CreateMap<AttendanceSetupDto, TblAttendenceModuleSetup>()
-             .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-            CreateMap<TblAttendenceModuleSetup, AttendancebranchSetupDto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-           .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-            CreateMap<AttendancebranchSetupDto, TblAttendenceModuleSetup>()
-            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-           .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
-
-
-            CreateMap<Weeklyoff, AttendanceSetupDto>();
-            CreateMap<AttendanceSetupDto, Weeklyoff>();
-
-
             CreateMap<LeaveTypeMaster, Leavemasterdto>();
             CreateMap<Leavemasterdto, LeaveTypeMaster>();
 
@@ -660,19 +633,6 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<Leavemasterdto, LeaveTypeMaster>()
            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
-
-
-
-            CreateMap<LeaveTypeMaster, Leavemastersdto>()
-           .ForMember(dest => dest.BranchId, opt => opt.MapFrom(src => src.CompanyBranchId))
-               .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
-
-            CreateMap<Leavemastersdto, LeaveTypeMaster>()
-           .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
-                       .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
-
-            CreateMap<LeaveRequestStatus, LeaveStatusRequestDto>();
-            CreateMap<LeaveStatusRequestDto, LeaveRequestStatus>();
 
 
             CreateMap<LeaveApply, LeaveapplyResponseDto>();

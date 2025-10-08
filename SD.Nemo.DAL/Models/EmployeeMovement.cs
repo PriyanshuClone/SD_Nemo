@@ -16,20 +16,15 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("MovementID")]
         public Guid MovementID { get; set; }  
-        public Guid EmployeeId { get; set; }
+        public Guid EmployeeAttendanceSouceId { get; set; }
 
-        [ForeignKey(nameof(EmployeeId))]
-        public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
+        [ForeignKey(nameof(EmployeeAttendanceSouceId))]
+        public virtual EmployeeAttendanceSource EmployeeAttendanceSource { get; set; }
 
         public Guid ShiftID { get; set; }
 
         [ForeignKey(nameof(ShiftID))]
         public virtual Shift Shift { get; set; }
-
-        public Guid SourceID { get; set; }
-
-        [ForeignKey(nameof(SourceID))]
-        public virtual AttendenceSource AttendanceSources { get; set; }
 
         [Required]
         [StringLength(30)]

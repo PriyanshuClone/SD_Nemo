@@ -19,7 +19,7 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch? CompanyBranch { get; set; }
-        public string LeavetypeName { get; set; }
+        public string LeaveTypeName { get; set; }
         public string? Description { get; set; }
         public int PaidLeave { get; set; }
 
@@ -32,7 +32,6 @@ namespace SD.Nemo.DAL.Models
         public decimal ProbationLeaveAccrual { get; set; }
 
         public string AccrualFrequency { get; set; }
-        public string? LeaveType { get; set; }
 
         public int AccrualDay { get; set; }
 
@@ -42,7 +41,7 @@ namespace SD.Nemo.DAL.Models
 
         public int Status { get; set; }
 
-        public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
+        //public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
 
     }
 }

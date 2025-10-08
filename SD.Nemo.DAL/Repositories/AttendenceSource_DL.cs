@@ -264,7 +264,7 @@ namespace SD.Nemo.DAL.Repositories
             var toUnix = new DateTimeOffset(date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
 
             var movements = await _context.EmployeeMovements
-                .Where(m => m.EmployeeId == employeeId &&
+                .Where(m => m.EmployeeAttendanceSource.EmployeeId == employeeId &&
                             m.ShiftID == shiftId &&
                              m.MovementTimeUnix >= fromUnix &&
                     m.MovementTimeUnix <= toUnix)
@@ -360,19 +360,19 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
             return await _context.EmployeeMovements
-                                 .Where(em => em.EmployeeId == employeeId)
-                                 .Include(em => em.EmployeeBasicDetails)
+                                 .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId)
+                                 .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
                                  .ToListAsync();
         }
 
         public async Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null)
         {
             return await _context.EmployeeMovements
-                                        .Include(em => em.EmployeeBasicDetails)
-                                        .Include(em => em.AttendanceSources)
+                                        .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
+                                        .Include(em => em.EmployeeAttendanceSource.AttendenceSource)
                                           .Where(em =>
                                              companyBranchId == null ||
-                                             em.EmployeeBasicDetails.CompanyBranchId == companyBranchId)
+                                             em.EmployeeAttendanceSource.EmployeeBasicDetail.CompanyBranchId == companyBranchId)
                                         .ToListAsync();
         }
 
@@ -380,7 +380,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMovement>> GetAllMovementsAsyncc()
         {
             return await _context.EmployeeMovements
-                                        .Include(em => em.EmployeeBasicDetails)
+                                        .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
                                         .ToListAsync();
         }
 
@@ -391,8 +391,8 @@ namespace SD.Nemo.DAL.Repositories
             var endTimestamp = new DateTimeOffset(endDate).ToUnixTimeSeconds();
 
             return await _context.EmployeeMovements
-                                 .Include(em => em.EmployeeBasicDetails)
-                                 .Include(em => em.AttendanceSources)
+                                 .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
+                                 .Include(em => em.EmployeeAttendanceSource.AttendenceSource)
                                  .Where(em => em.MovementTimeUnix >= startTimestamp && em.MovementTimeUnix <= endTimestamp)
                                  .ToListAsync();
         }
@@ -438,7 +438,7 @@ namespace SD.Nemo.DAL.Repositories
             var endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
 
             var movements = await _context.EmployeeMovements
-                .Include(em => em.EmployeeBasicDetails)
+                .Include(em => em.EmployeeAttendanceSource)
                 .Include(em => em.Shift)
                 .Where(em => em.MovementTimeUnix >= startOfDay && em.MovementTimeUnix <= endOfDay)
                 .ToListAsync();
@@ -457,7 +457,7 @@ namespace SD.Nemo.DAL.Repositories
 
             foreach (var emp in allEmployees)
             {
-                var empMovements = movements.Where(m => m.EmployeeId == emp.EmployeeId).ToList();
+                var empMovements = movements.Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId).ToList();
 
                 var firstIn = empMovements
                     .Where(m => m.MovementType == "In")
@@ -489,7 +489,7 @@ namespace SD.Nemo.DAL.Repositories
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
                 if (leave != null)
                 {
-                    dto.Status = leave.LeaveTypeMaster?.LeavetypeName ?? "Leave";
+                    dto.Status = leave.LeaveTypeMaster?.LeaveTypeName ?? "Leave";
                     results.Add(dto);
                     continue;
                 }
@@ -598,7 +598,7 @@ namespace SD.Nemo.DAL.Repositories
 
                 var empMovements = await _context.EmployeeMovements
                     .Include(em => em.Shift)
-                    .Where(m => m.EmployeeId == employeeId &&
+                    .Where(m => m.EmployeeAttendanceSource.EmployeeBasicDetail.EmployeeId == employeeId &&
                                 m.MovementTimeUnix >= startOfDay &&
                                 m.MovementTimeUnix <= endOfDay)
                     .ToListAsync();
@@ -650,7 +650,7 @@ namespace SD.Nemo.DAL.Repositories
 
                 if (leave != null)
                 {
-                    dto.Status = leave.LeaveTypeMaster?.LeavetypeName ?? "Leave";
+                    dto.Status = leave.LeaveTypeMaster?.LeaveTypeName ?? "Leave";
                     results.Add(dto);
                     continue;
                 }
@@ -742,12 +742,12 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null)
         {
             var Employee = await _context.EmployeeMovements
-                                       .Include(em => em.EmployeeBasicDetails)
+                                       .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
                                        .ThenInclude(M => M.Manager)
-                                       .Include(em => em.AttendanceSources)
+                                       .Include(em => em.EmployeeAttendanceSource.AttendenceSource)
                                        .Where(em =>
                                              companyBranchId == null ||
-                                             em.EmployeeBasicDetails.CompanyBranchId == companyBranchId)
+                                             em.EmployeeAttendanceSource.EmployeeBasicDetail.CompanyBranchId == companyBranchId)
                                        .ToListAsync();
             return Employee;
         }
@@ -756,10 +756,10 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMovement>> GetEmployeeMovementsByManagerIdAsync(Guid managerId)
         {
             return await _context.EmployeeMovements
-                .Include(em => em.EmployeeBasicDetails)
+                .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
                 .ThenInclude(ebd => ebd.Manager)
-                .Include(em => em.AttendanceSources)
-                .Where(em => em.EmployeeBasicDetails.ManagerId == managerId)
+                .Include(em => em.EmployeeAttendanceSource.AttendenceSource)
+                .Where(em => em.EmployeeAttendanceSource.EmployeeBasicDetail.ManagerId == managerId)
                 .ToListAsync();
         }
         //////// Holiday Master  
@@ -865,8 +865,6 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-
-
         public async Task<List<LeaveTypeMaster>> GetAllLeaveMasterAsync()
         {
             var leave = await _context.LeaveTypeMasters
@@ -875,7 +873,13 @@ namespace SD.Nemo.DAL.Repositories
             return leave;
         }
 
+        public async Task<LeaveTypeMaster> GetAllLeaveMasterbyid(Guid id)
+        {
+            var data = await _context.LeaveTypeMasters.Include(e => e.CompanyBranch)
+                .FirstOrDefaultAsync(l => l.LeaveTypeMasterId == id);
 
+            return data;
+        }
 
         public async Task UpdateLeaveMasterAsync(LeaveTypeMaster master)
         {
@@ -1066,7 +1070,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Guid?> GetLeaveTypeIdByNameAsync(string leaveTypeName)
         {
             var leaveType = await _context.LeaveTypeMasters
-                                .FirstOrDefaultAsync(x => x.LeavetypeName == leaveTypeName);
+                                .FirstOrDefaultAsync(x => x.LeaveTypeName == leaveTypeName);
 
             return leaveType?.LeaveTypeMasterId;
         }
@@ -1187,7 +1191,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var allMovements = await _context.EmployeeMovements
                   .Include(m => m.Shift)
-                .Where(m => m.EmployeeId == employeeId &&
+                .Where(m => m.EmployeeAttendanceSource.EmployeeId == employeeId &&
                             m.MovementTimeUnix >= fromUnix && m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
 
@@ -4905,46 +4909,171 @@ namespace SD.Nemo.DAL.Repositories
             return employeeList;
         }
 
-       
 
 
-        //public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
-        //{
-        //    var leaveDetails = await _context.EmployeeleaveDetails
-        //        .Where(x => x.EmployeeId == employeeId && (x.TotalAvailable ?? 0) > 0)
-        //        .ToListAsync();
+        public async Task<BranchLeaveEncashmentSetting> AddAsync(BranchLeaveEncashmentSetting entity)
+        {
+            entity.BranchLeaveId = Guid.NewGuid();
+            await _context.BranchLeaveEncashmentSettings.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
 
-        //    if (!leaveDetails.Any())
-        //        return new List<EmployeeLeaveEncashment>(); 
 
-        //    var branchSetting = await _context.BranchLeaveEncashmentSettings
-        //        .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
+        public async Task<BranchLeaveEncashmentSetting> UpdateAsync(BranchLeaveEncashmentSetting entity)
+        {
+            var existing = await _context.BranchLeaveEncashmentSettings
+                                        .FirstOrDefaultAsync(x => x.BranchLeaveId == entity.BranchLeaveId);
+            if (existing == null)
+                throw new Exception("Record not found or already deleted.");
 
-        //    if (branchSetting == null)
-        //        throw new Exception("Branch setting not found.");
+            // Map fields
+            existing.CompanyBranchId = entity.CompanyBranchId;
+            existing.MaxEncashmentDays = entity.MaxEncashmentDays;
+            existing.MinLeaveBalance = entity.MinLeaveBalance;
+            existing.TaxExemptionLimit = entity.TaxExemptionLimit;
+            existing.TDSRate = entity.TDSRate;
+            existing.Remark = entity.Remark;
+            existing.Status = entity.Status;
 
-        //    var encashments = new List<EmployeeLeaveEncashment>();
+            await _context.SaveChangesAsync();
+            return existing;
+        }
 
-        //    foreach (var leaveDetail in leaveDetails)
-        //    {
-        //        decimal totalAvailable = leaveDetail.TotalAvailable ?? 0;
-        //        decimal noOfDaysToEncash = CalculateNoOfDaysToEncash(totalAvailable, branchSetting);
 
-        //        var encashment = new EmployeeLeaveEncashment
-        //        {
-        //            EmployeeId = employeeId,
-        //            LeavetypeId = leaveDetail.LeavetypeId,
-        //            NoOfDaysToEncash = (int)Math.Round(noOfDaysToEncash),
-        //            Status = 1,
-        //            ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd")
-        //        };
 
-        //        encashments.Add(encashment);
-        //    }
 
-        //    return encashments;
-        //}
 
+        public async Task DeleteAsync(Guid BranchLeaveId)
+        {
+            var entity = await _context.BranchLeaveEncashmentSettings.FindAsync(BranchLeaveId);
+            if (entity != null)
+            {
+                _context.BranchLeaveEncashmentSettings.Remove(entity);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+
+
+        public async Task<List<BranchLeaveEncashmentSetting>> GetAllAsync()
+        {
+            var data = await _context.BranchLeaveEncashmentSettings
+                        .Include(b => b.CompanyBranch)
+                        .ToListAsync();
+            return data;
+        }
+
+
+
+        public async Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId)
+        {
+            var data = await _context.BranchLeaveEncashmentSettings
+                        .Include(b => b.CompanyBranch)
+                        .FirstOrDefaultAsync(x => x.BranchLeaveId == BranchLeaveId);
+            return data;
+        }
+
+
+        public async Task<LeaveYear> AddleaveyearAsync(LeaveYear entity)
+        {
+            await _context.LeaveYears.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+        public async Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity)
+        {
+            _context.LeaveYears.Update(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+        public async Task<bool> DeleteleaveyearAsync(Guid LeaveYearId)
+        {
+            var entity = await _context.LeaveYears.FindAsync(LeaveYearId);
+            if (entity == null) return false;
+
+            _context.LeaveYears.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+
+        public async Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId)
+        {
+            var data = await _context.LeaveYears
+                .FirstOrDefaultAsync(e => e.LeaveYearId == LeaveYearId);
+            return data;
+        }
+
+
+        public async Task<List<LeaveYear>> GetleaveenyearAllAsync()
+        {
+            var data = await _context.LeaveYears
+                .ToListAsync();
+            return data;
+        }
+
+
+
+
+
+        public async Task<EmployeeLeaveEncashment> AddleaveEncashmentAsync(EmployeeLeaveEncashment entity)
+        {
+            entity.EmployeeLeaveEncashmentId = Guid.NewGuid();
+            await _context.EmployeeLeaveEncashments.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+
+        public async Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity)
+        {
+            _context.EmployeeLeaveEncashments.Update(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+        public async Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            var entity = await _context.EmployeeLeaveEncashments.FindAsync(EmployeeLeaveEncashmentId);
+            if (entity == null) return false;
+
+            _context.EmployeeLeaveEncashments.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+
+        public async Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId)
+        {
+            var data = await _context.EmployeeLeaveEncashments
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(e => e.LeaveYear)
+                .Include(e => e.LeaveType)
+                .FirstOrDefaultAsync(e => e.EmployeeLeaveEncashmentId == EmployeeLeaveEncashmentId);
+            return data;
+        }
+
+        public async Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync()
+        {
+            var data = await _context.EmployeeLeaveEncashments
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(e => e.LeaveYear)
+                .Include(e => e.LeaveType)
+                .ToListAsync();
+            return data;
+        }
+
+
+
+        public async Task<List<LeaveTypeMaster>> GetActiveEncashableLeaveTypesAsync()
+        {
+            return await _context.LeaveTypeMasters
+                .Where(x => x.Status == 1 && x.Encashable == true)
+                .ToListAsync();
+        }
 
         public async Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
         {
@@ -4971,7 +5100,7 @@ namespace SD.Nemo.DAL.Repositories
                 var encashment = new EmployeeLeavemaxandminEncashmentDto
                 {
                     EmployeeId = employeeId,
-                    LeavetypeId = leaveDetail.LeavetypeId,
+                    LeavetypeId = leaveDetail.LeaveTypeMasterId,
                     NoOfDaysToEncash = (int)Math.Round(noOfDaysToEncash),
                     MaxEncashmentDays = branchSetting.MaxEncashmentDays,
                     MinLeaveBalance = branchSetting.MinLeaveBalance,

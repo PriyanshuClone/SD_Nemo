@@ -67,6 +67,8 @@ namespace SD.Nemo.DAL.IRepositories
         // Leave Master
         Task AddLeaveMasterAsync(LeaveTypeMaster leave);
         Task<List<LeaveTypeMaster>> GetAllLeaveMasterAsync();
+
+        Task<LeaveTypeMaster> GetAllLeaveMasterbyid(Guid id);
         Task UpdateLeaveMasterAsync(LeaveTypeMaster master);
 
         //manager Approvel Screen
@@ -240,6 +242,24 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
 
 
+        Task<BranchLeaveEncashmentSetting> AddAsync(BranchLeaveEncashmentSetting entity);
+        Task<BranchLeaveEncashmentSetting> UpdateAsync(BranchLeaveEncashmentSetting entity);
+        Task DeleteAsync(Guid BranchLeaveId);
+        Task<List<BranchLeaveEncashmentSetting>> GetAllAsync();
+        Task<BranchLeaveEncashmentSetting> GetByIdAsync(Guid BranchLeaveId);
+        Task<EmployeeLeaveEncashment> AddleaveEncashmentAsync(EmployeeLeaveEncashment entity);
+        Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity);
+        Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
+        Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
+        Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync();
+        Task<LeaveYear> AddleaveyearAsync(LeaveYear entity);
+        Task<List<LeaveYear>> GetleaveenyearAllAsync();
+
+        Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity);
+        Task<bool> DeleteleaveyearAsync(Guid LeaveYearId);
+
+        Task<LeaveYear?> GetleaveyearByIdAsync(Guid LeaveYearId);
+        Task<List<LeaveTypeMaster>> GetActiveEncashableLeaveTypesAsync();
         //Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
 
         Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
