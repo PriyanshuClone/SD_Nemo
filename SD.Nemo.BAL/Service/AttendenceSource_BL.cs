@@ -67,23 +67,23 @@ namespace SD.Nemo.BAL.Service
             await _attendence.DeleteAttendenceAsync(id);
         }
 
-        public async Task<AttendenceSourcesDto> GetAttendenceByIdAsync(Guid id)
+        public async Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id)
         {
             var attendence = await _attendence.GetAttendenceByIdAsync(id);
             if (attendence == null)
             {
                 return null;
             }
-            return _mapper.Map<AttendenceSourcesDto>(attendence);
+            return _mapper.Map<AttendenceSourceDto>(attendence);
         }
 
 
-        public async Task<IEnumerable<AttendenceSourcesDto>> GetAttendencesAsync()
+        public async Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync()
         {
             Log.Information("Entering GetAttendencesAsync method in Business Layer");
             Log.Information("Attempting to fetch GetAttendencesAsync data from the databaselayer...");
             var attendences = await _attendence.GetAttendencesAsync();
-            var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourcesDto>>(attendences);
+            var attendenceDtos = _mapper.Map<IEnumerable<AttendenceSourceDto>>(attendences);
             Log.Information("Successfully fetched {AttendanceCount} attendances from databaselayer", attendences.Count());
             Log.Information("Exiting GetAttendencesAsync in Business Layer with processed data: {@AttendenceDtos}", attendenceDtos);
 
@@ -132,12 +132,12 @@ namespace SD.Nemo.BAL.Service
 
                 if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
-                    bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeId);
+                    bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeAttendanceSouceId);
 
                     if (isOvertimeAllowed)
                     {
                         await _attendence.UpsertOvertimeAfterCheckoutAsync(
-                            movementDto.EmployeeId,
+                            movementDto.EmployeeAttendanceSouceId,
                             movementDto.ShiftID,
                             movementDto.branchOtSettingId,
                             movementDto.MovementTime
@@ -771,7 +771,7 @@ namespace SD.Nemo.BAL.Service
             var leave = new EmployeeleaveDetail
             {
                 EmployeeId = dto.EmployeeId,
-                LeaveYearId = dto.LeaveYeadId,
+                LeaveYearId = dto.LeaveYearId,
                 LeaveTypeMasterId = dto.LeaveTypeMasterId,
                 TotalEntitlement = dto.TotalEntitlement,
                 TotalEcumulated = dto.TotalAccumulated,
@@ -793,7 +793,7 @@ namespace SD.Nemo.BAL.Service
                 EmployeeleaveDetailID = x.EmployeeleaveDetailID,
                 EmployeeId = x.EmployeeId,
                 EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
-                LeaveYeadId = x.LeaveYearId,
+                LeaveYearId = x.LeaveYearId,
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
@@ -813,7 +813,7 @@ namespace SD.Nemo.BAL.Service
                 EmployeeleaveDetailID = x.EmployeeleaveDetailID,
                 EmployeeId = x.EmployeeId,
                 EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
-                LeaveYeadId = x.LeaveYearId,
+                LeaveYearId = x.LeaveYearId,
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
@@ -1775,7 +1775,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeName = l.LeaveTypeName,
                 BranchId = l.CompanyBranchId ?? Guid.Empty,
                 Description = l.Description,
-                PaidLeave = l.PaidLeave,
+                PaidLeave = (int)l.PaidLeave,
                 Carryforward = l.Carryforward,
                 Encashable = l.Encashable,
                 Status = l.Status
@@ -1805,7 +1805,7 @@ namespace SD.Nemo.BAL.Service
                     LeaveTypeName = l.LeaveTypeName,
                     BranchId = l.CompanyBranchId ?? Guid.Empty,
                     Description = l.Description,
-                    PaidLeave = l.PaidLeave,
+                    PaidLeave = (int)l.PaidLeave,
                     Carryforward = l.Carryforward,
                     Encashable = l.Encashable,
                     Status = l.Status,
