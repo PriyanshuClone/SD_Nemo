@@ -14,10 +14,10 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeAttendanceSouceId))]
         public virtual EmployeeAttendanceSource EmployeeAttendanceSource { get; set; }
 
-        public Guid ShiftID { get; set; }
+        //public Guid ShiftID { get; set; }
 
-        [ForeignKey(nameof(ShiftID))]
-        public virtual Shift Shift { get; set; }
+        //[ForeignKey(nameof(ShiftID))]
+        //public virtual Shift Shift { get; set; }
 
         [Required]
         [StringLength(30)]
