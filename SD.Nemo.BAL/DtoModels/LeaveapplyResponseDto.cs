@@ -22,7 +22,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string LeaveTypeName { get; set; }
         public Guid LeaveTypeId { get; set; }
 
-        public virtual TblLeaveTypeMaster LeaveTypeMaster { get; set; }
+        public virtual LeaveTypeMaster LeaveTypeMaster { get; set; }
         public Guid EmployeeId { get; set; }
         public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
     }

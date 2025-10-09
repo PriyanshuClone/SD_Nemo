@@ -115,5 +115,18 @@ namespace SD.Nemo.BAL.IService
         Task<List<OvertimeMonthlyDetailModelDto>> GetOvertimeReportAsync(Guid branchId, string month, string year);
 
         Task<bool> DeleteOvertimeDataAsync(Guid employeeId, string month, string year);
+
+        //BranchWeeklyOF......................................................x...............................x.....................................x........................................x...............x
+        Task<ShiftResponseDto> CreateBranchWeeklyOf(BranchWeeklyoffDto UserForShiftDto);
+
+        List<BranchWeeklyoffDto> BranchWeeklyOfList();
+
+        Task<BranchWeeklyoffDto> BranchWeeklyOfById(Guid BranchWeeklyoffId);
+
+
+        Task<ShiftResponseDto> BranchWeeklyOfUpdate(BranchWeeklyoffDto UserForShiftDto);
+
+        Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId);
+
     }
 }

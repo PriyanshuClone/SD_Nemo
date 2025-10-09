@@ -138,28 +138,28 @@ namespace SD.Nemo.BAL.Service
 
                 foreach (var leaveType in leaveTypes)
                 {
-                    if (!employeeAttendance.LeaveTypes.ContainsKey(leaveType.LeavetypeName))
+                    if (!employeeAttendance.LeaveTypes.ContainsKey(leaveType.LeaveTypeName))
                         continue;
 
-                    int leaveDays = Convert.ToInt32(employeeAttendance.LeaveTypes[leaveType.LeavetypeName]);
+                    int leaveDays = Convert.ToInt32(employeeAttendance.LeaveTypes[leaveType.LeaveTypeName]);
                     if (leaveDays <= 0) continue;
 
                     LeaveApply leaveApply = new LeaveApply
                     {
                         EmployeeId = employeeAttendance.EmployeeId,
-                        EmployeeAttendanceId = createdAttendance.EmployeeAttendanceId,
+                        //EmployeeAttendanceId = createdAttendance.EmployeeAttendanceId,
                         Startdate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), 1),
                         Enddate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), leaveDays),
                         RequestStatus = "Approved",
-                        Description = $"{leaveType.LeavetypeName} - {leaveDays} day(s)",
-                        LeavetypeId = leaveType.LeavetypeId,
+                        Description = $"{leaveType.LeaveTypeName} - {leaveDays} day(s)",
+                        LeaveTypeMasterId = leaveType.LeaveTypeMasterId,
                         Source = "System Insert"
                     };
 
                     var createdLeave = await _EmployeeAttendance_DL.CreateLeaveApply(leaveApply);
                     if (createdLeave == null)
                     {
-                        responseDto.Errors.Add($"Failed to create leave for EmployeeId: {employeeAttendance.EmployeeId}, LeaveType: {leaveType.LeavetypeName}");
+                        responseDto.Errors.Add($"Failed to create leave for EmployeeId: {employeeAttendance.EmployeeId}, LeaveType: {leaveType.LeaveTypeName}");
                     }
                 }
             }
@@ -386,7 +386,7 @@ namespace SD.Nemo.BAL.Service
                 var attendanceEntity = new EmployeeAttendance
                 {
                     EmployeeId = dto.EmployeeId,
-                    UtilityFinancialYearId = dto.Attendance.UtilityFinancialYearId,
+                    LeaveYearId = dto.Attendance.LeaveYearId,
                     AttendanceYear = dto.Attendance.AttendanceYear,
                     AttendanceMonth = dto.Attendance.AttendanceMonth,
                     WorkingDays = dto.Attendance.WorkingDays,
@@ -398,7 +398,7 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = dto.Attendance.LeavesAvailed,
                     ArrearDays = dto.Attendance.ArrearDays,
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
-                    Statu = dto.Attendance.Statu
+                    Status = dto.Attendance.Status
                 };
 
                 var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
@@ -442,15 +442,41 @@ namespace SD.Nemo.BAL.Service
                 {
                     foreach (var leave in dto.LeaveTypes)
                     {
-                        var leaveEntity = new TblLeaveTypeMaster
+                        // Find the LeaveTypeMaster record by LeaveTypeName
+                        var leaveTypeMaster = await _EmployeeAttendance_DL.GetLeaveTypeMasterByNameAsync(leave.LeaveTypeName);
+                        if (leaveTypeMaster == null)
                         {
-                            EmployeeId = dto.EmployeeId,
-                            LeavetypeName = leave.LeaveTypeName,
-                        };
+                            // Optionally, handle leaves types not found
+                            ((List<string>)employeeAttendanceResponseDto.Errors).Add($"LeaveType '{leave.LeaveTypeName}' not found for EmployeeId: {dto.EmployeeId}");
+                            continue;
+                        }
 
-                        await _EmployeeAttendance_DL.InsertEmployeeLeaveAsync(leaveEntity);
+                        // Check if EmployeeleaveDetail record exists for this employee, leave type, and leave year
+                        var existingLeaveDetail = await _EmployeeAttendance_DL.GetEmployeeleaveDetailAsync(dto.EmployeeId, leaveTypeMaster.LeaveTypeMasterId, dto.Attendance.LeaveYearId);
+
+                        if (existingLeaveDetail == null)
+                        {
+                            // Insert new record
+                            var newLeaveDetail = new EmployeeleaveDetail
+                            {
+                                EmployeeleaveDetailID = Guid.NewGuid(),
+                                EmployeeId = dto.EmployeeId,
+                                LeaveTypeMasterId = leaveTypeMaster.LeaveTypeMasterId,
+                                LeaveYearId = dto.Attendance.LeaveYearId,
+                                Availed = leave.LeavesAvailed,
+                                // Optional: Initialize other properties like TotalEntitlement, TotalAccumulated, etc.
+                            };
+                            await _EmployeeAttendance_DL.InsertEmployeeLeaveDetailAsync(newLeaveDetail);
+                        }
+                        else
+                        {
+                            // Update existing record
+                            existingLeaveDetail.Availed = leave.LeavesAvailed;
+                            await _EmployeeAttendance_DL.UpdateEmployeeLeaveDetailAsync(existingLeaveDetail);
+                        }
                     }
                 }
+
             }
 
             if (!employeeAttendanceResponseDto.Errors.Any())

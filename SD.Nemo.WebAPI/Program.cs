@@ -8,7 +8,10 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SD.Nemo.BAL;
+using SD.Nemo.BAL.DtoModels.ApiSettings;
 using SD.Nemo.BAL.Mapper;
+using SD.Nemo.BAL.Service;
+using SD.Nemo.BAL.Utilities;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.WebAPI.Centralization;
@@ -184,7 +187,23 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.AddScoped<SchemaMigrationService>();
 
+            // --- Priyanshu 23/9/2025 fro sandbox -- start
+            // load externalapis.json --- priyanshu fro Sandbox APi 
+           // builder.Configuration.AddJsonFile("externalapis.json", optional: true, reloadOnChange: true);
+
+            // bind to strongly typed settings --- priyanshu fro Sandbox APi 
+            //builder.Services.Configure<ExternalApiSettings>(
+            //    builder.Configuration.GetSection("ExternalApis"));
+
+            builder.Services.AddScoped<SandboxAuthService>();
+            builder.Services.AddScoped<SandBoxApiService>();
+            builder.Services.AddHttpClient<ApiClientService>();
+
+            // --- Priyanshu 23/9/2025 fro sandbox -- end 
+
             var app = builder.Build();
+
+
 
             if (args.Length > 0 && args[0].ToLower() == "migrate")
             {
@@ -226,6 +245,12 @@ namespace SD.Nemo.WebAPI
             app.UseAuthentication();
 
             app.UseAuthorization();
+
+           
+
+
+
+
 
             // custom jwt auth middleware
             app.UseMiddleware<TenantResolutionMiddleware>();

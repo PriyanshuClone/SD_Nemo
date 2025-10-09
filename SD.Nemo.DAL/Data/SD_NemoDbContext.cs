@@ -132,10 +132,6 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeEsiDetail> EmployeeEsiDetails { get; set; }
         public DbSet<EmployeeCtc> EmployeeCtcs { get; set; }
         public DbSet<EmployeeCtcDetail> EmployeeCtcDetails { get; set; }
-        public DbSet<LeavesType> LeavesTypes { get; set; }
-        public DbSet<LeavesPolicy> LeavesPolicies { get; set; }
-        public DbSet<EmployeeAllowedLeaves> EmployeeAllowedLeaves { get; set; }
-        public DbSet<EmployeeLeavesTaken> EmployeeLeavesTakens { get; set; }
         public DbSet<ReimbursementsHead> ReimbursementsHeads { get; set; }
         public DbSet<EmployeeReimbursement> EmployeeReimbursements { get; set; }
         public DbSet<PerquisitesHead> PerquisitesHeads { get; set; }
@@ -149,13 +145,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<RegularizationTypeMaster> RegularizationTypeMasters { get; set; }
         public DbSet<ReimburshmentMaster> ReimburshmentMasters { get; set; }
         public DbSet<ReimburshmentLimits> ReimburshmentLimits { get; set; }
-        public DbSet<TblAttendenceModuleSetup> AttendenceModuleSetups { get; set; }
-        public DbSet<Weeklyoff> Weeklyoffs { get; set; }
-        public DbSet<TblLeaveTypeMaster> LeaveTypeMasters { get; set; }
-        public DbSet<TblLeaveSettingMaster> LeaveSettingMasters { get; set; }
+        public DbSet<LeaveTypeMaster> LeaveTypeMasters { get; set; }
         public DbSet<ReimbursementRequest> ReimbursementRequests { get; set; }
         public DbSet<ReimbursementRequestStatus> ReimbursementRequestStatuses { get; set; }
-        public DbSet<LeaveRequestStatus> LeaveRequestStatuses { get; set; }
         public DbSet<BranchAddressDetail> BranchAddressDetails { get; set; }
         public DbSet<BonusParameter> BonusParameters { get; set; }
         public DbSet<EmployeeEligibiltyDetail> EmployeeEligibiltyDetails { get; set; }
@@ -201,11 +193,23 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<InitialSetupStep> InitialSetupSteps { get; set; }
         public DbSet<InitialSetupStatus> InitialSetupStatuses { get; set; }
-
+        public DbSet<ExternalApiConfig> ExternalApiConfigs { get; set; }
+        public DbSet<SandBoxAPIRequest> SandBoxAPIRequests { get; set; }
+        public DbSet<SandBoxAPIResponse> SandBoxAPIResponses { get; set; }
+        public DbSet<TenantTDSSubscription> TenantTDSSubscriptions { get; set; }
         public DbSet<BranchLeaveEncashmentSetting> BranchLeaveEncashmentSettings { get; set; }
 
-        public DbSet<LeaveYear> LeaveYears { get; set; }    
+        public DbSet<LeaveYear> LeaveYears { get; set; }
         public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
+        public DbSet<BranchWeeklyoff> BranchWeeklyoffs { get; set; }
+        public DbSet<ShiftWeeklyoff> ShiftWeeklyoffs { get; set; }
+        public DbSet<EmployeeAttendanceDailyDetail> employeeAttendanceDailyDetails { get; set; }
+
+
+
+
+
+
 
         public DbSet<Language> Languages { get; set; }
         public DbSet<TranslationKey> TranslationKeys { get; set; }
@@ -213,7 +217,6 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<UserLanguagePreference> UserLanguagePreferences { get; set; }
 
-        
 
 
 
@@ -339,10 +342,6 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ProfessionalTaxSlab>().ToTable("ProfessionalTaxSlabs", __currentSchema);
             builder.Entity<EmployeeCtc>().ToTable("EmployeeCtcs", __currentSchema);
             builder.Entity<EmployeeCtcDetail>().ToTable("EmployeeCtcDetails", __currentSchema);
-            builder.Entity<LeavesType>().ToTable("LeavesTypes", __currentSchema);
-            builder.Entity<LeavesPolicy>().ToTable("LeavesPolicies", __currentSchema);
-            builder.Entity<EmployeeAllowedLeaves>().ToTable("EmployeeAllowedLeaves", __currentSchema);
-            builder.Entity<EmployeeLeavesTaken>().ToTable("EmployeeLeavesTakens", __currentSchema);
             builder.Entity<ReimbursementsHead>().ToTable("ReimbursementsHeads", __currentSchema);
             builder.Entity<EmployeeReimbursement>().ToTable("EmployeeReimbursements", __currentSchema);
             builder.Entity<PerquisitesHead>().ToTable("PerquisitesHeads", __currentSchema);
@@ -418,15 +417,11 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", __currentSchema);
             builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", __currentSchema);
             builder.Entity<ReimburshmentLimits>().ToTable("ReimburshmentLimits", __currentSchema);
-            builder.Entity<TblAttendenceModuleSetup>().ToTable("AttendenceModuleSetups", __currentSchema);
-            builder.Entity<Weeklyoff>().ToTable("Weeklyoffs", __currentSchema);
-            builder.Entity<TblLeaveTypeMaster>().ToTable("LeaveTypeMasters", __currentSchema);
-            builder.Entity<TblLeaveSettingMaster>().ToTable("LeaveSettingMasters", __currentSchema);
+            builder.Entity<LeaveTypeMaster>().ToTable("LeaveTypeMasters", __currentSchema);
 
 
             builder.Entity<ReimbursementRequest>().ToTable("ReimbursementRequests", __currentSchema);
             builder.Entity<ReimbursementRequestStatus>().ToTable("ReimbursementRequestStatuses", __currentSchema);
-            builder.Entity<LeaveRequestStatus>().ToTable("LeaveRequestStatuses", __currentSchema);
             builder.Entity<BranchAddressDetail>().ToTable("BranchAddressDetails", __currentSchema);
             builder.Entity<BonusParameter>().ToTable("BonusParameters", __currentSchema);
             builder.Entity<EmployeeEligibiltyDetail>().ToTable("EmployeeEligibiltyDetails", __currentSchema);
@@ -462,6 +457,11 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<OverTimeMonthlyDetail>().ToTable("OverTimeMonthlyDetails", __currentSchema);
             builder.Entity<OnBoardstatus>().ToTable("OnBoardstatuses", __currentSchema);
             builder.Entity<EmployeeFormStatus>().ToTable("EmployeeFormStatuses", __currentSchema);
+
+            builder.Entity<ExternalApiConfig>().ToTable("ExternalApiConfigs", __currentSchema);
+            builder.Entity<SandBoxAPIRequest>().ToTable("SandBoxAPIRequests", __currentSchema);
+            builder.Entity<SandBoxAPIResponse>().ToTable("SandBoxAPIResponses", __currentSchema);
+            builder.Entity<TenantTDSSubscription>().ToTable("TenantTDSSubscriptions", __currentSchema);
             builder.Entity<HRReview>().ToTable("HRReviews", __currentSchema);
             builder.Entity<AttendencePolicy>().ToTable("AttendencePolicies", __currentSchema);
             builder.Entity<EmployeeAttendencepolicy>().ToTable("EmployeeAttendencepolicies", __currentSchema);
@@ -471,12 +471,18 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BranchLeaveEncashmentSetting>().ToTable("BranchLeaveEncashmentSettings", __currentSchema);
             builder.Entity<LeaveYear>().ToTable("LeaveYears", __currentSchema);
             builder.Entity<EmployeeLeaveEncashment>().ToTable("EmployeeLeaveEncashments", __currentSchema);
+
             builder.Entity<Language>().ToTable("Languages", __currentSchema);
             builder.Entity<TranslationKey>().ToTable("TranslationKeys", __currentSchema);
 
             builder.Entity<Translation>().ToTable("Translations", __currentSchema);
 
             builder.Entity<UserLanguagePreference>().ToTable("UserLanguagePreferences", __currentSchema);
+
+            builder.Entity<BranchWeeklyoff>().ToTable("BranchWeeklyoffs", __currentSchema);
+            builder.Entity<ShiftWeeklyoff>().ToTable("ShiftWeeklyoffs", __currentSchema);
+            builder.Entity<EmployeeAttendanceDailyDetail>().ToTable("employeeAttendanceDailyDetails", __currentSchema);
+
 
 
 

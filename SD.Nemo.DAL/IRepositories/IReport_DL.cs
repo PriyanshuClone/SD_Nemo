@@ -40,7 +40,8 @@ namespace SD.Nemo.DAL.IRepositories
                    Guid? branchId = null,
                    Guid? departmentId = null,
                    Guid? designationId = null,
-                   int? status = null);
+                   int? status = null, string? orderBy = null,
+    string? groupBy = null);
         public IQueryable<EmployeeNominee> EmployeeNomineeDetailReport(
                    Guid? companyId = null,
                    Guid? branchId = null,
@@ -116,7 +117,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<GratuityGetDto>> GetGratuitiesByEmployeeIdAsync(Guid employeeId);
 
         Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
-                        Guid? branchId, Guid? departmentId, Guid? designationId);
+                        Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy);
 
     }
 }

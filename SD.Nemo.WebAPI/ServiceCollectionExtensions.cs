@@ -22,7 +22,6 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IDesignation_BL, Designation_BL>();
             services.AddScoped<ICompanyStatutoryIdentity_BL, CompanyStatutoryIdentity_BL>();
             services.AddScoped<IEmployeeAttendance_BL, EmployeeAttendance_BL>();
-            services.AddScoped<ILeaves_BL, Leaves_BL>();
             services.AddScoped<IReimbursements_BL, Reimbursements_BL>();
             services.AddScoped<IPerquisites_BL, Perquisites_BL>();
             services.AddScoped<I_IncomeTax_BL, IncomeTax_BL>();
@@ -78,7 +77,6 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IDesignation_DL, Designation_DL>();
             services.AddScoped<ICompanyStatutoryIdentity_DL, CompanyStatutoryIdentity_DL>();
             services.AddScoped<IEmployeeAttendance_DL, EmployeeAttendance_DL>();
-            services.AddScoped<ILeaves_DL, Leaves_DL>();
             services.AddScoped<IReimbursements_DL, Reimbursements_DL>();
             services.AddScoped<IPerquisites_DL, Perquisites_DL>();
             services.AddScoped<I_IncomeTax_DL, IncomeTax_DL>();
@@ -119,6 +117,16 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IArrear_DL, Arrear_DL>();
             services.AddScoped<IShift_DL, Shift_DL>();
             services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+
+            //code For  SandBox Integration - By Priyanshu - Date : 25/9/2025 -- start 
+           
+            services.AddScoped<ITaxSandBox_BL, TaxSandBox_BL>();
+            services.AddScoped<ITaxSandBox_DL, TaxSandBox_DL>(); // your DL repo
+            services.AddScoped<IExternalApiConfigRepository_DL, ExternalApiConfigRepository_DL>();
+            services.AddScoped<IExternalApiConfigService_BL, ExternalApiConfigService_BL>();
+
+            //code For  SandBox Integration - By Priyanshu - Date : 25/9/2025 -- End 
+
             services.AddScoped<IInitialSetupRepository_DL, InitialSetupRepository_DL>();
             services.AddScoped<ITranslation_DL , Translation_DL>();
             return services;

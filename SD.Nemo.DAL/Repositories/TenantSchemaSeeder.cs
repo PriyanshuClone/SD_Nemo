@@ -183,6 +183,24 @@ namespace SD_Nemo_API.Data
                 await _context.Database.ExecuteSqlRawAsync(copyPayHeadTemplateDetailsSql);
 
 
+                // Insert into InitialSetupStatuses
+                var copyInitialSetupStatusesSql = $@"
+                INSERT INTO [{schemaName}].[InitialSetupStatuses]
+                (InitialSetupStatusID, CompanyBranchId, IsSetupComplete, CompletedOn, LastUpdated, UpdatedBy, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy)
+                SELECT InitialSetupStatusID, @CompanyBranchId, IsSetupComplete, CompletedOn, GETUTCDATE(), UpdatedBy, GETUTCDATE(), ModifiedDate, CreatedBy, ModifiedBy
+                FROM [dbo].[InitialSetupStatuses];";
+                await _context.Database.ExecuteSqlRawAsync(copyInitialSetupStatusesSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId));
+
+                // Insert into InitialSetupSteps
+                var copyInitialSetupStepsSql = $@"
+                INSERT INTO [{schemaName}].[InitialSetupSteps]
+                (SetupStepId, CompanyBranchId, StepName, IsCompleted, CompletedOn, LastUpdated, UpdatedBy, CreatedDate, ModifiedDate, CreatedBy, ModifiedBy)
+                SELECT SetupStepId, @CompanyBranchId, StepName, IsCompleted, CompletedOn, GETUTCDATE(), UpdatedBy, GETUTCDATE(), ModifiedDate, CreatedBy, ModifiedBy
+                FROM [dbo].[InitialSetupSteps];";
+                await _context.Database.ExecuteSqlRawAsync(copyInitialSetupStepsSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId));
+
             }
             catch
             {

@@ -29,7 +29,7 @@ namespace SD.Nemo.BAL.DtoModels
 
     public class AttendanceDto
     {
-        public Guid UtilityFinancialYearId { get; set; }
+        public Guid LeaveYearId { get; set; }
         public string? AttendanceYear { get; set; }
         public string? AttendanceMonth { get; set; }
         public decimal? WorkingDays { get; set; }
@@ -41,13 +41,13 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? LeavesAvailed { get; set; }
         public decimal? ArrearDays { get; set; }
         public decimal? TotalDaysPayable { get; set; }
-        public int Statu { get; set; }
+        public int Status { get; set; }
     }
 
     public class LeavesTypeRequestsDto
     {
         public string LeaveTypeName { get; set; } = null!;
-
+        public decimal LeavesAvailed { get; set; }  // Add this property
     }
 
 }

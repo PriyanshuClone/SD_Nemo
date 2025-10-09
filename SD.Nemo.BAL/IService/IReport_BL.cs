@@ -37,10 +37,12 @@ namespace SD.Nemo.BAL.IService
               Guid? branchId = null,
               Guid? departmentId = null,
               Guid? designationId = null,
-               int? status = null);
+               int? status = null, string? orderBy = null,
+    string? groupBy = null);
         Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null,
             Guid? designationId = null,
-            int? status = null);
+            int? status = null , string? orderBy = null,
+    string? groupBy = null);
 
         Task<List<EmployeeNomineeReportsDto>> EmployeeNomineeDetailReportAsync(
       Guid? companyId = null,
@@ -108,7 +110,7 @@ namespace SD.Nemo.BAL.IService
         List<GratuityRuleDto> GratuityRuleList();
 
         Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListFiltered(
-              Guid? branchId, Guid? departmentId, Guid? designationId);
+              Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy);
 
     }
 }

@@ -203,10 +203,10 @@ namespace SD.Nemo.DAL.Repositories
                         GroupLeader = s.EmployeeBasicDetail.GroupLeader,
 
                         LeaveTypeMasters = s.EmployeeBasicDetail.LeaveTypeMasters
-                       .Select(l => new TblLeaveTypeMaster
+                       .Select(l => new LeaveTypeMaster
                        {
-                       LeavetypeId = l.LeavetypeId,
-                       LeavetypeName = l.LeavetypeName,                     
+                       LeaveTypeMasterId = l.LeaveTypeMasterId,
+                       LeaveTypeName = l.LeaveTypeName,                     
                         }).ToList(),
 
                         Designation = new Designation
@@ -507,15 +507,39 @@ Guid? companyId = null,
 Guid? branchId = null,
 Guid? departmentId = null,
 Guid? designationId = null,
-int? status = null)
+int? status = null, string? orderBy = null,
+    string? groupBy = null)
         {
             var query = _SD_NemoDbContext.EmployeeContactDetails
                 .AsNoTracking()
+                .Include(e => e.EmployeeBasicDetail)
+            .ThenInclude(d => d.Department)
+        .Include(e => e.EmployeeBasicDetail)
+            .ThenInclude(d => d.Designation)
                 .Where(e => !companyId.HasValue || e.EmployeeBasicDetail.CompanyId == companyId.Value)
                 .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
                 .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
                 .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
                 .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                switch (orderBy.ToLower())
+                {
+                    case "department":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Department.DepartmentName);
+                        break;
+
+                    case "designation":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Designation.DesignationName);
+                        break;
+
+                    case "employeename":
+                        query = query
+                            .OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName)
+                            .ThenBy(e => e.EmployeeBasicDetail.EmployeeLastName);
+                        break;
+                }
+            }
 
             return query;
         }
@@ -1052,7 +1076,9 @@ int? status = null)
                                   SalaryId = e.SalaryId,
                                   EmployeeId = e.EmployeeId,
                                   EmployeeCode = e.EmployeeCode,
+                                  PayCode = e.PayCode,
                                   EmployeeName = e.EmployeeName,
+                                  TotalDaysPayable = e.TotalDaysPayable,
                                   BranchName = e.BranchName,
                                   DepartmentName = e.DepartmentName,
                                   DesignationName = e.DesignationName,
@@ -1093,7 +1119,9 @@ int? status = null)
                                   SalaryId = e.SalaryId,
                                   EmployeeId = e.EmployeeId,
                                   EmployeeCode = e.EmployeeCode,
+                                  PayCode = e.PayCode,
                                   EmployeeName = e.EmployeeName,
+                                  TotalDaysPayable = e.TotalDaysPayable,
                                   CompanyEsiNo = e.CompanyEsiNo,
                                   BranchName = e.BranchName,
                                   DepartmentName = e.DepartmentName,
@@ -1760,7 +1788,7 @@ int? status = null)
 
 
         public async Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
-                        Guid? branchId, Guid? departmentId, Guid? designationId)
+                        Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy)
         {
             var query = _SD_NemoDbContext.EmployeePersonalDetails
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
@@ -1786,8 +1814,45 @@ int? status = null)
             if (designationId.HasValue)
                 query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
 
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                switch (orderBy.ToLower())
+                {
+                    case "department":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Department.DepartmentName);
+                        break;
+                    case "designation":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Designation.DesignationName);
+                        break;
+                    case "employeename":
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName + " " + e.EmployeeBasicDetail.EmployeeLastName);
+                        break;
+                }
+            }
+
+            // ✅ Apply GroupBy
+            if (!string.IsNullOrEmpty(groupBy))
+            {
+                switch (groupBy.ToLower())
+                {
+                    case "department":
+                        return await query
+                            .GroupBy(e => e.EmployeeBasicDetail.Department.DepartmentName)
+                            .SelectMany(g => g) // flatten group
+                            .ToListAsync();
+
+                    case "designation":
+                        return await query
+                            .GroupBy(e => e.EmployeeBasicDetail.Designation.DesignationName)
+                            .SelectMany(g => g)
+                            .ToListAsync();
+                }
+            }
+
+
             return await query.AsNoTracking().ToListAsync();
         }
+
 
 
 
