@@ -45,7 +45,35 @@ namespace SD.Nemo.DAL.Repositories
             return savedData;
         }
 
+        // Get LeaveTypeMaster by LeaveTypeName
+        public async Task<LeaveTypeMaster> GetLeaveTypeMasterByNameAsync(string leaveTypeName)
+        {
+            return await _SD_NemoDbContext.LeaveTypeMasters
+                .FirstOrDefaultAsync(lt => lt.LeaveTypeName == leaveTypeName);
+        }
 
+        // Get EmployeeleaveDetail by EmployeeId, LeaveTypeMasterId, and LeaveYearId
+        public async Task<EmployeeleaveDetail> GetEmployeeleaveDetailAsync(Guid employeeId, Guid leaveTypeMasterId, Guid leaveYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeleaveDetails
+                .FirstOrDefaultAsync(el => el.EmployeeId == employeeId &&
+                                         el.LeaveTypeMasterId == leaveTypeMasterId &&
+                                         el.LeaveYearId == leaveYearId);
+        }
+
+        // Insert EmployeeleaveDetail
+        public async Task InsertEmployeeLeaveDetailAsync(EmployeeleaveDetail leaveDetail)
+        {
+            await _SD_NemoDbContext.EmployeeleaveDetails.AddAsync(leaveDetail);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        // Update EmployeeleaveDetail
+        public async Task UpdateEmployeeLeaveDetailAsync(EmployeeleaveDetail leaveDetail)
+        {
+            _SD_NemoDbContext.EmployeeleaveDetails.Update(leaveDetail);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
 
         public async Task InsertEmployeeLeaveAsync(LeaveTypeMaster leave)
         {

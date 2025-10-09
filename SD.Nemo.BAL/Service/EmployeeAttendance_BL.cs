@@ -442,14 +442,41 @@ namespace SD.Nemo.BAL.Service
                 {
                     foreach (var leave in dto.LeaveTypes)
                     {
-                        var leaveEntity = new LeaveTypeMaster
+                        // Find the LeaveTypeMaster record by LeaveTypeName
+                        var leaveTypeMaster = await _EmployeeAttendance_DL.GetLeaveTypeMasterByNameAsync(leave.LeaveTypeName);
+                        if (leaveTypeMaster == null)
                         {
-                            LeaveTypeName = leave.LeaveTypeName,
-                        };
+                            // Optionally, handle leaves types not found
+                            ((List<string>)employeeAttendanceResponseDto.Errors).Add($"LeaveType '{leave.LeaveTypeName}' not found for EmployeeId: {dto.EmployeeId}");
+                            continue;
+                        }
 
-                        await _EmployeeAttendance_DL.InsertEmployeeLeaveAsync(leaveEntity);
+                        // Check if EmployeeleaveDetail record exists for this employee, leave type, and leave year
+                        var existingLeaveDetail = await _EmployeeAttendance_DL.GetEmployeeleaveDetailAsync(dto.EmployeeId, leaveTypeMaster.LeaveTypeMasterId, dto.Attendance.LeaveYearId);
+
+                        if (existingLeaveDetail == null)
+                        {
+                            // Insert new record
+                            var newLeaveDetail = new EmployeeleaveDetail
+                            {
+                                EmployeeleaveDetailID = Guid.NewGuid(),
+                                EmployeeId = dto.EmployeeId,
+                                LeaveTypeMasterId = leaveTypeMaster.LeaveTypeMasterId,
+                                LeaveYearId = dto.Attendance.LeaveYearId,
+                                Availed = leave.LeavesAvailed,
+                                // Optional: Initialize other properties like TotalEntitlement, TotalAccumulated, etc.
+                            };
+                            await _EmployeeAttendance_DL.InsertEmployeeLeaveDetailAsync(newLeaveDetail);
+                        }
+                        else
+                        {
+                            // Update existing record
+                            existingLeaveDetail.Availed = leave.LeavesAvailed;
+                            await _EmployeeAttendance_DL.UpdateEmployeeLeaveDetailAsync(existingLeaveDetail);
+                        }
                     }
                 }
+
             }
 
             if (!employeeAttendanceResponseDto.Errors.Any())

@@ -47,7 +47,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class LeavesTypeRequestsDto
     {
         public string LeaveTypeName { get; set; } = null!;
-
+        public decimal LeavesAvailed { get; set; }  // Add this property
     }
 
 }

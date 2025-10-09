@@ -553,9 +553,6 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
 
-            CreateMap<LeavesTypeRequestDto, LeaveTypeMaster>();
-            CreateMap<LeaveTypeMaster, LeavesTypeRequestDto>();
-
             CreateMap<AttendenceSource, AttendenceSourceDto>();
             CreateMap<AttendenceSourceDto, AttendenceSource>();
 
