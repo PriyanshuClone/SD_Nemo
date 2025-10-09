@@ -265,7 +265,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var movements = await _context.EmployeeMovements
                 .Where(m => m.EmployeeAttendanceSource.EmployeeId == employeeId &&
-                            m.ShiftID == shiftId &&
+                            //m.ShiftID == shiftId &&
                              m.MovementTimeUnix >= fromUnix &&
                     m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
@@ -921,13 +921,20 @@ namespace SD.Nemo.DAL.Repositories
                 var endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
 
                 var empMovements = await _context.EmployeeMovements
-                    .Include(em => em.Shift)
+                    //.Include(em => em.Shift)
                     .Where(m => m.EmployeeAttendanceSource.EmployeeBasicDetail.EmployeeId == employeeId &&
                                 m.MovementTimeUnix >= startOfDay &&
                                 m.MovementTimeUnix <= endOfDay)
                     .ToListAsync();
 
+                var shiftAllocation = await _context.ShiftAllocations
+           .AsNoTracking()
+           .Include(sa => sa.Shift)
+           .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate.Date <= date.Date)
+           .OrderByDescending(sa => sa.EffectiveDate)
+           .FirstOrDefaultAsync();
 
+                var shift = shiftAllocation?.Shift;
 
 
                 var leave = await _context.LeaveApplys
@@ -957,7 +964,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-                var shift = empMovements.FirstOrDefault()?.Shift;
+                //var shift = empMovements.FirstOrDefault()?.Shift;
 
                 var dto = new AttendanceDtos
                 {
@@ -1514,7 +1521,7 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
             var allMovements = await _context.EmployeeMovements
-                  .Include(m => m.Shift)
+                //  .Include(m => m.Shift)
                 .Where(m => m.EmployeeAttendanceSource.EmployeeId == employeeId &&
                             m.MovementTimeUnix >= fromUnix && m.MovementTimeUnix <= toUnix)
                 .ToListAsync();
@@ -1525,7 +1532,7 @@ namespace SD.Nemo.DAL.Repositories
                 o.OverTimeDate >= fromDate && o.OverTimeDate <= toDate)
                 .ToListAsync();
 
-
+           
 
 
             var result = new List<DailyAttendanceDto>();
@@ -1562,6 +1569,15 @@ namespace SD.Nemo.DAL.Repositories
                     totalHours = total.ToString(@"hh\:mm");
                 }
 
+                var shiftAllocation = await _context.ShiftAllocations
+          .AsNoTracking()
+          .Include(sa => sa.Shift)
+          .Where(sa => sa.EmployeeId == employeeId && sa.EffectiveDate.Date <= date)
+          .OrderByDescending(sa => sa.EffectiveDate)
+          .FirstOrDefaultAsync();
+
+                string shiftName = shiftAllocation?.Shift?.ShiftName ?? "Not Assigned";
+
                 string status;
                 if (dayMovements.Any())
                     status = "Present";
@@ -1576,9 +1592,9 @@ namespace SD.Nemo.DAL.Repositories
                 .FirstOrDefault(o => o.OverTimeDate.HasValue && o.OverTimeDate.Value.Date == date);
                 decimal? approvedOvertime = overtimeForDay?.CalculatedOT ?? 0;
 
-                string shiftName = firstInMovement?.Shift?.ShiftName
-                     ?? lastOutMovement?.Shift?.ShiftName
-                     ?? "Not Assigned";
+                //string shiftName = firstInMovement?.Shift?.ShiftName
+                //     ?? lastOutMovement?.Shift?.ShiftName
+                //     ?? "Not Assigned";
 
 
                 result.Add(new DailyAttendanceDto
