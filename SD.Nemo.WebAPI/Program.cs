@@ -133,7 +133,6 @@ namespace SD.Nemo.WebAPI
             builder.Logging.AddSerilog(logger);
 
             builder.Services.AddControllers();
-            // builder.Services.AddControllers().AddJsonOptions(X => X.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve);
             builder.Services.AddControllers().AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
