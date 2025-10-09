@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Twilio.TwiML.Messaging;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -735,6 +736,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year)
         {
+            var startDate = new DateTime(year, month, 1);
+            var endDate = startDate.AddMonths(1).AddTicks(-1);
+
+            var fromUnix = new DateTimeOffset(startDate).ToUnixTimeSeconds();
+            var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+
+
             var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(e => e.CompanyBranchId == branchId)
             .Join(_SD_NemoDbContext.EmployeeAttendanceSetups,
@@ -749,11 +757,7 @@ namespace SD.Nemo.DAL.Repositories
 
             foreach (var emp in employees)
             {
-                var startDate = new DateTime(year, month, 1);
-                var endDate = startDate.AddMonths(1).AddTicks(-1);
-
-                var fromUnix = new DateTimeOffset(startDate).ToUnixTimeSeconds();
-                var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+              
 
                 var movements = await _SD_NemoDbContext.EmployeeMovements
 
@@ -787,12 +791,20 @@ namespace SD.Nemo.DAL.Repositories
                                          - DateTimeOffset.FromUnixTimeSeconds(checkIn.MovementTimeUnix).UtcDateTime;
 
                     // Get shift duration
-                    var shift = await _SD_NemoDbContext.Shifts.FirstOrDefaultAsync(s => s.ShiftID == checkIn.ShiftID);
-                    if (shift == null) continue;
+                    // Get the shift allocation applicable for this specific day
+                    var shiftAllocation = await _SD_NemoDbContext.ShiftAllocations
+                        .AsNoTracking()
+                        .Include(sa => sa.Shift)
+                        .Where(sa => sa.EmployeeId == emp.EmployeeId && sa.EffectiveDate.Date <= group.Key)
+                        .OrderByDescending(sa => sa.EffectiveDate)
+                        .FirstOrDefaultAsync();
 
-                    var shiftDuration = shift.EndTime > shift.StartTime
-                        ? shift.EndTime - shift.StartTime
-                        : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
+                    //var shift = await _SD_NemoDbContext.Shifts.FirstOrDefaultAsync(s => s.ShiftID == checkIn.ShiftID);
+                    if (shiftAllocation.Shift == null) continue;
+
+                    var shiftDuration = shiftAllocation.Shift.EndTime > shiftAllocation.Shift.StartTime
+                        ? shiftAllocation.Shift.EndTime - shiftAllocation.Shift.StartTime
+                        : (new TimeSpan(24, 0, 0) - shiftAllocation.Shift.StartTime) + shiftAllocation.Shift.EndTime;
 
                     if (workedDuration <= shiftDuration) continue;
 
@@ -817,7 +829,7 @@ namespace SD.Nemo.DAL.Repositories
                         RevisedCalculatedOT = (decimal)overtime.TotalHours,
                         RequestStatus = "Pending",
                         OverTimeType = overtimeType,
-                        ShiftName = checkIn.Shift.ShiftName,
+                        ShiftName = shiftAllocation.Shift.ShiftName,
                         CheckInId = checkIn.MovementID,
                         CheckOutId = checkOut.MovementID
                     });
