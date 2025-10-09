@@ -2215,9 +2215,82 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
+
+        [AllowAnonymous]
+        [HttpPost("ApproveLeaveEncashment")]
+        public async Task<IActionResult> ApproveEncashment(Guid encashmentId, [FromBody] ApproveEncashmentRequestDto request)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.ApproveLeaveEncashmentAsync(
+                    encashmentId,
+                    request.ManagerId,
+                    request.UtilityFinancialYearId,
+                    request.PayHeadId,
+                    request.ActionType
+
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
 
 
+
+
+
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetByManagerId")]
+        public async Task<IActionResult> GetByManagerId(Guid managerId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetLeaveEncashmentByManagerIdAsync(managerId);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetLeaveEncashmentDashboard")]
+        public async Task<IActionResult> GetLeaveEncashmentDashboard()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetAllLeaveEncashmentDashboardAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+
+                return BadRequest(new { message = errorMessage });
+            }
+        }
+
+
+
+
+        public class ApproveEncashmentRequestDto
+        {
+            public Guid ManagerId { get; set; }
+            public Guid UtilityFinancialYearId { get; set; }
+            public Guid PayHeadId { get; set; }
+            public string ActionType { get; set; }
+
+        }
 
 
         public class HRReviewRequest

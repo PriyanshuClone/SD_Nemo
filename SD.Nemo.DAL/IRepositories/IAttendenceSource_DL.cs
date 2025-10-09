@@ -274,6 +274,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeLeaveEncashment> UpdateleaveencashmentAsync(EmployeeLeaveEncashment entity);
         Task<bool> DeleteleaveencashmentAsync(Guid EmployeeLeaveEncashmentId);
         Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId);
+        Task AddAnnualComponentAsync(AnnualComponents entity);
         Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync();
         Task<LeaveYear> AddleaveyearAsync(LeaveYear entity);
         Task<List<LeaveYear>> GetleaveenyearAllAsync();
@@ -287,6 +288,12 @@ namespace SD.Nemo.DAL.IRepositories
         //Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
 
         Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
+        Task<UtilityFinancialYear?> GetFinancialYearByDateAsync(DateTime date);
+
+        Task<List<EmployeeLeaveEncashment>> GetLeaveEncashmentByManagerIdAsync(Guid managerId);
+
+        Task<List<EmployeeLeaveEncashment>> GetAlllleaveencashmentDashboard();
     }
+
 
 }

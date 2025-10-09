@@ -207,8 +207,17 @@ namespace SD.Nemo.DAL.Data
         public DbSet<LeaveYear> LeaveYears { get; set; }    
         public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
 
+        public DbSet<Language> Languages { get; set; }
+        public DbSet<TranslationKey> TranslationKeys { get; set; }
+        public DbSet<Translation> Translations { get; set; }
+
+        public DbSet<UserLanguagePreference> UserLanguagePreferences { get; set; }
 
         
+
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -462,6 +471,12 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BranchLeaveEncashmentSetting>().ToTable("BranchLeaveEncashmentSettings", __currentSchema);
             builder.Entity<LeaveYear>().ToTable("LeaveYears", __currentSchema);
             builder.Entity<EmployeeLeaveEncashment>().ToTable("EmployeeLeaveEncashments", __currentSchema);
+            builder.Entity<Language>().ToTable("Languages", __currentSchema);
+            builder.Entity<TranslationKey>().ToTable("TranslationKeys", __currentSchema);
+
+            builder.Entity<Translation>().ToTable("Translations", __currentSchema);
+
+            builder.Entity<UserLanguagePreference>().ToTable("UserLanguagePreferences", __currentSchema);
 
 
 
@@ -475,7 +490,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 

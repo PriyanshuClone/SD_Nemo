@@ -5561,6 +5561,38 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("InitialSetupSteps", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Language", b =>
+                {
+                    b.Property<Guid>("LanguageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("LanguageId");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LanguageName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("LanguageId");
+
+                    b.ToTable("Languages", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveApply", b =>
                 {
                     b.Property<Guid>("LeaveApplyId")
@@ -9810,6 +9842,95 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("LeaveTypeMasters", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Translation", b =>
+                {
+                    b.Property<Guid>("TranslationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TranslationId");
+
+                    b.Property<Guid?>("LanguageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TranslatedText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("TranslationKeyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TranslationId");
+
+                    b.HasIndex("LanguageId");
+
+                    b.HasIndex("TranslationKeyId");
+
+                    b.ToTable("Translations", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TranslationKey", b =>
+                {
+                    b.Property<Guid>("TranslationKeyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TranslationKeyId");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KeyName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TranslationKeyId");
+
+                    b.ToTable("TranslationKeys", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.UserLanguagePreference", b =>
+                {
+                    b.Property<Guid>("UserLanguagePreferenceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("UserLanguagePreferenceId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("PrimaryLanguageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("SecondaryLanguageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserLanguagePreferenceId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("PrimaryLanguageId");
+
+                    b.HasIndex("SecondaryLanguageId");
+
+                    b.ToTable("UserLanguagePreferences", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>
                 {
                     b.Property<Guid>("weeklyoffId")
@@ -11995,6 +12116,42 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyBranch");
 
                     b.Navigation("EmployeeBasicDetails");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Translation", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.TranslationKey", "TranslationKey")
+                        .WithMany()
+                        .HasForeignKey("TranslationKeyId");
+
+                    b.Navigation("Language");
+
+                    b.Navigation("TranslationKey");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.UserLanguagePreference", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.Language", "PrimaryLanguage")
+                        .WithMany()
+                        .HasForeignKey("PrimaryLanguageId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.Language", "SecondaryLanguage")
+                        .WithMany()
+                        .HasForeignKey("SecondaryLanguageId");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("PrimaryLanguage");
+
+                    b.Navigation("SecondaryLanguage");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Weeklyoff", b =>

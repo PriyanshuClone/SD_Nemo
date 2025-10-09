@@ -19,6 +19,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
@@ -2229,13 +2230,6 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        //public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
-        //{
-        //    var data = await _attendence.PrepareLeaveEncashment(employeeId, branchId);
-        //    return data;
-        //}
-
-
         public async Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
         {
             var data = await _attendence.PrepareLeaveEncashment(employeeId, branchId);
@@ -2256,6 +2250,190 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
+
+
+
+        // Manager approvel
+
+
+        //public async Task<EmployeeLeaveEncashmentDtos> ApproveLeaveEncashmentAsync( Guid encashmentId, Guid managerId, Guid utilityFinancialYearId,Guid payHeadId)
+        //{
+        //    var encashment = await _attendence.GetleaveencashmentByIdAsync(encashmentId);
+        //    if (encashment == null)
+        //        throw new Exception("Record not found");
+
+        //    if (!DateTime.TryParse(encashment.ApplicationDate, out var appDate))
+        //        throw new Exception("Invalid ApplicationDate format");
+
+        //    int monthNumber = appDate.Month;
+
+        //    encashment.Status = "Approved";
+        //    encashment.EmployeeBasicDetail.ManagerId = managerId;
+        //    await _attendence.UpdateleaveencashmentAsync(encashment);
+
+        //    var annualComponent = new AnnualComponents
+        //    {
+        //        AnnualComponentsId = Guid.NewGuid(),
+        //        EmployeeId = encashment.EmployeeId.Value,
+        //        Month = monthNumber,
+        //        Statust = encashment.Status,
+        //        CreatedDate = DateTime.UtcNow,
+        //        CreatedBy = managerId.ToString(),
+        //        UtilityFinancialYearId = utilityFinancialYearId,
+        //        PayHeadId = payHeadId,
+        //        CompanyBranchId = encashment.EmployeeBasicDetail.CompanyBranchId,
+        //        Amount = encashment.NetAmount
+        //    };
+
+        //    await _attendence.AddAnnualComponentAsync(annualComponent);
+
+        //    return new EmployeeLeaveEncashmentDtos
+        //    {
+        //        EmployeeLeaveEncashmentId = encashment.EmployeeLeaveEncashmentId,
+        //        EmployeeId = encashment.EmployeeId.Value,
+        //        LeaveYearId = encashment.LeaveYearId
+        //        .Value,
+        //        ApplicationDate = encashment.ApplicationDate,
+        //        LeavetypeId = encashment.LeavetypeId.Value,
+        //        NoOfDaysToEncash = encashment.NoOfDaysToEncash.Value,
+        //        Reason = encashment.Reason,
+        //        Basic = encashment.Basic.Value,
+        //        DA = encashment.DA.Value,
+        //        NetAmount = encashment.NetAmount.Value,
+        //        Status = encashment.Status,
+        //        ApprovedBy = managerId.ToString()
+        //    };
+        //}
+
+
+        public async Task<EmployeeLeaveEncashmentDtos> ApproveLeaveEncashmentAsync( Guid encashmentId,Guid managerId,Guid utilityFinancialYearId,Guid payHeadId,string actionType 
+)
+        {
+            var encashment = await _attendence.GetleaveencashmentByIdAsync(encashmentId);
+            if (encashment == null)
+                throw new Exception("Record not found");
+
+            if (!DateTime.TryParse(encashment.ApplicationDate, out var appDate))
+                throw new Exception("Invalid ApplicationDate format");
+
+            int monthNumber = appDate.Month;
+
+            if (actionType.Equals("Approve", StringComparison.OrdinalIgnoreCase))
+            {
+                encashment.Status = "Approved";
+            }
+            else if (actionType.Equals("Reject", StringComparison.OrdinalIgnoreCase))
+            {
+                encashment.Status = "Rejected";
+            }
+            else
+            {
+                throw new Exception("Invalid action type. Allowed: Approve / Reject");
+            }
+
+            encashment.EmployeeBasicDetail.ManagerId = managerId;
+            await _attendence.UpdateleaveencashmentAsync(encashment);
+
+            if (encashment.Status == "Approved")
+            {
+                var annualComponent = new AnnualComponents
+                {
+                    AnnualComponentsId = Guid.NewGuid(),
+                    EmployeeId = encashment.EmployeeId.Value,
+                    Month = monthNumber,
+                    Statust = encashment.Status,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = managerId.ToString(),
+                    UtilityFinancialYearId = utilityFinancialYearId,
+                    PayHeadId = payHeadId,
+                    CompanyBranchId = encashment.EmployeeBasicDetail.CompanyBranchId,
+                    Amount = encashment.NetAmount
+                };
+
+                await _attendence.AddAnnualComponentAsync(annualComponent);
+            }
+
+            return new EmployeeLeaveEncashmentDtos
+            {
+                EmployeeLeaveEncashmentId = encashment.EmployeeLeaveEncashmentId,
+                EmployeeId = encashment.EmployeeId.Value,
+                LeaveYearId = encashment.LeaveYearId.Value,
+                ApplicationDate = encashment.ApplicationDate,
+                LeavetypeId = encashment.LeavetypeId.Value,
+                NoOfDaysToEncash = encashment.NoOfDaysToEncash.Value,
+                Reason = encashment.Reason,
+                Basic = encashment.Basic.Value,
+                DA = encashment.DA.Value,
+                NetAmount = encashment.NetAmount.Value,
+                Status = encashment.Status,
+                ApprovedBy = managerId.ToString()
+            };
+        }
+
+
+
+        public async Task<List<EmployeeLeaveEncashmentDtos>> GetLeaveEncashmentByManagerIdAsync(Guid managerId)
+        {
+            var encashments = await _attendence.GetLeaveEncashmentByManagerIdAsync(managerId);
+
+            return encashments.Select(e => new EmployeeLeaveEncashmentDtos
+            {
+                EmployeeLeaveEncashmentId = e.EmployeeLeaveEncashmentId,
+                EmployeeId = e.EmployeeId.Value,
+                LeaveYearId = e.LeaveYearId.Value,
+                ApplicationDate = e.ApplicationDate,
+                LeavetypeId = e.LeavetypeId.Value,
+                NoOfDaysToEncash = e.NoOfDaysToEncash.Value,
+                Reason = e.Reason,
+                Basic = e.Basic.Value,
+                DA = e.DA.Value,
+                NetAmount = e.NetAmount.Value,
+                Status = e.Status,
+                ApprovedBy = e.EmployeeBasicDetail.ManagerId.ToString()
+            }).ToList();
+        }
+
+
+        public async Task<List<ManagerleaveEncashment>> GetAllLeaveEncashmentDashboardAsync()
+        {
+            var encashments = await _attendence.GetAlllleaveencashmentDashboard();
+
+            var result = encashments.Select(e => new ManagerleaveEncashment
+            {
+                EmployeeLeaveEncashmentId = e.EmployeeLeaveEncashmentId,
+
+                EmployeeId = e.EmployeeId ?? Guid.Empty,
+                EmployeefirstName = e.EmployeeBasicDetail != null
+                    ? $"{e.EmployeeBasicDetail.EmployeeFirstName} {e.EmployeeBasicDetail.EmployeeLastName}"
+                    : null,
+
+                LeaveYearId = e.LeaveYearId ?? Guid.Empty,
+                LeaveYearName = e.LeaveYear?.LeaveYearName,
+
+                LeavetypeId = e.LeavetypeId ?? Guid.Empty,
+                LeaveTypeName = e.LeaveType?.LeavetypeName,
+
+                ApplicationDate = e.ApplicationDate,
+                NoOfDaysToEncash = e.NoOfDaysToEncash ?? 0,
+                Reason = e.Reason,
+                Basic = e.Basic ?? 0,
+                DA = e.DA ?? 0,
+                NetAmount = e.NetAmount ?? 0,
+                Status = e.Status,
+
+                ManagerId = e.EmployeeBasicDetail?.ManagerId,
+                ManagerName = e.EmployeeBasicDetail?.Manager != null
+                    ? $"{e.EmployeeBasicDetail.Manager.EmployeeFirstName} {e.EmployeeBasicDetail.Manager.EmployeeLastName}"
+                    : null,
+
+                ApprovedBy = e.EmployeeBasicDetail?.ManagerId,
+                ApprovedByName = e.EmployeeBasicDetail?.Manager != null
+                    ? $"{e.EmployeeBasicDetail.Manager.EmployeeFirstName} {e.EmployeeBasicDetail.Manager.EmployeeFirstName}"
+                    : null
+            }).ToList();
+
+            return result;
+        }
 
     }
 

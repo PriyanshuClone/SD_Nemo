@@ -26,4 +26,44 @@ namespace SD.Nemo.BAL.DtoModels
         public int Status { get; set; }
 
     }
+
+    public class ManagerleaveEncashment
+    {
+
+        public Guid EmployeeLeaveEncashmentId { get; set; }
+
+        public Guid EmployeeId { get; set; }
+        public string? EmployeefirstName { get; set; }
+
+        public Guid LeaveYearId { get; set; }
+        public string? LeaveYearName { get; set; }
+
+        public Guid LeavetypeId { get; set; }
+        public string? LeaveTypeName { get; set; }
+
+        public string? ApplicationDate { get; set; }
+
+        public int NoOfDaysToEncash { get; set; }
+
+        public string? Reason { get; set; }
+
+        public decimal Basic { get; set; }
+
+        public decimal DA { get; set; }
+
+        public decimal NetAmount { get; set; }
+
+        public string? Status { get; set; }
+
+        public Guid? ManagerId { get; set; }
+        public string? ManagerName { get; set; }
+
+        public Guid? ApprovedBy { get; set; }
+        public string? ApprovedByName { get; set; }
+
+
+
+    }
+
+
 }

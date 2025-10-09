@@ -256,5 +256,15 @@ namespace SD.Nemo.BAL.IService
         //Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
 
         Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId);
+
+
+        //Task<EmployeeLeaveEncashmentDtos> ApproveLeaveEncashmentAsync( Guid encashmentId, Guid managerId, Guid utilityFinancialYearId,Guid payHeadId);
+
+        Task<EmployeeLeaveEncashmentDtos> ApproveLeaveEncashmentAsync(Guid encashmentId, Guid managerId, Guid utilityFinancialYearId, Guid payHeadId, string actionType);
+
+
+        Task<List<EmployeeLeaveEncashmentDtos>> GetLeaveEncashmentByManagerIdAsync(Guid managerId);
+
+        Task<List<ManagerleaveEncashment>> GetAllLeaveEncashmentDashboardAsync();
        }
 }

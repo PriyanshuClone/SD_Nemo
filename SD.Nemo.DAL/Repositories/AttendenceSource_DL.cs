@@ -5240,6 +5240,7 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+
          
         public async Task<EmployeeLeaveEncashment?> GetleaveencashmentByIdAsync(Guid EmployeeLeaveEncashmentId)
         {
@@ -5249,6 +5250,12 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.LeaveType)
                 .FirstOrDefaultAsync(e => e.EmployeeLeaveEncashmentId == EmployeeLeaveEncashmentId);
             return data;
+        }
+
+        public async Task AddAnnualComponentAsync(AnnualComponents entity)
+        {
+            await _context.AnnualComponents.AddAsync(entity);
+            await _context.SaveChangesAsync();
         }
 
         public async Task<List<EmployeeLeaveEncashment>> GetleaveencashmentAllAsync()
@@ -5273,42 +5280,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //public async Task<List<EmployeeLeaveEncashment>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
-        //{
-        //    var leaveDetails = await _context.EmployeeleaveDetails
-        //        .Where(x => x.EmployeeId == employeeId && (x.TotalAvailable ?? 0) > 0)
-        //        .ToListAsync();
-
-        //    if (!leaveDetails.Any())
-        //        return new List<EmployeeLeaveEncashment>(); 
-
-        //    var branchSetting = await _context.BranchLeaveEncashmentSettings
-        //        .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && b.Status == 1);
-
-        //    if (branchSetting == null)
-        //        throw new Exception("Branch setting not found.");
-
-        //    var encashments = new List<EmployeeLeaveEncashment>();
-
-        //    foreach (var leaveDetail in leaveDetails)
-        //    {
-        //        decimal totalAvailable = leaveDetail.TotalAvailable ?? 0;
-        //        decimal noOfDaysToEncash = CalculateNoOfDaysToEncash(totalAvailable, branchSetting);
-
-        //        var encashment = new EmployeeLeaveEncashment
-        //        {
-        //            EmployeeId = employeeId,
-        //            LeavetypeId = leaveDetail.LeavetypeId,
-        //            NoOfDaysToEncash = (int)Math.Round(noOfDaysToEncash),
-        //            Status = 1,
-        //            ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd")
-        //        };
-
-        //        encashments.Add(encashment);
-        //    }
-
-        //    return encashments;
-        //}
 
 
         public async Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
@@ -5352,7 +5323,6 @@ namespace SD.Nemo.DAL.Repositories
             return encashments;
         }
 
-
         private decimal CalculateNoOfDaysToEncash(decimal totalAvailable, BranchLeaveEncashmentSetting branchSetting)
         {
             decimal minLeaveBalance = branchSetting.MinLeaveBalance ?? 0;
@@ -5370,6 +5340,46 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<UtilityFinancialYear?> GetFinancialYearByDateAsync(DateTime date)
+        {
+            var financialYears = await _context.UtilityFinancialYears.ToListAsync();
+
+            foreach (var fy in financialYears)
+            {
+                if (!DateTime.TryParse(fy.FinancialYearStarts, out var startDate))
+                    continue; 
+
+                if (!DateTime.TryParse(fy.FinancialYearEnds, out var endDate))
+                    continue; 
+
+                if (date >= startDate && date <= endDate)
+                    return fy;
+            }
+
+            return null;
+        }
+
+
+        public async Task<List<EmployeeLeaveEncashment>> GetLeaveEncashmentByManagerIdAsync(Guid managerId)
+        {
+            return await _context.EmployeeLeaveEncashments
+                .Include(e => e.EmployeeBasicDetail)
+                .Where(e => e.EmployeeBasicDetail.ManagerId == managerId)
+                .ToListAsync();
+        }
+
+
+
+        public async Task<List<EmployeeLeaveEncashment>> GetAlllleaveencashmentDashboard()
+        {
+            var approve = await _context.EmployeeLeaveEncashments
+                 .Include( a => a.LeaveYear)
+                 .Include( a => a.LeaveType)
+                 .Include(a => a.EmployeeBasicDetail)
+                 .ThenInclude(e => e.Manager)
+                 .ToListAsync();
+            return approve;
+        }
 
 
 
