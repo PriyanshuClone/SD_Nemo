@@ -1828,8 +1828,6 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-
-
         public async Task<List<EmployeeLeavemaxandminEncashmentDto>> PrepareLeaveEncashment(Guid employeeId, Guid branchId)
         {
             var data = await _attendence.PrepareLeaveEncashment(employeeId, branchId);
@@ -1842,6 +1840,7 @@ namespace SD.Nemo.BAL.Service
                 MaxEncashmentDays = x.MaxEncashmentDays,
                 MinLeaveBalance = x.MinLeaveBalance,
                 TaxExemptionLimit = x.TaxExemptionLimit,
+                TDSRate = x.TDSRate,
                 ApplicationDate = x.ApplicationDate,
                 Status = x.Status
             }).ToList();
@@ -1905,8 +1904,7 @@ namespace SD.Nemo.BAL.Service
         //}
 
 
-        public async Task<EmployeeLeaveEncashmentDtos> ApproveLeaveEncashmentAsync( Guid encashmentId,Guid managerId,Guid utilityFinancialYearId,Guid payHeadId,string actionType 
-)
+        public async Task<EmployeeLeaveEncashmentDtos> ApproveLeaveEncashmentAsync(Guid encashmentId, Guid managerId, Guid utilityFinancialYearId, Guid payHeadId, string actionType)
         {
             var encashment = await _attendence.GetleaveencashmentByIdAsync(encashmentId);
             if (encashment == null)
@@ -1950,6 +1948,20 @@ namespace SD.Nemo.BAL.Service
                 };
 
                 await _attendence.AddAnnualComponentAsync(annualComponent);
+
+                var leaveDetail = await _attendence.GetEmployeeLeaveDetailByIdAsync(
+                    encashment.EmployeeId.Value,
+                    encashment.LeavetypeId.Value);
+
+                if (leaveDetail != null)
+                {
+                    leaveDetail.TotalAvailable = (leaveDetail.TotalAvailable ?? 0) - (encashment.NoOfDaysToEncash ?? 0);
+
+                    if (leaveDetail.TotalAvailable < 0)
+                        leaveDetail.TotalAvailable = 0;
+
+                    await _attendence.UpdateEmployeeLeaveDetailsAsync(leaveDetail);
+                }
             }
 
             return new EmployeeLeaveEncashmentDtos
