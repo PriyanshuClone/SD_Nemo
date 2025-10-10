@@ -2010,7 +2010,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveYearName = e.LeaveYear?.LeaveYearName,
 
                 LeavetypeId = e.LeavetypeId ?? Guid.Empty,
-                LeaveTypeName = e.LeaveType?.LeavetypeName,
+                LeaveTypeName = e.LeaveType?.LeaveTypeName,
 
                 ApplicationDate = e.ApplicationDate,
                 NoOfDaysToEncash = e.NoOfDaysToEncash ?? 0,

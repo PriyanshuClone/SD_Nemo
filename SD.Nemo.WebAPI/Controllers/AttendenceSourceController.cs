@@ -1867,8 +1867,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-//encashable
-        
+        //encashable
+
+        [AllowAnonymous]
        [HttpGet("GetActiveEncashableLeave")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesAsync()
         {
@@ -1886,7 +1887,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        
+        [AllowAnonymous]
         [HttpGet("GetActiveEncashableLeaveTypesWithBalance")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesWithBalance(Guid employeeId)
         {
