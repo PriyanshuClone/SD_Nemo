@@ -9991,7 +9991,7 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("ModifiedBy")
+                    b.Property<string>("ModifiedBy");
 
                     b.Property<string>("SchemaName")
 
