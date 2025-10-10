@@ -1468,6 +1468,17 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<EmployeeleaveDetail?> GetEmployeeLeaveDetailByIdAsync(Guid employeeId, Guid leaveTypeId)
+        {
+            return await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail) 
+                .Include(x => x.LeaveYear)          
+                .Include(x => x.LeaveTypeMaster)    
+                .FirstOrDefaultAsync(x => x.EmployeeId == employeeId
+                                       && x.LeaveTypeMasterId == leaveTypeId);
+        }
+
+
 
 
         public async Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year)
@@ -5437,7 +5448,7 @@ namespace SD.Nemo.DAL.Repositories
                 return new List<EmployeeLeavemaxandminEncashmentDto>();
 
             var branchSetting = await _context.BranchLeaveEncashmentSettings
-                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId && int.Parse(b.Status) == 1);
+                .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId );
 
             if (branchSetting == null)
                 throw new Exception("Branch setting not found.");
@@ -5457,8 +5468,9 @@ namespace SD.Nemo.DAL.Repositories
                     MaxEncashmentDays = branchSetting.MaxEncashmentDays,
                     MinLeaveBalance = branchSetting.MinLeaveBalance,
                     TaxExemptionLimit = branchSetting.TaxExemptionLimit,
+                    TDSRate = branchSetting.TDSRate,
                     ApplicationDate = DateTime.Now.ToString("yyyy-MM-dd"),
-                    Status = 1.ToString()
+                    Status = branchSetting.Status
                 };
 
                 encashments.Add(encashment);
