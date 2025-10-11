@@ -115,8 +115,6 @@ namespace SD.Nemo.BAL.Service
 
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
 
-
-
                 if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
                     bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeAttendanceSouceId);
@@ -134,9 +132,6 @@ namespace SD.Nemo.BAL.Service
                     {
                         Console.WriteLine("Overtime not allowed for this employee. Skipping overtime calculation.");
                     }
-
-
-
                 }
             }
             catch (Exception ex)
@@ -146,9 +141,6 @@ namespace SD.Nemo.BAL.Service
                 throw;
             }
         }
-
-
-
 
         public async Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -817,6 +809,25 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
         }
 
+        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID)
+        {
+            var data = await _attendence.GetAllLeavedetailsbyEmployeeLeaveDetailId(EmployeeleaveDetailID);
+
+            return data.Select(x => new EmployeeleavedetailResponseDto
+            {
+                EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                EmployeeId = x.EmployeeId,
+                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                LeaveYearId = x.LeaveYearId,
+                LeaveTypeMasterId = x.LeaveTypeMasterId,
+                LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
+                TotalEntitlement = x.TotalEntitlement,
+                TotalAccumulated = x.TotalEcumulated,
+                Availed = x.Availed,
+                TotalAvailable = x.TotalAvailable,
+                TotalApplied = x.TotalApplied,
+            }).ToList();
+        }
 
         public async Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto)
         {

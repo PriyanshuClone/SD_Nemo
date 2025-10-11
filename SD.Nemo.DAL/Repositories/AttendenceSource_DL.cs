@@ -1479,6 +1479,18 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+        public async Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid employeeleaveDetailID)
+        {
+            var data = await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail)
+                .Include(x => x.LeaveYear)
+                .Include(x => x.LeaveTypeMaster)
+                .Where(x => x.EmployeeleaveDetailID == employeeleaveDetailID)
+                .ToListAsync();
+
+            return data;
+        }
+
         public async Task<EmployeeleaveDetail> GetLeaveDetailByIdAsync(Guid id)
         {
             return await _context.EmployeeleaveDetails.FindAsync(id);

@@ -114,6 +114,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeleaveDetail>> GetAllLeavedetails();
 
         Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
+        Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID);
 
         Task<EmployeeleaveDetail> GetLeaveDetailByIdAsync(Guid id);
         Task UpdateLeaveDetailsAsync(EmployeeleaveDetail leaveDetail);

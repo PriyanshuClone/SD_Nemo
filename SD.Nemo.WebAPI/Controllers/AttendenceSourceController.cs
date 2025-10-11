@@ -141,8 +141,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return new JsonResult(new { Message = "Movement created successfully." });
         }
 
-
-        
         [HttpPost("CreateMovementEss")]
         public async Task<IActionResult> CreateMovement([FromBody] EmployeeMovementDto movementDto)
         {
@@ -627,6 +625,13 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> GetAllLeavesDetailsbyemployeeid(Guid Employeeid)
         {
             var result = await _attendenceSource_BL.GetAllLeavedetailsbyEmployeeid(Employeeid);
+            return Ok(result);
+        }
+
+        [HttpGet("GetAllLeavesDetailsbyemployeeid")]
+        public async Task<IActionResult> GetAllLeavesDetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID)
+        {
+            var result = await _attendenceSource_BL.GetAllLeavedetailsbyEmployeeLeaveDetailId(EmployeeleaveDetailID);
             return Ok(result);
         }
 
