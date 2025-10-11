@@ -330,8 +330,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         // Employee master
-
-        
         [HttpPost("CreateHolidayMaster")]
         public async Task<ActionResult> AddHolidayMaster([FromBody] HolidayMasterDto masterDto)
         {
