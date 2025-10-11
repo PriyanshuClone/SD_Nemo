@@ -171,15 +171,14 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
             return await _SD_NemoDbContext.Salaries
-            .AsNoTracking()
+                .AsNoTracking()
                 .Where(s =>
-            s.EmployeeBasicDetail.CompanyBranch.Id == branchId &&
-            (string.IsNullOrEmpty(month) || s.Month == month) &&
-            (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
-            (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
-            (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId))
-            .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName)
-
+                    s.EmployeeBasicDetail.CompanyBranch.Id == branchId &&
+                    (string.IsNullOrEmpty(month) || s.Month == month) &&
+                    (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
+                    (!departmentId.HasValue || s.EmployeeBasicDetail.Department.DepartmentId == departmentId) &&
+                    (!designationId.HasValue || s.EmployeeBasicDetail.Designation.Id == designationId))
+                .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName)
                 .Select(s => new Salary
                 {
                     SalaryID = s.SalaryID,
@@ -202,12 +201,17 @@ namespace SD.Nemo.DAL.Repositories
                         DateOfJoining = s.EmployeeBasicDetail.DateOfJoining,
                         GroupLeader = s.EmployeeBasicDetail.GroupLeader,
 
-                        LeaveTypeMasters = s.EmployeeBasicDetail.LeaveTypeMasters
-                       .Select(l => new LeaveTypeMaster
-                       {
-                       LeaveTypeMasterId = l.LeaveTypeMasterId,
-                       LeaveTypeName = l.LeaveTypeName,                     
-                        }).ToList(),
+                        // Replaced LeaveTypeMasters with EmployeeleaveDetails including LeaveTypeName
+                        EmployeeleaveDetails = s.EmployeeBasicDetail.EmployeeleaveDetails
+                            .Select(el => new EmployeeleaveDetail
+                            {
+                                EmployeeleaveDetailID = el.EmployeeleaveDetailID,
+                                LeaveTypeMaster = new LeaveTypeMaster
+                                {
+                                    LeaveTypeName = el.LeaveTypeMaster.LeaveTypeName
+                                },
+                                Availed = el.Availed
+                            }).ToList(),
 
                         Designation = new Designation
                         {
@@ -230,68 +234,62 @@ namespace SD.Nemo.DAL.Repositories
                             Id = s.EmployeeBasicDetail.CompanyBranch.Id,
                             CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName,
 
-
                             CompanyStatutoryIdentities = s.EmployeeBasicDetail.CompanyBranch.CompanyStatutoryIdentities
-                                  .Select(csi => new CompanyStatutoryIdentity
-                                  {
-                                      Id = csi.Id,
-                                      CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
-                                      CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
-                                  }).ToList(),
+                                .Select(csi => new CompanyStatutoryIdentity
+                                {
+                                    Id = csi.Id,
+                                    CompanyPfNo = string.IsNullOrEmpty(csi.CompanyPfNo) ? "NA" : csi.CompanyPfNo,
+                                    CompanyEsiNo = string.IsNullOrEmpty(csi.CompanyEsiNo) ? "NA" : csi.CompanyEsiNo,
+                                }).ToList(),
                             Currency = new Currency
                             {
                                 CurrencyName = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencyName,
                                 CurrencySymbol = s.EmployeeBasicDetail.CompanyBranch.Currency.CurrencySymbol
                             },
 
-                            BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails.
-                            Select(bad => new BranchAddressDetail
-                            {
-                                Id = bad.Id,
-                                AddressLine = bad.AddressLine,
-                                PinCode = bad.PinCode,
-                                Status = bad.Status,
-
-                                Country = bad.Country == null ? null : new Location
+                            BranchAddressDetails = s.EmployeeBasicDetail.CompanyBranch.BranchAddressDetails
+                                .Select(bad => new BranchAddressDetail
                                 {
-                                    Id = bad.Country.Id,
-                                    LocationName = bad.Country.LocationName
-                                },
+                                    Id = bad.Id,
+                                    AddressLine = bad.AddressLine,
+                                    PinCode = bad.PinCode,
+                                    Status = bad.Status,
 
-                                State = bad.State == null ? null : new Location
-                                {
-                                    Id = bad.State.Id,
-                                    LocationName = bad.State.LocationName
-                                },
+                                    Country = bad.Country == null ? null : new Location
+                                    {
+                                        Id = bad.Country.Id,
+                                        LocationName = bad.Country.LocationName
+                                    },
 
-                                City = bad.City == null ? null : new Location
-                                {
-                                    Id = bad.City.Id,
-                                    LocationName = bad.City.LocationName
-                                }
-                            }).ToList(),
+                                    State = bad.State == null ? null : new Location
+                                    {
+                                        Id = bad.State.Id,
+                                        LocationName = bad.State.LocationName
+                                    },
 
-
+                                    City = bad.City == null ? null : new Location
+                                    {
+                                        Id = bad.City.Id,
+                                        LocationName = bad.City.LocationName
+                                    }
+                                }).ToList(),
                         },
 
-
-
                         EmployeeStatutoryIdentityNo = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo
-                    .Select(si => new EmployeeStatutoryIdentityNo
-                    {
-                        Id = si.Id,
-                        EmployeePfno = si.EmployeePfno,
-                        EmployeeEsino = si.EmployeeEsino
-                    }).ToList(),
+                            .Select(si => new EmployeeStatutoryIdentityNo
+                            {
+                                Id = si.Id,
+                                EmployeePfno = si.EmployeePfno,
+                                EmployeeEsino = si.EmployeeEsino
+                            }).ToList(),
 
                         EmployeeFamilyDetails = s.EmployeeBasicDetail.EmployeeFamilyDetails
-                    .Select(f => new EmployeeFamilyDetail
-                    {
-                        EmployeeFamilyId = f.EmployeeFamilyId,
-                        MemberName = f.MemberName,
-                        MemberRelation = f.MemberRelation
-                    }).ToList()
-
+                            .Select(f => new EmployeeFamilyDetail
+                            {
+                                EmployeeFamilyId = f.EmployeeFamilyId,
+                                MemberName = f.MemberName,
+                                MemberRelation = f.MemberRelation
+                            }).ToList(),
                     },
 
                     EmployeeBankDetail = new EmployeeBankDetail
@@ -320,8 +318,6 @@ namespace SD.Nemo.DAL.Repositories
                         AbsentDays = s.EmployeeAttendance.AbsentDays,
                         TotalDaysPayable = s.EmployeeAttendance.TotalDaysPayable
                     },
-
-
 
                     SalaryDetails = s.SalaryDetails.Select(sd => new SalaryDetail
                     {
@@ -413,7 +409,6 @@ namespace SD.Nemo.DAL.Repositories
                                         InterestType = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestType,
                                         InterestRate = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.InterestRate,
 
-
                                         PayHead = new PayHead
                                         {
                                             PayHeadId = lr.EmployeeLoanRecovery.EmployeeLoanDue.EmployeeLoanPayment.Loan.PayHead.PayHeadId,
@@ -426,9 +421,7 @@ namespace SD.Nemo.DAL.Repositories
                     }).ToList()
                 })
                 .ToListAsync();
-
         }
-
 
 
 

@@ -373,42 +373,37 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-        public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
-        {
-            var menus = await _SD_NemoDbContext.EmployeeRoles
-                .Where(er => er.Email == email)
-                .SelectMany(er => er.Role.MenuRoleMappings)
-                .Select(mrm => new
+                public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
                 {
-                    Menu = mrm.MenuMaster,
-                    RoleName = mrm.RoleMaster.RoleName,
-                    RoleDisplayName = mrm.RoleMaster.RoleDisplayName
-                })
-                .Select(data => new TblRoleForlogin
-                {
-                    MenuID = data.Menu.MenuID,
-                    SrNo = data.Menu.SrNo,
-                    MenuName = data.Menu.MenuName,
-                    MenuDisplayName = data.Menu.MenuDisplayName,
-                    MenuPath = data.Menu.MenuPath,
-                    MenuParentId = data.Menu.MenuParentId,
-                    RoleName = data.RoleName, // Add RoleName
-                    RoleDisplayName = data.RoleDisplayName, // Add RoleDisplayName
-                    //MenuParent = data.Menu.MenuParentId != null
-                    //    ? new TblRoleForlogin
-                    //    {
-                    //        MenuID = data.Menu.MenuParent.MenuID,
-                    //        MenuName = data.Menu.MenuParent.MenuName,
-                    //        MenuDisplayName = data.Menu.MenuParent.MenuDisplayName,
-                    //        MenuPath = data.Menu.MenuParent.MenuPath
-                    //    }
-                    //    : null
-                })
-                .Distinct()
-                .ToListAsync();
+                     var menus = await _SD_NemoDbContext.EmployeeRoles
+                        .Where(er => er.Email == email)
+                        .SelectMany(er => er.Role.MenuRoleMappings)
+                        .Select(mrm => new
+                        {
+                            Menu = mrm.MenuMaster,
+                            RoleName = mrm.RoleMaster.RoleName,
+                            RoleDisplayName = mrm.RoleMaster.RoleDisplayName
+                        })
+                        .ToListAsync();  // Load data into memory
 
-            return menus;
-        }
+                    var distinctMenus = menus
+                        .DistinctBy(data => data.Menu.MenuID)  // Now safe client-side distinct
+                        .Select(data => new TblRoleForlogin
+                        {
+                            MenuID = data.Menu.MenuID,
+                            SrNo = data.Menu.SrNo,
+                            MenuName = data.Menu.MenuName,
+                            MenuDisplayName = data.Menu.MenuDisplayName,
+                            MenuPath = data.Menu.MenuPath,
+                            MenuParentId = data.Menu.MenuParentId,
+                            RoleName = data.RoleName,
+                            RoleDisplayName = data.RoleDisplayName,
+                        })
+                        .ToList();
+
+                    return distinctMenus;
+
+                 }
 
 
 
