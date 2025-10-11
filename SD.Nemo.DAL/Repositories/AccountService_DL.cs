@@ -515,7 +515,58 @@ VALUES
             }
         }
 
-     
+        public async Task<IdentityResult> CreateEmployeeAsync(Employee employee, string password)
+        {
+            var result = await _userManager.CreateAsync(employee, password);
+
+            if (!result.Succeeded)
+                return result;
+
+            string schemaName = "dbo";
+            var tableName = $"[{schemaName}].[Employees]";
+
+            var sql = $@"
+INSERT INTO {tableName} 
+    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+VALUES 
+    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
+
+            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                employee.Id,
+                employee.FirstName,
+                employee.LastName,
+                employee.UserName,
+                employee.NormalizedUserName,
+                employee.Email,
+                employee.NormalizedEmail,
+                employee.EmailConfirmed,
+                employee.PasswordHash,
+                employee.SecurityStamp,
+                employee.ConcurrencyStamp,
+                employee.PhoneNumber,
+                employee.PhoneNumberConfirmed,
+                employee.TwoFactorEnabled,
+                employee.LockoutEnd,
+                employee.LockoutEnabled,
+                employee.AccessFailedCount,
+                employee.TenantSchema
+            );
+
+            // Do NOT call SaveChangesAsync here, defer to BL layer for transaction control
+
+            return result;
+        }
+
+        public async Task CreateEmployeeContactAsync(EmployeeContactDetail employeeContactDetail)
+        {
+            await _SD_NemoDbContext.AddAsync(employeeContactDetail);
+
+            // Do NOT call SaveChangesAsync here, defer to BL layer for cohesion
+        }
+
 
 
         public async Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail)

@@ -628,7 +628,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [HttpGet("GetAllLeavesDetailsbyemployeeid")]
+        [HttpGet("GetAllLeavedetailsbyEmployeeLeaveDetailId")]
         public async Task<IActionResult> GetAllLeavesDetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID)
         {
             var result = await _attendenceSource_BL.GetAllLeavedetailsbyEmployeeLeaveDetailId(EmployeeleaveDetailID);

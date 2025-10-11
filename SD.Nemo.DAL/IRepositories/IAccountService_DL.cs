@@ -35,6 +35,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> CheckEmployeePasswordAsync(Employee tblEmployee, string Password);
         Task<bool> AssignEmployeeRole(string email, string role);
         Task<IdentityResult> EmployeerRegister(Employee tblEmployee, string password);
+        Task<IdentityResult> CreateEmployeeAsync(Employee employee, string password);
+        Task CreateEmployeeContactAsync(EmployeeContactDetail employeeContactDetail);
         Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail);
 
         Task InsertOnboardingStatusAsync(string email);
