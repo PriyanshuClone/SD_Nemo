@@ -1786,9 +1786,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-      
 
-        
+
+        [AllowAnonymous]
         [HttpPost("AddLeaveYearAsync")]
         public async Task<IActionResult> AddLeaveYearAsync(AddLeaveYearDto dto)
         {
@@ -1911,7 +1911,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        
+        [AllowAnonymous]
         [HttpGet("GenerateEncashment")]
         public async Task<IActionResult> GenerateEncashment(Guid employeeId, Guid branchId)
         {
