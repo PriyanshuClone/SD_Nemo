@@ -81,10 +81,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc();
 
-        Task AddLeaveDetail(EmployeeleavedetailDto dto);
+        Task AddLeaveDetailAsync(EmployeeleavedetailDto dto);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails();
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
-
+        Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto);
         Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
 
         Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);

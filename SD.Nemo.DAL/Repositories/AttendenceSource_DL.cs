@@ -1342,6 +1342,18 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+        public async Task<EmployeeleaveDetail> AddLeaveDetailsAsync(EmployeeleaveDetail entity)
+        {
+            _context.EmployeeleaveDetails.Add(entity);
+            await _context.SaveChangesAsync();
+
+            // Optionally, use .Include for related data if needed
+            await _context.Entry(entity).Reference(e => e.EmployeeBasicDetail).LoadAsync();
+            await _context.Entry(entity).Reference(e => e.LeaveTypeMaster).LoadAsync();
+
+            return entity;
+        }
+
 
         public async Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -1465,6 +1477,17 @@ namespace SD.Nemo.DAL.Repositories
              .Where(x => x.EmployeeId == Employeeid)
                .ToListAsync();
             return data;
+        }
+
+        public async Task<EmployeeleaveDetail> GetLeaveDetailByIdAsync(Guid id)
+        {
+            return await _context.EmployeeleaveDetails.FindAsync(id);
+        }
+
+        public async Task UpdateLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
+        {
+            _context.EmployeeleaveDetails.Update(leaveDetail);
+            await _context.SaveChangesAsync();
         }
 
 

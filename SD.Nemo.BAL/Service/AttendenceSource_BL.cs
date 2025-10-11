@@ -1,27 +1,13 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
-using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
-using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.BAL.Service
 {
@@ -772,7 +758,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task AddLeaveDetail(EmployeeleavedetailDto dto)
+        public async Task AddLeaveDetailAsync(EmployeeleavedetailDto dto)
         {
             var leave = new EmployeeleaveDetail
             {
@@ -786,8 +772,9 @@ namespace SD.Nemo.BAL.Service
                 TotalApplied = dto.TotalApplied,
             };
 
-            await _attendence.Addleavedetails(leave);
+            await _attendence.AddLeaveDetailsAsync(leave);
         }
+
 
 
         public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails()
@@ -831,6 +818,24 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto)
+        {
+            var existingLeave = await _attendence.GetLeaveDetailByIdAsync(dto.EmployeeleaveDetailID);
+            if (existingLeave == null)
+                return false;
+
+            existingLeave.EmployeeId = dto.EmployeeId;
+            existingLeave.LeaveYearId = dto.LeaveYearId;
+            existingLeave.LeaveTypeMasterId = dto.LeaveTypeMasterId;
+            existingLeave.TotalEntitlement = dto.TotalEntitlement;
+            existingLeave.TotalEcumulated = dto.TotalAccumulated;
+            existingLeave.Availed = dto.Availed;
+            existingLeave.TotalAvailable = dto.TotalAvailable;
+            existingLeave.TotalApplied = dto.TotalApplied;
+
+            await _attendence.UpdateLeaveDetailsAsync(existingLeave);
+            return true;
+        }
 
 
         public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)

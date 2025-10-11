@@ -604,15 +604,18 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
         [HttpPost("AddLeaveDetails")]
-        public async Task<IActionResult> AddLeaveDetails(EmployeeleavedetailDto dto)
+        public async Task<IActionResult> AddLeaveDetails([FromBody] EmployeeleavedetailDto dto)
         {
-            await _attendenceSource_BL.AddLeaveDetail(dto);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            await _attendenceSource_BL.AddLeaveDetailAsync(dto);
             return Ok(new { message = "Leave detail added successfully." });
         }
 
-        
+
+
         [HttpGet("GetAllLeavesDetails")]
         public async Task<IActionResult> GetAllLeavesDetails()
         {
@@ -629,8 +632,23 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpPut("UpdateLeaveDetails/{id}")]
+        public async Task<IActionResult> UpdateLeaveDetails(Guid id, [FromBody] EmployeeleavedetailDto dto)
+        {
+            if (id != dto.EmployeeleaveDetailID)
+                return BadRequest(new { message = "ID mismatch" });
 
-        
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var isUpdated = await _attendenceSource_BL.UpdateLeaveDetailAsync(dto);
+            if (!isUpdated)
+                return NotFound(new { message = "Leave detail not found." });
+
+            return Ok(new { message = "Leave detail updated successfully." });
+        }
+
+
         [HttpPut("UpdateleaveApplyRequestStatus")]
         public async Task<IActionResult> UpdateleaveApplyRequestStatus(Guid id, [FromBody] string status)
         {

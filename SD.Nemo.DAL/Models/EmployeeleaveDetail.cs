@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using SD_Nemo_API.Data;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using SD_Nemo_API.Data;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD.Nemo.DAL.Models
 {
