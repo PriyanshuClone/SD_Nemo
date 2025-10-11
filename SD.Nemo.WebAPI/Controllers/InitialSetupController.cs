@@ -14,7 +14,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("Initialstatus")]
         public async Task<ActionResult<InitialSetupStatusDto>> GetStatus(Guid CompanyBranchId)
-            => Ok(await _service.GetStatus(CompanyBranchId));
+        {
+            var result = await _service.GetStatus(CompanyBranchId);
+            if (result == null)
+                return NotFound(); // 404 if status is missing
+            return Ok(result);
+        }
 
         [HttpGet("Initialsteps")]
         public async Task<ActionResult<List<InitialSetupStepDto>>> GetSteps(Guid CompanyBranchId)

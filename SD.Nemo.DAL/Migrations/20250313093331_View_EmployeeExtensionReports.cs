@@ -26,7 +26,7 @@ namespace SD.Nemo.DAL.Migrations
                     CB.CompanyBranchId, 
                     CB.CompanyBranchName,
 
-                    E.PostedInCity,
+                    --E.PostedInCity,
                     E.DateOfJoining,
                     E.DateOfExit,
                     EP.GenderId,

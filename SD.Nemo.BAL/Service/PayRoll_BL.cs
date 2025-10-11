@@ -1272,124 +1272,6 @@ namespace SD.Nemo.BAL.Service
             return EmployeeToDelete != null;
         }
 
-
-
-
-
-        // EmployeeAllowedLeaves
-
-
-        public async Task<EmployeeAllowedLeavesResponseDto> CreateEmployeeAllowedLeaves(EmployeeAllowedLeavesRequestDto employeeAllowedLeaves)
-        {
-            var tblEmployeeAllowedLeaves = _mapper.Map<EmployeeAllowedLeaves>(employeeAllowedLeaves);
-            var result = await _PayRoll_DL.CreateEmployeeAllowedLeaves(tblEmployeeAllowedLeaves);
-            EmployeeAllowedLeavesResponseDto employeeAllowedLeavesResponseDto = new EmployeeAllowedLeavesResponseDto();
-            if (result != null)
-            {
-                employeeAllowedLeavesResponseDto.IsSuccessfulEmployeeAllowedLeaves = true;
-            }
-            else
-            {
-                employeeAllowedLeavesResponseDto.Errors = new List<string>();
-            }
-            return employeeAllowedLeavesResponseDto;
-        }
-
-        public List<EmployeeAllowedLeavesRequestDto> EmployeeAllowedLeavesList()
-        {
-            List<EmployeeAllowedLeaves> EmployeeAllowedLeavesfromdb = _PayRoll_DL.EmployeeAllowedLeavesList();
-            List<EmployeeAllowedLeavesRequestDto> employeeAllowedLeavesRequestDto = _mapper.Map<List<EmployeeAllowedLeavesRequestDto>>(EmployeeAllowedLeavesfromdb);
-            return employeeAllowedLeavesRequestDto;
-        }
-
-        public async Task<EmployeeAllowedLeavesRequestDto> EmployeeAllowedLeavesById(Guid employeeAllowedLeavesId)
-        {
-            var employeeAllowedLeavesrequest = await _PayRoll_DL.EmployeeAllowedLeavesById(employeeAllowedLeavesId);
-            EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto = _mapper.Map<EmployeeAllowedLeavesRequestDto>(employeeAllowedLeavesrequest);
-            return employeeAllowedLeavesRequestDto;
-        }
-
-        public async Task<EmployeeAllowedLeavesResponseDto> EmployeeAllowedLeavesUpdate(EmployeeAllowedLeavesRequestDto employeeAllowedLeaves)
-        {
-            EmployeeAllowedLeaves tblEmployeeAllowedLeaves = _mapper.Map<EmployeeAllowedLeaves>(employeeAllowedLeaves);
-
-            var result = await _PayRoll_DL.EmployeeAllowedLeavesUpdate(tblEmployeeAllowedLeaves);
-            EmployeeAllowedLeavesResponseDto employeeAllowedLeavesResponseDto = new EmployeeAllowedLeavesResponseDto();
-            if (result != null)
-            {
-                employeeAllowedLeavesResponseDto.IsSuccessfulEmployeeAllowedLeaves = true;
-            }
-            else
-            {
-                employeeAllowedLeavesResponseDto.Errors = new List<string>();
-            }
-            return employeeAllowedLeavesResponseDto;
-        }
-
-        public async Task<bool> DeleteEmployeeAllowedLeaves(Guid employeeAllowedLeavesId)
-        {
-            var employeeAllowedLeavesToDelete = await _PayRoll_DL.DeleteEmployeeAllowedLeaves(employeeAllowedLeavesId);
-            return employeeAllowedLeavesToDelete != null;
-        }
-
-
-        // EmployeeLeavesTaken;.
-
-
-        public async Task<EmployeeLeavesTakenResponseDto> CreateEmployeeLeavesTaken(EmployeeLeavesTakenRequestDto employeeLeavesTaken)
-        {
-            var tblEmployeeLeavesTaken = _mapper.Map<EmployeeLeavesTaken>(employeeLeavesTaken);
-            var result = await _PayRoll_DL.CreateEmployeeLeavesTaken(tblEmployeeLeavesTaken);
-            EmployeeLeavesTakenResponseDto employeeLeavesTakenResponseDto = new EmployeeLeavesTakenResponseDto();
-            if (result != null)
-            {
-                employeeLeavesTakenResponseDto.IsSuccessfulEmployeeLeavesTaken = true;
-            }
-            else
-            {
-                employeeLeavesTakenResponseDto.Errors = new List<string>();
-            }
-            return employeeLeavesTakenResponseDto;
-        }
-
-        public List<EmployeeLeavesTakenRequestDto> EmployeeLeavesTakenList()
-        {
-            List<EmployeeLeavesTaken> employeeLeavesTakenfromdb = _PayRoll_DL.EmployeeLeavesTakenList();
-            List<EmployeeLeavesTakenRequestDto> employeeLeavesTakenRequestDto = _mapper.Map<List<EmployeeLeavesTakenRequestDto>>(employeeLeavesTakenfromdb);
-            return employeeLeavesTakenRequestDto;
-        }
-
-        public async Task<EmployeeLeavesTakenRequestDto> EmployeeLeavesTakenById(Guid employeeLeavesTakenId)
-        {
-            var EmployeeLeavesTakenrequest = await _PayRoll_DL.EmployeeLeavesTakenById(employeeLeavesTakenId);
-            EmployeeLeavesTakenRequestDto employeeLeavesTakenRequestDto = _mapper.Map<EmployeeLeavesTakenRequestDto>(EmployeeLeavesTakenrequest);
-            return employeeLeavesTakenRequestDto;
-        }
-
-        public async Task<EmployeeLeavesTakenResponseDto> EmployeeLeavesTakenUpdate(EmployeeLeavesTakenRequestDto employeeLeavesTaken)
-        {
-            EmployeeLeavesTaken tblEmployeeLeavesTaken = _mapper.Map<EmployeeLeavesTaken>(employeeLeavesTaken);
-
-            var result = await _PayRoll_DL.EmployeeLeavesTakenUpdate(tblEmployeeLeavesTaken);
-            EmployeeLeavesTakenResponseDto employeeLeavesTakenResponseDto = new EmployeeLeavesTakenResponseDto();
-            if (result != null)
-            {
-                employeeLeavesTakenResponseDto.IsSuccessfulEmployeeLeavesTaken = true;
-            }
-            else
-            {
-                employeeLeavesTakenResponseDto.Errors = new List<string>();
-            }
-            return employeeLeavesTakenResponseDto;
-        }
-
-        public async Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId)
-        {
-            var employeeLeavesTakenToDelete = await _PayRoll_DL.DeleteEmployeeLeavesTaken(employeeLeavesTakenId);
-            return employeeLeavesTakenToDelete != null;
-        }
-
-
         //=============TDS================================
         public async Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null)
         {
@@ -1495,6 +1377,24 @@ namespace SD.Nemo.BAL.Service
                 return "No active CTC found to mark as inactive.";
             }
         }
+
+
+        public async Task<List<EmployeePayHeadDto>> GetBasicAndDAByEmployeeAsync(Guid employeeId)
+        {
+            var entities = await _PayRoll_DL.GetBasicAndDAByEmployeeAsync(employeeId);
+
+            var dtos = entities.Select(x => new EmployeePayHeadDto
+            {
+                PayHeadName = x.PayHead.PayHeadName,
+                Value = x.Value,
+                Status = x.Status,
+                EmployeeId = x.EmployeeCtc.EmployeeId
+            }).ToList();
+
+            return dtos;
+        }
+
+
 
 
     }

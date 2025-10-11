@@ -373,42 +373,37 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
-        public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
-        {
-            var menus = await _SD_NemoDbContext.EmployeeRoles
-                .Where(er => er.Email == email)
-                .SelectMany(er => er.Role.MenuRoleMappings)
-                .Select(mrm => new
+                public async Task<List<TblRoleForlogin>> getEmployeeRoleandMenuData(string email)
                 {
-                    Menu = mrm.MenuMaster,
-                    RoleName = mrm.RoleMaster.RoleName,
-                    RoleDisplayName = mrm.RoleMaster.RoleDisplayName
-                })
-                .Select(data => new TblRoleForlogin
-                {
-                    MenuID = data.Menu.MenuID,
-                    SrNo = data.Menu.SrNo,
-                    MenuName = data.Menu.MenuName,
-                    MenuDisplayName = data.Menu.MenuDisplayName,
-                    MenuPath = data.Menu.MenuPath,
-                    MenuParentId = data.Menu.MenuParentId,
-                    RoleName = data.RoleName, // Add RoleName
-                    RoleDisplayName = data.RoleDisplayName, // Add RoleDisplayName
-                    //MenuParent = data.Menu.MenuParentId != null
-                    //    ? new TblRoleForlogin
-                    //    {
-                    //        MenuID = data.Menu.MenuParent.MenuID,
-                    //        MenuName = data.Menu.MenuParent.MenuName,
-                    //        MenuDisplayName = data.Menu.MenuParent.MenuDisplayName,
-                    //        MenuPath = data.Menu.MenuParent.MenuPath
-                    //    }
-                    //    : null
-                })
-                .Distinct()
-                .ToListAsync();
+                     var menus = await _SD_NemoDbContext.EmployeeRoles
+                        .Where(er => er.Email == email)
+                        .SelectMany(er => er.Role.MenuRoleMappings)
+                        .Select(mrm => new
+                        {
+                            Menu = mrm.MenuMaster,
+                            RoleName = mrm.RoleMaster.RoleName,
+                            RoleDisplayName = mrm.RoleMaster.RoleDisplayName
+                        })
+                        .ToListAsync();  // Load data into memory
 
-            return menus;
-        }
+                    var distinctMenus = menus
+                        .DistinctBy(data => data.Menu.MenuID)  // Now safe client-side distinct
+                        .Select(data => new TblRoleForlogin
+                        {
+                            MenuID = data.Menu.MenuID,
+                            SrNo = data.Menu.SrNo,
+                            MenuName = data.Menu.MenuName,
+                            MenuDisplayName = data.Menu.MenuDisplayName,
+                            MenuPath = data.Menu.MenuPath,
+                            MenuParentId = data.Menu.MenuParentId,
+                            RoleName = data.RoleName,
+                            RoleDisplayName = data.RoleDisplayName,
+                        })
+                        .ToList();
+
+                    return distinctMenus;
+
+                 }
 
 
 
@@ -475,40 +470,40 @@ namespace SD.Nemo.DAL.Repositories
                     return result;
                 }
 
-                string schemaName = "dbo";
+//                string schemaName = "dbo";
 
-                // Step 2: Insert into schema-specific Employees table manually
-                var tableName = $"[{schemaName}].[Employees]";
+//                // Step 2: Insert into schema-specific Employees table manually
+//                var tableName = $"[{schemaName}].[Employees]";
 
-                var sql = $@"
-INSERT INTO {tableName} 
-    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
-VALUES 
-    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
+//                var sql = $@"
+//INSERT INTO {tableName} 
+//    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+//     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+//     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+//VALUES 
+//    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+//     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
 
-                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-                    tblEmployee.Id,
-                    tblEmployee.FirstName,
-                    tblEmployee.LastName,
-                    tblEmployee.UserName,
-                    tblEmployee.NormalizedUserName,
-                    tblEmployee.Email,
-                    tblEmployee.NormalizedEmail,
-                    tblEmployee.EmailConfirmed,
-                    tblEmployee.PasswordHash,
-                    tblEmployee.SecurityStamp,
-                    tblEmployee.ConcurrencyStamp,
-                    tblEmployee.PhoneNumber,
-                    tblEmployee.PhoneNumberConfirmed,
-                    tblEmployee.TwoFactorEnabled,
-                    tblEmployee.LockoutEnd,
-                    tblEmployee.LockoutEnabled,
-                    tblEmployee.AccessFailedCount,
-                    tblEmployee.TenantSchema
-                );
+//                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+//                    tblEmployee.Id,
+//                    tblEmployee.FirstName,
+//                    tblEmployee.LastName,
+//                    tblEmployee.UserName,
+//                    tblEmployee.NormalizedUserName,
+//                    tblEmployee.Email,
+//                    tblEmployee.NormalizedEmail,
+//                    tblEmployee.EmailConfirmed,
+//                    tblEmployee.PasswordHash,
+//                    tblEmployee.SecurityStamp,
+//                    tblEmployee.ConcurrencyStamp,
+//                    tblEmployee.PhoneNumber,
+//                    tblEmployee.PhoneNumberConfirmed,
+//                    tblEmployee.TwoFactorEnabled,
+//                    tblEmployee.LockoutEnd,
+//                    tblEmployee.LockoutEnabled,
+//                    tblEmployee.AccessFailedCount,
+//                    tblEmployee.TenantSchema
+//                );
 
                 await transaction.CommitAsync();
                 return result;

@@ -18,6 +18,8 @@ namespace SD.Nemo.BAL.Service
         public async Task<InitialSetupStatusDto> GetStatus(Guid CompanyBranchId)
         {
             var status = await _repo.GetStatusAsync(CompanyBranchId);
+            if (status == null)
+                return null;
             return new InitialSetupStatusDto
             {
                 InitialSetupStatusID = status.InitialSetupStatusID,

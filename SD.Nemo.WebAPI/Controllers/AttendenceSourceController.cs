@@ -3,11 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
-using SD.Nemo.BAL.Service;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
-using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -24,7 +22,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
+        
         [HttpPost("AddAttendence")]
         public async Task<ActionResult> AddAttendence([FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -49,9 +47,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = attendenceDto.SourceID }, attendenceDto);
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAttendences")]
-        public async Task<ActionResult<IEnumerable<AttendenceSourcesDto>>> GetAttendences()
+        public async Task<ActionResult<IEnumerable<AttendenceSourceDto>>> GetAttendences()
         {
             Log.Information("Entering GetAttendences in controller .");
             var attendences = await _attendenceSource_BL.GetAttendencesAsync();
@@ -65,9 +63,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAttendenceById")]
-        public async Task<ActionResult<AttendenceSourcesDto>> GetAttendenceById(Guid id)
+        public async Task<ActionResult<AttendenceSourceDto>> GetAttendenceById(Guid id)
         {
             Log.Verbose("Entering GetAttendenceById in Controller with request:  {Id}", id);
             var attendence = await _attendenceSource_BL.GetAttendenceByIdAsync(id);
@@ -81,7 +79,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateAttendence")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -96,7 +94,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
-        [AllowAnonymous]
+        
         [HttpDelete("DeleteAttendence")]
         public async Task<IActionResult> DeleteAttendence(Guid id)
         {
@@ -108,7 +106,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         // EmployeeAttendanceSource
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeAttendanceSource")]
         public async Task<IActionResult> GetEmployeeAttendanceSource()
         {
@@ -117,7 +115,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeAttendanceSourceByEmployeeId")]
         public async Task<IActionResult> GetEmployeeAttendanceSourceByEmployeeId(Guid employeeId)
         {
@@ -130,7 +128,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         ///////Employee movement Api controller 
-        [AllowAnonymous]
+        
         [HttpPost("CreateMovement")]
         public async Task<IActionResult> CreateMovementAsyncs([FromBody] EmployeeMovementDto movementDto)
         {
@@ -144,7 +142,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("CreateMovementEss")]
         public async Task<IActionResult> CreateMovement([FromBody] EmployeeMovementDto movementDto)
         {
@@ -158,9 +156,9 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("CreatePolicy")]
-         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicy policy)
+         public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicyDto policy)
         {
             if (policy == null)
                 return BadRequest("Policy cannot be null");
@@ -170,7 +168,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetPolicies")]
         public async Task<IActionResult> GetPolicies()
         {
@@ -179,13 +177,16 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("EvaluateAttendance")]
-        public async Task<IActionResult> EvaluateAttendance([FromQuery] DateTime date)
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftId, DateTime date)
         {
             try
             {
-                var data = await _attendenceSource_BL.EvaluateAttendance(date);
+                if (shiftId == Guid.Empty)
+                    return BadRequest("ShiftId is required");
+
+                var data = await _attendenceSource_BL.EvaluateAttendance(shiftId,date);
 
                 if (data == null || !data.Any())
                     return NotFound("No attendance records found for this date.");
@@ -205,7 +206,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("EvaluateMonthlyAttendance")]
         public async Task<IActionResult> EvaluateMonthlyAttendance([FromQuery] Guid employeeId, [FromQuery] int month,[FromQuery] int year)
         {
@@ -230,25 +231,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-
-        [AllowAnonymous]
-        [HttpPost("EvaluateAttendancePost")]
-        public async Task<IActionResult> EvaluateAttendancePost([FromBody] DateDto dto)
-        {
-            try
-            {
-                var result = await _attendenceSource_BL.EvaluateAttendance(dto.Date);
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = ex.Message });
-            }
-        }
-        public class DateDto
-        {
-            public DateTime Date { get; set; }
-        }
 
         [HttpGet("by-employee/{employeeId}")]
         public async Task<IActionResult> GetMovementsByEmployeeIdAsync(Guid employeeId)
@@ -299,7 +281,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //GetEmployeeRegisterMovements
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeRegisterMovements")]
         public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(DateTime startDate, DateTime endDate)
         {
@@ -317,7 +299,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //EmployeeDaily Summary
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeMovementSummary")]
         public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
@@ -349,7 +331,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         // Employee master
 
-        [AllowAnonymous]
+        
         [HttpPost("CreateHolidayMaster")]
         public async Task<ActionResult> AddHolidayMaster([FromBody] HolidayMasterDto masterDto)
         {
@@ -361,9 +343,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = masterDto.HolidayId }, masterDto);
         }
 
-
-
-        [AllowAnonymous]
         [HttpGet("GetAllHolidayMaster")]
         public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster(Guid? companyBranchId = null)
         {
@@ -377,7 +356,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAllHolidayMasterbyid")]
         public async Task<ActionResult<HolidayMasterDto>> GetAllHolidayMasterbyid(Guid id)
         {
@@ -424,7 +403,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateRegularizationmaster")]
         public async Task<IActionResult> UpdateRegularizationmaster(Guid id, [FromBody] RegularizationTypeMasterDto requestDto)
         {
@@ -438,7 +417,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetRegularizationTypeMasterbyid")]
         public async Task<IActionResult> GetRegularizationTypeMasterbyid(Guid id)
         {
@@ -448,7 +427,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetRegularizationTypeMaster")]
         public async Task<IActionResult> GetRegularizationTypeMaster()
         {
@@ -478,92 +457,8 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.AddRegularizationRequest(requestDto);
             return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
         }
-
-
-        //AttendenceModuleSetup
-        [AllowAnonymous]
-        [HttpPost("CreateAttendanceSetup")]
-        public async Task<IActionResult> CreateAttendanceSetup([FromBody] AttendanceSetupDto dto)
-        {
-            try
-            {
-                Log.Information("Calling _attendenceSource_BL.AddAttendanceSetupAsync for: {@AttendanceSetupDto}", dto);
-                await _attendenceSource_BL.AddAttendanceSetupAsync(dto);
-
-                Log.Information("Successfully created AttendanceSetup for: {@AttendanceSetupDto}", dto);
-                return Ok(dto);
-            }
-            catch (DbUpdateException ex)
-            {
-                Log.Error(ex, "Error occurred while creating AttendanceSetup for: {@AttendanceSetupDto}", dto);
-                return BadRequest(new { error = ex.InnerException?.Message ?? ex.Message });
-            }
-        }
-
-
-
-        [AllowAnonymous]
-        [HttpGet("GetAttendanceSetupById")]
-        public async Task<IActionResult> GetAttendanceSetupById(Guid id)
-        {
-            try
-            {
-                var setupDto = await _attendenceSource_BL.GetAttendanceSetupByIdAsync(id);
-                return Ok(setupDto);
-            }
-            catch (Exception ex)
-            {
-                return NotFound(new { message = ex.Message });
-            }
-        }
-
-
-        [AllowAnonymous]
-        [HttpPut("UpdateAttendanceSetup")]
-        public async Task<IActionResult> UpdateAttendanceSetup(Guid id, [FromBody] AttendanceSetupDto attendanceSetup)
-        {
-            await _attendenceSource_BL.UpdateAttendenceSetup(id, attendanceSetup);
-            return Ok(new { message = "Attendance Setup updated successfully." });
-        }
-
-        [AllowAnonymous]
-        [HttpDelete("DeleteAttendanceSetup")]
-        public async Task<IActionResult> DeleteAttendanceSetup(Guid id)
-        {
-            await _attendenceSource_BL.DeleteAttendanceSetupAsync(id);
-            return Ok(new { message = "Attendance Setup deleted successfully." });
-        }
-
-
-
-
-        //[HttpGet("GetAllAttendanceSetups")]
-
-        //public async Task<ActionResult<IEnumerable<AttendanceSetupDto>>> GetAllAttendanceSetups()
-        //{
-        //    var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
-        //    if (setups == null || !setups.Any())
-        //    {
-        //        throw new KeyNotFoundException("No  records found.");
-        //    }
-        //    return Ok(setups);
-        //}
-        [AllowAnonymous]
-        [HttpGet("GetAllAttendanceSetups")]
-        public async Task<ActionResult<IEnumerable<AttendancebranchSetupDto>>> GetAllAttendanceSetups()
-        {
-            var setups = await _attendenceSource_BL.GetAllAttendanceSetupsAsync();
-            if (setups == null || !setups.Any())
-            {
-                throw new KeyNotFoundException("No  records found.");
-            }
-            return Ok(setups);
-        }
-
-
-
         //LeaveMaster
-        [AllowAnonymous]
+        
         [HttpPost("CreateLeaveMaster")]
         public async Task<IActionResult> CreateLeaveMasterAsync([FromBody] Leavemasterdto dto)
         {
@@ -575,9 +470,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAllLeaveMaster")]
-        public async Task<ActionResult<IEnumerable<Leavemastersdto>>> GetAllLeaveMasterAsync()
+        public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
         {
             Log.Verbose("Entering GetAllLeaveMasterAsync controller method.");
 
@@ -594,10 +489,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(setups);
         }
 
-
-        [AllowAnonymous]
         [HttpGet("GetAllLeaveMasterbyid")]
-        public async Task<ActionResult<Leavemastersdto>> GetAllLeaveMasterbyid(Guid id)
+        public async Task<ActionResult<Leavemasterdto>> GetAllLeaveMasterbyid(Guid id)
         {
             var master = await _attendenceSource_BL.GetAllLeaveMasterbyid(id);
             if (master == null)
@@ -609,11 +502,11 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(master);
         }
 
-        [AllowAnonymous]
+        
         [HttpPut("Updateleavemaster")]
         public async Task<IActionResult> Updateleavemaster(Guid id, [FromBody] Leavemasterdto masterdto)
         {
-            if (id != masterdto.LeavetypeId)
+            if (id != masterdto.LeaveTypeMasterId)
             {
                 return BadRequest();
             }
@@ -621,124 +514,6 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.UpdateLeaveMasterAsync(id, masterdto);
             return NoContent();
         }
-
-        //leave Setting Master
-
-
-        [AllowAnonymous]
-        [HttpPost("CreateLeaveSettingMaster")]
-        public async Task<IActionResult> CreateLeaveSettingMasterAsync([FromBody] LeaveSettingmasterDto dto)
-        {
-            var errorMessages = new List<string>();
-            if (dto.ProbationPeriod < 0)
-            {
-                errorMessages.Add("Probation period must be a positive integer.");
-            }
-
-            if (dto.RegularLeaveAccrual <= 0)
-            {
-                errorMessages.Add("RegularLeaveAccrual must be greater than 0.");
-            }
-
-            if (dto.ProbationLeaveAccrual < 0)
-            {
-                errorMessages.Add("ProbationLeaveAccrual must be a positive integer.");
-            }
-
-            if (dto.AccrualDay < 1 || dto.AccrualDay > 31)
-            {
-                errorMessages.Add("AccrualDay must be between 1 and 31.");
-            }
-            if (errorMessages.Any())
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Validation failed.",
-                    errors = errorMessages,
-                    input = dto
-                });
-            }
-
-            try
-            {
-                await _attendenceSource_BL.AddLeaveSettingMasterAsync(dto);
-                return Ok(new { success = true, message = "Leave Setting Master created successfully.", data = dto });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { success = false, message = "An error occurred while processing the request.", error = ex.Message });
-            }
-        }
-
-
-
-        [HttpGet("GetAllLeaveSettingMaster")]
-        public async Task<ActionResult<IEnumerable<LeaveSettingmasterDto>>> GetAllLeaveSettingMasterAsync()
-        {
-            var setups = await _attendenceSource_BL.GetAllLeaveSettingMasterAsync();
-            if (setups == null || !setups.Any())
-            {
-
-                throw new KeyNotFoundException("No  records found.");
-            }
-            return Ok(setups);
-        }
-
-
-
-        [AllowAnonymous]
-        [HttpGet("GetAllLeaveSettingsWithBranches")]
-        public async Task<IActionResult> GetAllLeaveSettingsWithBranches()
-        {
-            try
-            {
-                var result = await _attendenceSource_BL.GetAllLeaveSettingsWithBranchesAsync();
-                if (result == null || !result.Any())
-                    return NotFound("No leave settings found.");
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
-        }
-
-
-        [AllowAnonymous]
-        [HttpGet("GetAllLeaveSettingMasterbyid")]
-        public async Task<IActionResult> GetAllLeaveSettingMasterbyid(Guid id)
-        {
-            var result = await _attendenceSource_BL.GetLeaveSettingMasterByIdAsync(id);
-
-            if (result == null)
-                return NotFound("Leave setting not found.");
-
-            return Ok(result);
-        }
-
-
-        [HttpPut("UpdateleaveSettingmaster")]
-        public async Task<IActionResult> Updateleavemaster(Guid id, [FromBody] LeaveSettingmasterDto masterdto)
-        {
-            if (id != masterdto.LeaveSettingMasterId)
-            {
-                return BadRequest();
-            }
-
-            await _attendenceSource_BL.UpdateLeaveSettingMasterAsync(id, masterdto);
-            return NoContent();
-        }
-
-
-        [HttpDelete("DeleteLeaveSetting")]
-        public async Task<IActionResult> DeleteleaveSettingaster(Guid id)
-        {
-            await _attendenceSource_BL.DeleteLeaveSettingMastersync(id);
-            return NoContent();
-        }
-
 
         //Manager Approvel 
         [HttpGet]
@@ -776,24 +551,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-        //leave request Status
-        [HttpPost("CreateLeaveRequestStatus")]
-        public async Task<IActionResult> CreateLeaveRequestAsync([FromBody] LeaveStatusRequestDto dto)
-        {
-            try
-            {
-                await _attendenceSource_BL.AddLeaveRequestAsync(dto);
-                return Ok(dto);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-
-
-
         [HttpPost("AddLeaveApply")]
         public async Task<IActionResult> AddLeaveApply([FromBody] LeaveapplyDto leaveDto)
         {
@@ -827,7 +584,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeLeaveDetails")]
         public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -847,7 +604,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("AddLeaveDetails")]
         public async Task<IActionResult> AddLeaveDetails(EmployeeleavedetailDto dto)
         {
@@ -855,7 +612,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Leave detail added successfully." });
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAllLeavesDetails")]
         public async Task<IActionResult> GetAllLeavesDetails()
         {
@@ -864,7 +621,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAllLeavesDetailsbyemployeeid")]
         public async Task<IActionResult> GetAllLeavesDetailsbyemployeeid(Guid Employeeid)
         {
@@ -873,7 +630,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateleaveApplyRequestStatus")]
         public async Task<IActionResult> UpdateleaveApplyRequestStatus(Guid id, [FromBody] string status)
         {
@@ -889,7 +646,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         ///manager/
-        [AllowAnonymous]
+        
 
         [HttpGet("GetleaveApplyRequestsByManager")]
         public async Task<IActionResult> GetleaveApplyRequestsByManager(Guid managerId)
@@ -901,51 +658,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
 
         [HttpGet("GetAllleaveAction")]
         public async Task<IActionResult> GetAllLeaveAction()
         {
             var result = await _attendenceSource_BL.GetAllLeaveAction();
             return Ok(result);
-        }
-
-
-        //---------------------------------------------------
-        [AllowAnonymous]
-        [HttpPost("apply")]
-        public async Task<IActionResult> ApplyLeave([FromBody] LeaveapplyDto dto, Guid financialYearId)
-        {
-            try
-            {
-                var requestStatus = await _attendenceSource_BL.AddLeaveApplyAsync(dto, financialYearId);
-
-                return Ok(new
-                {
-                    Message = "Leave Applied Successfully",
-                    Status = requestStatus
-                });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { Error = ex.Message });
-            }
-        }
-
-
-        [AllowAnonymous]
-        [HttpPost("accrue-monthly")]
-        public async Task<IActionResult> AccrueMonthlyLeaves(Guid financialYearId)
-        {
-            try
-            {
-                await _attendenceSource_BL.AccrueMonthlyLeavesAsync(financialYearId);
-                return Ok(new { Message = "Monthly leaves accrued successfully." });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { Error = ex.Message });
-            }
         }
 
         [AllowAnonymous]
@@ -964,7 +683,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAttendanceSummaary")]
         public async Task<IActionResult> GetAttendanceSummaary(Guid employeeId, string month, string year)
         {
@@ -972,7 +691,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetTeamAttendanceSummary")]
         public async Task<IActionResult> GetTeamAttendanceSummary([FromQuery] Guid managerId, [FromQuery] string month, [FromQuery] string year)
         {
@@ -982,7 +701,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
+        
         [HttpPost("SaveEmployeeMonthlyAttendance")]
         public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid BranchOTSettingID)
         {
@@ -1000,7 +719,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("SaveAllEmployeesMonthlyAttendanceParallelAsync")]
         public async Task<IActionResult> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
         {
@@ -1020,7 +739,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeMonthlyAttendanceList")]
         public async Task<IActionResult> GetEmployeeMonthlyAttendanceList(Guid employeeId, string month, string year)
         {
@@ -1036,7 +755,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeAndTeamAttendanceList")]
         public async Task<IActionResult> GetEmployeeAndTeamAttendanceList(Guid managerId, string month, string year)
         {
@@ -1053,7 +772,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetAllEmployeeAttendanceListAsync")]
         public async Task<IActionResult> GetAllEmployeeAttendanceListAsync(string month, string year)
         {
@@ -1083,7 +802,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //-----------------------------------------end attendence-----------------
 
-        [AllowAnonymous]
+        
         [HttpPost("RegisterByHr")]
         public async Task<IActionResult> RegisterByHr([FromBody] HrRegisterEmployeeDto model)
         {
@@ -1092,7 +811,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("RegisterByHrBulk")]
         public async Task<IActionResult> RegisterByHrBulk([FromBody] List<HrRegisterEmployeeDto> models)
         {
@@ -1108,7 +827,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetRegisteredEmployees")]
         public async Task<IActionResult> GetEmployees()
         {
@@ -1127,7 +846,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("CreateBasicDetail")]
         public async Task<IActionResult> CreateBasicDetail([FromBody] EmployeeBasicdetaildto basicDetail)
         {
@@ -1141,7 +860,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Basic detail saved in temp", batchId });
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeebasicDetailsById")]
         public async Task<IActionResult> GetEmployeebasicDetailsById(Guid employeeId)
         {
@@ -1153,7 +872,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateBasicDetails")]
         public async Task<IActionResult> UpdateBasicDetail(Guid employeeId, [FromBody] EmployeeBasicdetaildto basicDetailDto)
         {
@@ -1166,7 +885,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdatePersonalDetails")]
         public async Task<IActionResult> UpdatePersonalDetails(Guid employeeId, [FromBody] EmployeePersonalDetailsDto personalDetailDto)
         {
@@ -1178,7 +897,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdatecontactDetails")]
         public async Task<IActionResult> UpdatecontactDetails(Guid employeeId, [FromBody] EmployeeContactDetailsDto contactDetailDto)
         {
@@ -1191,7 +910,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateAddressDetails")]
         public async Task<IActionResult> UpdateAddressDetails(Guid employeeId, [FromBody] AddressDetailRequestsDto addressDetailDto)
         {
@@ -1203,7 +922,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdatefamilyDetails")]
         public async Task<IActionResult> UpdatefamilyDetails(Guid employeeId, [FromBody] List<EmployeeFamilyDetailsDto> familyDetailDto)
         {
@@ -1219,7 +938,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-       [AllowAnonymous]
+       
         [HttpPut("UpdatefamilycontactDetails")]
         public async Task<IActionResult> UpdatefamilycontactDetails(Guid employeeId, [FromBody] List<EmployeeContactDetaalFamilyDto> contactfamilydto)
         {
@@ -1233,7 +952,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateidentificationDetails")]
         public async Task<IActionResult> UpdateIdentificationDetails(Guid employeeId, [FromBody] List<EmployeeIdentificationProofsDto> IdentificationProofs)
         {
@@ -1248,7 +967,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //bankdetail--
-        [AllowAnonymous]
+        
         [HttpPost("CreateBankDetail")]
         public async Task<IActionResult> CreateBankDetail([FromBody] EmployeeBankDetaelDto bankDetail)
         {
@@ -1264,7 +983,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateBankDetail")]
         public async Task<IActionResult> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto)
         {
@@ -1276,7 +995,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeebankDetailsByIdAsync")]
         public async Task<IActionResult> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
@@ -1291,7 +1010,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //employeepersonaldetail--
-        [AllowAnonymous]
+        
         [HttpPost("CreateEmployeeDetails")]
         public async Task<IActionResult> CreateEmployeeDetails([FromBody] EmployeeCombinedDetailDto bankDetail)
         {
@@ -1308,7 +1027,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeTempDetails")]
         public async Task<IActionResult> GetEmployeeTempDetails(Guid employeeId)
         {
@@ -1321,7 +1040,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //employeeeducation
-        [AllowAnonymous]
+        
         [HttpPost("Createeducationdetail")]
         public async Task<IActionResult> Createeducationdetail([FromBody] EmployeeEducationDetailsDto educationDetail)
         {
@@ -1337,7 +1056,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-         [AllowAnonymous]
+         
         [HttpPut("UpdateEducationDetail")]
         public async Task<IActionResult> UpdateEducationDetailTempAsync(  Guid employeeId, [FromBody] EmployeeEducationDetailsDto educationDetailDto)
         {
@@ -1350,7 +1069,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeeducationDetails")]
         public async Task<IActionResult> GetEmployeeeducationDetails(Guid employeeId)
         {
@@ -1363,7 +1082,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //EmployeeStuatorydetail--
-        [AllowAnonymous]
+        
         [HttpPost("Createstuatorydetail")]
         public async Task<IActionResult> Createstuatorydetail([FromBody] EmployeeStatutoriesIdentityNoDto statutoryDetail)
         {
@@ -1379,7 +1098,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
    
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateStuatoryDetail")]
         public async Task<IActionResult> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeStatutoriesIdentityNoDto statutoriesDetailDto)
         {
@@ -1390,7 +1109,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Statutories detail update in temp", result });
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeStatutoriesById")]
         public async Task<IActionResult> GetEmployeeStatutoriesById(Guid employeeId)
         {
@@ -1403,7 +1122,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //familydetail---
-        [AllowAnonymous]
+        
         [HttpPost("Createfamilydetail")]
         public async Task<IActionResult> Createfamilydetail([FromBody] EmployeeFamilyDetailsDto familyDetail)
         {
@@ -1418,7 +1137,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdatefamilyDetail")]
         public async Task<IActionResult> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeFamilyDetailsDto familyDetailDto)
         {
@@ -1430,7 +1149,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeFamilyDetailsById")]
         public async Task<IActionResult> GetEmployeeFamilyDetailsById(Guid employeeId)
         {
@@ -1443,7 +1162,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeNomineesByIdAsync")]
         public async Task<IActionResult> GetEmployeeNomineesByIdAsync(Guid employeeId)
         {
@@ -1455,7 +1174,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("Createnomineedetail")]
         public async Task<IActionResult> Createnomineedetail([FromBody] EmployeeNomineesDto nomineeDto)
         {
@@ -1472,7 +1191,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //pfpreviousdetail--
-        [AllowAnonymous]
+        
         [HttpPost("PfPreviousEmployeeDetails")]
         public async Task<IActionResult> CreatePfPreviousEmployeeDetails([FromBody] PfPreviousEmployeeDetailsDto previousDto)
         {
@@ -1487,7 +1206,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdatepfpreviousDetail")]
         public async Task<IActionResult> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, [FromBody] PfPreviousEmployeeDetailsDto previousDto)
         {
@@ -1500,7 +1219,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("Getprevioudemployeedetail")]
         public async Task<IActionResult> Getprevioudemployeedetail(Guid employeeId)
         {
@@ -1511,7 +1230,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         //medical
-        [AllowAnonymous]
+        
         [HttpPost("Createmedicaldetail")]
         public async Task<IActionResult> Createmedicaldetail([FromBody] EmployeeMedicalDetailDto medicalDetail)
         {
@@ -1527,7 +1246,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateMedicalDetail")]
         public async Task<IActionResult> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, [FromBody] EmployeeMedicalDetailDto medicaldto)
         {
@@ -1539,7 +1258,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeMedicalDetailsById")]
         public async Task<IActionResult> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
         {
@@ -1549,7 +1268,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("CreateEmployeeDecelaration")]
         public async Task<IActionResult> CreateEmployeeDecelaration([FromBody] DeclarationAndAgreementDto aggrementDetail)
         {
@@ -1565,7 +1284,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateDecelarationDetail")]
         public async Task<IActionResult> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, [FromBody] DeclarationAndAgreementDto declarationDto)
         {
@@ -1578,7 +1297,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetDeclarationAndAgreementById")]
         public async Task<IActionResult> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
@@ -1587,7 +1306,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("ApproveEmployee")]
         public async Task<IActionResult> ApproveEmployee(Guid employeeId)
         {
@@ -1612,7 +1331,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("ApproveFamilyContacts")]
         public async Task<IActionResult> ApproveFamilyContacts([FromQuery] Guid employeeFamilyId, string? approvedBy = null)
         {
@@ -1631,7 +1350,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("ApproveEmployeepersonalData")]
         public async Task<IActionResult> ApproveEmployeepersonalData([FromBody] ApproveEmployeeRequestDto request)
         {
@@ -1648,7 +1367,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("ApproveEmployeebasicdetail")]
         public async Task<IActionResult> ApproveEmployee([FromBody] ApproveEmployeeRequestDto request)
         {
@@ -1666,7 +1385,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 //
-        [AllowAnonymous]
+        
         [HttpGet("GetDashboardSummaryDistinct")]
         public async Task<IActionResult> GetDashboardSummaryDistinct()
         {
@@ -1675,7 +1394,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetDashboardEmployeeOnboard")]
         public async Task<IActionResult> GetDashboardEmployeeOnboard()
         {
@@ -1683,7 +1402,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetHRDashboard")]
         public async Task<IActionResult> GetHRDashboard()
         {
@@ -1694,7 +1413,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeesByStatusAsync")]
         public async Task<IActionResult> GetEmployeesByStatusAsync(string status)
         {
@@ -1703,7 +1422,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeRecordsbyid")]
         public async Task<IActionResult> GetEmployeeRecordsAsync(string status, Guid employeeId)
         {
@@ -1713,7 +1432,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("RegisterByHrBulkmail")]
         public async Task<IActionResult> RegisterByHrBulkmail([FromBody] List<HrRegisterEmployeeDto> models)
         {
@@ -1722,7 +1441,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPost("update-onboarding-status")]
         public async Task<IActionResult> UpdateOnboardingStatus(string email)
         {
@@ -1733,7 +1452,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("UpdateOnboardingStatusesByemployeeid")]
         public async Task<IActionResult> UpdateAllOnboardingStatusbyemployeeid(Guid employeeId)
         {
@@ -1772,7 +1491,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpPost("UpdateOnboardingStatusesAll")]
         public async Task<IActionResult> UpdateAllOnboardingStatus()
         {
@@ -1810,7 +1529,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeFormStatusesbyemployeeId")]
         public async Task<IActionResult> GetEmployeeFormStatuses(Guid employeeId)
         {
@@ -1818,7 +1537,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(statuses);
         }
 
-        [AllowAnonymous]
+        
         [HttpPost("SaveHRReview")]
         public async Task<IActionResult> SaveHRReview([FromBody] HRReviewRequest request)
         {
@@ -1838,7 +1557,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetHRReview")]
         public async Task<IActionResult> GetHRReview(Guid employeeId)
         {
@@ -1851,7 +1570,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetHRReviewstatus")]
         public async Task<IActionResult> GetHRReviewstatus(string status)
         {
@@ -1862,7 +1581,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeeOnBoardList")]
         public async Task<IActionResult> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null)
         {
@@ -1872,7 +1591,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetEmployeePolicy")]
         public async Task<IActionResult> GetEmployeePolicy(Guid employeeId, int month, int year)
         {
@@ -1887,7 +1606,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+        
         [HttpPost("createBranchleaveEncashment")]
         public async Task<IActionResult> createBranchleaveEncashment([FromBody] BranchLeaveEncashmentSettingsDto dto)
         {
@@ -1903,7 +1622,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpPut("updateBranchleaveEncashment")]
         public async Task<IActionResult> updateBranchleaveEncashment([FromBody] BranchLeaveEncashmentSettingDto dto)
         {
@@ -1922,7 +1641,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpGet("BranchLeaveEncashmentbyid")]
        public async Task<IActionResult> GetById(Guid BranchLeaveId)
         {
@@ -1944,7 +1663,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("BranchLeaveEncashmentlist")]
         public async Task<IActionResult> GetAll()
         {
@@ -1962,7 +1681,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+        
         [HttpDelete("DeleteLeaveEncashment")]
         public async Task<IActionResult> DeleteLeaveEncashment(Guid BranchLeaveId)
         {
@@ -1982,6 +1701,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
         [HttpPost("AddleaveEncashmentAsync")]
         public async Task<IActionResult> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
         {
@@ -2066,7 +1786,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-      
+
 
         [AllowAnonymous]
         [HttpPost("AddLeaveYearAsync")]
@@ -2083,7 +1803,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+        
         [HttpPut("UpdateleaveyearAsync")]
         public async Task<IActionResult> UpdateleaveyearAsync(LeaveYearDto dto)
         {
@@ -2098,7 +1818,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+        
         [HttpDelete("DeleteleaveyearAsync")]
         public async Task<IActionResult> DeleteleaveyearAsync(Guid LeaveYearId)
         {
@@ -2114,7 +1834,7 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+        
         [HttpGet("GetleaveyearByIdAsync")]
         public async Task<IActionResult> GetleaveyearByIdAsync(Guid leaveYearId)
         {
@@ -2131,7 +1851,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+        
         [HttpGet("GetLeaveYearAllAsync")]
         public async Task<IActionResult> GetLeaveYearAllAsync()
         {
@@ -2147,9 +1867,150 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //encashable
+
+        [AllowAnonymous]
+       [HttpGet("GetActiveEncashableLeave")]
+        public async Task<IActionResult> GetActiveEncashableLeaveTypesAsync()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetActiveEncashableLeaveTypesAsync();
+                if (result == null || !result.Any())
+                    return NotFound(new { success = false, message = "No active encashable leave types found" });
+
+                return Ok(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetActiveEncashableLeaveTypesWithBalance")]
+        public async Task<IActionResult> GetActiveEncashableLeaveTypesWithBalance(Guid employeeId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetActiveEncashableLeaveTypesWithBalanceAsync(employeeId);
+
+                if (result == null || result.Count == 0)
+                    return NotFound("No leave types or leave balance found for this employee.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    Message = "An error occurred while fetching leave types and balances.",
+                    Details = ex.Message 
+                });
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GenerateEncashment")]
+        public async Task<IActionResult> GenerateEncashment(Guid employeeId, Guid branchId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.PrepareLeaveEncashment(employeeId, branchId);
+
+                if (result == null)
+                    return NotFound("No encashment data found.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    message = "Error generating leave encashment.",
+                    details = ex.Message
+                });
+            }
+        }
 
 
 
+        [AllowAnonymous]
+        [HttpPost("ApproveLeaveEncashment")]
+        public async Task<IActionResult> ApproveEncashment(Guid encashmentId, [FromBody] ApproveEncashmentRequestDto request)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.ApproveLeaveEncashmentAsync(
+                    encashmentId,
+                    request.ManagerId,
+                    request.UtilityFinancialYearId,
+                    request.PayHeadId,
+                    request.ActionType
+
+                );
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetByManagerId")]
+        public async Task<IActionResult> GetByManagerId(Guid managerId)
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetLeaveEncashmentByManagerIdAsync(managerId);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetLeaveEncashmentDashboard")]
+        public async Task<IActionResult> GetLeaveEncashmentDashboard()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetAllLeaveEncashmentDashboardAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+
+                return BadRequest(new { message = errorMessage });
+            }
+        }
+
+
+
+
+        public class ApproveEncashmentRequestDto
+        {
+            public Guid ManagerId { get; set; }
+            public Guid UtilityFinancialYearId { get; set; }
+            public Guid PayHeadId { get; set; }
+            public string ActionType { get; set; }
+
+        }
 
 
         public class HRReviewRequest

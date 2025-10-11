@@ -89,11 +89,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("GetEmployeeContactDetailsReport")]
-        public async  Task<IActionResult> GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        public async  Task<IActionResult> GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null , string? orderBy = null,
+    string? groupBy = null)
        {
             try
             {
-                var result = await _Report_BL.EmployeeContactDetailReportAsync(companyId, branchId, departmentId, designationId, status);
+                var result = await _Report_BL.EmployeeContactDetailReportAsync(companyId, branchId, departmentId, designationId, status, orderBy, groupBy);
 
                 if (result == null || !result.Any())
                     return NotFound("No employee contact details found for the given filters.");
@@ -110,11 +111,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("EmployeeEducationDetailReport")]
-        public async Task<IActionResult> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
+        public async Task<IActionResult> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null, string? orderBy = null, string? groupBy = null)
+
         {
             try
             {
-                var result = await _Report_BL.EmployeeEducationDetailReportAsync( companyId, branchId, departmentId, designationId, status);
+                var result = await _Report_BL.EmployeeEducationDetailReportAsync( companyId, branchId, departmentId, designationId, status, orderBy, groupBy);
 
                 if (result == null || !result.Any())
                     return NotFound("No employee education details found for the given filters.");

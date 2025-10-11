@@ -1025,6 +1025,18 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeeCtcDetail>> GetBasicAndDAByEmployeeAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcDetails
+                .Include(x => x.PayHead)
+                .Include(x => x.EmployeeCtc)
+                .Where(x => x.EmployeeCtc.EmployeeId == employeeId
+                            && x.Status == 1
+                            && (x.PayHead.PayHeadName == "Basic" || x.PayHead.PayHeadName == "DA"))
+                .ToListAsync();
+        }
+
+
 
 
 
@@ -1053,86 +1065,6 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
         }
-
-
-
-        // Employee Allowed Leaves..................x................x....................x................x.................x.............................x
-
-        public async Task<EmployeeAllowedLeaves> CreateEmployeeAllowedLeaves(EmployeeAllowedLeaves employeeAllowedLeaves)
-        {
-            var result = await _SD_NemoDbContext.AddAsync(employeeAllowedLeaves);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return employeeAllowedLeaves;
-        }
-
-        public List<EmployeeAllowedLeaves> EmployeeAllowedLeavesList()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeAllowedLeaves.ToList();
-        }
-
-        public async Task<EmployeeAllowedLeaves> EmployeeAllowedLeavesById(Guid employeeAllowedLeavesId)
-        {
-            var result = await _SD_NemoDbContext.EmployeeAllowedLeaves.FindAsync(employeeAllowedLeavesId);
-
-            return result;
-        }
-
-        public async Task<EmployeeAllowedLeaves> EmployeeAllowedLeavesUpdate(EmployeeAllowedLeaves employeeAllowedLeaves)
-        {
-            _SD_NemoDbContext.Entry(employeeAllowedLeaves).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            return employeeAllowedLeaves;
-        }
-
-        public async Task<bool> DeleteEmployeeAllowedLeaves(Guid employeeAllowedLeavesId)
-        {
-            var EmployeeAllowedLeaves = await _SD_NemoDbContext.EmployeeAllowedLeaves.FirstOrDefaultAsync(x => x.Id == employeeAllowedLeavesId);
-            var result = _SD_NemoDbContext.EmployeeAllowedLeaves.Remove(EmployeeAllowedLeaves);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
-        }
-
-        // Employee Leaves Taken
-
-
-        public async Task<EmployeeLeavesTaken> CreateEmployeeLeavesTaken(EmployeeLeavesTaken employeeLeavesTaken)
-        {
-            var result = await _SD_NemoDbContext.AddAsync(employeeLeavesTaken);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return employeeLeavesTaken;
-        }
-
-        public List<EmployeeLeavesTaken> EmployeeLeavesTakenList()
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeLeavesTakens.ToList();
-        }
-
-        public async Task<EmployeeLeavesTaken> EmployeeLeavesTakenById(Guid employeeLeavesTakenId)
-        {
-            var result = await _SD_NemoDbContext.EmployeeLeavesTakens.FindAsync(employeeLeavesTakenId);
-
-            return result;
-        }
-
-        public async Task<EmployeeLeavesTaken> EmployeeLeavesTakenUpdate(EmployeeLeavesTaken employeeLeavesTaken)
-        {
-            _SD_NemoDbContext.Entry(employeeLeavesTaken).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            return employeeLeavesTaken;
-        }
-
-        public async Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId)
-        {
-            var EmployeeLeavesTaken = await _SD_NemoDbContext.EmployeeLeavesTakens.FirstOrDefaultAsync(x => x.Id == employeeLeavesTakenId);
-            var result = _SD_NemoDbContext.EmployeeLeavesTakens.Remove(EmployeeLeavesTaken);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
-        }
-
 
         //=================================TDS===================================
 

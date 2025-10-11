@@ -740,6 +740,31 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
+        [HttpGet("GetBasicAndDAByEmployee")]
+        public async Task<IActionResult> GetBasicAndDAByEmployee(Guid employeeId)
+        {
+            try
+            {
+                var result = await _PayRoll_BL.GetBasicAndDAByEmployeeAsync(employeeId);
+
+                if (result == null || !result.Any())
+                    return NotFound("No Basic or DA record found for this employee.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    Message = "An error occurred while fetching Basic and DA details.",
+                    Details = ex.Message 
+                });
+            }
+        }
+
+
 
         [HttpGet("EmployeeCtcCommanById")]
         public async Task<ActionResult<EmployeeCtcFieldResponse>> EmployeeCtcCommanById(Guid EmployeeCtcById)
@@ -780,126 +805,6 @@ namespace SD.Nemo.WebAPI.Controllers
             var employeeCtcToDelete = await _PayRoll_BL.DeleteEmployeeCtc(GuidEmployeeId);
 
             return employeeCtcToDelete;
-        }
-
-
-
-        // EmployeeAllowedLeaves..............................x..........................x.................................x..................................x..................x
-
-        [HttpPost("CreateEmployeeAllowedLeaves")]
-        public async Task<IActionResult> CreateEmployeeAllowedLeaves([FromBody] EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto)
-        {
-            if (employeeAllowedLeavesRequestDto == null || !ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _PayRoll_BL.CreateEmployeeAllowedLeaves(employeeAllowedLeavesRequestDto);
-
-            if (!result.IsSuccessfulEmployeeAllowedLeaves)
-            {
-
-                return BadRequest(new EmployeeAllowedLeavesResponseDto { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-        }
-
-        [HttpGet("CreateEmployeeAllowedLeavesList")]
-        public List<EmployeeAllowedLeavesRequestDto> EmployeeAllowedLeavesList()
-        {
-            return _PayRoll_BL.EmployeeAllowedLeavesList();
-
-        }
-
-
-        [HttpGet("EmployeeAllowedLeavesById")]
-
-        public async Task<ActionResult<EmployeeAllowedLeavesRequestDto>> EmployeeAllowedLeavesById(Guid EmployeeAllowedLeavesId)
-        {
-            var employeeAllowedLeavesRequestDto = await _PayRoll_BL.EmployeeAllowedLeavesById(EmployeeAllowedLeavesId);
-            if (employeeAllowedLeavesRequestDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeAllowedLeavesRequestDto);
-        }
-
-        [HttpPut("EmployeeAllowedLeavesUpdate")]
-        public async Task<ActionResult> EmployeeAllowedLeavesUpdate([FromBody] EmployeeAllowedLeavesRequestDto employeeAllowedLeavesRequestDto)
-        {
-
-            await _PayRoll_BL.EmployeeAllowedLeavesUpdate(employeeAllowedLeavesRequestDto);
-            return NoContent();
-        }
-
-
-        [HttpDelete("DeleteEmployeeAllowedLeaves")]
-        public async Task<bool> DeleteEmployeeAllowedLeaves(Guid EmployeeAllowedLeavesId)
-        {
-            var employeeAllowedLeavesToDelete = await _PayRoll_BL.DeleteEmployeeAllowedLeaves(EmployeeAllowedLeavesId);
-
-            return employeeAllowedLeavesToDelete;
-        }
-
-
-        // EmployeeLeavesTaken
-
-
-
-        [HttpPost("CreateEmployeeLeavesTaken")]
-        public async Task<IActionResult> CreateEmployeeLeavesTaken([FromBody] EmployeeLeavesTakenRequestDto employeeLeavesTakenRequestDto)
-        {
-            if (employeeLeavesTakenRequestDto == null || !ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var result = await _PayRoll_BL.CreateEmployeeLeavesTaken(employeeLeavesTakenRequestDto);
-
-            if (!result.IsSuccessfulEmployeeLeavesTaken)
-            {
-                return BadRequest(new EmployeeLeavesTakenResponseDto { Errors = result.Errors });
-            }
-
-            return StatusCode(200);
-        }
-
-        [HttpGet("EmployeeLeavesTakenList")]
-        public List<EmployeeLeavesTakenRequestDto> EmployeeLeavesTakenList()
-        {
-            return _PayRoll_BL.EmployeeLeavesTakenList();
-
-        }
-
-
-
-        [HttpGet("EmployeeLeavesTakenById")]
-
-        public async Task<ActionResult<EmployeeLeavesTakenRequestDto>> EmployeeLeavesTakenById(Guid EmployeeLeavesTakenId)
-        {
-            var employeeLeavesTakenRequestDto = await _PayRoll_BL.EmployeeLeavesTakenById(EmployeeLeavesTakenId);
-            if (employeeLeavesTakenRequestDto == null)
-            {
-                return NotFound("invalid Id");
-            }
-            return (employeeLeavesTakenRequestDto);
-        }
-
-
-        [HttpPut("EmployeeLeavesTakenUpdate")]
-        public async Task<ActionResult> EmployeeLeavesTakenUpdate([FromBody] EmployeeLeavesTakenRequestDto employeeLeavesTakenRequestDto)
-        {
-
-            await _PayRoll_BL.EmployeeLeavesTakenUpdate(employeeLeavesTakenRequestDto);
-            return NoContent();
-        }
-
-
-        [HttpDelete("DeleteEmployeeLeavesTaken")]
-        public async Task<bool> DeleteEmployeeLeavesTaken(Guid EmployeeLeavesTakenId)
-        {
-            var employeeLeavesTakenToDelete = await _PayRoll_BL.DeleteEmployeeLeavesTaken(EmployeeLeavesTakenId);
-
-            return employeeLeavesTakenToDelete;
         }
 
 

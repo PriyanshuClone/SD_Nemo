@@ -125,10 +125,12 @@ namespace SD.Nemo.BAL.Service
               Guid? branchId = null,
               Guid? departmentId = null,
               Guid? designationId = null,
-               int? status = null)
+               int? status = null, string? orderBy = null,
+    string? groupBy = null)
+
         {
             var employeesQuery = _Report_DL.EmployeeContactdetailReport(
-                companyId, branchId, departmentId, designationId, status);
+                companyId, branchId, departmentId, designationId, status, orderBy, groupBy);
 
             var employeeContactDetailReportDtos = await employeesQuery
                 .Select(e => new EmployeeContactDetailReportsDto
@@ -152,15 +154,46 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-    
 
 
-       public async Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null,Guid? branchId = null, Guid? departmentId = null,
-        Guid? designationId = null,
-        int? status = null)
+
+        public async Task<List<EmployeeEducationDetailReportsDto>> EmployeeEducationDetailReportAsync(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null,
+         Guid? designationId = null,
+         int? status = null, string? orderBy = null,
+     string? groupBy = null)
         {
             var educationQuery = _Report_DL.EmployeeEducationDetailReport(
                 companyId, branchId, departmentId, designationId, status);
+
+            if (!string.IsNullOrEmpty(groupBy))
+            {
+                switch (groupBy.ToLower())
+                {
+                    case "department":
+                        educationQuery = educationQuery
+                            .GroupBy(e => e.EmployeeBasicDetail.Department.DepartmentName)
+                            .SelectMany(g =>
+                                !string.IsNullOrEmpty(orderBy)
+                                    ? ApplyEducationOrdering(g, orderBy)   
+                                    : g.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName));
+                        break;
+
+                    case "designation":
+                        educationQuery = educationQuery
+                            .GroupBy(e => e.EmployeeBasicDetail.Designation.DesignationName)
+                            .SelectMany(g =>
+                                !string.IsNullOrEmpty(orderBy)
+                                    ? ApplyEducationOrdering(g, orderBy)
+                                    : g.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName));
+                        break;
+                }
+            }
+            else if (!string.IsNullOrEmpty(orderBy))
+            {
+                educationQuery = ApplyEducationOrdering(educationQuery, orderBy).AsQueryable(); 
+            }
+
+
 
             var educationDetailReportDtos = await educationQuery
                 .Select(e => new EmployeeEducationDetailReportsDto
@@ -181,10 +214,28 @@ namespace SD.Nemo.BAL.Service
 
                     Status = e.Status
                 })
-                .ToListAsync(); 
+                .ToListAsync();
 
             return educationDetailReportDtos;
         }
+
+
+
+        private IEnumerable<EmployeeEducationDetail> ApplyEducationOrdering(IEnumerable<EmployeeEducationDetail> query, string orderBy)
+        {
+            switch (orderBy.ToLower())
+            {
+                case "department":
+                    return query.OrderBy(e => e.EmployeeBasicDetail.Department.DepartmentName);
+                case "designation":
+                    return query.OrderBy(e => e.EmployeeBasicDetail.Designation.DesignationName);
+                case "employeename":
+                    return query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName + " " + e.EmployeeBasicDetail.EmployeeLastName);
+                default:
+                    return query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName);
+            }
+        }
+
 
         //public List<EmployeeNomineeReportDto> EmployeeNomnieDetailReport()
         //{

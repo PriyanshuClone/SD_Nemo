@@ -156,39 +156,13 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
         Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
-
+        Task<List<EmployeeCtcDetail>> GetBasicAndDAByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
         Task<List<EmployeeCtc>> EmployeeCtcCommanAllList(Guid? companyBranchId = null);
 
         Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById);
         Task<bool> DeleteEmployeeCtc(Guid GuidEmployeeCtcId);
-
-
-        // Employee Allowed Leaves
-
-        Task<EmployeeAllowedLeaves> CreateEmployeeAllowedLeaves(EmployeeAllowedLeaves employeeAllowedLeaves);
-
-        List<EmployeeAllowedLeaves> EmployeeAllowedLeavesList();
-
-        Task<EmployeeAllowedLeaves> EmployeeAllowedLeavesById(Guid employeeAllowedLeavesId);
-
-        Task<EmployeeAllowedLeaves> EmployeeAllowedLeavesUpdate(EmployeeAllowedLeaves employeeAllowedLeaves);
-
-        Task<bool> DeleteEmployeeAllowedLeaves(Guid employeeAllowedLeavesId);
-
-
-        // Employee Leaves Taken
-
-        Task<EmployeeLeavesTaken> CreateEmployeeLeavesTaken(EmployeeLeavesTaken employeeLeavesTaken);
-
-        List<EmployeeLeavesTaken> EmployeeLeavesTakenList();
-
-        Task<EmployeeLeavesTaken> EmployeeLeavesTakenById(Guid employeeLeavesTakenId);
-
-        Task<EmployeeLeavesTaken> EmployeeLeavesTakenUpdate(EmployeeLeavesTaken employeeLeavesTaken);
-
-        Task<bool> DeleteEmployeeLeavesTaken(Guid employeeLeavesTakenId);
 
         ////=======================================
         Task<List<EmployeeCtc>> GetEmployeesWithTDSAsync(Guid? companyBranchId = null);
@@ -220,5 +194,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<bool> InactiveCurrentCTC(Guid employeeCtcId);
+
+
     }
 }

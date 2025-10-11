@@ -11,7 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
     {
         Task<Shift> CreateShift(Shift shift);
         Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId);
-
+        Task<ShiftWeeklyoff> CreateShiftWeeklyOff(ShiftWeeklyoff weeklyOff);
 
         List<Shift> ShiftList();
         Task<Shift> ShiftById(Guid ShiftID);
@@ -105,6 +105,16 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteOvertimeDataAsync(Guid employeeId, string month, string year);
 
+        //WeeklyOfBranch......................x.................................x.............................x.........................................x..............................................x
+
+        Task<BranchWeeklyoff> CreateBranchWeeklyOf(BranchWeeklyoff shift);
+        List<BranchWeeklyoff> BranchWeeklyOfList();
+        Task<BranchWeeklyoff> BranchWeeklyOfById(Guid BranchWeeklyoffId);
+
+
+        Task<BranchWeeklyoff> BranchWeeklyOfUpdate(BranchWeeklyoff shift);
+
+        Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId);
 
     }
 }

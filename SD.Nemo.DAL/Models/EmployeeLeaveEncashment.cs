@@ -27,7 +27,7 @@ namespace SD.Nemo.DAL.Models
 
         public Guid? LeavetypeId { get; set; }
         [ForeignKey(nameof(LeavetypeId))]
-        public virtual TblLeaveTypeMaster? LeaveType { get; set; }
+        public virtual LeaveTypeMaster? LeaveType { get; set; }
 
         public string? ApplicationDate { get; set; }
 
@@ -39,7 +39,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? DA { get; set; }
         public decimal? NetAmount { get; set; }
 
-        public int Status { get; set; } 
+        public string? Status { get; set; } 
 
     }
 }

@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Twilio.TwiML.Messaging;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -25,6 +26,13 @@ namespace SD.Nemo.DAL.Repositories
             var result = await _SD_NemoDbContext.AddAsync(shift);
             _SD_NemoDbContext.SaveChanges();
             return shift;
+        }
+
+        public async Task<ShiftWeeklyoff> CreateShiftWeeklyOff(ShiftWeeklyoff weeklyOff)
+        {
+            _SD_NemoDbContext.ShiftWeeklyoffs.Add(weeklyOff);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return weeklyOff;
         }
 
         public async Task<ShiftReportDto> GetShiftReportByBranchAsync(Guid branchId)
@@ -728,6 +736,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<OvertimeMonthlyDetailModelDto>> GetMonthlyOvertimeAsync(Guid branchId, int month, int year)
         {
+            var startDate = new DateTime(year, month, 1);
+            var endDate = startDate.AddMonths(1).AddTicks(-1);
+
+            var fromUnix = new DateTimeOffset(startDate).ToUnixTimeSeconds();
+            var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+
+
             var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(e => e.CompanyBranchId == branchId)
             .Join(_SD_NemoDbContext.EmployeeAttendanceSetups,
@@ -742,14 +757,11 @@ namespace SD.Nemo.DAL.Repositories
 
             foreach (var emp in employees)
             {
-                var startDate = new DateTime(year, month, 1);
-                var endDate = startDate.AddMonths(1).AddTicks(-1);
-
-                var fromUnix = new DateTimeOffset(startDate).ToUnixTimeSeconds();
-                var toUnix = new DateTimeOffset(endDate).ToUnixTimeSeconds();
+              
 
                 var movements = await _SD_NemoDbContext.EmployeeMovements
-                    .Where(m => m.EmployeeId == emp.EmployeeId &&
+
+                    .Where(m => m.EmployeeAttendanceSource.EmployeeBasicDetail.EmployeeId == emp.EmployeeId &&
                                 m.MovementTimeUnix >= fromUnix &&
                                 m.MovementTimeUnix <= toUnix)
                     .ToListAsync();
@@ -779,12 +791,20 @@ namespace SD.Nemo.DAL.Repositories
                                          - DateTimeOffset.FromUnixTimeSeconds(checkIn.MovementTimeUnix).UtcDateTime;
 
                     // Get shift duration
-                    var shift = await _SD_NemoDbContext.Shifts.FirstOrDefaultAsync(s => s.ShiftID == checkIn.ShiftID);
-                    if (shift == null) continue;
+                    // Get the shift allocation applicable for this specific day
+                    var shiftAllocation = await _SD_NemoDbContext.ShiftAllocations
+                        .AsNoTracking()
+                        .Include(sa => sa.Shift)
+                        .Where(sa => sa.EmployeeId == emp.EmployeeId && sa.EffectiveDate.Date <= group.Key)
+                        .OrderByDescending(sa => sa.EffectiveDate)
+                        .FirstOrDefaultAsync();
 
-                    var shiftDuration = shift.EndTime > shift.StartTime
-                        ? shift.EndTime - shift.StartTime
-                        : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
+                    //var shift = await _SD_NemoDbContext.Shifts.FirstOrDefaultAsync(s => s.ShiftID == checkIn.ShiftID);
+                    if (shiftAllocation.Shift == null) continue;
+
+                    var shiftDuration = shiftAllocation.Shift.EndTime > shiftAllocation.Shift.StartTime
+                        ? shiftAllocation.Shift.EndTime - shiftAllocation.Shift.StartTime
+                        : (new TimeSpan(24, 0, 0) - shiftAllocation.Shift.StartTime) + shiftAllocation.Shift.EndTime;
 
                     if (workedDuration <= shiftDuration) continue;
 
@@ -809,7 +829,7 @@ namespace SD.Nemo.DAL.Repositories
                         RevisedCalculatedOT = (decimal)overtime.TotalHours,
                         RequestStatus = "Pending",
                         OverTimeType = overtimeType,
-                        ShiftName = checkIn.Shift.ShiftName,
+                        ShiftName = shiftAllocation.Shift.ShiftName,
                         CheckInId = checkIn.MovementID,
                         CheckOutId = checkOut.MovementID
                     });
@@ -1004,8 +1024,47 @@ namespace SD.Nemo.DAL.Repositories
             return await _SD_NemoDbContext.SaveChangesAsync() > 0;
         }
 
+        //WeeklyOfBranch......................x.................................x.............................x.........................................x..............................................x
+
+        public async Task<BranchWeeklyoff> CreateBranchWeeklyOf(BranchWeeklyoff shift)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(shift);
+            _SD_NemoDbContext.SaveChanges();
+            return shift;
+        }
+
+       
+
+        public List<BranchWeeklyoff> BranchWeeklyOfList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.BranchWeeklyoffs.ToList();
+        }
+
+        public async Task<BranchWeeklyoff> BranchWeeklyOfById(Guid BranchWeeklyoffId)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.BranchWeeklyoffs.FindAsync(BranchWeeklyoffId);
+
+            return shiftMaster;
+
+        }
 
 
+        public async Task<BranchWeeklyoff> BranchWeeklyOfUpdate(BranchWeeklyoff shift)
+        {
+            _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return shift;
+        }
+
+        public async Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId)
+        {
+            var shift = await _SD_NemoDbContext.BranchWeeklyoffs.FirstOrDefaultAsync(x => x.BranchWeeklyoffId== BranchWeeklyoffId);
+            var result = _SD_NemoDbContext.BranchWeeklyoffs.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
 
 
     }
