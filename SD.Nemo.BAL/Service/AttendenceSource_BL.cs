@@ -453,29 +453,40 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
-            if (requestDto.RequestType == "Leave")
-            {
-                requestDto.RegularizationTypeName = "";
-                requestDto.CheckType = "";
-                requestDto.RequestStatus = "Pending";
-            }
-            else if (requestDto.RequestType == "Attendance")
-            {
-                requestDto.TotalDays = 0;
-                requestDto.RequestStatus = "Pending";
-            }
-            else
-            {
-                throw new ArgumentException("Invalid RequestType. Must be 'Leave' or 'Attendance'.");
-            }
-
-
             var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
             await _attendence.AddRegularizationRequest(master);
         }
+        public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetAllRegularizationRequest()
+        {
+            var entities = await _attendence.GetAllRegularizationRequest();
+            return _mapper.Map<IEnumerable<AttendanceRegularizationRequestsDto>>(entities);
+        }
 
+        public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetRegularizationRequestByEmployeeId(Guid employeeId)
+        {
+            var entities = await _attendence.GetRegularizationRequestByEmployeeId(employeeId);
+            return _mapper.Map<IEnumerable<AttendanceRegularizationRequestsDto>>(entities);
+        }
 
+        public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetRegularizationRequestByManagerId(Guid managerId)
+        {
+            var entities = await _attendence.GetRegularizationRequestByManagerId(managerId);
+            return _mapper.Map<IEnumerable<AttendanceRegularizationRequestsDto>>(entities);
+        }
 
+        public async Task<bool> ApproveRegularizationRequestAsync(Guid requestId, string approvedBy)
+        {
+            var request = await _attendence.GetRegularizationRequestByIdAsync(requestId);
+            if (request == null || request.RequestStatus == "Approved")
+                return false;
+
+            request.RequestStatus = "Approved";
+            request.ApprovedBy = approvedBy;
+            request.ApprovedDate = DateTime.UtcNow;
+
+            await _attendence.UpdateRegularizationRequestAsync(request);
+            return true;
+        }
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
             var Master = _mapper.Map<LeaveTypeMaster>(dto);
@@ -513,43 +524,6 @@ namespace SD.Nemo.BAL.Service
             _mapper.Map(leavemasterdto, Master);
 
             await _attendence.UpdateLeaveMasterAsync(Master);
-        }
-
-        public async Task<List<ManagerApprovelDto>> GetManagerApprovel()
-        {
-            var attendanceRequests = await _attendence.GetManagerApprovel();
-
-            if (attendanceRequests == null || !attendanceRequests.Any())
-            {
-                throw new Exception("No Records found");
-            }
-
-            var managerApprovals = attendanceRequests.Select(a => new ManagerApprovelDto
-            {
-                RegularizationRequestId = a.RegularizationRequestId,
-                EmployeeId = a.EmployeeBasicDetails.EmployeeId,
-                EmployeeFirstName = a.EmployeeBasicDetails.EmployeeFirstName,
-                EmployeeMiddleName = a.EmployeeBasicDetails.EmployeeMiddleName,
-                EmployeeLastName = a.EmployeeBasicDetails.EmployeeLastName,
-                RegularizationTypeName = a.RegularizationTypeMasters.RegularizationTypeName,
-                DateOfRegularization = a.StartDate,
-                ReasonForRegularization = a.ReasonForRegularization,
-                RegularizationTypeId = a.RegularizationTypeId,
-                ApproverStatus = a.RegularizationTypeMasters.Status == 0 ? 1 : 0,
-                ManagerId = a.EmployeeBasicDetails.Manager?.EmployeeId,
-
-                Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
-                {
-                    EmployeeId = a.EmployeeBasicDetails.Manager.EmployeeId,
-                    EmployeeFirstName = a.EmployeeBasicDetails.Manager.EmployeeFirstName,
-                    EmployeeMiddleName = a.EmployeeBasicDetails.Manager.EmployeeMiddleName,
-                    EmployeeLastName = a.EmployeeBasicDetails.Manager.EmployeeLastName,
-                    EmployeeCode = a.EmployeeBasicDetails.Manager.EmployeeCode
-                } : null,
-
-            }).ToList();
-
-            return managerApprovals;
         }
 
         //Employee Dashboard 

@@ -1,7 +1,4 @@
-﻿using SD.Nemo.DAL.Migrations;
-using SD.Nemo.DAL.Models;
-using System;
-using System.Collections.Generic;
+﻿using SD.Nemo.DAL.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -58,21 +55,6 @@ namespace SD_Nemo_API.Data
         public MinimumWagesCategory? MinimumWagesCategory { get; set; }
 
         public int Status { get; set; }
-
-        //public DateTime DtRecordInsertedOn { get; set; }
-        //public Guid GuidRecordInsertedBy { get; set; }
-        //public DateTime? DtRecordUpdatedOn { get; set; }
-        //public Guid? GuidRecordUpdatedBy { get; set; }
-
-        //public Guid? GuidContactId { get; set; }
-
-
-        //public virtual Company GuidCompany { get; set; } = null!;
-        //public virtual TblCompanyBranch? GuidCompanyBranch { get; set; }
-        //public virtual TblEmployeeContactDetail? GuidContact { get; set; }
-        //public virtual TblDepartment NDepartment { get; set; } = null!;
-        //public virtual ICollection<TblCompanyTaxDeductor> TblCompanyTaxDeductors { get; set; }
-        //public virtual ICollection<TblEmployeeAllowedLeaf> TblEmployeeAllowedLeaves { get; set; }
         public virtual ICollection<EmployeeBankDetail> EmployeeBankDetails { get; set; }
         public virtual ICollection<AddressDetail> AddressDetailes { get; set; }
 

@@ -421,8 +421,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(regularizationTypes);
         }
 
-
-
         
         [HttpGet("GetRegularizationTypeMaster")]
         public async Task<IActionResult> GetRegularizationTypeMaster()
@@ -436,11 +434,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-        //Attendence RegularizationRequest
-
-
-
+        //Attendence Regularization Request
 
         [HttpPost("CreateAttendenceRegularizationRequest")]
         public async Task<ActionResult> AddRegularizationRequest([FromBody] AttendanceRegularizationRequestsDto requestDto)
@@ -453,8 +447,43 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.AddRegularizationRequest(requestDto);
             return CreatedAtAction("AddRegularizationRequest", new { id = requestDto.RegularizationRequestId }, requestDto);
         }
+
+        [HttpGet("GetAllRegularizationRequest")]
+        public async Task<ActionResult<IEnumerable<AttendanceRegularizationRequestsDto>>> GetAllRegularizationRequest()
+        {
+            var result = await _attendenceSource_BL.GetAllRegularizationRequest();
+            return Ok(result);
+        }
+
+        [HttpGet("GetRegularizationRequestByEmployeeId/{employeeId}")]
+        public async Task<ActionResult<IEnumerable<AttendanceRegularizationRequestsDto>>> GetRegularizationRequestByEmployeeId(Guid employeeId)
+        {
+            var result = await _attendenceSource_BL.GetRegularizationRequestByEmployeeId(employeeId);
+            return Ok(result);
+        }
+
+        [HttpGet("GetRegularizationRequestByManagerId/{managerId}")]
+        public async Task<ActionResult<IEnumerable<AttendanceRegularizationRequestsDto>>> GetRegularizationRequestByManagerId(Guid managerId)
+        {
+            var result = await _attendenceSource_BL.GetRegularizationRequestByManagerId(managerId);
+            return Ok(result);
+        }
+
+        [HttpGet("ApproveRegularizationRequest/{requestId}")]
+        public async Task<IActionResult> ApproveRegularizationRequest(Guid requestId, [FromBody] ApproveRequestDto approveDto)
+        {
+            if (requestId == Guid.Empty)
+                return BadRequest("Invalid request Id.");
+
+            var result = await _attendenceSource_BL.ApproveRegularizationRequestAsync(requestId, approveDto.ApprovedBy);
+            if (!result)
+                return NotFound("Request not found or already approved.");
+
+            return Ok("Request approved successfully.");
+        }
+
         //LeaveMaster
-        
+
         [HttpPost("CreateLeaveMaster")]
         public async Task<IActionResult> CreateLeaveMasterAsync([FromBody] Leavemasterdto dto)
         {
@@ -464,9 +493,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(dto);
         }
 
-
-
-        
         [HttpGet("GetAllLeaveMaster")]
         public async Task<ActionResult<IEnumerable<Leavemasterdto>>> GetAllLeaveMasterAsync()
         {
@@ -510,25 +536,6 @@ namespace SD.Nemo.WebAPI.Controllers
             await _attendenceSource_BL.UpdateLeaveMasterAsync(id, masterdto);
             return NoContent();
         }
-
-        //Manager Approvel 
-        [HttpGet]
-        [Route("GetAllManagerApprovel")]
-
-        public async Task<IActionResult> GetManagerApprovel()
-
-        {
-            try
-            {
-                var result = await _attendenceSource_BL.GetManagerApprovel();
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-
 
         //Employee Dashboard
         [HttpGet]

@@ -63,6 +63,11 @@ namespace SD.Nemo.DAL.IRepositories
 
         //// Regularization attendence
         Task AddRegularizationRequest(AttendanceRegularizationRequest Request);
+        Task<IEnumerable<AttendanceRegularizationRequest>> GetAllRegularizationRequest();
+        Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByEmployeeId(Guid employeeId);
+        Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByManagerId(Guid managerId);
+        Task<AttendanceRegularizationRequest> GetRegularizationRequestByIdAsync(Guid requestId);
+        Task UpdateRegularizationRequestAsync(AttendanceRegularizationRequest request);
 
         // Leave Master
         Task AddLeaveMasterAsync(LeaveTypeMaster leave);
@@ -73,7 +78,6 @@ namespace SD.Nemo.DAL.IRepositories
 
         //manager Approvel Screen
 
-        Task<List<AttendanceRegularizationRequest>> GetManagerApprovel();
 
         //Employee Dashbaord
         Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard();

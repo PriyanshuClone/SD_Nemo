@@ -1166,9 +1166,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster()
         {
-            var master = await _context.RegularizationTypeMasters
-                                       //.Include(em => em.EmployeeBasicDetails)                                     
-                                       .ToListAsync();
+            var master = await _context.RegularizationTypeMasters.ToListAsync();
             return master;
         }
 
@@ -1180,12 +1178,44 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task AddRegularizationRequest(AttendanceRegularizationRequest Request)
         {
-            if (string.IsNullOrEmpty(Request.RequestStatus))
-            {
-                Request.RequestStatus = "Pending";
-
-            }
             await _context.AttendanceRegularizationRequests.AddAsync(Request);
+            await _context.SaveChangesAsync();
+        }
+        public async Task<IEnumerable<AttendanceRegularizationRequest>> GetAllRegularizationRequest()
+        {
+            return await _context.AttendanceRegularizationRequests
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.RegularizationTypeMasters)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByEmployeeId(Guid employeeId)
+        {
+            return await _context.AttendanceRegularizationRequests
+                .Where(x => x.EmployeeId == employeeId)
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.RegularizationTypeMasters)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByManagerId(Guid managerId)
+        {
+            return await _context.AttendanceRegularizationRequests
+                .Include(x => x.EmployeeBasicDetails)
+                .Where(x => x.EmployeeBasicDetails.ManagerId == managerId)
+                .Include(x => x.RegularizationTypeMasters)
+                .ToListAsync();
+        }
+
+        public async Task<AttendanceRegularizationRequest> GetRegularizationRequestByIdAsync(Guid requestId)
+        {
+            return await _context.AttendanceRegularizationRequests
+                .FirstOrDefaultAsync(r => r.RegularizationRequestId == requestId);
+        }
+
+        public async Task UpdateRegularizationRequestAsync(AttendanceRegularizationRequest request)
+        {
+            _context.AttendanceRegularizationRequests.Update(request);
             await _context.SaveChangesAsync();
         }
 
@@ -1232,19 +1262,6 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _context.CompanyBranches.ToListAsync();
         }
-
-        //manager Approvel Screen
-        public async Task<List<AttendanceRegularizationRequest>> GetManagerApprovel()
-        {
-            var approve = await _context.AttendanceRegularizationRequests
-                .Include(a => a.EmployeeBasicDetails)
-                 .ThenInclude(e => e.Manager)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
-                .Include(a => a.RegularizationTypeMasters)
-                .ToListAsync();
-            return approve;
-        }
-
 
         //Employee  Dashboard/
         public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
