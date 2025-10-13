@@ -727,8 +727,13 @@ namespace SD.Nemo.DAL.Repositories
             if (policy == null)
                 throw new Exception("Attendance policy not configured!");
 
-            long startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
-            long endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+            var fromDate = date.Date; // 00:00 today
+            var toDate = fromDate.AddDays(1).AddSeconds(-1); // 23:59:59 today
+
+            //long startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+            //long endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+            var startOfDay = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(toDate).ToUnixTimeSeconds();
 
             // Get employees allocated to the shift
             var shiftAllocations = await _context.ShiftAllocations
@@ -745,22 +750,47 @@ namespace SD.Nemo.DAL.Repositories
             var employeeIds = shiftAllocations.Select(sa => sa.EmployeeId.Value).ToList();
 
             // Fetch movement, leave, holiday, and weekly off data
-            var movements = await _context.EmployeeMovements
-                .Where(m => employeeIds.Contains(m.EmployeeAttendanceSource.EmployeeId) &&
-                            m.MovementTimeUnix >= startOfDay &&
-                            m.MovementTimeUnix <= endOfDay)
-                .ToListAsync();
+            //var movements = await _context.EmployeeMovements
+            //        .Include(m => m.EmployeeAttendanceSource)
+            //    .Where(m => employeeIds.Contains(m.EmployeeAttendanceSource.EmployeeId) &&
+            //                m.MovementTimeUnix == startOfDay &&
+            //                m.MovementTimeUnix <= endOfDay)
+            //    .ToListAsync();
 
-            var leaves = await _context.LeaveApplys
-                .Include(l => l.LeaveTypeMaster)
-                .Where(l => employeeIds.Contains(l.EmployeeId) &&
-                            l.RequestStatus == "Approved" &&
-                            l.Startdate.Date <= date.Date &&
-                            l.Enddate.Date >= date.Date)
-                .ToListAsync();
+            var movements = await (
+                     from m in _context.EmployeeMovements
+                        join e in _context.EmployeeAttendanceSources on m.EmployeeAttendanceSouceId equals e.EmployeeAttendanceSouceId
+                        where employeeIds.Contains(e.EmployeeId)
+          && m.MovementTimeUnix >= startOfDay
+          && m.MovementTimeUnix <= endOfDay
+                select m
+             ).ToListAsync();
+
+         
+
+            List<LeaveApply> leaves = new();
+
+            try
+            {
+                leaves = await _context.LeaveApplys
+                    .Include(l => l.LeaveTypeMaster)
+                    .Where(l => employeeIds.Contains(l.EmployeeId) &&
+                                l.RequestStatus == "Approved" &&
+                                l.Startdate.Date <= date.Date &&
+                                l.Enddate.Date >= date.Date)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                // Log the error but don't stop execution
+                Console.WriteLine($"Leave query failed: {ex.Message}");
+                leaves = new List<LeaveApply>(); // continue with empty list
+            }
+
+           
 
             var holidays = await _context.HolidayMasters
-                .Where(h => h.DateTimeValue.Date == date.Date)
+                .Where(h => h.Date == startOfDay)
                 .ToListAsync();
 
             var weeklyOffDays = await _context.ShiftWeeklyoffs
@@ -778,20 +808,19 @@ namespace SD.Nemo.DAL.Repositories
                 var empMovements = movements.Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId).ToList();
 
                 var firstIn = empMovements
-                    .Where(m => m.MovementType == "In" || m.MovementType == "Check-In")
+                    .Where(m => m.MovementType == "In" || m.MovementType == "IN")
                     .OrderBy(m => m.MovementTimeUnix)
                     .FirstOrDefault();
 
                 var lastOut = empMovements
-                    .Where(m => m.MovementType == "Out" || m.MovementType == "Check-Out")
+                    .Where(m => m.MovementType == "Out" || m.MovementType == "OUT")
                     .OrderByDescending(m => m.MovementTimeUnix)
                     .FirstOrDefault();
 
                 long inUnix = firstIn?.MovementTimeUnix ?? 0;
                 long outUnix = lastOut?.MovementTimeUnix ?? 0;
 
-                DateTime? inTime = firstIn != null ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
-                DateTime? outTime = lastOut != null ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
+              
 
                 // Check existing record
                 var existingRecord = await _context.employeeAttendanceDailyDetails
@@ -811,7 +840,7 @@ namespace SD.Nemo.DAL.Repositories
                 // Determine day type (Holiday, Weekend, or Weekday)
                 var dayOfWeek = date.DayOfWeek.ToString();
 
-                if (holidays.Any(h => h.DateTimeValue.Date == date.Date))
+                if (holidays.Any(h => h.Date == startOfDay))
                 {
                     record.DayType = "Holiday";
                     record.DayStatus = "Holiday";
@@ -825,7 +854,8 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     record.DayType = "Weekday";
                 }
-
+                DateTime? inTime = firstIn != null ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
+                DateTime? outTime = lastOut != null ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
                 // Leave Check
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
                 if (leave != null)
@@ -846,6 +876,11 @@ namespace SD.Nemo.DAL.Repositories
                             if (policy.LateInToHalfDay > 0 && record.LateIn >= policy.LateInToHalfDay)
                                 record.HalfDays = 1;
                         }
+                        else
+                        {
+                            record.LateIn = 0;
+                        }
+
                     }
 
                     // EarlyOut check
@@ -855,6 +890,10 @@ namespace SD.Nemo.DAL.Repositories
                         if (outTime.Value < shiftEnd.Subtract(shift.EndTimeGracePeriod))
                         {
                             record.EarlyOut = 1;
+                        }
+                        else
+                        {
+                            record.EarlyOut = 0;
                         }
                     }
 

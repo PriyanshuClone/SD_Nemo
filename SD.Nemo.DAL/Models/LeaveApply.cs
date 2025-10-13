@@ -20,12 +20,8 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeId))]
         public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
 
-        public Guid EmployeeAttendanceId { get; set; }
 
-        [ForeignKey(nameof(EmployeeAttendanceId))]
-        public virtual EmployeeAttendance EmployeeAttendance { get; set; }
-
-        public DateTime Startdate { get; set; }= DateTime.Now;
+        public DateTime Startdate { get; set; } = DateTime.Now;
 
         public DateTime Enddate { get; set; } = DateTime.UtcNow;
 
@@ -34,11 +30,20 @@ namespace SD.Nemo.DAL.Models
         public string Description { get; set; }
 
 
-        public string? Source { get; set; }
+        //public string? Source { get; set; }
 
         public Guid? LeaveTypeMasterId { get; set; }
         [ForeignKey(nameof(LeaveTypeMasterId))]
         public virtual LeaveTypeMaster? LeaveTypeMaster { get; set; }
+
+
+
+
+
+
+       
+
+
 
     }
 }

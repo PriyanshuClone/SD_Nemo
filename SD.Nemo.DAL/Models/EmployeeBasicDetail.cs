@@ -54,6 +54,8 @@ namespace SD_Nemo_API.Data
         [ForeignKey(nameof(MinimumWagesCategoryId))]
         public MinimumWagesCategory? MinimumWagesCategory { get; set; }
 
+        public byte IsOnProbation { get; set; }
+
         public int Status { get; set; }
         public virtual ICollection<EmployeeBankDetail> EmployeeBankDetails { get; set; }
         public virtual ICollection<AddressDetail> AddressDetailes { get; set; }

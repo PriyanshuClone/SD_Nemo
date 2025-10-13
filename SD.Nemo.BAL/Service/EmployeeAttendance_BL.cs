@@ -153,7 +153,7 @@ namespace SD.Nemo.BAL.Service
                         RequestStatus = "Approved",
                         Description = $"{leaveType.LeaveTypeName} - {leaveDays} day(s)",
                         LeaveTypeMasterId = leaveType.LeaveTypeMasterId,
-                        Source = "System Insert"
+                        //Source = "System Insert"
                     };
 
                     var createdLeave = await _EmployeeAttendance_DL.CreateLeaveApply(leaveApply);
