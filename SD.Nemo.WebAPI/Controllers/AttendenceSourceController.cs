@@ -642,12 +642,9 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [HttpPut("UpdateLeaveDetails/{id}")]
-        public async Task<IActionResult> UpdateLeaveDetails(Guid id, [FromBody] EmployeeleavedetailDto dto)
+        [HttpPut("UpdateLeaveDetails")]
+        public async Task<IActionResult> UpdateLeaveDetails([FromBody] EmployeeleavedetailDto dto)
         {
-            if (id != dto.EmployeeleaveDetailID)
-                return BadRequest(new { message = "ID mismatch" });
-
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
