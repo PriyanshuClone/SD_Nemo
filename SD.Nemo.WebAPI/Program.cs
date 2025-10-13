@@ -97,6 +97,8 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddHttpClient();
             builder.Services.AddMemoryCache();
 
+            builder.Services.AddHostedService<AttendanceScheduledHostedService>();
+
             //start code custom validation
             builder.Services.Configure<ApiBehaviorOptions>(options =>
             {

@@ -1780,7 +1780,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeName = l.LeaveTypeName,
                 BranchId = l.CompanyBranchId ?? Guid.Empty,
                 Description = l.Description,
-                PaidLeave = (int)l.PaidLeave,
+               // PaidLeave = (int)l.PaidLeave,
                 Carryforward = l.Carryforward,
                 Encashable = l.Encashable,
                 Status = l.Status
@@ -1810,7 +1810,7 @@ namespace SD.Nemo.BAL.Service
                     LeaveTypeName = l.LeaveTypeName,
                     BranchId = l.CompanyBranchId ?? Guid.Empty,
                     Description = l.Description,
-                    PaidLeave = (int)l.PaidLeave,
+                   // PaidLeave = (int)l.PaidLeave,
                     Carryforward = l.Carryforward,
                     Encashable = l.Encashable,
                     Status = l.Status,

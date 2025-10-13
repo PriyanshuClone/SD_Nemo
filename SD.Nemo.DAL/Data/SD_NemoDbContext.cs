@@ -205,6 +205,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ShiftWeeklyoff> ShiftWeeklyoffs { get; set; }
         public DbSet<EmployeeAttendanceDailyDetail> employeeAttendanceDailyDetails { get; set; }
 
+        public DbSet<BranchProbationSetting> BranchProbationSettings { get; set; }
 
 
 
@@ -465,6 +466,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BranchWeeklyoff>().ToTable("BranchWeeklyoffs", __currentSchema);
             builder.Entity<ShiftWeeklyoff>().ToTable("ShiftWeeklyoffs", __currentSchema);
             builder.Entity<EmployeeAttendanceDailyDetail>().ToTable("employeeAttendanceDailyDetails", __currentSchema);
+            builder.Entity<BranchProbationSetting>().ToTable("BranchProbationSettings", __currentSchema);
 
 
 
