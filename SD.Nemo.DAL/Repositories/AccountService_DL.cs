@@ -1,24 +1,15 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
 using System.Data.Common;
 using System.Diagnostics;
-using System.Linq;
-using System.Net.Mail;
-using System.Net;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Linq;
+using System.Text.RegularExpressions;
 
 namespace SD.Nemo.DAL.Repositories
 {

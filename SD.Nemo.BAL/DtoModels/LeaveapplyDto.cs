@@ -15,8 +15,7 @@ namespace SD.Nemo.BAL.DtoModels
             public DateTime Enddate { get; set; }  
             public string RequestStatus { get; set; } = "Pending";
             public string Description { get; set; }
-           public Guid? LeaveSettingMasterId { get; set; }
-            public Guid LeavetypeId { get; set; }  
+            public Guid leaveTypeMasterId { get; set; }  
         }
 
     }

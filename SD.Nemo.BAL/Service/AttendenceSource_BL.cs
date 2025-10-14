@@ -578,16 +578,12 @@ namespace SD.Nemo.BAL.Service
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
             var leave = _mapper.Map<LeaveApply>(dto);
-
             var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
-
             if (employee == null)
             {
                 throw new Exception("Employee not found");
             }
-
             var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
-
             foreach (var rejected in rejectedLeaves)
             {
                 if (!(leave.Enddate < rejected.Startdate || leave.Startdate > rejected.Enddate))
@@ -595,12 +591,11 @@ namespace SD.Nemo.BAL.Service
                     throw new Exception("You cannot reapply for dates that were already rejected.");
                 }
             }
-
-            var probationEndDate = employee.DateOfJoining.Value.AddMonths(6);
-
+            var branchProbationSetting = new BranchProbationSetting();
+            var probationEndDate = employee.DateOfJoining.Value.AddMonths(branchProbationSetting.ProbationPeriodDays);
             if (DateTime.Today < probationEndDate)
             {
-                leave.RequestStatus = "Pending (Probation Period)";
+                leave.RequestStatus = "Rejected (Probation Period)";
             }
             else
             {
@@ -710,10 +705,7 @@ namespace SD.Nemo.BAL.Service
                         EmployeeId = leave.EmployeeId,
                         StartDate = leave.Startdate,
                         EndDate = leave.Enddate,
-                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
-                        RequestStatus = leave.RequestStatus,
-                        LeaveTypeId = leave.LeaveTypeMaster.LeaveTypeMasterId,
-                        LeaveTypeName = leave.LeaveTypeMaster.LeaveTypeName
+                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1
                     });
                 }
             }
@@ -726,18 +718,8 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddLeaveDetailAsync(EmployeeleavedetailDto dto)
         {
-            var leave = new EmployeeleaveDetail
-            {
-                EmployeeId = dto.EmployeeId,
-                LeaveYearId = dto.LeaveYearId,
-                LeaveTypeMasterId = dto.LeaveTypeMasterId,
-                TotalEntitlement = dto.TotalEntitlement,
-                TotalEcumulated = dto.TotalAccumulated,
-                Availed = dto.Availed,
-                TotalAvailable = dto.TotalAvailable,
-                TotalApplied = dto.TotalApplied,
-            };
-
+            
+            var leave = _mapper.Map<EmployeeleaveDetail>(dto);
             await _attendence.AddLeaveDetailsAsync(leave);
         }
 

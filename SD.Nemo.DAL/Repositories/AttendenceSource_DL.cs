@@ -1365,14 +1365,11 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-
-
         public async Task AddLeaveApply(LeaveApply apply)
         {
             await _context.LeaveApplys.AddAsync(apply);
             await _context.SaveChangesAsync();
         }
-
 
         public async Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId)
         {
