@@ -6,9 +6,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SD_Nemo_API.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace SD.Nemo.DAL.Models
 {
+    [Index(nameof(ShiftName), IsUnique = true)]
     public class Shift : BaseClass
     {
         [Key]
@@ -16,6 +18,7 @@ namespace SD.Nemo.DAL.Models
         [Column("ShiftID")]
         public Guid ShiftID { get; set; }
 
+        [Column("ShiftName")]
         public string ShiftName { get; set; }
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }

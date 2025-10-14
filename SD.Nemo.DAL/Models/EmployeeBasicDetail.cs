@@ -1,9 +1,11 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
+    [Index(nameof(EmployeeCode), IsUnique = true)]
     public partial class EmployeeBasicDetail : BaseClass
     {
 
@@ -12,6 +14,9 @@ namespace SD_Nemo_API.Data
         [Column("EmployeeId")]
         public Guid EmployeeId { get; set; }
         [Required]
+
+
+        [Column("EmployeeCode")]
         public string? EmployeeCode { get; set; }
 
         public string? PayCode { get; set; }

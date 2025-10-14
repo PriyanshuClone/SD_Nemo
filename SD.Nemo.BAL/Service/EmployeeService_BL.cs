@@ -875,5 +875,44 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+
+
+
+        public async Task<List<NomineeWithContactDto>> GetNomineesWithContactsAsync(Guid employeeId)
+        {
+            var nominees = await _employeeService_DL.GetAllNomineeTypesAsync();
+            var contacts = await _employeeService_DL.GetAllContactDetailsAsync();
+
+            var filteredNominees = nominees
+                .Where(n => n.NomineeType == "Friend")
+                .ToList();
+
+            var result = filteredNominees.Select(n => new NomineeWithContactDto
+            {
+                EmployeeNomineeTypeId = n.EmployeeNomineeTypeId,
+                NomineeType = n.NomineeType,
+                Contacts = contacts
+                    .Where(c => c.EmployeeFamilyDetail.EmployeeBasicDetail.EmployeeId == employeeId) 
+                    .Select(c => new NomineeContactDto
+                    {
+                        PrimaryMobileNo = c.PrimaryMobileNo,
+                        SecondaryMobileNo = c.SecondaryMobileNo,
+                        WorkEmailId = c.WorkEmailId,
+                        PersonalEmailId = c.PersonalEmailId
+                    }).ToList()
+            }).ToList();
+
+            return result;
+        }
+
+
+
+
+
+
+
+
     }
 }
