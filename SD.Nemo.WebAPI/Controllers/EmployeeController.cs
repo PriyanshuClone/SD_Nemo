@@ -822,8 +822,18 @@ namespace SD.Nemo.WebAPI.Controllers
 
                 return Ok(documents);
             }
-           
+
+
+        [AllowAnonymous]
+        [HttpGet("GetNomineesWithContacts")]
+        public async Task<IActionResult> GetNomineesWithContacts(Guid employeeid)
+        {
+            var data = await _employeeService_BL.GetNomineesWithContactsAsync(employeeid);
+            return Ok(data);
         }
+
+
+    }
     }
 
 
