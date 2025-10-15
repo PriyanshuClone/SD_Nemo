@@ -1258,7 +1258,7 @@ namespace SD.Nemo.DAL.Repositories
             _context.AttendanceRegularizationRequests.Update(request);
             await _context.SaveChangesAsync();
         }
-        private async Task UpdateEmployeeAttendanceFromRegularizationAsync(AttendanceRegularizationRequest request)
+        public async Task UpdateEmployeeAttendanceFromRegularizationAsync(AttendanceRegularizationRequest request)
         {
             var attendanceRecords = await _context.employeeAttendanceDailyDetails
                 .Where(a => a.EmployeeId == request.EmployeeId &&
