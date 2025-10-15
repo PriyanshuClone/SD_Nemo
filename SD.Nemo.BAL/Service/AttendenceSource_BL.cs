@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -476,20 +477,22 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> ApproveRegularizationRequestAsync(Guid requestId, string approvedBy)
         {
-            var request = await _attendence.GetRegularizationRequestByIdAsync(requestId);
-            if (request == null || request.RequestStatus == "Approved")
-                return false;
+            using (var transaction = await _attendence.BeginTransactionAsync())
+            {
+                var request = await _attendence.GetRegularizationRequestByIdAsync(requestId);
+                if (request == null || request.RequestStatus == "Approved")
+                    return false;
 
-            request.RequestStatus = "Approved";
-            request.ApprovedBy = approvedBy;
-            request.ApprovedDate = DateTime.UtcNow;
+                request.RequestStatus = "Approved";
+                request.ApprovedBy = approvedBy;
+                request.ApprovedDate = DateTime.UtcNow;
 
-            await _attendence.UpdateRegularizationRequestAsync(request);
+                await _attendence.UpdateRegularizationRequestAsync(request);
+                await _attendence.UpdateEmployeeAttendanceFromRegularizationAsync(request);
 
-            // Update Employee Attendance based on CheckType
-            await _attendence.UpdateEmployeeAttendanceFromRegularizationAsync(request);
-
-            return true;
+                await transaction.CommitAsync();
+                return true;
+            }
         }
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {

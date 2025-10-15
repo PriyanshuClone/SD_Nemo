@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
@@ -469,7 +470,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [HttpGet("ApproveRegularizationRequest/{requestId}")]
+        [HttpPost("ApproveRegularizationRequest/{requestId}")]
         public async Task<IActionResult> ApproveRegularizationRequest(Guid requestId, [FromBody] ApproveRequestDto approveDto)
         {
             if (requestId == Guid.Empty)
