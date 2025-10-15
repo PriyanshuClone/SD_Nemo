@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -9,6 +10,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
+    [Index(nameof(LeaveTypeName), IsUnique = true)]
     public class LeaveTypeMaster : BaseClass
     {
         [Key]
@@ -19,6 +21,8 @@ namespace SD.Nemo.DAL.Models
 
         [ForeignKey(nameof(CompanyBranchId))]
         public CompanyBranch? CompanyBranch { get; set; }
+
+        [Column("LeaveTypeName")]
         public string LeaveTypeName { get; set; }
         public string? Description { get; set; }
         public int Carryforward { get; set; }
@@ -33,6 +37,8 @@ namespace SD.Nemo.DAL.Models
         public bool? Encashable { get; set; }
 
         public int Status { get; set; }
+
+        public virtual ICollection<TenantTDSSubscription>? TenantTDSSubscriptions { get; set; }
 
         //public virtual ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
 

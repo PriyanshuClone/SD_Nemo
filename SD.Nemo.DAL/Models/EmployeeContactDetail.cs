@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -6,6 +7,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
+
+    [Index(nameof(Email), IsUnique = true)]
+
     public partial class EmployeeContactDetail : BaseClass
     {
         //public TblEmployeeContactDetail()
@@ -28,6 +32,8 @@ namespace SD_Nemo_API.Data
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         [Required]
         //public string? WorkEmailId { get; set; }
+
+        [Column("Email")]
         public string Email { get; set; }
 
         [ForeignKey(nameof(Email))]

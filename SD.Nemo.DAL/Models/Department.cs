@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -6,6 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
+    [Index(nameof(DepartmentName), IsUnique = true)]
     public partial class Department : BaseClass
     {
         //public TblDepartment()
@@ -17,6 +19,7 @@ namespace SD_Nemo_API.Data
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("DepartmentId")]
         public Guid DepartmentId { get; set; }
+        [Column("DepartmentName")]
         public string DepartmentName { get; set; } = null!;
         public string DepartmentCode { get; set; }
         public string? Description { get; set; }

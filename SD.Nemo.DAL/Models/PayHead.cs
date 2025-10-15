@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -6,6 +7,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD_Nemo_API.Data
 {
+
+    [Index(nameof(PayHeadName), IsUnique = true)]
     public partial class PayHead : BaseClass
     {
         [Key]
@@ -13,6 +16,8 @@ namespace SD_Nemo_API.Data
         [Column("PayHeadId")]
         public Guid PayHeadId { get; set; }
         public int? SerialNumber { get; set; }
+
+        [Column("PayHeadName")]
         public string PayHeadName { get; set; } = null!;
         public string? PayHeadDisplayName { get; set; }
         public string PayHeadFrequency { get; set; } = null!;

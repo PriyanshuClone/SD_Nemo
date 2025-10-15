@@ -10,6 +10,7 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
+    [Index(nameof(PayHeadGroupName), IsUnique = true)]
     public class PayHeadGroup : BaseClass 
     {
         [Key]
@@ -20,6 +21,7 @@ namespace SD.Nemo.DAL.Models
 
         [Required]
         //[MaxLength(100, ErrorMessage = "Length must be less then 100 characters")]
+        [Column("PayHeadGroupName")]
         public string PayHeadGroupName { get; set; }
 
         public Decimal RoundedOff  { get; set; }

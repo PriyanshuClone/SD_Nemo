@@ -1259,6 +1259,20 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<EmployeeNomineeType>> GetAllNomineeTypesAsync()
+        {
+            return await _SD_NemoDbContext.EmployeeNomineeTypes.ToListAsync();
+        }
+
+        public async Task<List<EmployeeContactDetailsFamily>> GetAllContactDetailsAsync()
+        {
+            return await _SD_NemoDbContext.EmployeeFamilyContactDetails
+                .Include(c => c.EmployeeFamilyDetail)
+                 .ThenInclude( c=> c.EmployeeBasicDetail)               
+                .ToListAsync();
+        }
+
+
 
 
     }
