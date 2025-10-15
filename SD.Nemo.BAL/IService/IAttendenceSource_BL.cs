@@ -84,7 +84,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID);
         Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto);
-        Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
+        Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string? status);
 
         Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);
 

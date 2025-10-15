@@ -1,11 +1,6 @@
 ﻿using SD_Nemo_API.Data;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD.Nemo.DAL.Models
 {
@@ -29,7 +24,6 @@ namespace SD.Nemo.DAL.Models
         public int? EarlyOut { get; set; }
         public int HalfDays { get; set; }
 
-
         public long InTime { get; set; }
 
         public long OutTime { get; set; }
@@ -40,9 +34,6 @@ namespace SD.Nemo.DAL.Models
         public string DayStatus { get; set; }
 
         public DateTime AttendanceDate { get; set; }
-
-
-
 
     }
 }
