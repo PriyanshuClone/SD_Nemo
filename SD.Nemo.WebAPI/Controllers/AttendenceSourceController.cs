@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
@@ -469,7 +470,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [HttpGet("ApproveRegularizationRequest/{requestId}")]
+        [HttpPost("ApproveRegularizationRequest/{requestId}")]
         public async Task<IActionResult> ApproveRegularizationRequest(Guid requestId, [FromBody] ApproveRequestDto approveDto)
         {
             if (requestId == Guid.Empty)
@@ -659,19 +660,23 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("UpdateleaveApplyRequestStatus")]
         public async Task<IActionResult> UpdateleaveApplyRequestStatus(Guid id, [FromBody] string status)
         {
-            bool updated = await _attendenceSource_BL.UpdateLoanRequestStatusAsync(id, status);
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                return BadRequest(new { message = "Status must be provided." });
+            }
+
+            bool updated = await _attendenceSource_BL.UpdateLeaveRequestStatusAsync(id, status.Trim());
 
             if (!updated)
             {
-                return NotFound(new { message = "leave request not found or update failed." });
+                return NotFound(new { message = "Leave request not found or update failed." });
             }
 
-            return Ok(new { message = "leave request status updated successfully." });
+            return Ok(new { message = "Leave request status updated successfully." });
         }
 
-
         ///manager/
-        
+
 
         [HttpGet("GetleaveApplyRequestsByManager")]
         public async Task<IActionResult> GetleaveApplyRequestsByManager(Guid managerId)

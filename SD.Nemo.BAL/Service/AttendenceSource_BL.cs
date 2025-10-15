@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
@@ -476,16 +477,22 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<bool> ApproveRegularizationRequestAsync(Guid requestId, string approvedBy)
         {
-            var request = await _attendence.GetRegularizationRequestByIdAsync(requestId);
-            if (request == null || request.RequestStatus == "Approved")
-                return false;
+            using (var transaction = await _attendence.BeginTransactionAsync())
+            {
+                var request = await _attendence.GetRegularizationRequestByIdAsync(requestId);
+                if (request == null || request.RequestStatus == "Approved")
+                    return false;
 
-            request.RequestStatus = "Approved";
-            request.ApprovedBy = approvedBy;
-            request.ApprovedDate = DateTime.UtcNow;
+                request.RequestStatus = "Approved";
+                request.ApprovedBy = approvedBy;
+                request.ApprovedDate = DateTime.UtcNow;
 
-            await _attendence.UpdateRegularizationRequestAsync(request);
-            return true;
+                await _attendence.UpdateRegularizationRequestAsync(request);
+                await _attendence.UpdateEmployeeAttendanceFromRegularizationAsync(request);
+
+                await transaction.CommitAsync();
+                return true;
+            }
         }
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
@@ -578,19 +585,25 @@ namespace SD.Nemo.BAL.Service
         public async Task AddleaveApply(LeaveapplyDto dto)
         {
             var leave = _mapper.Map<LeaveApply>(dto);
+
+            // Retrieve employee details
             var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
             if (employee == null)
             {
                 throw new Exception("Employee not found");
             }
+
+            // Check for rejected leaves overlapping
             var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
             foreach (var rejected in rejectedLeaves)
             {
                 if (!(leave.Enddate < rejected.Startdate || leave.Startdate > rejected.Enddate))
                 {
-                    throw new Exception("You cannot reapply for dates that were already rejected.");
+                    throw new Exception("You cannot reapply for dates that were already rejected or approved.");
                 }
             }
+
+            // Probation check
             var branchProbationSetting = new BranchProbationSetting();
             var probationEndDate = employee.DateOfJoining.Value.AddMonths(branchProbationSetting.ProbationPeriodDays);
             if (DateTime.Today < probationEndDate)
@@ -605,16 +618,33 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeaveTypeMasterId.Value, leave.Startdate, leave.Enddate);
-
-            if (!updated)
+            // Use transaction to ensure atomic operation
+            using (var transaction = await _attendence.BeginTransactionAsync())
             {
-                throw new Exception("Leave counts could not be updated.");
+                try
+                {
+                    var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(
+                        leave.EmployeeId,
+                        leave.LeaveTypeMasterId.Value,
+                        leave.Startdate,
+                        leave.Enddate);
+
+                    if (!updated)
+                    {
+                        throw new Exception("Leave counts could not be updated.");
+                    }
+
+                    await _attendence.AddLeaveApplyAsync(leave);
+
+                    await transaction.CommitAsync();
+                }
+                catch
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
             }
-
-            await _attendence.AddLeaveApply(leave);
         }
-
         public async Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId)
         {
             var allEmployees = await _attendence.GetAllEmployeesAsync();
@@ -705,7 +735,8 @@ namespace SD.Nemo.BAL.Service
                         EmployeeId = leave.EmployeeId,
                         StartDate = leave.Startdate,
                         EndDate = leave.Enddate,
-                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1
+                        TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
+                        RequestStatus = leave.RequestStatus
                     });
                 }
             }
@@ -805,12 +836,10 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)
+        public async Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string? status)
         {
-            return await _attendence.UpdateColumnLeaveRequest(id, status);
+            return await _attendence.UpdateLeaveRequestStatusAsync(id, status);
         }
-
-
 
 
         public async Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId)

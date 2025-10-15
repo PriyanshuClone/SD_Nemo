@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
@@ -68,6 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByManagerId(Guid managerId);
         Task<AttendanceRegularizationRequest> GetRegularizationRequestByIdAsync(Guid requestId);
         Task UpdateRegularizationRequestAsync(AttendanceRegularizationRequest request);
+        Task UpdateEmployeeAttendanceFromRegularizationAsync(AttendanceRegularizationRequest request);
 
         // Leave Master
         Task AddLeaveMasterAsync(LeaveTypeMaster leave);
@@ -87,7 +89,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId);
 
         Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId);
-        Task AddLeaveApply(LeaveApply apply);
+        Task AddLeaveApplyAsync(LeaveApply apply);
+        Task<IDbContextTransaction> BeginTransactionAsync();
 
         Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId);
 
@@ -125,7 +128,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeleaveDetail?> GetEmployeeLeaveDetailByIdAsync(Guid employeeId, Guid leaveTypeId);
 
-        Task<bool> UpdateColumnLeaveRequest(Guid id, string? newValue);
+        Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string newStatus);
         Task<List<LeaveApply>> GetleaveRequestsByManagerIdAsync(Guid managerId);
 
         Task<List<LeaveApply>> GetAllLeaveAction();

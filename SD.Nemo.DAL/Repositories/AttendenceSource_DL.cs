@@ -1,6 +1,7 @@
 ﻿using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Newtonsoft.Json.Linq;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -1257,7 +1258,36 @@ namespace SD.Nemo.DAL.Repositories
             _context.AttendanceRegularizationRequests.Update(request);
             await _context.SaveChangesAsync();
         }
+        public async Task UpdateEmployeeAttendanceFromRegularizationAsync(AttendanceRegularizationRequest request)
+        {
+            var attendanceRecords = await _context.employeeAttendanceDailyDetails
+                .Where(a => a.EmployeeId == request.EmployeeId &&
+                            a.AttendanceDate >= request.StartDate &&
+                            a.AttendanceDate <= request.EndDate)
+                .ToListAsync();
 
+            foreach (var record in attendanceRecords)
+            {
+                if (request.CheckType.Equals("In", StringComparison.OrdinalIgnoreCase))
+                {
+                    record.InTime = new DateTimeOffset(request.Time).ToUnixTimeSeconds();
+                }
+                else if (request.CheckType.Equals("Out", StringComparison.OrdinalIgnoreCase))
+                {
+                    record.OutTime = new DateTimeOffset(request.Time).ToUnixTimeSeconds();
+                }
+
+                // Optional: update total working hours if both In and Out are valid
+                if (record.InTime > 0 && record.OutTime > record.InTime)
+                {
+                    var totalSeconds = record.OutTime - record.InTime;
+                    record.TotalHours = Math.Round(totalSeconds / 3600m, 2);
+                }
+
+                _context.employeeAttendanceDailyDetails.Update(record);
+            }
+            await _context.SaveChangesAsync();
+        }
         //Leave Master--------
         public async Task AddLeaveMasterAsync(LeaveTypeMaster leave)
         {
@@ -1365,16 +1395,20 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-        public async Task AddLeaveApply(LeaveApply apply)
+        public async Task AddLeaveApplyAsync(LeaveApply apply)
         {
             await _context.LeaveApplys.AddAsync(apply);
             await _context.SaveChangesAsync();
         }
 
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            return await _context.Database.BeginTransactionAsync();
+        }
         public async Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId)
         {
             return await _context.LeaveApplys
-                .Where(x => x.EmployeeId == employeeId && x.RequestStatus == "Rejected")
+                .Where(x => x.EmployeeId == employeeId && (x.RequestStatus == "Rejected" || x.RequestStatus == "Approved"))
                 .ToListAsync();
         }
 
@@ -1420,48 +1454,47 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<bool> UpdateColumnLeaveRequest(Guid id, string? newValue)
+        public async Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string newStatus)
         {
-            var entity = await _context.LeaveApplys
-                .FirstOrDefaultAsync(e => e.LeaveApplyId == id);
-
-            if (entity == null)
-            {
+            var leaveRequest = await _context.LeaveApplys.FirstOrDefaultAsync(e => e.LeaveApplyId == id);
+            if (leaveRequest == null)
                 return false;
-            }
 
-            entity.RequestStatus = newValue;
-            _context.LeaveApplys.Update(entity);
-            if (newValue?.ToLower() == "approved")
+            decimal leaveDays = (decimal)((leaveRequest.Enddate - leaveRequest.Startdate).TotalDays + 1);
+
+            leaveRequest.RequestStatus = newStatus;
+            _context.LeaveApplys.Update(leaveRequest);
+
+            var leaveDetails = await _context.EmployeeleaveDetails
+                .FirstOrDefaultAsync(ld => ld.EmployeeId == leaveRequest.EmployeeId
+                                        && ld.LeaveTypeMasterId == leaveRequest.LeaveTypeMasterId);
+
+            if (leaveDetails != null)
             {
-                var leaveDetails = await _context.EmployeeleaveDetails
-                    .FirstOrDefaultAsync(ld => ld.EmployeeId == entity.EmployeeId && ld.LeaveTypeMasterId == entity.LeaveTypeMasterId);
-
-                if (leaveDetails != null)
+                if (newStatus.Equals("approved", StringComparison.OrdinalIgnoreCase))
                 {
-                    decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
-
                     leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
-
                     leaveDetails.TotalApplied = (leaveDetails.TotalApplied ?? 0) - leaveDays;
-                    leaveDetails.ModifiedDate = DateTime.Now;
-
-                    _context.EmployeeleaveDetails.Update(leaveDetails);
                 }
-            }
-            await _context.SaveChangesAsync();
+                else if (newStatus.Equals("rejected", StringComparison.OrdinalIgnoreCase))
+                {
+                    leaveDetails.TotalApplied = (leaveDetails.TotalApplied ?? 0) - leaveDays;
+                    leaveDetails.TotalAvailable = (leaveDetails.TotalAvailable ?? 0) + leaveDays;
+                }
 
+                leaveDetails.ModifiedDate = DateTime.Now;
+                _context.EmployeeleaveDetails.Update(leaveDetails);
+            }
+
+            await _context.SaveChangesAsync();
             return true;
         }
-
 
         public async Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
         {
             await _context.EmployeeleaveDetails.AddAsync(leaveDetail);
             await _context.SaveChangesAsync();
         }
-
-
 
         public async Task<Guid?> GetLeaveTypeIdByNameAsync(string leaveTypeName)
         {
@@ -1978,9 +2011,7 @@ namespace SD.Nemo.DAL.Repositories
             var leaveDays = (decimal)((endDate - startDate).TotalDays + 1);
             if ((leaveDetail.TotalAvailable ?? 0) < leaveDays)
             {
-
                 throw new InvalidOperationException("Leave apply failed: Not enough leave balance.");
-
             }
             leaveDetail.TotalApplied = (leaveDetail.TotalApplied ?? 0) + leaveDays;
             leaveDetail.TotalAvailable = (leaveDetail.TotalAvailable ?? 0) - leaveDays;
