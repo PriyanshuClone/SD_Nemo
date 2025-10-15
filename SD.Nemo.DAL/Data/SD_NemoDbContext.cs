@@ -206,6 +206,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<EmployeeAttendanceDailyDetail> employeeAttendanceDailyDetails { get; set; }
 
         public DbSet<BranchProbationSetting> BranchProbationSettings { get; set; }
+        public DbSet<GroupTenantMapping> GroupTenantMappings { get; set; }
 
 
 
@@ -491,9 +492,20 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ShiftWeeklyoff>().ToTable("ShiftWeeklyoffs", __currentSchema);
             builder.Entity<EmployeeAttendanceDailyDetail>().ToTable("employeeAttendanceDailyDetails", __currentSchema);
             builder.Entity<BranchProbationSetting>().ToTable("BranchProbationSettings", __currentSchema);
+            builder.Entity<GroupTenantMapping>().ToTable("GroupTenantMappings", __currentSchema);
+            builder.Entity<GroupTenantMapping>(entity =>
+            {
+
+                // Set Email as  Foreign Key to Employee
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.GroupTenantMappings)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email);
 
 
-        
+            });
+
+
 
 
 
