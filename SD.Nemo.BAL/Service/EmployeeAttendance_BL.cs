@@ -147,13 +147,11 @@ namespace SD.Nemo.BAL.Service
                     LeaveApply leaveApply = new LeaveApply
                     {
                         EmployeeId = employeeAttendance.EmployeeId,
-                        //EmployeeAttendanceId = createdAttendance.EmployeeAttendanceId,
                         Startdate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), 1),
                         Enddate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), leaveDays),
                         RequestStatus = "Approved",
                         Description = $"{leaveType.LeaveTypeName} - {leaveDays} day(s)",
-                        LeaveTypeMasterId = leaveType.LeaveTypeMasterId,
-                        Source = "System Insert"
+                        LeaveTypeMasterId = leaveType.LeaveTypeMasterId
                     };
 
                     var createdLeave = await _EmployeeAttendance_DL.CreateLeaveApply(leaveApply);

@@ -244,5 +244,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeEsiDetail>> BulkInsertVPfdetails(List<EmployeeEsiDetail> vpfDetails);
         Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
+        Task<List<EmployeeNomineeType>> GetAllNomineeTypesAsync();
+        Task<List<EmployeeContactDetailsFamily>> GetAllContactDetailsAsync();
     }
 }

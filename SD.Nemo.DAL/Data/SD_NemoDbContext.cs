@@ -205,6 +205,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ShiftWeeklyoff> ShiftWeeklyoffs { get; set; }
         public DbSet<EmployeeAttendanceDailyDetail> employeeAttendanceDailyDetails { get; set; }
 
+        public DbSet<BranchProbationSetting> BranchProbationSettings { get; set; }
+        public DbSet<GroupTenantMapping> GroupTenantMappings { get; set; }
 
 
 
@@ -242,7 +244,14 @@ namespace SD.Nemo.DAL.Data
             // Add your customizations after calling base.OnModelCreating(builder
             // 
 
+
+
             base.OnModelCreating(builder);
+
+
+        
+
+
 
             builder.Entity<Designation>()
              .HasIndex(d => d.DesignationName)
@@ -482,6 +491,19 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<BranchWeeklyoff>().ToTable("BranchWeeklyoffs", __currentSchema);
             builder.Entity<ShiftWeeklyoff>().ToTable("ShiftWeeklyoffs", __currentSchema);
             builder.Entity<EmployeeAttendanceDailyDetail>().ToTable("employeeAttendanceDailyDetails", __currentSchema);
+            builder.Entity<BranchProbationSetting>().ToTable("BranchProbationSettings", __currentSchema);
+            builder.Entity<GroupTenantMapping>().ToTable("GroupTenantMappings", __currentSchema);
+            builder.Entity<GroupTenantMapping>(entity =>
+            {
+
+                // Set Email as  Foreign Key to Employee
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.GroupTenantMappings)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email);
+
+
+            });
 
 
 
@@ -495,8 +517,7 @@ namespace SD.Nemo.DAL.Data
 
 
 
-
-        builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
+            builder.Entity<PFAndESIReport>().HasNoKey().ToView("PFAndESIReport", __currentSchema);
             builder.Entity<EmployeeExtensionReport>().HasNoKey().ToView("EmployeeExtensionReport", __currentSchema);
             builder.Entity<EmployeeReport>().HasNoKey().ToView("EmployeeReport", __currentSchema);//this is for view
 

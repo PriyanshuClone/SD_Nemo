@@ -61,7 +61,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IInitialSetupService_BL, InitialSetupService_BL>();
             services.AddScoped<IJwtUtils, JwtUtils_old>();
             services.AddScoped<ITranslationService_BL, TranslationService_BL>();
-
+            services.AddScoped<IBranchProbationSetting_BL, BranchProbationSetting_BL>();
             return services;
         }
 
@@ -129,6 +129,8 @@ namespace SD.Nemo.WebAPI
 
             services.AddScoped<IInitialSetupRepository_DL, InitialSetupRepository_DL>();
             services.AddScoped<ITranslation_DL , Translation_DL>();
+
+            services.AddScoped<IBranchProbationSetting_DL, BranchProbationSetting_DL>();
             return services;
         }
     }

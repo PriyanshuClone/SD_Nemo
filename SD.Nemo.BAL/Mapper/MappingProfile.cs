@@ -821,7 +821,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<AttendencePolicy, AttendencePolicyDto>().ReverseMap();
 
-
+            CreateMap<BranchProbationSetting, BranchProbationSettingDto>().ReverseMap();
         }
     }
 }

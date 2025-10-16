@@ -186,7 +186,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyBulkDto> employeeFamilies);
 
-
-
+        Task<List<NomineeWithContactDto>> GetNomineesWithContactsAsync(Guid employeeId);
     }
 }

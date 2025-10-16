@@ -26,9 +26,11 @@ namespace SD.Nemo.BAL.Service
         private readonly IMapper _mapper;
         private readonly UserManager<Employee> _userManager;
         private readonly JwtOptions _jwtOptions;
+        private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly IOtpService_BL _otpService;
         private readonly IConfiguration _configuration;
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration, UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService)
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration, 
+            UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService, SD_NemoDbContext sD_NemoDbContext)
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
@@ -36,6 +38,7 @@ namespace SD.Nemo.BAL.Service
             _userManager = userManager;
             _jwtOptions = jwtOptions.Value;
             _otpService = otpService;
+            _SD_NemoDbContext = sD_NemoDbContext;
         }
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
         {
@@ -486,22 +489,45 @@ namespace SD.Nemo.BAL.Service
             return await _accountService_DL.AssignEmployeeRole(roleRequestDto.Email, roleRequestDto.Role);
         }
 
-
-
         public async Task<RegistrationResponseDto> EmployeeRegisterWithContactID(EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto)
         {
             var employee = _mapper.Map<Employee>(userForEmployeeRegistrationWithContactRequestDto);
             var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userForEmployeeRegistrationWithContactRequestDto);
-
-
-            var result = await _accountService_DL.EmployeerRegister(employee, userForEmployeeRegistrationWithContactRequestDto.Password);
             employeeContactDetail.Email = employee.Email;
-            var resulte = await _accountService_DL.CreateEmployeeContact(employeeContactDetail);
+
+            var result = await EmployeerRegister(employee, userForEmployeeRegistrationWithContactRequestDto.Password, employeeContactDetail);
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
-
-
         }
+
+        public async Task<IdentityResult> EmployeerRegister(Employee employee, string password, EmployeeContactDetail employeeContactDetail)
+        {
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var result = await _accountService_DL.CreateEmployeeAsync(employee, password);
+
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return result;
+                }
+
+                await _accountService_DL.CreateEmployeeContactAsync(employeeContactDetail);
+
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
 
         public async Task<List<RegistrationResponseDto>> BulkEmployeeRegisterWithContactID(List<EmployeeRegistrationWithContactRequestDto> usersForEmployeeRegistrationWithContactRequestDto)
         {

@@ -11,19 +11,12 @@ namespace SD.Nemo.BAL.DtoModels
     public class LeaveapplyResponseDto
     {
         public Guid LeaveApplyId { get; set; }
-
-      
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-
+        public string Description { get; set; }
         public int TotalDays { get; set; }
-        public string RequestStatus { get; set; }
-
-        public string LeaveTypeName { get; set; }
-        public Guid LeaveTypeId { get; set; }
-
-        public virtual LeaveTypeMaster LeaveTypeMaster { get; set; }
+        public Guid LeaveTypeMasterId { get; set; }
         public Guid EmployeeId { get; set; }
-        public virtual EmployeeBasicDetail EmployeeBasicDetails { get; set; }
+        public string? RequestStatus { get; set; }
     }
 }

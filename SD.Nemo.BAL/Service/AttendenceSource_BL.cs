@@ -1,27 +1,14 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
-using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
-using static SD.Nemo.DAL.Repositories.AttendenceSource_DL;
 
 namespace SD.Nemo.BAL.Service
 {
@@ -129,8 +116,6 @@ namespace SD.Nemo.BAL.Service
 
                 Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
 
-
-
                 if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
                     bool isOvertimeAllowed = await _attendence.IsOvertimeAllowedAsync(movementDto.EmployeeAttendanceSouceId);
@@ -148,9 +133,6 @@ namespace SD.Nemo.BAL.Service
                     {
                         Console.WriteLine("Overtime not allowed for this employee. Skipping overtime calculation.");
                     }
-
-
-
                 }
             }
             catch (Exception ex)
@@ -160,9 +142,6 @@ namespace SD.Nemo.BAL.Service
                 throw;
             }
         }
-
-
-
 
         public async Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId)
         {
@@ -475,29 +454,46 @@ namespace SD.Nemo.BAL.Service
 
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
-            if (requestDto.RequestType == "Leave")
-            {
-                requestDto.RegularizationTypeName = "";
-                requestDto.CheckType = "";
-                requestDto.RequestStatus = "Pending";
-            }
-            else if (requestDto.RequestType == "Attendance")
-            {
-                requestDto.TotalDays = 0;
-                requestDto.RequestStatus = "Pending";
-            }
-            else
-            {
-                throw new ArgumentException("Invalid RequestType. Must be 'Leave' or 'Attendance'.");
-            }
-
-
             var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
             await _attendence.AddRegularizationRequest(master);
         }
+        public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetAllRegularizationRequest()
+        {
+            var entities = await _attendence.GetAllRegularizationRequest();
+            return _mapper.Map<IEnumerable<AttendanceRegularizationRequestsDto>>(entities);
+        }
 
+        public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetRegularizationRequestByEmployeeId(Guid employeeId)
+        {
+            var entities = await _attendence.GetRegularizationRequestByEmployeeId(employeeId);
+            return _mapper.Map<IEnumerable<AttendanceRegularizationRequestsDto>>(entities);
+        }
 
+        public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetRegularizationRequestByManagerId(Guid managerId)
+        {
+            var entities = await _attendence.GetRegularizationRequestByManagerId(managerId);
+            return _mapper.Map<IEnumerable<AttendanceRegularizationRequestsDto>>(entities);
+        }
 
+        public async Task<bool> ApproveRegularizationRequestAsync(Guid requestId, string approvedBy)
+        {
+            using (var transaction = await _attendence.BeginTransactionAsync())
+            {
+                var request = await _attendence.GetRegularizationRequestByIdAsync(requestId);
+                if (request == null || request.RequestStatus == "Approved")
+                    return false;
+
+                request.RequestStatus = "Approved";
+                request.ApprovedBy = approvedBy;
+                request.ApprovedDate = DateTime.UtcNow;
+
+                await _attendence.UpdateRegularizationRequestAsync(request);
+                await _attendence.UpdateEmployeeAttendanceFromRegularizationAsync(request);
+
+                await transaction.CommitAsync();
+                return true;
+            }
+        }
         public async Task AddLeaveMasterAsync(Leavemasterdto dto)
         {
             var Master = _mapper.Map<LeaveTypeMaster>(dto);
@@ -535,43 +531,6 @@ namespace SD.Nemo.BAL.Service
             _mapper.Map(leavemasterdto, Master);
 
             await _attendence.UpdateLeaveMasterAsync(Master);
-        }
-
-        public async Task<List<ManagerApprovelDto>> GetManagerApprovel()
-        {
-            var attendanceRequests = await _attendence.GetManagerApprovel();
-
-            if (attendanceRequests == null || !attendanceRequests.Any())
-            {
-                throw new Exception("No Records found");
-            }
-
-            var managerApprovals = attendanceRequests.Select(a => new ManagerApprovelDto
-            {
-                RegularizationRequestId = a.RegularizationRequestId,
-                EmployeeId = a.EmployeeBasicDetails.EmployeeId,
-                EmployeeFirstName = a.EmployeeBasicDetails.EmployeeFirstName,
-                EmployeeMiddleName = a.EmployeeBasicDetails.EmployeeMiddleName,
-                EmployeeLastName = a.EmployeeBasicDetails.EmployeeLastName,
-                RegularizationTypeName = a.RegularizationTypeMasters.RegularizationTypeName,
-                DateOfRegularization = a.StartDate,
-                ReasonForRegularization = a.ReasonForRegularization,
-                RegularizationTypeId = a.RegularizationTypeId,
-                ApproverStatus = a.RegularizationTypeMasters.Status == 0 ? 1 : 0,
-                ManagerId = a.EmployeeBasicDetails.Manager?.EmployeeId,
-
-                Manager = a.EmployeeBasicDetails.Manager != null ? new EmployeeBasicDetail
-                {
-                    EmployeeId = a.EmployeeBasicDetails.Manager.EmployeeId,
-                    EmployeeFirstName = a.EmployeeBasicDetails.Manager.EmployeeFirstName,
-                    EmployeeMiddleName = a.EmployeeBasicDetails.Manager.EmployeeMiddleName,
-                    EmployeeLastName = a.EmployeeBasicDetails.Manager.EmployeeLastName,
-                    EmployeeCode = a.EmployeeBasicDetails.Manager.EmployeeCode
-                } : null,
-
-            }).ToList();
-
-            return managerApprovals;
         }
 
         //Employee Dashboard 
@@ -627,28 +586,29 @@ namespace SD.Nemo.BAL.Service
         {
             var leave = _mapper.Map<LeaveApply>(dto);
 
+            // Retrieve employee details
             var employee = await _attendence.GetEmployeeByIdAsync(leave.EmployeeId);
-
             if (employee == null)
             {
                 throw new Exception("Employee not found");
             }
 
+            // Check for rejected leaves overlapping
             var rejectedLeaves = await _attendence.GetRejectedLeavesByEmployeeIdAsync(leave.EmployeeId);
-
             foreach (var rejected in rejectedLeaves)
             {
                 if (!(leave.Enddate < rejected.Startdate || leave.Startdate > rejected.Enddate))
                 {
-                    throw new Exception("You cannot reapply for dates that were already rejected.");
+                    throw new Exception("You cannot reapply for dates that were already rejected or approved.");
                 }
             }
 
-            var probationEndDate = employee.DateOfJoining.Value.AddMonths(6);
-
+            // Probation check
+            var branchProbationSetting = new BranchProbationSetting();
+            var probationEndDate = employee.DateOfJoining.Value.AddMonths(branchProbationSetting.ProbationPeriodDays);
             if (DateTime.Today < probationEndDate)
             {
-                leave.RequestStatus = "Pending (Probation Period)";
+                leave.RequestStatus = "Rejected (Probation Period)";
             }
             else
             {
@@ -658,16 +618,33 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(leave.EmployeeId, leave.LeaveTypeMasterId.Value, leave.Startdate, leave.Enddate);
-
-            if (!updated)
+            // Use transaction to ensure atomic operation
+            using (var transaction = await _attendence.BeginTransactionAsync())
             {
-                throw new Exception("Leave counts could not be updated.");
+                try
+                {
+                    var updated = await _attendence.UpdateEmployeeLeaveCountsAsync(
+                        leave.EmployeeId,
+                        leave.LeaveTypeMasterId.Value,
+                        leave.Startdate,
+                        leave.Enddate);
+
+                    if (!updated)
+                    {
+                        throw new Exception("Leave counts could not be updated.");
+                    }
+
+                    await _attendence.AddLeaveApplyAsync(leave);
+
+                    await transaction.CommitAsync();
+                }
+                catch
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
             }
-
-            await _attendence.AddLeaveApply(leave);
         }
-
         public async Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId)
         {
             var allEmployees = await _attendence.GetAllEmployeesAsync();
@@ -759,9 +736,7 @@ namespace SD.Nemo.BAL.Service
                         StartDate = leave.Startdate,
                         EndDate = leave.Enddate,
                         TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
-                        RequestStatus = leave.RequestStatus,
-                        LeaveTypeId = leave.LeaveTypeMaster.LeaveTypeMasterId,
-                        LeaveTypeName = leave.LeaveTypeMaster.LeaveTypeName
+                        RequestStatus = leave.RequestStatus
                     });
                 }
             }
@@ -772,22 +747,13 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task AddLeaveDetail(EmployeeleavedetailDto dto)
+        public async Task AddLeaveDetailAsync(EmployeeleavedetailDto dto)
         {
-            var leave = new EmployeeleaveDetail
-            {
-                EmployeeId = dto.EmployeeId,
-                LeaveYearId = dto.LeaveYearId,
-                LeaveTypeMasterId = dto.LeaveTypeMasterId,
-                TotalEntitlement = dto.TotalEntitlement,
-                TotalEcumulated = dto.TotalAccumulated,
-                Availed = dto.Availed,
-                TotalAvailable = dto.TotalAvailable,
-                TotalApplied = dto.TotalApplied,
-            };
-
-            await _attendence.Addleavedetails(leave);
+            
+            var leave = _mapper.Map<EmployeeleaveDetail>(dto);
+            await _attendence.AddLeaveDetailsAsync(leave);
         }
+
 
 
         public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails()
@@ -830,15 +796,50 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
         }
 
-
-
-
-        public async Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status)
+        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID)
         {
-            return await _attendence.UpdateColumnLeaveRequest(id, status);
+            var data = await _attendence.GetAllLeavedetailsbyEmployeeLeaveDetailId(EmployeeleaveDetailID);
+
+            return data.Select(x => new EmployeeleavedetailResponseDto
+            {
+                EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                EmployeeId = x.EmployeeId,
+                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                LeaveYearId = x.LeaveYearId,
+                LeaveTypeMasterId = x.LeaveTypeMasterId,
+                LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
+                TotalEntitlement = x.TotalEntitlement,
+                TotalAccumulated = x.TotalEcumulated,
+                Availed = x.Availed,
+                TotalAvailable = x.TotalAvailable,
+                TotalApplied = x.TotalApplied,
+            }).ToList();
+        }
+
+        public async Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto)
+        {
+            var existingLeave = await _attendence.GetLeaveDetailByIdAsync(dto.EmployeeleaveDetailID);
+            if (existingLeave == null)
+                return false;
+
+            existingLeave.EmployeeId = dto.EmployeeId;
+            existingLeave.LeaveYearId = dto.LeaveYearId;
+            existingLeave.LeaveTypeMasterId = dto.LeaveTypeMasterId;
+            existingLeave.TotalEntitlement = dto.TotalEntitlement;
+            existingLeave.TotalEcumulated = dto.TotalAccumulated;
+            existingLeave.Availed = dto.Availed;
+            existingLeave.TotalAvailable = dto.TotalAvailable;
+            existingLeave.TotalApplied = dto.TotalApplied;
+
+            await _attendence.UpdateLeaveDetailsAsync(existingLeave);
+            return true;
         }
 
 
+        public async Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string? status)
+        {
+            return await _attendence.UpdateLeaveRequestStatusAsync(id, status);
+        }
 
 
         public async Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId)
@@ -1781,7 +1782,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeName = l.LeaveTypeName,
                 BranchId = l.CompanyBranchId ?? Guid.Empty,
                 Description = l.Description,
-                PaidLeave = (int)l.PaidLeave,
+               // PaidLeave = (int)l.PaidLeave,
                 Carryforward = l.Carryforward,
                 Encashable = l.Encashable,
                 Status = l.Status
@@ -1811,7 +1812,7 @@ namespace SD.Nemo.BAL.Service
                     LeaveTypeName = l.LeaveTypeName,
                     BranchId = l.CompanyBranchId ?? Guid.Empty,
                     Description = l.Description,
-                    PaidLeave = (int)l.PaidLeave,
+                   // PaidLeave = (int)l.PaidLeave,
                     Carryforward = l.Carryforward,
                     Encashable = l.Encashable,
                     Status = l.Status,

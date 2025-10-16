@@ -55,18 +55,16 @@ namespace SD.Nemo.BAL.IService
 
         /////AddRegularizationRequest
         Task AddRegularizationRequest(AttendanceRegularizationRequestsDto Requestdto);
-
-        //Task<List<AttendanceSetupDto>> GetAllAttendanceSetupsAsync();
+        Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetAllRegularizationRequest();
+        Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetRegularizationRequestByEmployeeId(Guid employeeId);
+        Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetRegularizationRequestByManagerId(Guid managerId);
+        Task<bool> ApproveRegularizationRequestAsync(Guid requestId, string approvedBy);
 
         //leave type master
         Task AddLeaveMasterAsync(Leavemasterdto dto);
         Task<IEnumerable<Leavemasterdto>> GetAllLeaveMasterAsync();
         Task<Leavemasterdto> GetAllLeaveMasterbyid(Guid id);
         Task UpdateLeaveMasterAsync(Guid id, Leavemasterdto leavemasterdto);
-
-        //managerApprovelScreen
-
-        Task<List<ManagerApprovelDto>> GetManagerApprovel();
 
         // Employee Dashboard
         Task<List<ManagerApprovelDto>> GetAllEmployeedashboard();
@@ -81,11 +79,12 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc();
 
-        Task AddLeaveDetail(EmployeeleavedetailDto dto);
+        Task AddLeaveDetailAsync(EmployeeleavedetailDto dto);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails();
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
-
-        Task<bool> UpdateLoanRequestStatusAsync(Guid id, string? status);
+        Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID);
+        Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto);
+        Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string? status);
 
         Task<List<LeaveapplyResponseDto>> GetleaveRequestsByManagerIdAsync(Guid managerId);
 

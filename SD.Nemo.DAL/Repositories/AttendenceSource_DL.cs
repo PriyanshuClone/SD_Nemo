@@ -1,6 +1,7 @@
 ﻿using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Newtonsoft.Json.Linq;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
@@ -727,8 +728,13 @@ namespace SD.Nemo.DAL.Repositories
             if (policy == null)
                 throw new Exception("Attendance policy not configured!");
 
-            long startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
-            long endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+            var fromDate = date.Date; // 00:00 today
+            var toDate = fromDate.AddDays(1).AddSeconds(-1); // 23:59:59 today
+
+            //long startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+            //long endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+            var startOfDay = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(toDate).ToUnixTimeSeconds();
 
             // Get employees allocated to the shift
             var shiftAllocations = await _context.ShiftAllocations
@@ -745,22 +751,47 @@ namespace SD.Nemo.DAL.Repositories
             var employeeIds = shiftAllocations.Select(sa => sa.EmployeeId.Value).ToList();
 
             // Fetch movement, leave, holiday, and weekly off data
-            var movements = await _context.EmployeeMovements
-                .Where(m => employeeIds.Contains(m.EmployeeAttendanceSource.EmployeeId) &&
-                            m.MovementTimeUnix >= startOfDay &&
-                            m.MovementTimeUnix <= endOfDay)
-                .ToListAsync();
+            //var movements = await _context.EmployeeMovements
+            //        .Include(m => m.EmployeeAttendanceSource)
+            //    .Where(m => employeeIds.Contains(m.EmployeeAttendanceSource.EmployeeId) &&
+            //                m.MovementTimeUnix == startOfDay &&
+            //                m.MovementTimeUnix <= endOfDay)
+            //    .ToListAsync();
 
-            var leaves = await _context.LeaveApplys
-                .Include(l => l.LeaveTypeMaster)
-                .Where(l => employeeIds.Contains(l.EmployeeId) &&
-                            l.RequestStatus == "Approved" &&
-                            l.Startdate.Date <= date.Date &&
-                            l.Enddate.Date >= date.Date)
-                .ToListAsync();
+            var movements = await (
+                     from m in _context.EmployeeMovements
+                        join e in _context.EmployeeAttendanceSources on m.EmployeeAttendanceSouceId equals e.EmployeeAttendanceSouceId
+                        where employeeIds.Contains(e.EmployeeId)
+          && m.MovementTimeUnix >= startOfDay
+          && m.MovementTimeUnix <= endOfDay
+                select m
+             ).ToListAsync();
+
+         
+
+            List<LeaveApply> leaves = new();
+
+            try
+            {
+                leaves = await _context.LeaveApplys
+                    .Include(l => l.LeaveTypeMaster)
+                    .Where(l => employeeIds.Contains(l.EmployeeId) &&
+                                l.RequestStatus == "Approved" &&
+                                l.Startdate.Date <= date.Date &&
+                                l.Enddate.Date >= date.Date)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                // Log the error but don't stop execution
+                Console.WriteLine($"Leave query failed: {ex.Message}");
+                leaves = new List<LeaveApply>(); // continue with empty list
+            }
+
+           
 
             var holidays = await _context.HolidayMasters
-                .Where(h => h.DateTimeValue.Date == date.Date)
+                .Where(h => h.Date == startOfDay)
                 .ToListAsync();
 
             var weeklyOffDays = await _context.ShiftWeeklyoffs
@@ -778,20 +809,19 @@ namespace SD.Nemo.DAL.Repositories
                 var empMovements = movements.Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId).ToList();
 
                 var firstIn = empMovements
-                    .Where(m => m.MovementType == "In" || m.MovementType == "Check-In")
+                    .Where(m => m.MovementType == "In" || m.MovementType == "IN")
                     .OrderBy(m => m.MovementTimeUnix)
                     .FirstOrDefault();
 
                 var lastOut = empMovements
-                    .Where(m => m.MovementType == "Out" || m.MovementType == "Check-Out")
+                    .Where(m => m.MovementType == "Out" || m.MovementType == "OUT")
                     .OrderByDescending(m => m.MovementTimeUnix)
                     .FirstOrDefault();
 
                 long inUnix = firstIn?.MovementTimeUnix ?? 0;
                 long outUnix = lastOut?.MovementTimeUnix ?? 0;
 
-                DateTime? inTime = firstIn != null ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
-                DateTime? outTime = lastOut != null ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
+              
 
                 // Check existing record
                 var existingRecord = await _context.employeeAttendanceDailyDetails
@@ -811,7 +841,7 @@ namespace SD.Nemo.DAL.Repositories
                 // Determine day type (Holiday, Weekend, or Weekday)
                 var dayOfWeek = date.DayOfWeek.ToString();
 
-                if (holidays.Any(h => h.DateTimeValue.Date == date.Date))
+                if (holidays.Any(h => h.Date == startOfDay))
                 {
                     record.DayType = "Holiday";
                     record.DayStatus = "Holiday";
@@ -825,7 +855,8 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     record.DayType = "Weekday";
                 }
-
+                DateTime? inTime = firstIn != null ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
+                DateTime? outTime = lastOut != null ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
                 // Leave Check
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
                 if (leave != null)
@@ -846,6 +877,11 @@ namespace SD.Nemo.DAL.Repositories
                             if (policy.LateInToHalfDay > 0 && record.LateIn >= policy.LateInToHalfDay)
                                 record.HalfDays = 1;
                         }
+                        else
+                        {
+                            record.LateIn = 0;
+                        }
+
                     }
 
                     // EarlyOut check
@@ -855,6 +891,10 @@ namespace SD.Nemo.DAL.Repositories
                         if (outTime.Value < shiftEnd.Subtract(shift.EndTimeGracePeriod))
                         {
                             record.EarlyOut = 1;
+                        }
+                        else
+                        {
+                            record.EarlyOut = 0;
                         }
                     }
 
@@ -1166,9 +1206,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<RegularizationTypeMaster>> GetRegularizationTypeMaster()
         {
-            var master = await _context.RegularizationTypeMasters
-                                       //.Include(em => em.EmployeeBasicDetails)                                     
-                                       .ToListAsync();
+            var master = await _context.RegularizationTypeMasters.ToListAsync();
             return master;
         }
 
@@ -1180,15 +1218,76 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task AddRegularizationRequest(AttendanceRegularizationRequest Request)
         {
-            if (string.IsNullOrEmpty(Request.RequestStatus))
-            {
-                Request.RequestStatus = "Pending";
-
-            }
             await _context.AttendanceRegularizationRequests.AddAsync(Request);
             await _context.SaveChangesAsync();
         }
+        public async Task<IEnumerable<AttendanceRegularizationRequest>> GetAllRegularizationRequest()
+        {
+            return await _context.AttendanceRegularizationRequests
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.RegularizationTypeMasters)
+                .ToListAsync();
+        }
 
+        public async Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByEmployeeId(Guid employeeId)
+        {
+            return await _context.AttendanceRegularizationRequests
+                .Where(x => x.EmployeeId == employeeId)
+                .Include(x => x.EmployeeBasicDetails)
+                .Include(x => x.RegularizationTypeMasters)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<AttendanceRegularizationRequest>> GetRegularizationRequestByManagerId(Guid managerId)
+        {
+            return await _context.AttendanceRegularizationRequests
+                .Include(x => x.EmployeeBasicDetails)
+                .Where(x => x.EmployeeBasicDetails.ManagerId == managerId)
+                .Include(x => x.RegularizationTypeMasters)
+                .ToListAsync();
+        }
+
+        public async Task<AttendanceRegularizationRequest> GetRegularizationRequestByIdAsync(Guid requestId)
+        {
+            return await _context.AttendanceRegularizationRequests
+                .FirstOrDefaultAsync(r => r.RegularizationRequestId == requestId);
+        }
+
+        public async Task UpdateRegularizationRequestAsync(AttendanceRegularizationRequest request)
+        {
+            _context.AttendanceRegularizationRequests.Update(request);
+            await _context.SaveChangesAsync();
+        }
+        public async Task UpdateEmployeeAttendanceFromRegularizationAsync(AttendanceRegularizationRequest request)
+        {
+            var attendanceRecords = await _context.employeeAttendanceDailyDetails
+                .Where(a => a.EmployeeId == request.EmployeeId &&
+                            a.AttendanceDate >= request.StartDate &&
+                            a.AttendanceDate <= request.EndDate)
+                .ToListAsync();
+
+            foreach (var record in attendanceRecords)
+            {
+                if (request.CheckType.Equals("In", StringComparison.OrdinalIgnoreCase))
+                {
+                    record.InTime = new DateTimeOffset(request.Time).ToUnixTimeSeconds();
+                }
+                else if (request.CheckType.Equals("Out", StringComparison.OrdinalIgnoreCase))
+                {
+                    record.OutTime = new DateTimeOffset(request.Time).ToUnixTimeSeconds();
+                }
+
+                // Optional: update total working hours if both In and Out are valid
+                if (record.InTime > 0 && record.OutTime > record.InTime)
+                {
+                    var totalSeconds = record.OutTime - record.InTime;
+                    record.TotalHours = Math.Round(totalSeconds / 3600m, 2);
+                }
+
+                _context.employeeAttendanceDailyDetails.Update(record);
+            }
+            await _context.SaveChangesAsync();
+        }
         //Leave Master--------
         public async Task AddLeaveMasterAsync(LeaveTypeMaster leave)
         {
@@ -1232,19 +1331,6 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _context.CompanyBranches.ToListAsync();
         }
-
-        //manager Approvel Screen
-        public async Task<List<AttendanceRegularizationRequest>> GetManagerApprovel()
-        {
-            var approve = await _context.AttendanceRegularizationRequests
-                .Include(a => a.EmployeeBasicDetails)
-                 .ThenInclude(e => e.Manager)
-                 .ThenInclude(ctc => ctc.LeaveTypeMasters)
-                .Include(a => a.RegularizationTypeMasters)
-                .ToListAsync();
-            return approve;
-        }
-
 
         //Employee  Dashboard/
         public async Task<List<AttendanceRegularizationRequest>> GetAlllEmployeeDashboard()
@@ -1309,19 +1395,20 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
-
-
-        public async Task AddLeaveApply(LeaveApply apply)
+        public async Task AddLeaveApplyAsync(LeaveApply apply)
         {
             await _context.LeaveApplys.AddAsync(apply);
             await _context.SaveChangesAsync();
         }
 
-
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            return await _context.Database.BeginTransactionAsync();
+        }
         public async Task<List<LeaveApply>> GetRejectedLeavesByEmployeeIdAsync(Guid employeeId)
         {
             return await _context.LeaveApplys
-                .Where(x => x.EmployeeId == employeeId && x.RequestStatus == "Rejected")
+                .Where(x => x.EmployeeId == employeeId && (x.RequestStatus == "Rejected" || x.RequestStatus == "Approved"))
                 .ToListAsync();
         }
 
@@ -1342,6 +1429,18 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+        public async Task<EmployeeleaveDetail> AddLeaveDetailsAsync(EmployeeleaveDetail entity)
+        {
+            _context.EmployeeleaveDetails.Add(entity);
+            await _context.SaveChangesAsync();
+
+            // Optionally, use .Include for related data if needed
+            await _context.Entry(entity).Reference(e => e.EmployeeBasicDetail).LoadAsync();
+            await _context.Entry(entity).Reference(e => e.LeaveTypeMaster).LoadAsync();
+
+            return entity;
+        }
+
 
         public async Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId)
         {
@@ -1355,48 +1454,47 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<bool> UpdateColumnLeaveRequest(Guid id, string? newValue)
+        public async Task<bool> UpdateLeaveRequestStatusAsync(Guid id, string newStatus)
         {
-            var entity = await _context.LeaveApplys
-                .FirstOrDefaultAsync(e => e.LeaveApplyId == id);
-
-            if (entity == null)
-            {
+            var leaveRequest = await _context.LeaveApplys.FirstOrDefaultAsync(e => e.LeaveApplyId == id);
+            if (leaveRequest == null)
                 return false;
-            }
 
-            entity.RequestStatus = newValue;
-            _context.LeaveApplys.Update(entity);
-            if (newValue?.ToLower() == "approved")
+            decimal leaveDays = (decimal)((leaveRequest.Enddate - leaveRequest.Startdate).TotalDays + 1);
+
+            leaveRequest.RequestStatus = newStatus;
+            _context.LeaveApplys.Update(leaveRequest);
+
+            var leaveDetails = await _context.EmployeeleaveDetails
+                .FirstOrDefaultAsync(ld => ld.EmployeeId == leaveRequest.EmployeeId
+                                        && ld.LeaveTypeMasterId == leaveRequest.LeaveTypeMasterId);
+
+            if (leaveDetails != null)
             {
-                var leaveDetails = await _context.EmployeeleaveDetails
-                    .FirstOrDefaultAsync(ld => ld.EmployeeId == entity.EmployeeId && ld.LeaveTypeMasterId == entity.LeaveTypeMasterId);
-
-                if (leaveDetails != null)
+                if (newStatus.Equals("approved", StringComparison.OrdinalIgnoreCase))
                 {
-                    decimal leaveDays = (decimal)((entity.Enddate - entity.Startdate).TotalDays + 1);
-
                     leaveDetails.Availed = (leaveDetails.Availed ?? 0) + leaveDays;
-
                     leaveDetails.TotalApplied = (leaveDetails.TotalApplied ?? 0) - leaveDays;
-                    leaveDetails.ModifiedDate = DateTime.Now;
-
-                    _context.EmployeeleaveDetails.Update(leaveDetails);
                 }
-            }
-            await _context.SaveChangesAsync();
+                else if (newStatus.Equals("rejected", StringComparison.OrdinalIgnoreCase))
+                {
+                    leaveDetails.TotalApplied = (leaveDetails.TotalApplied ?? 0) - leaveDays;
+                    leaveDetails.TotalAvailable = (leaveDetails.TotalAvailable ?? 0) + leaveDays;
+                }
 
+                leaveDetails.ModifiedDate = DateTime.Now;
+                _context.EmployeeleaveDetails.Update(leaveDetails);
+            }
+
+            await _context.SaveChangesAsync();
             return true;
         }
-
 
         public async Task AddEmployeeLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
         {
             await _context.EmployeeleaveDetails.AddAsync(leaveDetail);
             await _context.SaveChangesAsync();
         }
-
-
 
         public async Task<Guid?> GetLeaveTypeIdByNameAsync(string leaveTypeName)
         {
@@ -1465,6 +1563,29 @@ namespace SD.Nemo.DAL.Repositories
              .Where(x => x.EmployeeId == Employeeid)
                .ToListAsync();
             return data;
+        }
+
+        public async Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid employeeleaveDetailID)
+        {
+            var data = await _context.EmployeeleaveDetails
+                .Include(x => x.EmployeeBasicDetail)
+                .Include(x => x.LeaveYear)
+                .Include(x => x.LeaveTypeMaster)
+                .Where(x => x.EmployeeleaveDetailID == employeeleaveDetailID)
+                .ToListAsync();
+
+            return data;
+        }
+
+        public async Task<EmployeeleaveDetail> GetLeaveDetailByIdAsync(Guid id)
+        {
+            return await _context.EmployeeleaveDetails.FindAsync(id);
+        }
+
+        public async Task UpdateLeaveDetailsAsync(EmployeeleaveDetail leaveDetail)
+        {
+            _context.EmployeeleaveDetails.Update(leaveDetail);
+            await _context.SaveChangesAsync();
         }
 
 
@@ -1890,9 +2011,7 @@ namespace SD.Nemo.DAL.Repositories
             var leaveDays = (decimal)((endDate - startDate).TotalDays + 1);
             if ((leaveDetail.TotalAvailable ?? 0) < leaveDays)
             {
-
                 throw new InvalidOperationException("Leave apply failed: Not enough leave balance.");
-
             }
             leaveDetail.TotalApplied = (leaveDetail.TotalApplied ?? 0) + leaveDays;
             leaveDetail.TotalAvailable = (leaveDetail.TotalAvailable ?? 0) - leaveDays;
