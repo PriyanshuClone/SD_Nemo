@@ -279,26 +279,29 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //GetEmployeeRegisterMovements
-        
         [HttpGet("GetEmployeeRegisterMovements")]
         public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(DateTime startDate, DateTime endDate)
         {
-
-            List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister(startDate, endDate);
-            if (movements == null || movements.Count == 0)
+            try
             {
-                throw new KeyNotFoundException("No  records found.");
+                var movements = await _attendenceSource_BL.EmployeeMovementRegisterAsync(startDate, endDate);
+                if (movements == null || movements.Count == 0)
+                {
+                    return NotFound("No records found.");
+                }
+                return Ok(movements);
             }
-            return Ok(movements);
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
 
 
 
-
         //EmployeeDaily Summary
-        
+
         [HttpGet("GetEmployeeMovementSummary")]
         public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
@@ -731,9 +734,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        
+
         [HttpPost("SaveEmployeeMonthlyAttendance")]
-        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid BranchOTSettingID)
+        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid? BranchOTSettingID = null)
         {
             try
             {
@@ -749,7 +752,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        
+
         [HttpPost("SaveAllEmployeesMonthlyAttendanceParallelAsync")]
         public async Task<IActionResult> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
         {

@@ -23,7 +23,7 @@ namespace SD.Nemo.BAL.IService
 
 
         //EmployeeMovement Register
-        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate);
+        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(DateTime startDate, DateTime endDate);
         Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy);
         Task<List<AttendencePolicyDto>> GetPoliciesAsync();
         Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date);
@@ -94,7 +94,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year);
 
-        Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year, Guid BranchOTSettingID);
+        Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year, Guid? BranchOTSettingID);
 
         Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year);
 

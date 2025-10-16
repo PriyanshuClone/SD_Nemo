@@ -164,44 +164,51 @@ namespace SD.Nemo.BAL.Service
 
 
         ////Employee movement Register----------------------------------
-        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegister(DateTime startDate, DateTime endDate)
+        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(DateTime startDate, DateTime endDate)
         {
-            try
-            {
-                var movements = await _attendence.EmployeeMovemenetRegister(startDate, endDate);
+            var movementData = await _attendence.EmployeeMovementsByDateRangeAsync(startDate, endDate);
+            var dailyDetails = await _attendence.EmployeeAttendanceDailyDetailsByDateRangeAsync(startDate, endDate);
 
-                if (movements == null || !movements.Any())
+            var dailyDetailsAsMovements = dailyDetails.Select(d => new EmployeeMovement
+            {
+                MovementID = Guid.NewGuid(),
+                EmployeeAttendanceSouceId = Guid.Empty, // dummy ID
+                MovementTimeUnix = new DateTimeOffset(d.AttendanceDate).ToUnixTimeSeconds(),
+                MovementType = d.DayStatus,
+                EmployeeAttendanceSource = new EmployeeAttendanceSource
                 {
-                    throw new Exception("No records found");
+                    EmployeeId = d.EmployeeId,
+                    EmployeeBasicDetail = d.EmployeeBasicDetails,
+                    SourceID = d.ShiftID,
+                    AttendenceSource = new AttendenceSource { Type = d.DayType ?? "Not Provided" }
                 }
+            }).ToList();
 
-                var groupedMovements = movements
-                    .GroupBy(m => m.EmployeeAttendanceSource.EmployeeId)
-                    .Select(g => new EmployeeMovemenetRegisterDto
+            var combined = movementData.Concat(dailyDetailsAsMovements).ToList();
+
+            var groupedMovements = combined
+                .GroupBy(m => m.EmployeeAttendanceSource.EmployeeId)
+                .Select(g => new EmployeeMovemenetRegisterDto
+                {
+                    EmployeeId = g.Key,
+                    EmployeeCode = g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
+                    EmployeeName = $"{g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} {g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
+                    Movements = g.Select(m => new MovementDto
                     {
-                        EmployeeId = g.Key,
-                        EmployeeCode = g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
-                        EmployeeName = $"{g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} " +
-                        $"{g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
+                        MovementID = m.MovementID,
+                        SourceID = m.EmployeeAttendanceSource.SourceID,
+                        Time = m.MovementTime,
+                        Type = m.MovementType,
+                        Source = m.EmployeeAttendanceSource.AttendenceSource?.Type ?? "Not Provided"
+                    }).OrderBy(mv => mv.Time).ToList()
+                })
+                .OrderBy(e => e.EmployeeName)
+                .ToList();
 
-                        Movements = g.Select(m => new MovementDto
-                        {
-                            MovementID = m.MovementID,
-                            SourceID = m.EmployeeAttendanceSource.SourceID,
-                            Time = m.MovementTime,
-                            Type = m.MovementType,
-                            Source = m.EmployeeAttendanceSource.AttendenceSource?.Type ?? "Not Provided"
-                        }).ToList(),
+            if (!groupedMovements.Any())
+                throw new Exception("No records found.");
 
-                    }).ToList();
-
-                return groupedMovements;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error occurred: {ex.Message}");
-                throw;
-            }
+            return groupedMovements;
         }
 
         public async Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy)
@@ -874,7 +881,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year, Guid BranchOTSettingID)
+        public async Task<string> SaveEmployeeAttendanceAsync(Guid employeeId, string month, string year, Guid? BranchOTSettingID = null)
         {
             return await _attendence.SaveEmployeeMonthlyAttendanceAsync(employeeId, month, year, BranchOTSettingID);
         }
