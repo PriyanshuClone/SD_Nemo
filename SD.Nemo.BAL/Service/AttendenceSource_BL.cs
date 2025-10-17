@@ -238,6 +238,10 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date)
+        {
+            return await _attendence.EvaluateAttendance(shiftIds, date);
+        }
 
         public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
         {
