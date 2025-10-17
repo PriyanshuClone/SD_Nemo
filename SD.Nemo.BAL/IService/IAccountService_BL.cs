@@ -33,6 +33,21 @@ namespace SD.Nemo.BAL.IService
         Task<bool> ForgotPasswordAsync(string email);
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
 
+        //Group Tenant .........................x...................................x..........................................x........................................x..............................x
+        Task<RegistrationResponseDto> CreateGroupTenant(GroupTenantMappingDto UserForShiftDto);
+
+        List<GroupTenantMappingDto> GroupTenantList();
+
+        Task<GroupTenantMappingDto> GroupTenantById(Guid GroupTenantMappingId);
+
+
+        Task<RegistrationResponseDto> GroupTenantUpdate(GroupTenantMappingDto UserForShiftDto);
+
+        Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId);
+        Task<RegistrationResponseDto> RegistrationUnderGroupTenant(RegistrationGroupTenantDto userForRegistration);
+
+        Task<bool> UpdateTenantSchemaAsync(string EmailId, string tenantSchema);
+        Task<bool> RemoveTenantSchemaAsync(string EmailId);
 
     }
 }

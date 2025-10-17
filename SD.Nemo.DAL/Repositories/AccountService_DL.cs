@@ -113,10 +113,10 @@ namespace SD.Nemo.DAL.Repositories
             INSERT INTO {tableName} 
                 (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
                  PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema,GroupTenant)
             VALUES 
                 (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17,@18)";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
                     tblEmployee.Id,
@@ -136,7 +136,9 @@ namespace SD.Nemo.DAL.Repositories
                     tblEmployee.LockoutEnd,
                     tblEmployee.LockoutEnabled,
                     tblEmployee.AccessFailedCount,
-                    tblEmployee.TenantSchema
+                    tblEmployee.TenantSchema,
+                    tblEmployee.GroupTenant
+
                 );
 
                 await transaction.CommitAsync();
@@ -1600,12 +1602,78 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
-
-
-
-   
+        //Group Tenant ...........................x..............................x...............................x..............................x.......................................x
+        public async Task<GroupTenantMapping> CreateGroupTenant(GroupTenantMapping groupTenantMapping)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(groupTenantMapping);
+            _SD_NemoDbContext.SaveChanges();
+            return groupTenantMapping;
+        }
 
        
+
+        public List<GroupTenantMapping> GroupTenantList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.GroupTenantMappings.ToList();
+        }
+
+        public async Task<GroupTenantMapping> GroupTenantById(Guid GroupTenantMappingId)
+        {
+
+            var shiftMaster = await _SD_NemoDbContext.GroupTenantMappings.FindAsync(GroupTenantMappingId);
+
+            return shiftMaster;
+
+        }
+
+
+
+
+
+        public async Task<GroupTenantMapping> GroupTenantUpdate(GroupTenantMapping GroupTenantMapping)
+        {
+            _SD_NemoDbContext.Entry(GroupTenantMapping).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return GroupTenantMapping;
+        }
+
+        public async Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId)
+        {
+            var shift = await _SD_NemoDbContext.GroupTenantMappings.FirstOrDefaultAsync(x => x.GroupTenantMappingId == GroupTenantMappingId);
+            var result = _SD_NemoDbContext.GroupTenantMappings.Remove(shift);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
+        public async Task<bool> UpdateTenantSchemaAsync(string emailID, string tenantSchema)
+        {
+            var employee = await _SD_NemoDbContext.Employees.FindAsync(emailID);
+            if (employee == null)
+                return false;
+
+            employee.GroupTenant = tenantSchema;
+            _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> RemoveTenantSchemaAsync(string emailID)
+        {
+            var employee = await _SD_NemoDbContext.Employees.FindAsync(emailID);
+            if (employee == null)
+                return false;
+
+            employee.GroupTenant = null;
+            _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
+
 
 
     }
