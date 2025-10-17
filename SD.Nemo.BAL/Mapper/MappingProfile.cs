@@ -22,6 +22,9 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeRegistrationWithContactRequestDto, EmployeeContactDetail>();
 
+            CreateMap<RegistrationGroupTenantDto, Employee>()
+                .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
+
             CreateMap<MenuMaster, EmployeeRoleLoginDto>();
             //  .ForMember(dest => dest.MenuParent, opt => opt.MapFrom(src => src.MenuParent));
 
@@ -41,6 +44,9 @@ namespace SD.Nemo.BAL.Mapper
            .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.LastName))
            .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber));
 
+
+            CreateMap<GroupTenantMapping, GroupTenantMappingDto>();
+            CreateMap<GroupTenantMappingDto, GroupTenantMapping>();
             //RoleModule Mapping......................x.............................x.......................x.......................................x
 
             CreateMap<RolesRequestDto, IdentityRole>();

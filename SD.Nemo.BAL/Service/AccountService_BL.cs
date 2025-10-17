@@ -29,7 +29,7 @@ namespace SD.Nemo.BAL.Service
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly IOtpService_BL _otpService;
         private readonly IConfiguration _configuration;
-        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration, 
+        public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration,
             UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService, SD_NemoDbContext sD_NemoDbContext)
         {
             _accountService_DL = accountService_DL;
@@ -228,8 +228,8 @@ namespace SD.Nemo.BAL.Service
                 return new LoginResponseDto { Errors = "Invalid Username or Password" };
             }
 
-           // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
-           // var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
+            // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
+            // var employeeBasicData = await _accountService_DL.getEmployeeBasicData(employee.Email);
 
             //string? TenantSchema = null;
 
@@ -300,7 +300,7 @@ namespace SD.Nemo.BAL.Service
             return new LoginResponseDto
             {
                 Employee = employeeDto,
-               // employeeRoleLoginDtos = employeeRoleLoginDtoList,
+                // employeeRoleLoginDtos = employeeRoleLoginDtoList,
                 Token = token
             };
         }
@@ -426,7 +426,7 @@ namespace SD.Nemo.BAL.Service
             return await _userManager.ResetPasswordAsync(user, token, newPassword);
         }
 
-     
+
 
 
 
@@ -565,19 +565,19 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<Employee> GetOrAddUserAsync(string FirstName,  string LastName , string email)
+        public async Task<Employee> GetOrAddUserAsync(string FirstName, string LastName, string email)
         {
-           
-        var existingUser = await _accountService_DL.GetUserByEmailAsync(email);
+
+            var existingUser = await _accountService_DL.GetUserByEmailAsync(email);
 
             if (existingUser != null)
             {
 
-                existingUser.FirstName = FirstName ?? existingUser.FirstName; 
-                existingUser.LastName = LastName ?? existingUser.LastName; 
-    
+                existingUser.FirstName = FirstName ?? existingUser.FirstName;
+                existingUser.LastName = LastName ?? existingUser.LastName;
+
                 await _accountService_DL.UpdateUserAsync(existingUser);
-                return existingUser; 
+                return existingUser;
 
             }
             var newUser = new Employee
@@ -586,7 +586,7 @@ namespace SD.Nemo.BAL.Service
                 LastName = LastName,
                 Email = email,
                 //ProfilePicture = profilePicture,
-                
+
             };
 
             await _accountService_DL.AddUserAsync(newUser);
@@ -767,14 +767,14 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async  Task<List<OnBoardstatus>> Getbustatus(string status)
+        public async Task<List<OnBoardstatus>> Getbustatus(string status)
         {
             var result = await _accountService_DL.Getbustatus(status);
-            return result;  
+            return result;
         }
 
 
-      public async  Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status)
+        public async Task<List<OnBoardStatusDto>> GetBusStatuswithName(string status)
         {
             var result = await _accountService_DL.GetBusStatuswithName(status);
             return result;
@@ -782,7 +782,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-       public async Task<List<OnBoardStatusDto>> GetBusStatusemail(string status)
+        public async Task<List<OnBoardStatusDto>> GetBusStatusemail(string status)
         {
             var result = await _accountService_DL.GetBusStatusemail(status);
             return result;
@@ -814,6 +814,108 @@ namespace SD.Nemo.BAL.Service
             var result = await _accountService_DL.ResetPasswordAsync(email, token, newPassword);
 
             return result;
+        }
+
+        //Group Tenant .........................x...................................x..........................................x........................................x..............................x
+        public async Task<RegistrationResponseDto> CreateGroupTenant(GroupTenantMappingDto obj_GroupTenantMappingDto)
+        {
+            var obj_GroupTenantMapping = _mapper.Map<GroupTenantMapping>(obj_GroupTenantMappingDto);
+            var result = await _accountService_DL.CreateGroupTenant(obj_GroupTenantMapping);
+
+            RegistrationResponseDto RegistrationResponseDto = new RegistrationResponseDto();
+
+            if (result != null)
+            {
+                RegistrationResponseDto.IsSuccessfulRegistration = true;
+            }
+            else
+            {
+                RegistrationResponseDto.Errors = new List<string> { "Failed to create shift" };
+            }
+
+            return RegistrationResponseDto;
+        }
+
+
+
+
+        public List<GroupTenantMappingDto> GroupTenantList()
+        {
+            List<GroupTenantMapping> GroupTenantMappingfromdb = _accountService_DL.GroupTenantList();
+            List<GroupTenantMappingDto> GroupTenantMappingfromdbDtos = _mapper.Map<List<GroupTenantMappingDto>>(GroupTenantMappingfromdb);
+            return GroupTenantMappingfromdbDtos;
+        }
+
+        public async Task<GroupTenantMappingDto> GroupTenantById(Guid GroupTenantMappingId)
+        {
+            var GroupTenantByIdfromdb = await _accountService_DL.GroupTenantById(GroupTenantMappingId);
+            GroupTenantMappingDto GroupTenantByIdfromdbDtos = _mapper.Map<GroupTenantMappingDto>(GroupTenantByIdfromdb);
+            return GroupTenantByIdfromdbDtos;
+        }
+
+
+
+        public async Task<RegistrationResponseDto> GroupTenantUpdate(GroupTenantMappingDto GroupTenantMappingDto)
+        {
+            GroupTenantMapping GroupTenantMapping = _mapper.Map<GroupTenantMapping>(GroupTenantMappingDto);
+
+            var result = await _accountService_DL.GroupTenantUpdate(GroupTenantMapping);
+            RegistrationResponseDto RegistrationResponseDto = new RegistrationResponseDto();
+            if (result != null)
+            {
+                RegistrationResponseDto.IsSuccessfulRegistration = true;
+            }
+            else
+            {
+                RegistrationResponseDto.Errors = new List<string>();
+            }
+            return RegistrationResponseDto;
+        }
+
+        public async Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId)
+        {
+            var GroupTenantMappingToDelet = await _accountService_DL.DeleteGroupTenant(GroupTenantMappingId);
+            return GroupTenantMappingToDelet != null;
+        }
+
+
+
+        public async Task<RegistrationResponseDto> RegistrationUnderGroupTenant(RegistrationGroupTenantDto userForRegistration)
+        {
+            var employee = _mapper.Map<Employee>(userForRegistration);
+            var schemaName = employee.TenantSchema;
+
+            var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
+
+            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
+
+            if (Role != null)
+            {
+
+                var employeeRoleDto = new EmployeeRoleDto
+                {
+                    Email = employee.Email,
+                    RoleID = Role.RoleID,
+
+                };
+
+                var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
+                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+            }
+
+            return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
+
+
+        }
+
+        public async Task<bool> UpdateTenantSchemaAsync(string EmailId, string tenantSchema)
+        {
+            return await _accountService_DL.UpdateTenantSchemaAsync(EmailId, tenantSchema);
+        }
+
+        public async Task<bool> RemoveTenantSchemaAsync(string EmailId)
+        {
+            return await _accountService_DL.RemoveTenantSchemaAsync(EmailId);
         }
 
 

@@ -76,7 +76,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             if (result == null)
             {
-                
+
                 return BadRequest(new { message = "We did not find your email ID in the system." });
 
             }
@@ -115,7 +115,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             var settings = new GoogleJsonWebSignature.ValidationSettings
             {
-                Audience = new string[] {"695734652355-667b47jgnrh0tj08lqns6m7l023vj280.apps.googleusercontent.com" }
+                Audience = new string[] { "695734652355-667b47jgnrh0tj08lqns6m7l023vj280.apps.googleusercontent.com" }
             };
 
             try
@@ -127,9 +127,9 @@ namespace SD.Nemo.WebAPI.Controllers
                     return BadRequest(new { message = "Invalid Google token." });
                 }
 
-                var nameParts = result.Name?.Split(' ', 2); 
-                var firstName = nameParts?[0]; 
-                var lastName = nameParts?.Length > 1 ? nameParts[1] : null; 
+                var nameParts = result.Name?.Split(' ', 2);
+                var firstName = nameParts?[0];
+                var lastName = nameParts?.Length > 1 ? nameParts[1] : null;
 
                 var user = await _accountService_BL.GetOrAddUserAsync(firstName, lastName, result.Email);
 
@@ -149,7 +149,7 @@ namespace SD.Nemo.WebAPI.Controllers
                     name = user.FirstName + " " + user.LastName,
                     email = user.Email,
                 });
-               
+
             }
             catch (Exception ex)
             {
@@ -283,7 +283,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-       
+
 
 
 
@@ -316,15 +316,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpGet("Getonboardstatus")]
-        public async Task <IActionResult> Getonboardstatus(string status)
+        public async Task<IActionResult> Getonboardstatus(string status)
         {
-            var result = await _accountService_BL.Getbustatus(status);  
-            return Ok(result);  
+            var result = await _accountService_BL.Getbustatus(status);
+            return Ok(result);
         }
 
 
 
-      
+
         [AllowAnonymous]
         [HttpGet("GetONboardStatuswithName")]
         public async Task<IActionResult> Getonboardstatuswithname(string status)
@@ -341,6 +341,120 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _accountService_BL.GetBusStatusemail(status);
             return Ok(result);
         }
+
+
+
+
+        //GroupTenant Mapping ..........................x..............................x...............................x...............................x....................................x
+
+        [HttpPost("CreateGroupTenant")]
+        public async Task<IActionResult> CreateGroupTenant([FromBody] GroupTenantMappingDto obj_GroupTenantMappingDto)
+        {
+            if (obj_GroupTenantMappingDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _accountService_BL.CreateGroupTenant(obj_GroupTenantMappingDto);
+
+
+            if (!result.IsSuccessfulRegistration)
+            {
+
+                return BadRequest(new RegistrationResponseDto { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+
+
+        [HttpGet("GroupTenantList")]
+        public List<GroupTenantMappingDto> GroupTenantList()
+        {
+            return _accountService_BL.GroupTenantList();
+        }
+
+        [HttpGet("GroupTenantById")]
+
+        public async Task<ActionResult<GroupTenantMappingDto>> GroupTenantById(Guid GroupTenantMappingId)
+        {
+            var groupTenantMappingDto = await _accountService_BL.GroupTenantById(GroupTenantMappingId);
+            if (groupTenantMappingDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (groupTenantMappingDto);
+        }
+
+
+
+
+
+        [HttpPut("GroupTenantUpdate")]
+        public async Task<ActionResult> GroupTenantUpdate([FromBody] GroupTenantMappingDto groupTenantMappingDto)
+        {
+            if (groupTenantMappingDto.GroupTenantMappingId == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _accountService_BL.GroupTenantUpdate(groupTenantMappingDto);
+            return NoContent();
+        }
+
+
+        [HttpDelete("DeleteGroupTenant")]
+        public async Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId)
+        {
+            var GroupTenantMappingIdToDelet = await _accountService_BL.DeleteGroupTenant(GroupTenantMappingId);
+
+            return GroupTenantMappingIdToDelet;
+
+        }
+
+        [AllowAnonymous]
+        [HttpPost("RegistrationUnderGroupTenant")]
+        public async Task<IActionResult> RegistrationUnderGroupTenant([FromBody] RegistrationGroupTenantDto userForRegistration)
+        {
+            _logger.LogInformation("Registration start from here");
+            if (userForRegistration == null || !ModelState.IsValid)
+                return BadRequest();
+
+            var result = await _accountService_BL.RegistrationUnderGroupTenant(userForRegistration);
+
+            if (!result.IsSuccessfulRegistration)
+            {
+                _logger.LogError("Issue in Registration");
+                return BadRequest(new RegistrationResponseDto { Errors = result.Errors });
+            }
+            _logger.LogInformation("Registration end here");
+            return StatusCode(200);
+        }
+
+
+        [HttpPut("UpdateTenantControl")]
+        public async Task<IActionResult> UpdateTenantControl(string  EmailID, [FromBody] string tenantSchema)
+        {
+            if (string.IsNullOrWhiteSpace(tenantSchema))
+                return BadRequest("Tenant schema cannot be empty.");
+
+            var result = await _accountService_BL.UpdateTenantSchemaAsync(EmailID, tenantSchema);
+            if (!result)
+                return NotFound($"Employee with ID {EmailID} not found.");
+
+            return Ok("Tenant schema updated successfully.");
+        }
+
+        [HttpPut("RemoveTenantControl")]
+        public async Task<IActionResult> RemoveTenantControl(string EmailID)
+        {
+            var result = await _accountService_BL.RemoveTenantSchemaAsync(EmailID);
+            if (!result)
+                return NotFound($"Employee with ID {EmailID} not found.");
+
+            return Ok("Tenant schema removed successfully.");
+        }
+
+
+
 
 
     }
