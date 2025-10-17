@@ -66,7 +66,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeVpfDetailDto);
         }
 
-
+        [AllowAnonymous]
         [HttpPut("EmployeeVpfDetailUpdate")]
         public async Task<ActionResult> EmployeeVpfDetailUpdate([FromBody] EmployeeVpfDetailDto employeeVpfDetailDto)
         {
@@ -144,7 +144,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeePfDetailDto);
         }
 
-
+        [AllowAnonymous]
         [HttpPut("EmployeePfDetailUpdate")]
         public async Task<ActionResult> EmployeePfDetailUpdate([FromBody] EmployeePfDetailDto employeePfDetailDto)
         {

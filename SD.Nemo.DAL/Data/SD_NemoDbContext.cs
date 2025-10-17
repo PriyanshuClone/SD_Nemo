@@ -219,9 +219,18 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<UserLanguagePreference> UserLanguagePreferences { get; set; }
 
+        public DbSet<Audit_EmployeeCTC> Audit_EmployeeCTCs { get; set; }
 
 
+        public DbSet<Audit_EmployeeCtcDetail> Audit_EmployeeCtcDetails { get; set; }
 
+
+        public DbSet<Audit_PayHeadTemplate> Audit_PayHeadTemplates { get; set; }
+        public DbSet<Audit_PayHeadTemplateDetail> Audit_PayHeadTemplateDetails { get; set; }
+
+
+        public DbSet<Audit_Employeepfdetail> Audit_Employeepfdetails { get; set; }
+        public DbSet<Audit_Employeevpfdetail> Audit_Employeevpfdetails { get; set; }
 
 
 
@@ -488,7 +497,20 @@ namespace SD.Nemo.DAL.Data
 
             builder.Entity<UserLanguagePreference>().ToTable("UserLanguagePreferences", __currentSchema);
 
-            builder.Entity<BranchWeeklyoff>().ToTable("BranchWeeklyoffs", __currentSchema);
+            builder.Entity<Audit_EmployeeCTC>().ToTable("Audit_EmployeeCTCs", __currentSchema);
+            builder.Entity<Audit_EmployeeCtcDetail>().ToTable("Audit_EmployeeCtcDetails", __currentSchema);
+            builder.Entity<Audit_PayHeadTemplate>().ToTable("Audit_PayHeadTemplates", __currentSchema);
+            builder.Entity<Audit_PayHeadTemplateDetail>().ToTable("Audit_PayHeadTemplateDetails", __currentSchema);
+
+            builder.Entity<Audit_Employeepfdetail>().ToTable("Audit_Employeepfdetails", __currentSchema);
+            builder.Entity<Audit_Employeevpfdetail>().ToTable("Audit_Employeevpfdetails", __currentSchema);
+
+
+
+
+
+
+        builder.Entity<BranchWeeklyoff>().ToTable("BranchWeeklyoffs", __currentSchema);
             builder.Entity<ShiftWeeklyoff>().ToTable("ShiftWeeklyoffs", __currentSchema);
             builder.Entity<EmployeeAttendanceDailyDetail>().ToTable("employeeAttendanceDailyDetails", __currentSchema);
             builder.Entity<BranchProbationSetting>().ToTable("BranchProbationSettings", __currentSchema);

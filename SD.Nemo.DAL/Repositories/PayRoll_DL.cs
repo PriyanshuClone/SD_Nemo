@@ -406,12 +406,59 @@ namespace SD.Nemo.DAL.Repositories
             return PayHeadTemplatedto;
 
         }
+        //public async Task<PayHeadTemplate> PayHeadTemplateUpdate(PayHeadTemplate payHeadTemplate)
+        //{
+        //    _SD_NemoDbContext.Entry(payHeadTemplate).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return payHeadTemplate;
+        //}
+
         public async Task<PayHeadTemplate> PayHeadTemplateUpdate(PayHeadTemplate payHeadTemplate)
         {
+            var existingData = await _SD_NemoDbContext.PayHeadTemplates
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.PayHeadTemplateId == payHeadTemplate.PayHeadTemplateId);
+
+            if (existingData == null)
+            {
+                return null;
+            }
+
+            var beforeData = System.Text.Json.JsonSerializer.Serialize(existingData);
+
             _SD_NemoDbContext.Entry(payHeadTemplate).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            var afterData = System.Text.Json.JsonSerializer.Serialize(payHeadTemplate);
+
+            var audit = new Audit_PayHeadTemplate
+            {
+                PayHeadTemplate_AuditId = Guid.NewGuid(),
+                PayHeadTemplateId = payHeadTemplate.PayHeadTemplateId,
+                SerialNumber = payHeadTemplate.SerialNumber,
+                PayHeadTemplateName = payHeadTemplate.PayHeadTemplateName,
+                PayHeadTemplateDescription = payHeadTemplate.PayHeadTemplateDescription,
+                Status = payHeadTemplate.Status,
+                ActionType = "UPDATE",
+                BeforeData = beforeData,
+                AfterData = afterData,
+                ChangedBy = Environment.UserName, 
+                ChangedDate = DateTime.Now
+            };
+
+            await _SD_NemoDbContext.Audit_PayHeadTemplates.AddAsync(audit);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
             return payHeadTemplate;
         }
+
+
+
+
+
+
+
+
 
         public async Task<bool> DeletePayHeadTemplate(Guid guidPayHeadTemplateId)
         {
@@ -448,8 +495,10 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.SaveChangesAsync();
             return payHeadTemplateMappings;
 
-
         }
+
+
+
 
         public List<PayHeadTemplateMapping> PayHeadTemplateMappingList(Guid PayheadtemplateId)
         {
@@ -528,14 +577,66 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+        //public async Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
+        //{
+        //    _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    return payHeadTemplateDetail;
+
+
+        //}
+
+
         public async Task<PayHeadTemplateDetail> PayHeadTemplateUpdate(PayHeadTemplateDetail payHeadTemplateDetail)
         {
+            Log.Information("Entering PayHeadTemplateUpdate for PayHeadTemplateDetail: {PayHeadTemplateDetail}", payHeadTemplateDetail);
+
+            var existingData = await _SD_NemoDbContext.PayHeadTemplateDetails
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.PayHeadTemplateDetailsId == payHeadTemplateDetail.PayHeadTemplateDetailsId);
+
+            if (existingData == null)
+            {
+                Log.Warning("No existing PayHeadTemplateDetail found for ID: {PayHeadTemplateDetailsId}", payHeadTemplateDetail.PayHeadTemplateDetailsId);
+                return null;
+            }
+
+            var options = new System.Text.Json.JsonSerializerOptions
+            {
+                ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles,
+                WriteIndented = true
+            };
+
+            var beforeData = System.Text.Json.JsonSerializer.Serialize(existingData, options);
+
             _SD_NemoDbContext.Entry(payHeadTemplateDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
+
+            var afterData = System.Text.Json.JsonSerializer.Serialize(payHeadTemplateDetail, options);
+
+            var audit = new Audit_PayHeadTemplateDetail
+            {
+                PayHeadTemplateDetail_AuditId = Guid.NewGuid(),
+                PayHeadTemplateDetailsId = payHeadTemplateDetail.PayHeadTemplateDetailsId,
+                PayHeadTemplateId = payHeadTemplateDetail.PayHeadTemplateId,
+                PayHeadTemplateMappingId = payHeadTemplateDetail.PayHeadTemplateMappingId,
+                PayHeadId = payHeadTemplateDetail.PayHeadId,
+                CustomFormulaId = payHeadTemplateDetail.CustomFormulaId,
+                Status = payHeadTemplateDetail.Status,
+                ActionType = "UPDATE",
+                BeforeData = beforeData,
+                AfterData = afterData,
+                ChangedBy = Environment.UserName,
+                ChangedDate = DateTime.Now
+            };
+
+            await _SD_NemoDbContext.Audit_PayHeadTemplateDetails.AddAsync(audit);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            Log.Information("Exiting PayHeadTemplateUpdate successfully for PayHeadTemplateDetail: {PayHeadTemplateDetail}", payHeadTemplateDetail);
             return payHeadTemplateDetail;
-
-
         }
+
         //PayheadGroupComman....................x.........................................x.....................................x................x
 
 
@@ -546,7 +647,7 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
-        public  async Task<List<PayHeadGroup>> PayHeadGroupCommanList()
+        public async Task<List<PayHeadGroup>> PayHeadGroupCommanList()
         {
             _logger.LogInformation("PayHeadGroupCommanListAsync in DAL start here ...");
 
@@ -821,17 +922,50 @@ namespace SD.Nemo.DAL.Repositories
         // EmployeeCtc........................x.......................x.................................x................................x............................x
         
 
+        //public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
+        //{
+        //    Log.Information("Entering  CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
+        //    var result = await _SD_NemoDbContext.AddAsync(employeeCtc);
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+        //    Log.Information("Exiting CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
+        //    return employeeCtc;
+        //}
+
+
         public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
         {
-            Log.Information("Entering  CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
-            var result = await _SD_NemoDbContext.AddAsync(employeeCtc);
+            Log.Information("Entering CreateEmployeeCtcComman in DL: {EmployeeCtc}", employeeCtc);
+
+            await _SD_NemoDbContext.EmployeeCtcs.AddAsync(employeeCtc);
             await _SD_NemoDbContext.SaveChangesAsync();
-            Log.Information("Exiting CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
+
+            var audit = new Audit_EmployeeCTC
+            {
+                AuditId = Guid.NewGuid(),
+                EmployeeCtcId = employeeCtc.EmployeeCtcId,
+                SerialNumber = employeeCtc.SerialNumber,
+                PayHeadTemplateId = employeeCtc.PayHeadTemplateId,
+                EmployeeId = employeeCtc.EmployeeId,
+                EffectiveDate = employeeCtc.EffectiveDate,
+                CtcAmount = employeeCtc.CtcAmount,
+                MonthlyCtcAmount = employeeCtc.MonthlyCtcAmount,
+                Status = employeeCtc.Status,
+                ActionType = "INSERT",
+                BeforeData = null, 
+                AfterData = System.Text.Json.JsonSerializer.Serialize(employeeCtc),
+                ChangedBy = Environment.UserName,
+                ChangedDate = DateTime.Now
+            };
+
+            await _SD_NemoDbContext.Audit_EmployeeCTCs.AddAsync(audit);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            Log.Information("Exiting CreateEmployeeCtcComman in DL: {EmployeeCtc}", employeeCtc);
             return employeeCtc;
         }
 
 
-    public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
+        public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
     {
         return await _SD_NemoDbContext.EmployeeCtcs
             .Where(c => employeeIds.Contains(c.EmployeeId) && c.Status == 1)
@@ -882,38 +1016,136 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
+        //{
+        //    _SD_NemoDbContext.Entry(employeeCtc).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+
+        //    return employeeCtc;
+        //}
+
+
         public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
         {
+            Log.Information("Entering EmployeeCtcUpdateComman in DL: {EmployeeCtc}", employeeCtc);
+
+            var existingData = await _SD_NemoDbContext.EmployeeCtcs
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.EmployeeCtcId == employeeCtc.EmployeeCtcId);
+
+            if (existingData == null)
+            {
+                Log.Warning("No existing EmployeeCtc found for ID: {EmployeeCtcId}", employeeCtc.EmployeeCtcId);
+                return null;
+            }
+
+            var beforeData = System.Text.Json.JsonSerializer.Serialize(existingData);
+
             _SD_NemoDbContext.Entry(employeeCtc).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
 
+            var afterData = System.Text.Json.JsonSerializer.Serialize(employeeCtc);
+
+            var audit = new Audit_EmployeeCTC
+            {
+                AuditId = Guid.NewGuid(),
+                EmployeeCtcId = employeeCtc.EmployeeCtcId,
+                SerialNumber = employeeCtc.SerialNumber,
+                PayHeadTemplateId = employeeCtc.PayHeadTemplateId,
+                EmployeeId = employeeCtc.EmployeeId,
+                EffectiveDate = employeeCtc.EffectiveDate,
+                CtcAmount = employeeCtc.CtcAmount,
+                MonthlyCtcAmount = employeeCtc.MonthlyCtcAmount,
+                Status = employeeCtc.Status,
+                ActionType = "UPDATE",
+                BeforeData = beforeData,
+                AfterData = afterData,
+                ChangedBy = Environment.UserName,
+                ChangedDate = DateTime.Now
+            };
+
+            await _SD_NemoDbContext.Audit_EmployeeCTCs.AddAsync(audit);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+
+
+            Log.Information("Exiting EmployeeCtcUpdateComman in DL: {EmployeeCtc}", employeeCtc);
             return employeeCtc;
         }
+
+
+
+
+
+
+
+
+        //public async Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetails)
+        //{
+        //    foreach (var Data in employeeCtcDetails)
+        //    {
+
+        //        _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
+        //        await _SD_NemoDbContext.SaveChangesAsync();
+        //    }
+        //    return employeeCtcDetails;
+
+
+        //}
+
         public async Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
-            foreach (var Data in employeeCtcDetails)
+            var jsonOptions = new System.Text.Json.JsonSerializerOptions
             {
+                ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles,
+                WriteIndented = true
+            };
 
-                _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
-                await _SD_NemoDbContext.SaveChangesAsync();
+            foreach (var data in employeeCtcDetails)
+            {
+                var existingData = await _SD_NemoDbContext.EmployeeCtcDetails
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.EmployeeCtcDetailId == data.EmployeeCtcDetailId);
+
+                if (existingData == null)
+                    continue; 
+
+                var beforeData = System.Text.Json.JsonSerializer.Serialize(existingData, jsonOptions);
+
+                _SD_NemoDbContext.Entry(data).State = EntityState.Modified;
             }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            foreach (var data in employeeCtcDetails)
+            {
+                var beforeData = System.Text.Json.JsonSerializer.Serialize(data, jsonOptions);
+                var afterData = System.Text.Json.JsonSerializer.Serialize(data, jsonOptions);
+
+                var audit = new Audit_EmployeeCtcDetail
+                {
+                    AuditId = Guid.NewGuid(),
+                    EmployeeCtcDetailId = data.EmployeeCtcDetailId,
+                    EmployeeCtcId = data.EmployeeCtcId,
+                    PayHeadId = data.PayHeadId,
+                    Value = data.Value,
+                    Status = data.Status,
+                    ActionType = "UPDATE",
+                    BeforeData = beforeData,
+                    AfterData = afterData,
+                    ChangedBy = Environment.UserName,
+                    ChangedDate = DateTime.Now
+                };
+
+                await _SD_NemoDbContext.Audit_EmployeeCtcDetails.AddAsync(audit);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+
             return employeeCtcDetails;
-
-
         }
 
 
-        // EmployeeCtcDetail
-
-
-        //public List<EmployeeCtc> EmployeeCtcCommanList()
-        //{
-        //    var result = _SD_NemoDbContext;
-        //    return result.EmployeeCtcs.Include(P => P.EmployeeBasicDetail)
-        //        .Include(E => E.PayHeadTemplate)
-        //        .Include(D => D.EmployeeCtcDetails).ThenInclude(H =>H.PayHead).ThenInclude(G => G.PayHeadGroup)
-        //       .ToList();
-        //}
 
 
         public async Task<List<EmployeeCtc>> EmployeeCtcCommanList(Guid? companyBranchId = null)
