@@ -303,7 +303,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
@@ -651,7 +651,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         // EmployeeCtc......................................x..............................................x..........................................x.....................................x.................x
-
+        [AllowAnonymous]
         [HttpPost("CreateEmployeeCtcComman")]
         public async Task<IActionResult> CreateEmployeeCtcComman([FromBody] EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
@@ -778,7 +778,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        [AllowAnonymous]
         [HttpPut("EmployeeCtcUpdateComman")]
         public async Task<ActionResult> EmployeeCtcUpdateComman([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
         {
@@ -855,34 +855,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        //[AllowAnonymous]
-        //[HttpGet("CheckEmployee")]
-        //public async Task<IActionResult> CheckEmployee(string employeeCode)
-        //{
-
-        //    var employeeId = await _PayRoll_BL.APIEmployeeExists(employeeCode);
-
-
-        //    if (employeeId == Guid.Empty)
-        //    {
-        //        return BadRequest("Either employee has not been defined or that has been set to inactive.");
-        //    }
-        //    return Ok(new { EmployeeId = employeeId });
-        //}
-
-        //[AllowAnonymous]
-        //[HttpGet("CheckEmployee")]
-        //public async Task<IActionResult> CheckEmployee(Guid branchId)
-        //{
-        //    var employees = await _PayRoll_BL.GetEmployeesByBranchId(branchId);
-
-        //    if (employees == null || !employees.Any())
-        //    {
-        //        return BadRequest("No active employees found for the given BranchId.");
-        //    }
-
-        //    return Ok(employees); // Returns List<EmployeeBasicDetail>
-        //}
 
 
         [AllowAnonymous]
