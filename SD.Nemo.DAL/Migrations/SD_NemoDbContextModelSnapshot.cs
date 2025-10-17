@@ -6003,7 +6003,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee194"),
-                            MenuDisplayName = "Minimun Wages",
+                            MenuDisplayName = "Minimum Wages",
                             MenuName = "MinimunWages",
                             MenuParentId = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee184"),
                             MenuPath = "/master/minimumWages",
@@ -6024,6 +6024,17 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("df66588c-8e38-5124-ba99-16d7ca9ee196"),
+                            MenuDisplayName = "Probation Setting",
+                            MenuName = "ProbationSetting",
+                            MenuParentId = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee184"),
+                            MenuPath = "/master/branch-probation-setting",
+                            Remarks = "Testing",
+                            SrNo = 111,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             MenuDisplayName = "Settings",
                             MenuName = "Settings",
@@ -6035,7 +6046,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),
-                            MenuDisplayName = "Companygroup",
+                            MenuDisplayName = "Company Group",
                             MenuName = "Companygroup",
                             MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             MenuPath = "/company/companyGroup",
@@ -6057,7 +6068,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),
-                            MenuDisplayName = "FinancialYear",
+                            MenuDisplayName = "Financial Year",
                             MenuName = "FinancialYear",
                             MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             MenuPath = "/utility/utility",
@@ -6133,7 +6144,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("22544069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuDisplayName = "AnnualComponent",
+                            MenuDisplayName = "Annual Components",
                             MenuName = "AnnualComponent",
                             MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
                             MenuPath = "/employee/employeeAnnualBonus",
@@ -6144,7 +6155,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("22644069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuDisplayName = "Appraisel letter",
+                            MenuDisplayName = "Appraisal Letter",
                             MenuName = "Appraisel-letter",
                             MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
                             MenuPath = "/employee/appraisel-letter",
@@ -6155,7 +6166,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("22744069-4752-4c14-af1c-000beeb4f11c"),
-                            MenuDisplayName = "On Boarding",
+                            MenuDisplayName = "Onboarding",
                             MenuName = "OnBoarding",
                             MenuParentId = new Guid("22144069-4752-4c14-af1c-000beeb4f11c"),
                             MenuPath = "/employee/dashboardOnboarding",
@@ -6384,7 +6395,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("97c848a7-e087-43ec-ad31-a67fa5904bcf"),
-                            MenuDisplayName = "Defination",
+                            MenuDisplayName = "Definition",
                             MenuName = "SalaryDefination",
                             MenuParentId = new Guid("96c848a7-e087-43ec-ad31-a67fa5904bcf"),
                             MenuPath = "/salary/salaryy",
@@ -6732,7 +6743,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("f310197b-f0fd-4e96-bc3d-0e3cfae31029"),
-                            MenuDisplayName = "Finacial Dashboard",
+                            MenuDisplayName = "Financial Dashboard",
                             MenuName = "FinancialDashboard",
                             MenuParentId = new Guid("a02167e2-a61e-44a1-8310-e0a08a71888f"),
                             MenuPath = "/reimbursement/finance-dashboard",
@@ -6829,13 +6840,24 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("a83b4bd6-14a4-5e72-9781-a465aabb3576"),
+                            MenuDisplayName = "Leave Approval",
+                            MenuName = "Regularization Approval",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/supervisor-attedance-leave-dashboard",
+                            Remarks = "Testing",
+                            SrNo = 78,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("a83b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuDisplayName = "Leave Apply",
                             MenuName = "Leave Apply",
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/leave-management",
                             Remarks = "Testing",
-                            SrNo = 78,
+                            SrNo = 79,
                             Status = 1
                         },
                         new
@@ -6846,18 +6868,18 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/leave-approval",
                             Remarks = "Testing",
-                            SrNo = 79,
+                            SrNo = 81,
                             Status = 1
                         },
                         new
                         {
                             MenuID = new Guid("a86b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuDisplayName = "Loan apply",
+                            MenuDisplayName = "Loan Apply",
                             MenuName = "SalaryAdvance",
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/salaryAdvance",
                             Remarks = "Testing",
-                            SrNo = 81,
+                            SrNo = 82,
                             Status = 1
                         },
                         new
@@ -6868,7 +6890,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/loan/loanSupervisor",
                             Remarks = "Testing",
-                            SrNo = 82,
+                            SrNo = 83,
                             Status = 1
                         },
                         new
@@ -6879,7 +6901,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/reimbursement/reimbursement-request",
                             Remarks = "Testing",
-                            SrNo = 83,
+                            SrNo = 84,
                             Status = 1
                         },
                         new
@@ -6890,7 +6912,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/reimbursement/ApproveReimbusementRequest",
                             Remarks = "Testing",
-                            SrNo = 84,
+                            SrNo = 85,
                             Status = 1
                         },
                         new
@@ -6901,7 +6923,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/documents",
                             Remarks = "Testing",
-                            SrNo = 85,
+                            SrNo = 86,
                             Status = 1
                         },
                         new
@@ -6912,7 +6934,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/help",
                             Remarks = "Testing",
-                            SrNo = 86,
+                            SrNo = 100,
                             Status = 1
                         },
                         new
@@ -6923,7 +6945,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/settings",
                             Remarks = "Testing",
-                            SrNo = 100,
+                            SrNo = 110,
                             Status = 1
                         },
                         new
@@ -6950,7 +6972,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),
-                            MenuDisplayName = "MenuRole",
+                            MenuDisplayName = "Menu Role",
                             MenuName = "MenuRole",
                             MenuParentId = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/MenuMaster/MenuRoleMapping",
@@ -6961,7 +6983,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("a40d4470-4277-4f37-9dc8-8499408806a8"),
-                            MenuDisplayName = "MenuMaster",
+                            MenuDisplayName = "Menu Master",
                             MenuName = "MenuMaster",
                             MenuParentId = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "//MenuMaster/MenuMasterList",
@@ -6982,7 +7004,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("14fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Gratuity calculation",
+                            MenuDisplayName = "Calculation",
                             MenuName = "Gratuitycalculation",
                             MenuParentId = new Guid("13fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/gratuity",
@@ -7014,7 +7036,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("32fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Arrear masterr",
+                            MenuDisplayName = "Master",
                             MenuName = "Arrear-master",
                             MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/arrear/arrear-master",
@@ -7025,7 +7047,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("33fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Arrear Calculation",
+                            MenuDisplayName = "Calculation",
                             MenuName = "Arrear-Calculation",
                             MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/arrear/arrear-calculation",
@@ -7036,7 +7058,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("34fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "Arrear Report",
+                            MenuDisplayName = "Report",
                             MenuName = "Arrear-report",
                             MenuParentId = new Guid("31fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/arrear/arrear-report",
@@ -9960,6 +9982,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("LeaveTypeMasterId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -9980,6 +10005,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("TenantTDSSubscriptionID");
 
                     b.HasIndex("BranchID");
+
+                    b.HasIndex("LeaveTypeMasterId");
 
                     b.ToTable("TenantTDSSubscriptions", "dbo");
                 });
@@ -12202,6 +12229,10 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD.Nemo.DAL.Models.LeaveTypeMaster", null)
+                        .WithMany("TenantTDSSubscriptions")
+                        .HasForeignKey("LeaveTypeMasterId");
+
                     b.Navigation("CompanyBranch");
                 });
 
@@ -12372,6 +12403,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLoanDue", b =>
                 {
                     b.Navigation("EmployeeLoanRecoveries");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveTypeMaster", b =>
+                {
+                    b.Navigation("TenantTDSSubscriptions");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.PayHeadGroup", b =>
