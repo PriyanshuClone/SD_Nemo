@@ -951,7 +951,7 @@ namespace SD.Nemo.DAL.Repositories
             var shiftAllocations = await _context.ShiftAllocations
                 .Include(sa => sa.Shift)
                 .Include(sa => sa.EmployeeBasicDetail)
-                .Where(sa => shiftIds.Contains(sa.ShiftID) && sa.EffectiveDate <= date)
+                .Where(sa => sa.ShiftID.HasValue && shiftIds.Contains(sa.ShiftID.Value) && sa.EffectiveDate <= date)
                 .GroupBy(sa => sa.EmployeeId)
                 .Select(g => g.OrderByDescending(x => x.EffectiveDate).FirstOrDefault())
                 .ToListAsync();
