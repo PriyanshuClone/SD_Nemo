@@ -9,7 +9,7 @@ namespace SD_Nemo_API.Data
     public partial class EmployeeCtc : BaseClass
     {
         //public TblEmployeeCtc()
-        //{
+        //{ 
         //    TblEmployeeCtcDetails = new HashSet<EmployeeCtcDetail>();
         //}
 
