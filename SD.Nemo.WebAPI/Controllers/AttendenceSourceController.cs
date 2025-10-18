@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using Serilog;
 
@@ -178,14 +179,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
         [HttpGet("EvaluateAttendance")]
-        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftId, DateTime date)
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] List<Guid> shiftIds, DateTime date)
         {
             try
             {
-                if (shiftId == Guid.Empty)
+                if (shiftIds == null || !shiftIds.Any())
                     return BadRequest("ShiftId is required");
 
-                var data = await _attendenceSource_BL.EvaluateAttendance(shiftId,date);
+                var data = await _attendenceSource_BL.EvaluateAttendance(shiftIds, date);
 
                 if (data == null || !data.Any())
                     return NotFound("No attendance records found for this date.");
@@ -194,8 +195,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             catch (Exception ex)
             {
-
-
                 return StatusCode(500, new
                 {
                     Message = "An error occurred while evaluating attendance.",
@@ -204,8 +203,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-
-        
         [HttpGet("EvaluateMonthlyAttendance")]
         public async Task<IActionResult> EvaluateMonthlyAttendance([FromQuery] Guid employeeId, [FromQuery] int month,[FromQuery] int year)
         {
@@ -279,26 +276,29 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        //GetEmployeeRegisterMovements
-        
         [HttpGet("GetEmployeeRegisterMovements")]
         public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(DateTime startDate, DateTime endDate)
         {
-
-            List<EmployeeMovemenetRegisterDto> movements = await _attendenceSource_BL.EmployeeMovementRegister(startDate, endDate);
-            if (movements == null || movements.Count == 0)
+            try
             {
-                throw new KeyNotFoundException("No  records found.");
+                var movements = await _attendenceSource_BL.EmployeeMovementRegisterAsync(startDate, endDate);
+                if (movements == null || movements.Count == 0)
+                {
+                    return NotFound("No records found.");
+                }
+                return Ok(movements);
             }
-            return Ok(movements);
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
 
 
 
-
         //EmployeeDaily Summary
-        
+
         [HttpGet("GetEmployeeMovementSummary")]
         public async Task<ActionResult<List<EmployeeMovemenetRegisterDto>>> GetEmployeeMovementSummary(Guid? companyBranchId = null)
         {
@@ -731,9 +731,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        
+
         [HttpPost("SaveEmployeeMonthlyAttendance")]
-        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid BranchOTSettingID)
+        public async Task<IActionResult> SaveEmployeeMonthlyAttendance(Guid employeeId, string month, string year, Guid? BranchOTSettingID = null)
         {
             try
             {
@@ -749,7 +749,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        
+
         [HttpPost("SaveAllEmployeesMonthlyAttendanceParallelAsync")]
         public async Task<IActionResult> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
         {

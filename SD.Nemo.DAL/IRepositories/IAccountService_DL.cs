@@ -11,7 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IAccountService_DL
     {
-        Task<IdentityResult> Register(Employee tblEmployee, string Password , string schema);
+        Task<IdentityResult> Register(Employee tblEmployee, string Password, string schema);
         Task<Role> RoleByAdmin(string value, string schema);
         Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema);
 
@@ -51,6 +51,20 @@ namespace SD.Nemo.DAL.IRepositories
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
 
         Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email);
+
+        //Group Tenant ................................x............................................x........................................x............................................x....................................x
+        Task<GroupTenantMapping> CreateGroupTenant(GroupTenantMapping GroupTenantMapping);
+
+        List<GroupTenantMapping> GroupTenantList();
+        Task<GroupTenantMapping> GroupTenantById(Guid GroupTenantMappingId);
+
+
+        Task<GroupTenantMapping> GroupTenantUpdate(GroupTenantMapping GroupTenantMapping);
+
+        Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId);
+
+        Task<bool> UpdateTenantSchemaAsync(string EmailID, string tenantSchema);
+        Task<bool> RemoveTenantSchemaAsync(string EmailID);
 
     }
 }

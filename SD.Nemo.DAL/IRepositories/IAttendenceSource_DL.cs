@@ -30,12 +30,12 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
-        Task<List<EmployeeMovement>> EmployeeMovemenetRegister(DateTime startDate, DateTime endDate);
-
+        Task<List<EmployeeMovement>> EmployeeMovementsByDateRangeAsync(DateTime startDate, DateTime endDate);
+        Task<List<EmployeeAttendanceDailyDetail>> EmployeeAttendanceDailyDetailsByDateRangeAsync(DateTime startDate, DateTime endDate);
 
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
         Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date);
-
+        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date);
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
             Task<AttendencePolicy> CreatePolicyAsync(AttendencePolicy policy);
         Task<List<AttendencePolicy>> GetAllPoliciesAsync();
@@ -139,7 +139,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<DailyAttendanceDto>> GetEmployeeAttendanceSummaryAsync(Guid employeeId, string month, string year);
         Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year);
 
-        Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year , Guid BranchOTSettingID);
+        Task<string> SaveEmployeeMonthlyAttendanceAsync(Guid employeeId, string month, string year , Guid? BranchOTSettingID);
 
         Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year);
 

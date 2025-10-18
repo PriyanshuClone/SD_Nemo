@@ -1,4 +1,5 @@
-﻿using System;
+﻿using QuestPDF;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Linq;
@@ -40,14 +41,15 @@ namespace SD.Nemo.DAL.Models
 
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee193"),10,"NomineeType","Relation Type","/master/nomineeType", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee195"),11,"MinimumWagesCategory","Minimum Wages Category","/master/minimumWagesCategory", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
-           CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee194"),12,"MinimunWages","Minimun Wages","/master/minimumWages", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
+           CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee194"),12,"MinimunWages","Minimum Wages","/master/minimumWages", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee196"),13,"BankMaster","Bank","/master/bankMasterList", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
+           CreateMenu( Guid.Parse("df66588c-8e38-5124-ba99-16d7ca9ee196"),111,"ProbationSetting","Probation Setting","/master/branch-probation-setting", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
 
            //Setting
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),14, "Settings","Settings","/company", "Testing", 1,null),
-           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),15,"Companygroup","Companygroup","/company/companyGroup", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),15,"Companygroup","Company Group","/company/companyGroup", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247044"),16,"Company","Company","/company/list", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
-           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),17,"FinancialYear","FinancialYear","/utility/utility", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),17,"FinancialYear","Financial Year","/utility/utility", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247046"),18,"CustomFormula","Custom Formula","/payRoll/customformula", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),19,"StartTracing","Start Tracing","/company/tracing-view", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
 
@@ -56,9 +58,9 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22244069-4752-4c14-af1c-000beeb4f11c"),21,"List","List","/employee/employeesList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22344069-4752-4c14-af1c-000beeb4f11c"),22,"CTC","CTC","/employee/employeeCTC", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22444069-4752-4c14-af1c-000beeb4f11c"),23,"TDS","TDS","/employee/employeeTdsList", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
-           CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),24,"AnnualComponent","AnnualComponent","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
-           CreateMenu( Guid.Parse("22644069-4752-4c14-af1c-000beeb4f11c"),98,"Appraisel-letter","Appraisel letter","/employee/appraisel-letter", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
-           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","On Boarding","/employee/dashboardOnboarding", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22544069-4752-4c14-af1c-000beeb4f11c"),24,"AnnualComponent","Annual Components","/employee/employeeAnnualBonus", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22644069-4752-4c14-af1c-000beeb4f11c"),98,"Appraisel-letter","Appraisal Letter","/employee/appraisel-letter", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
+           CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","Onboarding","/employee/dashboardOnboarding", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22844069-4752-4c14-af1c-000beeb4f11c"),101,"BiometricAllocation","Biometric Allocation","/employee/employeeBiometric", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
 
             // AttendenceSource And Leave
@@ -85,7 +87,7 @@ namespace SD.Nemo.DAL.Models
 
            //Salary
            CreateMenu(Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf"),36,"Salary","Salary","/salary", "Testing", 1,null),
-           CreateMenu( Guid.Parse("97c848a7-e087-43ec-ad31-a67fa5904bcf"),37,"SalaryDefination","Defination","/salary/salaryy", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
+           CreateMenu( Guid.Parse("97c848a7-e087-43ec-ad31-a67fa5904bcf"),37,"SalaryDefination","Definition","/salary/salaryy", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
            CreateMenu( Guid.Parse("98c848a7-e087-43ec-ad31-a67fa5904bcf"),38,"SalarySlip","Slip","/salary/salarySlip", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
            CreateMenu( Guid.Parse("95c848a7-e087-43ec-ad31-a67fa5904bcf"),39,"SalaryFreeze","Freeze","/salary/salaryFreezeList", "Testing", 1,Guid.Parse("96c848a7-e087-43ec-ad31-a67fa5904bcf")),
 
@@ -125,7 +127,7 @@ namespace SD.Nemo.DAL.Models
             CreateMenu(Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f"),66,"Reimbursement", "Reimbursement", "/reimbursement", "Testing", 1, null),
             CreateMenu(Guid.Parse("4a7c9836-103d-4f48-ae19-b5d0cc4ce313"),67, "reimbursementType", "Type", "/reimbursement/reimbursement-list", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
             CreateMenu(Guid.Parse("b557182d-0b0e-4119-b177-153a22ef9b3a"),68, "reimbursementLimit", "Limit", "/reimbursement/ReimbursementLimitComponent", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
-            CreateMenu(Guid.Parse("f310197b-f0fd-4e96-bc3d-0e3cfae31029"),69, "FinancialDashboard", "Finacial Dashboard", "/reimbursement/finance-dashboard", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
+            CreateMenu(Guid.Parse("f310197b-f0fd-4e96-bc3d-0e3cfae31029"),69, "FinancialDashboard", "Financial Dashboard", "/reimbursement/finance-dashboard", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
 
            // EmployeeSelfService
            CreateMenu(Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576"),70, "EmployeeSelfService", "Employee Self Service", "/employeeSelfService", "Testing", 1, null),
@@ -136,32 +138,34 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("a87b9bd6-14a4-4e72-9781-a465aabb3576"),75, "EmployeeDirectory", "Employee Directory", "/employeeSelfService/directory", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a82b9bd6-14a4-4e72-9781-a465aabb3576"),76, "MyProfile", "My Profile", "/employeeSelfService/addEmployeeProfileInfo", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a85b9bd6-14a4-4e72-9781-a465aabb3576"),77, "PaySummary", "Salary Slip", "/employeeSelfService/salary&Tax", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a83b9bd6-14a4-4e72-9781-a465aabb3576"),78, "Leave Apply", "Leave Apply", "/employeeSelfService/leave-management", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a83b4bd6-14a4-4e72-9781-a465aabb3576"),79, "Leave Approval", "Leave Approval", "/attendance/leave-approval", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a86b9bd6-14a4-4e72-9781-a465aabb3576"),81, "SalaryAdvance", "Loan apply", "/employeeSelfService/salaryAdvance", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a83b5bd6-14a4-4e72-9781-a465aabb3576"),82, "Loan Approval", "Loan Approval", "/loan/loanSupervisor", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("df65a9d2-1413-4e71-bc21-43cd4cc73e78"),83, "Request", "Reimbursement Request", "/reimbursement/reimbursement-request", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("94fe850f-d059-48f2-8c2d-6833d256962b"),84, "Approval", "Reimbursement Approval", "/reimbursement/ApproveReimbusementRequest", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"),85, "Documents", "Documents", "/employeeSelfService/documents", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"),86, "Help", "Help", "/employeeSelfService/help", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"),100, "Settings", "Settings", "/employeeSelfService/settings", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a83b4bd6-14a4-5e72-9781-a465aabb3576"),78, "Regularization Approval", "Leave Approval", "/attendance/supervisor-attedance-leave-dashboard", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a83b9bd6-14a4-4e72-9781-a465aabb3576"),79, "Leave Apply", "Leave Apply", "/employeeSelfService/leave-management", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a83b4bd6-14a4-4e72-9781-a465aabb3576"),81, "Leave Approval", "Leave Approval", "/attendance/leave-approval", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a86b9bd6-14a4-4e72-9781-a465aabb3576"),82, "SalaryAdvance", "Loan Apply", "/employeeSelfService/salaryAdvance", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a83b5bd6-14a4-4e72-9781-a465aabb3576"),83, "Loan Approval", "Loan Approval", "/loan/loanSupervisor", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("df65a9d2-1413-4e71-bc21-43cd4cc73e78"),84, "Request", "Reimbursement Request", "/reimbursement/reimbursement-request", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("94fe850f-d059-48f2-8c2d-6833d256962b"),85, "Approval", "Reimbursement Approval", "/reimbursement/ApproveReimbusementRequest", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"),86, "Documents", "Documents", "/employeeSelfService/documents", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"),100, "Help", "Help", "/employeeSelfService/help", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"),110, "Settings", "Settings", "/employeeSelfService/settings", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           
 
            //userRolesAndPermissions
             CreateMenu(Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141"),88, "userRolesAndPermissions", "User Roles And Permissions", "/userRolesAndPermissions", "Testing", 1, null),
             CreateMenu(Guid.Parse("494cad6f-030b-4d89-9f2a-d24025e256d3"),89, "RoleMaster", "Role Master", "/userRolesAndPermissions/roles", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),90, "MenuRole", "MenuRole", "/MenuMaster/MenuRoleMapping", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("a40d4470-4277-4f37-9dc8-8499408806a8"),91, "MenuMaster", "MenuMaster", "//MenuMaster/MenuMasterList", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),90, "MenuRole", "Menu Role", "/MenuMaster/MenuRoleMapping", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("a40d4470-4277-4f37-9dc8-8499408806a8"),91, "MenuMaster", "Menu Master", "//MenuMaster/MenuMasterList", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
              //Gratuity
             CreateMenu(Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141"),92, "Gratuity", "Gratuity", "/gratuity", "Testing", 1, null),
-            CreateMenu(Guid.Parse("14fa1336-63f0-4ac0-8fcf-006ee1297141"),93, "Gratuitycalculation", "Gratuity calculation", "/gratuity", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("14fa1336-63f0-4ac0-8fcf-006ee1297141"),93, "Gratuitycalculation", "Calculation", "/gratuity", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
             CreateMenu(Guid.Parse("15fa1336-63f0-4ac0-8fcf-006ee1297141"),94, "Rules", "Rules", "/gratuity/GratuityRule", "Testing", 1, Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
             //Arrear
             CreateMenu(Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141"),95, "Arrear", "Arrear", "/arrear", "Testing", 1, null),
-            CreateMenu(Guid.Parse("32fa1336-63f0-4ac0-8fcf-006ee1297141"),96, "Arrear-master", "Arrear masterr", "/arrear/arrear-master", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("33fa1336-63f0-4ac0-8fcf-006ee1297141"),97, "Arrear-Calculation", "Arrear Calculation", "/arrear/arrear-calculation", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("34fa1336-63f0-4ac0-8fcf-006ee1297141"),102, "Arrear-report", "Arrear Report", "/arrear/arrear-report", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("32fa1336-63f0-4ac0-8fcf-006ee1297141"),96, "Arrear-master", "Master", "/arrear/arrear-master", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("33fa1336-63f0-4ac0-8fcf-006ee1297141"),97, "Arrear-Calculation", "Calculation", "/arrear/arrear-calculation", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("34fa1336-63f0-4ac0-8fcf-006ee1297141"),102, "Arrear-report", "Report", "/arrear/arrear-report", "Testing", 1, Guid.Parse("31fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
 
            //Pay
