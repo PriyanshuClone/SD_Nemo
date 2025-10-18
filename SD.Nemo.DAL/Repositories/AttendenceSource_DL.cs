@@ -986,10 +986,15 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(h => h.Date == startOfDay)
                 .ToListAsync();
 
-            var weeklyOffs = await _context.ShiftWeeklyoffs
+            var weeklyOffsList = await _context.ShiftWeeklyoffs
                 .Where(w => shiftIds.Contains(w.ShiftID))
+                .Select(w => new { w.ShiftID, w.WeeklyOffDay })
+                .ToListAsync();
+
+            var weeklyOffs = weeklyOffsList
                 .GroupBy(w => w.ShiftID)
-                .ToDictionaryAsync(g => g.Key, g => g.Select(x => x.WeeklyOffDay).ToList());
+                .ToDictionary(g => g.Key, g => g.Select(x => x.WeeklyOffDay).ToList());
+
 
             var results = new List<EmployeeAttendanceDailyDetail>();
 

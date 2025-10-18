@@ -18,8 +18,6 @@ namespace SD.Nemo.DAL.Models
             public int EarlyOutToHalfDay { get; set; }
             public int HalfDaysToLeave { get; set; }
             public int UninformedLeaveDeduction { get; set; }
-      
-        }
-
     }
+}
 
