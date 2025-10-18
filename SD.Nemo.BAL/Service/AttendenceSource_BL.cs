@@ -991,7 +991,7 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = e.LeavesAvailed,
                     ArrearDays = e.ArrearDays,
                     TotalDaysPayable = e.TotalDaysPayable,
-                    Statu = e.Status,
+                    Status = e.Status,
                     EmployeeId = e.EmployeeId,
                     EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
                     {
