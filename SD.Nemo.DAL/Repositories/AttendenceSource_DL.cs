@@ -423,8 +423,21 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.AttendencePolicies.ToListAsync();
         }
 
+        public async Task<AttendencePolicy?> GetPolicyByIdAsync(Guid id)
+        {
+            return await _context.AttendencePolicies.FindAsync(id);
+        }
 
+        public async Task<AttendencePolicy?> UpdatePolicyAsync(AttendencePolicy policy)
+        {
+            var existing = await _context.AttendencePolicies.FindAsync(policy.PolicyId);
+            if (existing == null)
+                return null;
 
+            _context.Entry(existing).CurrentValues.SetValues(policy);
+            await _context.SaveChangesAsync();
+            return existing;
+        }
         public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
         {
             var policy = await _context.EmployeeAttendencepolicies
