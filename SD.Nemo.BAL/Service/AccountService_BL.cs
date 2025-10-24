@@ -839,11 +839,13 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<GroupTenantMappingDto> GroupTenantList()
+        public List<GroupTenantMappingDto> GroupTenantList(string email)
         {
-            List<GroupTenantMapping> GroupTenantMappingfromdb = _accountService_DL.GroupTenantList();
-            List<GroupTenantMappingDto> GroupTenantMappingfromdbDtos = _mapper.Map<List<GroupTenantMappingDto>>(GroupTenantMappingfromdb);
-            return GroupTenantMappingfromdbDtos;
+            var groupTenantMappings = _accountService_DL.GroupTenantList(email);
+
+            var groupTenantMappingDtos = _mapper.Map<List<GroupTenantMappingDto>>(groupTenantMappings);
+
+            return groupTenantMappingDtos;
         }
 
         public async Task<GroupTenantMappingDto> GroupTenantById(Guid GroupTenantMappingId)
@@ -885,7 +887,7 @@ namespace SD.Nemo.BAL.Service
             var employee = _mapper.Map<Employee>(userForRegistration);
             var schemaName = employee.TenantSchema;
 
-            var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
+            var result = await _accountService_DL.GroupTenantRegister(employee, userForRegistration.Password, schemaName);
 
             var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
@@ -917,6 +919,80 @@ namespace SD.Nemo.BAL.Service
         {
             return await _accountService_DL.RemoveTenantSchemaAsync(EmailId);
         }
+
+        public async Task<List<EmployeeGroupDto>> GetEmployeesByGroupTenantAsync(string? groupTenantName)
+        {
+            var employees = await _accountService_DL.GetEmployeesGroupedByTenantAsync();
+
+            // If filter is provided, apply it
+            if (!string.IsNullOrEmpty(groupTenantName))
+            {
+                employees = employees
+                    .Where(e => e.GroupTenant.Equals(groupTenantName, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            var groupedData = employees
+                .GroupBy(e => e.GroupTenant)
+                .Select(g => new EmployeeGroupDto
+                {
+                    GroupTenant = g.Key,
+                    Employees = g.Select(e => new EmployeeGroupTenantResponseDto
+                    {
+                        Id = e.Id,
+                        FirstName = e.FirstName,
+                        LastName = e.LastName,
+                        UserName = e.UserName,
+                        Email = e.Email,
+                        TenantSchema = e.TenantSchema
+                    }).ToList()
+                })
+                .ToList();
+
+            return groupedData;
+        }
+
+
+        public async Task<LoginResponseDto> LoginGroupTenant(LoginGroupTenantDto userForLogin)
+        {
+            // Step 1: Check if email exists
+            var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
+            if (employee == null)
+            {
+                return new LoginResponseDto { Errors = "Invalid Email or Password." };
+            }
+
+            // Step 2: Check GroupTenant match
+            if (!string.Equals(employee.GroupTenant, userForLogin.GroupTenant, StringComparison.OrdinalIgnoreCase))
+            {
+                return new LoginResponseDto { Errors = "This user does not have authority to access the specified tenant." };
+            }
+
+            // Step 3: Validate password
+            var isValidPassword = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.GroupTenant);
+            if (!isValidPassword)
+            {
+                return new LoginResponseDto { Errors = "Invalid Email or Password." };
+            }
+
+            // Step 4: Generate token
+            var token = GenerateToken(employee);
+
+            // Step 5: Prepare response DTO
+            var employeeDto = new EmployeeDto
+            {
+                Email = employee.Email,
+                TenantSchema = employee.TenantSchema
+            };
+
+            return new LoginResponseDto
+            {
+                Employee = employeeDto,
+                Token = token
+            };
+        }
+
+
 
 
 
