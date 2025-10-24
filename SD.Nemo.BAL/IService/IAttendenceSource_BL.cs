@@ -12,6 +12,7 @@ namespace SD.Nemo.BAL.IService
         Task<IEnumerable<AttendenceSourceDto>> GetAttendencesAsync();
         Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
+        Task<List<Audit_AttendenceSource>> GetAudit_AttendenceSourcesAsync();
         Task DeleteAttendenceAsync(Guid id);
 
         Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync();

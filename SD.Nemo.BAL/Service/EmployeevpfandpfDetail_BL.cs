@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
@@ -125,6 +126,21 @@ namespace SD.Nemo.BAL.Service
             List<EmployeePfDetailDto> employeePfDetailDtos = _mapper.Map<List<EmployeePfDetailDto>>(EmployeePfDetailFromdb);
             return employeePfDetailDtos;
         }
+
+
+         public async Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailAsync()
+          {
+            var data = await _EmployeevpfandpfDetail_DL.GetAudit_EmployeevpfdetailAsync();
+            return data; 
+          }
+
+
+        public async Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync()
+        {
+            var data = await _EmployeevpfandpfDetail_DL.GetAudit_EmployeepfdetailAsync();
+            return data;
+        }
+
 
 
         public async Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeeVpfDetailId)

@@ -3197,6 +3197,59 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("AttendenceSources", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_AttendenceSource", b =>
+                {
+                    b.Property<Guid>("Audit_Attendenceid")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AfterData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BeforeData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ChangedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ChangedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CompanyBranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("SourceID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Audit_Attendenceid");
+
+                    b.HasIndex("CompanyBranchId");
+
+                    b.ToTable("Audit_AttendenceSources", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_EmployeeCTC", b =>
                 {
                     b.Property<Guid>("AuditId")
@@ -3296,6 +3349,48 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("PayHeadId");
 
                     b.ToTable("Audit_EmployeeCtcDetails", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_EmployeeEsiDetail", b =>
+                {
+                    b.Property<Guid>("Audit_EmployeeEsiDetailID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AfterData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BeforeData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ChangedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ChangedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeEsiEffectiveDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IncludeEsiEmployerContributionInCtcOverruleCompanyValue")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Audit_EmployeeEsiDetailID");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("Audit_EmployeeEsiDetails", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_Employeepfdetail", b =>
@@ -11251,6 +11346,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyBranch");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_AttendenceSource", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("CompanyBranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranch");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_EmployeeCTC", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
@@ -11285,6 +11391,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeCtc");
 
                     b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_EmployeeEsiDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Audit_Employeepfdetail", b =>
