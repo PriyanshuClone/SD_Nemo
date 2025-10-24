@@ -78,11 +78,74 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        //public async Task UpdateAttendenceAsync(AttendenceSource attendence)
+        //{
+        //    _context.AttendenceSources.Update(attendence);
+        //    await _context.SaveChangesAsync();
+        //}
+
+
+
         public async Task UpdateAttendenceAsync(AttendenceSource attendence)
         {
-            _context.AttendenceSources.Update(attendence);
+            Log.Information("Entering UpdateAttendenceAsync for AttendenceSource: {AttendenceSource}", attendence);
+
+            var existingData = await _context.AttendenceSources
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.SourceID == attendence.SourceID);
+
+            if (existingData == null)
+            {
+                Log.Warning("No existing AttendenceSource found for ID: {SourceID}", attendence.SourceID);
+                return;
+            }
+
+            var options = new System.Text.Json.JsonSerializerOptions
+            {
+                ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles,
+                WriteIndented = true
+            };
+
+            var beforeData = System.Text.Json.JsonSerializer.Serialize(existingData, options);
+
+            _context.Entry(attendence).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
+            var afterData = System.Text.Json.JsonSerializer.Serialize(attendence, options);
+
+            var audit = new Audit_AttendenceSource
+            {
+                Audit_Attendenceid = Guid.NewGuid(),
+                SourceID = attendence.SourceID,
+                Name = attendence.Name,
+                Type = attendence.Type,
+                Location = attendence.Location,
+                Status = attendence.Status,
+                CompanyBranchId = attendence.CompanyBranchId,
+                ActionType = "UPDATE",
+                BeforeData = beforeData,
+                AfterData = afterData,
+                ChangedBy = Environment.UserName,  
+                ChangedDate = DateTime.Now
+            };
+
+            await _context.Audit_AttendenceSources.AddAsync(audit);
+            await _context.SaveChangesAsync();
+
+            Log.Information("Exiting UpdateAttendenceAsync successfully for AttendenceSource: {AttendenceSource}", attendence);
         }
+
+
+
+        public async Task<List<Audit_AttendenceSource>> GetAudit_AttendenceSourcesAsync()
+        {
+            return await _context.Audit_AttendenceSources
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
+
+
 
         // EmployeeAttendanceSource
         public async Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync()

@@ -35,7 +35,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames();
         Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null);
 
-
+        Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplateAsync();
+        Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplateDetailAsync();
 
 
         ///// PayHeadTemplate.......................x...................x...............x...................................................x............................x
@@ -136,6 +137,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         List<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid EmployeeId);
 
+        Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsync();
+
         //Task<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid GuidEmployeeEsiDetailsId);
 
         Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail);
@@ -154,6 +157,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
+        Task<List<Audit_EmployeeCTC>> GetAuditemployeectcsAsync();
+        Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails();
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
         Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
         Task<List<EmployeeCtcDetail>> GetBasicAndDAByEmployeeAsync(Guid employeeId);

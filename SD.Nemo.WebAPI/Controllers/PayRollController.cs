@@ -212,6 +212,28 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_PayHeadTemplateDetailAsync")]
+        public async Task<IActionResult> GetAudit_PayHeadTemplateDetailAsync()
+        {
+            var templates = await _PayRoll_BL.GetAudit_PayHeadTemplateDetailAsync();
+            return Ok(templates);
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_PayHeadTemplateAsync")]
+        public async Task<IActionResult> GetAudit_PayHeadTemplateAsync()
+        {
+            var templates = await _PayRoll_BL.GetAudit_PayHeadTemplateAsync();
+            return Ok(templates);
+        }
+
+
+
+
+
         [HttpPost("CreatePayHeadTemplateCommon")]
         public async Task<IActionResult> CreatePayHeadTemplateCommon([FromBody] PayHeadTemplateCommonDto obj_PayHeadTemplateCommanDto)
         {
@@ -631,7 +653,25 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+   
 
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeeEsiDetailAsync")]
+        public async Task<IActionResult> GetAudit_EmployeeEsiDetailAsync()
+        {
+            var employees = await _PayRoll_BL.GetAudit_EmployeeEsiDetailAsync();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
+
+
+
+        [AllowAnonymous]
         [HttpPut("EmployeeEsiDetailUpdate")]
         public async Task<ActionResult> EmployeeEsiDetailUpdate([FromBody] EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto)
         {
@@ -639,6 +679,7 @@ namespace SD.Nemo.WebAPI.Controllers
             await _PayRoll_BL.EmployeeEsiDetailUpdate(employeeEsiDetailRequestDto);
             return NoContent();
         }
+
 
 
         [HttpDelete("DeleteEmployeeEsiDetail")]
@@ -797,6 +838,33 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
 
         }
+
+
+        [AllowAnonymous]
+         [HttpGet("GetAuditemployeectcsAsync")]
+        public async Task<IActionResult> GetAuditemployeectcsAsync()
+        {
+            var employees = await _PayRoll_BL.GetAuditemployeectcsAsync();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
+
+
+         [AllowAnonymous]
+         [HttpGet("GetAudit_EmployeeCtcDetails")]
+        public async Task<IActionResult> GetAudit_EmployeeCtcDetails()
+        {
+            var employees = await _PayRoll_BL.GetAudit_EmployeeCtcDetails();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
+
 
 
         [HttpDelete("DeleteEmployeeCtc")]

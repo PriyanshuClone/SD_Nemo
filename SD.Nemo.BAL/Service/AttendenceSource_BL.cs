@@ -91,6 +91,15 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+
+
+        public async  Task<List<Audit_AttendenceSource>> GetAudit_AttendenceSourcesAsync()
+        {
+            var data = await _attendence.GetAudit_AttendenceSourcesAsync();
+                return data;
+        }
+
+
         //EmployeeAttendanceSource
         public async Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync()
         {

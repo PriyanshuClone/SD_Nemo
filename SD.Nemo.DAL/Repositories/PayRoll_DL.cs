@@ -24,7 +24,7 @@ namespace SD.Nemo.DAL.Repositories
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly ILogger<PayRoll_DL> _logger;
-        public PayRoll_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<PayRoll_DL> logger)
+        public PayRoll_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<PayRoll_DL> logger)
         {
             _SD_NemoDbContext = SD_NemoDbContext;
             _logger = logger;
@@ -192,17 +192,36 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Entering CreatePayHeadTemplateCommon in DatabaseLayer:{PayHeadTemplate}", payHeadTemplate);
             var result = await _SD_NemoDbContext.AddAsync(payHeadTemplate);
             _SD_NemoDbContext.SaveChanges();
-            Log.Information("exiting CreatePayHeadTemplateCommon in DatabaseLayer:{PayHeadTemplate}", payHeadTemplate );
+            Log.Information("exiting CreatePayHeadTemplateCommon in DatabaseLayer:{PayHeadTemplate}", payHeadTemplate);
             return payHeadTemplate;
         }
 
         public async Task<List<PayHeadTemplate>> GetPayHeadTemplateIdsAndNames()
         {
             var result = await _SD_NemoDbContext.PayHeadTemplates
-                         .Select(t => new PayHeadTemplate { PayHeadTemplateId = t.PayHeadTemplateId, PayHeadTemplateName = t.PayHeadTemplateName , Status = t.Status })
+                         .Select(t => new PayHeadTemplate { PayHeadTemplateId = t.PayHeadTemplateId, PayHeadTemplateName = t.PayHeadTemplateName, Status = t.Status })
                          .ToListAsync();
             return result;
         }
+
+
+
+        public async Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplateAsync()
+        {
+            var data = await _SD_NemoDbContext.Audit_PayHeadTemplates
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
+        public async Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplateDetailAsync()
+        {
+            var data = await _SD_NemoDbContext.Audit_PayHeadTemplateDetails
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
 
 
 
@@ -238,7 +257,7 @@ namespace SD.Nemo.DAL.Repositories
                     PayHeadTemplateDescription = t.PayHeadTemplateDescription,
                     Status = t.Status,
 
-            
+
 
                     PayHeadTemplateMappings = t.PayHeadTemplateMappings.Select(pmt => new PayHeadTemplateMapping
                     {
@@ -273,14 +292,14 @@ namespace SD.Nemo.DAL.Repositories
                                 EffectiveDate = pmt.PayHead.PayHeadGroup.EffectiveDate,
                                 PayHeadGroupMappings = pmt.PayHead.PayHeadGroup.PayHeadGroupMappings
                           .Select(g => new PayHeadGroupMapping
-                           {
-                          CompanyBranchId = g.CompanyBranchId,
-                         companyBranch = new CompanyBranch
-                            {
-                              Id = g.companyBranch.Id,
-                             CompanyBranchName = g.companyBranch.CompanyBranchName
+                          {
+                              CompanyBranchId = g.CompanyBranchId,
+                              companyBranch = new CompanyBranch
+                              {
+                                  Id = g.companyBranch.Id,
+                                  CompanyBranchName = g.companyBranch.CompanyBranchName
                               }
-                              }).ToList()
+                          }).ToList()
                             },
                             PayHeadDetails = pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
                             {
@@ -364,7 +383,7 @@ namespace SD.Nemo.DAL.Repositories
                 })
                 .ToListAsync();
 
-   
+
 
 
             var groupedResult = result
@@ -389,7 +408,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId)
         {
-           
+
             var result = _SD_NemoDbContext;
             return result.PayHeadTemplates.Where(X => X.PayHeadTemplateId == PayheadtemplateId).ToList();
             //  .Include(M => M.PayHeadTemplateMappings)
@@ -442,7 +461,7 @@ namespace SD.Nemo.DAL.Repositories
                 ActionType = "UPDATE",
                 BeforeData = beforeData,
                 AfterData = afterData,
-                ChangedBy = Environment.UserName, 
+                ChangedBy = Environment.UserName,
                 ChangedDate = DateTime.Now
             };
 
@@ -490,8 +509,8 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<PayHeadTemplateMapping> PayHeadTemplateUpdate(PayHeadTemplateMapping payHeadTemplateMappings)
         {
-       
-          _SD_NemoDbContext.Entry(payHeadTemplateMappings).State = EntityState.Modified;
+
+            _SD_NemoDbContext.Entry(payHeadTemplateMappings).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return payHeadTemplateMappings;
 
@@ -515,7 +534,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<bool> DeletePayHeadTemplateMapping(Guid guidPayHeadTemplateMappingId)
         {
             var payheadTemplateMappingToDelet = await _SD_NemoDbContext.PayHeadTemplateMappings.FirstOrDefaultAsync(x => x.PayHeadTemplateMappingId == guidPayHeadTemplateMappingId);
-            
+
             var result = _SD_NemoDbContext.PayHeadTemplateMappings.Remove(payheadTemplateMappingToDelet);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;
@@ -528,12 +547,12 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList)
         {
-            foreach(var Data in payHeadTemplateDetailList )
+            foreach (var Data in payHeadTemplateDetailList)
             {
                 var result = await _SD_NemoDbContext.AddAsync(Data);
                 _SD_NemoDbContext.SaveChanges();
             }
-         
+
             return payHeadTemplateDetailList;
         }
 
@@ -571,7 +590,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<PayHeadTemplateDetail> PayHeadTemplateDetailById(Guid guidPayHeadTemplateDetailId)
         {
 
-            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(H => H.PayHead).Include(C => C.CustomFormula).Include(Pm =>Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
+            var PayHeadTemplateDetaildto = await _SD_NemoDbContext.PayHeadTemplateDetails.Include(H => H.PayHead).Include(C => C.CustomFormula).Include(Pm => Pm.PayHeadTemplateMapping).ThenInclude(Ph => Ph.PayHead).FirstOrDefaultAsync(X => X.PayHeadTemplateDetailsId == guidPayHeadTemplateDetailId);
 
             return PayHeadTemplateDetaildto;
 
@@ -651,7 +670,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             _logger.LogInformation("PayHeadGroupCommanListAsync in DAL start here ...");
 
-            var result =   await _SD_NemoDbContext.PayHeadGroups
+            var result = await _SD_NemoDbContext.PayHeadGroups
                 .AsNoTracking()
                 .Select(pg => new PayHeadGroup
                 {
@@ -694,7 +713,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
         public async Task<PayHeadGroup> PayHeadGroupCommanListByID(Guid guidpayHeadGroupBylId)
-        { 
+        {
             var payHeadGroup = await _SD_NemoDbContext.PayHeadGroups
                 .Where(x => x.PayHeadGroupId == guidpayHeadGroupBylId)
                 .Select(pg => new PayHeadGroup
@@ -720,7 +739,7 @@ namespace SD.Nemo.DAL.Repositories
                             Status = pm.companyBranch.Status,
                         }
                     }).ToList()
-                }) .FirstOrDefaultAsync();
+                }).FirstOrDefaultAsync();
             return payHeadGroup;
         }
 
@@ -747,7 +766,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<PayHeadGroupMapping> PayHeadGroupMappingList()
         {
             var result = _SD_NemoDbContext;
-            return result.PayHeadGroupMappings.Include(C => C.PayHeadGroup).Include(Cb => Cb.companyBranch).ToList(); 
+            return result.PayHeadGroupMappings.Include(C => C.PayHeadGroup).Include(Cb => Cb.companyBranch).ToList();
         }
 
         public async Task<PayHeadGroupMapping> payHeadGroupMappingDtoById(Guid guidpayHeadGroupMappingBylId)
@@ -873,7 +892,7 @@ namespace SD.Nemo.DAL.Repositories
 
         // EmployeeEsiDetails...............x..........................x.....................x..........................x........................x........................x...............x
 
-      
+
 
         public async Task<EmployeeEsiDetail> CreateEmployeeEsiDetail(EmployeeEsiDetail employeeEsiDetail)
         {
@@ -902,13 +921,78 @@ namespace SD.Nemo.DAL.Repositories
             return employeeEsiDetail;
         }
 
+        //public async Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail)
+        //{
+        //    _SD_NemoDbContext.Entry(employeeEsiDetail).State = EntityState.Modified;
+        //    await _SD_NemoDbContext.SaveChangesAsync();
+
+        //    return employeeEsiDetail;
+        //}
+
+
+
+        public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsync()
+        {
+            var data =  await _SD_NemoDbContext.Audit_EmployeeEsiDetails
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
+
+
         public async Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail)
         {
+            Log.Information("Entering EmployeeEsiDetailUpdate for EmployeeEsiDetail: {EmployeeEsiDetail}", employeeEsiDetail);
+
+            var existingData = await _SD_NemoDbContext.EmployeeEsiDetails
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == employeeEsiDetail.Id);
+
+            if (existingData == null)
+            {
+                Log.Warning("No existing EmployeeEsiDetail found for ID: {EmployeeEsiDetailId}", employeeEsiDetail.Id);
+                return null;
+            }
+
+            var options = new System.Text.Json.JsonSerializerOptions
+            {
+                ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles,
+                WriteIndented = true
+            };
+
+            var beforeData = System.Text.Json.JsonSerializer.Serialize(existingData, options);
+
             _SD_NemoDbContext.Entry(employeeEsiDetail).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
 
+            var afterData = System.Text.Json.JsonSerializer.Serialize(employeeEsiDetail, options);
+
+            var audit = new Audit_EmployeeEsiDetail
+            {
+                Audit_EmployeeEsiDetailID = Guid.NewGuid(),
+                Id = employeeEsiDetail.Id,
+                EmployeeId = employeeEsiDetail.EmployeeId,
+                EmployeeEsiEffectiveDate = employeeEsiDetail.EmployeeEsiEffectiveDate,
+                IncludeEsiEmployerContributionInCtcOverruleCompanyValue = employeeEsiDetail.IncludeEsiEmployerContributionInCtcOverruleCompanyValue,
+                ActionType = "UPDATE",
+                BeforeData = beforeData,
+                AfterData = afterData,
+                ChangedBy = Environment.UserName,
+                ChangedDate = DateTime.Now
+            };
+
+            await _SD_NemoDbContext.Audit_EmployeeEsiDetails.AddAsync(audit);
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            Log.Information("Exiting EmployeeEsiDetailUpdate successfully for EmployeeEsiDetail: {EmployeeEsiDetail}", employeeEsiDetail);
             return employeeEsiDetail;
         }
+
+
+
+
+
 
         public async Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailsId)
         {
@@ -920,7 +1004,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
         // EmployeeCtc........................x.......................x.................................x................................x............................x
-        
+
 
         //public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
         //{
@@ -951,7 +1035,7 @@ namespace SD.Nemo.DAL.Repositories
                 MonthlyCtcAmount = employeeCtc.MonthlyCtcAmount,
                 Status = employeeCtc.Status,
                 ActionType = "INSERT",
-                BeforeData = null, 
+                BeforeData = null,
                 AfterData = System.Text.Json.JsonSerializer.Serialize(employeeCtc),
                 ChangedBy = Environment.UserName,
                 ChangedDate = DateTime.Now
@@ -966,45 +1050,45 @@ namespace SD.Nemo.DAL.Repositories
 
 
         public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
-    {
-        return await _SD_NemoDbContext.EmployeeCtcs
-            .Where(c => employeeIds.Contains(c.EmployeeId) && c.Status == 1)
-            .ToListAsync();
-    }
-
-    // Bulk update status to inactive
-    public async Task BulkInactiveEmployeeCtcs(List<EmployeeCtc> ctcRecords)
-    {
-        foreach (var ctc in ctcRecords)
         {
-            ctc.Status = 0;
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Where(c => employeeIds.Contains(c.EmployeeId) && c.Status == 1)
+                .ToListAsync();
         }
-        await _SD_NemoDbContext.BulkUpdateAsync(ctcRecords, options =>
+
+        // Bulk update status to inactive
+        public async Task BulkInactiveEmployeeCtcs(List<EmployeeCtc> ctcRecords)
         {
-            // Update only Status and Modified columns optionally
-            options.PropertiesToInclude = new List<string> { "Status", "ModifiedBy", "ModifiedDate" };
-        });
-    }
+            foreach (var ctc in ctcRecords)
+            {
+                ctc.Status = 0;
+            }
+            await _SD_NemoDbContext.BulkUpdateAsync(ctcRecords, options =>
+            {
+                // Update only Status and Modified columns optionally
+                options.PropertiesToInclude = new List<string> { "Status", "ModifiedBy", "ModifiedDate" };
+            });
+        }
 
-    // Bulk insert EmployeeCtc
-    public async Task<List<EmployeeCtc>> BulkCreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
-    {
-        await _SD_NemoDbContext.BulkInsertAsync(employeeCtcs);
-        return employeeCtcs;
-    }
+        // Bulk insert EmployeeCtc
+        public async Task<List<EmployeeCtc>> BulkCreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs)
+        {
+            await _SD_NemoDbContext.BulkInsertAsync(employeeCtcs);
+            return employeeCtcs;
+        }
 
-    // Bulk insert EmployeeCtcDetail
-    public async Task BulkCreateEmployeeCtcDetails(List<EmployeeCtcDetail> employeeCtcDetails)
-    {
-        if (employeeCtcDetails.Any())
-            await _SD_NemoDbContext.BulkInsertAsync(employeeCtcDetails);
-    }
-
-
+        // Bulk insert EmployeeCtcDetail
+        public async Task BulkCreateEmployeeCtcDetails(List<EmployeeCtcDetail> employeeCtcDetails)
+        {
+            if (employeeCtcDetails.Any())
+                await _SD_NemoDbContext.BulkInsertAsync(employeeCtcDetails);
+        }
 
 
 
-    public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
+
+
+        public async Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {
             Log.Information("Entering CreateEmployeeCtcDetailComman in DL with data: {@EmployeeCtcDetails}", employeeCtcDetails);
 
@@ -1072,6 +1156,27 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Exiting EmployeeCtcUpdateComman in DL: {EmployeeCtc}", employeeCtc);
             return employeeCtc;
         }
+
+
+
+        public async Task<List<Audit_EmployeeCTC>> GetAuditemployeectcsAsync()
+        {
+            var data =  await _SD_NemoDbContext.Audit_EmployeeCTCs
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
+
+
+        public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails()
+        {
+            var data =  await _SD_NemoDbContext.Audit_EmployeeCtcDetails
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
 
 
 
