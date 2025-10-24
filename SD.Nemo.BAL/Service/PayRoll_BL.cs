@@ -733,6 +733,24 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
+
+        public async Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplateAsync()
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplateAsync();
+            return data ;
+        }
+
+
+
+
+       public async  Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplateDetailAsync()
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplateDetailAsync();
+            return data;
+        }
+
+
+
         public async Task<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
             var  payheadTemplaterequest = await _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
@@ -1041,6 +1059,15 @@ namespace SD.Nemo.BAL.Service
             return employeeEsiDetailRequestDtos;
         }
 
+       public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsync()
+        {
+            var data = await _PayRoll_DL.GetAudit_EmployeeEsiDetailAsync();
+            return data ;
+        }
+
+
+
+
 
         public async Task<EmployeeEsiDetailResponseDto> EmployeeEsiDetailUpdate(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail)
         {
@@ -1218,6 +1245,21 @@ namespace SD.Nemo.BAL.Service
                 employeeCtcResponseDto.Errors = new List<string>();
             }
             return employeeCtcResponseDto;
+        }
+
+
+
+        public async  Task<List<Audit_EmployeeCTC>> GetAuditemployeectcsAsync()
+        {
+            var data = await _PayRoll_DL.GetAuditemployeectcsAsync();
+            return data;
+        }
+
+
+        public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails()
+        {
+            var data = await _PayRoll_DL.GetAudit_EmployeeCtcDetails();
+            return data;
         }
 
 

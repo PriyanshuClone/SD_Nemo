@@ -368,9 +368,17 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GroupTenantList")]
-        public List<GroupTenantMappingDto> GroupTenantList()
+        public ActionResult<List<GroupTenantMappingDto>> GroupTenantList([FromQuery] string email)
         {
-            return _accountService_BL.GroupTenantList();
+            if (string.IsNullOrWhiteSpace(email))
+                return BadRequest("Email parameter is required.");
+
+            var result = _accountService_BL.GroupTenantList(email);
+
+            if (result == null || !result.Any())
+                return NotFound("No records found for the provided email.");
+
+            return Ok(result);
         }
 
         [HttpGet("GroupTenantById")]
@@ -431,7 +439,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("UpdateTenantControl")]
-        public async Task<IActionResult> UpdateTenantControl(string  EmailID, [FromBody] string tenantSchema)
+        public async Task<IActionResult> UpdateTenantControl(string EmailID, [FromBody] string tenantSchema)
         {
             if (string.IsNullOrWhiteSpace(tenantSchema))
                 return BadRequest("Tenant schema cannot be empty.");
@@ -453,6 +461,35 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok("Tenant schema removed successfully.");
         }
 
+
+
+        [HttpGet("groupbytenant")]
+        public async Task<IActionResult> GetEmployeesGroupedByTenant([FromQuery] string? groupTenantName)
+        {
+            var result = await _accountService_BL.GetEmployeesByGroupTenantAsync(groupTenantName);
+
+            if (result == null || !result.Any())
+                return NotFound("No employees found.");
+
+            return Ok(result);
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("LoginGroupTenant")]
+        public async Task<LoginResponseDto> LoginGroupTenant([FromBody] LoginGroupTenantDto userForLogin)
+        {
+            _logger.LogInformation("Login attempt started");
+
+            if (userForLogin == null || !ModelState.IsValid)
+                return new LoginResponseDto { Errors = "Invalid request data." };
+
+            var response = await _accountService_BL.LoginGroupTenant(userForLogin);
+
+            _logger.LogInformation("Login attempt completed");
+
+            return response;
+        }
 
 
 

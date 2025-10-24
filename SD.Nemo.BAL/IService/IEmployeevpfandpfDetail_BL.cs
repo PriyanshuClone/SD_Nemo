@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,6 +34,8 @@ namespace SD.Nemo.BAL.IService
 
         List<EmployeePfDetailDto> EmployeePfDetailListbyEmployeeId(Guid EmployeeId);
 
+        Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailAsync();
+        Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync();
         Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeePfDetailId);
 
         Task<EmployeePfDetailResponse> EmployeePfDetailUpdate(EmployeePfDetailDto UserForEmployeePfDetail);

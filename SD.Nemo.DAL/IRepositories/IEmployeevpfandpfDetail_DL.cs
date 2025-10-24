@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,6 +29,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeePfDetail> CreateEmployeePfDetail(EmployeePfDetail employeePfDetail);
         List<EmployeePfDetail> EmployeePfDetailList();
+        Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailAsync();
+
+        Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync();
+
         Task<EmployeePfDetail> EmployeePfDetailById(Guid guidEmployeePfDetailId);
 
         List<EmployeePfDetail> EmployeePfDetailListbyEmployeeId(Guid EmployeeId);

@@ -231,8 +231,10 @@ namespace SD.Nemo.DAL.Data
 
         public DbSet<Audit_Employeepfdetail> Audit_Employeepfdetails { get; set; }
         public DbSet<Audit_Employeevpfdetail> Audit_Employeevpfdetails { get; set; }
+        public DbSet<Audit_EmployeeEsiDetail> Audit_EmployeeEsiDetails { get; set; }
+        public DbSet<Audit_AttendenceSource> Audit_AttendenceSources { get; set; }
 
-
+        
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -504,6 +506,9 @@ namespace SD.Nemo.DAL.Data
 
             builder.Entity<Audit_Employeepfdetail>().ToTable("Audit_Employeepfdetails", __currentSchema);
             builder.Entity<Audit_Employeevpfdetail>().ToTable("Audit_Employeevpfdetails", __currentSchema);
+            builder.Entity<Audit_EmployeeEsiDetail>().ToTable("Audit_EmployeeEsiDetails", __currentSchema);
+            builder.Entity<Audit_AttendenceSource>().ToTable("Audit_AttendenceSources", __currentSchema);
+
 
 
 

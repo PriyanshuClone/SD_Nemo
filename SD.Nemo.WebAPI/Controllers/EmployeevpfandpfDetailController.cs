@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -128,6 +129,34 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             return _EmployeevpfandpfDetail_BL.EmployeePfDetailListbyEmployeeId(EmployeeId);
         }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeevpfdetailAsync")]
+        public async Task<IActionResult> GetAudit_EmployeevpfdetailAsync()
+        {
+            var employees = await _EmployeevpfandpfDetail_BL.GetAudit_EmployeevpfdetailAsync();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeepfdetailAsync")]
+        public async Task<IActionResult> GetAudit_EmployeepfdetailAsync()
+        {
+            var employees = await _EmployeevpfandpfDetail_BL.GetAudit_EmployeepfdetailAsync();
+            if (employees == null)
+            {
+                return NotFound("No employees found with TDS deduction.");
+            }
+            return Ok(employees);
+        }
+
+
 
 
 

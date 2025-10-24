@@ -140,6 +140,24 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailAsync()
+        {
+            var data = await _SD_NemoDbContext.Audit_Employeevpfdetails
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
+        public async Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync()
+        {
+            var data = await _SD_NemoDbContext.Audit_Employeepfdetails 
+                .AsNoTracking()
+                .ToListAsync();
+            return data;
+        }
+
+
+
         public List<EmployeePfDetail> EmployeePfDetailListbyEmployeeId(Guid EmployeeId)
         {
             var employeePfDetail = _SD_NemoDbContext.EmployeePfDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
@@ -162,6 +180,7 @@ namespace SD.Nemo.DAL.Repositories
 
         //    return employeePfDetail;
         //}
+
 
         public async Task<EmployeePfDetail> EmployeePfDetailUpdate(EmployeePfDetail employeePfDetail)
         {

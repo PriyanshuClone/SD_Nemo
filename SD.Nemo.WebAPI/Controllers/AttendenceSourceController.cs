@@ -81,7 +81,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
+        [AllowAnonymous]
         [HttpPut("UpdateAttendence")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -96,7 +96,17 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
-        
+
+
+        [AllowAnonymous]
+       [HttpGet("GetAuditAttendanceSource")]
+        public async Task<IActionResult> GetAuditAttendanceSource()
+        {
+            var data = await _attendenceSource_BL.GetAudit_AttendenceSourcesAsync();
+            return Ok(data);
+        }
+
+
         [HttpDelete("DeleteAttendence")]
         public async Task<IActionResult> DeleteAttendence(Guid id)
         {

@@ -36,8 +36,7 @@ namespace SD.Nemo.BAL.IService
         //Group Tenant .........................x...................................x..........................................x........................................x..............................x
         Task<RegistrationResponseDto> CreateGroupTenant(GroupTenantMappingDto UserForShiftDto);
 
-        List<GroupTenantMappingDto> GroupTenantList();
-
+        List<GroupTenantMappingDto> GroupTenantList(string email);
         Task<GroupTenantMappingDto> GroupTenantById(Guid GroupTenantMappingId);
 
 
@@ -48,6 +47,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> UpdateTenantSchemaAsync(string EmailId, string tenantSchema);
         Task<bool> RemoveTenantSchemaAsync(string EmailId);
+        Task<List<EmployeeGroupDto>> GetEmployeesByGroupTenantAsync(string? groupTenantName);
+        Task<LoginResponseDto> LoginGroupTenant(LoginGroupTenantDto userForLogin);
 
     }
 }
