@@ -155,8 +155,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return new JsonResult(new { Message = "Movement created successfully." });
         }
 
+        //AttendnacePolicy
 
-        
         [HttpPost("CreatePolicy")]
          public async Task<IActionResult> CreatePolicy([FromBody] AttendencePolicyDto policy)
         {
@@ -167,7 +167,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(created);
         }
 
-
         
         [HttpGet("GetPolicies")]
         public async Task<IActionResult> GetPolicies()
@@ -177,7 +176,29 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
+        [HttpGet("GetPolicyById")]
+        public async Task<IActionResult> GetPolicyById(Guid id)
+        {
+            var policy = await _attendenceSource_BL.GetPolicyByIdAsync(id);
+            if (policy == null)
+                return NotFound();
+            return Ok(policy);
+        }
+
+
+        [HttpPut("UpdatePolicy")]
+        public async Task<IActionResult> UpdatePolicy(Guid id, [FromBody] AttendencePolicyDto policyDto)
+        {
+            if (id != policyDto.PolicyId)
+                return BadRequest("Mismatched PolicyId.");
+
+            var updated = await _attendenceSource_BL.UpdatePolicyAsync(policyDto);
+            if (updated == null)
+                return NotFound();
+
+            return Ok(updated);
+        }
+
         [HttpGet("EvaluateAttendance")]
         public async Task<IActionResult> EvaluateAttendance([FromQuery] List<Guid> shiftIds, DateTime date)
         {
@@ -2031,7 +2052,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
+        
 
         public class ApproveEncashmentRequestDto
         {
@@ -2046,7 +2067,7 @@ namespace SD.Nemo.WebAPI.Controllers
         public class HRReviewRequest
         {
             public Guid EmployeeId { get; set; }
-            public string Status { get; set; }   
+            public string Status { get; set; }
             public string? Remark { get; set; }
         }
     }

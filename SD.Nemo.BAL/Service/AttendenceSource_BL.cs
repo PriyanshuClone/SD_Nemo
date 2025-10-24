@@ -229,7 +229,35 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<AttendencePolicyDto>>(entities);
         }
 
+        public async Task<AttendencePolicyDto?> GetPolicyByIdAsync(Guid id)
+        {
+            var policy = await _attendence.GetPolicyByIdAsync(id);
+            return policy == null ? null : MapToDTO(policy);
+        }
 
+        public async Task<AttendencePolicyDto?> UpdatePolicyAsync(AttendencePolicyDto policyDto)
+        {
+            var existing = await _attendence.GetPolicyByIdAsync(policyDto.PolicyId);
+            if (existing == null)
+                return null;
+
+            existing.LateInToHalfDay = policyDto.LateInToHalfDay;
+            existing.EarlyOutToHalfDay = policyDto.EarlyOutToHalfDay;
+            existing.HalfDaysToLeave = policyDto.HalfDaysToLeave;
+            existing.UninformedLeaveDeduction = policyDto.UninformedLeaveDeduction;
+
+            var updated = await _attendence.UpdatePolicyAsync(existing);
+            return MapToDTO(updated);
+        }
+
+        private AttendencePolicyDto MapToDTO(AttendencePolicy model) => new()
+        {
+            PolicyId = model.PolicyId,
+            LateInToHalfDay = model.LateInToHalfDay,
+            EarlyOutToHalfDay = model.EarlyOutToHalfDay,
+            HalfDaysToLeave = model.HalfDaysToLeave,
+            UninformedLeaveDeduction = model.UninformedLeaveDeduction
+        };
 
         public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date)
         {
@@ -991,7 +1019,7 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = e.LeavesAvailed,
                     ArrearDays = e.ArrearDays,
                     TotalDaysPayable = e.TotalDaysPayable,
-                    Statu = e.Status,
+                    Status = e.Status,
                     EmployeeId = e.EmployeeId,
                     EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
                     {
@@ -2061,6 +2089,7 @@ namespace SD.Nemo.BAL.Service
     }
 
 }
+
 
 
 

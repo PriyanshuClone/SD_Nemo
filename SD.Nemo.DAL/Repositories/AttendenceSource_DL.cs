@@ -423,8 +423,21 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.AttendencePolicies.ToListAsync();
         }
 
+        public async Task<AttendencePolicy?> GetPolicyByIdAsync(Guid id)
+        {
+            return await _context.AttendencePolicies.FindAsync(id);
+        }
 
+        public async Task<AttendencePolicy?> UpdatePolicyAsync(AttendencePolicy policy)
+        {
+            var existing = await _context.AttendencePolicies.FindAsync(policy.PolicyId);
+            if (existing == null)
+                return null;
 
+            _context.Entry(existing).CurrentValues.SetValues(policy);
+            await _context.SaveChangesAsync();
+            return existing;
+        }
         public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
         {
             var policy = await _context.EmployeeAttendencepolicies
@@ -986,10 +999,15 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(h => h.Date == startOfDay)
                 .ToListAsync();
 
-            var weeklyOffs = await _context.ShiftWeeklyoffs
+            var weeklyOffsList = await _context.ShiftWeeklyoffs
                 .Where(w => shiftIds.Contains(w.ShiftID))
+                .Select(w => new { w.ShiftID, w.WeeklyOffDay })
+                .ToListAsync();
+
+            var weeklyOffs = weeklyOffsList
                 .GroupBy(w => w.ShiftID)
-                .ToDictionaryAsync(g => g.Key, g => g.Select(x => x.WeeklyOffDay).ToList());
+                .ToDictionary(g => g.Key, g => g.Select(x => x.WeeklyOffDay).ToList());
+
 
             var results = new List<EmployeeAttendanceDailyDetail>();
 

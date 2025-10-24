@@ -28,7 +28,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? WeekOfDayOvetime { get; set; }
         public decimal? TotalDaysPayable { get; set; }
 
-        public int Statu { get; set; }
+        public int Status { get; set; }
         public Guid EmployeeId { get; set; }
         public EmployeeBasicDetailRequestDto EmployeeBasicDetailRequest { get; set; }
     }
