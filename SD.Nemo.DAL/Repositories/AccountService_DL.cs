@@ -113,10 +113,10 @@ namespace SD.Nemo.DAL.Repositories
             INSERT INTO {tableName} 
                 (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
                  PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema,GroupTenant)
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
             VALUES 
                 (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17,@18)";
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
 
                 await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
                     tblEmployee.Id,
@@ -136,9 +136,7 @@ namespace SD.Nemo.DAL.Repositories
                     tblEmployee.LockoutEnd,
                     tblEmployee.LockoutEnabled,
                     tblEmployee.AccessFailedCount,
-                    tblEmployee.TenantSchema,
-                    tblEmployee.GroupTenant
-
+                    tblEmployee.TenantSchema
                 );
 
                 await transaction.CommitAsync();
@@ -1610,12 +1608,14 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             return groupTenantMapping;
         }
 
-       
 
-        public List<GroupTenantMapping> GroupTenantList()
+
+        public List<GroupTenantMapping> GroupTenantList(string email)
         {
-            var result = _SD_NemoDbContext;
-            return result.GroupTenantMappings.ToList();
+            return _SD_NemoDbContext.GroupTenantMappings
+                .Where(gt => gt.Email == email)
+                .AsNoTracking()
+                .ToList();
         }
 
         public async Task<GroupTenantMapping> GroupTenantById(Guid GroupTenantMappingId)
@@ -1647,6 +1647,120 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
+        public async Task<IdentityResult> GroupTenantRegister(Employee tblEmployee, string password, string schemaName)
+        {
+            // Validate schema name
+            if (string.IsNullOrWhiteSpace(schemaName))
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = "Schema name cannot be empty."
+                });
+
+            if (schemaName.Length > 128)
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = "Schema name cannot exceed 128 characters."
+                });
+
+            if (!Regex.IsMatch(schemaName, @"^[a-zA-Z][a-zA-Z0-9_]*$"))
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = "Schema name must start with a letter and can only contain letters, numbers, and underscores."
+                });
+
+            // Check for SQL Server reserved words
+            var reservedWords = new[] { "dbo", "guest", "sys", "information_schema" };
+            if (reservedWords.Contains(schemaName.ToLower()))
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "InvalidSchemaName",
+                    Description = $"Schema name '{schemaName}' is a reserved word."
+                });
+
+            // Add prefix to avoid conflicts
+            //schemaName = $"tenant_{schemaName}";
+
+            // First, create the schema
+            try
+            {
+                await CreateAndMigrateSchema(schemaName);
+                await CopyEfMigrationHistoryAsync(schemaName);
+                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                await seeder.SeedTenantSchemaAsync(schemaName);
+            }
+            catch (Exception ex)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "SchemaCreationFailed",
+                    Description = $"Failed to create schema: {ex.Message}"
+                });
+            }
+
+            // Then, register the user in a separate transaction
+            using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var result = await _userManager.CreateAsync(tblEmployee, password);
+
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    return result;
+                }
+
+                // Inject validated schema name
+                var tableName = $"[{schemaName}].[Employees]";
+
+                var sql = $@"
+            INSERT INTO {tableName} 
+                (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+                 PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema,GroupTenant)
+            VALUES 
+                (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    tblEmployee.Id,
+                    tblEmployee.FirstName,
+                    tblEmployee.LastName,
+                    tblEmployee.UserName,
+                    tblEmployee.NormalizedUserName,
+                    tblEmployee.Email,
+                    tblEmployee.NormalizedEmail,
+                    tblEmployee.EmailConfirmed,
+                    tblEmployee.PasswordHash,
+                    tblEmployee.SecurityStamp,
+                    tblEmployee.ConcurrencyStamp,
+                    tblEmployee.PhoneNumber,
+                    tblEmployee.PhoneNumberConfirmed,
+                    tblEmployee.TwoFactorEnabled,
+                    tblEmployee.LockoutEnd,
+                    tblEmployee.LockoutEnabled,
+                    tblEmployee.AccessFailedCount,
+                    tblEmployee.TenantSchema,
+                    tblEmployee.GroupTenant
+                );
+
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "UserRegistrationFailed",
+                    Description = $"Failed to register user: {ex.Message}"
+                });
+            }
+        }
+
+
         public async Task<bool> UpdateTenantSchemaAsync(string emailID, string tenantSchema)
         {
             var employee = await _SD_NemoDbContext.Employees.FindAsync(emailID);
@@ -1673,7 +1787,12 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             return true;
         }
 
-
+        public async Task<List<Employee>> GetEmployeesGroupedByTenantAsync()
+        {
+            return await _SD_NemoDbContext.Employees
+                .AsNoTracking()
+                .ToListAsync();
+        }
 
 
     }
