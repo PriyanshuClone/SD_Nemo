@@ -233,6 +233,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Audit_Employeevpfdetail> Audit_Employeevpfdetails { get; set; }
         public DbSet<Audit_EmployeeEsiDetail> Audit_EmployeeEsiDetails { get; set; }
         public DbSet<Audit_AttendenceSource> Audit_AttendenceSources { get; set; }
+        public DbSet<DataRetentionSetting>  DataRetentionSettings { get; set; }
+        public DbSet<Hist_EmployeeContactDetailes> Hist_EmployeeContactDetailes { get; set; }
 
         
 
@@ -508,6 +510,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Audit_Employeevpfdetail>().ToTable("Audit_Employeevpfdetails", __currentSchema);
             builder.Entity<Audit_EmployeeEsiDetail>().ToTable("Audit_EmployeeEsiDetails", __currentSchema);
             builder.Entity<Audit_AttendenceSource>().ToTable("Audit_AttendenceSources", __currentSchema);
+            builder.Entity<DataRetentionSetting>().ToTable("DataRetentionSettings", __currentSchema);
+            builder.Entity<Hist_EmployeeContactDetailes>().ToTable("Hist_EmployeeContactDetailes", __currentSchema);
 
 
 

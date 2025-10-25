@@ -27,6 +27,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeContactDetailResponseDto> CreateEmployeeContactDetail(EmployeeContactDetailDto UserForEmployeeContactDetail);
 
+        Task ArchiveOldContactsAsync();
+        Task SetRetentionYearsAsync(string tableName, int years);
+
         List<EmployeeContactDetailDto> EmployeeContactDetailList();
 
         Task<EmployeeContactDetailDto> EmployeeContactDetailById(Guid GuidEmployeeContactDetailsId);
