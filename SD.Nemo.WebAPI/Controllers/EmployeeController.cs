@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -832,8 +834,29 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeContacts")]
+        public async Task<IActionResult> ArchiveEmployeeContacts()
+        {
+            await _employeeService_BL.ArchiveOldContactsAsync();
+            return Ok(" Archival process completed successfully.");
+        }
+
+
+        [AllowAnonymous]
+
+        [HttpPost("SetRetentionYears")]
+        public async Task<IActionResult> SetRetentionYears(string tableName, int years)
+        {
+            await _employeeService_BL.SetRetentionYearsAsync(tableName, years);
+            return Ok($"Retention period for {tableName} set to {years} years.");
+        }
+
+
+
+
 
     }
-    }
+}
 
 

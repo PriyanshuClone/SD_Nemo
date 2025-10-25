@@ -540,6 +540,75 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeContactDetail;
         }
 
+        public async Task<int?> GetRetentionYearsAsync(string tableName)
+        {
+            var setting = await _SD_NemoDbContext.DataRetentionSettings
+                .FirstOrDefaultAsync(x => x.TableName == tableName);
+            return setting?.RetentionYears;
+        }
+
+
+        public async Task<DataRetentionSetting> GetRetentionSettingAsync(string tableName)
+        {
+            var data = await _SD_NemoDbContext.DataRetentionSettings
+                .FirstOrDefaultAsync(x => x.TableName == tableName);
+            return data;
+        }
+
+        public async Task<List<EmployeeContactDetail>> GetOldEmployeeContactsAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.EmployeeContactDetails
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+
+
+        public async Task AddHistoryRecordsAsync(List<Hist_EmployeeContactDetailes> historyData)
+        {
+            await _SD_NemoDbContext.Hist_EmployeeContactDetailes.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldContacts(List<EmployeeContactDetail> oldContacts)
+        {
+            _SD_NemoDbContext.EmployeeContactDetails.RemoveRange(oldContacts);
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+        public async Task AddOrUpdateRetentionSettingAsync(string tableName, int years)
+        {
+            var setting = await _SD_NemoDbContext.DataRetentionSettings
+                .FirstOrDefaultAsync(x => x.TableName == tableName);
+
+            if (setting == null)
+            {
+                setting = new DataRetentionSetting
+                {
+                    TableName = tableName,
+                    RetentionYears = years
+                };
+                _SD_NemoDbContext.DataRetentionSettings.Add(setting);
+            }
+            else
+            {
+                setting.RetentionYears = years;
+                setting.UpdatedOn = DateTime.UtcNow;
+                _SD_NemoDbContext.DataRetentionSettings.Update(setting);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
 
         public List<EmployeeContactDetail> EmployeeContactDetailList()
         {

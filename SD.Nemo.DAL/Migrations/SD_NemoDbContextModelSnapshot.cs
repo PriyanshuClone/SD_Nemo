@@ -4388,6 +4388,27 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("CustomFormulas", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.DataRetentionSetting", b =>
+                {
+                    b.Property<Guid>("DataRetentionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RetentionYears")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TableName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("DataRetentionId");
+
+                    b.ToTable("DataRetentionSettings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Employee", b =>
                 {
                     b.Property<string>("Id")
@@ -5909,6 +5930,60 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("Email");
 
                     b.ToTable("GroupTenantMappings", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeContactDetailes", b =>
+                {
+                    b.Property<Guid>("EmployeeContactDetailsId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeContactDetailsId");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("Email");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExtensionNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FloorNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PersonalEmailId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeatingType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondaryMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WorkPhoneNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EmployeeContactDetailsId");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("Hist_EmployeeContactDetailes", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
@@ -12184,6 +12259,25 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeContactDetailes", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("Email")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("EmployeeBasicDetail");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
