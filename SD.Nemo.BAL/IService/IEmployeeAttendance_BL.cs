@@ -36,5 +36,7 @@ namespace SD.Nemo.BAL.IService
         Task<Dictionary<string, List<EmployeeAttendancesFieldDto>>> GetMonthlyEmployeeAttendancesAsync();
 
         Task<tblLeaveApplyResponseDto> CreateDynamicLeaveApply(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto);
+
+        Task ArchiveOldAttendancesAsync();
     }
 }

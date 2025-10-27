@@ -838,18 +838,44 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("ArchiveEmployeeContacts")]
         public async Task<IActionResult> ArchiveEmployeeContacts()
         {
-            await _employeeService_BL.ArchiveOldContactsAsync();
-            return Ok(" Archival process completed successfully.");
+            try
+            {
+                await _employeeService_BL.ArchiveOldContactsAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
         }
 
 
-        [AllowAnonymous]
 
+
+        [AllowAnonymous]
         [HttpPost("SetRetentionYears")]
         public async Task<IActionResult> SetRetentionYears(string tableName, int years)
         {
             await _employeeService_BL.SetRetentionYearsAsync(tableName, years);
             return Ok($"Retention period for {tableName} set to {years} years.");
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetRetentionSetting")]
+        public async Task<IActionResult> GetRetentionSetting(string tableName)
+        {
+            var setting = await _employeeService_BL.GetRetentionSettingAsync(tableName);
+
+            if (setting == null)
+                return NotFound($"No retention setting found for table '{tableName}'.");
+
+            return Ok(new
+            {
+                TableName = setting.TableName,
+                RetentionYears = setting.RetentionYears,
+                UpdatedOn = setting.UpdatedOn
+            });
         }
 
 

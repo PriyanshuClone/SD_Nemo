@@ -717,6 +717,29 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeemovement")]
+        public async Task<IActionResult> ArchiveEmployeemovement()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldCtcAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
+
+
+
         [HttpPost("CreateMultipleEmployeeCtc")]
         public async Task<IActionResult> CreateMultipleEmployeeCtc([FromBody] List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
         {

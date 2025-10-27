@@ -150,6 +150,12 @@ namespace SD.Nemo.DAL.IRepositories
         
          Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc);
 
+        Task<List<EmployeeCtc>> GetOldEmployeeCtcAsync(DateTime cutoffDate);
+        Task AddHistoryRecordsAsync(List<Hist_Employeectc> historyData);
+
+        void RemoveOldCtcs(List<EmployeeCtc> oldContacts);
+
+        Task SaveChangesAsync();
         Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds);
         Task BulkInactiveEmployeeCtcs(List<EmployeeCtc> ctcRecords);
         Task<List<EmployeeCtc>> BulkCreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs);
