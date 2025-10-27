@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,8 @@ namespace SD.Nemo.BAL.IService
 
         Task ArchiveOldContactsAsync();
         Task SetRetentionYearsAsync(string tableName, int years);
+
+        Task<DataRetentionSetting> GetRetentionSettingAsync(string tableName);
 
         List<EmployeeContactDetailDto> EmployeeContactDetailList();
 

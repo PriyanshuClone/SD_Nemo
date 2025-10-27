@@ -18,42 +18,17 @@ namespace SD.Nemo.BAL.Service
     {
         private readonly IEmployeeAttendance_DL _EmployeeAttendance_DL;
         private readonly IMapper _mapper;
+        private readonly IEmployeeService_DL _employeeService_DL  ;
 
-
-        public EmployeeAttendance_BL(IEmployeeAttendance_DL EmployeeAttendance_DL, IMapper mapper)
+        public EmployeeAttendance_BL(IEmployeeAttendance_DL EmployeeAttendance_DL, IMapper mapper , IEmployeeService_DL employeeService_DL)
         {
             _EmployeeAttendance_DL = EmployeeAttendance_DL;
             _mapper = mapper;
+            _employeeService_DL = employeeService_DL;
         }
 
 
-        //public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
-        //{
-        //    var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
-        //    foreach (var Employee in employeeAttendanceList)
-        //    {
-        //        var PreviaouEmployeeData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(Employee.EmployeeId, Employee.AttendanceMonth, Employee.AttendanceYear);
-        //        if(PreviaouEmployeeData != null)
-        //        {
-        //            var EmployeeToDelet = await _EmployeeAttendance_DL.DeleteEmployeeAttendance(PreviaouEmployeeData.EmployeeAttendanceId);
-        //        }
-        //        var resultsemployeeAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(Employee);
-
-        //    }
-
-        //    EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto();
-        //    if (resultsemployeeAttendance != null)
-        //    {
-        //        employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
-        //    }
-        //    else
-        //    {
-        //        employeeAttendanceResponseDto.Errors = new List<string>();
-        //    }
-        //    return employeeAttendanceResponseDto;
-
-
-        //}
+      
 
 
         public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
@@ -516,6 +491,60 @@ namespace SD.Nemo.BAL.Service
             }
 
             return result;
+        }
+
+
+
+        public async Task ArchiveOldAttendancesAsync()
+        {
+            try
+            {
+                string tableName = "EmployeeAttendances";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldAttendances = await _EmployeeAttendance_DL.GetOldEmployeeAttendencesAsync(cutoffDate);
+                if (!oldAttendances.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldAttendances.Select(x => new Hist_EmployeeAttendance
+                {
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    AttendanceMonth = x.AttendanceMonth,
+                    AttendanceYear = x.AttendanceYear,
+                    WorkingDays = x.WorkingDays,
+                    PresentDays = x.PresentDays,
+                    AbsentDays = x.AbsentDays,
+                    Holidays = x.Holidays,
+                    WeekOffDays = x.WeekOffDays,
+                    CompOffDays = x.CompOffDays,
+                    LeavesAvailed = x.LeavesAvailed,
+                    ArrearDays = x.ArrearDays,
+                    TotalDaysPayable = x.TotalDaysPayable,
+                    NormalDayOvertime = x.NormalDayOvertime,
+                    WeekOfDayOvetime = x.WeekOfDayOvetime,
+                    Status = x.Status,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _EmployeeAttendance_DL.AddHistoryRecordsAsync(historyData);
+
+                _EmployeeAttendance_DL.RemoveOldAttendences(oldAttendances);
+
+                await _EmployeeAttendance_DL.SaveChangesAsync();
+
+                Console.WriteLine($" Archived {historyData.Count} employee attendance records successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee attendances.", ex);
+            }
         }
 
 

@@ -179,144 +179,32 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-        //public async Task<OvertimeDailyDetail> CalculateOvertimeAsync(Guid empId, Guid shiftId, Guid branchOtSettingId)
-        //{
-        //    // Get shift details
-        //    var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftID == shiftId);
-        //    if (shift == null) return null;
 
-        //    var shiftDuration = shift.ShiftEnd - shift.ShiftStart;
+        public async Task<List<EmployeeMovement>> GetOldEmployeeMovementAsync(DateTime cutoffDate)
+        {
+            return await _context.EmployeeMovements
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
 
-        //    // Get movements for employee
-        //    var movements = await _context.Movements
-        //        .Where(m => m.EmployeeID == empId)
-        //        .OrderBy(m => m.MovementTime)
-        //        .ToListAsync();
 
-        //    if (!movements.Any()) return null;
+        public async Task AddHistoryRecordsAsync(List<Hist_Employeemovement> historyData)
+        {
+            await _context.Hist_Employeemovements.AddRangeAsync(historyData);
+        }
 
-        //    // First Check-In and Last Check-Out
-        //    var firstCheckIn = movements.FirstOrDefault(m => m.MovementType == "CheckIn");
-        //    var lastCheckOut = movements.LastOrDefault(m => m.MovementType == "CheckOut");
+        public void RemoveOldmovement(List<EmployeeMovement> oldContacts)
+        {
+            _context.EmployeeMovements.RemoveRange(oldContacts);
+        }
 
-        //    if (firstCheckIn == null || lastCheckOut == null) return null;
-
-        //    // Total worked duration
-        //    var workedDuration = lastCheckOut.MovementTime - firstCheckIn.MovementTime;
-
-        //    // Check if worked duration exceeds shift duration
-        //    if (workedDuration > shiftDuration)
-        //    {
-        //        var overtime = workedDuration - shiftDuration;
-
-        //        // Check if OT entry already exists
-        //        var existingOt = await _context.OvertimeDailyDetails
-        //            .FirstOrDefaultAsync(o => o.EmployeeID == empId
-        //                                   && o.BranchOTSettingID == branchOtSettingId
-        //                                   && o.CheckOutMovementID == lastCheckOut.MovementID
-        //                                   && o.CheckinMovementID == firstCheckIn.MovementID);
-
-        //        if (existingOt != null)
-        //        {
-        //            existingOt.CalculatedOT = overtime;
-        //            _context.OvertimeDailyDetails.Update(existingOt);
-        //            await _context.SaveChangesAsync();
-        //            return existingOt;
-        //        }
-
-        //        // Insert new record
-        //        var newOt = new OvertimeDailyDetail
-        //        {
-        //            OvertimeDailyDetailID = Guid.NewGuid(),
-        //            EmployeeID = empId,
-        //            BranchOTSettingID = branchOtSettingId,
-        //            CheckinMovementID = firstCheckIn.MovementID,
-        //            CheckOutMovementID = lastCheckOut.MovementID,
-        //            WorkedDuration = workedDuration,
-        //            CalculatedOT = overtime,
-        //            CreatedDate = DateTime.UtcNow
-        //        };
-
-        //        await _context.OvertimeDailyDetails.AddAsync(newOt);
-        //        await _context.SaveChangesAsync();
-
-        //        return newOt;
-        //    }
-
-        //    // If workedDuration <= shiftDuration → no OT record
-        //    return null;
-        //}
+        public async Task SaveChangesAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
 
 
 
-
-
-
-        //public async Task<OvertimeDailyDetail?> UpsertDailyOvertimeAfterCheckoutAsync(
-        //    Guid employeeId,
-        //    DateTime attendanceDate,
-        //    Shift shift,
-        //    BranchOtSetting branchOtSetting)
-        //{
-        //    // 1. Get all movements for employee for this date
-        //    var movements = await _dbContext.Movements
-        //        .Where(m => m.EmployeeId == employeeId && m.MovementDate.Date == attendanceDate.Date)
-        //        .OrderBy(m => m.TimeStamp)
-        //        .ToListAsync();
-
-        //    if (!movements.Any())
-        //        return null;
-
-        //    // 2. Find first check-in and last check-out
-        //    var firstCheckIn = movements.FirstOrDefault(m => m.Type == "CheckIn");
-        //    var lastCheckOut = movements.LastOrDefault(m => m.Type == "CheckOut");
-
-        //    if (firstCheckIn == null || lastCheckOut == null)
-        //        return null;
-
-        //    // 3. Calculate worked duration
-        //    var workedDuration = lastCheckOut.TimeStamp - firstCheckIn.TimeStamp;
-
-        //    // 4. Shift duration
-        //    var shiftDuration = shift.ShiftEnd - shift.ShiftStart;
-
-        //    // 5. Check overtime
-        //    if (workedDuration <= shiftDuration)
-        //        return null;
-
-        //    var overtime = workedDuration - shiftDuration;
-
-        //    // 6. Check against branch setting minimum allowed OT
-        //    if (overtime <= TimeSpan.Zero || overtime < branchOtSetting.MinimumOtAllowed)
-        //        return null;
-
-        //    // 7. Upsert record
-        //    var existingOt = await _dbContext.OvertimeDailyDetails
-        //        .FirstOrDefaultAsync(o => o.EmployeeId == employeeId && o.AttendanceDate.Date == attendanceDate.Date);
-
-        //    if (existingOt != null)
-        //    {
-        //        existingOt.OvertimeDuration = overtime;
-        //        existingOt.UpdatedAt = DateTime.UtcNow;
-        //        _dbContext.OvertimeDailyDetails.Update(existingOt);
-        //    }
-        //    else
-        //    {
-        //        existingOt = new OvertimeDailyDetail
-        //        {
-        //            OvertimeDailyDetailId = Guid.NewGuid(),
-        //            EmployeeId = employeeId,
-        //            AttendanceDate = attendanceDate.Date,
-        //            OvertimeDuration = overtime,
-        //            CreatedAt = DateTime.UtcNow
-        //        };
-
-        //        await _dbContext.OvertimeDailyDetails.AddAsync(existingOt);
-        //    }
-
-        //    await _dbContext.SaveChangesAsync();
-        //    return existingOt;
-        //}
 
 
 

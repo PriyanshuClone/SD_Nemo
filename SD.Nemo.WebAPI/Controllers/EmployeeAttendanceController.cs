@@ -206,6 +206,22 @@ namespace SD.Nemo.WebAPI.Controllers
             else
                 return StatusCode(500, result.Errors);
         }
+
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeAttendences")]
+        public async Task<IActionResult> ArchiveEmployeeAttendences()
+        {
+            try
+            {
+                await _EmployeeAttendance_BL.ArchiveOldAttendancesAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
     }
 }
 

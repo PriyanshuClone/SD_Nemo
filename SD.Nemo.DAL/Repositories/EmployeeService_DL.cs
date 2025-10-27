@@ -540,6 +540,7 @@ namespace SD.Nemo.DAL.Repositories
             return tblEmployeeContactDetail;
         }
 
+         
         public async Task<int?> GetRetentionYearsAsync(string tableName)
         {
             var setting = await _SD_NemoDbContext.DataRetentionSettings
@@ -555,12 +556,15 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+
+
         public async Task<List<EmployeeContactDetail>> GetOldEmployeeContactsAsync(DateTime cutoffDate)
         {
             return await _SD_NemoDbContext.EmployeeContactDetails
                 .Where(e => e.CreatedDate < cutoffDate)
                 .ToListAsync();
         }
+
 
 
 
@@ -578,6 +582,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
 
 
 
@@ -609,7 +614,6 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-
         public List<EmployeeContactDetail> EmployeeContactDetailList()
         {
             var result = _SD_NemoDbContext;
@@ -621,6 +625,7 @@ namespace SD.Nemo.DAL.Repositories
             var EmployeeContactDetail = _SD_NemoDbContext.EmployeeContactDetails.Where(x => x.EmployeeId == EmployeeId).ToList();
             return EmployeeContactDetail;
         }
+
 
 
 

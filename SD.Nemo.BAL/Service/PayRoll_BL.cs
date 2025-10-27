@@ -23,13 +23,15 @@ namespace SD.Nemo.BAL.Service
         private readonly IPayRoll_DL _PayRoll_DL;
         private readonly IMapper _mapper;
         private readonly ILogger<PayRoll_BL> _logger;
+        private readonly IEmployeeService_DL _employeeService_DL;
 
 
-        public PayRoll_BL(IPayRoll_DL PayRoll_DL, IMapper mapper, ILogger<PayRoll_BL> logger)
+        public PayRoll_BL(IPayRoll_DL PayRoll_DL, IMapper mapper, ILogger<PayRoll_BL> logger, IEmployeeService_DL employeeService_DL)
         {
             _PayRoll_DL = PayRoll_DL;
             _mapper = mapper;
             _logger = logger;
+            _employeeService_DL = employeeService_DL;
         }
 
         public async Task<PayHeadResponseDto> CreatePayHead(PayHeadDto obj_payHeadDto)
@@ -1128,6 +1130,57 @@ namespace SD.Nemo.BAL.Service
             return employeeCtcResponseDto;
 
         }
+
+
+        public async Task ArchiveOldCtcAsync()
+        {
+            try
+            {
+                string tableName = "EmployeeCtcs";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldCtcs = await _PayRoll_DL.GetOldEmployeeCtcAsync(cutoffDate);
+                if (oldCtcs == null || !oldCtcs.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldCtcs.Select(x => new Hist_Employeectc
+                {
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    SerialNumber = x.SerialNumber,
+                    PayHeadTemplateId = x.PayHeadTemplateId,
+                    EmployeeId = x.EmployeeId,
+                    EffectiveDate = x.EffectiveDate,
+                    CtcAmount = x.CtcAmount,
+                    MonthlyCtcAmount = x.MonthlyCtcAmount,
+                    Status = x.Status,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldCtcs(oldCtcs);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} Employee CTC records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee CTCs.", ex);
+            }
+        }
+
+
+
+
+
+
 
 
 

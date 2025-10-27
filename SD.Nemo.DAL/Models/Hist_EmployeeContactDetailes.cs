@@ -22,8 +22,8 @@ namespace SD.Nemo.DAL.Models
         [Column("Email")]
         public string Email { get; set; }
 
-        [ForeignKey(nameof(Email))]
-        public virtual Employee Employee { get; set; }
+        //[ForeignKey(nameof(Email))]
+        //public virtual Employee Employee { get; set; }
         public string? PersonalEmailId { get; set; }
         public string? PrimaryMobileNo { get; set; }
         public string? SecondaryMobileNo { get; set; }

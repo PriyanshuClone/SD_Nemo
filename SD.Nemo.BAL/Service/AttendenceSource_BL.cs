@@ -18,11 +18,13 @@ namespace SD.Nemo.BAL.Service
         private readonly IAttendenceSource_DL _attendence;
         private readonly IMapper _mapper;
         private readonly IOtpService_BL _otpService;
-        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService)
+        private readonly IEmployeeService_DL _employeeService_DL;
+        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService , IEmployeeService_DL employeeService_DL)
         {
             _attendence = attendence;
             _mapper = mapper;
             _otpService = otpService;
+            _employeeService_DL = employeeService_DL;
         }
 
 
@@ -2094,6 +2096,50 @@ namespace SD.Nemo.BAL.Service
 
             return result;
         }
+
+
+        public async Task ArchiveOldMovementAsync()
+        {
+            try
+            {
+                string tableName = "EmployeeMovements";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldMovements = await _attendence.GetOldEmployeeMovementAsync(cutoffDate);
+                if (!oldMovements.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldMovements.Select(x => new Hist_Employeemovement
+                {
+                    MovementID = x.MovementID,
+                    EmployeeAttendanceSouceId = x.EmployeeAttendanceSouceId,
+                    MovementType = x.MovementType,
+                    MovementTimeUnix = x.MovementTimeUnix,
+                    LateIn = x.LateIn,
+                    EarlyOut = x.EarlyOut,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _attendence.AddHistoryRecordsAsync(historyData);
+
+                _attendence.RemoveOldmovement(oldMovements);
+
+                await _attendence.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} EmployeeMovement records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee movements.", ex);
+            }
+        }
+
 
     }
 

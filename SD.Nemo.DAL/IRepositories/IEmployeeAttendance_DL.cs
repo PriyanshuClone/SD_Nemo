@@ -47,6 +47,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<LeaveTypeMaster>> GetAllLeaveTypes();
 
         Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId);
+        Task<List<EmployeeAttendance>> GetOldEmployeeAttendencesAsync(DateTime cutoffDate);
+        Task AddHistoryRecordsAsync(List<Hist_EmployeeAttendance> historyData);
+        void  RemoveOldAttendences(List<EmployeeAttendance> oldContacts);
+        Task SaveChangesAsync();
+
 
     }
 }
