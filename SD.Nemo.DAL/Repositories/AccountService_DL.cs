@@ -1793,6 +1793,42 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                 .AsNoTracking()
                 .ToListAsync();
         }
+        public async Task<int> GetEmployeeCountBySchemaAsync(string schema)
+        {
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .FromSqlRaw($"SELECT * FROM [{schema}].[EmployeeBasicDetailes]")
+                .CountAsync();
+        }
+        public async Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema)
+        {
+            int lastMonth = DateTime.UtcNow.AddMonths(-1).Month;
+            int lastYear = DateTime.UtcNow.AddMonths(-1).Year;
+            string salaryMonthString = $"{lastMonth}-{lastYear}";
+
+            var attendance = await _SD_NemoDbContext.EmployeeAttendances
+                .FromSqlRaw($"SELECT * FROM [{schema}].[EmployeeAttendances] WHERE AttendanceMonth = @p0 AND AttendanceYear = @p1",
+                lastMonth, lastYear)
+                .FirstOrDefaultAsync();
+
+            var freeze = await _SD_NemoDbContext.SalaryFreezings
+                .FromSqlRaw($"SELECT * FROM [{schema}].[SalaryFreezings] WHERE SalaryMonthAndYear = @p0",
+                salaryMonthString)
+                .FirstOrDefaultAsync();
+
+            if (attendance == null && freeze == null)
+                return ("Pending", null);
+
+            if (attendance != null && freeze == null)
+                return ("InProgress", null);
+
+            return ("Completed", freeze?.PayRunDate?.ToString("yyyy-MM-dd"));
+        }
+        public async Task<Company?> GetCompanyDetailsBySchemaAsync(string schema)
+        {
+            return await _SD_NemoDbContext.Companies
+                .FromSqlRaw($"SELECT * FROM [{schema}].[Companies]")
+                .FirstOrDefaultAsync();
+        }
 
 
     }

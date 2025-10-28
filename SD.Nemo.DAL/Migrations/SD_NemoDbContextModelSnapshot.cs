@@ -559,6 +559,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("AttendanceMonth")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("AttendanceSourceEntry")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("AttendanceYear")
                         .HasColumnType("nvarchar(max)");
 
@@ -5509,17 +5512,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EarlyOut")
-                        .HasColumnType("int");
-
                     b.Property<Guid>("EmployeeAttendanceSouceId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("EmployeeBasicDetailEmployeeId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LateIn")
-                        .HasColumnType("int");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -5942,6 +5939,13 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ArchivedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)")
@@ -5955,6 +5959,13 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("FloorNumber")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("PersonalEmailId")
                         .HasColumnType("nvarchar(max)");
@@ -10081,9 +10092,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("PayRunDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("SalaryMonth")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("SalaryMonthAndYear")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal?>("TotalCTC")
                         .HasColumnType("decimal(18,2)");
