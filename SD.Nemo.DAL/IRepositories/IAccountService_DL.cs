@@ -66,6 +66,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> UpdateTenantSchemaAsync(string EmailID, string tenantSchema);
         Task<bool> RemoveTenantSchemaAsync(string EmailID);
         Task<List<Employee>> GetEmployeesGroupedByTenantAsync();
+        Task<int> GetEmployeeCountBySchemaAsync(string schema);
+        Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema);
+        Task<Company?> GetCompanyDetailsBySchemaAsync(string schema);
 
     }
 }

@@ -16,7 +16,7 @@ namespace SD.Nemo.DAL.Models
         [Column("SalaryFreezingID")]
         public Guid SalaryFreezingID { get; set; }
 
-        public string SalaryMonth { get; set; }
+        public DateTime? SalaryMonthAndYear { get; set; }
         public DateTime? PayRunDate { get; set; }
 
         public int TotalEmployees { get; set; }

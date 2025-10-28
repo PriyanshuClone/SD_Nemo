@@ -932,22 +932,76 @@ namespace SD.Nemo.BAL.Service
                     .ToList();
             }
 
-            var groupedData = employees
-                .GroupBy(e => e.GroupTenant)
-                .Select(g => new EmployeeGroupDto
+            List<EmployeeGroupDto> groupedData = new();
+
+            // Group by GroupTenant level
+            var groupedByTenant = employees.GroupBy(e => e.GroupTenant);
+
+            foreach (var group in groupedByTenant)
+            {
+                var employeeList = new List<EmployeeGroupTenantResponseDto>();
+
+                // Group inside by TenantSchema
+                var schemaGroups = group.GroupBy(x => x.TenantSchema);
+
+                foreach (var schemaGroup in schemaGroups)
                 {
-                    GroupTenant = g.Key,
-                    Employees = g.Select(e => new EmployeeGroupTenantResponseDto
+                    string schema = schemaGroup.Key!;
+
+                    // Get Employee Count from EmployeeBasicDetailes
+                    int employeeCount = await _accountService_DL.GetEmployeeCountBySchemaAsync(schema);
+
+                    // Get PayStatus + PayRunDate
+                    var (payStatus, payRunDate) = await _accountService_DL.GetPayStatusBySchemaAsync(schema);
+
+                    // Company Details by Schema
+                    var company = await _accountService_DL.GetCompanyDetailsBySchemaAsync(schema);
+
+                    foreach (var emp in schemaGroup)
                     {
-                        Id = e.Id,
-                        FirstName = e.FirstName,
-                        LastName = e.LastName,
-                        UserName = e.UserName,
-                        Email = e.Email,
-                        TenantSchema = e.TenantSchema
-                    }).ToList()
-                })
-                .ToList();
+                        employeeList.Add(new EmployeeGroupTenantResponseDto
+                        {
+                            Id = emp.Id,
+                            FirstName = emp.FirstName,
+                            LastName = emp.LastName,
+                            UserName = emp.UserName,
+                            Email = emp.Email,
+
+                            TenantSchema = schema,
+                            EmployeeCount = employeeCount,
+                            PayStatus = payStatus,
+                            PayRunDate = payRunDate,
+
+                            CompanyName = company?.CompanyName,
+                            CompanyLogo = company?.Companylogo
+                        });
+                    }
+                }
+
+                groupedData.Add(new EmployeeGroupDto
+                {
+                    GroupTenant = group.Key,
+                    Employees = employeeList
+                });
+            }
+
+            //var groupedData = employees
+            //    .GroupBy(e => e.GroupTenant)
+            //    .Select(g => new EmployeeGroupDto
+            //    {
+            //        GroupTenant = g.Key,
+            //        Employees = g.Select(e => new EmployeeGroupTenantResponseDto
+            //        {
+            //            Id = e.Id,
+            //            FirstName = e.FirstName,
+            //            LastName = e.LastName,
+            //            UserName = e.UserName,
+            //            Email = e.Email,
+            //            TenantSchema = e.TenantSchema
+            //        }).ToList()
+            //    })
+            //    .ToList();
+
 
             return groupedData;
         }
