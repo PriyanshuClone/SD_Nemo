@@ -2062,7 +2062,22 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeemovement")]
+        public async Task<IActionResult> ArchiveEmployeemovement()
+        {
+            try
+            {
+                await _attendenceSource_BL.ArchiveOldMovementAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
 
         public class ApproveEncashmentRequestDto
         {

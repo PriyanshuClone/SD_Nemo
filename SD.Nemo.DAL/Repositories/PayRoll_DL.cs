@@ -1049,6 +1049,32 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task<List<EmployeeCtc>> GetOldEmployeeCtcAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+
+        public async Task AddHistoryRecordsAsync(List< Hist_Employeectc> historyData)
+        {
+            await _SD_NemoDbContext.Hist_Employeectcs.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldCtcs(List<EmployeeCtc> oldContacts)
+        {
+            _SD_NemoDbContext.EmployeeCtcs.RemoveRange(oldContacts);
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
         public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
         {
             return await _SD_NemoDbContext.EmployeeCtcs
