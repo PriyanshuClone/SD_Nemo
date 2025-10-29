@@ -45,7 +45,7 @@ namespace SD.Nemo.BAL.IService
         Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId);
         Task<RegistrationResponseDto> RegistrationUnderGroupTenant(RegistrationGroupTenantDto userForRegistration);
 
-        Task<bool> UpdateTenantSchemaAsync(string EmailId, string tenantSchema);
+        Task<string> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName);
         Task<bool> RemoveTenantSchemaAsync(string EmailId);
         Task<List<EmployeeGroupDto>> GetEmployeesByGroupTenantAsync(string? groupTenantName);
         Task<LoginResponseDto> LoginGroupTenant(LoginGroupTenantDto userForLogin);
