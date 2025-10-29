@@ -922,17 +922,104 @@ namespace SD.Nemo.BAL.Service
             return await _accountService_DL.RemoveTenantSchemaAsync(EmailId);
         }
 
+        //public async Task<List<EmployeeGroupDto>> GetEmployeesByGroupTenantAsync(string? groupTenantName)
+        //{
+        //    var employees = await _accountService_DL.GetEmployeesGroupedByTenantAsync();
+
+        //    // If filter is provided, apply it
+        //    if (!string.IsNullOrEmpty(groupTenantName))
+        //    {
+        //        employees = employees
+        //            .Where(e => e.GroupTenant.Equals(groupTenantName, StringComparison.OrdinalIgnoreCase))
+        //            .ToList();
+        //    }
+        //    if (!string.IsNullOrEmpty(groupTenantName))
+        //    {
+        //        employees = employees
+        //            .Where(e => !string.IsNullOrEmpty(e.GroupTenant) &&
+        //                        e.GroupTenant.Equals(groupTenantName, StringComparison.OrdinalIgnoreCase))
+        //            .ToList();
+        //    }
+
+        //    List<EmployeeGroupDto> groupedData = new();
+
+        //    // Group by GroupTenant level
+        //    var groupedByTenant = employees.GroupBy(e => e.GroupTenant);
+
+        //    foreach (var group in groupedByTenant)
+        //    {
+        //        var employeeList = new List<EmployeeGroupTenantResponseDto>();
+
+        //        // Group inside by TenantSchema
+        //        var schemaGroups = group.GroupBy(x => x.TenantSchema);
+
+        //        foreach (var schemaGroup in schemaGroups)
+        //        {
+        //            string schema = schemaGroup.Key!;
+
+        //            // Get Employee Count from EmployeeBasicDetailes
+        //            int employeeCount = await _accountService_DL.GetEmployeeCountBySchemaAsync(schema);
+
+        //            // Get PayStatus + PayRunDate
+        //            var (payStatus, payRunDate) = await _accountService_DL.GetPayStatusBySchemaAsync(schema);
+
+        //            // Company Details by Schema
+        //            var company = await _accountService_DL.GetCompanyDetailsBySchemaAsync(schema);
+
+        //            foreach (var emp in schemaGroup)
+        //            {
+        //                employeeList.Add(new EmployeeGroupTenantResponseDto
+        //                {
+        //                    Id = emp.Id,
+        //                    FirstName = emp.FirstName,
+        //                    LastName = emp.LastName,
+        //                    UserName = emp.UserName,
+        //                    Email = emp.Email,
+
+        //                    TenantSchema = schema,
+        //                    EmployeeCount = employeeCount,
+        //                    PayStatus = payStatus,
+        //                    PayRunDate = payRunDate,
+
+        //                    CompanyName = company?.CompanyName,
+        //                    CompanyLogo = company?.Companylogo
+        //                });
+        //            }
+        //        }
+
+        //        groupedData.Add(new EmployeeGroupDto
+        //        {
+        //            GroupTenant = group.Key,
+        //            Employees = employeeList
+        //        });
+        //    }
+
+        //    //var groupedData = employees
+        //    //    .GroupBy(e => e.GroupTenant)
+        //    //    .Select(g => new EmployeeGroupDto
+        //    //    {
+        //    //        GroupTenant = g.Key,
+        //    //        Employees = g.Select(e => new EmployeeGroupTenantResponseDto
+        //    //        {
+        //    //            Id = e.Id,
+        //    //            FirstName = e.FirstName,
+        //    //            LastName = e.LastName,
+        //    //            UserName = e.UserName,
+        //    //            Email = e.Email,
+        //    //            TenantSchema = e.TenantSchema
+        //    //        }).ToList()
+        //    //    })
+        //    //    .ToList();
+
+
+        //    return groupedData;
+        //}
+
         public async Task<List<EmployeeGroupDto>> GetEmployeesByGroupTenantAsync(string? groupTenantName)
         {
             var employees = await _accountService_DL.GetEmployeesGroupedByTenantAsync();
 
-            // If filter is provided, apply it
-            if (!string.IsNullOrEmpty(groupTenantName))
-            {
-                employees = employees
-                    .Where(e => e.GroupTenant.Equals(groupTenantName, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-            }
+            // ✅ Filter safely (ignore nulls)
             if (!string.IsNullOrEmpty(groupTenantName))
             {
                 employees = employees
@@ -943,15 +1030,18 @@ namespace SD.Nemo.BAL.Service
 
             List<EmployeeGroupDto> groupedData = new();
 
-            // Group by GroupTenant level
-            var groupedByTenant = employees.GroupBy(e => e.GroupTenant);
+            // ✅ Group safely, handle NULL or empty GroupTenant
+            var groupedByTenant = employees
+                .GroupBy(e => string.IsNullOrEmpty(e.GroupTenant) ? "Unassigned" : e.GroupTenant);
 
             foreach (var group in groupedByTenant)
             {
                 var employeeList = new List<EmployeeGroupTenantResponseDto>();
 
                 // Group inside by TenantSchema
-                var schemaGroups = group.GroupBy(x => x.TenantSchema);
+                var schemaGroups = group
+                    .Where(x => !string.IsNullOrEmpty(x.TenantSchema)) // skip null schema
+                    .GroupBy(x => x.TenantSchema);
 
                 foreach (var schemaGroup in schemaGroups)
                 {
@@ -994,26 +1084,9 @@ namespace SD.Nemo.BAL.Service
                 });
             }
 
-            //var groupedData = employees
-            //    .GroupBy(e => e.GroupTenant)
-            //    .Select(g => new EmployeeGroupDto
-            //    {
-            //        GroupTenant = g.Key,
-            //        Employees = g.Select(e => new EmployeeGroupTenantResponseDto
-            //        {
-            //            Id = e.Id,
-            //            FirstName = e.FirstName,
-            //            LastName = e.LastName,
-            //            UserName = e.UserName,
-            //            Email = e.Email,
-            //            TenantSchema = e.TenantSchema
-            //        }).ToList()
-            //    })
-            //    .ToList();
-
-
             return groupedData;
         }
+
 
 
         public async Task<LoginResponseDto> LoginGroupTenant(LoginGroupTenantDto userForLogin)
