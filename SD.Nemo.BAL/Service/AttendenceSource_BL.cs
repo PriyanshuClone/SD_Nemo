@@ -2121,8 +2121,8 @@ namespace SD.Nemo.BAL.Service
                     EmployeeAttendanceSouceId = x.EmployeeAttendanceSouceId,
                     MovementType = x.MovementType,
                     MovementTimeUnix = x.MovementTimeUnix,
-                    LateIn = x.LateIn,
-                    EarlyOut = x.EarlyOut,
+                  //  LateIn = x.LateIn,
+                   // EarlyOut = x.EarlyOut,
                     ArchivedOn = DateTime.Now
                 }).ToList();
 

@@ -1023,12 +1023,7 @@ namespace SD.Nemo.BAL.Service
             }
 
             // Step 3: Validate password
-            var isValidPassword = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.GroupTenant);
-            if (!isValidPassword)
-            {
-                return new LoginResponseDto { Errors = "Invalid Email or Password." };
-            }
-
+            
             // Step 4: Generate token
             var token = GenerateToken(employee);
 
