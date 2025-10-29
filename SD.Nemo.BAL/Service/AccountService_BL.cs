@@ -910,10 +910,11 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public async Task<bool> UpdateTenantSchemaAsync(string EmailId, string tenantSchema)
+        public async Task<string> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
         {
-            return await _accountService_DL.UpdateTenantSchemaAsync(EmailId, tenantSchema);
+            return await _accountService_DL.UpdateTenantSchemaAsync(emailID, tenantSchema, companyName);
         }
+
 
         public async Task<bool> RemoveTenantSchemaAsync(string EmailId)
         {
@@ -929,6 +930,13 @@ namespace SD.Nemo.BAL.Service
             {
                 employees = employees
                     .Where(e => e.GroupTenant.Equals(groupTenantName, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+            if (!string.IsNullOrEmpty(groupTenantName))
+            {
+                employees = employees
+                    .Where(e => !string.IsNullOrEmpty(e.GroupTenant) &&
+                                e.GroupTenant.Equals(groupTenantName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
 

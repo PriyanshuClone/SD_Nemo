@@ -10,6 +10,8 @@ using System.Data.Common;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
+
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -1761,18 +1763,58 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
-        public async Task<bool> UpdateTenantSchemaAsync(string emailID, string tenantSchema)
+        public async Task<string> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
         {
-            var employee = await _SD_NemoDbContext.Employees.FindAsync(emailID);
-            if (employee == null)
-                return false;
+            // Step 1: Check if email exists in dbo.Employee
+            var employee = await _SD_NemoDbContext.Employees
+                .FirstOrDefaultAsync(e => e.Email == emailID);
 
+            if (employee == null)
+                return "Employee with this Email ID not found in dbo.Employee.";
+
+            // Step 2: Check if user has Admin role inside the tenant schema
+            string roleCheckQuery = $@"
+        SELECT COUNT(*) 
+        FROM [{tenantSchema}].RoleMaster AS R
+        INNER JOIN [{tenantSchema}].UserRoleMapping AS URM ON R.Id = URM.RoleId
+        INNER JOIN [{tenantSchema}].TblEmployee AS E ON URM.UserId = E.Id
+        WHERE E.Email = @Email AND R.RoleName = 'Admin'";
+
+            var roleParam = new SqlParameter("@Email", emailID);
+            int adminCount = await _SD_NemoDbContext.Database
+                .ExecuteScalarAsync<int>(roleCheckQuery, roleParam);
+
+            if (adminCount == 0)
+                return "This user does not have Admin access in the tenant schema.";
+
+            // Step 3: Check if the company name exists in the tenant schema
+            string companyCheckQuery = $@"
+        SELECT COUNT(*) 
+        FROM [{tenantSchema}].Company AS C
+        INNER JOIN [{tenantSchema}].TblEmployee AS E ON C.CompanyID = E.CompanyID
+        WHERE E.Email = @Email AND C.CompanyName = @CompanyName";
+
+            var companyParams = new[]
+            {
+        new SqlParameter("@Email", emailID),
+        new SqlParameter("@CompanyName", companyName)
+    };
+
+            int companyMatch = await _SD_NemoDbContext.Database
+                .ExecuteScalarAsync<int>(companyCheckQuery, companyParams);
+
+            if (companyMatch == 0)
+                return "Company name mismatch or company not found for this user in the tenant schema.";
+
+            // Step 4: Update dbo.Employee.GroupTenant
             employee.GroupTenant = tenantSchema;
             _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
-
             await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
+
+            return "Tenant schema updated successfully.";
         }
+
+
 
         public async Task<bool> RemoveTenantSchemaAsync(string emailID)
         {
@@ -1787,42 +1829,68 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             return true;
         }
 
+      
         public async Task<List<Employee>> GetEmployeesGroupedByTenantAsync()
         {
+            var sql = "SELECT * FROM [dbo].[Employees]";
             return await _SD_NemoDbContext.Employees
+                .FromSqlRaw(sql)
                 .AsNoTracking()
                 .ToListAsync();
         }
+
         public async Task<int> GetEmployeeCountBySchemaAsync(string schema)
         {
             return await _SD_NemoDbContext.EmployeeBasicDetails
                 .FromSqlRaw($"SELECT * FROM [{schema}].[EmployeeBasicDetailes]")
                 .CountAsync();
         }
+       
+
         public async Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema)
         {
-            int lastMonth = DateTime.UtcNow.AddMonths(-1).Month;
-            int lastYear = DateTime.UtcNow.AddMonths(-1).Year;
-            string salaryMonthString = $"{lastMonth}-{lastYear}";
+            try
+            {
+                // --- Step 1: Calculate last month and year ---
+                var lastMonthDate = DateTime.UtcNow.AddMonths(-1);
+                string lastMonthName = lastMonthDate.ToString("MMMM"); // e.g. "March"
+                string lastYearString = lastMonthDate.Year.ToString(); // e.g. "2025"
 
-            var attendance = await _SD_NemoDbContext.EmployeeAttendances
-                .FromSqlRaw($"SELECT * FROM [{schema}].[EmployeeAttendances] WHERE AttendanceMonth = @p0 AND AttendanceYear = @p1",
-                lastMonth, lastYear)
-                .FirstOrDefaultAsync();
+                // --- Step 2: Check EmployeeAttendance for last month/year (strings) ---
+                var attendance = await _SD_NemoDbContext.EmployeeAttendances
+                    .FromSqlRaw(
+                        $"SELECT * FROM [{schema}].[EmployeeAttendances] WHERE AttendanceMonth = @p0 AND AttendanceYear = @p1",
+                        lastMonthName, lastYearString)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
 
-            var freeze = await _SD_NemoDbContext.SalaryFreezings
-                .FromSqlRaw($"SELECT * FROM [{schema}].[SalaryFreezings] WHERE SalaryMonthAndYear = @p0",
-                salaryMonthString)
-                .FirstOrDefaultAsync();
+                // --- Step 3: Check SalaryFreezings for last month (datetime column) ---
+                // Compare SalaryMonthAndYear to last month (any date within that month)
+                var freeze = await _SD_NemoDbContext.SalaryFreezings
+                    .FromSqlRaw(
+                        $"SELECT * FROM [{schema}].[SalaryFreezings] WHERE MONTH(SalaryMonthAndYear) = @p0 AND YEAR(SalaryMonthAndYear) = @p1",
+                        lastMonthDate.Month, lastMonthDate.Year)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
 
-            if (attendance == null && freeze == null)
+                // --- Step 4: Return proper status based on data presence ---
+                if (attendance == null && freeze == null)
+                    return ("Pending", null);
+
+                if (attendance != null && freeze == null)
+                    return ("InProgress", null);
+
+                return ("Completed", freeze?.PayRunDate?.ToString("yyyy-MM-dd"));
+            }
+            catch (Exception ex)
+            {
+                // --- Step 5: Fail-safe fallback if schema/table missing ---
+                // Do NOT throw — just mark as Pending
                 return ("Pending", null);
-
-            if (attendance != null && freeze == null)
-                return ("InProgress", null);
-
-            return ("Completed", freeze?.PayRunDate?.ToString("yyyy-MM-dd"));
+            }
         }
+
+
         public async Task<Company?> GetCompanyDetailsBySchemaAsync(string schema)
         {
             return await _SD_NemoDbContext.Companies
