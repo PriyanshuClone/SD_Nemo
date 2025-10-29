@@ -30,6 +30,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public int Status { get; set; }
         public Guid EmployeeId { get; set; }
+        public string? AttendanceSourceEntry { get; set; } = "System";
         public EmployeeBasicDetailRequestDto EmployeeBasicDetailRequest { get; set; }
     }
 }
