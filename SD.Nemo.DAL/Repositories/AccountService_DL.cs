@@ -1779,27 +1779,38 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                 if (employee == null)
                     return (false, $"Employee with email '{emailID}' not found in dbo schema.");
 
-                // Step 2: Check if the company exists in the tenant schema
+                // Step 2: Check if the company exists in the provided tenant schema
                 string companyCheckQuery = $@"
             SELECT * 
-            FROM [{tenantSchema}].Companies 
+            FROM [{employee.TenantSchema}].Companies 
             WHERE CompanyName = @CompanyName";
 
                 var companyParam = new SqlParameter("@CompanyName", companyName);
 
-                var companyExists = await _SD_NemoDbContext.Set<Company>()
+                var companyExists = await _SD_NemoDbContext.Companies
                     .FromSqlRaw(companyCheckQuery, companyParam)
                     .AsNoTracking()
                     .AnyAsync();
 
                 if (!companyExists)
-                    return (false, $"The specified company '{companyName}' does not exist in schema '{tenantSchema}'.");
+                    return (false, $"The specified company '{companyName}' does not exist in schema '{employee.TenantSchema}'.");
 
-                // Step 3: Update GroupTenant in dbo.Employees
-                employee.GroupTenant = tenantSchema;
+                // Step 3: Update GroupTenant directly in dbo.Employees using SQL query
+                string updateQuery = @"
+            UPDATE [dbo].[Employees]
+            SET GroupTenant = @GroupTenant
+            WHERE Email = @Email";
 
-                _SD_NemoDbContext.Employees.Update(employee);
-                await _SD_NemoDbContext.SaveChangesAsync();
+                var groupTenantParam = new SqlParameter("@GroupTenant", tenantSchema);
+
+                int rowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(
+                    updateQuery,
+                    groupTenantParam,
+                    emailParam
+                );
+
+                if (rowsAffected == 0)
+                    return (false, "Update failed. No rows were affected.");
 
                 // Step 4: Return success message
                 return (true, "You successfully took control.");
@@ -1809,6 +1820,7 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                 return (false, $"An error occurred while updating tenant: {ex.Message}");
             }
         }
+
 
 
 
