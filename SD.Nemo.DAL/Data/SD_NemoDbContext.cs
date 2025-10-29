@@ -238,8 +238,12 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Hist_EmployeeAttendance> Hist_EmployeeAttendances { get; set; }
         public DbSet<Hist_Employeemovement> Hist_Employeemovements { get; set; }
         public DbSet<Hist_Employeectc> Hist_Employeectcs { get; set; }
+        public DbSet<ResponsiblityMaster> ResponsiblityMasters { get; set; }
 
-   
+
+
+
+
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -519,6 +523,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Hist_EmployeeAttendance>().ToTable("Hist_EmployeeAttendances", __currentSchema);
             builder.Entity<Hist_Employeemovement>().ToTable("Hist_Employeemovements", __currentSchema);
             builder.Entity<Hist_Employeectc>().ToTable("Hist_Employeectcs", __currentSchema);
+            builder.Entity<ResponsiblityMaster>().ToTable("ResponsiblityMasters", __currentSchema);
 
 
 

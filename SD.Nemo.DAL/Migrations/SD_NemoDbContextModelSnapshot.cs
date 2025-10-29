@@ -10081,6 +10081,47 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ReimburshmentMasters", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ResponsiblityMaster", b =>
+                {
+                    b.Property<Guid>("ResponsiblityMasterID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ResponsiblityMasterID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remark")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResponsiblityDisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResponsiblityName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ResponsiblityMasterID");
+
+                    b.ToTable("ResponsiblityMasters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Role", b =>
                 {
                     b.Property<Guid>("RoleID")
