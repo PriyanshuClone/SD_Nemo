@@ -1763,57 +1763,49 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
-        public async Task<string> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
+        public async Task<(bool IsUpdated, string Message)> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
         {
-            // Step 1: Check if email exists in dbo.Employee
-            var employee = await _SD_NemoDbContext.Employees
-                .FirstOrDefaultAsync(e => e.Email == emailID);
-
-            if (employee == null)
-                return "Employee with this Email ID not found in dbo.Employee.";
-
-            // Step 2: Check if user has Admin role inside the tenant schema
-            string roleCheckQuery = $@"
-        SELECT COUNT(*) 
-        FROM [{tenantSchema}].RoleMaster AS R
-        INNER JOIN [{tenantSchema}].UserRoleMapping AS URM ON R.Id = URM.RoleId
-        INNER JOIN [{tenantSchema}].TblEmployee AS E ON URM.UserId = E.Id
-        WHERE E.Email = @Email AND R.RoleName = 'Admin'";
-
-            var roleParam = new SqlParameter("@Email", emailID);
-            int adminCount = await _SD_NemoDbContext.Database
-                .ExecuteScalarAsync<int>(roleCheckQuery, roleParam);
-
-            if (adminCount == 0)
-                return "This user does not have Admin access in the tenant schema.";
-
-            // Step 3: Check if the company name exists in the tenant schema
-            string companyCheckQuery = $@"
-        SELECT COUNT(*) 
-        FROM [{tenantSchema}].Company AS C
-        INNER JOIN [{tenantSchema}].TblEmployee AS E ON C.CompanyID = E.CompanyID
-        WHERE E.Email = @Email AND C.CompanyName = @CompanyName";
-
-            var companyParams = new[]
+            try
             {
-        new SqlParameter("@Email", emailID),
-        new SqlParameter("@CompanyName", companyName)
-    };
+                // Step 1: Find Employee by Email
+                var employee = await _SD_NemoDbContext.Employees
+                    .FirstOrDefaultAsync(e => e.Email == emailID);
 
-            int companyMatch = await _SD_NemoDbContext.Database
-                .ExecuteScalarAsync<int>(companyCheckQuery, companyParams);
+                if (employee == null)
+                    return (false, $"Employee with email '{emailID}' not found.");
 
-            if (companyMatch == 0)
-                return "Company name mismatch or company not found for this user in the tenant schema.";
+                // Step 2: Check if the company exists in the given schema
+                string companyCheckQuery = $@"
+            SELECT * 
+            FROM [{employee.TenantSchema}].Companies 
+            WHERE CompanyName = @CompanyName";
 
-            // Step 4: Update dbo.Employee.GroupTenant
-            employee.GroupTenant = tenantSchema;
-            _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
+                var companyParam = new SqlParameter("@CompanyName", companyName);
 
-            return "Tenant schema updated successfully.";
+                // Use FromSqlRaw (supported in EF Core 6+)
+                var companyExists = await _SD_NemoDbContext.Set<Company>()
+                    .FromSqlRaw(companyCheckQuery, companyParam)
+                    .AsNoTracking()
+                    .AnyAsync();
+
+                if (!companyExists)
+                {
+                    return (false, $"The specified company '{companyName}' does not exist in schema '{employee.TenantSchema}'.");
+                }
+
+                // Step 3: Update GroupTenant in dbo.Employees
+                employee.GroupTenant = tenantSchema;
+                _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
+
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                return (true, "You successfully took control.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"An error occurred while updating tenant: {ex.Message}");
+            }
         }
-
 
 
         public async Task<bool> RemoveTenantSchemaAsync(string emailID)

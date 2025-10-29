@@ -910,10 +910,11 @@ namespace SD.Nemo.BAL.Service
 
         }
 
-        public async Task<string> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
+        public async Task<(bool IsUpdated, string Message)> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
         {
             return await _accountService_DL.UpdateTenantSchemaAsync(emailID, tenantSchema, companyName);
         }
+
 
 
         public async Task<bool> RemoveTenantSchemaAsync(string EmailId)
