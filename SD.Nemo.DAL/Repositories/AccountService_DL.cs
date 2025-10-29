@@ -1767,38 +1767,41 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         {
             try
             {
-                // Step 1: Find Employee by Email
+                // Step 1: Fetch employee directly from dbo schema
+                var employeeQuery = "SELECT * FROM [dbo].[Employees] WHERE Email = @Email";
+                var emailParam = new SqlParameter("@Email", emailID);
+
                 var employee = await _SD_NemoDbContext.Employees
-                    .FirstOrDefaultAsync(e => e.Email == emailID);
+                    .FromSqlRaw(employeeQuery, emailParam)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
 
                 if (employee == null)
-                    return (false, $"Employee with email '{emailID}' not found.");
+                    return (false, $"Employee with email '{emailID}' not found in dbo schema.");
 
-                // Step 2: Check if the company exists in the given schema
+                // Step 2: Check if the company exists in the tenant schema
                 string companyCheckQuery = $@"
             SELECT * 
-            FROM [{employee.TenantSchema}].Companies 
+            FROM [{tenantSchema}].Companies 
             WHERE CompanyName = @CompanyName";
 
                 var companyParam = new SqlParameter("@CompanyName", companyName);
 
-                // Use FromSqlRaw (supported in EF Core 6+)
                 var companyExists = await _SD_NemoDbContext.Set<Company>()
                     .FromSqlRaw(companyCheckQuery, companyParam)
                     .AsNoTracking()
                     .AnyAsync();
 
                 if (!companyExists)
-                {
-                    return (false, $"The specified company '{companyName}' does not exist in schema '{employee.TenantSchema}'.");
-                }
+                    return (false, $"The specified company '{companyName}' does not exist in schema '{tenantSchema}'.");
 
                 // Step 3: Update GroupTenant in dbo.Employees
                 employee.GroupTenant = tenantSchema;
-                _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
 
+                _SD_NemoDbContext.Employees.Update(employee);
                 await _SD_NemoDbContext.SaveChangesAsync();
 
+                // Step 4: Return success message
                 return (true, "You successfully took control.");
             }
             catch (Exception ex)
@@ -1806,6 +1809,7 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                 return (false, $"An error occurred while updating tenant: {ex.Message}");
             }
         }
+
 
 
         public async Task<bool> RemoveTenantSchemaAsync(string emailID)
