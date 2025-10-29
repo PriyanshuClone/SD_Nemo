@@ -439,20 +439,23 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("UpdateTenantControl")]
-        public async Task<IActionResult> UpdateTenantControl(string EmailID, string tenantSchema, string CompanyName)
+        public async Task<IActionResult> UpdateTenantControl(string EmailID, string tenantSchema, string companyName)
         {
             if (string.IsNullOrWhiteSpace(tenantSchema))
                 return BadRequest("Tenant schema cannot be empty.");
-            if (string.IsNullOrWhiteSpace(CompanyName))
+
+            if (string.IsNullOrWhiteSpace(companyName))
                 return BadRequest("Company name cannot be empty.");
 
-            var result = await _accountService_BL.UpdateTenantSchemaAsync(EmailID, tenantSchema, CompanyName);
+            var (isUpdated, message) = await _accountService_BL.UpdateTenantSchemaAsync(EmailID, tenantSchema, companyName);
 
-            if (result == "Tenant schema updated successfully.")
-                return Ok(result);
-            else
-                return BadRequest(result);
+            if (!isUpdated)
+                return BadRequest(message);
+
+            return Ok(message);
         }
+
+
 
 
         [HttpPut("RemoveTenantControl")]
