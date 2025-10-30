@@ -29,6 +29,11 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto UserForEmployeeCtcComman);
 
+        Task ArchiveOldCtcAsync();
+        Task ArchiveOldCtcdetailsAsync();
+        Task ArchiveOldSalaryAsync();
+
+        Task ArchiveOldSalarydetailsAsync();
         Task<EmployeeCtcResponseDto> CreateMultipleEmployeeCtc(List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos);
 
         Task<EmployeeCtcResponseDto> EmployeeCtcUpdateComman(EmployeeCtcCommanDto UserForEmployeeCtcCommanDto);

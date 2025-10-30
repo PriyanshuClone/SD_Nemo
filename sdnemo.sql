@@ -1,78 +1,67 @@
 ﻿BEGIN TRANSACTION;
 GO
 
-DECLARE @var0 sysname;
-SELECT @var0 = [d].[name]
-FROM [sys].[default_constraints] [d]
-INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
-WHERE ([d].[parent_object_id] = OBJECT_ID(N'[dbo].[LeaveApplys]') AND [c].[name] = N'Source');
-IF @var0 IS NOT NULL EXEC(N'ALTER TABLE [dbo].[LeaveApplys] DROP CONSTRAINT [' + @var0 + '];');
-ALTER TABLE [dbo].[LeaveApplys] DROP COLUMN [Source];
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 34
+WHERE [MenuID] = '1e8f6ff9-1a08-4f59-8033-8e40eab0d6a4';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 33
+WHERE [MenuID] = '7c410b14-e4ce-4807-94e5-f061240b0f7c';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 105
+WHERE [MenuID] = '8b35e287-cc2d-438a-b2e6-eeb45f233c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 103
+WHERE [MenuID] = '8b35e347-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 31
+WHERE [MenuID] = '8b35e357-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 32
+WHERE [MenuID] = '8b35e358-cc2d-438a-b2e6-eeb45f243c70';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 35
+WHERE [MenuID] = '9ff760b9-d689-4595-a8d7-3ff0443ac3f9';
+SELECT @@ROWCOUNT;
+
+GO
+
+UPDATE [dbo].[MenuMasters] SET [SrNo] = 104
+WHERE [MenuID] = 'd3d6b137-8187-4841-8825-c0536965c55e';
+SELECT @@ROWCOUNT;
+
+GO
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'MenuRoleMappingId', N'MenuID', N'RoleID') AND [object_id] = OBJECT_ID(N'[dbo].[MenuRoleMappings]'))
+    SET IDENTITY_INSERT [dbo].[MenuRoleMappings] ON;
+INSERT INTO [dbo].[MenuRoleMappings] ([MenuRoleMappingId], [MenuID], [RoleID])
+VALUES ('92598b66-6c5b-46fe-f2d3-08dd49ca0c67', 'a83b4bd6-14a4-5e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
+('92598b66-6c5b-46fe-f2d3-18dd49ca0c67', 'a83b4bd6-14a4-5e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
+('92598b66-6c5b-56fe-f2d3-08dd49ca0c67', 'a83b4bd6-14a4-5e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
+('92599b66-6c5b-46fe-f2d3-08dd49ca0c67', 'a83b4bd6-14a4-5e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109');
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'MenuRoleMappingId', N'MenuID', N'RoleID') AND [object_id] = OBJECT_ID(N'[dbo].[MenuRoleMappings]'))
+    SET IDENTITY_INSERT [dbo].[MenuRoleMappings] OFF;
 GO
 
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20251013104208_RemoveColumnFromLeaveApply', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-DECLARE @var1 sysname;
-SELECT @var1 = [d].[name]
-FROM [sys].[default_constraints] [d]
-INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
-WHERE ([d].[parent_object_id] = OBJECT_ID(N'[dbo].[LeaveTypeMasters]') AND [c].[name] = N'PaidLeave');
-IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [dbo].[LeaveTypeMasters] DROP CONSTRAINT [' + @var1 + '];');
-ALTER TABLE [dbo].[LeaveTypeMasters] DROP COLUMN [PaidLeave];
-GO
-
-EXEC sp_rename N'[dbo].[LeaveTypeMasters].[ProbationPeriod]', N'TotalEntitled', N'COLUMN';
-GO
-
-DECLARE @var2 sysname;
-SELECT @var2 = [d].[name]
-FROM [sys].[default_constraints] [d]
-INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
-WHERE ([d].[parent_object_id] = OBJECT_ID(N'[dbo].[LeaveTypeMasters]') AND [c].[name] = N'ProRatedAccrual');
-IF @var2 IS NOT NULL EXEC(N'ALTER TABLE [dbo].[LeaveTypeMasters] DROP CONSTRAINT [' + @var2 + '];');
-ALTER TABLE [dbo].[LeaveTypeMasters] ALTER COLUMN [ProRatedAccrual] tinyint NOT NULL;
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20251013111315_RemoveColumnFromLeaveTypeMaster', N'6.0.20');
-GO
-
-COMMIT;
-GO
-
-BEGIN TRANSACTION;
-GO
-
-ALTER TABLE [dbo].[EmployeeBasicDetailes] ADD [IsOnProbation] tinyint NOT NULL DEFAULT CAST(0 AS tinyint);
-GO
-
-CREATE TABLE [dbo].[BranchProbationSettings] (
-    [BranchProbationSettingId] uniqueidentifier NOT NULL,
-    [CompanyBranchId] uniqueidentifier NOT NULL,
-    [ProbationPeriodDays] int NOT NULL,
-    [IsProbationMandatory] bit NOT NULL,
-    [CreatedDate] datetime2 NOT NULL,
-    [ModifiedDate] datetime2 NOT NULL,
-    [CreatedBy] nvarchar(max) NOT NULL,
-    [ModifiedBy] nvarchar(max) NOT NULL,
-    CONSTRAINT [PK_BranchProbationSettings] PRIMARY KEY ([BranchProbationSettingId]),
-    CONSTRAINT [FK_BranchProbationSettings_CompanyBranches_CompanyBranchId] FOREIGN KEY ([CompanyBranchId]) REFERENCES [dbo].[CompanyBranches] ([CompanyBranchId]) ON DELETE CASCADE
-);
-GO
-
-CREATE INDEX [IX_BranchProbationSettings_CompanyBranchId] ON [dbo].[BranchProbationSettings] ([CompanyBranchId]);
-GO
-
-INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20251013112628_TableBranchProbationSettingtbl', N'6.0.20');
+VALUES (N'20251030081147_AddedReguralizationApproval', N'6.0.20');
 GO
 
 COMMIT;

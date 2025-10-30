@@ -233,8 +233,26 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Audit_Employeevpfdetail> Audit_Employeevpfdetails { get; set; }
         public DbSet<Audit_EmployeeEsiDetail> Audit_EmployeeEsiDetails { get; set; }
         public DbSet<Audit_AttendenceSource> Audit_AttendenceSources { get; set; }
+        public DbSet<DataRetentionSetting>  DataRetentionSettings { get; set; }
+        public DbSet<Hist_EmployeeContactDetailes> Hist_EmployeeContactDetailes { get; set; }
+        public DbSet<Hist_EmployeeAttendance> Hist_EmployeeAttendances { get; set; }
+        public DbSet<Hist_Employeemovement> Hist_Employeemovements { get; set; }
+        public DbSet<Hist_Employeectc> Hist_Employeectcs { get; set; }
+
+        public DbSet<Hist_EmployeeCtcDetail> Hist_EmployeeCtcDetails { get; set; }
+        public DbSet<Hist_Salarydetails> Hist_Salarydetails { get; set; }
+        public DbSet<Hist_Salary> Hist_Salaries { get; set; }
 
         
+
+        public DbSet<ResponsiblityMaster> ResponsiblityMasters { get; set; }
+
+
+
+
+
+
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -508,6 +526,22 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Audit_Employeevpfdetail>().ToTable("Audit_Employeevpfdetails", __currentSchema);
             builder.Entity<Audit_EmployeeEsiDetail>().ToTable("Audit_EmployeeEsiDetails", __currentSchema);
             builder.Entity<Audit_AttendenceSource>().ToTable("Audit_AttendenceSources", __currentSchema);
+            builder.Entity<DataRetentionSetting>().ToTable("DataRetentionSettings", __currentSchema);
+            builder.Entity<Hist_EmployeeContactDetailes>().ToTable("Hist_EmployeeContactDetailes", __currentSchema);
+            builder.Entity<Hist_EmployeeAttendance>().ToTable("Hist_EmployeeAttendances", __currentSchema);
+            builder.Entity<Hist_Employeemovement>().ToTable("Hist_Employeemovements", __currentSchema);
+            builder.Entity<Hist_Employeectc>().ToTable("Hist_Employeectcs", __currentSchema);
+
+            builder.Entity<Hist_EmployeeCtcDetail>().ToTable("Hist_EmployeeCtcDetails", __currentSchema);
+            builder.Entity<Hist_Salarydetails>().ToTable("Hist_Salarydetails", __currentSchema);
+            builder.Entity<Hist_Salary>().ToTable("Hist_Salaries", __currentSchema);
+
+
+
+
+            builder.Entity<ResponsiblityMaster>().ToTable("ResponsiblityMasters", __currentSchema);
+
+
 
 
 

@@ -113,6 +113,120 @@ namespace SD.Nemo.BAL.Service
             return employeeContactDetailResponseDto;
         }
 
+
+
+
+        //public async Task ArchiveOldContactsAsync()
+        //{
+        //    string tableName = "EmployeeContactDetailes";
+
+
+        //    int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+        //    var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+        //    var oldContacts = await _employeeService_DL.GetOldEmployeeContactsAsync(cutoffDate);
+        //    if (!oldContacts.Any())
+        //    {
+        //        Console.WriteLine(" No records found to archive.");
+        //        return;
+        //    }
+
+        //    var historyData = oldContacts.Select(x => new Hist_EmployeeContactDetailes
+        //    {
+        //        EmployeeContactDetailsId = x.EmployeeContactDetailsId,
+        //        EmployeeId = x.EmployeeId,
+        //        PersonalEmailId = x.PersonalEmailId,
+        //        PrimaryMobileNo = x.PrimaryMobileNo,
+        //        SecondaryMobileNo = x.SecondaryMobileNo,
+        //        WorkPhoneNo = x.WorkPhoneNo,
+        //        ExtensionNo = x.ExtensionNo,
+        //        Status = x.Status,
+        //        CreatedDate = x.CreatedDate,
+        //        ModifiedDate = x.ModifiedDate,
+        //        CreatedBy = x.CreatedBy,
+        //        ModifiedBy = x.ModifiedBy,
+        //        Email = x.Email,
+        //        FloorNumber = x.FloorNumber,
+        //        SeatingType = x.SeatingType,
+        //        Remark = x.Remark,
+        //        ArchivedOn = DateTime.UtcNow
+        //    }).ToList();
+
+        //    await _employeeService_DL.AddHistoryRecordsAsync(historyData);
+        //    _employeeService_DL.RemoveOldContacts(oldContacts);
+        //    await _employeeService_DL.SaveChangesAsync();
+
+        //    Console.WriteLine($" Archived {historyData.Count} records older than {retentionYears} years.");
+        //}
+
+
+        public async Task ArchiveOldContactsAsync()
+        {
+
+            try
+            {
+
+            string tableName = "EmployeeContactDetailes";
+
+            int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+            var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+            var oldContacts = await _employeeService_DL.GetOldEmployeeContactsAsync(cutoffDate);
+            if (!oldContacts.Any())
+            {
+                Console.WriteLine("No records found to archive.");
+                return;
+            }
+
+            var historyData = oldContacts.Select(x => new Hist_EmployeeContactDetailes
+            {
+                EmployeeContactDetailsId = x.EmployeeContactDetailsId,
+                EmployeeId = x.EmployeeId,
+                PersonalEmailId = x.PersonalEmailId,
+                PrimaryMobileNo = x.PrimaryMobileNo,
+                SecondaryMobileNo = x.SecondaryMobileNo,
+                WorkPhoneNo = x.WorkPhoneNo,
+                ExtensionNo = x.ExtensionNo,
+                Status = x.Status,
+                CreatedDate = x.CreatedDate,
+                ModifiedDate = x.ModifiedDate,
+                CreatedBy = x.CreatedBy,
+                ModifiedBy = x.ModifiedBy,
+                Email = x.Email,
+                FloorNumber = x.FloorNumber,
+                SeatingType = x.SeatingType,
+                Remark = x.Remark,
+                ArchivedOn = DateTime.Now
+            }).ToList();
+
+            await _employeeService_DL.AddHistoryRecordsAsync(historyData);
+
+            _employeeService_DL.RemoveOldContacts(oldContacts);
+
+            await _employeeService_DL.SaveChangesAsync();
+        }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee contacts.", ex);
+            }
+        }
+
+
+
+        public async Task SetRetentionYearsAsync(string tableName, int years)
+        {
+            await _employeeService_DL.AddOrUpdateRetentionSettingAsync(tableName, years);
+        }
+
+
+        public async Task<DataRetentionSetting> GetRetentionSettingAsync(string tableName)
+        {
+            return await _employeeService_DL.GetRetentionSettingAsync(tableName);
+        }
+
+
+
         public List<EmployeeContactDetailDto> EmployeeContactDetailList()
         {
             List<EmployeeContactDetail> Employeefromdb = _employeeService_DL.EmployeeContactDetailList();

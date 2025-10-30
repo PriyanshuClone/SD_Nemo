@@ -559,6 +559,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<string>("AttendanceMonth")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("AttendanceSourceEntry")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("AttendanceYear")
                         .HasColumnType("nvarchar(max)");
 
@@ -4388,6 +4391,27 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("CustomFormulas", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.DataRetentionSetting", b =>
+                {
+                    b.Property<Guid>("DataRetentionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RetentionYears")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TableName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("DataRetentionId");
+
+                    b.ToTable("DataRetentionSettings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Employee", b =>
                 {
                     b.Property<string>("Id")
@@ -5488,17 +5512,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EarlyOut")
-                        .HasColumnType("int");
-
                     b.Property<Guid>("EmployeeAttendanceSouceId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("EmployeeBasicDetailEmployeeId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("LateIn")
-                        .HasColumnType("int");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -5909,6 +5927,411 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("Email");
 
                     b.ToTable("GroupTenantMappings", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeAttendance", b =>
+                {
+                    b.Property<Guid>("EmployeeAttendanceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeAttendanceId");
+
+                    b.Property<decimal?>("AbsentDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("ArrearDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("AttendanceMonth")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AttendanceYear")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("CompOffDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("Holidays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("LeaveYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("LeavesAvailed")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("NormalDayOvertime")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PresentDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("TotalDaysPayable")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("WeekOfDayOvetime")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("WeekOffDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("WorkingDays")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("EmployeeAttendanceId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("LeaveYearId");
+
+                    b.ToTable("Hist_EmployeeAttendances", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeContactDetailes", b =>
+                {
+                    b.Property<Guid>("EmployeeContactDetailsId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeContactDetailsId");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("Email");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExtensionNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FloorNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PersonalEmailId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeatingType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondaryMobileNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WorkPhoneNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EmployeeContactDetailsId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("Hist_EmployeeContactDetailes", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Employeectc", b =>
+                {
+                    b.Property<Guid>("EmployeeCtcId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("CtcAmount")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("MonthlyCtcAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("PayHeadTemplateId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("SerialNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("EmployeeCtcId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("PayHeadTemplateId");
+
+                    b.ToTable("Hist_Employeectcs", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeCtcDetail", b =>
+                {
+                    b.Property<Guid>("EmployeeCtcDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeCtcId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.HasKey("EmployeeCtcDetailId");
+
+                    b.HasIndex("EmployeeCtcId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.ToTable("Hist_EmployeeCtcDetails", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Employeemovement", b =>
+                {
+                    b.Property<Guid>("MovementID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MovementID");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("EarlyOut")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("EmployeeAttendanceSouceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("LateIn")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("MovementTimeUnix")
+                        .HasColumnType("bigint")
+                        .HasColumnName("MovementTime");
+
+                    b.Property<string>("MovementType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("MovementID");
+
+                    b.HasIndex("EmployeeAttendanceSouceId");
+
+                    b.ToTable("Hist_Employeemovements", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salary", b =>
+                {
+                    b.Property<Guid>("SalaryID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SalaryID");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeAttendanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EmployeeBankDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("MinimumWagesCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Month")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("MonthlySalaryAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SalaryYear")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TotalSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("SalaryID");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("EmployeeAttendanceId");
+
+                    b.HasIndex("EmployeeBankDetailId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("Hist_Salaries", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salarydetails", b =>
+                {
+                    b.Property<Guid>("SalaryDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SalaryDetailId");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeCtcDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SalaryID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("SalaryDetailId");
+
+                    b.HasIndex("EmployeeCtcDetailId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.HasIndex("SalaryID");
+
+                    b.ToTable("Hist_Salarydetails", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
@@ -6605,11 +7028,11 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuID = new Guid("904bb248-7963-449e-9eb6-d8dfbec79e8e"),
-                            MenuDisplayName = "Weekly Off Setting",
-                            MenuName = "WeekOff Settings",
+                            MenuID = new Guid("fdd6ce20-2528-466c-a0d6-4295c2e913ed"),
+                            MenuDisplayName = "Policy",
+                            MenuName = "Policy",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/attedance-module-setup-list",
+                            MenuPath = "/attendance/policy",
                             Remarks = "Testing",
                             SrNo = 26,
                             Status = 1
@@ -6627,90 +7050,24 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuID = new Guid("929e181f-7cb1-433c-9c0e-4910570765da"),
-                            MenuDisplayName = "Leave Type Master",
-                            MenuName = "LeaveMaster",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/leave-master-list",
-                            Remarks = "Testing",
-                            SrNo = 28,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("7c410b14-e4ce-4807-94e5-f061240b0f7c"),
-                            MenuDisplayName = "Leave Master Setting",
-                            MenuName = "LeaveMasterSetting",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/leavemaster-list",
-                            Remarks = "Testing",
-                            SrNo = 29,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("1e8f6ff9-1a08-4f59-8033-8e40eab0d6a4"),
-                            MenuDisplayName = "Leave Balances",
-                            MenuName = "Leave Detail",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/employee-leave-details",
-                            Remarks = "Testing",
-                            SrNo = 30,
-                            Status = 1
-                        },
-                        new
-                        {
                             MenuID = new Guid("e53cde3a-cb5f-4bbc-972f-a3bb62cabb55"),
                             MenuDisplayName = "Attendance Source",
                             MenuName = "SourceMaster",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/source-master",
                             Remarks = "Testing",
-                            SrNo = 31,
+                            SrNo = 28,
                             Status = 1
                         },
                         new
                         {
-                            MenuID = new Guid("9ff760b9-d689-4595-a8d7-3ff0443ac3f9"),
-                            MenuDisplayName = "Daily Summary",
-                            MenuName = "Daily Summary",
+                            MenuID = new Guid("904bb248-7963-449e-9eb6-d8dfbec79e8e"),
+                            MenuDisplayName = "Biometric",
+                            MenuName = "Biometric",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/daily-summary",
+                            MenuPath = "/employee/employeeBiometric",
                             Remarks = "Testing",
-                            SrNo = 32,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("d3d6b137-8187-4841-8825-c0536965c55e"),
-                            MenuDisplayName = "Upload Attendance By Sheet",
-                            MenuName = "Upload Attendance By Sheet",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/employee/addEmployeeAttendanceBysheet",
-                            Remarks = "Testing",
-                            SrNo = 33,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),
-                            MenuDisplayName = "View Attendance By Sheet",
-                            MenuName = "View Attendance By Sheet",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/employee/employeeAttendanceBysheet",
-                            Remarks = "Testing",
-                            SrNo = 34,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),
-                            MenuDisplayName = "View Attendance By System",
-                            MenuName = "View",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/employee/employeeAttendance",
-                            Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 29,
                             Status = 1
                         },
                         new
@@ -6721,7 +7078,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-master",
                             Remarks = "Testing",
-                            SrNo = 103,
+                            SrNo = 31,
                             Status = 1
                         },
                         new
@@ -6732,40 +7089,73 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/shift-allocation",
                             Remarks = "Testing",
+                            SrNo = 32,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("7c410b14-e4ce-4807-94e5-f061240b0f7c"),
+                            MenuDisplayName = "Leave Master Setting",
+                            MenuName = "LeaveMasterSetting",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/leavemaster-list",
+                            Remarks = "Testing",
+                            SrNo = 33,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("1e8f6ff9-1a08-4f59-8033-8e40eab0d6a4"),
+                            MenuDisplayName = "Leave Balances",
+                            MenuName = "Leave Detail",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/employee-leave-details",
+                            Remarks = "Testing",
+                            SrNo = 34,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("9ff760b9-d689-4595-a8d7-3ff0443ac3f9"),
+                            MenuDisplayName = "Daily Summary",
+                            MenuName = "Daily Summary",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employeeSelfService/shift-wise-attendance",
+                            Remarks = "Testing",
+                            SrNo = 35,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "View Attendance By System",
+                            MenuName = "View",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employee/employeeAttendance",
+                            Remarks = "Testing",
+                            SrNo = 103,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("d3d6b137-8187-4841-8825-c0536965c55e"),
+                            MenuDisplayName = "Upload Attendance By Sheet",
+                            MenuName = "Upload Attendance By Sheet",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/employee/addEmployeeAttendanceBysheet",
+                            Remarks = "Testing",
                             SrNo = 104,
                             Status = 1
                         },
                         new
                         {
-                            MenuID = new Guid("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),
-                            MenuDisplayName = "Shift Change Requests",
-                            MenuName = "Shift-Change-Requests",
+                            MenuID = new Guid("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),
+                            MenuDisplayName = "View Attendance By Sheet",
+                            MenuName = "View Attendance By Sheet",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/shift-change-requests",
+                            MenuPath = "/employee/employeeAttendanceBysheet",
                             Remarks = "Testing",
                             SrNo = 105,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),
-                            MenuDisplayName = "Shift Change Approvals",
-                            MenuName = "Shift-Change-Approvals",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/shift-change-approval",
-                            Remarks = "Testing",
-                            SrNo = 106,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8b35e361-cc2d-438a-b2e6-eeb45f243c70"),
-                            MenuDisplayName = "Shift Report",
-                            MenuName = "Shift-Report",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/shift-report",
-                            Remarks = "Testing",
-                            SrNo = 107,
                             Status = 1
                         },
                         new
@@ -6775,17 +7165,6 @@ namespace SD.Nemo.DAL.Migrations
                             MenuName = "Overtime",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/overtime-list",
-                            Remarks = "Testing",
-                            SrNo = 108,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8b35e363-cc2d-438a-b2e6-eeb45f243c70"),
-                            MenuDisplayName = "OverTime Approval",
-                            MenuName = "OverTimeApproval",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/attendance/overtime-approval",
                             Remarks = "Testing",
                             SrNo = 109,
                             Status = 1
@@ -7020,13 +7399,24 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("8b35e361-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift",
+                            MenuName = "Shift-Report",
+                            MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
+                            MenuPath = "/attendance/shift-report",
+                            Remarks = "Testing",
+                            SrNo = 57,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("8fd3abad-5d17-485a-b192-c91521820bc7"),
                             MenuDisplayName = "Bonus",
                             MenuName = "ManagementBonusReport",
                             MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
                             MenuPath = "/bonus/management-bonus-report",
                             Remarks = "Testing",
-                            SrNo = 57,
+                            SrNo = 58,
                             Status = 1
                         },
                         new
@@ -7037,7 +7427,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
                             MenuPath = "/bonus/statutory-bonus-report",
                             Remarks = "Testing",
-                            SrNo = 58,
+                            SrNo = 59,
                             Status = 1
                         },
                         new
@@ -7048,7 +7438,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
                             MenuPath = "/reimbursement/mis-report",
                             Remarks = "Testing",
-                            SrNo = 59,
+                            SrNo = 108,
                             Status = 1
                         },
                         new
@@ -7249,12 +7639,45 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("a83b4bd6-14a4-5e72-9781-a465aabb3576"),
-                            MenuDisplayName = "Leave Approval",
+                            MenuDisplayName = "Regularization Approval",
                             MenuName = "Regularization Approval",
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/supervisor-attedance-leave-dashboard",
                             Remarks = "Testing",
                             SrNo = 78,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e359-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift Change Requests",
+                            MenuName = "Shift-Change-Requests",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/shift-change-requests",
+                            Remarks = "Testing",
+                            SrNo = 79,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e360-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "Shift Change Approvals",
+                            MenuName = "Shift-Change-Approvals",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/shift-change-approval",
+                            Remarks = "Testing",
+                            SrNo = 81,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("8b35e363-cc2d-438a-b2e6-eeb45f243c70"),
+                            MenuDisplayName = "OverTime Approval",
+                            MenuName = "OverTimeApproval",
+                            MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/overtime-approval",
+                            Remarks = "Testing",
+                            SrNo = 82,
                             Status = 1
                         },
                         new
@@ -7265,7 +7688,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/leave-management",
                             Remarks = "Testing",
-                            SrNo = 79,
+                            SrNo = 83,
                             Status = 1
                         },
                         new
@@ -7276,7 +7699,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/leave-approval",
                             Remarks = "Testing",
-                            SrNo = 81,
+                            SrNo = 84,
                             Status = 1
                         },
                         new
@@ -7287,7 +7710,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/salaryAdvance",
                             Remarks = "Testing",
-                            SrNo = 82,
+                            SrNo = 85,
                             Status = 1
                         },
                         new
@@ -7298,7 +7721,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/loan/loanSupervisor",
                             Remarks = "Testing",
-                            SrNo = 83,
+                            SrNo = 86,
                             Status = 1
                         },
                         new
@@ -7309,7 +7732,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/reimbursement/reimbursement-request",
                             Remarks = "Testing",
-                            SrNo = 84,
+                            SrNo = 100,
                             Status = 1
                         },
                         new
@@ -7320,7 +7743,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/reimbursement/ApproveReimbusementRequest",
                             Remarks = "Testing",
-                            SrNo = 85,
+                            SrNo = 106,
                             Status = 1
                         },
                         new
@@ -7331,7 +7754,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/documents",
                             Remarks = "Testing",
-                            SrNo = 86,
+                            SrNo = 107,
                             Status = 1
                         },
                         new
@@ -7342,7 +7765,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/help",
                             Remarks = "Testing",
-                            SrNo = 100,
+                            SrNo = 110,
                             Status = 1
                         },
                         new
@@ -7353,7 +7776,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/settings",
                             Remarks = "Testing",
-                            SrNo = 110,
+                            SrNo = 112,
                             Status = 1
                         },
                         new
@@ -7674,8 +8097,8 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("77488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("929e181f-7cb1-433c-9c0e-4910570765da"),
+                            MenuRoleMappingId = new Guid("75488b66-6c5b-47fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("fdd6ce20-2528-466c-a0d6-4295c2e913ed"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
@@ -8070,6 +8493,12 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("92598b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a83b4bd6-14a4-5e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("59488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
@@ -8256,9 +8685,9 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("77488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("929e181f-7cb1-433c-9c0e-4910570765da"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                            MenuRoleMappingId = new Guid("75488b66-7c5b-47fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("fdd6ce20-2528-466c-a0d6-4295c2e913ed"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
                         {
@@ -8610,6 +9039,12 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("92599b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a83b4bd6-14a4-5e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("59488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
@@ -8736,6 +9171,12 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("92598b66-6c5b-56fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("a83b4bd6-14a4-5e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("91188b66-9c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             RoleID = new Guid("14488b66-6c5b-46fe-f2d3-08dd49ca0c67")
@@ -8817,6 +9258,12 @@ namespace SD.Nemo.DAL.Migrations
                             MenuRoleMappingId = new Guid("92088b66-9c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("a90b9bd6-14a4-4e72-9781-a465aabb3576"),
                             RoleID = new Guid("14488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92598b66-6c5b-46fe-f2d3-18dd49ca0c67"),
+                            MenuID = new Guid("a83b4bd6-14a4-5e72-9781-a465aabb3576"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
                         {
@@ -9790,6 +10237,47 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ReimburshmentMasters", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ResponsiblityMaster", b =>
+                {
+                    b.Property<Guid>("ResponsiblityMasterID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ResponsiblityMasterID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remark")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResponsiblityDisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResponsiblityName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ResponsiblityMasterID");
+
+                    b.ToTable("ResponsiblityMasters", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Role", b =>
                 {
                     b.Property<Guid>("RoleID")
@@ -10006,9 +10494,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("PayRunDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("SalaryMonth")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("SalaryMonthAndYear")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal?>("TotalCTC")
                         .HasColumnType("decimal(18,2)");
@@ -12184,6 +12671,153 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeAttendance", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.LeaveYear", "LeaveYear")
+                        .WithMany()
+                        .HasForeignKey("LeaveYearId");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("LeaveYear");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeContactDetailes", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Employeectc", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHeadTemplate", "PayHeadTemplate")
+                        .WithMany()
+                        .HasForeignKey("PayHeadTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("PayHeadTemplate");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeCtcDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeCtc", "EmployeeCtc")
+                        .WithMany()
+                        .HasForeignKey("EmployeeCtcId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCtc");
+
+                    b.Navigation("PayHead");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Employeemovement", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeAttendanceSource", "EmployeeAttendanceSource")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceSouceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeAttendanceSource");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salary", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBankDetail", "EmployeeBankDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeBankDetailId");
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "MinimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId");
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId");
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("EmployeeAttendance");
+
+                    b.Navigation("EmployeeBankDetail");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("MinimumWagesCategory");
+
+                    b.Navigation("UtilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salarydetails", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeCtcDetail", "EmployeeCtcDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeCtcDetailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.Salary", "Salary")
+                        .WithMany()
+                        .HasForeignKey("SalaryID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCtcDetail");
+
+                    b.Navigation("PayHead");
+
+                    b.Navigation("Salary");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>

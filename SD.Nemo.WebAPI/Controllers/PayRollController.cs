@@ -717,6 +717,73 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeCTC")]
+        public async Task<IActionResult> ArchiveEmployeeCTC()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldCtcAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeCTCdetails")]
+        public async Task<IActionResult> ArchiveEmployeeCTCdetails()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldCtcdetailsAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeSalary")]
+        public async Task<IActionResult> ArchiveEmployeeSalary()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldSalaryAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeSalarydetails")]
+        public async Task<IActionResult> ArchiveEmployeeSalarydetails()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldSalarydetailsAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
         [HttpPost("CreateMultipleEmployeeCtc")]
         public async Task<IActionResult> CreateMultipleEmployeeCtc([FromBody] List<EmployeeCtcCommanDto> obj_EmployeeCtcCommanDtos)
         {

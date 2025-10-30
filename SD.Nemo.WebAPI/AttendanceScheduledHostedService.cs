@@ -20,7 +20,7 @@ namespace SD.Nemo.WebAPI
 {
     public class AttendanceScheduledHostedService : BackgroundService
     {
-        
+
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<AttendanceScheduledHostedService> _logger;
         private readonly IConfiguration _configuration;
@@ -48,7 +48,105 @@ namespace SD.Nemo.WebAPI
 
         }
 
-        
+
+        //protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        //{
+        //    _logger.LogInformation("✅ Attendance Scheduler Started.");
+
+        //    while (!stoppingToken.IsCancellationRequested)
+        //    {
+        //        try
+        //        {
+        //            var now = DateTime.Now;
+        //            var nextRunTime = GetNextRunTime(now);
+
+        //            var timeToNextRun = nextRunTime - now;
+        //            _logger.LogInformation($"⏰ Current time: {now:HH:mm:ss} | Next run: {nextRunTime:HH:mm:ss} | Waiting: {timeToNextRun.TotalMinutes:F1} min");
+
+        //            //await Task.Delay(delay, stoppingToken); // sleep until exact time
+        //            //await RunAttendanceEvaluationAsync();
+        //            if (Math.Abs((nextRunTime - now).TotalMinutes) < 1)
+        //            {
+        //                _logger.LogInformation($"🚀 Triggering attendance evaluation at {DateTime.Now}");
+        //                await RunAttendanceEvaluationAsync();
+        //                await RunArchiveEmployeeContactsAsync();
+        //                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+        //            }
+        //            else
+        //            {
+        //                // Wait one minute before checking again
+        //                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+        //            }
+        //        }
+        //        catch (TaskCanceledException)
+        //        {
+        //            // triggered on shutdown
+        //            _logger.LogInformation("🛑 Scheduler stopped.");
+
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            _logger.LogError(ex, "Error in AttendanceScheduledHostedService");
+        //            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken); // wait before retry
+        //        }
+        //    }
+        //}
+
+
+        //protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        //{
+        //    _logger.LogInformation("✅ Attendance Scheduler Started.");
+
+        //    while (!stoppingToken.IsCancellationRequested)
+        //    {
+        //        try
+        //        {
+        //            var now = DateTime.Now;
+        //            var nextRunTime = GetNextRunTime(now);
+        //            var timeToNextRun = nextRunTime - now;
+
+        //            _logger.LogInformation(
+        //                $"⏰ Current time: {now:HH:mm:ss} | Next run: {nextRunTime:HH:mm:ss} | Waiting: {timeToNextRun.TotalMinutes:F1} min");
+
+        //            // Check if current time matches the scheduled run time (within 1 minute window)
+        //            if ((nextRunTime - now).TotalMinutes <= 1)
+        //            {
+        //                _logger.LogInformation($"🚀 Starting scheduled tasks at {DateTime.Now:HH:mm:ss}");
+
+        //                // Run attendance evaluation
+        //                _logger.LogInformation("➡ Running attendance evaluation...");
+        //                await RunAttendanceEvaluationAsync();
+        //                _logger.LogInformation("✅ Attendance evaluation completed.");
+
+
+
+        //                // Run archival
+        //                _logger.LogInformation("➡ Running employee contact archival...");
+        //                await RunArchiveEmployeeContactsAsync();
+        //                _logger.LogInformation("✅ Employee contact archival completed.");
+
+        //                // Wait 1 minute before next cycle to avoid duplicate triggers
+        //                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+        //            }
+        //            else
+        //            {
+        //                // Check again after 1 minute
+        //                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+        //            }
+        //        }
+        //        catch (TaskCanceledException)
+        //        {
+        //            _logger.LogInformation("🛑 Scheduler stopped.");
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            _logger.LogError(ex, "❌ Error in AttendanceScheduledHostedService");
+        //            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+        //        }
+        //    }
+        //}
+
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("✅ Attendance Scheduler Started.");
@@ -59,45 +157,141 @@ namespace SD.Nemo.WebAPI
                 {
                     var now = DateTime.Now;
                     var nextRunTime = GetNextRunTime(now);
-
                     var timeToNextRun = nextRunTime - now;
-                    _logger.LogInformation($"⏰ Current time: {now:HH:mm:ss} | Next run: {nextRunTime:HH:mm:ss} | Waiting: {timeToNextRun.TotalMinutes:F1} min");
 
-                    //await Task.Delay(delay, stoppingToken); // sleep until exact time
-                    //await RunAttendanceEvaluationAsync();
-                    if (Math.Abs((nextRunTime - now).TotalMinutes) < 1)
+                    _logger.LogInformation(
+                        $"⏰ Current time: {now:HH:mm:ss} | Next run: {nextRunTime:HH:mm:ss} | Waiting: {timeToNextRun.TotalMinutes:F1} min");
+
+                    if ((nextRunTime - now).TotalMinutes <= 1)
                     {
-                        _logger.LogInformation($"🚀 Triggering attendance evaluation at {DateTime.Now}");
-                        await RunAttendanceEvaluationAsync();
+                        _logger.LogInformation($" Starting scheduled tasks at {DateTime.Now:HH:mm:ss}");
+
+                       
+                        try
+                        {
+                            _logger.LogInformation("➡ Running attendance evaluation...");
+                            await RunAttendanceEvaluationAsync();
+                            _logger.LogInformation(" Attendance evaluation completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Attendance evaluation failed, continuing with archival.");
+                        }
+
+                  
+                        try
+                        {
+                            _logger.LogInformation(" Running employee contact archival...");
+                            await RunArchiveEmployeeContactsAsync();
+                            _logger.LogInformation(" Employee contact archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+
+                        try
+                        {
+                            _logger.LogInformation("➡ Running employee attendence archival...");
+                            await RunArchiveEmployeeAttendencesAsync();
+                            _logger.LogInformation(" Employee attendence archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+
+                        try
+                        {
+                            _logger.LogInformation("Running employee movement archival...");
+                            await RunArchiveEmployeeMovementAsync();
+                            _logger.LogInformation(" Employee movement archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctc archival...");
+                            await RunArchiveEmployeeCtcAsync();
+                            _logger.LogInformation(" Employee ctc archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+
+
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctcdetails archival...");
+                            await RunArchiveEmployeeCtcdetailsAsync();
+                            _logger.LogInformation(" Employee ctcdetails archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+                        
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctcdetails archival...");
+                            await RunArchiveEmployeeSalaryAsync();
+                            _logger.LogInformation(" Employee ctcdetails archival completed.");
+                        }
+
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+                        
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctcdetails archival...");
+                            await RunArchiveEmployeeSalarydetailsAsync();
+                            _logger.LogInformation(" Employee ctcdetails archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+
+
+
+
+
                         await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
                     }
                     else
                     {
-                        // Wait one minute before checking again
                         await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
                     }
                 }
                 catch (TaskCanceledException)
                 {
-                    // triggered on shutdown
-                    _logger.LogInformation("🛑 Scheduler stopped.");
-
+                    _logger.LogInformation(" Scheduler stopped.");
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error in AttendanceScheduledHostedService");
-                    await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken); // wait before retry
+                    _logger.LogError(ex, " Unexpected error in AttendanceScheduledHostedService loop.");
+                    await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
                 }
             }
         }
 
+
+
+
+
         private DateTime GetNextRunTime(DateTime now)
         {
-    //        var runTimes = new[]
-    //        {
-    //    new TimeSpan(11, 30, 0),
-    //    new TimeSpan(22, 30, 0)
-    //};
+            //        var runTimes = new[]
+            //        {
+            //    new TimeSpan(11, 30, 0),
+            //    new TimeSpan(22, 30, 0)
+            //};
 
             var todayRunTimes = _runTimes.Select(t => now.Date + t).OrderBy(t => t).ToList();
             var next = todayRunTimes.FirstOrDefault(t => t > now);
@@ -133,7 +327,7 @@ namespace SD.Nemo.WebAPI
                     _logger.LogInformation($"Evaluating attendance for ShiftID: {shift.ShiftID} (Tenant: {tenant})");
 
                     try
-                   {
+                    {
                         var result = await attendanceBL.EvaluateAttendance(shift.ShiftID, DateTime.Today);
 
                         _logger.LogInformation($"✅ Attendance evaluated for shift {shift.ShiftID}, records: {result.Count}");
@@ -143,9 +337,217 @@ namespace SD.Nemo.WebAPI
                         _logger.LogError(ex, $"❌ Error evaluating shift {shift.ShiftID} for tenant {tenant}");
                     }
                 }
-            }
 
-           
+            }
         }
+        private async Task RunArchiveEmployeeContactsAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeContactsAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IEmployeeService_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (EmployeeContacts)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "EmployeeContactDetailes");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldContactsAsync();
+
+                _logger.LogInformation(" Archival process completed successfully.");
+            }
+          catch (Exception ex)
+            {
+                _logger.LogError(ex, " Error while archiving old employee contacts");
+            }
+        }
+        private async Task RunArchiveEmployeeAttendencesAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeAttendenceAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IEmployeeAttendance_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (EmployeeAttendence)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "EmployeeAttendances");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldAttendancesAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee Attendence");
+            }
+        }
+
+        private async Task RunArchiveEmployeeMovementAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeemovementAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IAttendenceSource_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Employeemovement)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "EmployeeMovements");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldMovementAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeCtcAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Employeectc)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "EmployeeCtcs");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldCtcAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeCtcdetailsAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Employeectcdetail)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "EmployeeCtcDetails");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldCtcdetailsAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeSalaryAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Employeesalary)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "Salaries");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldSalaryAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeSalarydetailsAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Salarydetails)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "SalaryDetails");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldSalarydetailsAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
     }
 }

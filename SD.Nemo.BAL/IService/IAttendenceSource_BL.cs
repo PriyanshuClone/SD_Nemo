@@ -24,7 +24,7 @@ namespace SD.Nemo.BAL.IService
 
 
         //EmployeeMovement Register
-        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(DateTime startDate, DateTime endDate);
+        Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(Guid managerId, DateTime startDate, DateTime endDate);
         
         //AttendnacePolicy
         Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy);
@@ -237,6 +237,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeLeaveEncashmentDtos>> GetLeaveEncashmentByManagerIdAsync(Guid managerId);
 
         Task<List<ManagerleaveEncashment>> GetAllLeaveEncashmentDashboardAsync();
+        Task ArchiveOldMovementAsync();
 
     }
 }

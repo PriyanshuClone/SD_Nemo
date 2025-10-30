@@ -1049,6 +1049,93 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task<List<EmployeeCtc>> GetOldEmployeeCtcAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+        //=========ctchistory----------
+        public async Task AddHistoryRecordsAsync(List< Hist_Employeectc> historyData)
+        {
+            await _SD_NemoDbContext.Hist_Employeectcs.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldCtcs(List<EmployeeCtc> oldContacts)
+        {
+            _SD_NemoDbContext.EmployeeCtcs.RemoveRange(oldContacts);
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+        //--------ctcdetails
+        public async Task<List<EmployeeCtcDetail>> GetOldEmployeeCtcdetailAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcDetails
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+
+        public async Task AddHistoryRecordsAsync(List<Hist_EmployeeCtcDetail> historyData)
+        {
+            await _SD_NemoDbContext.Hist_EmployeeCtcDetails.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldCtcdetails(List<EmployeeCtcDetail> oldContacts)
+        {
+            _SD_NemoDbContext.EmployeeCtcDetails.RemoveRange(oldContacts);
+        }
+
+        //-----------salary------------
+
+        public async Task<List<Salary>> GetOldEmployeeSalaryAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.Salaries
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+
+        public async Task AddHistoryRecordsAsync(List<Hist_Salary> historyData)
+        {
+            await _SD_NemoDbContext.Hist_Salaries.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldSalary(List<Salary> oldContacts)
+        {
+            _SD_NemoDbContext.Salaries.RemoveRange(oldContacts);
+        }
+
+        //---------------salarydetails-----
+
+        public async Task<List<SalaryDetail>> GetOldEmployeeSalarydetailAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.SalaryDetails
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+
+        public async Task AddHistoryRecordsAsync(List<Hist_Salarydetails> historyData)
+        {
+            await _SD_NemoDbContext.Hist_Salarydetails.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldSalarydetails(List<SalaryDetail> oldContacts)
+        {
+            _SD_NemoDbContext.SalaryDetails.RemoveRange(oldContacts);
+        }
+
+
+
+
         public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
         {
             return await _SD_NemoDbContext.EmployeeCtcs
@@ -1100,13 +1187,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        //public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
-        //{
-        //    _SD_NemoDbContext.Entry(employeeCtc).State = EntityState.Modified;
-        //    await _SD_NemoDbContext.SaveChangesAsync();
 
-        //    return employeeCtc;
-        //}
 
 
         public async Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc)
@@ -1185,18 +1266,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        //public async Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetails)
-        //{
-        //    foreach (var Data in employeeCtcDetails)
-        //    {
-
-        //        _SD_NemoDbContext.Entry(Data).State = EntityState.Modified;
-        //        await _SD_NemoDbContext.SaveChangesAsync();
-        //    }
-        //    return employeeCtcDetails;
-
-
-        //}
+       
 
         public async Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {

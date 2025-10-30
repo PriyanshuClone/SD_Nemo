@@ -32,6 +32,7 @@ namespace SD_Nemo_API.Data
         public decimal? TotalDaysPayable { get; set; }
         public decimal? NormalDayOvertime { get; set; }
         public decimal? WeekOfDayOvetime { get; set; }
-        public int Status {  get; set; }
+        public int Status { get; set; }
+        public string? AttendanceSourceEntry { get; set; }
     }
 }

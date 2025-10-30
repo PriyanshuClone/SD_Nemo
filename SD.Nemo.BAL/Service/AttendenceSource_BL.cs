@@ -18,11 +18,13 @@ namespace SD.Nemo.BAL.Service
         private readonly IAttendenceSource_DL _attendence;
         private readonly IMapper _mapper;
         private readonly IOtpService_BL _otpService;
-        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService)
+        private readonly IEmployeeService_DL _employeeService_DL;
+        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService , IEmployeeService_DL employeeService_DL)
         {
             _attendence = attendence;
             _mapper = mapper;
             _otpService = otpService;
+            _employeeService_DL = employeeService_DL;
         }
 
 
@@ -173,29 +175,16 @@ namespace SD.Nemo.BAL.Service
 
 
         ////Employee movement Register----------------------------------
-        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(DateTime startDate, DateTime endDate)
+
+        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(Guid managerId, DateTime startDate, DateTime endDate)
         {
-            var movementData = await _attendence.EmployeeMovementsByDateRangeAsync(startDate, endDate);
-            var dailyDetails = await _attendence.EmployeeAttendanceDailyDetailsByDateRangeAsync(startDate, endDate);
+            var employeeIds = await _attendence.GetManagedEmployeeIdsAsync(managerId);
+            if (employeeIds == null || employeeIds.Count == 0)
+                throw new Exception("No employees found under manager.");
 
-            var dailyDetailsAsMovements = dailyDetails.Select(d => new EmployeeMovement
-            {
-                MovementID = Guid.NewGuid(),
-                EmployeeAttendanceSouceId = Guid.Empty, // dummy ID
-                MovementTimeUnix = new DateTimeOffset(d.AttendanceDate).ToUnixTimeSeconds(),
-                MovementType = d.DayStatus,
-                EmployeeAttendanceSource = new EmployeeAttendanceSource
-                {
-                    EmployeeId = d.EmployeeId,
-                    EmployeeBasicDetail = d.EmployeeBasicDetails,
-                    SourceID = d.ShiftID,
-                    AttendenceSource = new AttendenceSource { Type = d.DayType ?? "Not Provided" }
-                }
-            }).ToList();
+            var movementData = await _attendence.EmployeeMovementsByDateRangeAsync(employeeIds, startDate, endDate);
 
-            var combined = movementData.Concat(dailyDetailsAsMovements).ToList();
-
-            var groupedMovements = combined
+            var groupedMovements = movementData
                 .GroupBy(m => m.EmployeeAttendanceSource.EmployeeId)
                 .Select(g => new EmployeeMovemenetRegisterDto
                 {
@@ -205,10 +194,8 @@ namespace SD.Nemo.BAL.Service
                     Movements = g.Select(m => new MovementDto
                     {
                         MovementID = m.MovementID,
-                        SourceID = m.EmployeeAttendanceSource.SourceID,
                         Time = m.MovementTime,
                         Type = m.MovementType,
-                        Source = m.EmployeeAttendanceSource.AttendenceSource?.Type ?? "Not Provided"
                     }).OrderBy(mv => mv.Time).ToList()
                 })
                 .OrderBy(e => e.EmployeeName)
@@ -952,6 +939,7 @@ namespace SD.Nemo.BAL.Service
                 WeekOffDays = e.WeekOffDays,
                 LeavesAvailed = e.LeavesAvailed,
                 TotalDaysPayable = e.TotalDaysPayable,
+                AttendanceSourceEntry = e.AttendanceSourceEntry,
                 EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
                 {
                     EmployeeId = e.EmployeeBasicDetail.EmployeeId,
@@ -2094,6 +2082,50 @@ namespace SD.Nemo.BAL.Service
 
             return result;
         }
+
+
+        public async Task ArchiveOldMovementAsync()
+        {
+            try
+            {
+                string tableName = "EmployeeMovements";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldMovements = await _attendence.GetOldEmployeeMovementAsync(cutoffDate);
+                if (!oldMovements.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldMovements.Select(x => new Hist_Employeemovement
+                {
+                    MovementID = x.MovementID,
+                    EmployeeAttendanceSouceId = x.EmployeeAttendanceSouceId,
+                    MovementType = x.MovementType,
+                    MovementTimeUnix = x.MovementTimeUnix,
+                  //  LateIn = x.LateIn,
+                   // EarlyOut = x.EarlyOut,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _attendence.AddHistoryRecordsAsync(historyData);
+
+                _attendence.RemoveOldmovement(oldMovements);
+
+                await _attendence.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} EmployeeMovement records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee movements.", ex);
+            }
+        }
+
 
     }
 

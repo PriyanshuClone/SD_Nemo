@@ -58,6 +58,16 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeContactDetail> CreateEmployeeContactDetail(EmployeeContactDetail tblEmployeeContactDetail);
 
+        Task<int?> GetRetentionYearsAsync(string tableName);
+        Task<DataRetentionSetting> GetRetentionSettingAsync(string tableName);
+        Task<List<EmployeeContactDetail>> GetOldEmployeeContactsAsync(DateTime cutoffDate);
+        Task AddHistoryRecordsAsync(List<Hist_EmployeeContactDetailes> historyData);
+        void RemoveOldContacts(List<EmployeeContactDetail> oldContacts);
+
+        Task SaveChangesAsync();
+
+        Task AddOrUpdateRetentionSettingAsync(string tableName, int years);
+
         List<EmployeeContactDetail> EmployeeContactDetailList();
 
         Task<EmployeeContactDetail> EmployeeContactDetailById(Guid GuidEmployeeContactDetailsId);

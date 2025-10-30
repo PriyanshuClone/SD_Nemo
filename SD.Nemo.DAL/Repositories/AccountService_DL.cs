@@ -10,6 +10,8 @@ using System.Data.Common;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
+
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -78,21 +80,21 @@ namespace SD.Nemo.DAL.Repositories
             //schemaName = $"tenant_{schemaName}";
 
             // First, create the schema
-            try
-            {
-                await CreateAndMigrateSchema(schemaName);
-                await CopyEfMigrationHistoryAsync(schemaName);
-                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
-                await seeder.SeedTenantSchemaAsync(schemaName);
-            }
-            catch (Exception ex)
-            {
-                return IdentityResult.Failed(new IdentityError
-                {
-                    Code = "SchemaCreationFailed",
-                    Description = $"Failed to create schema: {ex.Message}"
-                });
-            }
+            //try
+            //{
+            //    //await CreateAndMigrateSchema(schemaName);
+            //    //await CopyEfMigrationHistoryAsync(schemaName);
+            //    //var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+            //    //await seeder.SeedTenantSchemaAsync(schemaName);
+            //}
+            //catch (Exception ex)
+            //{
+            //    return IdentityResult.Failed(new IdentityError
+            //    {
+            //        Code = "SchemaCreationFailed",
+            //        Description = $"Failed to create schema: {ex.Message}"
+            //    });
+            //}
 
             // Then, register the user in a separate transaction
             using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
@@ -107,37 +109,37 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
                 // Inject validated schema name
-                var tableName = $"[{schemaName}].[Employees]";
+            //    var tableName = $"[{schemaName}].[Employees]";
 
-                var sql = $@"
-            INSERT INTO {tableName} 
-                (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-                 PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
-            VALUES 
-                (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
+            //    var sql = $@"
+            //INSERT INTO {tableName} 
+            //    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+            //     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+            //     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+            //VALUES 
+            //    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+            //     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
 
-                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
-                    tblEmployee.Id,
-                    tblEmployee.FirstName,
-                    tblEmployee.LastName,
-                    tblEmployee.UserName,
-                    tblEmployee.NormalizedUserName,
-                    tblEmployee.Email,
-                    tblEmployee.NormalizedEmail,
-                    tblEmployee.EmailConfirmed,
-                    tblEmployee.PasswordHash,
-                    tblEmployee.SecurityStamp,
-                    tblEmployee.ConcurrencyStamp,
-                    tblEmployee.PhoneNumber,
-                    tblEmployee.PhoneNumberConfirmed,
-                    tblEmployee.TwoFactorEnabled,
-                    tblEmployee.LockoutEnd,
-                    tblEmployee.LockoutEnabled,
-                    tblEmployee.AccessFailedCount,
-                    tblEmployee.TenantSchema
-                );
+            //    await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+            //        tblEmployee.Id,
+            //        tblEmployee.FirstName,
+            //        tblEmployee.LastName,
+            //        tblEmployee.UserName,
+            //        tblEmployee.NormalizedUserName,
+            //        tblEmployee.Email,
+            //        tblEmployee.NormalizedEmail,
+            //        tblEmployee.EmailConfirmed,
+            //        tblEmployee.PasswordHash,
+            //        tblEmployee.SecurityStamp,
+            //        tblEmployee.ConcurrencyStamp,
+            //        tblEmployee.PhoneNumber,
+            //        tblEmployee.PhoneNumberConfirmed,
+            //        tblEmployee.TwoFactorEnabled,
+            //        tblEmployee.LockoutEnd,
+            //        tblEmployee.LockoutEnabled,
+            //        tblEmployee.AccessFailedCount,
+            //        tblEmployee.TenantSchema
+            //    );
 
                 await transaction.CommitAsync();
                 return result;
@@ -1761,18 +1763,66 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
-        public async Task<bool> UpdateTenantSchemaAsync(string emailID, string tenantSchema)
+        public async Task<(bool IsUpdated, string Message)> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
         {
-            var employee = await _SD_NemoDbContext.Employees.FindAsync(emailID);
-            if (employee == null)
-                return false;
+            try
+            {
+                // Step 1: Fetch employee directly from dbo schema
+                var employeeQuery = "SELECT * FROM [dbo].[Employees] WHERE Email = @Email";
+                var emailParam = new SqlParameter("@Email", emailID);
 
-            employee.GroupTenant = tenantSchema;
-            _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
+                var employee = await _SD_NemoDbContext.Employees
+                    .FromSqlRaw(employeeQuery, emailParam)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
 
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
+                if (employee == null)
+                    return (false, $"Employee with email '{emailID}' not found in dbo schema.");
+
+                // Step 2: Check if the company exists in the provided tenant schema
+                string companyCheckQuery = $@"
+            SELECT * 
+            FROM [{employee.TenantSchema}].Companies 
+            WHERE CompanyName = @CompanyName";
+
+                var companyParam = new SqlParameter("@CompanyName", companyName);
+
+                var companyExists = await _SD_NemoDbContext.Companies
+                    .FromSqlRaw(companyCheckQuery, companyParam)
+                    .AsNoTracking()
+                    .AnyAsync();
+
+                if (!companyExists)
+                    return (false, $"The specified company '{companyName}' does not exist in schema '{employee.TenantSchema}'.");
+
+                // Step 3: Update GroupTenant directly in dbo.Employees using SQL query
+                string updateQuery = @"
+            UPDATE [dbo].[Employees]
+            SET GroupTenant = @GroupTenant
+            WHERE Email = @Email";
+
+                var groupTenantParam = new SqlParameter("@GroupTenant", tenantSchema);
+
+                int rowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(
+                    updateQuery,
+                    groupTenantParam,
+                    emailParam
+                );
+
+                if (rowsAffected == 0)
+                    return (false, "Update failed. No rows were affected.");
+
+                // Step 4: Return success message
+                return (true, "You successfully took control.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"An error occurred while updating tenant: {ex.Message}");
+            }
         }
+
+
+
 
         public async Task<bool> RemoveTenantSchemaAsync(string emailID)
         {
@@ -1787,11 +1837,82 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             return true;
         }
 
+      
         public async Task<List<Employee>> GetEmployeesGroupedByTenantAsync()
         {
+            var sql = "SELECT * FROM [dbo].[Employees]";
             return await _SD_NemoDbContext.Employees
+                .FromSqlRaw(sql)
                 .AsNoTracking()
                 .ToListAsync();
+        }
+
+        public async Task<int> GetEmployeeCountBySchemaAsync(string schema)
+        {
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .FromSqlRaw($"SELECT * FROM [{schema}].[EmployeeBasicDetailes]")
+                .CountAsync();
+        }
+       
+
+        public async Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema)
+        {
+            try
+            {
+                // --- Step 1: Calculate last month and year ---
+                var lastMonthDate = DateTime.UtcNow.AddMonths(-1);
+                string lastMonthName = lastMonthDate.ToString("MMMM"); // e.g. "March"
+                string lastYearString = lastMonthDate.Year.ToString(); // e.g. "2025"
+
+                // --- Step 2: Check EmployeeAttendance for last month/year (strings) ---
+                var attendance = await _SD_NemoDbContext.EmployeeAttendances
+                    .FromSqlRaw(
+                        $"SELECT * FROM [{schema}].[EmployeeAttendances] WHERE AttendanceMonth = @p0 AND AttendanceYear = @p1",
+                        lastMonthName, lastYearString)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
+
+                // --- Step 3: Check SalaryFreezings for last month (datetime column) ---
+                // Compare SalaryMonthAndYear to last month (any date within that month)
+                var freeze = await _SD_NemoDbContext.SalaryFreezings
+                    .FromSqlRaw(
+                        $"SELECT * FROM [{schema}].[SalaryFreezings] WHERE MONTH(SalaryMonthAndYear) = @p0 AND YEAR(SalaryMonthAndYear) = @p1",
+                        lastMonthDate.Month, lastMonthDate.Year)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
+
+                // --- Step 4: Return proper status based on data presence ---
+                if (attendance == null && freeze == null)
+                    return ("Pending", null);
+
+                if (attendance != null && freeze == null)
+                    return ("InProgress", null);
+
+                return ("Completed", freeze?.PayRunDate?.ToString("yyyy-MM-dd"));
+            }
+            catch (Exception ex)
+            {
+                // --- Step 5: Fail-safe fallback if schema/table missing ---
+                // Do NOT throw — just mark as Pending
+                return ("Pending", null);
+            }
+        }
+
+        public async Task<Employee?> GetEmployeeByEmailAsync(string email)
+        {
+            const string sql = "SELECT * FROM [dbo].[Employees] WHERE Email = @Email";
+            var emailParam = new SqlParameter("@Email", email);
+
+            return await _SD_NemoDbContext.Employees
+                .FromSqlRaw(sql, emailParam)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+        }
+        public async Task<Company?> GetCompanyDetailsBySchemaAsync(string schema)
+        {
+            return await _SD_NemoDbContext.Companies
+                .FromSqlRaw($"SELECT * FROM [{schema}].[Companies]")
+                .FirstOrDefaultAsync();
         }
 
 

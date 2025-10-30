@@ -279,6 +279,36 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        //======================history----------------------------------
+
+        public async Task<List<EmployeeAttendance>> GetOldEmployeeAttendencesAsync(DateTime cutoffDate)
+        {
+            return await _SD_NemoDbContext.EmployeeAttendances
+                .Where(e => e.CreatedDate < cutoffDate)
+                .ToListAsync();
+        }
+
+
+        public async Task AddHistoryRecordsAsync(List<Hist_EmployeeAttendance> historyData)
+        {
+            await _SD_NemoDbContext.Hist_EmployeeAttendances.AddRangeAsync(historyData);
+        }
+
+        public void RemoveOldAttendences(List<EmployeeAttendance> oldContacts)
+        {
+            _SD_NemoDbContext.EmployeeAttendances.RemoveRange(oldContacts);
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
     }
 
 }
