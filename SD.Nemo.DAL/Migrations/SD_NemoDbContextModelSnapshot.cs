@@ -6130,6 +6130,50 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("Hist_Employeectcs", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeCtcDetail", b =>
+                {
+                    b.Property<Guid>("EmployeeCtcDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeCtcId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Value")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.HasKey("EmployeeCtcDetailId");
+
+                    b.HasIndex("EmployeeCtcId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.ToTable("Hist_EmployeeCtcDetails", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Employeemovement", b =>
                 {
                     b.Property<Guid>("MovementID")
@@ -6177,6 +6221,117 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("EmployeeAttendanceSouceId");
 
                     b.ToTable("Hist_Employeemovements", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salary", b =>
+                {
+                    b.Property<Guid>("SalaryID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SalaryID");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeAttendanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EmployeeBankDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("MinimumWagesCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Month")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("MonthlySalaryAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MonthlySalaryNetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SalaryYear")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TotalSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("SalaryID");
+
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("EmployeeAttendanceId");
+
+                    b.HasIndex("EmployeeBankDetailId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("MinimumWagesCategoryId");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("Hist_Salaries", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salarydetails", b =>
+                {
+                    b.Property<Guid>("SalaryDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SalaryDetailId");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTime>("ArchivedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeCtcDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PayHeadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SalaryID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("SalaryDetailId");
+
+                    b.HasIndex("EmployeeCtcDetailId");
+
+                    b.HasIndex("PayHeadId");
+
+                    b.HasIndex("SalaryID");
+
+                    b.ToTable("Hist_Salarydetails", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>
@@ -12564,6 +12719,25 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHeadTemplate");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_EmployeeCtcDetail", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeCtc", "EmployeeCtc")
+                        .WithMany()
+                        .HasForeignKey("EmployeeCtcId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCtc");
+
+                    b.Navigation("PayHead");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Employeemovement", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.EmployeeAttendanceSource", "EmployeeAttendanceSource")
@@ -12573,6 +12747,76 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeAttendanceSource");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salary", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeAttendance", "EmployeeAttendance")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBankDetail", "EmployeeBankDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeBankDetailId");
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("SD.Nemo.DAL.Models.MinimumWagesCategory", "MinimumWagesCategory")
+                        .WithMany()
+                        .HasForeignKey("MinimumWagesCategoryId");
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId");
+
+                    b.Navigation("CompanyBranch");
+
+                    b.Navigation("EmployeeAttendance");
+
+                    b.Navigation("EmployeeBankDetail");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("MinimumWagesCategory");
+
+                    b.Navigation("UtilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.Hist_Salarydetails", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeCtcDetail", "EmployeeCtcDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeCtcDetailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.PayHead", "PayHead")
+                        .WithMany()
+                        .HasForeignKey("PayHeadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.Salary", "Salary")
+                        .WithMany()
+                        .HasForeignKey("SalaryID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCtcDetail");
+
+                    b.Navigation("PayHead");
+
+                    b.Navigation("Salary");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.HolidayMaster", b =>

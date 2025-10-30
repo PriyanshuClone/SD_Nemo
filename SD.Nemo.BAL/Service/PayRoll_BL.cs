@@ -1177,9 +1177,139 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task ArchiveOldCtcdetailsAsync()
+        {
+            try
+            {
+                string tableName = "EmployeeCtcDetails";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldCtcs = await _PayRoll_DL.GetOldEmployeeCtcdetailAsync(cutoffDate);
+                if (oldCtcs == null || !oldCtcs.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldCtcs.Select(x => new Hist_EmployeeCtcDetail
+                {
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    PayHeadId = x.PayHeadId,           
+                    Value = x.Value,                   
+                    Status = x.Status,                 
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldCtcdetails(oldCtcs);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} Employee CTCdetails records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee CTCsdetails.", ex);
+            }
+        }
+
+        public async Task ArchiveOldSalaryAsync()
+        {
+            try
+            {
+                string tableName = "Salaries";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldSalaries = await _PayRoll_DL.GetOldEmployeeSalaryAsync(cutoffDate);
+
+                if (oldSalaries == null || !oldSalaries.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldSalaries.Select(x => new Hist_Salary
+                {
+                    SalaryID = x.SalaryID,
+                    EmployeeId = x.EmployeeId,
+                    UtilityFinancialYearId = x.UtilityFinancialYearId,
+                    Month = x.Month,
+                    SalaryYear = x.SalaryYear,
+                    MonthlySalaryAmount = x.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = x.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = x.MonthlySalaryNetAmount,
+                    TotalSalary = x.TotalSalary,
+                    BranchId = x.BranchId,
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeBankDetailId = x.EmployeeBankDetailId,
+                    MinimumWagesCategoryId = x.MinimumWagesCategoryId,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldSalary(oldSalaries);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} salary records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old salary records.", ex);
+            }
+        }
 
 
+        public async Task ArchiveOldSalarydetailsAsync()
+        {
+            try
+            {
+                string tableName = "SalaryDetails";
 
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldSalaryDetails = await _PayRoll_DL.GetOldEmployeeSalarydetailAsync(cutoffDate);
+
+                if (oldSalaryDetails == null || !oldSalaryDetails.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldSalaryDetails.Select(x => new Hist_Salarydetails
+                {
+                    SalaryDetailId = Guid.NewGuid(), 
+                    Amount = x.Amount,
+                    SalaryID = x.SalaryID,
+                    PayHeadId = x.PayHeadId,
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldSalarydetails(oldSalaryDetails);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} salary detail records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old salary detail records.", ex);
+            }
+        }
 
 
 
