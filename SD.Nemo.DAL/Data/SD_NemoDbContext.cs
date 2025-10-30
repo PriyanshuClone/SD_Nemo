@@ -239,6 +239,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<Hist_Employeemovement> Hist_Employeemovements { get; set; }
         public DbSet<Hist_Employeectc> Hist_Employeectcs { get; set; }
         public DbSet<ResponsiblityMaster> ResponsiblityMasters { get; set; }
+        public DbSet<ResponsiblityArchMapping> ResponsiblityArchMappings { get; set; }
+        public DbSet<EmployeeResponsblityMapping> EmployeeResponsblityMappings { get; set; }
 
 
 
@@ -524,7 +526,19 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Hist_Employeemovement>().ToTable("Hist_Employeemovements", __currentSchema);
             builder.Entity<Hist_Employeectc>().ToTable("Hist_Employeectcs", __currentSchema);
             builder.Entity<ResponsiblityMaster>().ToTable("ResponsiblityMasters", __currentSchema);
+            builder.Entity<ResponsiblityArchMapping>().ToTable("ResponsiblityArchMappings", __currentSchema);
+            builder.Entity<EmployeeResponsblityMapping>().ToTable("EmployeeResponsblityMappings", __currentSchema);
+            builder.Entity<EmployeeResponsblityMapping>(entity =>
+            {
 
+                // Set Email as  Foreign Key to Employee
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.EmployeeResponsblityMappings)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email);
+
+
+            });
 
 
 
