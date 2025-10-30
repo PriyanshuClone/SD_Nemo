@@ -21,11 +21,9 @@ namespace SD.Nemo.DAL.Models
         public Guid? EmployeeId { get; set; }
         [ForeignKey(nameof(EmployeeId))]
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-
         public Guid? ShiftID { get; set; }
         [ForeignKey(nameof(ShiftID))]
         public Shift Shift { get; set; }
         public int Status { get; set; }
-
     }
 }

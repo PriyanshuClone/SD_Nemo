@@ -20,12 +20,8 @@ namespace SD.Nemo.BAL.DtoModels
     public class MovementDto
     {
         public Guid MovementID { get; set; }
-        public Guid SourceID { get; set; }
-        public Guid ShiftID { get; set; }
-
         public DateTime Time { get; set; }
         public string Type { get; set; }
-        public string Source { get; set; }
     }
 
 
