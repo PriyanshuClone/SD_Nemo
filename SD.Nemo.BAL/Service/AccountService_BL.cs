@@ -50,21 +50,21 @@ namespace SD.Nemo.BAL.Service
 
             var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
 
-            //var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
+            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
-            //if (Role != null)
-            //{
+            if (Role != null)
+            {
 
-            //    var employeeRoleDto = new EmployeeRoleDto
-            //    {
-            //        Email = employee.Email,
-            //        RoleID = Role.RoleID,
+                var employeeRoleDto = new EmployeeRoleDto
+                {
+                    Email = employee.Email,
+                    RoleID = Role.RoleID,
 
-            //    };
+                };
 
-            //    var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-            //    await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
-            //}
+                var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
+                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+            }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
 
