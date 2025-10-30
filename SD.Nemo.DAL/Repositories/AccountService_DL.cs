@@ -80,21 +80,21 @@ namespace SD.Nemo.DAL.Repositories
             //schemaName = $"tenant_{schemaName}";
 
             // First, create the schema
-            //try
-            //{
-            //    //await CreateAndMigrateSchema(schemaName);
-            //    //await CopyEfMigrationHistoryAsync(schemaName);
-            //    //var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
-            //    //await seeder.SeedTenantSchemaAsync(schemaName);
-            //}
-            //catch (Exception ex)
-            //{
-            //    return IdentityResult.Failed(new IdentityError
-            //    {
-            //        Code = "SchemaCreationFailed",
-            //        Description = $"Failed to create schema: {ex.Message}"
-            //    });
-            //}
+            try
+            {
+                await CreateAndMigrateSchema(schemaName);
+                await CopyEfMigrationHistoryAsync(schemaName);
+                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                await seeder.SeedTenantSchemaAsync(schemaName);
+            }
+            catch (Exception ex)
+            {
+                return IdentityResult.Failed(new IdentityError
+                {
+                    Code = "SchemaCreationFailed",
+                    Description = $"Failed to create schema: {ex.Message}"
+                });
+            }
 
             // Then, register the user in a separate transaction
             using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
