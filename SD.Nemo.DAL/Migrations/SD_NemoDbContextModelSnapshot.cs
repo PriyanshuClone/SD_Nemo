@@ -5705,6 +5705,44 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToView("EmployeeReport", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeResponsblityMapping", b =>
+                {
+                    b.Property<Guid>("EmployeeResponsblityMappingID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeResponsblityMappingID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ResponsiblityArchMappingId")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EmployeeResponsblityMappingID");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("ResponsiblityArchMappingId");
+
+                    b.ToTable("EmployeeResponsblityMappings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeRole", b =>
                 {
                     b.Property<string>("Email")
@@ -10237,6 +10275,56 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ReimburshmentMasters", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ResponsiblityArchMapping", b =>
+                {
+                    b.Property<Guid>("ResponsiblityArchMappingID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ResponsiblityArchMappingID");
+
+                    b.Property<string>("BranchName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("BranchName");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DepartmentName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("DepartmentName");
+
+                    b.Property<string>("DesignationName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("DesignationName");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ResponsiblityMasterID")
+                        .IsRequired()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ResponsiblityArchMappingID");
+
+                    b.HasIndex("ResponsiblityMasterID");
+
+                    b.ToTable("ResponsiblityArchMappings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.ResponsiblityMaster", b =>
                 {
                     b.Property<Guid>("ResponsiblityMasterID")
@@ -12613,6 +12701,26 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeAttendanceSource");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeResponsblityMapping", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
+                        .WithMany("EmployeeResponsblityMappings")
+                        .HasForeignKey("Email")
+                        .HasPrincipalKey("Email")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.ResponsiblityArchMapping", "ResponsiblityArchMapping")
+                        .WithMany()
+                        .HasForeignKey("ResponsiblityArchMappingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("ResponsiblityArchMapping");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeRole", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.Employee", "Employee")
@@ -13181,6 +13289,17 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("ReimburshmentLimit");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ResponsiblityArchMapping", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.ResponsiblityMaster", "ResponsiblityMasters")
+                        .WithMany()
+                        .HasForeignKey("ResponsiblityMasterID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ResponsiblityMasters");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Salary", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
@@ -13541,6 +13660,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("CompanyGroups");
 
                     b.Navigation("EmployeeContactDetailes");
+
+                    b.Navigation("EmployeeResponsblityMappings");
 
                     b.Navigation("EmployeeRoles");
 
