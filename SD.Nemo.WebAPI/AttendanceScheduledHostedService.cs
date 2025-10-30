@@ -224,6 +224,41 @@ namespace SD.Nemo.WebAPI
                         }
 
 
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctcdetails archival...");
+                            await RunArchiveEmployeeCtcdetailsAsync();
+                            _logger.LogInformation(" Employee ctcdetails archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+                        
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctcdetails archival...");
+                            await RunArchiveEmployeeSalaryAsync();
+                            _logger.LogInformation(" Employee ctcdetails archival completed.");
+                        }
+
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+                        
+                        try
+                        {
+                            _logger.LogInformation("Running employee ctcdetails archival...");
+                            await RunArchiveEmployeeSalarydetailsAsync();
+                            _logger.LogInformation(" Employee ctcdetails archival completed.");
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, " Employee contact archival failed.");
+                        }
+
+
 
 
 
@@ -404,7 +439,7 @@ namespace SD.Nemo.WebAPI
                 var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
                 var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
 
-                _logger.LogInformation(" Checking for old data to archive (Employeemovement)...");
+                _logger.LogInformation(" Checking for old data to archive (Employeectc)...");
 
                 var retentionSetting = await dbContext.DataRetentionSettings
                     .FirstOrDefaultAsync(x => x.TableName == "EmployeeCtcs");
@@ -415,6 +450,96 @@ namespace SD.Nemo.WebAPI
                 _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
 
                 await employeeBL.ArchiveOldCtcAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeCtcdetailsAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Employeectcdetail)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "EmployeeCtcDetails");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldCtcdetailsAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeSalaryAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Employeesalary)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "Salaries");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldSalaryAsync();
+
+                _logger.LogInformation("Archival process completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while archiving old employee movement");
+            }
+        }
+
+        private async Task RunArchiveEmployeeSalarydetailsAsync()
+        {
+            _logger.LogInformation(" Entered RunArchiveEmployeeCtcAsync()");
+
+            try
+            {
+                using var scope = _serviceProvider.CreateScope();
+                var employeeBL = scope.ServiceProvider.GetRequiredService<IPayRoll_BL>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+
+                _logger.LogInformation(" Checking for old data to archive (Salarydetails)...");
+
+                var retentionSetting = await dbContext.DataRetentionSettings
+                    .FirstOrDefaultAsync(x => x.TableName == "SalaryDetails");
+
+                var retentionYears = retentionSetting?.RetentionYears ?? 3;
+                var cutoffDate = DateTime.UtcNow.AddYears(-retentionYears);
+
+                _logger.LogInformation($" Retention: {retentionYears} years | Archiving data older than {cutoffDate:yyyy-MM-dd}");
+
+                await employeeBL.ArchiveOldSalarydetailsAsync();
 
                 _logger.LogInformation("Archival process completed successfully.");
             }

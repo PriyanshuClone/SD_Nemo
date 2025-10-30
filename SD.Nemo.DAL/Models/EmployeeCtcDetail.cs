@@ -24,12 +24,6 @@ namespace SD_Nemo_API.Data
         [Column(TypeName = "decimal(18,6)")]
         public decimal Value { get; set; }
         public int Status { get; set; }
-        //    public DateTime DtRecordInsertedOn { get; set; }
-        //    public Guid GuidRecordInsertedBy { get; set; }
-        //    public DateTime? DtRecordUpdatedOn { get; set; }
-        //    public Guid? GuidRecordUpdatedBy { get; set; }
 
-        //    public virtual TblEmployeeCtc GuidEmployeeCtc { get; set; } = null!;
-        //    public virtual PayHead GuidPayHead { get; set; } = null!;
     }
 }

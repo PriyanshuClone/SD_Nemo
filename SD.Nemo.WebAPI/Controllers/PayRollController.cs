@@ -719,8 +719,8 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
-        [HttpPost("ArchiveEmployeemovement")]
-        public async Task<IActionResult> ArchiveEmployeemovement()
+        [HttpPost("ArchiveEmployeeCTC")]
+        public async Task<IActionResult> ArchiveEmployeeCTC()
         {
             try
             {
@@ -734,7 +734,51 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeCTCdetails")]
+        public async Task<IActionResult> ArchiveEmployeeCTCdetails()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldCtcdetailsAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
 
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeSalary")]
+        public async Task<IActionResult> ArchiveEmployeeSalary()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldSalaryAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("ArchiveEmployeeSalarydetails")]
+        public async Task<IActionResult> ArchiveEmployeeSalarydetails()
+        {
+            try
+            {
+                await _PayRoll_BL.ArchiveOldSalarydetailsAsync();
+                return Ok("Archival completed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
 
 
 
