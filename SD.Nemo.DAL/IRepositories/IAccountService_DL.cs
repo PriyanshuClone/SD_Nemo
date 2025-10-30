@@ -69,6 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<int> GetEmployeeCountBySchemaAsync(string schema);
         Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema);
         Task<Company?> GetCompanyDetailsBySchemaAsync(string schema);
+        Task<Employee?> GetEmployeeByEmailAsync(string email);
 
     }
 }
