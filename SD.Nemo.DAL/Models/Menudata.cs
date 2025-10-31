@@ -50,8 +50,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),15,"Companygroup","Company Group","/company/companyGroup", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247044"),16,"Company","Company","/company/list", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),17,"FinancialYear","Financial Year","/utility/utility", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
-           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247046"),18,"CustomFormula","Custom Formula","/payRoll/customformula", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),19,"StartTracing","Start Tracing","/company/tracing-view", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),113,"Workspace","Workspace","/company/workspace", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
 
            //Employee
            CreateMenu( Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c"),20,"Employee","Employee","/employee", "Testing", 1,null),

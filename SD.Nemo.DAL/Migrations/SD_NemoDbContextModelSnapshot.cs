@@ -6961,17 +6961,6 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247046"),
-                            MenuDisplayName = "Custom Formula",
-                            MenuName = "CustomFormula",
-                            MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
-                            MenuPath = "/payRoll/customformula",
-                            Remarks = "Testing",
-                            SrNo = 18,
-                            Status = 1
-                        },
-                        new
-                        {
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),
                             MenuDisplayName = "Start Tracing",
                             MenuName = "StartTracing",
@@ -6979,6 +6968,17 @@ namespace SD.Nemo.DAL.Migrations
                             MenuPath = "/company/tracing-view",
                             Remarks = "Testing",
                             SrNo = 19,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),
+                            MenuDisplayName = "Workspace",
+                            MenuName = "Workspace",
+                            MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
+                            MenuPath = "/company/workspace",
+                            Remarks = "Testing",
+                            SrNo = 113,
                             Status = 1
                         },
                         new
@@ -8077,14 +8077,14 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("85488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247046"),
+                            MenuRoleMappingId = new Guid("86488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("86488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),
+                            MenuRoleMappingId = new Guid("86488b66-6c5b-46fe-f2d3-08dd49ca0c68"),
+                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
@@ -8677,14 +8677,14 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("85488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247046"),
+                            MenuRoleMappingId = new Guid("86488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),
                             RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("86488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),
+                            MenuRoleMappingId = new Guid("86488b76-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),
                             RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
                         },
                         new
