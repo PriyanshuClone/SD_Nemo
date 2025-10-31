@@ -313,10 +313,128 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+
+
+        public async Task<List<Hist_EmployeeAttendance>> GetAllEmployeeHistoryAttendance()
+        {
+            var histData = _SD_NemoDbContext.Hist_EmployeeAttendances
+                .Select(x => new Hist_EmployeeAttendance
+                {
+                    TableName = "Hist_EmployeeAttendance",
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    AttendanceMonth = x.AttendanceMonth,
+                    AttendanceYear = x.AttendanceYear,
+                    WorkingDays = x.WorkingDays,
+                    PresentDays = x.PresentDays,
+                    AbsentDays = x.AbsentDays,
+                    Holidays = x.Holidays,
+                    WeekOffDays = x.WeekOffDays,
+                    CompOffDays = x.CompOffDays,
+                    LeavesAvailed = x.LeavesAvailed,
+                    ArrearDays = x.ArrearDays,
+                    TotalDaysPayable = x.TotalDaysPayable,
+                    NormalDayOvertime = x.NormalDayOvertime,
+                    WeekOfDayOvetime = x.WeekOfDayOvetime,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = x.ArchivedOn
+                });
+
+            var currentData = _SD_NemoDbContext.EmployeeAttendances
+                .Select(x => new Hist_EmployeeAttendance
+                {
+                    TableName = "EmployeeAttendances",
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    AttendanceMonth = x.AttendanceMonth,
+                    AttendanceYear = x.AttendanceYear,
+                    WorkingDays = x.WorkingDays,
+                    PresentDays = x.PresentDays,
+                    AbsentDays = x.AbsentDays,
+                    Holidays = x.Holidays,
+                    WeekOffDays = x.WeekOffDays,
+                    CompOffDays = x.CompOffDays,
+                    LeavesAvailed = x.LeavesAvailed,
+                    ArrearDays = x.ArrearDays,
+                    TotalDaysPayable = x.TotalDaysPayable,
+                    NormalDayOvertime = x.NormalDayOvertime,
+                    WeekOfDayOvetime = x.WeekOfDayOvetime,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = DateTime.MinValue 
+                });
+
+
+            var result = await histData
+                 .Union(currentData)
+                 .ToListAsync();
+
+            return result;
+        }
+
+
+
+
+
+
+
         public async Task<List<Hist_Employeemovement>> GetAllHist_EmployeeMovement()
         {
             var data = await _SD_NemoDbContext.Hist_Employeemovements.ToListAsync();
             return data;
+        }
+
+        public async Task<List<Hist_Employeemovement>> GetAllEmployeeMovementHistory()
+        {
+            var histData = _SD_NemoDbContext.Hist_Employeemovements
+             .Select(x => new Hist_Employeemovement
+           {
+             TableName = "Hist_Employeemovements",
+            MovementID = x.MovementID,
+            EmployeeAttendanceSouceId = x.EmployeeAttendanceSouceId,
+            EmployeeAttendanceSource = x.EmployeeAttendanceSource,
+            MovementType = x.MovementType,
+            MovementTimeUnix = x.MovementTimeUnix,
+            LateIn = x.LateIn,
+            EarlyOut = x.EarlyOut,
+            CreatedDate = x.CreatedDate,
+            ModifiedDate = x.ModifiedDate,
+            CreatedBy = x.CreatedBy,
+            ModifiedBy = x.ModifiedBy,
+            ArchivedOn = x.ArchivedOn
+           });
+            var currentData = _SD_NemoDbContext.EmployeeMovements
+                    .Select(x => new Hist_Employeemovement
+                    {
+                        TableName = "EmployeeMovements",
+                        MovementID = x.MovementID,
+                        EmployeeAttendanceSouceId = x.EmployeeAttendanceSouceId,
+                        EmployeeAttendanceSource = x.EmployeeAttendanceSource,
+                        MovementType = x.MovementType,
+                        MovementTimeUnix = x.MovementTimeUnix,
+                        LateIn = null,
+                        EarlyOut = null,
+                        CreatedDate = x.CreatedDate,
+                        ModifiedDate = x.ModifiedDate,
+                        CreatedBy = x.CreatedBy,
+                        ModifiedBy = x.ModifiedBy,
+                        ArchivedOn = DateTime.MinValue 
+                    });
+
+            var result = await histData
+                 .Union(currentData)
+                 .ToListAsync();
+
+            return result;
         }
 
 

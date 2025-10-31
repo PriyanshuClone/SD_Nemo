@@ -37,5 +37,8 @@ namespace SD.Nemo.DAL.Models
         public int? EarlyOut { get; set; }
 
         public DateTime ArchivedOn { get; set; } = DateTime.UtcNow;
+
+        [NotMapped]
+        public string TableName { get; set; }
     }
 }

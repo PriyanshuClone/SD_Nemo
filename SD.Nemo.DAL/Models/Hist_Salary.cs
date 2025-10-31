@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Models
 {
-    public class Hist_Salary
+    public class Hist_Salary : BaseClass
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -49,6 +49,9 @@ namespace SD.Nemo.DAL.Models
         public MinimumWagesCategory? MinimumWagesCategory { get; set; }
 
         public DateTime ArchivedOn { get; set; } = DateTime.UtcNow;
+
+        [NotMapped]
+        public string TableName { get; set; }
 
 
     }

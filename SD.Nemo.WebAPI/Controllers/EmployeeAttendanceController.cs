@@ -260,6 +260,40 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeeMovementHistory")]
+        public async Task<IActionResult> GetAllEmployeeMovementHistory()
+        {
+            try
+            {
+                var data = await _EmployeeAttendance_BL.GetAllEmployeeMovementHistory();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllEmployeeHistoryAttendance")]
+        public async Task<IActionResult> GetAllEmployeeHistoryAttendance()
+        {
+            try
+            {
+                var data = await _EmployeeAttendance_BL.GetAllEmployeeHistoryAttendance();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
 
     }
 }
