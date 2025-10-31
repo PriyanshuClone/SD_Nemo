@@ -933,7 +933,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsync()
         {
-            var data =  await _SD_NemoDbContext.Audit_EmployeeEsiDetails
+            var data = await _SD_NemoDbContext.Audit_EmployeeEsiDetails
                 .AsNoTracking()
                 .ToListAsync();
             return data;
@@ -1058,7 +1058,7 @@ namespace SD.Nemo.DAL.Repositories
         }
 
         //=========ctchistory----------
-        public async Task AddHistoryRecordsAsync(List< Hist_Employeectc> historyData)
+        public async Task AddHistoryRecordsAsync(List<Hist_Employeectc> historyData)
         {
             await _SD_NemoDbContext.Hist_Employeectcs.AddRangeAsync(historyData);
         }
@@ -1072,6 +1072,14 @@ namespace SD.Nemo.DAL.Repositories
         {
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+            public async Task<List<Hist_Employeectc>> GetAllHist_ctcdata ()
+            {
+                 var data = await _SD_NemoDbContext.Hist_Employeectcs.ToListAsync();
+                return data;
+            }
+
+
 
 
         //--------ctcdetails
@@ -1093,6 +1101,14 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.EmployeeCtcDetails.RemoveRange(oldContacts);
         }
 
+        public async Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails()
+        {
+            var data = await _SD_NemoDbContext.Hist_EmployeeCtcDetails.ToListAsync();
+            return data;
+        }
+
+
+
         //-----------salary------------
 
         public async Task<List<Salary>> GetOldEmployeeSalaryAsync(DateTime cutoffDate)
@@ -1112,6 +1128,13 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext.Salaries.RemoveRange(oldContacts);
         }
+
+        public async Task<List<Hist_Salary>> GetAllHist_Salary()
+        {
+            var data = await _SD_NemoDbContext.Hist_Salaries.ToListAsync();
+            return data;
+        }
+
 
         //---------------salarydetails-----
 
@@ -1133,8 +1156,13 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SalaryDetails.RemoveRange(oldContacts);
         }
 
+        public async Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails()
+        {
+            var data = await _SD_NemoDbContext.Hist_Salarydetails.ToListAsync();
+            return data;
+        }
 
-
+        //----------------------------end history---------
 
         public async Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds)
         {

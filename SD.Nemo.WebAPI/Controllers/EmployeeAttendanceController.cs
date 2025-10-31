@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -214,7 +215,7 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                await _EmployeeAttendance_BL.ArchiveOldAttendancesAsync();
+                 await _EmployeeAttendance_BL.ArchiveOldAttendancesAsync();
                 return Ok("Archival completed successfully.");
             }
             catch (Exception ex)
@@ -222,6 +223,44 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+      
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_EmployeeMovement")]
+        public async Task<IActionResult> GetAllHist_EmployeeMovement()
+        {
+            try
+            {
+                 var data = await _EmployeeAttendance_BL.GetAllHist_EmployeeMovement();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_EmployeeAttendence")]
+        public async Task<IActionResult> GetAllHist_EmployeeAttendence()
+        {
+            try
+            {
+                var data  =  await _EmployeeAttendance_BL.GetAllHist_EmployeeAttendence();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
     }
 }
 

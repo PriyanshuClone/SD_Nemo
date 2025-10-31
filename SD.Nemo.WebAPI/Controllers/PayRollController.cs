@@ -734,6 +734,23 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_ctcdata")]
+        public async Task<IActionResult> GetAllHist_ctcdata()
+        {
+            try 
+            { 
+              var data = await _PayRoll_BL.GetAllHist_ctcdata();
+                return Ok(data);                   
+            }
+            catch ( Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
         [AllowAnonymous]
         [HttpPost("ArchiveEmployeeCTCdetails")]
         public async Task<IActionResult> ArchiveEmployeeCTCdetails()
@@ -748,6 +765,24 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_ctcdetails")]
+        public async Task<IActionResult> GetAllHist_ctcdetails()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_ctcdetails();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
 
         [AllowAnonymous]
         [HttpPost("ArchiveEmployeeSalary")]
@@ -765,6 +800,24 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_Salary")]
+        public async Task<IActionResult> GetAllHist_Salary()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_Salary();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
         [AllowAnonymous]
         [HttpPost("ArchiveEmployeeSalarydetails")]
         public async Task<IActionResult> ArchiveEmployeeSalarydetails()
@@ -779,6 +832,28 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_Salarydetails")]
+        public async Task<IActionResult> GetAllHist_Salarydetails()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_Salarydetails();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
+
 
 
 
