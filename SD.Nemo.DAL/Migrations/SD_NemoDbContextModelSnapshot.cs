@@ -6236,6 +6236,13 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<Guid>("BranchId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("EmployeeAttendanceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -6247,6 +6254,13 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<Guid?>("MinimumWagesCategoryId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Month")
                         .IsRequired()

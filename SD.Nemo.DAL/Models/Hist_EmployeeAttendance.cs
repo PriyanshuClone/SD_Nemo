@@ -37,5 +37,9 @@ namespace SD.Nemo.DAL.Models
         public decimal? WeekOfDayOvetime { get; set; }
         public int Status { get; set; }
         public DateTime ArchivedOn { get; set; } = DateTime.UtcNow;
+
+
+        [NotMapped]
+        public string TableName { get; set; }
     }
 }

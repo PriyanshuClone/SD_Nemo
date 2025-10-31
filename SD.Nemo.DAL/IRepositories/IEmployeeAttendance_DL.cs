@@ -53,5 +53,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task SaveChangesAsync();
         Task<List<Hist_EmployeeAttendance>> GetAllHist_EmployeeAttendence();
         Task<List<Hist_Employeemovement>> GetAllHist_EmployeeMovement();
+
+        Task<List<Hist_EmployeeAttendance>> GetAllEmployeeHistoryAttendance();
+        Task<List<Hist_Employeemovement>> GetAllEmployeeMovementHistory();
     }
 }

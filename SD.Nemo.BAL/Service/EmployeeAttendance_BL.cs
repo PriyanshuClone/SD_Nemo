@@ -563,5 +563,17 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+
+        public async  Task<List<Hist_EmployeeAttendance>> GetAllEmployeeHistoryAttendance()
+        {
+            var data = await _EmployeeAttendance_DL.GetAllEmployeeHistoryAttendance();
+            return data;
+        }
+
+        public async Task<List<Hist_Employeemovement>> GetAllEmployeeMovementHistory()
+        {
+            var data = await _EmployeeAttendance_DL.GetAllEmployeeMovementHistory();
+            return data;    
+        }
     }
 }

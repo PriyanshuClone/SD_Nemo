@@ -1138,11 +1138,31 @@ namespace SD.Nemo.BAL.Service
             return data;
         }
 
+
+
+       public async Task<List<Hist_Employeectc>> GetAllHist_EmployeeCtcData()
+        {
+             var data = await _PayRoll_DL.GetAllHist_EmployeeCtcData();
+            return data; 
+        }
+
+
         public async Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails()
         {
             var data = await _PayRoll_DL.GetAllHist_ctcdetails();
             return data;
         }
+
+
+
+    
+
+        public async  Task<List<Hist_EmployeeCtcDetail>> GetAllHist_EmployeeCtcDetail()
+        {
+            var data = await _PayRoll_DL.GetAllHist_EmployeeCtcDetail();
+            return data;
+        }
+
         public async Task<List<Hist_Salary>> GetAllHist_Salary()
         {
             var data = await _PayRoll_DL.GetAllHist_Salary();
@@ -1155,9 +1175,19 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+       public async Task<List<Hist_Salary>> GetAllHist_EmployeeSalary()
+        {
+            var data = await _PayRoll_DL.GetAllHist_EmployeeSalary();
+            return data;
+        }
 
 
 
+        public async  Task<List<Hist_Salarydetails>> GetAllEmployeeHist_Salarydetails()
+        {
+            var data = await _PayRoll_DL.GetAllEmployeeHist_Salarydetails();
+            return data;
+        }
 
         public async Task ArchiveOldCtcAsync()
         {

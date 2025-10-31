@@ -752,6 +752,25 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [AllowAnonymous]
+        [HttpGet("Getemployeectcandhistorydata")]
+        public async Task<IActionResult> Getemployeectcandhistorydata()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_EmployeeCtcData();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
+        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeCTCdetails")]
         public async Task<IActionResult> ArchiveEmployeeCTCdetails()
         {
@@ -781,6 +800,24 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAllHist_EmployeeCtcDetail")]
+        public async Task<IActionResult> GetAllHist_EmployeeCtcDetail()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_EmployeeCtcDetail();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
 
 
 
@@ -816,7 +853,23 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("Getdatasalaryandhistory")]
+        public async Task<IActionResult> Getdatasalaryandhistory()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_EmployeeSalary();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
 
+
+        
 
         [AllowAnonymous]
         [HttpPost("ArchiveEmployeeSalarydetails")]
@@ -834,6 +887,12 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        
+       
+
+
+
+
         [AllowAnonymous]
         [HttpGet("GetAllHist_Salarydetails")]
         public async Task<IActionResult> GetAllHist_Salarydetails()
@@ -841,6 +900,21 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 var data = await _PayRoll_BL.GetAllHist_Salarydetails();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+         [AllowAnonymous]
+        [HttpGet("GetdataAllHistandsalarydetails")]
+        public async Task<IActionResult> GetdataAllHistandsalarydetails()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllEmployeeHist_Salarydetails();
                 return Ok(data);
             }
             catch (Exception ex)

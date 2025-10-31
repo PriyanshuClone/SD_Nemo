@@ -13,6 +13,7 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -1080,6 +1081,52 @@ namespace SD.Nemo.DAL.Repositories
             }
 
 
+        public async Task<List<Hist_Employeectc>> GetAllHist_EmployeeCtcData()
+        {
+            var histData = _SD_NemoDbContext.Hist_Employeectcs
+                .Select(x => new Hist_Employeectc
+                {
+                    TableName = "Hist_Employeectc",
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    SerialNumber = x.SerialNumber,
+                    PayHeadTemplateId = x.PayHeadTemplateId,
+                    EmployeeId = x.EmployeeId,
+                    EffectiveDate = x.EffectiveDate,
+                    CtcAmount = x.CtcAmount,
+                    MonthlyCtcAmount = x.MonthlyCtcAmount,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = x.ArchivedOn
+                });
+
+            var currentData = _SD_NemoDbContext.EmployeeCtcs
+                .Select(x => new Hist_Employeectc
+                {
+                    TableName = "EmployeeCtc",
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    SerialNumber = x.SerialNumber,
+                    PayHeadTemplateId = x.PayHeadTemplateId,
+                    EmployeeId = x.EmployeeId,
+                    EffectiveDate = x.EffectiveDate,
+                    CtcAmount = x.CtcAmount,
+                    MonthlyCtcAmount = x.MonthlyCtcAmount,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = DateTime.MinValue
+                });
+
+            var result = await histData
+                .Union(currentData)
+                .ToListAsync();
+
+            return result;
+        }
 
 
         //--------ctcdetails
@@ -1108,10 +1155,60 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<Hist_EmployeeCtcDetail>> GetAllHist_EmployeeCtcDetail()
+        {
+            var histData = _SD_NemoDbContext.Hist_EmployeeCtcDetails
+                .Select(x => new Hist_EmployeeCtcDetail
+                {
+                    TableName = "Hist_EmployeeCtcDetails",
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    PayHeadId = x.PayHeadId,
+                    Value = x.Value,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = x.ArchivedOn
+                    
+                });
 
-        //-----------salary------------
+            var currentData = _SD_NemoDbContext.EmployeeCtcDetails
+                .Select(x => new Hist_EmployeeCtcDetail
+                {
+                    TableName = "EmployeeCtcDetails",
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    PayHeadId = x.PayHeadId,
+                    Value = x.Value,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = DateTime.MinValue
+                  
+                });
 
-        public async Task<List<Salary>> GetOldEmployeeSalaryAsync(DateTime cutoffDate)
+
+            var result = await histData
+                .Union(currentData)
+                .ToListAsync();
+
+            return result;
+
+        }
+
+
+
+
+
+    
+
+    //-----------salary------------
+
+    public async Task<List<Salary>> GetOldEmployeeSalaryAsync(DateTime cutoffDate)
         {
             return await _SD_NemoDbContext.Salaries
                 .Where(e => e.CreatedDate < cutoffDate)
@@ -1136,6 +1233,64 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<Hist_Salary>> GetAllHist_EmployeeSalary()
+        {
+            var histData = _SD_NemoDbContext.Hist_Salaries
+                .Select(x => new Hist_Salary
+                {
+                    TableName = "Hist_Salaries",
+                    SalaryID = x.SalaryID,
+                    EmployeeId = x.EmployeeId,
+                    UtilityFinancialYearId = x.UtilityFinancialYearId,
+                    Month = x.Month,
+                    SalaryYear = x.SalaryYear,
+                    MonthlySalaryAmount = x.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = x.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = x.MonthlySalaryNetAmount,
+                    TotalSalary = x.TotalSalary,
+                    BranchId = x.BranchId,
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeBankDetailId = x.EmployeeBankDetailId,
+                    MinimumWagesCategoryId = x.MinimumWagesCategoryId,
+                    ArchivedOn = x.ArchivedOn,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                });
+
+            var currentData = _SD_NemoDbContext.Salaries
+                .Select(x => new Hist_Salary
+                {
+                    TableName = "Salaries",
+                    SalaryID = x.SalaryID,
+                    EmployeeId = x.EmployeeId,
+                    UtilityFinancialYearId = x.UtilityFinancialYearId,
+                    Month = x.Month,
+                    SalaryYear = x.SalaryYear,
+                    MonthlySalaryAmount = x.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = x.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = x.MonthlySalaryNetAmount,
+                    TotalSalary = x.TotalSalary,
+                    BranchId = x.BranchId,
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeBankDetailId = x.EmployeeBankDetailId,
+                    MinimumWagesCategoryId = x.MinimumWagesCategoryId,
+                    ArchivedOn = DateTime.MinValue,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                });
+
+            var result = await histData
+                .Union(currentData)
+                .ToListAsync();
+
+            return result;
+        }
+
+
         //---------------salarydetails-----
 
         public async Task<List<SalaryDetail>> GetOldEmployeeSalarydetailAsync(DateTime cutoffDate)
@@ -1156,11 +1311,55 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext.SalaryDetails.RemoveRange(oldContacts);
         }
 
+
         public async Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails()
         {
             var data = await _SD_NemoDbContext.Hist_Salarydetails.ToListAsync();
             return data;
         }
+
+        public async Task<List<Hist_Salarydetails>> GetAllEmployeeHist_Salarydetails()
+        {
+            var histData = _SD_NemoDbContext.Hist_Salarydetails
+                .Select(x => new Hist_Salarydetails
+                {
+                    SalaryDetailId = x.SalaryDetailId,
+                    Amount = x.Amount,
+                    SalaryID = x.SalaryID,
+                    PayHeadId = x.PayHeadId,
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    EmployeeCtcDetail = x.EmployeeCtcDetail,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = x.ArchivedOn
+                });
+
+            var originalData = _SD_NemoDbContext.SalaryDetails
+                .Select(x => new Hist_Salarydetails
+                {
+                    SalaryDetailId = x.SalaryDetailId,
+                    Amount = x.Amount,
+                    SalaryID = x.SalaryID,
+                    PayHeadId = x.PayHeadId,
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    EmployeeCtcDetail = x.EmployeeCtcDetail,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    CreatedBy = x.CreatedBy,
+                    ModifiedBy = x.ModifiedBy,
+                    ArchivedOn = DateTime.MinValue
+                });
+
+            var result = await histData
+                .Union(originalData)
+                .ToListAsync();
+
+            return result;
+        }
+
+
 
         //----------------------------end history---------
 
