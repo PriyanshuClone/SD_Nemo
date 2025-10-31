@@ -307,6 +307,19 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<Hist_EmployeeAttendance>> GetAllHist_EmployeeAttendence()
+        {
+            var data = await _SD_NemoDbContext.Hist_EmployeeAttendances.ToListAsync();
+            return data;
+        }
+
+        public async Task<List<Hist_Employeemovement>> GetAllHist_EmployeeMovement()
+        {
+            var data = await _SD_NemoDbContext.Hist_Employeemovements.ToListAsync();
+            return data;
+        }
+
+
 
 
     }

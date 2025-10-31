@@ -1132,6 +1132,33 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async  Task<List<Hist_Employeectc>> GetAllHist_ctcdata()
+        {
+            var data = await _PayRoll_DL.GetAllHist_ctcdata();
+            return data;
+        }
+
+        public async Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails()
+        {
+            var data = await _PayRoll_DL.GetAllHist_ctcdetails();
+            return data;
+        }
+        public async Task<List<Hist_Salary>> GetAllHist_Salary()
+        {
+            var data = await _PayRoll_DL.GetAllHist_Salary();
+            return data;
+        }
+        public async Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails()
+        {
+            var data = await _PayRoll_DL.GetAllHist_Salarydetails();
+            return data;
+        }
+
+
+
+
+
+
         public async Task ArchiveOldCtcAsync()
         {
             try

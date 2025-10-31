@@ -30,6 +30,11 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto UserForEmployeeCtcComman);
 
         Task ArchiveOldCtcAsync();
+        Task<List<Hist_Employeectc>> GetAllHist_ctcdata();
+        Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails();
+        Task<List<Hist_Salary>> GetAllHist_Salary();
+        Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails();
+
         Task ArchiveOldCtcdetailsAsync();
         Task ArchiveOldSalaryAsync();
 
