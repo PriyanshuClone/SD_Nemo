@@ -63,9 +63,12 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteGroupTenant(Guid GroupTenantMappingId);
         Task<IdentityResult> GroupTenantRegister(Employee tblEmployee, string password, string schemaName);
-        Task<bool> UpdateTenantSchemaAsync(string EmailID, string tenantSchema);
+        Task<(bool IsUpdated, string Message)> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName);
         Task<bool> RemoveTenantSchemaAsync(string EmailID);
         Task<List<Employee>> GetEmployeesGroupedByTenantAsync();
+        Task<int> GetEmployeeCountBySchemaAsync(string schema);
+        Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema);
+        Task<Company?> GetCompanyDetailsBySchemaAsync(string schema);
 
     }
 }

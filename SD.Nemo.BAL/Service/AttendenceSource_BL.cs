@@ -175,29 +175,16 @@ namespace SD.Nemo.BAL.Service
 
 
         ////Employee movement Register----------------------------------
-        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(DateTime startDate, DateTime endDate)
+
+        public async Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(Guid managerId, DateTime startDate, DateTime endDate)
         {
-            var movementData = await _attendence.EmployeeMovementsByDateRangeAsync(startDate, endDate);
-            var dailyDetails = await _attendence.EmployeeAttendanceDailyDetailsByDateRangeAsync(startDate, endDate);
+            var employeeIds = await _attendence.GetManagedEmployeeIdsAsync(managerId);
+            if (employeeIds == null || employeeIds.Count == 0)
+                throw new Exception("No employees found under manager.");
 
-            var dailyDetailsAsMovements = dailyDetails.Select(d => new EmployeeMovement
-            {
-                MovementID = Guid.NewGuid(),
-                EmployeeAttendanceSouceId = Guid.Empty, // dummy ID
-                MovementTimeUnix = new DateTimeOffset(d.AttendanceDate).ToUnixTimeSeconds(),
-                MovementType = d.DayStatus,
-                EmployeeAttendanceSource = new EmployeeAttendanceSource
-                {
-                    EmployeeId = d.EmployeeId,
-                    EmployeeBasicDetail = d.EmployeeBasicDetails,
-                    SourceID = d.ShiftID,
-                    AttendenceSource = new AttendenceSource { Type = d.DayType ?? "Not Provided" }
-                }
-            }).ToList();
+            var movementData = await _attendence.EmployeeMovementsByDateRangeAsync(employeeIds, startDate, endDate);
 
-            var combined = movementData.Concat(dailyDetailsAsMovements).ToList();
-
-            var groupedMovements = combined
+            var groupedMovements = movementData
                 .GroupBy(m => m.EmployeeAttendanceSource.EmployeeId)
                 .Select(g => new EmployeeMovemenetRegisterDto
                 {
@@ -207,10 +194,8 @@ namespace SD.Nemo.BAL.Service
                     Movements = g.Select(m => new MovementDto
                     {
                         MovementID = m.MovementID,
-                        SourceID = m.EmployeeAttendanceSource.SourceID,
                         Time = m.MovementTime,
                         Type = m.MovementType,
-                        Source = m.EmployeeAttendanceSource.AttendenceSource?.Type ?? "Not Provided"
                     }).OrderBy(mv => mv.Time).ToList()
                 })
                 .OrderBy(e => e.EmployeeName)
@@ -954,6 +939,7 @@ namespace SD.Nemo.BAL.Service
                 WeekOffDays = e.WeekOffDays,
                 LeavesAvailed = e.LeavesAvailed,
                 TotalDaysPayable = e.TotalDaysPayable,
+                AttendanceSourceEntry = e.AttendanceSourceEntry,
                 EmployeeBasicDetailRequest = e.EmployeeBasicDetail != null ? new EmployeeBasicDetailRequestDto
                 {
                     EmployeeId = e.EmployeeBasicDetail.EmployeeId,
@@ -2121,8 +2107,8 @@ namespace SD.Nemo.BAL.Service
                     EmployeeAttendanceSouceId = x.EmployeeAttendanceSouceId,
                     MovementType = x.MovementType,
                     MovementTimeUnix = x.MovementTimeUnix,
-                    LateIn = x.LateIn,
-                    EarlyOut = x.EarlyOut,
+                  //  LateIn = x.LateIn,
+                   // EarlyOut = x.EarlyOut,
                     ArchivedOn = DateTime.Now
                 }).ToList();
 

@@ -14,5 +14,12 @@ namespace SD.Nemo.BAL.DtoModels
         public string? UserName { get; set; }
         public string? Email { get; set; }
         public string? TenantSchema { get; set; }
+
+        public string PayStatus { get; set; }
+        public int EmployeeCount { get; set; }
+        public string? PayRunDate { get; set; }
+
+        public string? CompanyName { get; set; }
+        public string? CompanyLogo { get; set; }
     }
 }

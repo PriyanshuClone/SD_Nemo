@@ -305,18 +305,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
         [HttpGet("GetEmployeeRegisterMovements")]
-        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(DateTime startDate, DateTime endDate)
+        public async Task<IActionResult> GetEmployeeRegisterMovementsAsync(Guid managerId, DateTime startDate, DateTime endDate)
         {
             try
             {
-                var movements = await _attendenceSource_BL.EmployeeMovementRegisterAsync(startDate, endDate);
+                var movements = await _attendenceSource_BL.EmployeeMovementRegisterAsync(managerId, startDate, endDate);
                 if (movements == null || movements.Count == 0)
-                {
                     return NotFound("No records found.");
-                }
                 return Ok(movements);
             }
             catch (Exception ex)
@@ -324,7 +320,6 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
-
 
 
 
