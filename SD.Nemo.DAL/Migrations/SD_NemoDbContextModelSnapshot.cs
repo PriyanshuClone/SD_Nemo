@@ -7604,7 +7604,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuDisplayName = "Employee Self Service",
+                            MenuDisplayName = "ESS Portal",
                             MenuName = "EmployeeSelfService",
                             MenuPath = "/employeeSelfService",
                             Remarks = "Testing",
@@ -7834,7 +7834,7 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuDisplayName = "User Roles And Permissions",
+                            MenuDisplayName = "Access Rights",
                             MenuName = "userRolesAndPermissions",
                             MenuPath = "/userRolesAndPermissions",
                             Remarks = "Testing",
@@ -7844,34 +7844,34 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("494cad6f-030b-4d89-9f2a-d24025e256d3"),
-                            MenuDisplayName = "Role Master",
+                            MenuDisplayName = "Roles",
                             MenuName = "RoleMaster",
                             MenuParentId = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "/userRolesAndPermissions/roles",
-                            Remarks = "Testing",
-                            SrNo = 89,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),
-                            MenuDisplayName = "Menu Role",
-                            MenuName = "MenuRole",
-                            MenuParentId = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
-                            MenuPath = "/MenuMaster/MenuRoleMapping",
                             Remarks = "Testing",
                             SrNo = 90,
                             Status = 1
                         },
                         new
                         {
+                            MenuID = new Guid("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),
+                            MenuDisplayName = "Map Roles",
+                            MenuName = "MenuRole",
+                            MenuParentId = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
+                            MenuPath = "/MenuMaster/MenuRoleMapping",
+                            Remarks = "Testing",
+                            SrNo = 91,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("a40d4470-4277-4f37-9dc8-8499408806a8"),
-                            MenuDisplayName = "Menu Master",
+                            MenuDisplayName = "Menus",
                             MenuName = "MenuMaster",
                             MenuParentId = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             MenuPath = "//MenuMaster/MenuMasterList",
                             Remarks = "Testing",
-                            SrNo = 91,
+                            SrNo = 89,
                             Status = 1
                         },
                         new

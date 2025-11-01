@@ -129,7 +129,7 @@ namespace SD.Nemo.DAL.Models
             CreateMenu(Guid.Parse("f310197b-f0fd-4e96-bc3d-0e3cfae31029"),69, "FinancialDashboard", "Financial Dashboard", "/reimbursement/finance-dashboard", "Testing", 1, Guid.Parse("a02167e2-a61e-44a1-8310-e0a08a71888f")),
 
            // EmployeeSelfService
-           CreateMenu(Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576"),70, "EmployeeSelfService", "Employee Self Service", "/employeeSelfService", "Testing", 1, null),
+           CreateMenu(Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576"),70, "EmployeeSelfService", "ESS Portal", "/employeeSelfService", "Testing", 1, null),
            CreateMenu(Guid.Parse("a81b9bd6-14a4-4e72-9781-a465aabb3576"),71, "Dashboard", "Dashboard", "/employeeSelfService/dashboard", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a84b9bd6-14a4-4e72-9781-a465aabb3576"),72, "Attendance", "Attendance", "/employeeSelfService/attendance", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("5363ce6f-3e23-4a46-9db3-25e2ab750888"),73, "Employee Movement", "Movement Register", "/attendance/employee-movement", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
@@ -150,13 +150,12 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"),107, "Documents", "Documents", "/employeeSelfService/documents", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"),110, "Help", "Help", "/employeeSelfService/help", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a90b9bd6-14a4-4e72-9781-a465aabb3576"),112, "Settings", "Settings", "/employeeSelfService/settings", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           
 
            //userRolesAndPermissions
-            CreateMenu(Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141"),88, "userRolesAndPermissions", "User Roles And Permissions", "/userRolesAndPermissions", "Testing", 1, null),
-            CreateMenu(Guid.Parse("494cad6f-030b-4d89-9f2a-d24025e256d3"),89, "RoleMaster", "Role Master", "/userRolesAndPermissions/roles", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),90, "MenuRole", "Menu Role", "/MenuMaster/MenuRoleMapping", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
-            CreateMenu(Guid.Parse("a40d4470-4277-4f37-9dc8-8499408806a8"),91, "MenuMaster", "Menu Master", "//MenuMaster/MenuMasterList", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141"),88, "userRolesAndPermissions", "Access Rights", "/userRolesAndPermissions", "Testing", 1, null),
+            CreateMenu(Guid.Parse("494cad6f-030b-4d89-9f2a-d24025e256d3"),90, "RoleMaster", "Roles", "/userRolesAndPermissions/roles", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("c6dd7c37-88f2-4235-8094-4e4a0b4495b8"),91, "MenuRole", "Map Roles", "/MenuMaster/MenuRoleMapping", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
+            CreateMenu(Guid.Parse("a40d4470-4277-4f37-9dc8-8499408806a8"),89, "MenuMaster", "Menus", "//MenuMaster/MenuMasterList", "Testing", 1, Guid.Parse("12fa1336-63f0-4ac0-8fcf-006ee1297141")),
 
              //Gratuity
             CreateMenu(Guid.Parse("13fa1336-63f0-4ac0-8fcf-006ee1297141"),92, "Gratuity", "Gratuity", "/gratuity", "Testing", 1, null),
