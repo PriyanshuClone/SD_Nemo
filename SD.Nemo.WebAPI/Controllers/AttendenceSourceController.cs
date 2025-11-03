@@ -107,6 +107,16 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [AllowAnonymous]
+        [HttpGet("GetAuditAttendanceSourcebySourceid")]
+        public async Task<IActionResult> GetAuditAttendanceSourcebySourceid(Guid SourceID)
+        {
+            var data = await _attendenceSource_BL.GetAudit_AttendenceSourceByIdAsync(SourceID);
+            return Ok(data);
+        }
+
+
+
         [HttpDelete("DeleteAttendence")]
         public async Task<IActionResult> DeleteAttendence(Guid id)
         {

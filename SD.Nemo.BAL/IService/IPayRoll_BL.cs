@@ -21,6 +21,8 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeId);
 
         Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsync();
+
+        Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id);
         Task<EmployeeEsiDetailResponseDto> EmployeeEsiDetailUpdate(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail);
 
         Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailId);
@@ -59,7 +61,14 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<Audit_EmployeeCTC>> GetAuditemployeectcsAsync();
 
+        Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id);
+
+        Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id);
+
+        Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId);
         Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails();
+
+        Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id);
         Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
         Task<List<EmployeeCtcDto>> GetEmployeeCtcList(Guid? companyBranchId = null);
