@@ -20,6 +20,7 @@ namespace SD.Nemo.DAL.Models
         public virtual ICollection<EmployeeRole> EmployeeRoles { get; set; }
         public virtual ICollection<EmployeeContactDetail> EmployeeContactDetailes { get; set; }
         public virtual ICollection<GroupTenantMapping> GroupTenantMappings { get; set; }
+        public virtual ICollection<EmployeeResponsblityMapping> EmployeeResponsblityMappings { get; set; }
 
 
     }

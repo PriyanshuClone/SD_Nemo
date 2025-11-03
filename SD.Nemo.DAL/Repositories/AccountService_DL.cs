@@ -108,7 +108,7 @@ namespace SD.Nemo.DAL.Repositories
                     return result;
                 }
 
-                // Inject validated schema name
+               // Inject validated schema name
                 var tableName = $"[{schemaName}].[Employees]";
 
                 var sql = $@"
@@ -1898,7 +1898,16 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             }
         }
 
+        public async Task<Employee?> GetEmployeeByEmailAsync(string email)
+        {
+            const string sql = "SELECT * FROM [dbo].[Employees] WHERE Email = @Email";
+            var emailParam = new SqlParameter("@Email", email);
 
+            return await _SD_NemoDbContext.Employees
+                .FromSqlRaw(sql, emailParam)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+        }
         public async Task<Company?> GetCompanyDetailsBySchemaAsync(string schema)
         {
             return await _SD_NemoDbContext.Companies
