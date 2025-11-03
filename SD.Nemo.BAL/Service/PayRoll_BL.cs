@@ -1068,6 +1068,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_EmployeeEsiIdAsync(id);   
+            return data ;
+        }
 
 
 
@@ -1496,12 +1501,41 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_Audit_EmployeeCtcIdAsync(id);
+            return data;
+        }
+
+
+        public async  Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplatebyidAsync(id);
+            return data;
+        }
+
+
+        public async  Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplatedetailsbyidAsync(PayHeadTemplateDetailsId);
+            return data;    
+              
+        }
+
+
+
         public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails()
         {
             var data = await _PayRoll_DL.GetAudit_EmployeeCtcDetails();
             return data;
         }
 
+
+        public async  Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_Audit_EmployeeCtcDetailIdAsync(id);
+            return data;
+        }
 
         public async Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {

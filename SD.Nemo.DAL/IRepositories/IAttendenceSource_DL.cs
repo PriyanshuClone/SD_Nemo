@@ -19,6 +19,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<AttendenceSource> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(AttendenceSource attendence);
         Task<List<Audit_AttendenceSource>> GetAudit_AttendenceSourcesAsync();
+        Task<Audit_AttendenceSource?> GetAudit_AttendenceSourceByIdAsync(Guid SourceID);
         Task DeleteAttendenceAsync(Guid id);
 
         Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync();

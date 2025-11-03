@@ -1207,6 +1207,106 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_Audit_EmployeeCtcDetailIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid EmployeeCtcDetailId)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_Audit_EmployeeCtcDetailIdAsync(EmployeeCtcDetailId);
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            
+        }
+
+          
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_Audit_EmployeeCtcIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeeCtcIdAsync(Guid Employeectcid)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_Audit_EmployeeCtcIdAsync(Employeectcid);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch(Exception ex )
+            {
+                return BadRequest(ex.Message);
+            }
+        
+        }
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_PayHeadTemplatebyidAsync")]
+        public async Task<IActionResult> GetAudit_PayHeadTemplatebyidAsync(Guid PayHeadTemplateId)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_PayHeadTemplatebyidAsync(PayHeadTemplateId);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_PayHeadTemplatedetailsbyidAsync")]
+        public async Task<IActionResult> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_PayHeadTemplatebyidAsync(PayHeadTemplateDetailsId);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeeEsiIdAsync")]
+        public async Task<IActionResult> GetAudit_EmployeeEsiIdAsync(Guid Id)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_EmployeeEsiIdAsync(Id);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+
+
     }
 
 }

@@ -215,6 +215,21 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+
+
+
+
+        public async Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.Audit_PayHeadTemplates
+                .AsNoTracking()
+                .Where(x => x.PayHeadTemplateId == id)
+                .ToListAsync();
+            return data;
+        }
+
+
+
         public async Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplateDetailAsync()
         {
             var data = await _SD_NemoDbContext.Audit_PayHeadTemplateDetails
@@ -222,6 +237,21 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return data;
         }
+
+
+        public async Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
+        {
+            var data = await _SD_NemoDbContext.Audit_PayHeadTemplateDetails
+                .AsNoTracking()
+                .Where(x => x.PayHeadTemplateDetailsId == PayHeadTemplateDetailsId)
+                .ToListAsync();
+            return data;
+        }
+
+
+
+
+
 
 
 
@@ -942,6 +972,25 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+
+       public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.Audit_EmployeeEsiDetails
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .ToListAsync();
+            return data;
+        }
+
+
+
+
+
+
+
+
+
+
         public async Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail)
         {
             Log.Information("Entering EmployeeEsiDetailUpdate for EmployeeEsiDetail: {EmployeeEsiDetail}", employeeEsiDetail);
@@ -1007,14 +1056,6 @@ namespace SD.Nemo.DAL.Repositories
         // EmployeeCtc........................x.......................x.................................x................................x............................x
 
 
-        //public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
-        //{
-        //    Log.Information("Entering  CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
-        //    var result = await _SD_NemoDbContext.AddAsync(employeeCtc);
-        //    await _SD_NemoDbContext.SaveChangesAsync();
-        //    Log.Information("Exiting CreateEmployeeCtcComman in DL:{EmployeeCtc}", employeeCtc);
-        //    return employeeCtc;
-        //}
 
 
         public async Task<EmployeeCtc> CreateEmployeeCtcComman(EmployeeCtc employeeCtc)
@@ -1477,6 +1518,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id)
+        {
+            var data =  await _SD_NemoDbContext.Audit_EmployeeCTCs
+                .AsNoTracking()
+                .Where(x => x.EmployeeCtcId == id)
+                .ToListAsync();
+            return data;
+        }
+
+
         public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails()
         {
             var data =  await _SD_NemoDbContext.Audit_EmployeeCtcDetails
@@ -1486,14 +1537,15 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id)
+        {
+            return await _SD_NemoDbContext.Audit_EmployeeCtcDetails
+                .AsNoTracking()
+                .Where(x => x.EmployeeCtcDetailId == id)
+                .ToListAsync();
+        }
 
 
-
-
-
-
-
-       
 
         public async Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetails)
         {

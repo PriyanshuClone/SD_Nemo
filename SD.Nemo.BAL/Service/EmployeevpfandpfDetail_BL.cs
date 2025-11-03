@@ -142,6 +142,26 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async  Task<List<Audit_Employeepfdetail>> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id)
+        {
+            var data = await _EmployeevpfandpfDetail_DL.GetAudit_Audit_EmployeepfdetailIdAsync(id);
+            return data;
+              
+        }
+
+
+
+       public async  Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id)
+        {
+            var data = await _EmployeevpfandpfDetail_DL.GetAudit_EmployeeEsiDetailAsyncIdAsync(id);
+            return data;
+        }
+
+        public async Task<List<Audit_Employeevpfdetail>> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id)
+        {
+            var data = await _EmployeevpfandpfDetail_DL.GetAudit_Audit_EmployeevpfdetailIdAsync(id);
+            return data;
+        }
 
         public async Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeeVpfDetailId)
         {

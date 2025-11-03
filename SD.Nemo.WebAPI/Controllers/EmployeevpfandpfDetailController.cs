@@ -146,6 +146,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+
         [AllowAnonymous]
         [HttpGet("GetAudit_EmployeepfdetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeepfdetailAsync()
@@ -158,6 +159,71 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employees);
         }
 
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeepfdetailIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id)
+        {
+            try
+            {
+                var employees = await _EmployeevpfandpfDetail_BL.GetAudit_Audit_EmployeepfdetailIdAsync(id);
+                if (employees == null)
+                {
+                    return NotFound("No employees found with employeepfdetails .");
+                }
+                return Ok(employees);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+           
+        }
+
+
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeeEsiDetailAsyncIdAsync")]
+        public async Task<IActionResult> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id)
+        {
+            try
+            {
+                var employees = await _EmployeevpfandpfDetail_BL.GetAudit_EmployeeEsiDetailAsyncIdAsync(id);
+                if (employees == null)
+                {
+                    return NotFound("No employees found with employesifdetails .");
+                }
+                return Ok(employees);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetAudit_EmployeevpfdetailIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id)
+        {
+            try
+            {
+                var employees = await _EmployeevpfandpfDetail_BL.GetAudit_Audit_EmployeevpfdetailIdAsync(id);
+                if (employees == null)
+                {
+                    return NotFound("No employees found with employeevpfdetails .");
+                }
+                return Ok(employees);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+        }
 
 
 

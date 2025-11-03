@@ -146,6 +146,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<Audit_AttendenceSource?> GetAudit_AttendenceSourceByIdAsync(Guid SourceID)
+        {
+            return await _context.Audit_AttendenceSources
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.SourceID == SourceID);
+        }
+
+
+
+
 
         // EmployeeAttendanceSource
         public async Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync()

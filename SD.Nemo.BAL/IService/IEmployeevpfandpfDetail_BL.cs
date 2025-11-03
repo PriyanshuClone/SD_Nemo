@@ -36,6 +36,10 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailAsync();
         Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync();
+        Task<List<Audit_Employeepfdetail>> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id);
+        Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id);
+        Task<List<Audit_Employeevpfdetail>> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id);
+
         Task<EmployeePfDetailDto> EmployeePfDetailById(Guid guidEmployeePfDetailId);
 
         Task<EmployeePfDetailResponse> EmployeePfDetailUpdate(EmployeePfDetailDto UserForEmployeePfDetail);
