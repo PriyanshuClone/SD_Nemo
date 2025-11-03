@@ -319,6 +319,53 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+        /// <summary>
+        /// API Endpoint: Gets distinct month and year combinations from Employee PF Report data
+        /// This endpoint returns all unique month and year combinations available in the PF report
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        [AllowAnonymous]
+        [HttpGet("GetEmployeePFReportDistinctMonthYear")]
+        public async Task<IActionResult> GetEmployeePFReportDistinctMonthYear()
+        {
+            try
+            {
+                var data = await _Report_BL.GetEmployeePFReportDistinctMonthYear();
+                
+                if (data == null || !data.Any())
+                    return NotFound("No month and year data found in PF report.");
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// API Endpoint: Gets distinct month and year combinations from ESI Report data
+        /// This endpoint returns all unique month and year combinations available in the ESI report
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        [HttpGet("GetESIReportDistinctMonthYear")]
+        public async Task<IActionResult> GetESIReportDistinctMonthYear()
+        {
+            try
+            {
+                var data = await _Report_BL.GetESIReportDistinctMonthYear();
+                
+                if (data == null || !data.Any())
+                    return NotFound("No month and year data found in ESI report.");
+
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
         [AllowAnonymous]
         [HttpGet("GetSalarySummaries")]
         public async Task<IActionResult> GetSalarySummaries()

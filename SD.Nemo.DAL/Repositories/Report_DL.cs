@@ -1136,6 +1136,57 @@ int? status = null, string? orderBy = null,
             return data;
         }
 
+        /// <summary>
+        /// Gets distinct month and year combinations from Employee PF Report data
+        /// This method retrieves all unique month and year combinations from the PF report data
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeePFReportDistinctMonthYear()
+        {
+            // Query to get distinct month and year combinations from PF report data
+            // Using GroupBy for better EF Core translation to SQL
+            var distinctMonthYear = await (from e in _SD_NemoDbContext.PFAndESIReport
+                                           where e.SalaryMonth != null && e.SalaryYear != null
+                                           group e by new { e.SalaryMonth, e.SalaryYear } into g
+                                           select new MonthYearDTO
+                                           {
+                                               Month = g.Key.SalaryMonth,
+                                               SalaryYear = g.Key.SalaryYear
+                                           })
+                                          .OrderBy(x => x.SalaryYear)
+                                          .ThenBy(x => x.Month)
+                                          .ToListAsync();
+
+            return distinctMonthYear;
+        }
+
+        /// <summary>
+        /// Gets distinct month and year combinations from ESI Report data
+        /// This method retrieves all unique month and year combinations from the ESI report data
+        /// where ESI_EE is not null and not zero
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetESIReportDistinctMonthYear()
+        {
+            // Query to get distinct month and year combinations from ESI report data
+            // Filtering by ESI_EE != null && ESI_EE != 0 (same as GetESIReport method)
+            // Using GroupBy for better EF Core translation to SQL
+            var distinctMonthYear = await (from e in _SD_NemoDbContext.PFAndESIReport
+                                           where e.ESI_EE != null && e.ESI_EE != 0
+                                                 && e.SalaryMonth != null && e.SalaryYear != null
+                                           group e by new { e.SalaryMonth, e.SalaryYear } into g
+                                           select new MonthYearDTO
+                                           {
+                                               Month = g.Key.SalaryMonth,
+                                               SalaryYear = g.Key.SalaryYear
+                                           })
+                                          .OrderBy(x => x.SalaryYear)
+                                          .ThenBy(x => x.Month)
+                                          .ToListAsync();
+
+            return distinctMonthYear;
+        }
+
 
 
 
