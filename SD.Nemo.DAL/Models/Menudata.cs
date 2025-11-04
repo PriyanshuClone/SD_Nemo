@@ -49,9 +49,11 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),14, "Settings","Settings","/company", "Testing", 1,null),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),15,"Companygroup","Company Group","/company/companyGroup", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247044"),16,"Company","Company","/company/list", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
-           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),17,"FinancialYear","Financial Year","/utility/utility", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
-           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),19,"StartTracing","Start Tracing","/company/tracing-view", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
-           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),113,"Workspace","Workspace","/company/workspace", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),17,"Workspace","Workspace","/company/workspace", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),19,"FinancialYear","Financial Year","/utility/utility", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("929e181f-7cb1-433c-9c0e-4910570765da"),113,"LeaveYear","Leave Year","/utility/leaveYear", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+           CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247047"),114,"StartTracing","Start Tracing","/company/tracing-view", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
+
 
            //Employee
            CreateMenu( Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c"),20,"Employee","Employee","/employee", "Testing", 1,null),

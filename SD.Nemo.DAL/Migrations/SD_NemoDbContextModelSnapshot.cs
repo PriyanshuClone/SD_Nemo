@@ -6950,13 +6950,35 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),
+                            MenuDisplayName = "Workspace",
+                            MenuName = "Workspace",
+                            MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
+                            MenuPath = "/company/workspace",
+                            Remarks = "Testing",
+                            SrNo = 17,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247045"),
                             MenuDisplayName = "Financial Year",
                             MenuName = "FinancialYear",
                             MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             MenuPath = "/utility/utility",
                             Remarks = "Testing",
-                            SrNo = 17,
+                            SrNo = 19,
+                            Status = 1
+                        },
+                        new
+                        {
+                            MenuID = new Guid("929e181f-7cb1-433c-9c0e-4910570765da"),
+                            MenuDisplayName = "Leave Year",
+                            MenuName = "LeaveYear",
+                            MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
+                            MenuPath = "/utility/leaveYear",
+                            Remarks = "Testing",
+                            SrNo = 113,
                             Status = 1
                         },
                         new
@@ -6967,18 +6989,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             MenuPath = "/company/tracing-view",
                             Remarks = "Testing",
-                            SrNo = 19,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247048"),
-                            MenuDisplayName = "Workspace",
-                            MenuName = "Workspace",
-                            MenuParentId = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
-                            MenuPath = "/company/workspace",
-                            Remarks = "Testing",
-                            SrNo = 113,
+                            SrNo = 114,
                             Status = 1
                         },
                         new
