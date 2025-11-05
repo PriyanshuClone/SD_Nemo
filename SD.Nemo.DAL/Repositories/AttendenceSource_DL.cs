@@ -349,19 +349,20 @@ namespace SD.Nemo.DAL.Repositories
         }
 
         /// <summary>
-        /// Data Layer: Gets today's latest check-in movement time for an employee
-        /// This method queries the EmployeeMovements table for today's date and returns the latest "In" movement
+        /// Data Layer: Gets the latest check-in movement time for an employee on a specific date
+        /// This method queries the EmployeeMovements table for the specified date and returns the latest "In" movement
         /// </summary>
         /// <param name="employeeId">Employee ID to filter movements</param>
-        /// <returns>Latest check-in movement for today, or null if not found</returns>
-        public async Task<EmployeeMovement?> GetTodayLatestCheckInAsync(Guid employeeId)
+        /// <param name="date">Date to get movements for (only date part is used, time is ignored)</param>
+        /// <returns>Latest check-in movement for the specified date, or null if not found</returns>
+        public async Task<EmployeeMovement?> GetLatestCheckInByDateAsync(Guid employeeId, DateTime date)
         {
-            // Get today's date range in Unix timestamp
-            var today = DateTime.UtcNow.Date;
-            var startOfDay = new DateTimeOffset(today).ToUnixTimeSeconds();
-            var endOfDay = new DateTimeOffset(today.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+            // Get the specified date range in Unix timestamp (using UTC)
+            var targetDate = date.Date.ToUniversalTime();
+            var startOfDay = new DateTimeOffset(targetDate).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(targetDate.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
 
-            // Query for today's latest check-in movement (MovementType = "In")
+            // Query for the latest check-in movement (MovementType = "In") on the specified date
             var latestCheckIn = await _context.EmployeeMovements
                 .Include(em => em.EmployeeAttendanceSource)
                 .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
@@ -375,19 +376,20 @@ namespace SD.Nemo.DAL.Repositories
         }
 
         /// <summary>
-        /// Data Layer: Gets today's latest check-out movement time for an employee
-        /// This method queries the EmployeeMovements table for today's date and returns the latest "Out" movement
+        /// Data Layer: Gets the latest check-out movement time for an employee on a specific date
+        /// This method queries the EmployeeMovements table for the specified date and returns the latest "Out" movement
         /// </summary>
         /// <param name="employeeId">Employee ID to filter movements</param>
-        /// <returns>Latest check-out movement for today, or null if not found</returns>
-        public async Task<EmployeeMovement?> GetTodayLatestCheckOutAsync(Guid employeeId)
+        /// <param name="date">Date to get movements for (only date part is used, time is ignored)</param>
+        /// <returns>Latest check-out movement for the specified date, or null if not found</returns>
+        public async Task<EmployeeMovement?> GetLatestCheckOutByDateAsync(Guid employeeId, DateTime date)
         {
-            // Get today's date range in Unix timestamp
-            var today = DateTime.UtcNow.Date;
-            var startOfDay = new DateTimeOffset(today).ToUnixTimeSeconds();
-            var endOfDay = new DateTimeOffset(today.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+            // Get the specified date range in Unix timestamp (using UTC)
+            var targetDate = date.Date.ToUniversalTime();
+            var startOfDay = new DateTimeOffset(targetDate).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(targetDate.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
 
-            // Query for today's latest check-out movement (MovementType = "Out")
+            // Query for the latest check-out movement (MovementType = "Out") on the specified date
             var latestCheckOut = await _context.EmployeeMovements
                 .Include(em => em.EmployeeAttendanceSource)
                 .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId

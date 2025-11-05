@@ -30,18 +30,20 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeMovement>> GetOldEmployeeMovementAsync(DateTime cutoffDate);
 
         /// <summary>
-        /// Gets today's latest check-in and check-out movement times for an employee
+        /// Gets the latest check-in movement time for an employee on a specific date
         /// </summary>
         /// <param name="employeeId">Employee ID</param>
-        /// <returns>Today's latest movement times (check-in and check-out)</returns>
-        Task<EmployeeMovement?> GetTodayLatestCheckInAsync(Guid employeeId);
+        /// <param name="date">Date to get movements for</param>
+        /// <returns>Latest check-in movement for the specified date, or null if not found</returns>
+        Task<EmployeeMovement?> GetLatestCheckInByDateAsync(Guid employeeId, DateTime date);
 
         /// <summary>
-        /// Gets today's latest check-out movement time for an employee
+        /// Gets the latest check-out movement time for an employee on a specific date
         /// </summary>
         /// <param name="employeeId">Employee ID</param>
-        /// <returns>Today's latest check-out movement</returns>
-        Task<EmployeeMovement?> GetTodayLatestCheckOutAsync(Guid employeeId);
+        /// <param name="date">Date to get movements for</param>
+        /// <returns>Latest check-out movement for the specified date, or null if not found</returns>
+        Task<EmployeeMovement?> GetLatestCheckOutByDateAsync(Guid employeeId, DateTime date);
         Task AddHistoryRecordsAsync(List<Hist_Employeemovement> historyData);
         void RemoveOldmovement(List<EmployeeMovement> oldContacts);
         Task SaveChangesAsync();

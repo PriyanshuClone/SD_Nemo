@@ -176,13 +176,15 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         /// <summary>
-        /// API Endpoint: Gets today's latest check-in and check-out movement times for an employee
-        /// This endpoint returns the latest check-in and check-out times recorded today for the specified employee
+        /// API Endpoint: Gets the latest check-in and check-out movement times for an employee on a specific date
+        /// This endpoint returns the latest check-in and check-out times recorded for the specified date and employee.
+        /// If no check-in or check-out data exists for that date, the respective field will be null.
         /// </summary>
-        /// <param name="employeeId">Employee ID to get today's movements for</param>
-        /// <returns>Today's latest check-in and check-out times</returns>
-        [HttpGet("GetTodayLatestMovement")]
-        public async Task<IActionResult> GetTodayLatestMovement(Guid employeeId)
+        /// <param name="employeeId">Employee ID to get movements for</param>
+        /// <param name="date">Date to get movements for (format: yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss)</param>
+        /// <returns>Latest check-in and check-out times for the specified date</returns>
+        [HttpGet("GetLatestMovementByDate")]
+        public async Task<IActionResult> GetLatestMovementByDate(Guid employeeId, [FromQuery] DateTime date)
         {
             try
             {
@@ -191,13 +193,15 @@ namespace SD.Nemo.WebAPI.Controllers
                     return BadRequest("Employee ID is required.");
                 }
 
-                var result = await _attendenceSource_BL.GetTodayLatestMovementAsync(employeeId);
-
-                if (result == null)
+                if (date == default(DateTime))
                 {
-                    return NotFound($"No movement data found for employee ID: {employeeId}");
+                    return BadRequest("Date parameter is required.");
                 }
 
+                var result = await _attendenceSource_BL.GetLatestMovementByDateAsync(employeeId, date);
+
+                // Always return the result, even if check-in or check-out is null (as per requirement)
+                // The DTO will contain null values for LatestCheckInTime and LatestCheckOutTime if no data exists for that date
                 return Ok(result);
             }
             catch (Exception ex)

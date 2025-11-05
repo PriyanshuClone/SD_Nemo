@@ -173,19 +173,20 @@ namespace SD.Nemo.BAL.Service
         }
 
         /// <summary>
-        /// Business Logic: Gets today's latest check-in and check-out movement times for an employee
-        /// This method calls the data layer to retrieve today's latest check-in and check-out movements
-        /// and maps them to a DTO containing the movement times
+        /// Business Logic: Gets the latest check-in and check-out movement times for an employee on a specific date
+        /// This method calls the data layer to retrieve the latest check-in and check-out movements for the specified date
+        /// and maps them to a DTO containing the movement times. Returns null for check-in or check-out if no data found for that date.
         /// </summary>
         /// <param name="employeeId">Employee ID to get movements for</param>
-        /// <returns>DTO containing today's latest check-in and check-out times</returns>
-        public async Task<TodayMovementDto> GetTodayLatestMovementAsync(Guid employeeId)
+        /// <param name="date">Date to get movements for (only date part is used)</param>
+        /// <returns>DTO containing the latest check-in and check-out times for the specified date</returns>
+        public async Task<TodayMovementDto> GetLatestMovementByDateAsync(Guid employeeId, DateTime date)
         {
-            // Get today's latest check-in and check-out movements from data layer
-            var latestCheckIn = await _attendence.GetTodayLatestCheckInAsync(employeeId);
-            var latestCheckOut = await _attendence.GetTodayLatestCheckOutAsync(employeeId);
+            // Get the latest check-in and check-out movements from data layer for the specified date
+            var latestCheckIn = await _attendence.GetLatestCheckInByDateAsync(employeeId, date);
+            var latestCheckOut = await _attendence.GetLatestCheckOutByDateAsync(employeeId, date);
 
-            // Map to DTO
+            // Map to DTO - will be null if no movement found for that date
             var result = new TodayMovementDto
             {
                 EmployeeId = employeeId,
