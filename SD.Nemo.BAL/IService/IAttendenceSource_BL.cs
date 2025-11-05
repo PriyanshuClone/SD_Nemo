@@ -24,6 +24,13 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null);
 
+        /// <summary>
+        /// Gets today's latest check-in and check-out movement times for an employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID</param>
+        /// <returns>Today's latest movement times (check-in and check-out)</returns>
+        Task<TodayMovementDto> GetTodayLatestMovementAsync(Guid employeeId);
+
 
         //EmployeeMovement Register
         Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(Guid managerId, DateTime startDate, DateTime endDate);

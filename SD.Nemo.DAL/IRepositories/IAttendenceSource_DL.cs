@@ -28,6 +28,20 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeMovement DAl interface---
         Task CreateMovementAsync(EmployeeMovement movement);
         Task<List<EmployeeMovement>> GetOldEmployeeMovementAsync(DateTime cutoffDate);
+
+        /// <summary>
+        /// Gets today's latest check-in and check-out movement times for an employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID</param>
+        /// <returns>Today's latest movement times (check-in and check-out)</returns>
+        Task<EmployeeMovement?> GetTodayLatestCheckInAsync(Guid employeeId);
+
+        /// <summary>
+        /// Gets today's latest check-out movement time for an employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID</param>
+        /// <returns>Today's latest check-out movement</returns>
+        Task<EmployeeMovement?> GetTodayLatestCheckOutAsync(Guid employeeId);
         Task AddHistoryRecordsAsync(List<Hist_Employeemovement> historyData);
         void RemoveOldmovement(List<EmployeeMovement> oldContacts);
         Task SaveChangesAsync();

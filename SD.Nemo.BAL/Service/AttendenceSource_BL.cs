@@ -172,6 +172,32 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
         }
 
+        /// <summary>
+        /// Business Logic: Gets today's latest check-in and check-out movement times for an employee
+        /// This method calls the data layer to retrieve today's latest check-in and check-out movements
+        /// and maps them to a DTO containing the movement times
+        /// </summary>
+        /// <param name="employeeId">Employee ID to get movements for</param>
+        /// <returns>DTO containing today's latest check-in and check-out times</returns>
+        public async Task<TodayMovementDto> GetTodayLatestMovementAsync(Guid employeeId)
+        {
+            // Get today's latest check-in and check-out movements from data layer
+            var latestCheckIn = await _attendence.GetTodayLatestCheckInAsync(employeeId);
+            var latestCheckOut = await _attendence.GetTodayLatestCheckOutAsync(employeeId);
+
+            // Map to DTO
+            var result = new TodayMovementDto
+            {
+                EmployeeId = employeeId,
+                LatestCheckInTime = latestCheckIn?.MovementTime,
+                LatestCheckOutTime = latestCheckOut?.MovementTime,
+                CheckInMovementId = latestCheckIn?.MovementID,
+                CheckOutMovementId = latestCheckOut?.MovementID
+            };
+
+            return result;
+        }
+
 
         public async Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc()
         {

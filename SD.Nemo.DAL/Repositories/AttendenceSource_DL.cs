@@ -348,6 +348,58 @@ namespace SD.Nemo.DAL.Repositories
                                         .ToListAsync();
         }
 
+        /// <summary>
+        /// Data Layer: Gets today's latest check-in movement time for an employee
+        /// This method queries the EmployeeMovements table for today's date and returns the latest "In" movement
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter movements</param>
+        /// <returns>Latest check-in movement for today, or null if not found</returns>
+        public async Task<EmployeeMovement?> GetTodayLatestCheckInAsync(Guid employeeId)
+        {
+            // Get today's date range in Unix timestamp
+            var today = DateTime.UtcNow.Date;
+            var startOfDay = new DateTimeOffset(today).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(today.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+
+            // Query for today's latest check-in movement (MovementType = "In")
+            var latestCheckIn = await _context.EmployeeMovements
+                .Include(em => em.EmployeeAttendanceSource)
+                .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
+                    && em.MovementTimeUnix >= startOfDay
+                    && em.MovementTimeUnix <= endOfDay
+                    && (em.MovementType.ToLower() == "in" || em.MovementType.ToLower() == "check-in"))
+                .OrderByDescending(em => em.MovementTimeUnix)
+                .FirstOrDefaultAsync();
+
+            return latestCheckIn;
+        }
+
+        /// <summary>
+        /// Data Layer: Gets today's latest check-out movement time for an employee
+        /// This method queries the EmployeeMovements table for today's date and returns the latest "Out" movement
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter movements</param>
+        /// <returns>Latest check-out movement for today, or null if not found</returns>
+        public async Task<EmployeeMovement?> GetTodayLatestCheckOutAsync(Guid employeeId)
+        {
+            // Get today's date range in Unix timestamp
+            var today = DateTime.UtcNow.Date;
+            var startOfDay = new DateTimeOffset(today).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(today.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+
+            // Query for today's latest check-out movement (MovementType = "Out")
+            var latestCheckOut = await _context.EmployeeMovements
+                .Include(em => em.EmployeeAttendanceSource)
+                .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
+                    && em.MovementTimeUnix >= startOfDay
+                    && em.MovementTimeUnix <= endOfDay
+                    && (em.MovementType.ToLower() == "out" || em.MovementType.ToLower() == "check-out"))
+                .OrderByDescending(em => em.MovementTimeUnix)
+                .FirstOrDefaultAsync();
+
+            return latestCheckOut;
+        }
+
         //Employee movement Register
         public async Task<List<Guid>> GetManagedEmployeeIdsAsync(Guid managerId)
         {

@@ -175,6 +175,37 @@ namespace SD.Nemo.WebAPI.Controllers
             return new JsonResult(new { Message = "Movement created successfully." });
         }
 
+        /// <summary>
+        /// API Endpoint: Gets today's latest check-in and check-out movement times for an employee
+        /// This endpoint returns the latest check-in and check-out times recorded today for the specified employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID to get today's movements for</param>
+        /// <returns>Today's latest check-in and check-out times</returns>
+        [HttpGet("GetTodayLatestMovement")]
+        public async Task<IActionResult> GetTodayLatestMovement(Guid employeeId)
+        {
+            try
+            {
+                if (employeeId == Guid.Empty)
+                {
+                    return BadRequest("Employee ID is required.");
+                }
+
+                var result = await _attendenceSource_BL.GetTodayLatestMovementAsync(employeeId);
+
+                if (result == null)
+                {
+                    return NotFound($"No movement data found for employee ID: {employeeId}");
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
         //AttendnacePolicy
 
         [HttpPost("CreatePolicy")]
