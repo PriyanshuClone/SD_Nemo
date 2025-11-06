@@ -17,6 +17,61 @@ namespace SD.Nemo.WebAPI.Controllers
             _Tax_BL = Tax_BL;
         }
 
+        //Standard Tax Deductionr  .................................x.............................................x.................................x...........................x...............................x
+        [HttpPost("CreateTDSStandardDeduction")]
+        public async Task<IActionResult> CreateTDSStandardDeduction([FromBody] TDSStandardDeductionDto obj_ProfessionalTaxDto)
+        {
+            if (obj_ProfessionalTaxDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Tax_BL.CreateTDSStandardDeduction(obj_ProfessionalTaxDto);
+
+
+            if (!result.IsSuccessfulProfessionalTax)
+            {
+
+                return BadRequest(new ProfessionalTaxResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("TDSStandardDeductionList")]
+        public List<TDSStandardDeductionDto> TDSStandardDeductionList()
+        {
+            return _Tax_BL.TDSStandardDeductionList();
+        }
+
+        [HttpGet("TDSStandardDeductionListById")]
+
+        public async Task<ActionResult<TDSStandardDeductionDto>> TDSStandardDeductionListById(Guid TDSStandardDeductionID)
+        {
+            var professionalTaxDto = await _Tax_BL.TDSStandardDeductionListById(TDSStandardDeductionID);
+            if (professionalTaxDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (professionalTaxDto);
+        }
+
+
+        [HttpPut("TDSStandardDeductionUpdate")]
+        public async Task<ActionResult> TDSStandardDeductionUpdate([FromBody] TDSStandardDeductionDto professionalTaxDto)
+        {
+            if (professionalTaxDto.TDSStandardDeductionID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _Tax_BL.TDSStandardDeductionUpdate(professionalTaxDto);
+            return NoContent();
+        }
+
+
+
+
+
+
+        //ProfessionalTax ..................................x.................................................x............................x..........................x..........................x
         [HttpPost("CreateProfessionalTax")]
         public async Task<IActionResult> CreateProfessionalTax([FromBody] ProfessionalTaxDto obj_ProfessionalTaxDto)
         {

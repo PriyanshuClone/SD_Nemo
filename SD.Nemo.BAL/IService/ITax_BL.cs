@@ -9,7 +9,19 @@ namespace SD.Nemo.BAL.IService
 {
     public interface ITax_BL
     {
+        //........................................x.............................................x......................................x........................................x........................x
+        Task<ProfessionalTaxResponse> CreateTDSStandardDeduction(TDSStandardDeductionDto UserForProfessionalTax);
 
+        List<TDSStandardDeductionDto> TDSStandardDeductionList();
+
+        Task<TDSStandardDeductionDto> TDSStandardDeductionListById(Guid TDSStandardDeductionID);
+
+        Task<ProfessionalTaxResponse> TDSStandardDeductionUpdate(TDSStandardDeductionDto UserForProfessionalTax);
+
+
+
+
+        //.........................................x..............................................x.........................................x....................................x......................x
         Task<ProfessionalTaxResponse> CreateProfessionalTax(ProfessionalTaxDto UserForProfessionalTax);
 
         List<ProfessionalTaxDto> ProfessionalTaxList();

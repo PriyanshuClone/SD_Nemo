@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,39 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
+        //........................................x.............................................x......................................x........................................x........................x
+        public async Task<TDSStandardDeduction> CreateTDSStandardDeduction(TDSStandardDeduction tDSStandardDeduction)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tDSStandardDeduction);
+            _SD_NemoDbContext.SaveChanges();
+            return tDSStandardDeduction;
+        }
+
+        public List<TDSStandardDeduction> TDSStandardDeductionList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.TDSStandardDeductions.ToList();
+        }
+
+        public async Task<TDSStandardDeduction> TDSStandardDeductionListById(Guid TDSStandardDeductionID)
+        {
+
+            var professionalTax = await _SD_NemoDbContext.TDSStandardDeductions.FindAsync(TDSStandardDeductionID);
+
+            return professionalTax;
+
+        }
+        public async Task<TDSStandardDeduction> TDSStandardDeductionUpdate(TDSStandardDeduction tDSStandardDeductions)
+        {
+            _SD_NemoDbContext.Entry(tDSStandardDeductions).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return tDSStandardDeductions;
+        }
+
+
+
+        //........................................x.............................................x......................................x........................................x........................x
+
         public async Task<ProfessionalTax> CreateProfessionalTax(ProfessionalTax professionalTax)
         {
             var result = await _SD_NemoDbContext.AddAsync(professionalTax);
