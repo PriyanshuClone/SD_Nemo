@@ -826,6 +826,8 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<AttendencePolicy, AttendencePolicyDto>().ReverseMap();
+            CreateMap<TDSStandardDeduction, TDSStandardDeductionDto>().ReverseMap();
+
 
             CreateMap<BranchProbationSetting, BranchProbationSettingDto>().ReverseMap();
         }
