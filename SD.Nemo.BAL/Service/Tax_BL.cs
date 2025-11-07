@@ -2,6 +2,7 @@
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,58 @@ namespace SD.Nemo.BAL.Service
             _Tax_DL = Tax_DL;
             _mapper = mapper;
         }
+        //........................................x.............................................x......................................x........................................x........................x
+        public async Task<ProfessionalTaxResponse> CreateTDSStandardDeduction(TDSStandardDeductionDto obj_ProfessionalTax)
+        {
+            var professionalTax = _mapper.Map<TDSStandardDeduction>(obj_ProfessionalTax);
+            var result = await _Tax_DL.CreateTDSStandardDeduction(professionalTax);
+            ProfessionalTaxResponse professionalTaxResponse = new ProfessionalTaxResponse();
+            if (result != null)
+            {
+                professionalTaxResponse.IsSuccessfulProfessionalTax = true;
+            }
+            else
+            {
+                professionalTaxResponse.Errors = new List<string>();
+            }
+            return professionalTaxResponse;
+
+        }
+
+        public List<TDSStandardDeductionDto> TDSStandardDeductionList()
+        {
+            List<TDSStandardDeduction> ProfessionalTaxfromdb = _Tax_DL.TDSStandardDeductionList();
+            List<TDSStandardDeductionDto> professionalTaxDtos = _mapper.Map<List<TDSStandardDeductionDto>>(ProfessionalTaxfromdb);
+            return professionalTaxDtos;
+        }
+
+        public async Task<TDSStandardDeductionDto> TDSStandardDeductionListById(Guid TDSStandardDeductionID)
+        {
+            var ProfessionalTaxrequest = await _Tax_DL.TDSStandardDeductionListById(TDSStandardDeductionID);
+            TDSStandardDeductionDto professionalTaxDto = _mapper.Map<TDSStandardDeductionDto>(ProfessionalTaxrequest);
+            return professionalTaxDto;
+        }
+
+        public async Task<ProfessionalTaxResponse> TDSStandardDeductionUpdate(TDSStandardDeductionDto professionalTaxDto)
+        {
+            TDSStandardDeduction professionalTax = _mapper.Map<TDSStandardDeduction>(professionalTaxDto);
+
+            var result = await _Tax_DL.TDSStandardDeductionUpdate(professionalTax);
+            ProfessionalTaxResponse professionalTaxResponse = new ProfessionalTaxResponse();
+            if (result != null)
+            {
+                professionalTaxResponse.IsSuccessfulProfessionalTax = true;
+            }
+            else
+            {
+                professionalTaxResponse.Errors = new List<string>();
+            }
+            return professionalTaxResponse;
+        }
+
+
+
+        //........................................x.............................................x......................................x........................................x........................x
 
         public async Task<ProfessionalTaxResponse> CreateProfessionalTax(ProfessionalTaxDto obj_ProfessionalTax)
         {

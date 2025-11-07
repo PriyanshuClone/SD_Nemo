@@ -10970,6 +10970,41 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ShiftWeeklyoffs", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TDSStandardDeduction", b =>
+                {
+                    b.Property<Guid>("TDSStandardDeductionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TDSStandardDeductionID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("StandardDeductionAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("TDSStandardDeductionID");
+
+                    b.ToTable("TDSStandardDeductions", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TenantTDSSubscription", b =>
                 {
                     b.Property<Guid>("TenantTDSSubscriptionID")

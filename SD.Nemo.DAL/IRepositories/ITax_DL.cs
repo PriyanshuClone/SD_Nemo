@@ -1,4 +1,5 @@
-﻿using SD_Nemo_API.Data;
+﻿using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,16 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface ITax_DL
     {
+        //........................................x.............................................x......................................x........................................x........................x
+        Task<TDSStandardDeduction> CreateTDSStandardDeduction(TDSStandardDeduction professionalTax);
+        List<TDSStandardDeduction> TDSStandardDeductionList();
+        Task<TDSStandardDeduction> TDSStandardDeductionListById(Guid TDSStandardDeductionID);
+
+        Task<TDSStandardDeduction> TDSStandardDeductionUpdate(TDSStandardDeduction professionalTax);
+
+
+        //........................................x.............................................x......................................x........................................x........................x
+
         Task<ProfessionalTax> CreateProfessionalTax(ProfessionalTax professionalTax);
         List<ProfessionalTax> ProfessionalTaxList();
         Task<ProfessionalTax> ProfessionalTaxById(Guid guidprofessionalTaxId);

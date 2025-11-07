@@ -14,7 +14,6 @@ namespace SD.Nemo.DAL.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("ResponsiblityMasterID")]
         public Guid ResponsiblityMasterID { get; set; }
-
         public string ResponsiblityName { get; set; }
         public string ResponsiblityDisplayName { get; set; }
         public string Remark { get; set; }
