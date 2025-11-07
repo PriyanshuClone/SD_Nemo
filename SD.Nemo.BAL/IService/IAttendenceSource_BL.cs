@@ -119,6 +119,12 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year);
         Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year);
 
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync();
+
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
 

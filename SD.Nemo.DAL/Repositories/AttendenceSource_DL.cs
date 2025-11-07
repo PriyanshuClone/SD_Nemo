@@ -2097,6 +2097,30 @@ namespace SD.Nemo.DAL.Repositories
             return attendanceData;
         }
 
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// This method retrieves all unique month and year combinations from the EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync()
+        {
+            // Query to get distinct month and year combinations from EmployeeAttendances table
+            // Using GroupBy for better EF Core translation to SQL
+            var distinctMonthYear = await (from e in _context.EmployeeAttendances
+                                           where e.AttendanceMonth != null && e.AttendanceYear != null
+                                           group e by new { e.AttendanceMonth, e.AttendanceYear } into g
+                                           select new MonthYearDTO
+                                           {
+                                               Month = g.Key.AttendanceMonth,
+                                               SalaryYear = g.Key.AttendanceYear
+                                           })
+                                          .OrderBy(x => x.SalaryYear)
+                                          .ThenBy(x => x.Month)
+                                          .ToListAsync();
+
+            return distinctMonthYear;
+        }
+
 
         public async Task<string> SaveAllEmployeesMonthlyAttendanceParallelAsync(string month, string year)
         {

@@ -1020,6 +1020,16 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync()
+        {
+            var result = await _attendence.GetEmployeeAttendanceDistinctMonthYearAsync();
+            return result;
+        }
+
         public async Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year)
         {
             var teamMemberIds = await _attendence.GetTeamMemberIdsAsync(managerId);

@@ -888,6 +888,25 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// Returns a list of all unique month/year combinations that have attendance data
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        [HttpGet("GetEmployeeAttendanceDistinctMonthYear")]
+        public async Task<IActionResult> GetEmployeeAttendanceDistinctMonthYear()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetEmployeeAttendanceDistinctMonthYearAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
 
 
         [HttpPut("update-leave-count")]
