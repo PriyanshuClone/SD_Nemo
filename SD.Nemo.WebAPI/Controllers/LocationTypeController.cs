@@ -49,7 +49,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("LocationTypeById")]
 
-        public async Task<ActionResult<LocationTypeDto>> LocationTypeById(Guid guidLocationTypeId)
+        public async Task<ActionResult<LocationTypeDto>> LocationTypeById(int guidLocationTypeId)
         {
             var locationTypeDto = await _LocationType_BL.LocationTypeById(guidLocationTypeId);
             if (locationTypeDto == null)
