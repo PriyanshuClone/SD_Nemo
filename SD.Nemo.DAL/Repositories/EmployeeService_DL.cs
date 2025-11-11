@@ -384,8 +384,19 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeCodeName>> GetEmployeeNamesWithCodesAsync()
         {
-            return await _SD_NemoDbContext.EmployeeBasicDetails
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .AsNoTracking()
+                .Select(e => new
+                {
+                    e.EmployeeId,
+                    e.EmployeeCode,
+                    e.EmployeeFirstName,
+                    e.EmployeeMiddleName,
+                    e.EmployeeLastName
+                })
+                .ToListAsync();
+
+            return employees
                 .Select(e => new EmployeeCodeName
                 {
                     EmployeeId = e.EmployeeId,
@@ -398,7 +409,7 @@ namespace SD.Nemo.DAL.Repositories
                     }.Where(part => !string.IsNullOrWhiteSpace(part)))
                 })
                 .OrderBy(e => e.EmployeeName)
-                .ToListAsync();
+                .ToList();
         }
 
 
