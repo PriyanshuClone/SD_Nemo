@@ -1,4 +1,4 @@
-﻿using Google.Apis.Auth;
+using Google.Apis.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -68,7 +68,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeLoginDetail")]
         public async Task<IActionResult> GetEmployeeLoginDetail([FromQuery] string email)
         {
@@ -84,7 +83,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpPost("ChangePassword")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
         {
@@ -97,7 +95,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 model.NewPassword
             );
 
-            if (result.IsSuccessful) // ✅ use IsSuccessful from ChangePasswordResponseDto
+            if (result.IsSuccessful) // ? use IsSuccessful from ChangePasswordResponseDto
                 return Ok(new { Message = "Password changed successfully." });
 
             return BadRequest(result.Errors);
@@ -106,7 +104,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("google-login")]
         public async Task<IActionResult> GoogleLogin([FromBody] Google_login model)
         {
@@ -191,7 +188,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return await _accountService_BL.AssignRole(roleRequestDto);
         }
 
-        [AllowAnonymous]
         [HttpPost("EmployeeRegisterWithContactID")]
         public async Task<IActionResult> EmployeeRegisterWithContactID([FromBody] EmployeeRegistrationWithContactRequestDto userForEmployeeRegistrationWithContactRequestDto)
         {
@@ -211,7 +207,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkRegisterEmployeesWithContact")]
         public async Task<IActionResult> BulkRegisterEmployeesWithContact([FromBody] List<EmployeeRegistrationWithContactRequestDto> employees)
         {
@@ -225,7 +220,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("SendOtp")]
         public async Task<IActionResult> SendOtp([FromQuery] string email, [FromQuery] string method = "email")
         {
@@ -254,7 +248,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkRegistration")]
         public async Task<IActionResult> BulkRegister([FromBody] List<BulkRegistrationRequestDto> employees)
         {
@@ -288,7 +281,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ForgotPassword")]
         public async Task<IActionResult> ForgotPassword(string email)
         {
@@ -300,7 +292,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("ResetPassword")]
         public async Task<IActionResult> ResetPassword(string email, string token, string newPassword)
         {
@@ -314,7 +305,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("Getonboardstatus")]
         public async Task<IActionResult> Getonboardstatus(string status)
         {
@@ -325,7 +315,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetONboardStatuswithName")]
         public async Task<IActionResult> Getonboardstatuswithname(string status)
         {
@@ -334,7 +323,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetBusStatusemail")]
         public async Task<IActionResult> GetBusStatusemail(string status)
         {
@@ -418,7 +406,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpPost("RegistrationUnderGroupTenant")]
         public async Task<IActionResult> RegistrationUnderGroupTenant([FromBody] RegistrationGroupTenantDto userForRegistration)
         {
@@ -482,7 +469,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("LoginGroupTenant")]
         public async Task<LoginResponseDto> LoginGroupTenant([FromBody] LoginGroupTenantDto userForLogin)
         {

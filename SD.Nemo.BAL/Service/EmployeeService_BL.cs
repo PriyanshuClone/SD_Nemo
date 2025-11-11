@@ -919,8 +919,22 @@ namespace SD.Nemo.BAL.Service
 
 
   
+        public async Task<List<string>> GetAllEmployeeEmailsAsync()
+        {
+            return await _employeeService_DL.GetAllEmployeeEmailsAsync();
+        }
 
+        public async Task<List<EmployeeNameCodeDto>> GetEmployeeNamesWithCodesAsync()
+        {
+            var employees = await _employeeService_DL.GetEmployeeNamesWithCodesAsync();
 
+            return employees.Select(e => new EmployeeNameCodeDto
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeCode = e.EmployeeCode,
+                EmployeeName = e.EmployeeName
+            }).ToList();
+        }
 
         public List<EmployeeDocumentImagesDto> GetEmployeeDocuments(Guid employeeId)
         {

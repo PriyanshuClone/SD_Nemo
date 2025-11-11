@@ -28,6 +28,8 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList();
 
         Task<List<string>> GetAllEmployeeColumnNamesAsync();
+        Task<List<string>> GetAllEmployeeEmailsAsync();
+        Task<List<EmployeeCodeName>> GetEmployeeNamesWithCodesAsync();
 
         Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts);
 

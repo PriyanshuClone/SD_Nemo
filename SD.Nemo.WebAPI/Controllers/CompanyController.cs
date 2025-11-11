@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -22,7 +22,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("CreatCompanyRegitration")]
         public async Task<IActionResult> CreatCompanyRegitration([FromBody] CompanyWithGroupRegitrationDto obj_CompanyRequestDto)
         {
@@ -79,7 +78,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet("CompanyList")]
         public List<CompanyResponseFiledDto> CompanyList()
         {

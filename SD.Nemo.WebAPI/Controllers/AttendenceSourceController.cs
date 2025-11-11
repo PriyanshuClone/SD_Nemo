@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -81,7 +81,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("UpdateAttendence")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -98,7 +97,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
        [HttpGet("GetAuditAttendanceSource")]
         public async Task<IActionResult> GetAuditAttendanceSource()
         {
@@ -107,7 +105,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAuditAttendanceSourcebySourceid")]
         public async Task<IActionResult> GetAuditAttendanceSourcebySourceid(Guid SourceID)
         {
@@ -768,7 +765,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpPost("carry-forward")]
         public async Task<IActionResult> CarryForwardLeaves(Guid previousFinancialYearId, Guid newFinancialYearId)
         {
@@ -1821,7 +1817,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddleaveEncashmentAsync")]
         public async Task<IActionResult> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
         {
@@ -1908,7 +1903,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddLeaveYearAsync")]
         public async Task<IActionResult> AddLeaveYearAsync(AddLeaveYearDto dto)
         {
@@ -1989,7 +1983,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //encashable
 
-        [AllowAnonymous]
        [HttpGet("GetActiveEncashableLeave")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesAsync()
         {
@@ -2007,7 +2000,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("GetActiveEncashableLeaveTypesWithBalance")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesWithBalance(Guid employeeId)
         {
@@ -2031,7 +2023,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("GenerateEncashment")]
         public async Task<IActionResult> GenerateEncashment(Guid employeeId, Guid branchId)
         {
@@ -2056,7 +2047,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ApproveLeaveEncashment")]
         public async Task<IActionResult> ApproveEncashment(Guid encashmentId, [FromBody] ApproveEncashmentRequestDto request)
         {
@@ -2086,7 +2076,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetByManagerId")]
         public async Task<IActionResult> GetByManagerId(Guid managerId)
         {
@@ -2103,7 +2092,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetLeaveEncashmentDashboard")]
         public async Task<IActionResult> GetLeaveEncashmentDashboard()
         {
@@ -2121,7 +2109,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeemovement")]
         public async Task<IActionResult> ArchiveEmployeemovement()
         {

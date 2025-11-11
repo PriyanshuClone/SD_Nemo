@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
@@ -23,7 +23,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("CreateCompanyGroup")]
         public async Task<IActionResult> CreateCompanyGroup([FromBody] CompanyGroupDto obj_CompanyGroupDto)
         {

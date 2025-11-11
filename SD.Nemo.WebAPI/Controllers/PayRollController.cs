@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -213,7 +213,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_PayHeadTemplateDetailAsync")]
         public async Task<IActionResult> GetAudit_PayHeadTemplateDetailAsync()
         {
@@ -222,7 +221,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_PayHeadTemplateAsync")]
         public async Task<IActionResult> GetAudit_PayHeadTemplateAsync()
         {
@@ -272,7 +270,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("PayHeadTemplateListCommon")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
@@ -325,7 +322,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
@@ -657,7 +653,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeeEsiDetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeeEsiDetailAsync()
         {
@@ -671,7 +666,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPut("EmployeeEsiDetailUpdate")]
         public async Task<ActionResult> EmployeeEsiDetailUpdate([FromBody] EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto)
         {
@@ -692,7 +686,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         // EmployeeCtc......................................x..............................................x..........................................x.....................................x.................x
-        [AllowAnonymous]
         [HttpPost("CreateEmployeeCtcComman")]
         public async Task<IActionResult> CreateEmployeeCtcComman([FromBody] EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
@@ -718,7 +711,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeCTC")]
         public async Task<IActionResult> ArchiveEmployeeCTC()
         {
@@ -735,7 +727,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_ctcdata")]
         public async Task<IActionResult> GetAllHist_ctcdata()
         {
@@ -751,7 +742,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("Getemployeectcandhistorydata")]
         public async Task<IActionResult> Getemployeectcandhistorydata()
         {
@@ -770,7 +760,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeCTCdetails")]
         public async Task<IActionResult> ArchiveEmployeeCTCdetails()
         {
@@ -786,7 +775,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_ctcdetails")]
         public async Task<IActionResult> GetAllHist_ctcdetails()
         {
@@ -803,7 +791,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_EmployeeCtcDetail")]
         public async Task<IActionResult> GetAllHist_EmployeeCtcDetail()
         {
@@ -821,7 +808,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeSalary")]
         public async Task<IActionResult> ArchiveEmployeeSalary()
         {
@@ -838,7 +824,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_Salary")]
         public async Task<IActionResult> GetAllHist_Salary()
         {
@@ -853,7 +838,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("Getdatasalaryandhistory")]
         public async Task<IActionResult> Getdatasalaryandhistory()
         {
@@ -871,7 +855,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeSalarydetails")]
         public async Task<IActionResult> ArchiveEmployeeSalarydetails()
         {
@@ -893,7 +876,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_Salarydetails")]
         public async Task<IActionResult> GetAllHist_Salarydetails()
         {
@@ -908,7 +890,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-         [AllowAnonymous]
         [HttpGet("GetdataAllHistandsalarydetails")]
         public async Task<IActionResult> GetdataAllHistandsalarydetails()
         {
@@ -987,7 +968,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeCtcList")]
         public async Task<IActionResult> GetEmployeeCtcList(Guid? branchId)
         {
@@ -997,7 +977,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetBasicAndDAByEmployee")]
         public async Task<IActionResult> GetBasicAndDAByEmployee(Guid employeeId)
         {
@@ -1035,7 +1014,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("EmployeeCtcUpdateComman")]
         public async Task<ActionResult> EmployeeCtcUpdateComman([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
         {
@@ -1056,7 +1034,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
          [HttpGet("GetAuditemployeectcsAsync")]
         public async Task<IActionResult> GetAuditemployeectcsAsync()
         {
@@ -1069,7 +1046,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-         [AllowAnonymous]
          [HttpGet("GetAudit_EmployeeCtcDetails")]
         public async Task<IActionResult> GetAudit_EmployeeCtcDetails()
         {
@@ -1141,7 +1117,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("CheckEmployeesBulk")]
         public async Task<IActionResult> CheckEmployeesBulk([FromBody] EmployeeBasicShortViewDto request)
         {
@@ -1173,7 +1148,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("employeectccheck")]
         public async Task<IActionResult> employeectccheck(Guid employeeId)
         {
@@ -1190,7 +1164,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("inactive-ctc")]
         public async Task<IActionResult> InactiveCurrentCTC([FromBody] Guid employeeCtcId)
         {
@@ -1210,7 +1183,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_Audit_EmployeeCtcDetailIdAsync")]
         public async Task<IActionResult> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid EmployeeCtcDetailId)
         {
@@ -1229,7 +1201,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
           
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_Audit_EmployeeCtcIdAsync")]
         public async Task<IActionResult> GetAudit_Audit_EmployeeCtcIdAsync(Guid Employeectcid)
         {
@@ -1248,7 +1219,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_PayHeadTemplatebyidAsync")]
         public async Task<IActionResult> GetAudit_PayHeadTemplatebyidAsync(Guid PayHeadTemplateId)
         {
@@ -1267,7 +1237,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_PayHeadTemplatedetailsbyidAsync")]
         public async Task<IActionResult> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
         {
@@ -1286,7 +1255,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeeEsiIdAsync")]
         public async Task<IActionResult> GetAudit_EmployeeEsiIdAsync(Guid Id)
         {

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -77,7 +77,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employeeReport);
         }
 
-        [AllowAnonymous]
         [HttpGet("SalaryReportList")]
         public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
@@ -87,7 +86,6 @@ namespace SD.Nemo.WebAPI.Controllers
   
 
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeContactDetailsReport")]
         public async  Task<IActionResult> GetEmployeeContactDetails( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null , string? orderBy = null,
     string? groupBy = null)
@@ -109,7 +107,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("EmployeeEducationDetailReport")]
         public async Task<IActionResult> EmployeeEducationDetailReport( Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null, string? orderBy = null, string? groupBy = null)
 
@@ -129,7 +126,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("EmployeenomineeDetailReport")]
         public  async Task<IActionResult> EmployeenomineeDetailReport(Guid? companyId = null, Guid? branchId = null, Guid? departmentId = null, Guid? designationId = null, int? status = null)
         {
@@ -150,7 +146,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("EmployeeFamilyDetailReport")]
         public async Task<IActionResult> EmployeeFamilyDetailReport(
             Guid? companyId = null,
@@ -245,7 +240,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Report_BL.ReimbursementRequestListByType(type, startDate, endDate);
         }
 
-        [AllowAnonymous]
         [HttpGet("ReimbursementRequestLists")]
         public List<ReimbursementRequestFieldDto> ReimbursementRequestListByType(string type, DateTime startDate, DateTime endDate)
         {
@@ -262,7 +256,6 @@ namespace SD.Nemo.WebAPI.Controllers
         //    return Ok(data);
         //}
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeExtensionReport")]
         public async Task<IActionResult> GetEmployeeExtensionReport(
      Guid? companyId = null,
@@ -304,7 +297,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeePFReport")]
         public async Task<IActionResult> GetEmployeePFReport()
         {
@@ -324,7 +316,6 @@ namespace SD.Nemo.WebAPI.Controllers
         /// This endpoint returns all unique month and year combinations available in the PF report
         /// </summary>
         /// <returns>List of distinct month and year combinations</returns>
-        [AllowAnonymous]
         [HttpGet("GetEmployeePFReportDistinctMonthYear")]
         public async Task<IActionResult> GetEmployeePFReportDistinctMonthYear()
         {
@@ -366,7 +357,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("GetSalarySummaries")]
         public async Task<IActionResult> GetSalarySummaries()
         {
@@ -375,7 +365,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetSalaryDetail")]
         public async Task<IActionResult> GetSalaryDetail(Guid? companyBranchId = null)
         {
@@ -392,7 +381,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetIncrementLetter")]
         public async Task<IActionResult> GetIncrementLetter(Guid employeeId, string financialYear)
         {
@@ -403,7 +391,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpGet("GetAllIncrementLetters")]
         public async Task<IActionResult> GetAllIncrementLettersAsync()
         {
@@ -415,7 +402,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetSalaryComponentByEmployeeId")]
         public async Task<IActionResult> GetSalaryComponentByEmployeeId(Guid employeeid)
         {
@@ -427,7 +413,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllEmployeesSalaryComponents")]
         public async Task<IActionResult> GetAllEmployeesSalaryComponents()
         {
@@ -441,7 +426,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddDaAndCommissionAsync")]
         public async Task<IActionResult> AddDaAndCommissionAsync([FromBody] SalaryComponentPostDto dto)
         {
@@ -458,7 +442,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddGratuityRules")]
         public async Task<IActionResult> AddGratuityRule([FromBody] GratuityRuleDto gratuityDto)
         {
@@ -470,7 +453,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetGratuityRuleById")]
         public async Task<IActionResult> GetGratuityRuleById(Guid id)
         {
@@ -501,7 +483,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPut("UpdateGratuityRule")]
         public async Task<IActionResult> UpdateGratuityRule(Guid id, [FromBody] GratuityRuleDto gratuityRuleDto)
         {
@@ -521,7 +502,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GratuityRuleList")]
         public List<GratuityRuleDto> GratuityRuleList()
         {
@@ -530,7 +510,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddGratuity")]
         public async Task<IActionResult> AddGratuity([FromBody] GratuityPostDto gratuityDto)
         {
@@ -543,7 +522,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllGratuities")]
         public async Task<IActionResult> GetAllGratuitiesAsync()
         {
@@ -556,7 +534,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetGratuitiesByEmployeeId")]
         public async Task<IActionResult> GetGratuitiesByEmployeeIdAsync(Guid employeeid)
         {
@@ -572,7 +549,7 @@ namespace SD.Nemo.WebAPI.Controllers
             Guid? branchId = null,
             Guid? departmentId = null,
             Guid? designationId = null,
-             string? orderBy = null,   // ✅ New Parameter
+             string? orderBy = null,   // ? New Parameter
              string? groupBy = null)  
         {
             var result = await _Report_BL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId, orderBy, groupBy);

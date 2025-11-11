@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -67,7 +67,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeVpfDetailDto);
         }
 
-        [AllowAnonymous]
         [HttpPut("EmployeeVpfDetailUpdate")]
         public async Task<ActionResult> EmployeeVpfDetailUpdate([FromBody] EmployeeVpfDetailDto employeeVpfDetailDto)
         {
@@ -132,7 +131,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeevpfdetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeevpfdetailAsync()
         {
@@ -147,7 +145,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeepfdetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeepfdetailAsync()
         {
@@ -160,7 +157,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeepfdetailIdAsync")]
         public async Task<IActionResult> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id)
         {
@@ -183,7 +179,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeeEsiDetailAsyncIdAsync")]
         public async Task<IActionResult> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id)
         {
@@ -204,7 +199,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeevpfdetailIdAsync")]
         public async Task<IActionResult> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id)
         {
@@ -241,7 +235,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeePfDetailDto);
         }
 
-        [AllowAnonymous]
         [HttpPut("EmployeePfDetailUpdate")]
         public async Task<ActionResult> EmployeePfDetailUpdate([FromBody] EmployeePfDetailDto employeePfDetailDto)
         {

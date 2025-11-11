@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Serilog.Events;
 using Serilog;
 using Microsoft.AspNetCore.Authorization;

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
@@ -96,7 +96,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet]
         [Route("GetMonthlyEmployeeAttendance")]
         public async Task<IActionResult> GetMonthlyEmployeeAttendance()
@@ -106,7 +105,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetLeaveTypeList")]
         public async Task<IActionResult> GetLeaveTypeList()
         {
@@ -115,7 +113,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("InsertPayHeadValues")]
         public async Task<IActionResult> InsertPayHeadValues([FromBody] CtcInsertRequestDto request)
         {
@@ -129,7 +126,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("CreateEmployeesAttendance")]
         public async Task<IActionResult> CreateEmployeesAttendance([FromBody] List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList)
         {
@@ -162,7 +158,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetCtcDetails")]
         public async Task<IActionResult> GetCtcDetails(Guid employeeId)
         {
@@ -177,7 +172,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetMonthlyAttendanceWithCtc")]
         public async Task<IActionResult> GetMonthlyAttendanceWithCtc()
         {
@@ -193,7 +187,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("InsertDynamicLeaves")]
         public async Task<IActionResult> InsertDynamicLeaves([FromBody] EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
         {
@@ -209,7 +202,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeAttendences")]
         public async Task<IActionResult> ArchiveEmployeeAttendences()
         {
@@ -228,7 +220,6 @@ namespace SD.Nemo.WebAPI.Controllers
       
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_EmployeeMovement")]
         public async Task<IActionResult> GetAllHist_EmployeeMovement()
         {
@@ -244,7 +235,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllHist_EmployeeAttendence")]
         public async Task<IActionResult> GetAllHist_EmployeeAttendence()
         {
@@ -260,7 +250,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllEmployeeMovementHistory")]
         public async Task<IActionResult> GetAllEmployeeMovementHistory()
         {
@@ -276,7 +265,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllEmployeeHistoryAttendance")]
         public async Task<IActionResult> GetAllEmployeeHistoryAttendance()
         {
