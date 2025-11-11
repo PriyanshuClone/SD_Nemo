@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -67,6 +68,103 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        //TDS Slabs Setting....................................x.....................................x.....................................x...................................x..............................x 
+
+
+        [HttpPost("CreateTDSSlabsSetting")]
+        public async Task<IActionResult> CreateTDSSlabsSetting([FromBody] TDSSlabsSettingDto obj_ProfessionalTaxDto)
+        {
+            if (obj_ProfessionalTaxDto == null || !ModelState.IsValid)
+                return BadRequest();
+            var result = await _Tax_BL.CreateTDSSlabsSetting(obj_ProfessionalTaxDto);
+
+
+            if (!result.IsSuccessfulProfessionalTax)
+            {
+
+                return BadRequest(new ProfessionalTaxResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
+
+        }
+
+        [HttpGet("TDSSlabsSettingList")]
+        public List<TDSSlabsSettingDto> TDSSlabsSettingList()
+        {
+            return _Tax_BL.TDSSlabsSettingList();
+        }
+
+        [HttpGet("TDSSlabsSettingListById")]
+
+        public async Task<ActionResult<TDSSlabsSettingDto>> TDSSlabsSettingListById(Guid TDSSlabsSettingID)
+        {
+            var professionalTaxDto = await _Tax_BL.TDSSlabsSettingListById(TDSSlabsSettingID);
+            if (professionalTaxDto == null)
+            {
+                return NotFound("invalid Id");
+            }
+            return (professionalTaxDto);
+        }
+
+
+        [HttpPut("TDSSlabsSettingUpdate")]
+        public async Task<ActionResult> TDSSlabsSettingUpdate([FromBody] TDSSlabsSettingDto professionalTaxDto)
+        {
+            if (professionalTaxDto.TDSSlabsSettingID == null || !ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+            await _Tax_BL.TDSSlabsSettingUpdate(professionalTaxDto);
+            return NoContent();
+        }
+
+        [HttpGet("GetEmployeeSalarySummary")]
+        public async Task<IActionResult> GetEmployeeSalarySummary(Guid financialYearId)
+        {
+            var response = await _Tax_BL.GetEmployeeSalarySummaryAsync(financialYearId);
+
+            if (response == null || !response.Any())
+                return NotFound("No employee salary data found for this financial year.");
+
+            return Ok(response);
+        }
+
+
+        [HttpPost("CalculateTDS")]
+        public async Task<IActionResult> CalculateTDS([FromBody] List<EmployeeDetailTDSResponseDto> employees)
+        {
+            if (employees == null || !employees.Any())
+                return BadRequest("Employee list cannot be empty");
+
+            var result = await _Tax_BL.CalculateTDSAsync(employees);
+            return Ok(result);
+        }
+
+        [HttpPost("SaveBulkTDS")]
+        public async Task<IActionResult> SaveBulkTDS([FromBody] List<EmployeeTDSHeaderDto> tdsHeaders)
+        {
+            if (tdsHeaders == null || !tdsHeaders.Any())
+                return BadRequest("No data to insert.");
+
+            var result = await _Tax_BL.SaveBulkTDSAsync(tdsHeaders);
+            return Ok(result);
+        }
+
+        [HttpGet("GetTDSByEmployee")]
+        public async Task<IActionResult> GetTDSByEmployee(Guid employeeId)
+        {
+            var result = await _Tax_BL.GetTDSByEmployeeAsync(employeeId);
+            if (result == null)
+                return NotFound("No TDS data found for this employee.");
+            return Ok(result);
+        }
+        [HttpGet("GetTDSByFinancialYear")]
+        public async Task<IActionResult> GetTDSByFinancialYear(Guid financialYearId)
+        {
+            var result = await _Tax_BL.GetTDSByFinancialYearAsync(financialYearId);
+            return Ok(result);
+        }
 
 
 

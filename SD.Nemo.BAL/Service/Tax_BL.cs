@@ -73,6 +73,261 @@ namespace SD.Nemo.BAL.Service
             return professionalTaxResponse;
         }
 
+        //......................................x..................................x...............................x................................x......................................x
+
+        public async Task<ProfessionalTaxResponse> CreateTDSSlabsSetting(TDSSlabsSettingDto obj_ProfessionalTax)
+        {
+            var professionalTax = _mapper.Map<TDSSlabsSetting>(obj_ProfessionalTax);
+            var result = await _Tax_DL.CreateTDSSlabsSetting(professionalTax);
+            ProfessionalTaxResponse professionalTaxResponse = new ProfessionalTaxResponse();
+            if (result != null)
+            {
+                professionalTaxResponse.IsSuccessfulProfessionalTax = true;
+            }
+            else
+            {
+                professionalTaxResponse.Errors = new List<string>();
+            }
+            return professionalTaxResponse;
+
+        }
+
+        public List<TDSSlabsSettingDto> TDSSlabsSettingList()
+        {
+            List<TDSSlabsSetting> ProfessionalTaxfromdb = _Tax_DL.TDSSlabsSettingList();
+            List<TDSSlabsSettingDto> professionalTaxDtos = _mapper.Map<List<TDSSlabsSettingDto>>(ProfessionalTaxfromdb);
+            return professionalTaxDtos;
+        }
+
+        public async Task<TDSSlabsSettingDto> TDSSlabsSettingListById(Guid TDSSlabsSettingID)
+        {
+            var ProfessionalTaxrequest = await _Tax_DL.TDSSlabsSettingListById(TDSSlabsSettingID);
+            TDSSlabsSettingDto professionalTaxDto = _mapper.Map<TDSSlabsSettingDto>(ProfessionalTaxrequest);
+            return professionalTaxDto;
+        }
+
+        public async Task<ProfessionalTaxResponse> TDSSlabsSettingUpdate(TDSSlabsSettingDto professionalTaxDto)
+        {
+            TDSSlabsSetting professionalTax = _mapper.Map<TDSSlabsSetting>(professionalTaxDto);
+
+            var result = await _Tax_DL.TDSSlabsSettingUpdate(professionalTax);
+            ProfessionalTaxResponse professionalTaxResponse = new ProfessionalTaxResponse();
+            if (result != null)
+            {
+                professionalTaxResponse.IsSuccessfulProfessionalTax = true;
+            }
+            else
+            {
+                professionalTaxResponse.Errors = new List<string>();
+            }
+            return professionalTaxResponse;
+        }
+
+        public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
+        {
+            return await _Tax_DL.GetEmployeeSalarySummaryAsync(financialYearId);
+        }
+
+
+        public async Task<List<TDSCalculationResponseDto>> CalculateTDSAsync(List<EmployeeDetailTDSResponseDto> employees)
+        {
+            var responseList = new List<TDSCalculationResponseDto>();
+
+            // ✅ Get Standard Deduction and its ID (via repo)
+            var (stdDeductionId, stdDeductionAmount) = await _Tax_DL.GetLatestStandardDeductionAsync();
+
+            // ✅ Get all slabs linked to that ID
+            var tdsSlabs = await _Tax_DL.GetTDSSlabsAsync(stdDeductionId);
+
+            // ✅ Loop through each employee and calculate TDS
+            foreach (var emp in employees)
+            {
+                var annualSalary = emp.AnnualSalary ?? 0;
+                var taxableIncome = annualSalary - stdDeductionAmount;                
+                if (taxableIncome < 0) taxableIncome = 0;
+
+                decimal? totalTax = 0;
+
+                // --- Calculate Tax According to Slabs ---
+              
+
+                foreach (var slab in tdsSlabs)
+                {
+                    if (taxableIncome > (slab.MinAmount ?? 0))
+                    {
+                        decimal upperLimit = slab.MaxAmount ?? taxableIncome ?? 0;
+                        decimal minAmount = slab.MinAmount ?? 0;
+                        decimal income = taxableIncome ?? 0;
+
+                        decimal taxableAmount = Math.Min(income, upperLimit) - minAmount;
+
+                        if (taxableAmount > 0)
+                            totalTax += taxableAmount * ((slab.Rate ?? 0) / 100);
+                    }
+                }
+
+
+
+
+                // --- Determine Remaining FY Months ---
+                int currentMonth = DateTime.Now.Month;
+                int remainingMonths = (currentMonth >= 4)
+                    ? (16 - currentMonth)
+                    : (4 - currentMonth + 12);
+                if (remainingMonths <= 0) remainingMonths = 12;
+
+                decimal? monthlyTax = totalTax / remainingMonths;
+
+                // --- Build Schedule ---
+                var schedules = new List<TDSCalculationScheduleDto>();
+                DateTime startMonth = new DateTime(DateTime.Now.Year, currentMonth, 1);
+
+                for (int i = 0; i < remainingMonths; i++)
+                {
+                    schedules.Add(new TDSCalculationScheduleDto
+                    {
+                        MonthAndYear = startMonth.AddMonths(i),
+                        MonthlyIncome = emp.MonthlySalary ?? 0,
+                        TaxDeduction = Math.Round(monthlyTax ?? 0, 2),
+                        TDSStatus = "Pending",
+                        Revised = "No"
+                    });
+                }
+
+                // --- Final DTO ---
+                responseList.Add(new TDSCalculationResponseDto
+                {
+                    EmployeeId = emp.EmployeeId,
+                    Name = emp.Name,
+                    MonthlySalary = emp.MonthlySalary,
+                    AnnualSalary = emp.AnnualSalary,
+                    TaxableIncome = taxableIncome,
+                    AnnualTax = Math.Round(totalTax ?? 0, 2),
+                    MonthlyTax = Math.Round(monthlyTax ?? 0, 2),
+                    TDSSchedules = schedules
+
+                });
+            }
+
+            return responseList;
+        }
+
+
+
+        public async Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(List<EmployeeTDSHeaderDto> headers)
+        {
+            try
+            {
+                foreach (var headerDto in headers)
+                {
+                    var header = new EmployeeTDSHeader
+                    {
+                        EmployeeTDSHeaderID = headerDto.EmployeeTDSHeaderID == Guid.Empty ? Guid.NewGuid() : headerDto.EmployeeTDSHeaderID,
+                        EmployeeID = headerDto.EmployeeID,
+                        FromDate = headerDto.FromDate,
+                        ToDate = headerDto.ToDate,
+                        MonthlySalary = headerDto.MonthlySalary,
+                        AnnualSalary = headerDto.AnnualSalary,
+                        ActualAnnualEarning = headerDto.ActualAnnualEarning,
+                        TaxableIncome = headerDto.TaxableIncome,
+                        TotalTax = headerDto.TotalTax,
+                        MonthlyTax = headerDto.MonthlyTax,
+                        Status = headerDto.Status,
+                        UtilityFinancialYearId = headerDto.UtilityFinancialYearId,
+                        CreatedDate = DateTime.Now
+                    };
+
+                    await _Tax_DL.AddHeaderAsync(header);
+
+                    // Insert related schedules
+                    foreach (var scheduleDto in headerDto.Schedules)
+                    {
+                        var schedule = new EmployeeTDSSchedule
+                        {
+                            EmployeeTDSScheduleID = Guid.NewGuid(),
+                            EmployeeTDSHeaderID = header.EmployeeTDSHeaderID,
+                            MonthAndYear = scheduleDto.MonthAndYear,
+                            MonthlyIncome = scheduleDto.MonthlyIncome,
+                            TaxDeduction = scheduleDto.TaxDeduction,
+                            TDSStatus = scheduleDto.TDSStatus,
+                            Revised = scheduleDto.Revised,
+                            CreatedDate = DateTime.Now
+                        };
+
+                        await _Tax_DL.AddScheduleAsync(schedule);
+                    }
+                }
+
+                await _Tax_DL.SaveChangesAsync();
+                return (true, "TDS data saved successfully.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Error while saving TDS data: {ex.Message}");
+            }
+        }
+
+        public async Task<List<EmployeeTDSHeaderDto>> GetTDSByEmployeeAsync(Guid employeeId)
+        {
+            var headers = await _Tax_DL.GetHeadersByEmployeeAsync(employeeId);
+
+            return headers.Select(h => new EmployeeTDSHeaderDto
+            {
+                EmployeeTDSHeaderID = h.EmployeeTDSHeaderID,
+                EmployeeID = h.EmployeeID,
+                FromDate = h.FromDate,
+                ToDate = h.ToDate,
+                MonthlySalary = h.MonthlySalary,
+                AnnualSalary = h.AnnualSalary,
+                ActualAnnualEarning = h.ActualAnnualEarning,
+                TaxableIncome = h.TaxableIncome,
+                TotalTax = h.TotalTax,
+                MonthlyTax = h.MonthlyTax,
+                Status = h.Status,
+                UtilityFinancialYearId = h.UtilityFinancialYearId,
+                Schedules = h.EmployeeTDSSchedules.Select(s => new EmployeeTDSScheduleDto
+                {
+                    EmployeeTDSScheduleID = s.EmployeeTDSScheduleID,
+                    EmployeeTDSHeaderID = s.EmployeeTDSHeaderID,
+                    MonthAndYear = s.MonthAndYear,
+                    MonthlyIncome = s.MonthlyIncome,
+                    TaxDeduction = s.TaxDeduction,
+                    TDSStatus = s.TDSStatus,
+                    Revised = s.Revised
+                }).ToList()
+            }).ToList();
+        }
+
+        public async Task<List<EmployeeTDSHeaderDto>> GetTDSByFinancialYearAsync(Guid financialYearId)
+        {
+            var headers = await _Tax_DL.GetHeadersByFinancialYearAsync(financialYearId);
+
+            return headers.Select(h => new EmployeeTDSHeaderDto
+            {
+                EmployeeTDSHeaderID = h.EmployeeTDSHeaderID,
+                EmployeeID = h.EmployeeID,
+                FromDate = h.FromDate,
+                ToDate = h.ToDate,
+                MonthlySalary = h.MonthlySalary,
+                AnnualSalary = h.AnnualSalary,
+                ActualAnnualEarning = h.ActualAnnualEarning,
+                TaxableIncome = h.TaxableIncome,
+                TotalTax = h.TotalTax,
+                MonthlyTax = h.MonthlyTax,
+                Status = h.Status,
+                UtilityFinancialYearId = h.UtilityFinancialYearId,
+                Schedules = h.EmployeeTDSSchedules.Select(s => new EmployeeTDSScheduleDto
+                {
+                    EmployeeTDSScheduleID = s.EmployeeTDSScheduleID,
+                    EmployeeTDSHeaderID = s.EmployeeTDSHeaderID,
+                    MonthAndYear = s.MonthAndYear,
+                    MonthlyIncome = s.MonthlyIncome,
+                    TaxDeduction = s.TaxDeduction,
+                    TDSStatus = s.TDSStatus,
+                    Revised = s.Revised
+                }).ToList()
+            }).ToList();
+        }
 
 
         //........................................x.............................................x......................................x........................................x........................x

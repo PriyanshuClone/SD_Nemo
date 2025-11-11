@@ -1,10 +1,12 @@
 ﻿using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static SD.Nemo.DAL.Repositories.Tax_DL;
 
 namespace SD.Nemo.DAL.IRepositories
 {
@@ -17,6 +19,21 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<TDSStandardDeduction> TDSStandardDeductionUpdate(TDSStandardDeduction professionalTax);
 
+
+        //........................................x.............................................x......................................x........................................x........................x
+        Task<TDSSlabsSetting> CreateTDSSlabsSetting(TDSSlabsSetting professionalTax);
+        List<TDSSlabsSetting> TDSSlabsSettingList();
+        Task<TDSSlabsSetting> TDSSlabsSettingListById(Guid TDSSlabsSettingID);
+
+        Task<TDSSlabsSetting> TDSSlabsSettingUpdate(TDSSlabsSetting professionalTax);
+        Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId);
+        Task<(Guid Id, decimal? Amount)> GetLatestStandardDeductionAsync();
+        Task<List<TDSSlab>> GetTDSSlabsAsync(Guid standardDeductionId);
+        Task AddHeaderAsync(EmployeeTDSHeader header);
+        Task AddScheduleAsync(EmployeeTDSSchedule schedule);
+        Task SaveChangesAsync();
+        Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId);
+        Task<List<EmployeeTDSHeader>> GetHeadersByFinancialYearAsync(Guid financialYearId);
 
         //........................................x.............................................x......................................x........................................x........................x
 
