@@ -5873,7 +5873,7 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("TaxDeduction")
+                    b.Property<decimal?>("TaxDeduction")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("EmployeeTDSScheduleID");
@@ -5913,6 +5913,48 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("TempBatchId");
 
                     b.ToTable("EmployeeTempBatches", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ESICalculationMonthLimit", b =>
+                {
+                    b.Property<Guid>("ESICalculationMonthLimitID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ESICalculationMonthLimitID");
+
+                    b.Property<Guid>("BranchID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FirstMonth")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecondMonth")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("ESICalculationMonthLimitID");
+
+                    b.HasIndex("BranchID");
+
+                    b.ToTable("ESICalculationMonthLimits", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.ExternalApiConfig", b =>
@@ -12773,12 +12815,23 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTDSSchedule", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.EmployeeTDSHeader", "EmployeeTDSHeader")
-                        .WithMany()
+                        .WithMany("EmployeeTDSSchedules")
                         .HasForeignKey("EmployeeTDSHeaderID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("EmployeeTDSHeader");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.ESICalculationMonthLimit", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranchs")
+                        .WithMany()
+                        .HasForeignKey("BranchID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyBranchs");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.Gratuity", b =>
@@ -13643,6 +13696,11 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeLoanDue", b =>
                 {
                     b.Navigation("EmployeeLoanRecoveries");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTDSHeader", b =>
+                {
+                    b.Navigation("EmployeeTDSSchedules");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.LeaveTypeMaster", b =>

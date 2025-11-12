@@ -199,6 +199,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<TDSSlabsSetting> TDSSlabsSettings { get; set; }
         public DbSet<EmployeeTDSHeader> EmployeeTDSHeaders { get; set; }
         public DbSet<EmployeeTDSSchedule> EmployeeTDSSchedules { get; set; }
+        public DbSet<ESICalculationMonthLimit> ESICalculationMonthLimits { get; set; }
 
 
 
@@ -535,6 +536,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<TDSSlabsSetting>().ToTable("TDSSlabsSettings", __currentSchema);
             builder.Entity<EmployeeTDSHeader>().ToTable("EmployeeTDSHeaders", __currentSchema);
             builder.Entity<EmployeeTDSSchedule>().ToTable("EmployeeTDSSchedules", __currentSchema);
+            builder.Entity<ESICalculationMonthLimit>().ToTable("ESICalculationMonthLimits", __currentSchema);
 
 
 

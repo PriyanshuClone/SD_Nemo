@@ -27,5 +27,13 @@ namespace SD.Nemo.BAL.IService
         Task<PayHeadGroupResponse> CreatePayheadGroupComman(PayHeadGroupCommanDto UserForPayHeadGroupCommanDto);
 
 
+
+       
+        Task<ProfessionalTaxResponse> CreateESICalculationMonthLimit(ESICalculationMonthLimitDto eSICalculationMonthLimitDto);
+        List<ESICalculationMonthLimitDto> ESICalculationMonthLimitList();
+        Task<ESICalculationMonthLimitDto> ESICalculationMonthLimitListById(Guid ESICalculationMonthLimitID);
+        Task<ProfessionalTaxResponse> ESICalculationMonthLimitUpdate(ESICalculationMonthLimitDto eSICalculationMonthLimitDto);
+
+
     }
 }

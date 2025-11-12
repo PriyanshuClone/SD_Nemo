@@ -627,6 +627,61 @@ namespace SD.Nemo.DAL.Repositories
             return salaries;
         }
 
+
+
+        public List<ESICalculationMonthLimit> ESICalculationMonthLimitList()
+        {
+            return _SD_NemoDbContext.ESICalculationMonthLimits.ToList();
+        }
+
+
+
+
+        public async Task UpdateESIForHighSalaryEmployeesAsync()
+        {
+            // Step 1: Fetch all employees with CTC > 21000 and PayHead "ESI_EE" active
+            var employeeCtcList = await _SD_NemoDbContext.EmployeeCtcs
+                .Include(e => e.EmployeeCtcDetails)
+                    .ThenInclude(d => d.PayHead)
+                .Where(e => e.CtcAmount > 21000 &&
+                            e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName == "ESI_EE" && d.Status == 1))
+                .ToListAsync();
+
+            // Step 2: Update ESI_EE value = 0
+            foreach (var empCtc in employeeCtcList)
+            {
+                foreach (var ctcDetail in empCtc.EmployeeCtcDetails
+                    .Where(d => d.PayHead.PayHeadName == "ESI_EE" && d.Status == 1))
+                {
+                    ctcDetail.Value = 0;
+                }
+
+                _SD_NemoDbContext.Entry(empCtc).State = EntityState.Modified;
+            }
+
+            // Step 3: Save all changes
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
          Guid? BranchID,
          Guid? DepartmetId,

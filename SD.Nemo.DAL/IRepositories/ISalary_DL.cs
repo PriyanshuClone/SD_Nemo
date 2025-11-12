@@ -40,10 +40,12 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<Salary>> SalaryPaySlipList(Guid employeeId, string month, string salaryYear);
 
-       // List<Salary> SalaryPaySlipList();
+        // List<Salary> SalaryPaySlipList();
 
 
         // Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
+        List<ESICalculationMonthLimit> ESICalculationMonthLimitList();
+        Task UpdateESIForHighSalaryEmployeesAsync();
 
 
         Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth,  string AttendanceYear);
