@@ -1262,5 +1262,29 @@ namespace SD.Nemo.DAL.Repositories
                 .AsNoTracking()
                 .ToListAsync();
         }
+
+
+        public async Task<EmployeeBasicDetail> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year)
+        {
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails
+                .Include(e => e.EmployeeCtcs)
+                    .ThenInclude(c => c.EmployeeCtcDetails)
+                        .ThenInclude(d => d.PayHead)
+                .Include(e => e.EmployeeAttendances)
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+
+            if (employee == null)
+                return null;
+
+            // Filter CTC and Attendance based on Month/Year
+            employee.EmployeeAttendances = employee.EmployeeAttendances
+                .Where(a => a.AttendanceMonth == month && a.AttendanceYear == year)
+                .ToList();
+
+            return employee;
+        }
+
+
+
     }
 }

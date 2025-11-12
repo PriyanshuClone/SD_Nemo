@@ -35,12 +35,12 @@ namespace SD.Nemo.BAL.Service
             return salaryEmployeeDetailsFieldDtos;
         }
 
-       
+
 
         public async Task<SalaryResponse> CreateSalary(SalaryDto obj_SalaryDto)
         {
             var salary = _mapper.Map<Salary>(obj_SalaryDto);
-          
+
             var salaryDetailList = _mapper.Map<List<SalaryDetail>>(obj_SalaryDto.SalaryDetailDtos);
             var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(obj_SalaryDto.SalaryLoanRecoveryDtos);
 
@@ -52,7 +52,7 @@ namespace SD.Nemo.BAL.Service
             var resultSalaryLoanRecovery = await _Salary_DL.CreateSalary(salaryLoanRecoveryList);
 
 
-             
+
 
             SalaryResponse salaryResponse = new SalaryResponse();
             if (resultsalary != null && resultSalaryDetail != null && resultSalaryLoanRecovery != null)
@@ -137,12 +137,12 @@ namespace SD.Nemo.BAL.Service
             return salaryResponse;
         }
 
-       
 
 
 
 
-        
+
+
 
         public async Task<bool> DeleteSalary(Guid salaryId)
         {
@@ -209,7 +209,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-       
+
 
 
         //public List<SalaryFieldResponseDto> SalaryPaySlipList()
@@ -319,7 +319,7 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        
+
         //--------------------------------------------------------------------------------------------------tem code ---------------------------------------------------//
         //public async Task<SalaryResponse> CreateBulkSalary(SalaryBulkDto obj_SalaryBulkDto)
         //{
@@ -522,7 +522,8 @@ namespace SD.Nemo.BAL.Service
                     var salary = _mapper.Map<Salary>(data);
                     allSalaries.Add(salary);
 
-                    var details = data.SalaryDetailDtos.Select(dto => {
+                    var details = data.SalaryDetailDtos.Select(dto =>
+                    {
                         var detail = _mapper.Map<SalaryDetail>(dto);
                         detail.SalaryID = salary.SalaryID;
                         return detail;
@@ -784,7 +785,26 @@ namespace SD.Nemo.BAL.Service
             return DateTime.ParseExact(monthName, "MMMM", CultureInfo.InvariantCulture).Month;
         }
 
-        
+
+
+        public async Task<EmployeeCtcAttendanceResponseDto> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year)
+        {
+            var employeeData = await _Salary_DL.GetEmployeeCtcAndAttendance(employeeId, month, year);
+
+            if (employeeData == null)
+                return null;
+
+            return _mapper.Map<EmployeeCtcAttendanceResponseDto>(employeeData);
+        }
+
+
+
+
+
+
+
+
+
 
     }
 }

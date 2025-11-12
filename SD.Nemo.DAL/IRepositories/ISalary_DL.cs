@@ -13,7 +13,7 @@ namespace SD.Nemo.DAL.IRepositories
     {
         Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth, string Year);
 
-        Task<Salary> CreateSalary (Salary salary);
+        Task<Salary> CreateSalary(Salary salary);
         Task<List<SalaryDetail>> CreateSalary(List<SalaryDetail> salaryDetails);
         Task<List<SalaryLoanRecovery>> CreateSalary(List<SalaryLoanRecovery> salaryLoanRecoveries);
 
@@ -24,7 +24,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<Salary>> SalaryList(Guid? branchId, string? month, string? year);
 
         Task<Salary> SalaryById(Guid guidSalaryId);
-        Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId,string month , string Year);
+        Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string month, string Year);
 
 
         Task<Salary> SalaryUpdate(Salary loan);
@@ -48,7 +48,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task UpdateESIForHighSalaryEmployeesAsync();
 
 
-        Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth,  string AttendanceYear);
+        Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string AttendanceYear);
 
 
 
@@ -69,8 +69,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<SalaryLoanRecovery> CreateBulkSalaryLoanRecovery(SalaryLoanRecovery salaryLoanRecoveries);
         Task<EmployeeLoanRecovery> CreateBulkEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecoveries);
 
-        Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId , Guid EmployeeLoanDueId);
-        Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId , Guid? EmployeeId , string Month, string Year);
+        Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId, Guid EmployeeLoanDueId);
+        Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId, Guid? EmployeeId, string Month, string Year);
 
         Task<bool> UpdateColumnLoanPayment(Guid id, decimal? newValue);
         Task<bool> UpdateModeLoanDue(Guid id, string? newValue);
@@ -94,6 +94,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeLoanPayment>> GetLoanPaymentsAsync(List<Guid?> employeeIds, int month, int year);
 
+
+        Task<EmployeeBasicDetail> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year);
 
 
 
