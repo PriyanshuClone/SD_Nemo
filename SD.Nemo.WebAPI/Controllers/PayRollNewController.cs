@@ -10,10 +10,10 @@ namespace SD.Nemo.WebAPI.Controllers
     [Route("api/[controller]")]
     [ApiController]
     public class PayRollNewController : ControllerBase
-    { 
+    {
         private readonly IPayRollNew_BL _PayRollNew_BL;
         private readonly ILogger<PayRollNewController> _logger;
-         public PayRollNewController(IPayRollNew_BL PayRollNew_BL , ILogger<PayRollNewController> logger)
+        public PayRollNewController(IPayRollNew_BL PayRollNew_BL, ILogger<PayRollNewController> logger)
         {
             _PayRollNew_BL = PayRollNew_BL;
             _logger = logger;
@@ -22,7 +22,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         ///payheadcomman.........................x......................................x.....................................x........................................x....................x
 
-      
+
         [HttpPost("CreatePayHeadCommon")]
         public async Task<IActionResult> CreatePayHeadCommon([FromBody] PayHeadCommonDto obj_PayHeadCommonDto)
         {
@@ -50,7 +50,7 @@ namespace SD.Nemo.WebAPI.Controllers
         //payheadCommanUpdate......................x...........................................x....................................x.....................................x..x
 
 
-      
+
 
         [HttpPut("PayHeadCommanUpdate")]
         public async Task<ActionResult> PayHeadCommanUpdate([FromBody] PayHeadCommonDto payHeadCommonDto)
@@ -60,7 +60,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 var PayHeadDetailId = data.PayHeadDetailId;
                 var payheadcalculation = data.payHeadCalculationDtos;
 
-                foreach (var PayheadSalb in data.payHeadSlabDtos )
+                foreach (var PayheadSalb in data.payHeadSlabDtos)
                 {
                     var PayheadSalbId = PayheadSalb.PayHeadSlabId;
                     foreach (var PayHeadSlapMappinh in PayheadSalb.PayHeadSlabMappingDtos)
@@ -86,15 +86,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("PayHeadCommanById")]
         [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
-        public async  Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
         {
             _logger.LogInformation(" PayHeadCommanById in controller request with Guid: {Guid}", guidPayHeadId);
 
-            var result =  await _PayRollNew_BL.PayHeadCommanById(guidPayHeadId);
+            var result = await _PayRollNew_BL.PayHeadCommanById(guidPayHeadId);
 
             _logger.LogInformation("PayHeadCommanById response: {Response}", JsonConvert.SerializeObject(result));
             return result;
-           
+
         }
 
 
@@ -120,6 +120,50 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
 
         }
+
+
+        //ESI....................................x....................................................x..................................................x.................................................x
+
+
+        [HttpPost("CreateESICalculationMonthLimit")]
+        public async Task<IActionResult> CreateESICalculationMonthLimit([FromBody] ESICalculationMonthLimitDto eSICalculationMonthLimitDto)
+        {
+            if (eSICalculationMonthLimitDto == null || !ModelState.IsValid)
+                return BadRequest();
+
+            var result = await _PayRollNew_BL.CreateESICalculationMonthLimit(eSICalculationMonthLimitDto);
+
+            if (!result.IsSuccessfulProfessionalTax)
+                return BadRequest(new ProfessionalTaxResponse { Errors = result.Errors });
+
+            return StatusCode(200);
+        }
+
+        [HttpGet("ESICalculationMonthLimitList")]
+        public List<ESICalculationMonthLimitDto> ESICalculationMonthLimitList()
+        {
+            return _PayRollNew_BL.ESICalculationMonthLimitList();
+        }
+
+        [HttpGet("ESICalculationMonthLimitListById")]
+        public async Task<ActionResult<ESICalculationMonthLimitDto>> ESICalculationMonthLimitListById(Guid ESICalculationMonthLimitID)
+        {
+            var data = await _PayRollNew_BL.ESICalculationMonthLimitListById(ESICalculationMonthLimitID);
+            if (data == null)
+                return NotFound("Invalid Id");
+            return data;
+        }
+
+        [HttpPut("ESICalculationMonthLimitUpdate")]
+        public async Task<ActionResult> ESICalculationMonthLimitUpdate([FromBody] ESICalculationMonthLimitDto eSICalculationMonthLimitDto)
+        {
+            if (eSICalculationMonthLimitDto.ESICalculationMonthLimitID == Guid.Empty || !ModelState.IsValid)
+                return BadRequest();
+
+            await _PayRollNew_BL.ESICalculationMonthLimitUpdate(eSICalculationMonthLimitDto);
+            return NoContent();
+        }
+
 
 
 

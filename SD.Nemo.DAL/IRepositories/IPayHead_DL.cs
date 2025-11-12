@@ -20,5 +20,12 @@ namespace SD.Nemo.DAL.IRepositories
 
 
 
+
+        Task<ESICalculationMonthLimit> CreateESICalculationMonthLimit(ESICalculationMonthLimit eSICalculationMonthLimit);
+        List<ESICalculationMonthLimit> ESICalculationMonthLimitList();
+        Task<ESICalculationMonthLimit> ESICalculationMonthLimitListById(Guid ESICalculationMonthLimitID);
+        Task<ESICalculationMonthLimit> ESICalculationMonthLimitUpdate(ESICalculationMonthLimit eSICalculationMonthLimit);
+
+
     }
 }
