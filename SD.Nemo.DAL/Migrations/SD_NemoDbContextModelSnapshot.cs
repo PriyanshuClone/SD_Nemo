@@ -5772,6 +5772,117 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeRoles", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTDSHeader", b =>
+                {
+                    b.Property<Guid>("EmployeeTDSHeaderID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeTDSHeaderID");
+
+                    b.Property<decimal>("ActualAnnualEarning")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("AnnualSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("MonthlySalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MonthlyTax")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TaxableIncome")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ToDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalTax")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("UtilityFinancialYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EmployeeTDSHeaderID");
+
+                    b.HasIndex("EmployeeID");
+
+                    b.HasIndex("UtilityFinancialYearId");
+
+                    b.ToTable("EmployeeTDSHeaders", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTDSSchedule", b =>
+                {
+                    b.Property<Guid>("EmployeeTDSScheduleID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EmployeeTDSScheduleID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeTDSHeaderID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("MonthAndYear")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("MonthlyIncome")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Revised")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TDSStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TaxDeduction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("EmployeeTDSScheduleID");
+
+                    b.HasIndex("EmployeeTDSHeaderID");
+
+                    b.ToTable("EmployeeTDSSchedules", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTempBatch", b =>
                 {
                     b.Property<Guid>("TempBatchId")
@@ -10970,6 +11081,49 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("ShiftWeeklyoffs", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TDSSlabsSetting", b =>
+                {
+                    b.Property<Guid>("TDSSlabsSettingID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TDSSlabsSettingID");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("MaxAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Rate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TDSStandardDeductionID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TDSSlabsSettingID");
+
+                    b.HasIndex("TDSStandardDeductionID");
+
+                    b.ToTable("TDSSlabsSettings", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.TDSStandardDeduction", b =>
                 {
                     b.Property<Guid>("TDSStandardDeductionID")
@@ -12801,6 +12955,36 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTDSHeader", b =>
+                {
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetails")
+                        .WithMany()
+                        .HasForeignKey("EmployeeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD_Nemo_API.Data.UtilityFinancialYear", "UtilityFinancialYear")
+                        .WithMany()
+                        .HasForeignKey("UtilityFinancialYearId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeBasicDetails");
+
+                    b.Navigation("UtilityFinancialYear");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeTDSSchedule", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeTDSHeader", "EmployeeTDSHeader")
+                        .WithMany()
+                        .HasForeignKey("EmployeeTDSHeaderID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeTDSHeader");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.Gratuity", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
@@ -13555,6 +13739,17 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("shifts");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TDSSlabsSetting", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.TDSStandardDeduction", "TDSStandardDeduction")
+                        .WithMany()
+                        .HasForeignKey("TDSStandardDeductionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TDSStandardDeduction");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.TenantTDSSubscription", b =>

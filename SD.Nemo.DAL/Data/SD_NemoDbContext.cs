@@ -196,6 +196,9 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BranchProbationSetting> BranchProbationSettings { get; set; }
         public DbSet<GroupTenantMapping> GroupTenantMappings { get; set; }
         public DbSet<TDSStandardDeduction> TDSStandardDeductions { get; set; }
+        public DbSet<TDSSlabsSetting> TDSSlabsSettings { get; set; }
+        public DbSet<EmployeeTDSHeader> EmployeeTDSHeaders { get; set; }
+        public DbSet<EmployeeTDSSchedule> EmployeeTDSSchedules { get; set; }
 
 
 
@@ -545,6 +548,9 @@ namespace SD.Nemo.DAL.Data
 
             });
             builder.Entity<TDSStandardDeduction>().ToTable("TDSStandardDeductions", __currentSchema);
+            builder.Entity<TDSSlabsSetting>().ToTable("TDSSlabsSettings", __currentSchema);
+            builder.Entity<EmployeeTDSHeader>().ToTable("EmployeeTDSHeaders", __currentSchema);
+            builder.Entity<EmployeeTDSSchedule>().ToTable("EmployeeTDSSchedules", __currentSchema);
 
 
 
