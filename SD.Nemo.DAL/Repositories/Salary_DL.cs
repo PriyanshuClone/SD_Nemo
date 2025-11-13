@@ -1285,6 +1285,56 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceUpdate dto)
+        {
+            try
+            {
+                // Update Attendance
+                if (dto.EmployeeAttendances != null && dto.EmployeeAttendances.Any())
+                {
+                    foreach (var att in dto.EmployeeAttendances)
+                    {
+                        var existingAttendance = await _SD_NemoDbContext.EmployeeAttendances
+                            .FirstOrDefaultAsync(a => a.EmployeeAttendanceId == att.EmployeeAttendanceId);
+
+                        if (existingAttendance != null)
+                        {
+                            existingAttendance.PresentDays = att.PresentDays;
+                            existingAttendance.AbsentDays = att.AbsentDays;
+                            existingAttendance.TotalDaysPayable = att.TotalDaysPayable;
+                            _SD_NemoDbContext.Entry(existingAttendance).State = EntityState.Modified;
+                        }
+                    }
+                }
+
+                // Update CTC Details
+                if (dto.EmployeeCtcDetails != null && dto.EmployeeCtcDetails.Any())
+                {
+                    foreach (var ctcDetail in dto.EmployeeCtcDetails)
+                    {
+                        var existingDetail = await _SD_NemoDbContext.EmployeeCtcDetails
+                            .FirstOrDefaultAsync(c => c.EmployeeCtcDetailId == ctcDetail.EmployeeCtcDetailId);
+
+                        if (existingDetail != null)
+                        {
+                            existingDetail.Value = ctcDetail.Value;
+                            _SD_NemoDbContext.Entry(existingDetail).State = EntityState.Modified;
+                        }
+                    }
+                }
+
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+
+
+
 
     }
 }

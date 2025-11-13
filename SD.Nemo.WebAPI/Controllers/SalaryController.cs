@@ -285,6 +285,21 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpPut("UpdateEmployeeCtcAndAttendance")]
+        public async Task<IActionResult> UpdateEmployeeCtcAndAttendance([FromBody] EmployeeCtcAttendanceResponseDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Invalid data");
+
+            var result = await _Salary_BL.UpdateEmployeeCtcAndAttendance(dto);
+
+            if (result)
+                return Ok(new { Message = "Employee CTC and Attendance updated successfully." });
+            else
+                return StatusCode(500, "An error occurred while updating data.");
+        }
+
+
 
 
     }

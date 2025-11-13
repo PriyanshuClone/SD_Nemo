@@ -67,5 +67,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<EmployeeCtcAttendanceResponseDto> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year);
 
+        Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceResponseDto dto);
+
     }
 }
