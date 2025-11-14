@@ -51,7 +51,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task AddHistoryRecordsAsync(List<Hist_EmployeeAttendance> historyData);
         void  RemoveOldAttendences(List<EmployeeAttendance> oldContacts);
         Task SaveChangesAsync();
+        Task<List<Hist_EmployeeAttendance>> GetAllHist_EmployeeAttendence();
+        Task<List<Hist_Employeemovement>> GetAllHist_EmployeeMovement();
 
-
+        Task<List<Hist_EmployeeAttendance>> GetAllEmployeeHistoryAttendance();
+        Task<List<Hist_Employeemovement>> GetAllEmployeeMovementHistory();
     }
 }

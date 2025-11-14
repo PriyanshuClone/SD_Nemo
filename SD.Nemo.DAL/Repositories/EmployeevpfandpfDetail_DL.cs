@@ -148,6 +148,29 @@ namespace SD.Nemo.DAL.Repositories
             return data;
         }
 
+
+        public async Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailbyidAsync(Guid Id)
+        {
+            var data = await _SD_NemoDbContext.Audit_Employeevpfdetails
+                .AsNoTracking()
+                .Where(x => x.Id == Id)
+                .ToListAsync();
+            return data;
+        }
+
+
+
+        public async Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.Audit_EmployeeCTCs
+                .AsNoTracking()
+                .Where(x => x.EmployeeCtcId == id)
+                .ToListAsync();
+            return data;
+        }
+
+
+
         public async Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync()
         {
             var data = await _SD_NemoDbContext.Audit_Employeepfdetails 
@@ -155,6 +178,39 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
             return data;
         }
+
+
+
+        public async Task<List<Audit_Employeepfdetail>> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.Audit_Employeepfdetails
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .ToListAsync();
+            return data;
+        }
+
+
+        public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.Audit_EmployeeEsiDetails
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .ToListAsync();
+            return data;
+        }
+
+        public async Task<List<Audit_Employeevpfdetail>> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id)
+        {
+            var data = await _SD_NemoDbContext.Audit_Employeevpfdetails
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .ToListAsync();
+            return data;
+        }
+
+
+
 
 
 

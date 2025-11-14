@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using SD.Nemo.BAL.DtoModels;
@@ -84,7 +84,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("PayHeadCommanById")]
         [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Client)]
         public async Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
@@ -125,7 +124,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //ESI....................................x....................................................x..................................................x.................................................x
 
-
+        [AllowAnonymous]
         [HttpPost("CreateESICalculationMonthLimit")]
         public async Task<IActionResult> CreateESICalculationMonthLimit([FromBody] ESICalculationMonthLimitDto eSICalculationMonthLimitDto)
         {

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -81,7 +81,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("UpdateAttendence")]
         public async Task<IActionResult> UpdateAttendence(Guid id, [FromBody] AttendenceSourceDto attendenceDto)
         {
@@ -98,13 +97,21 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
        [HttpGet("GetAuditAttendanceSource")]
         public async Task<IActionResult> GetAuditAttendanceSource()
         {
             var data = await _attendenceSource_BL.GetAudit_AttendenceSourcesAsync();
             return Ok(data);
         }
+
+
+        [HttpGet("GetAuditAttendanceSourcebySourceid")]
+        public async Task<IActionResult> GetAuditAttendanceSourcebySourceid(Guid SourceID)
+        {
+            var data = await _attendenceSource_BL.GetAudit_AttendenceSourceByIdAsync(SourceID);
+            return Ok(data);
+        }
+
 
 
         [HttpDelete("DeleteAttendence")]
@@ -163,6 +170,41 @@ namespace SD.Nemo.WebAPI.Controllers
 
             await _attendenceSource_BL.CreateMovementAsync(movementDto);
             return new JsonResult(new { Message = "Movement created successfully." });
+        }
+
+        /// <summary>
+        /// API Endpoint: Gets the latest check-in and check-out movement times for an employee on a specific date
+        /// This endpoint returns the latest check-in and check-out times recorded for the specified date and employee.
+        /// If no check-in or check-out data exists for that date, the respective field will be null.
+        /// </summary>
+        /// <param name="employeeId">Employee ID to get movements for</param>
+        /// <param name="date">Date to get movements for (format: yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss)</param>
+        /// <returns>Latest check-in and check-out times for the specified date</returns>
+        [HttpGet("GetLatestMovementByDate")]
+        public async Task<IActionResult> GetLatestMovementByDate(Guid employeeId, [FromQuery] DateTime date)
+        {
+            try
+            {
+                if (employeeId == Guid.Empty)
+                {
+                    return BadRequest("Employee ID is required.");
+                }
+
+                if (date == default(DateTime))
+                {
+                    return BadRequest("Date parameter is required.");
+                }
+
+                var result = await _attendenceSource_BL.GetLatestMovementByDateAsync(employeeId, date);
+
+                // Always return the result, even if check-in or check-out is null (as per requirement)
+                // The DTO will contain null values for LatestCheckInTime and LatestCheckOutTime if no data exists for that date
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
         //AttendnacePolicy
@@ -723,7 +765,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpPost("carry-forward")]
         public async Task<IActionResult> CarryForwardLeaves(Guid previousFinancialYearId, Guid newFinancialYearId)
         {
@@ -835,6 +876,25 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 var result = await _attendenceSource_BL.GetAllEmployeeAttendanceListAsync(month, year);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// Returns a list of all unique month/year combinations that have attendance data
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        [HttpGet("GetEmployeeAttendanceDistinctMonthYear")]
+        public async Task<IActionResult> GetEmployeeAttendanceDistinctMonthYear()
+        {
+            try
+            {
+                var result = await _attendenceSource_BL.GetEmployeeAttendanceDistinctMonthYearAsync();
                 return Ok(result);
             }
             catch (Exception ex)
@@ -1757,7 +1817,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddleaveEncashmentAsync")]
         public async Task<IActionResult> AddleaveEncashmentAsync(EmployeeLeaveEncashmentDto dto)
         {
@@ -1844,7 +1903,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("AddLeaveYearAsync")]
         public async Task<IActionResult> AddLeaveYearAsync(AddLeaveYearDto dto)
         {
@@ -1925,7 +1983,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //encashable
 
-        [AllowAnonymous]
        [HttpGet("GetActiveEncashableLeave")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesAsync()
         {
@@ -1943,7 +2000,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("GetActiveEncashableLeaveTypesWithBalance")]
         public async Task<IActionResult> GetActiveEncashableLeaveTypesWithBalance(Guid employeeId)
         {
@@ -1967,7 +2023,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpGet("GenerateEncashment")]
         public async Task<IActionResult> GenerateEncashment(Guid employeeId, Guid branchId)
         {
@@ -1992,7 +2047,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ApproveLeaveEncashment")]
         public async Task<IActionResult> ApproveEncashment(Guid encashmentId, [FromBody] ApproveEncashmentRequestDto request)
         {
@@ -2022,7 +2076,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetByManagerId")]
         public async Task<IActionResult> GetByManagerId(Guid managerId)
         {
@@ -2039,7 +2092,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetLeaveEncashmentDashboard")]
         public async Task<IActionResult> GetLeaveEncashmentDashboard()
         {
@@ -2057,7 +2109,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeemovement")]
         public async Task<IActionResult> ArchiveEmployeemovement()
         {

@@ -39,7 +39,7 @@ namespace SD.Nemo.DAL.Repositories
             return result.LocationTypes.ToList();
         }
 
-        public async Task<LocationType> LocationTypeById(Guid guidLocationTypeId)
+        public async Task<LocationType> LocationTypeById(int guidLocationTypeId)
         {
 
             var LocationTypedto = await _SD_NemoDbContext.LocationTypes.FindAsync(guidLocationTypeId);

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -184,7 +184,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //ReimburshmentLimit........................................x........................................x..............................................x...............................x
 
-        [AllowAnonymous]
         [HttpPost("CreateReimbursementLimit")]
         public async Task<IActionResult> CreateReimbursementLimit([FromBody] ReimburshmentLimitsDto reimburshmentLimitsDto)
         {
@@ -208,7 +207,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("ReimbursementLimitList")]
         public List<ReimburshmentLimitsFieldDto> ReimbursementLimitList()
         {

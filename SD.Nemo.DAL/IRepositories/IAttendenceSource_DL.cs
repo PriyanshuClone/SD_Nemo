@@ -19,6 +19,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<AttendenceSource> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(AttendenceSource attendence);
         Task<List<Audit_AttendenceSource>> GetAudit_AttendenceSourcesAsync();
+        Task<Audit_AttendenceSource?> GetAudit_AttendenceSourceByIdAsync(Guid SourceID);
         Task DeleteAttendenceAsync(Guid id);
 
         Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync();
@@ -27,6 +28,22 @@ namespace SD.Nemo.DAL.IRepositories
         //EmployeeMovement DAl interface---
         Task CreateMovementAsync(EmployeeMovement movement);
         Task<List<EmployeeMovement>> GetOldEmployeeMovementAsync(DateTime cutoffDate);
+
+        /// <summary>
+        /// Gets the latest check-in movement time for an employee on a specific date
+        /// </summary>
+        /// <param name="employeeId">Employee ID</param>
+        /// <param name="date">Date to get movements for</param>
+        /// <returns>Latest check-in movement for the specified date, or null if not found</returns>
+        Task<EmployeeMovement?> GetLatestCheckInByDateAsync(Guid employeeId, DateTime date);
+
+        /// <summary>
+        /// Gets the latest check-out movement time for an employee on a specific date
+        /// </summary>
+        /// <param name="employeeId">Employee ID</param>
+        /// <param name="date">Date to get movements for</param>
+        /// <returns>Latest check-out movement for the specified date, or null if not found</returns>
+        Task<EmployeeMovement?> GetLatestCheckOutByDateAsync(Guid employeeId, DateTime date);
         Task AddHistoryRecordsAsync(List<Hist_Employeemovement> historyData);
         void RemoveOldmovement(List<EmployeeMovement> oldContacts);
         Task SaveChangesAsync();
@@ -155,6 +172,12 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<Guid>> GetTeamMemberIdsAsync(Guid managerId);
 
         Task<List<EmployeeAttendance>> GetAttendanceByMonthYearAsync(string month, string year);
+
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync();
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);

@@ -91,6 +91,18 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PFAndESIReport>> GetEmployeePFReport();
         Task<List<PFAndESIReport>> GetESIReport();
 
+        /// <summary>
+        /// Gets distinct month and year combinations from Employee PF Report data
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetEmployeePFReportDistinctMonthYear();
+
+        /// <summary>
+        /// Gets distinct month and year combinations from ESI Report data
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetESIReportDistinctMonthYear();
+
         Task<List<SalarySummaryDTO>> GetSalarySummaries();
 
         Task<List<SalarybranchDto>> GetSalaryDetail(Guid? companyBranchId = null);

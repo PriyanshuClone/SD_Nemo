@@ -146,6 +146,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<Audit_AttendenceSource?> GetAudit_AttendenceSourceByIdAsync(Guid SourceID)
+        {
+            return await _context.Audit_AttendenceSources
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.SourceID == SourceID);
+        }
+
+
+
+
 
         // EmployeeAttendanceSource
         public async Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync()
@@ -336,6 +346,60 @@ namespace SD.Nemo.DAL.Repositories
             return await _context.EmployeeMovements
                                         .Include(em => em.EmployeeAttendanceSource.EmployeeBasicDetail)
                                         .ToListAsync();
+        }
+
+        /// <summary>
+        /// Data Layer: Gets the latest check-in movement time for an employee on a specific date
+        /// This method queries the EmployeeMovements table for the specified date and returns the latest "In" movement
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter movements</param>
+        /// <param name="date">Date to get movements for (only date part is used, time is ignored)</param>
+        /// <returns>Latest check-in movement for the specified date, or null if not found</returns>
+        public async Task<EmployeeMovement?> GetLatestCheckInByDateAsync(Guid employeeId, DateTime date)
+        {
+            // Get the specified date range in Unix timestamp (using UTC)
+            var targetDate = date.Date.ToUniversalTime();
+            var startOfDay = new DateTimeOffset(targetDate).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(targetDate.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+
+            // Query for the latest check-in movement (MovementType = "In") on the specified date
+            var latestCheckIn = await _context.EmployeeMovements
+                .Include(em => em.EmployeeAttendanceSource)
+                .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
+                    && em.MovementTimeUnix >= startOfDay
+                    && em.MovementTimeUnix <= endOfDay
+                    && (em.MovementType.ToLower() == "in" || em.MovementType.ToLower() == "check-in"))
+                .OrderByDescending(em => em.MovementTimeUnix)
+                .FirstOrDefaultAsync();
+
+            return latestCheckIn;
+        }
+
+        /// <summary>
+        /// Data Layer: Gets the latest check-out movement time for an employee on a specific date
+        /// This method queries the EmployeeMovements table for the specified date and returns the latest "Out" movement
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter movements</param>
+        /// <param name="date">Date to get movements for (only date part is used, time is ignored)</param>
+        /// <returns>Latest check-out movement for the specified date, or null if not found</returns>
+        public async Task<EmployeeMovement?> GetLatestCheckOutByDateAsync(Guid employeeId, DateTime date)
+        {
+            // Get the specified date range in Unix timestamp (using UTC)
+            var targetDate = date.Date.ToUniversalTime();
+            var startOfDay = new DateTimeOffset(targetDate).ToUnixTimeSeconds();
+            var endOfDay = new DateTimeOffset(targetDate.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+
+            // Query for the latest check-out movement (MovementType = "Out") on the specified date
+            var latestCheckOut = await _context.EmployeeMovements
+                .Include(em => em.EmployeeAttendanceSource)
+                .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
+                    && em.MovementTimeUnix >= startOfDay
+                    && em.MovementTimeUnix <= endOfDay
+                    && (em.MovementType.ToLower() == "out" || em.MovementType.ToLower() == "check-out"))
+                .OrderByDescending(em => em.MovementTimeUnix)
+                .FirstOrDefaultAsync();
+
+            return latestCheckOut;
         }
 
         //Employee movement Register
@@ -2031,6 +2095,30 @@ namespace SD.Nemo.DAL.Repositories
                    .Where(e => e.EmployeeId == employeeId && e.AttendanceMonth == month && e.AttendanceYear == year)
                    .ToListAsync();
             return attendanceData;
+        }
+
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// This method retrieves all unique month and year combinations from the EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync()
+        {
+            // Query to get distinct month and year combinations from EmployeeAttendances table
+            // Using GroupBy for better EF Core translation to SQL
+            var distinctMonthYear = await (from e in _context.EmployeeAttendances
+                                           where e.AttendanceMonth != null && e.AttendanceYear != null
+                                           group e by new { e.AttendanceMonth, e.AttendanceYear } into g
+                                           select new MonthYearDTO
+                                           {
+                                               Month = g.Key.AttendanceMonth,
+                                               SalaryYear = g.Key.AttendanceYear
+                                           })
+                                          .OrderBy(x => x.SalaryYear)
+                                          .ThenBy(x => x.Month)
+                                          .ToListAsync();
+
+            return distinctMonthYear;
         }
 
 

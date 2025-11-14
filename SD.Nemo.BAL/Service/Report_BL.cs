@@ -586,6 +586,26 @@ namespace SD.Nemo.BAL.Service
             return await _Report_DL.GetESIReport();
         }
 
+        /// <summary>
+        /// Business Logic: Gets distinct month and year combinations from Employee PF Report data
+        /// This method calls the data layer to retrieve distinct month and year values from PF report
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeePFReportDistinctMonthYear()
+        {
+            return await _Report_DL.GetEmployeePFReportDistinctMonthYear();
+        }
+
+        /// <summary>
+        /// Business Logic: Gets distinct month and year combinations from ESI Report data
+        /// This method calls the data layer to retrieve distinct month and year values from ESI report
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetESIReportDistinctMonthYear()
+        {
+            return await _Report_DL.GetESIReportDistinctMonthYear();
+        }
+
         public async Task<List<SalarySummaryDTO>> GetSalarySummaries()
         {
             return await _Report_DL.GetSalarySummaries();

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.IService;
@@ -18,7 +18,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("languageCode")]
         public async Task<IActionResult> GetTranslations(string languageCode)
         {
@@ -26,7 +25,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
-        [AllowAnonymous]
         [HttpGet("duallanguage")]
         public async Task<IActionResult> GetDual(string primary, string secondary)
         {
@@ -34,7 +32,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
-        [AllowAnonymous]
         [HttpPost("CreateTranslate")]
        public async Task<IActionResult> Create([FromBody] Translation translation)
         {
@@ -43,7 +40,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("UpdateTranslate")]
         public async Task<IActionResult> Update(Guid TranslationId, [FromBody] string text)
         {
@@ -51,7 +47,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
-        [AllowAnonymous]
         [HttpDelete("Deletetranslate")]
         public async Task<IActionResult> Delete(Guid TranslationId)
         {
@@ -60,7 +55,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GeneratePayslip")]
         public async Task<IActionResult> GeneratePayslipGet(
        [FromQuery] Guid employeeId,
@@ -94,7 +88,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("GeneratePayslip")]
         public async Task<IActionResult> GeneratePayslipPost([FromBody] PayslipRequest request)
         {

@@ -1068,6 +1068,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_EmployeeEsiIdAsync(id);   
+            return data ;
+        }
 
 
 
@@ -1132,6 +1137,63 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async  Task<List<Hist_Employeectc>> GetAllHist_ctcdata()
+        {
+            var data = await _PayRoll_DL.GetAllHist_ctcdata();
+            return data;
+        }
+
+
+
+       public async Task<List<Hist_Employeectc>> GetAllHist_EmployeeCtcData()
+        {
+             var data = await _PayRoll_DL.GetAllHist_EmployeeCtcData();
+            return data; 
+        }
+
+
+        public async Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails()
+        {
+            var data = await _PayRoll_DL.GetAllHist_ctcdetails();
+            return data;
+        }
+
+
+
+    
+
+        public async  Task<List<Hist_EmployeeCtcDetail>> GetAllHist_EmployeeCtcDetail()
+        {
+            var data = await _PayRoll_DL.GetAllHist_EmployeeCtcDetail();
+            return data;
+        }
+
+        public async Task<List<Hist_Salary>> GetAllHist_Salary()
+        {
+            var data = await _PayRoll_DL.GetAllHist_Salary();
+            return data;
+        }
+        public async Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails()
+        {
+            var data = await _PayRoll_DL.GetAllHist_Salarydetails();
+            return data;
+        }
+
+
+       public async Task<List<Hist_Salary>> GetAllHist_EmployeeSalary()
+        {
+            var data = await _PayRoll_DL.GetAllHist_EmployeeSalary();
+            return data;
+        }
+
+
+
+        public async  Task<List<Hist_Salarydetails>> GetAllEmployeeHist_Salarydetails()
+        {
+            var data = await _PayRoll_DL.GetAllEmployeeHist_Salarydetails();
+            return data;
+        }
+
         public async Task ArchiveOldCtcAsync()
         {
             try
@@ -1177,9 +1239,139 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task ArchiveOldCtcdetailsAsync()
+        {
+            try
+            {
+                string tableName = "EmployeeCtcDetails";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldCtcs = await _PayRoll_DL.GetOldEmployeeCtcdetailAsync(cutoffDate);
+                if (oldCtcs == null || !oldCtcs.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldCtcs.Select(x => new Hist_EmployeeCtcDetail
+                {
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    EmployeeCtcId = x.EmployeeCtcId,
+                    PayHeadId = x.PayHeadId,           
+                    Value = x.Value,                   
+                    Status = x.Status,                 
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldCtcdetails(oldCtcs);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} Employee CTCdetails records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old employee CTCsdetails.", ex);
+            }
+        }
+
+        public async Task ArchiveOldSalaryAsync()
+        {
+            try
+            {
+                string tableName = "Salaries";
+
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldSalaries = await _PayRoll_DL.GetOldEmployeeSalaryAsync(cutoffDate);
+
+                if (oldSalaries == null || !oldSalaries.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldSalaries.Select(x => new Hist_Salary
+                {
+                    SalaryID = x.SalaryID,
+                    EmployeeId = x.EmployeeId,
+                    UtilityFinancialYearId = x.UtilityFinancialYearId,
+                    Month = x.Month,
+                    SalaryYear = x.SalaryYear,
+                    MonthlySalaryAmount = x.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = x.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = x.MonthlySalaryNetAmount,
+                    TotalSalary = x.TotalSalary,
+                    BranchId = x.BranchId,
+                    EmployeeAttendanceId = x.EmployeeAttendanceId,
+                    EmployeeBankDetailId = x.EmployeeBankDetailId,
+                    MinimumWagesCategoryId = x.MinimumWagesCategoryId,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldSalary(oldSalaries);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} salary records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old salary records.", ex);
+            }
+        }
 
 
+        public async Task ArchiveOldSalarydetailsAsync()
+        {
+            try
+            {
+                string tableName = "SalaryDetails";
 
+                int retentionYears = await _employeeService_DL.GetRetentionYearsAsync(tableName) ?? 3;
+
+                var cutoffDate = DateTime.Now.AddYears(-retentionYears);
+
+                var oldSalaryDetails = await _PayRoll_DL.GetOldEmployeeSalarydetailAsync(cutoffDate);
+
+                if (oldSalaryDetails == null || !oldSalaryDetails.Any())
+                {
+                    Console.WriteLine("No records found to archive.");
+                    return;
+                }
+
+                var historyData = oldSalaryDetails.Select(x => new Hist_Salarydetails
+                {
+                    SalaryDetailId = Guid.NewGuid(), 
+                    Amount = x.Amount,
+                    SalaryID = x.SalaryID,
+                    PayHeadId = x.PayHeadId,
+                    EmployeeCtcDetailId = x.EmployeeCtcDetailId,
+                    ArchivedOn = DateTime.Now
+                }).ToList();
+
+                await _PayRoll_DL.AddHistoryRecordsAsync(historyData);
+
+                _PayRoll_DL.RemoveOldSalarydetails(oldSalaryDetails);
+
+                await _PayRoll_DL.SaveChangesAsync();
+
+                Console.WriteLine($"{historyData.Count} salary detail records archived successfully.");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error occurred while archiving old salary detail records.", ex);
+            }
+        }
 
 
 
@@ -1309,12 +1501,41 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_Audit_EmployeeCtcIdAsync(id);
+            return data;
+        }
+
+
+        public async  Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplatebyidAsync(id);
+            return data;
+        }
+
+
+        public async  Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplatedetailsbyidAsync(PayHeadTemplateDetailsId);
+            return data;    
+              
+        }
+
+
+
         public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails()
         {
             var data = await _PayRoll_DL.GetAudit_EmployeeCtcDetails();
             return data;
         }
 
+
+        public async  Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_Audit_EmployeeCtcDetailIdAsync(id);
+            return data;
+        }
 
         public async Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {

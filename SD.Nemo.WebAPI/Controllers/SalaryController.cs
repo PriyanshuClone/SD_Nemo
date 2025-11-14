@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -263,7 +263,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetPaymentAdviceReport")]
         public async Task<IActionResult> GetPaymentAdviceReport(string type, string month, string salaryYear)
         {
@@ -283,6 +282,21 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound("Employee data not found for the given month/year.");
 
             return Ok(result);
+        }
+
+
+        [HttpPut("UpdateEmployeeCtcAndAttendance")]
+        public async Task<IActionResult> UpdateEmployeeCtcAndAttendance([FromBody] EmployeeCtcAttendanceResponseDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Invalid data");
+
+            var result = await _Salary_BL.UpdateEmployeeCtcAndAttendance(dto);
+
+            if (result)
+                return Ok(new { Message = "Employee CTC and Attendance updated successfully." });
+            else
+                return StatusCode(500, "An error occurred while updating data.");
         }
 
 

@@ -38,5 +38,10 @@ namespace SD.Nemo.BAL.IService
         Task<tblLeaveApplyResponseDto> CreateDynamicLeaveApply(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto);
 
         Task ArchiveOldAttendancesAsync();
+
+        Task<List<Hist_Employeemovement>> GetAllHist_EmployeeMovement();
+        Task<List<Hist_EmployeeAttendance>> GetAllHist_EmployeeAttendence();
+        Task<List<Hist_EmployeeAttendance>> GetAllEmployeeHistoryAttendance();
+        Task<List<Hist_Employeemovement>> GetAllEmployeeMovementHistory();
     }
 }

@@ -55,7 +55,7 @@ namespace SD.Nemo.BAL.Service
             return locationTypeDtos;
         }
 
-        public async Task<LocationTypeDto> LocationTypeById(Guid guidLocationTypeId)
+        public async Task<LocationTypeDto> LocationTypeById(int guidLocationTypeId)
         {
             var locationTypeDto = await _LocationType_DL.LocationTypeById(guidLocationTypeId);
             LocationTypeDto locationTypeDto1 = _mapper.Map<LocationTypeDto>(locationTypeDto);

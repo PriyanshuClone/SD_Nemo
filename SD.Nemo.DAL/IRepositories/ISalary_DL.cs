@@ -97,7 +97,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeBasicDetail> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year);
 
-
+        Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceUpdate dto);
 
     }
 }

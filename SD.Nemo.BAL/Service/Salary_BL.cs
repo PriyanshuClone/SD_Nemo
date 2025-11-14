@@ -797,6 +797,17 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<EmployeeCtcAttendanceResponseDto>(employeeData);
         }
 
+        public async Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceResponseDto dto)
+        {
+            // Map DTO to Model
+            var model = _mapper.Map<EmployeeCtcAttendanceUpdate>(dto);
+
+            // Call DL method
+            var result = await _Salary_DL.UpdateEmployeeCtcAndAttendance(model);
+
+            return result;
+        }
+
 
 
 

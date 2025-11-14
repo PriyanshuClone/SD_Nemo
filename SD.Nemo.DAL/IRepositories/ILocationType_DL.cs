@@ -11,7 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
     {
         Task<LocationType> CreateLocationType(LocationType locationType);
         List<LocationType> LocationTypeList();
-        Task<LocationType> LocationTypeById(Guid guidLocationTypeId);
+        Task<LocationType> LocationTypeById(int guidLocationTypeId);
 
         Task<LocationType> LocationTypeUpdate(LocationType locationType);
 

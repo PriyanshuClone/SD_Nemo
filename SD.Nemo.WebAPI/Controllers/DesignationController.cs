@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -20,7 +20,6 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger = logger;
         }
 
-        [AllowAnonymous]
         [HttpPost("CreateDesignation")]
         public async Task<IActionResult> CreateDesignation([FromBody] DesignationDto obj_DesignationDto)
         {

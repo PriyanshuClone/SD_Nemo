@@ -372,6 +372,46 @@ namespace SD.Nemo.DAL.Repositories
             return columns;
         }
 
+        public async Task<List<string>> GetAllEmployeeEmailsAsync()
+        {
+            return await _SD_NemoDbContext.Employees
+                .AsNoTracking()
+                .Where(e => !string.IsNullOrEmpty(e.Email))
+                .Select(e => e.Email!)
+                .Distinct()
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeCodeName>> GetEmployeeNamesWithCodesAsync()
+        {
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Select(e => new
+                {
+                    e.EmployeeId,
+                    e.EmployeeCode,
+                    e.EmployeeFirstName,
+                    e.EmployeeMiddleName,
+                    e.EmployeeLastName
+                })
+                .ToListAsync();
+
+            return employees
+                .Select(e => new EmployeeCodeName
+                {
+                    EmployeeId = e.EmployeeId,
+                    EmployeeCode = e.EmployeeCode,
+                    EmployeeName = string.Join(" ", new[]
+                    {
+                        e.EmployeeFirstName,
+                        e.EmployeeMiddleName,
+                        e.EmployeeLastName
+                    }.Where(part => !string.IsNullOrWhiteSpace(part)))
+                })
+                .OrderBy(e => e.EmployeeName)
+                .ToList();
+        }
+
 
 
 
