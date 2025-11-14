@@ -830,6 +830,8 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<BranchProbationSetting, BranchProbationSettingDto>().ReverseMap();
+            CreateMap<ESICalculationMonthLimit, ESICalculationMonthLimitDto>().ReverseMap();
+
         }
     }
 }

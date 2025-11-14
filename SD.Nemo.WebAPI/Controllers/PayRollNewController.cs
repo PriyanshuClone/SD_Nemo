@@ -124,7 +124,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //ESI....................................x....................................................x..................................................x.................................................x
 
-
+        [AllowAnonymous]
         [HttpPost("CreateESICalculationMonthLimit")]
         public async Task<IActionResult> CreateESICalculationMonthLimit([FromBody] ESICalculationMonthLimitDto eSICalculationMonthLimitDto)
         {
