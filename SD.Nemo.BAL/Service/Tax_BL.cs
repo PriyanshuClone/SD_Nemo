@@ -138,6 +138,10 @@ namespace SD.Nemo.BAL.Service
 
             // ✅ Get all slabs linked to that ID
             var tdsSlabs = await _Tax_DL.GetTDSSlabsAsync(stdDeductionId);
+            // Sort slabs by MinAmount (IMPORTANT)
+            var sortedSlabs = tdsSlabs
+                .OrderBy(s => s.MinAmount ?? 0m)
+                .ToList();
 
             // ✅ Loop through each employee and calculate TDS
             foreach (var emp in employees)
@@ -148,21 +152,40 @@ namespace SD.Nemo.BAL.Service
 
                 decimal? totalTax = 0;
 
+                decimal income = taxableIncome ?? 0;
+
+
                 // --- Calculate Tax According to Slabs ---
-              
+
 
                 foreach (var slab in tdsSlabs)
                 {
                     if (taxableIncome > (slab.MinAmount ?? 0))
                     {
-                        decimal upperLimit = slab.MaxAmount ?? taxableIncome ?? 0;
-                        decimal minAmount = slab.MinAmount ?? 0;
-                        decimal income = taxableIncome ?? 0;
+                        decimal minAmount = slab.MinAmount ?? 0m;
+
+                        decimal upperLimit =
+                (slab.MaxAmount == null || slab.MaxAmount == 0m)
+                ? decimal.MaxValue
+                : slab.MaxAmount.Value;
+                        // decimal upperLimit = slab.MaxAmount ?? taxableIncome ?? 0;
+                        // decimal minAmount = slab.MinAmount ?? 0;
+
+                        if (income <= minAmount)
+                            continue;
 
                         decimal taxableAmount = Math.Min(income, upperLimit) - minAmount;
 
-                        if (taxableAmount > 0)
-                            totalTax += taxableAmount * ((slab.Rate ?? 0) / 100);
+                        //if (taxableAmount > 0)
+                        //    totalTax += taxableAmount * ((slab.Rate ?? 0) / 100);
+
+                        if (taxableAmount <= 0) continue;
+
+                        // FIX: Support both rate types
+                        decimal rawRate = slab.Rate ?? 0m;
+                        decimal rate = rawRate > 1m ? rawRate / 100m : rawRate;
+
+                        totalTax += taxableAmount * rate;
                     }
                 }
 
@@ -202,8 +225,8 @@ namespace SD.Nemo.BAL.Service
                     MonthlySalary = emp.MonthlySalary,
                     AnnualSalary = emp.AnnualSalary,
                     TaxableIncome = taxableIncome,
-                    AnnualTax = Math.Round(totalTax ?? 0, 2),
-                    MonthlyTax = Math.Round(monthlyTax ?? 0, 2),
+                    AnnualTax = Math.Round(totalTax ?? 0, 0), 
+                    MonthlyTax = Math.Round(monthlyTax ?? 0, 0),
                     TDSSchedules = schedules
 
                 });
