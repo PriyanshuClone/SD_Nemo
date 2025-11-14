@@ -19,6 +19,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         //Standard Tax Deductionr  .................................x.............................................x.................................x...........................x...............................x
+
+        [AllowAnonymous]
         [HttpPost("CreateTDSStandardDeduction")]
         public async Task<IActionResult> CreateTDSStandardDeduction([FromBody] TDSStandardDeductionDto obj_ProfessionalTaxDto)
         {
@@ -36,7 +38,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return StatusCode(200);
 
         }
-
+        [AllowAnonymous]
         [HttpGet("TDSStandardDeductionList")]
         public List<TDSStandardDeductionDto> TDSStandardDeductionList()
         {
@@ -70,7 +72,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         //TDS Slabs Setting....................................x.....................................x.....................................x...................................x..............................x 
 
-
+        [AllowAnonymous]
         [HttpPost("CreateTDSSlabsSetting")]
         public async Task<IActionResult> CreateTDSSlabsSetting([FromBody] TDSSlabsSettingDto obj_ProfessionalTaxDto)
         {
@@ -89,6 +91,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
         [HttpGet("TDSSlabsSettingList")]
         public List<TDSSlabsSettingDto> TDSSlabsSettingList()
         {
@@ -130,7 +133,7 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(response);
         }
 
-
+        [AllowAnonymous]
         [HttpPost("CalculateTDS")]
         public async Task<IActionResult> CalculateTDS([FromBody] List<EmployeeDetailTDSResponseDto> employees)
         {
