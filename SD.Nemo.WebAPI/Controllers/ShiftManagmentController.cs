@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
+using System;
+using System.Threading;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -139,9 +141,29 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("ShiftAllocationList")]
-        public List<ShiftAllocationResponseDto> ShiftAllocationList()
+        public async Task<IActionResult> ShiftAllocationList(
+            [FromQuery] Guid? branchId,
+            [FromQuery] Guid? employeeId,
+            [FromQuery] DateTime? effectiveFrom,
+            [FromQuery] DateTime? effectiveTo,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 50,
+            CancellationToken cancellationToken = default)
         {
-            return _shift_BL.ShiftAllocationList();
+            var result = await _shift_BL.ShiftAllocationListAsync(
+                branchId,
+                employeeId,
+                effectiveFrom,
+                effectiveTo,
+                pageNumber,
+                pageSize,
+                cancellationToken);
+
+            Response.Headers["X-Total-Count"] = result.TotalCount.ToString();
+            Response.Headers["X-Page-Number"] = result.PageNumber.ToString();
+            Response.Headers["X-Page-Size"] = result.PageSize.ToString();
+
+            return Ok(result.Items);
         }
 
         [HttpGet("ShiftAllocationById")]

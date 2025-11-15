@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.IRepositories
@@ -27,7 +28,14 @@ namespace SD.Nemo.DAL.IRepositories
         //Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId);
         Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId);
 
-        List<ShiftAllocation> ShiftAllocationList();
+        Task<(List<ShiftAllocation> Items, int TotalCount)> ShiftAllocationListAsync(
+            Guid? branchId,
+            Guid? employeeId,
+            DateTime? effectiveFrom,
+            DateTime? effectiveTo,
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken = default);
         Task<ShiftAllocation> ShiftAllocationById(Guid ShiftID);
 
 

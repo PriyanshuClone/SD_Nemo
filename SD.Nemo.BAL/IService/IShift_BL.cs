@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.IService
@@ -26,7 +27,14 @@ namespace SD.Nemo.BAL.IService
         Task<ShiftResponseDto> CreateShiftAllocation(ShiftAllocationDto UserForShiftDto);
         Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId);
 
-        List<ShiftAllocationResponseDto> ShiftAllocationList();
+        Task<PagedResult<ShiftAllocationResponseDto>> ShiftAllocationListAsync(
+            Guid? branchId,
+            Guid? employeeId,
+            DateTime? effectiveFrom,
+            DateTime? effectiveTo,
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken = default);
 
         Task<ShiftAllocationResponseDto> ShiftAllocationById(Guid ShiftAllocationID);
 
