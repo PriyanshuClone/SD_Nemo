@@ -13,5 +13,6 @@ namespace SD.Nemo.BAL.DtoModels
         public int EarlyOutToHalfDay { get; set; }
         public int HalfDaysToLeave { get; set; }
         public int UninformedLeaveDeduction { get; set; }
+        public int Status { get; set; }
     }
 }

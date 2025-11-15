@@ -3144,6 +3144,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("LateInToHalfDay")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<int>("UninformedLeaveDeduction")
                         .HasColumnType("int");
 
