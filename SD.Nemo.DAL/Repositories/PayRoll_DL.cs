@@ -333,9 +333,8 @@ namespace SD.Nemo.DAL.Repositories
                                   CompanyBranchName = g.companyBranch.CompanyBranchName
                               } : null
                           }).ToList() : new List<PayHeadGroupMapping>()
-                            } : null
-                        } : null,
-                            PayHeadDetails = pmt.PayHead != null && pmt.PayHead.PayHeadDetails != null ? pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
+                            } : null,
+                            PayHeadDetails = pmt.PayHead.PayHeadDetails != null ? pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
                             {
                                 PayHeadDetailId = pd.PayHeadDetailId,
                                 CalculationType = pd.CalculationType,
@@ -378,7 +377,7 @@ namespace SD.Nemo.DAL.Repositories
                                     }).ToList() : new List<PayHeadSlabMapping>()
                                 }).ToList() : new List<PayHeadSlab>()
                             }).ToList() : new List<PayHeadDetail>()
-                        },
+                        } : null,
                         PayHeadTemplateDetails = pmt.PayHeadTemplateDetails != null ? pmt.PayHeadTemplateDetails.Select(ptd => new PayHeadTemplateDetail
                         {
                             PayHeadTemplateDetailsId = ptd.PayHeadTemplateDetailsId,
