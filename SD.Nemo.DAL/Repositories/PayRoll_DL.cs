@@ -276,6 +276,8 @@ namespace SD.Nemo.DAL.Repositories
                 .AsNoTracking()
                  .Where(t => companyBranchId == null ||
                      t.PayHeadTemplateMappings.Any(m =>
+                m.PayHead != null && m.PayHead.PayHeadGroup != null && 
+                m.PayHead.PayHeadGroup.PayHeadGroupMappings != null &&
                 m.PayHead.PayHeadGroup.PayHeadGroupMappings.Any(g =>
                     g.CompanyBranchId == companyBranchId)))
 
@@ -295,7 +297,7 @@ namespace SD.Nemo.DAL.Repositories
                         PayHeadTemplateMappingId = pmt.PayHeadTemplateMappingId,
                         PayHeadCalculationBasedOnFixedOrPercent = pmt.PayHeadCalculationBasedOnFixedOrPercent,
                         PayHeadValue = pmt.PayHeadValue,
-                        PayHead = new PayHead
+                            PayHead = pmt.PayHead != null ? new PayHead
                         {
                             PayHeadId = pmt.PayHead.PayHeadId,
                             PayHeadName = pmt.PayHead.PayHeadName,
@@ -314,31 +316,32 @@ namespace SD.Nemo.DAL.Repositories
                             IsOverrideAtEmployeeLevel = pmt.PayHead.IsOverrideAtEmployeeLevel,
                             PayHeadMaxSalaryAmountEmployee = pmt.PayHead.PayHeadMaxSalaryAmountEmployee,
                             Status = pmt.PayHead.Status,
-                            PayHeadGroup = new PayHeadGroup
+                            PayHeadGroup = pmt.PayHead.PayHeadGroup != null ? new PayHeadGroup
                             {
                                 PayHeadGroupId = pmt.PayHead.PayHeadGroup.PayHeadGroupId,
                                 PayHeadGroupName = pmt.PayHead.PayHeadGroup.PayHeadGroupName,
                                 SerialNumber = pmt.PayHead.PayHeadGroup.SerialNumber,
                                 RoundedOff = pmt.PayHead.PayHeadGroup.RoundedOff,
                                 EffectiveDate = pmt.PayHead.PayHeadGroup.EffectiveDate,
-                                PayHeadGroupMappings = pmt.PayHead.PayHeadGroup.PayHeadGroupMappings
+                                PayHeadGroupMappings = pmt.PayHead.PayHeadGroup.PayHeadGroupMappings != null ? pmt.PayHead.PayHeadGroup.PayHeadGroupMappings
                           .Select(g => new PayHeadGroupMapping
                           {
                               CompanyBranchId = g.CompanyBranchId,
-                              companyBranch = new CompanyBranch
+                              companyBranch = g.companyBranch != null ? new CompanyBranch
                               {
                                   Id = g.companyBranch.Id,
                                   CompanyBranchName = g.companyBranch.CompanyBranchName
-                              }
-                          }).ToList()
-                            },
-                            PayHeadDetails = pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
+                              } : null
+                          }).ToList() : new List<PayHeadGroupMapping>()
+                            } : null
+                        } : null,
+                            PayHeadDetails = pmt.PayHead != null && pmt.PayHead.PayHeadDetails != null ? pmt.PayHead.PayHeadDetails.Select(pd => new PayHeadDetail
                             {
                                 PayHeadDetailId = pd.PayHeadDetailId,
                                 CalculationType = pd.CalculationType,
                                 PayHeadValue = pd.PayHeadValue,
 
-                                PayHeadSlabs = pd.PayHeadSlabs.Select(s => new PayHeadSlab
+                                PayHeadSlabs = pd.PayHeadSlabs != null ? pd.PayHeadSlabs.Select(s => new PayHeadSlab
                                 {
                                     PayHeadSlabId = s.PayHeadSlabId,
                                     SlabCalculationType = s.SlabCalculationType,
@@ -347,12 +350,12 @@ namespace SD.Nemo.DAL.Repositories
                                     PayHeadSlabName = s.PayHeadSlabName,
                                     PayHeadSlabDisplayName = s.PayHeadSlabDisplayName,
                                     SlabValue = s.SlabValue,
-                                    PayHeadSlabMappings = s.PayHeadSlabMappings.Select(sm => new PayHeadSlabMapping
+                                    PayHeadSlabMappings = s.PayHeadSlabMappings != null ? s.PayHeadSlabMappings.Select(sm => new PayHeadSlabMapping
                                     {
                                         PayHeadSlabMappingId = sm.PayHeadSlabMappingId,
                                         PayHeadSlabId = sm.PayHeadSlabId,
                                         PayHeadId = sm.PayHeadId,
-                                        PayHead = new PayHead
+                                        PayHead = sm.PayHead != null ? new PayHead
                                         {
                                             PayHeadId = sm.PayHead.PayHeadId,
                                             PayHeadName = sm.PayHead.PayHeadName,
@@ -371,17 +374,17 @@ namespace SD.Nemo.DAL.Repositories
                                             IsOverrideAtEmployeeLevel = sm.PayHead.IsOverrideAtEmployeeLevel,
                                             PayHeadMaxSalaryAmountEmployee = sm.PayHead.PayHeadMaxSalaryAmountEmployee,
                                             Status = sm.PayHead.Status,
-                                        }
-                                    }).ToList()
-                                }).ToList()
-                            }).ToList()
+                                        } : null
+                                    }).ToList() : new List<PayHeadSlabMapping>()
+                                }).ToList() : new List<PayHeadSlab>()
+                            }).ToList() : new List<PayHeadDetail>()
                         },
-                        PayHeadTemplateDetails = pmt.PayHeadTemplateDetails.Select(ptd => new PayHeadTemplateDetail
+                        PayHeadTemplateDetails = pmt.PayHeadTemplateDetails != null ? pmt.PayHeadTemplateDetails.Select(ptd => new PayHeadTemplateDetail
                         {
                             PayHeadTemplateDetailsId = ptd.PayHeadTemplateDetailsId,
                             PayHeadTemplateId = ptd.PayHeadTemplateId,
                             PayHeadTemplateMappingId = ptd.PayHeadTemplateMappingId,
-                            PayHead = new PayHead
+                            PayHead = ptd.PayHead != null ? new PayHead
                             {
                                 PayHeadId = ptd.PayHead.PayHeadId,
                                 PayHeadName = ptd.PayHead.PayHeadName,
@@ -400,16 +403,16 @@ namespace SD.Nemo.DAL.Repositories
                                 IsOverrideAtEmployeeLevel = ptd.PayHead.IsOverrideAtEmployeeLevel,
                                 PayHeadMaxSalaryAmountEmployee = ptd.PayHead.PayHeadMaxSalaryAmountEmployee,
                                 Status = ptd.PayHead.Status,
-                                PayHeadGroup = new PayHeadGroup
+                                PayHeadGroup = ptd.PayHead.PayHeadGroup != null ? new PayHeadGroup
                                 {
                                     PayHeadGroupId = ptd.PayHead.PayHeadGroup.PayHeadGroupId,
                                     PayHeadGroupName = ptd.PayHead.PayHeadGroup.PayHeadGroupName,
                                     SerialNumber = ptd.PayHead.PayHeadGroup.SerialNumber,
                                     RoundedOff = ptd.PayHead.PayHeadGroup.RoundedOff,
                                     EffectiveDate = ptd.PayHead.PayHeadGroup.EffectiveDate,
-                                }
-                            }
-                        }).ToList()
+                                } : null
+                            } : null
+                        }).ToList() : new List<PayHeadTemplateDetail>()
                     }).ToList()
                 })
                 .ToListAsync();
@@ -419,6 +422,7 @@ namespace SD.Nemo.DAL.Repositories
 
             var groupedResult = result
              .SelectMany(t => t.PayHeadTemplateMappings)
+             .Where(pmt => pmt.PayHead != null && pmt.PayHead.PayHeadGroup != null)
              .GroupBy(pmt => new { pmt.PayHead.PayHeadGroup.PayHeadGroupName, pmt.PayHead.SerialNumber, pmt.PayHead.PayHeadName })
 
                     .Select(g => new

@@ -282,6 +282,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<PayHeadTemplate, PayHeadTemplateCommanResponseDto>()
            .ForMember(dest => dest.PayHeadTemplateCommanResponseByGroupDtos,
                       opt => opt.MapFrom(src => src.PayHeadTemplateMappings
+                          .Where(mapping => mapping.PayHead != null && mapping.PayHead.PayHeadGroup != null)
                           // .GroupBy(mapping => mapping.PayHead.PayHeadGroup.PayHeadGroupName)
                           .GroupBy(mapping => new
                           {

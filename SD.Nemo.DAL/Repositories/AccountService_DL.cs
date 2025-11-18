@@ -6,6 +6,7 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Text.Json;
@@ -1685,21 +1686,56 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             // Add prefix to avoid conflicts
             //schemaName = $"tenant_{schemaName}";
 
-            // First, create the schema
+            // Check if schema already exists - this is much faster than creating it
+            // Performance optimization: Skip expensive schema creation if schema already exists
+            bool schemaExists = false;
+            var connection = _SD_NemoDbContext.Database.GetDbConnection();
+            var wasOpen = connection.State == System.Data.ConnectionState.Open;
+            if (!wasOpen)
+            {
+                await connection.OpenAsync();
+            }
+
             try
             {
-                await CreateAndMigrateSchema(schemaName);
-                await CopyEfMigrationHistoryAsync(schemaName);
-                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
-                await seeder.SeedTenantSchemaAsync(schemaName);
-            }
-            catch (Exception ex)
-            {
-                return IdentityResult.Failed(new IdentityError
+                using (var command = connection.CreateCommand())
                 {
-                    Code = "SchemaCreationFailed",
-                    Description = $"Failed to create schema: {ex.Message}"
-                });
+                    command.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
+                    var param = command.CreateParameter();
+                    param.ParameterName = "@p0";
+                    param.Value = schemaName;
+                    command.Parameters.Add(param);
+
+                    var count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                    schemaExists = count > 0;
+                }
+            }
+            finally
+            {
+                if (!wasOpen)
+                {
+                    await connection.CloseAsync();
+                }
+            }
+
+            // Only create the schema if it doesn't exist - this is the performance optimization
+            if (!schemaExists)
+            {
+                try
+                {
+                    await CreateAndMigrateSchema(schemaName);
+                    await CopyEfMigrationHistoryAsync(schemaName);
+                    var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                    await seeder.SeedTenantSchemaAsync(schemaName);
+                }
+                catch (Exception ex)
+                {
+                    return IdentityResult.Failed(new IdentityError
+                    {
+                        Code = "SchemaCreationFailed",
+                        Description = $"Failed to create schema: {ex.Message}"
+                    });
+                }
             }
 
             // Then, register the user in a separate transaction
@@ -1714,7 +1750,42 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     return result;
                 }
 
-                // Inject validated schema name
+                // Step 1: Insert into dbo.Employees table
+                string dboSchemaName = "dbo";
+                var dboTableName = $"[{dboSchemaName}].[Employees]";
+
+                var dboSql = $@"
+            INSERT INTO {dboTableName} 
+                (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+                 PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
+            VALUES 
+                (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(dboSql,
+                    tblEmployee.Id,
+                    tblEmployee.FirstName,
+                    tblEmployee.LastName,
+                    tblEmployee.UserName,
+                    tblEmployee.NormalizedUserName,
+                    tblEmployee.Email,
+                    tblEmployee.NormalizedEmail,
+                    tblEmployee.EmailConfirmed,
+                    tblEmployee.PasswordHash,
+                    tblEmployee.SecurityStamp,
+                    tblEmployee.ConcurrencyStamp,
+                    tblEmployee.PhoneNumber,
+                    tblEmployee.PhoneNumberConfirmed,
+                    tblEmployee.TwoFactorEnabled,
+                    tblEmployee.LockoutEnd,
+                    tblEmployee.LockoutEnabled,
+                    tblEmployee.AccessFailedCount,
+                    tblEmployee.TenantSchema,
+                    tblEmployee.GroupTenant
+                );
+
+                // Step 2: Insert into tenant schema's Employees table
                 var tableName = $"[{schemaName}].[Employees]";
 
                 var sql = $@"
