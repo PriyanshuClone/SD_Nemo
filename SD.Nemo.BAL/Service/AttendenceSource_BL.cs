@@ -837,7 +837,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
-                TotalAccumulated = x.TotalEcumulated,
+                TotalEcumulated = x.TotalEcumulated ?? 0,
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
@@ -857,7 +857,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
-                TotalAccumulated = x.TotalEcumulated,
+                TotalEcumulated = x.TotalEcumulated,
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
@@ -877,7 +877,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
-                TotalAccumulated = x.TotalEcumulated,
+                TotalEcumulated = x.TotalEcumulated,
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
@@ -894,7 +894,7 @@ namespace SD.Nemo.BAL.Service
             existingLeave.LeaveYearId = dto.LeaveYearId;
             existingLeave.LeaveTypeMasterId = dto.LeaveTypeMasterId;
             existingLeave.TotalEntitlement = dto.TotalEntitlement;
-            existingLeave.TotalEcumulated = dto.TotalAccumulated;
+            existingLeave.TotalEcumulated = dto.TotalEcumulated;
             existingLeave.Availed = dto.Availed;
             existingLeave.TotalAvailable = dto.TotalAvailable;
             existingLeave.TotalApplied = dto.TotalApplied;
