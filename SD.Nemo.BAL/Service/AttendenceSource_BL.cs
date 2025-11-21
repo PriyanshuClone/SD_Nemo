@@ -804,7 +804,12 @@ namespace SD.Nemo.BAL.Service
                         StartDate = leave.Startdate,
                         EndDate = leave.Enddate,
                         TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
-                        RequestStatus = leave.RequestStatus
+                        RequestStatus = leave.RequestStatus,
+                        LeaveTypeName = leave.LeaveTypeMaster.LeaveTypeName,
+                        EmployeeCode = leave.EmployeeBasicDetails?.EmployeeCode,
+                        EmployeeName = leave.EmployeeBasicDetails != null
+                            ? $"{leave.EmployeeBasicDetails.EmployeeFirstName} {leave.EmployeeBasicDetails.EmployeeMiddleName ?? ""} {leave.EmployeeBasicDetails.EmployeeLastName ?? ""}".Trim()
+                            : null
                     });
                 }
             }

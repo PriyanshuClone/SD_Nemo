@@ -628,7 +628,12 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<Leavemasterdto, LeaveTypeMaster>()
            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
 
-            CreateMap<LeaveApply, LeaveapplyResponseDto>();
+            CreateMap<LeaveApply, LeaveapplyResponseDto>()
+                .ForMember(dest => dest.LeaveTypeName, opt => opt.MapFrom(src => src.LeaveTypeMaster != null ? src.LeaveTypeMaster.LeaveTypeName : null))
+                .ForMember(dest => dest.EmployeeCode, opt => opt.MapFrom(src => src.EmployeeBasicDetails != null ? src.EmployeeBasicDetails.EmployeeCode : null))
+                .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.EmployeeBasicDetails != null 
+                    ? $"{src.EmployeeBasicDetails.EmployeeFirstName} {src.EmployeeBasicDetails.EmployeeMiddleName ?? ""} {src.EmployeeBasicDetails.EmployeeLastName ?? ""}".Trim()
+                    : null));
             CreateMap<LeaveapplyResponseDto, LeaveApply>();
 
 
