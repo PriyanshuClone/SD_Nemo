@@ -45,6 +45,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee196"),13,"BankMaster","Bank","/master/bankMasterList", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
            CreateMenu( Guid.Parse("df66588c-8e38-5124-ba99-16d7ca9ee196"),111,"ProbationSetting","Probation Setting","/master/branch-probation-setting", "Testing", 1,Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
 
+           CreateMenu(Guid.Parse("929e181f-7cb1-833c-9c0e-4910570765da"),115, "ESIRule", "ESI Rule", "/master/esiCalculationMonthLimit", "Testing", 1, Guid.Parse("df66588c-8e38-4124-ba99-16d7ca9ee184")),
+           
            //Setting
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),14, "Settings","Settings","/company", "Testing", 1,null),
            CreateMenu( Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247043"),15,"Companygroup","Company Group","/company/companyGroup", "Testing", 1,Guid.Parse("fc8fbf4e-c455-4c9d-a8bd-1707eb247042")),
@@ -73,7 +75,6 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("904bb248-7963-449e-9eb6-d8dfbec79e8e"),29, "Biometric", "Biometric", "/employee/employeeBiometric", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),31, "Shift-master", "Shift master", "/attendance/shift-master", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),32, "Shift-allocation", "Shift allocation", "/attendance/shift-allocation", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           //CreateMenu(Guid.Parse("929e181f-7cb1-433c-9c0e-4910570765da"),30, "LeaveMaster", "Leave Type Master", "/attendance/leave-master-list", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("7c410b14-e4ce-4807-94e5-f061240b0f7c"),33, "LeaveMasterSetting", "Leave Master Setting", "/attendance/leavemaster-list", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
 
            CreateMenu(Guid.Parse("1e8f6ff9-1a08-4f59-8033-8e40eab0d6a4"),34, "Leave Detail", "Leave Balances", "/attendance/employee-leave-details", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),

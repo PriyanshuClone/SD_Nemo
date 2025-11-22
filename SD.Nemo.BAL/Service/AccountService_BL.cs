@@ -889,25 +889,26 @@ namespace SD.Nemo.BAL.Service
 
             var result = await _accountService_DL.GroupTenantRegister(employee, userForRegistration.Password, schemaName);
 
-            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
-
-            if (Role != null)
+            // Only proceed with role assignment if user registration succeeded
+            if (result.Succeeded)
             {
+                // Fetch role and create employee role assignment
+                var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
-                var employeeRoleDto = new EmployeeRoleDto
+                if (Role != null)
                 {
-                    Email = employee.Email,
-                    RoleID = Role.RoleID,
+                    var employeeRoleDto = new EmployeeRoleDto
+                    {
+                        Email = employee.Email,
+                        RoleID = Role.RoleID,
+                    };
 
-                };
-
-                var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+                    var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
+                    await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+                }
             }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
-
-
         }
 
         public async Task<(bool IsUpdated, string Message)> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)

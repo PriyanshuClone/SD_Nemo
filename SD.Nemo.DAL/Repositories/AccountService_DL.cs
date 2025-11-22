@@ -171,11 +171,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Role> RoleByAdmin( string value , string schema)
         {
-
-
             var sql = $"SELECT * FROM [{schema}].[Role] WHERE RoleName = @p0";
             var result = await _SD_NemoDbContext.Roles
                             .FromSqlRaw(sql, value)
+                            .AsNoTracking()
                             .FirstOrDefaultAsync();
 
             return result;
@@ -201,19 +200,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema)
         {
-            // 1. Check if schema exists (using ExecuteScalarAsync extension method recommended earlier)
-            var schemaCheckSql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
-            var schemaExists = await _SD_NemoDbContext.Database.ExecuteScalarAsync<int>(schemaCheckSql, schema);
-            if (schemaExists == 0)
-                throw new Exception($"Schema '{schema}' does not exist.");
-
-            // 2. Fill system-generated fields
+            // Fill system-generated fields
             employeeRole.CreatedDate = DateTime.UtcNow;
             employeeRole.ModifiedDate = DateTime.UtcNow;
             employeeRole.CreatedBy = "System"; // or pass user ID/email from session
             employeeRole.ModifiedBy = "System";
 
-            // 3. Insert using raw SQL
+            // Insert using raw SQL (schema existence already validated in calling method)
             var sql = $@"
         INSERT INTO [{schema}].[EmployeeRoles]
         ( Email, RoleId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
@@ -649,18 +642,18 @@ VALUES
             using var dbTransaction = await connection.BeginTransactionAsync();
             try
             {
-                // Check if schema already exists
+                // Check if schema already exists - use EXISTS for better performance
                 using (var command = connection.CreateCommand())
                 {
                     command.Transaction = dbTransaction;
-                    command.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
+                    command.CommandText = "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0) THEN 1 ELSE 0 END";
                     var param = command.CreateParameter();
                     param.ParameterName = "@p0";
                     param.Value = schemaName;
                     command.Parameters.Add(param);
 
                     var schemaExists = Convert.ToInt32(await command.ExecuteScalarAsync());
-                    if (schemaExists > 0)
+                    if (schemaExists == 1)
                     {
                         _logger.LogWarning("Schema {SchemaName} already exists. Dropping and recreating.", schemaName);
                         await CleanupSchema(schemaName, connection, dbTransaction);
@@ -1700,14 +1693,15 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             {
                 using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
+                    // Use EXISTS for better performance - stops at first match
+                    command.CommandText = "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0) THEN 1 ELSE 0 END";
                     var param = command.CreateParameter();
                     param.ParameterName = "@p0";
                     param.Value = schemaName;
                     command.Parameters.Add(param);
 
-                    var count = Convert.ToInt32(await command.ExecuteScalarAsync());
-                    schemaExists = count > 0;
+                    var exists = Convert.ToInt32(await command.ExecuteScalarAsync());
+                    schemaExists = exists == 1;
                 }
             }
             finally
