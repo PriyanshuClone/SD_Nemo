@@ -318,7 +318,48 @@ namespace SD.Nemo.BAL.Mapper
                                               PayHead = detail.PayHead,
                                               CustomFormulaId = detail.CustomFormulaId,
                                               Status = detail.Status
+                                          }).ToList(),
+                                      PayHeadDetailFieldDtos = mapping.PayHead != null && mapping.PayHead.PayHeadDetails != null 
+                                          ? mapping.PayHead.PayHeadDetails.Select(pd => new PayHeadDetailFieldDto
+                                          {
+                                              PayHeadDetailId = pd.PayHeadDetailId,
+                                              CalculationType = pd.CalculationType,
+                                              PayHeadValue = pd.PayHeadValue,
+                                              PayHeadId = pd.PayHeadId,
+                                              PayHeadSlabFieldDtos = pd.PayHeadSlabs != null 
+                                                  ? pd.PayHeadSlabs.Select(s => new PayHeadSlabFieldDto
+                                                  {
+                                                      PayHeadSlabId = s.PayHeadSlabId,
+                                                      PayHeadDetailId = s.PayHeadDetailId,
+                                                      SlabCalculationType = s.SlabCalculationType,
+                                                      StartRange = s.StartRange,
+                                                      EndRange = s.EndRange,
+                                                      PayHeadSlabName = s.PayHeadSlabName,
+                                                      PayHeadSlabDisplayName = s.PayHeadSlabDisplayName,
+                                                      SlabValue = s.SlabValue,
+                                                      PayHeadSlabMappingFieldDtos = s.PayHeadSlabMappings != null
+                                                          ? s.PayHeadSlabMappings.Select(m => new PayHeadSlabMappingFieldDto
+                                                          {
+                                                              PayHeadSlabMappingId = m.PayHeadSlabMappingId,
+                                                              PayHeadSlabId = m.PayHeadSlabId,
+                                                              PayHeadId = m.PayHeadId,
+                                                              PayHead = m.PayHead
+                                                          }).ToList()
+                                                          : new List<PayHeadSlabMappingFieldDto>()
+                                                  }).ToList()
+                                                  : new List<PayHeadSlabFieldDto>(),
+                                              PayHeadCalculationFieldDtos = pd.PayHeadCalculations != null
+                                                  ? pd.PayHeadCalculations.Select(c => new PayHeadCalculationFieldDto
+                                                  {
+                                                      PayHeadCalculationId = c.PayHeadCalculationId,
+                                                      PayHeadDetailId = c.PayHeadDetailId,
+                                                      PayHeadId = c.PayHeadId,
+                                                      PayHead = c.PayHead,
+                                                      Status = c.Status
+                                                  }).ToList()
+                                                  : new List<PayHeadCalculationFieldDto>()
                                           }).ToList()
+                                          : new List<PayHeadDetailFieldDto>()
                                   }).ToList()
                           }).ToList()));
 

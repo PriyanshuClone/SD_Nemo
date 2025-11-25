@@ -282,7 +282,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadTemplateList")]
-        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
+        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid? PayheadtemplateId = null)
         {
             return _PayRoll_BL.PayHeadTemplateList(PayheadtemplateId);
         }
@@ -325,26 +325,21 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
-            foreach (var data in payHeadTemplateCommon.payHeadTemplateMapping)
+            if (payHeadTemplateCommon == null || !ModelState.IsValid)
             {
-                var PayHeadTemplateMappingId = data.PayHeadTemplateMappingId;
-                var payheadtemplatedetail = data.payHeadTemplateDetailsDto;
-
-
-                foreach (var PayheadDetailId in payheadtemplatedetail)
-                {
-                    var Id = PayheadDetailId.PayHeadTemplateDetailsId;
-
-
-                    if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && Id == null && PayHeadTemplateMappingId == null || !ModelState.IsValid)
-                    {
-                        return BadRequest();
-                    }
-                }
+                return BadRequest();
             }
+
+            // Optimized validation - check all at once instead of nested loops
+            if (payHeadTemplateCommon.payHeadTemplateDto?.PayHeadTemplateId == null ||
+                payHeadTemplateCommon.payHeadTemplateMapping == null ||
+                !payHeadTemplateCommon.payHeadTemplateMapping.Any())
+            {
+                return BadRequest("Invalid PayHeadTemplate data");
+            }
+
             await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateCommon);
             return NoContent();
-
         }
 
         [HttpGet("PayHeadTemplateMappingList")]
