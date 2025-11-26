@@ -374,7 +374,8 @@ namespace SD.Nemo.BAL.Service
                     MenuPath = roleData.MenuPath,
                     MenuParentId = roleData.MenuParentId,
                     RoleName = roleData.RoleName,
-                    RoleDisplayName = roleData.RoleDisplayName
+                    RoleDisplayName = roleData.RoleDisplayName,
+                    Status = roleData.Status
                 }).ToList()
                 : new List<EmployeeRoleLoginDto>();
 

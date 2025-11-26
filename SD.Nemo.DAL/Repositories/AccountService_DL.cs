@@ -385,6 +385,7 @@ namespace SD.Nemo.DAL.Repositories
                             MenuParentId = data.Menu.MenuParentId,
                             RoleName = data.RoleName,
                             RoleDisplayName = data.RoleDisplayName,
+                            Status = data.Menu.Status,
                         })
                         .ToList();
 

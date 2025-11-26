@@ -12,6 +12,8 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid MenuID { get; set; }
 
+        public int? SrNo { get; set; }
+
         public string MenuName { get; set; }
         public string MenuDisplayName { get; set; }
         public string MenuPath { get; set; }
