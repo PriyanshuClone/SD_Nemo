@@ -297,14 +297,11 @@ namespace SD.Nemo.BAL.Service
         {
 
             var esiMonthLimit = _Salary_DL.ESICalculationMonthLimitList().FirstOrDefault();
-
-            if (esiMonthLimit != null)
+            if (esiMonthLimit.Status == 1)
             {
-                string currentMonth = DateTime.Now.ToString("MMMM", System.Globalization.CultureInfo.InvariantCulture);
-
                 // Step 2: Check if current month matches either limit month
-                if (esiMonthLimit.FirstMonth.Equals(currentMonth, StringComparison.OrdinalIgnoreCase) ||
-                    esiMonthLimit.SecondMonth.Equals(currentMonth, StringComparison.OrdinalIgnoreCase))
+                if (esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
+                    esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase))
                 {
                     // Step 3: Call DL method to update high salary ESI_EE values
                     await _Salary_DL.UpdateESIForHighSalaryEmployeesAsync();

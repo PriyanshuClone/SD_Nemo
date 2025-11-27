@@ -89,6 +89,20 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public async Task<Location> UpdateLocation(Location location)
+        {
+            try
+            {
+                _SD_NemoDbContext.Entry(location).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return location;
+            }
+            catch (Exception exp)
+            {
+                throw exp;
+            }
+        }
+
 
 
 

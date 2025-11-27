@@ -6,6 +6,7 @@ using SD.Nemo.DAL.Migrations;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System.Globalization;
+using System.Linq;
 using static SD.Nemo.BAL.DtoModels.HolidayMasterDto;
 
 namespace SD.Nemo.BAL.Mapper
@@ -188,6 +189,25 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<EmployeeCtc, EmployeeCtcFieldResponse>().ForMember(H => H.EmployeeCtcDetailFeildResponseDtos, M => M.MapFrom(S => S.EmployeeCtcDetails));
             CreateMap<EmployeeCtcDetail, EmployeeCtcDetailFeildResponseDto>();
+
+            // Mapping for EmployeeCtcAttendanceResponseDto
+            CreateMap<EmployeeCtc, CtcCommon>()
+                .ForMember(dest => dest.employeeCtcDetailRequestDtos, opt => opt.MapFrom(src => src.EmployeeCtcDetails));
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+
+            CreateMap<EmployeeBasicDetail, EmployeeCtcAttendanceResponseDto>()
+                .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => 
+                    $"{src.EmployeeFirstName} {src.EmployeeMiddleName ?? ""} {src.EmployeeLastName ?? ""}".Trim()))
+                .ForMember(dest => dest.AttendanceMonth, opt => opt.MapFrom(src => 
+                    src.EmployeeAttendances != null && src.EmployeeAttendances.Any() 
+                        ? src.EmployeeAttendances.First().AttendanceMonth 
+                        : null))
+                .ForMember(dest => dest.AttendanceYear, opt => opt.MapFrom(src => 
+                    src.EmployeeAttendances != null && src.EmployeeAttendances.Any() 
+                        ? src.EmployeeAttendances.First().AttendanceYear 
+                        : null))
+                .ForMember(dest => dest.EmployeeAttendances, opt => opt.MapFrom(src => src.EmployeeAttendances))
+                .ForMember(dest => dest.EmployeeCtcs, opt => opt.MapFrom(src => src.EmployeeCtcs));
 
             // PerquisitesHead Module Mapping......................x.............................x...........................x.......................................x
 

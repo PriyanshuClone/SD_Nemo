@@ -94,6 +94,27 @@ namespace SD.Nemo.BAL.Service
             return locationDtos;
         }
 
+        public async Task<LocationResponse> UpdateLocation(LocationDto obj_LocationDto)
+        {
+            LocationResponse locationResponse = new LocationResponse();
+            try
+            {
+                var location = _mapper.Map<Location>(obj_LocationDto);
+                var result = await _Location_DL.UpdateLocation(location);
+
+                if (result != null)
+                {
+                    locationResponse.IsSuccessfulLocation = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                locationResponse.IsSuccessfulLocation = false;
+                locationResponse.Errors = new string[] { ex.Message.ToString() };
+            }
+            return locationResponse;
+        }
+
 
 
 

@@ -22,6 +22,8 @@ namespace SD.Nemo.BAL.IService
 
         List<LocationDto> GetAllCityOfCountry(Guid ParrentLocationId);
 
+        Task<LocationResponse> UpdateLocation(LocationDto obj_LocationDto);
+
 
 
     }

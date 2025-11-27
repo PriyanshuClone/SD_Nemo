@@ -542,13 +542,13 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> ApproveRegularizationRequest(Guid requestId, [FromBody] ApproveRequestDto approveDto)
         {
             if (requestId == Guid.Empty)
-                return BadRequest("Invalid request Id.");
+                return BadRequest(new { message = "Invalid request Id." });
 
             var result = await _attendenceSource_BL.ApproveRegularizationRequestAsync(requestId, approveDto.ApprovedBy);
             if (!result)
-                return NotFound("Request not found or already approved.");
+                return NotFound(new { message = "Request not found or already approved." });
 
-            return Ok("Request approved successfully.");
+            return Ok(new { message = "Request approved successfully.", success = true });
         }
 
         //LeaveMaster
@@ -911,9 +911,9 @@ namespace SD.Nemo.WebAPI.Controllers
             var result = await _attendenceSource_BL.UpdateEmployeeLeaveCountsAsync(employeeId, leaveTypeId, startDate, endDate);
 
             if (result)
-                return Ok("Leave count updated successfully.");
+                return Ok(new { message = "Leave count updated successfully.", success = true });
             else
-                return NotFound("Leave details not found for this employee.");
+                return NotFound(new { message = "Leave details not found for this employee." });
         }
 
         //-----------------------------------------end attendence-----------------
@@ -1562,7 +1562,7 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<IActionResult> UpdateOnboardingStatus(string email)
         {
             await _attendenceSource_BL.UpdateOnboardingFromBatchAsync(email);
-            return Ok("Onboarding status updated successfully.");
+            return Ok(new { message = "Onboarding status updated successfully.", success = true });
         }
 
 
@@ -2115,11 +2115,11 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 await _attendenceSource_BL.ArchiveOldMovementAsync();
-                return Ok("Archival completed successfully.");
+                return Ok(new { message = "Archival completed successfully.", success = true });
             }
             catch (Exception ex)
             {
-                return BadRequest($"Error: {ex.Message}");
+                return BadRequest(new { message = $"Error: {ex.Message}" });
             }
         }
 

@@ -61,9 +61,9 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList()
+        public async Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListAsync()
         {
-            List<EmployeePersonalDetail> EmployeePersonalfromdb = _EmployeeService_DL.EmployeeBasicDetailAndPersonalList();
+            List<EmployeePersonalDetail> EmployeePersonalfromdb = await _EmployeeService_DL.EmployeeBasicDetailAndPersonalListAsync();
             List<EmployeePersonalDetailFieldDto> employeePersonalDetailFieldDtos = _mapper.Map<List<EmployeePersonalDetailFieldDto>>(EmployeePersonalfromdb);
             return employeePersonalDetailFieldDtos;
         }
