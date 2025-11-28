@@ -219,13 +219,13 @@ namespace SD.Nemo.BAL.Service
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto { Errors = "Invalid Username or Password" };
+                return new LoginResponseDto { Errors = "Invalid email" };
             }
 
             var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
             if (!isValid)
             {
-                return new LoginResponseDto { Errors = "Invalid Username or Password" };
+                return new LoginResponseDto { Errors = "Wrong password" };
             }
 
             // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
@@ -1097,7 +1097,7 @@ namespace SD.Nemo.BAL.Service
             var employee = await _accountService_DL.GetEmployeeByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto { Errors = "Invalid Email or Password." };
+                return new LoginResponseDto { Errors = "Invalid email" };
             }
 
             // Step 2: Check GroupTenant match
@@ -1107,6 +1107,11 @@ namespace SD.Nemo.BAL.Service
             }
 
             // Step 3: Validate password
+            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+            if (!isValid)
+            {
+                return new LoginResponseDto { Errors = "Wrong password" };
+            }
             
             // Step 4: Generate token
             var token = GenerateToken(employee);
