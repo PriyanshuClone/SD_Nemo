@@ -53,7 +53,7 @@ namespace SD.Nemo.WebAPI.Controllers
             var emails = await _employeeService_BL.GetAllEmployeeEmailsAsync();
             return Ok(emails);
         }
-
+        [AllowAnonymous]
         [HttpGet("GetAllRegisteredEmails")]
         public async Task<IActionResult> GetAllRegisteredEmails()
         {

@@ -106,7 +106,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
-
+        [AllowAnonymous]
         [HttpPost("ChangePassword")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
         {
