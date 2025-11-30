@@ -24,14 +24,18 @@ jobs:
         run: nuget restore SD_Nemo.sln
 
       - name: 🔨 Build Solution
-        run: msbuild SD_Nemo.sln /p:Configuration=Release
+        run: msbuild SD_Nemo.sln /p:Configuration=Staging
+        env:
+          ASPNETCORE_ENVIRONMENT: Staging
 
       - name: 📦 Publish SD.Nemo.WebAPI
-        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Release /p:DeployOnBuild=true
+        run: msbuild SD.Nemo.WebAPI/SD.Nemo.WebAPI.csproj /p:Configuration=Staging /p:DeployOnBuild=true
+        env:
+          ASPNETCORE_ENVIRONMENT: Staging
 
       - name: 📁 Set publish path output
         id: set-publish-path
-        run: echo "::set-output name=publish-path::SD.Nemo.WebAPI/bin/Release/net6.0/publish"
+        run: echo "::set-output name=publish-path::SD.Nemo.WebAPI/bin/Staging/net6.0/publish"
 
       - name: 📤 Upload Publish Artifact
         uses: actions/upload-artifact@v4
