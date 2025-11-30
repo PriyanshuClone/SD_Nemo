@@ -897,8 +897,99 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     }
                 }
 
+                // Create views from dbo schema
+                _logger.LogInformation("Creating views in schema {SchemaName}", schemaName);
 
+                // Get all views from dbo schema
+                List<string> views;
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = @"
+                        SELECT TABLE_NAME 
+                        FROM INFORMATION_SCHEMA.VIEWS 
+                        WHERE TABLE_SCHEMA = 'dbo'
+                        ORDER BY TABLE_NAME";
+                    using var reader = await command.ExecuteReaderAsync();
+                    views = new List<string>();
+                    while (await reader.ReadAsync())
+                    {
+                        views.Add(reader.GetString(0));
+                    }
+                }
 
+                // Create each view in the new schema
+                foreach (var viewName in views)
+                {
+                    try
+                    {
+                        _logger.LogInformation("Creating view {ViewName} in schema {SchemaName}", viewName, schemaName);
+
+                        // Get view definition from dbo schema
+                        string viewDefinition;
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $@"
+                                SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.{viewName}'))";
+                            
+                            var result = await command.ExecuteScalarAsync();
+                            viewDefinition = result?.ToString();
+                        }
+
+                        if (string.IsNullOrEmpty(viewDefinition))
+                        {
+                            _logger.LogWarning("Could not get definition for view {ViewName}", viewName);
+                            continue;
+                        }
+
+                        // Replace schema references in the view definition
+                        // First, replace CREATE VIEW statement to ensure it targets the new schema
+                        // Handle: CREATE VIEW dbo.ViewName, CREATE VIEW [dbo].ViewName, CREATE VIEW ViewName
+                        viewDefinition = Regex.Replace(viewDefinition, 
+                            @"CREATE\s+VIEW\s+(?:\[?dbo\]?\.)?\[?(\w+)\]?", 
+                            $"CREATE VIEW [{schemaName}].$1", 
+                            RegexOptions.IgnoreCase);
+                        
+                        // Replace all [dbo]. references with [schemaName]. (for quoted schema references)
+                        viewDefinition = viewDefinition.Replace("[dbo].", $"[{schemaName}].");
+                        
+                        // Replace all dbo. references with schemaName. (for unquoted schema references)
+                        // But be careful not to replace "dbo" in other contexts (like in strings or comments)
+                        // Use word boundaries to avoid replacing "dbo" in other words
+                        viewDefinition = Regex.Replace(viewDefinition, 
+                            @"\bdbo\.", 
+                            $"{schemaName}.", 
+                            RegexOptions.IgnoreCase);
+
+                        // Log the modified script for debugging
+                        _logger.LogDebug("Generated script for view {ViewName}: {Script}", viewName, viewDefinition);
+
+                        // Execute the modified script
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = viewDefinition;
+                            try
+                            {
+                                await command.ExecuteNonQueryAsync();
+                                _logger.LogInformation("Successfully created view {ViewName} in schema {SchemaName}", viewName, schemaName);
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogError(ex, "Failed to execute script for view {ViewName}. Script: {Script}", viewName, viewDefinition);
+                                throw;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to create view {ViewName} in schema {SchemaName}", viewName, schemaName);
+                        // Continue with other views instead of failing completely
+                        // await CleanupSchema(schemaName, connection, dbTransaction);
+                        // throw;
+                    }
+                }
 
                 //        _logger.LogInformation("Creating foreign key constraints in schema {SchemaName}", schemaName);
 
