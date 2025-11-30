@@ -21,6 +21,8 @@ namespace SD.Nemo.BAL.IService
         List<EmployeeEsiDetailRequestDto> EmployeeEsiDetailsById(Guid EmployeeId);
 
         Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsync();
+
+        Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id);
         Task<EmployeeEsiDetailResponseDto> EmployeeEsiDetailUpdate(EmployeeEsiDetailRequestDto UserForEmployeeEsiDetail);
 
         Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailId);
@@ -30,6 +32,25 @@ namespace SD.Nemo.BAL.IService
         Task<EmployeeCtcResponseDto> CreateEmployeeCtcComman(EmployeeCtcCommanDto UserForEmployeeCtcComman);
 
         Task ArchiveOldCtcAsync();
+        Task<List<Hist_Employeectc>> GetAllHist_ctcdata();
+
+        Task<List<Hist_Employeectc>> GetAllHist_EmployeeCtcData();
+
+
+
+
+
+
+        Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails();
+        Task<List<Hist_EmployeeCtcDetail>> GetAllHist_EmployeeCtcDetail();
+
+
+        Task<List<Hist_Salary>> GetAllHist_Salary();
+        Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails();
+
+        Task<List<Hist_Salary>> GetAllHist_EmployeeSalary();
+
+        Task<List<Hist_Salarydetails>> GetAllEmployeeHist_Salarydetails();
         Task ArchiveOldCtcdetailsAsync();
         Task ArchiveOldSalaryAsync();
 
@@ -40,7 +61,14 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<Audit_EmployeeCTC>> GetAuditemployeectcsAsync();
 
+        Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id);
+
+        Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id);
+
+        Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId);
         Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails();
+
+        Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id);
         Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null);
 
         Task<List<EmployeeCtcDto>> GetEmployeeCtcList(Guid? companyBranchId = null);
@@ -96,7 +124,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null);
 
-        List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId);
+        List<PayHeadTemplateDto> PayHeadTemplateList(Guid? PayheadtemplateId = null);
 
         Task<PayHeadTemplateDto> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 

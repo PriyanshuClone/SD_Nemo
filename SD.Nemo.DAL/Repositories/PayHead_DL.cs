@@ -17,7 +17,7 @@ namespace SD.Nemo.DAL.Repositories
 
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly ILogger<PayHead_DL> _logger;
-        public PayHead_DL(SD_NemoDbContext SD_NemoDbContext , ILogger<PayHead_DL> logger)
+        public PayHead_DL(SD_NemoDbContext SD_NemoDbContext, ILogger<PayHead_DL> logger)
         {
             _SD_NemoDbContext = SD_NemoDbContext;
             _logger = logger;
@@ -47,7 +47,40 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
-    }
+
+
+        public async Task<ESICalculationMonthLimit> CreateESICalculationMonthLimit(ESICalculationMonthLimit eSICalculationMonthLimit)
+        {
+            await _SD_NemoDbContext.ESICalculationMonthLimits.AddAsync(eSICalculationMonthLimit);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return eSICalculationMonthLimit;
+        }
+
+        public List<ESICalculationMonthLimit> ESICalculationMonthLimitList()
+        {
+            return _SD_NemoDbContext.ESICalculationMonthLimits.ToList();
+        }
+
+        public async Task<ESICalculationMonthLimit> ESICalculationMonthLimitListById(Guid ESICalculationMonthLimitID)
+        {
+            return await _SD_NemoDbContext.ESICalculationMonthLimits.FindAsync(ESICalculationMonthLimitID);
+        }
+
+        public async Task<ESICalculationMonthLimit> ESICalculationMonthLimitUpdate(ESICalculationMonthLimit eSICalculationMonthLimit)
+        {
+            _SD_NemoDbContext.Entry(eSICalculationMonthLimit).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return eSICalculationMonthLimit;
+        }
+
+
+
+
+
+
+
 
     }
+
+}
 

@@ -64,6 +64,13 @@ namespace SD.Nemo.BAL.Service
             return locationDtos;
         }
 
+        public List<LocationDto> LocationListById(Guid LocationId)
+        {
+            List<Location> LocationFromdb = _Location_DL.LocationListById(LocationId);
+            List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
+            return locationDtos;
+        }
+
         public List<LocationDto> GetAllCountry()
         {
             List<Location> LocationFromdb = _Location_DL.GetAllCountry();
@@ -85,6 +92,27 @@ namespace SD.Nemo.BAL.Service
             List<Location> LocationFromdb = _Location_DL.GetAllCityOfCountry(ParrentLocationId);
             List<LocationDto> locationDtos = _mapper.Map<List<LocationDto>>(LocationFromdb);
             return locationDtos;
+        }
+
+        public async Task<LocationResponse> UpdateLocation(LocationDto obj_LocationDto)
+        {
+            LocationResponse locationResponse = new LocationResponse();
+            try
+            {
+                var location = _mapper.Map<Location>(obj_LocationDto);
+                var result = await _Location_DL.UpdateLocation(location);
+
+                if (result != null)
+                {
+                    locationResponse.IsSuccessfulLocation = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                locationResponse.IsSuccessfulLocation = false;
+                locationResponse.Errors = new string[] { ex.Message.ToString() };
+            }
+            return locationResponse;
         }
 
 

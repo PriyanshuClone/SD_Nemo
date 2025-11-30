@@ -4,6 +4,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System.Text.Json;
 
@@ -20,7 +21,7 @@ namespace SD.Nemo.BAL.Service
         private readonly IPayHeadCalculation_DL _PayHeadCalculation_DL;
         private readonly ILogger<PayRollNew_BL> _logger;
 
-        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL, IPayHead_DL payHead_DL, IPayHeadDetail_DL payHeadDetail_DL, IPayHeadCalculation_DL payHeadCalculation_DL , ILogger<PayRollNew_BL> logger)
+        public PayRollNew_BL(IMapper mapper, IPayHeadGroup_DL PayHeadGroup_DL, IPayHeadGroupMapping_DL PayHeadGroupMapping_DL, IPayHead_DL payHead_DL, IPayHeadDetail_DL payHeadDetail_DL, IPayHeadCalculation_DL payHeadCalculation_DL, ILogger<PayRollNew_BL> logger)
         {
             _mapper = mapper;
             _PayHeadGroup_DL = PayHeadGroup_DL;
@@ -79,7 +80,7 @@ namespace SD.Nemo.BAL.Service
         //}
         //furry payheadSlabMapping Code ...................x.............................x................................x...............................x
 
-       // public async Task CreatePayHeadCommon(PayHeadCommonDto payHeadDto)
+        // public async Task CreatePayHeadCommon(PayHeadCommonDto payHeadDto)
         public async Task<PayHeadResponseDto> CreatePayHeadCommon(PayHeadCommonDto payHeadDto)
         {
             // Map PayHeadDto to PayHead entity
@@ -281,7 +282,7 @@ namespace SD.Nemo.BAL.Service
                         {
                             var payHeadSlabEntity = _mapper.Map<PayHeadSlab>(payHeadSlabDto);
                             payHeadSlabEntity.PayHeadDetailId = resultsPayHeadDetail.PayHeadDetailId;
-                            var resultslab =  await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadSlabEntity);
+                            var resultslab = await _PayHeadDetail_DL.CreatePayHeadOnUpdate(payHeadSlabEntity);
 
                             // Insert slab mappings if SlabCalculationType is "Range"
                             if (payHeadSlabDto.SlabCalculationType == "Percent")
@@ -427,7 +428,7 @@ namespace SD.Nemo.BAL.Service
 
         /// end new slabmapping payheadcommanuodate...................x.........................................x...........................................x.................................x
 
-       
+
         //previous code ...................................................x..........................................................................x
 
         //public async Task<PayHeadResponseDto> PayHeadCommanUpdate(PayHeadCommonDto obj_PayHeadCommanDto)
@@ -532,11 +533,11 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public  async Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
+        public async Task<List<PayHeadFieldResponseList>> PayHeadCommanById(Guid guidPayHeadId)
         {
             _logger.LogInformation(" PayHeadCommanById in BAL start here with Request{Guid}", guidPayHeadId);
-            List<PayHead> payheadrequest =  await _PayHead_DL.PayHeadCommanById(guidPayHeadId);
-            List<PayHeadFieldResponseList> payHeadFieldResponse = _mapper.Map<List<PayHeadFieldResponseList>>(payheadrequest);       
+            List<PayHead> payheadrequest = await _PayHead_DL.PayHeadCommanById(guidPayHeadId);
+            List<PayHeadFieldResponseList> payHeadFieldResponse = _mapper.Map<List<PayHeadFieldResponseList>>(payheadrequest);
             _logger.LogInformation("PayHeadCommanById in BAL end here with Response: {Response}", JsonSerializer.Serialize(payHeadFieldResponse));
             return payHeadFieldResponse;
         }
@@ -559,7 +560,7 @@ namespace SD.Nemo.BAL.Service
 
 
             PayHeadGroupResponse payHeadGroupResponse = new PayHeadGroupResponse();
-            if (resultpayHeadGroup != null || resultspayHeadGroupMapping != null )
+            if (resultpayHeadGroup != null || resultspayHeadGroupMapping != null)
             {
                 payHeadGroupResponse.IsSuccessfulPayHeadGroup = true;
             }
@@ -570,6 +571,55 @@ namespace SD.Nemo.BAL.Service
             return payHeadGroupResponse;
 
         }
+
+
+        //ESI....................................x....................................................x..................................................x............................x
+        public async Task<ProfessionalTaxResponse> CreateESICalculationMonthLimit(ESICalculationMonthLimitDto eSICalculationMonthLimitDto)
+        {
+            var model = _mapper.Map<ESICalculationMonthLimit>(eSICalculationMonthLimitDto);
+            var result = await _PayHead_DL.CreateESICalculationMonthLimit(model);
+
+            var response = new ProfessionalTaxResponse();
+            if (result != null)
+            {
+                response.IsSuccessfulProfessionalTax = true;
+            }
+            else
+            {
+                response.Errors = new List<string>();
+            }
+            return response;
+        }
+
+        public List<ESICalculationMonthLimitDto> ESICalculationMonthLimitList()
+        {
+            var data = _PayHead_DL.ESICalculationMonthLimitList();
+            return _mapper.Map<List<ESICalculationMonthLimitDto>>(data);
+        }
+
+        public async Task<ESICalculationMonthLimitDto> ESICalculationMonthLimitListById(Guid ESICalculationMonthLimitID)
+        {
+            var entity = await _PayHead_DL.ESICalculationMonthLimitListById(ESICalculationMonthLimitID);
+            return _mapper.Map<ESICalculationMonthLimitDto>(entity);
+        }
+
+        public async Task<ProfessionalTaxResponse> ESICalculationMonthLimitUpdate(ESICalculationMonthLimitDto eSICalculationMonthLimitDto)
+        {
+            var entity = _mapper.Map<ESICalculationMonthLimit>(eSICalculationMonthLimitDto);
+            var result = await _PayHead_DL.ESICalculationMonthLimitUpdate(entity);
+
+            var response = new ProfessionalTaxResponse();
+            if (result != null)
+            {
+                response.IsSuccessfulProfessionalTax = true;
+            }
+            else
+            {
+                response.Errors = new List<string>();
+            }
+            return response;
+        }
+
 
 
 

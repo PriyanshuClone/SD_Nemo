@@ -50,21 +50,21 @@ namespace SD.Nemo.BAL.Service
 
             var result = await _accountService_DL.Register(employee, userForRegistration.Password, schemaName);
 
-            //var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
+            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
-            //if (Role != null)
-            //{
+            if (Role != null)
+            {
 
-            //    var employeeRoleDto = new EmployeeRoleDto
-            //    {
-            //        Email = employee.Email,
-            //        RoleID = Role.RoleID,
+                var employeeRoleDto = new EmployeeRoleDto
+                {
+                    Email = employee.Email,
+                    RoleID = Role.RoleID,
 
-            //    };
+                };
 
-            //    var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-            //    await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
-            //}
+                var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
+                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+            }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
 
@@ -219,13 +219,13 @@ namespace SD.Nemo.BAL.Service
             var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto { Errors = "Invalid Username or Password" };
+                return new LoginResponseDto { Errors = "Invalid email" };
             }
 
             var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
             if (!isValid)
             {
-                return new LoginResponseDto { Errors = "Invalid Username or Password" };
+                return new LoginResponseDto { Errors = "Wrong password" };
             }
 
             // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
@@ -374,7 +374,8 @@ namespace SD.Nemo.BAL.Service
                     MenuPath = roleData.MenuPath,
                     MenuParentId = roleData.MenuParentId,
                     RoleName = roleData.RoleName,
-                    RoleDisplayName = roleData.RoleDisplayName
+                    RoleDisplayName = roleData.RoleDisplayName,
+                    Status = roleData.Status
                 }).ToList()
                 : new List<EmployeeRoleLoginDto>();
 
@@ -383,8 +384,8 @@ namespace SD.Nemo.BAL.Service
                 Email = employee.Email,
                 Id = employee.Id,
                 TenantSchema = tenantSchema,
-                FirstName = employee.FirstName,
-                LastName = employee.LastName,
+                FirstName = employeeBasicData?.EmployeeFirstName,
+                LastName = employeeBasicData?.EmployeeLastName,
                 EmployeId = employeeBasicData?.EmployeeId,
                 EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
                 CompanyName = companyName,
@@ -889,25 +890,26 @@ namespace SD.Nemo.BAL.Service
 
             var result = await _accountService_DL.GroupTenantRegister(employee, userForRegistration.Password, schemaName);
 
-            var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
-
-            if (Role != null)
+            // Only proceed with role assignment if user registration succeeded
+            if (result.Succeeded)
             {
+                // Fetch role and create employee role assignment
+                var Role = await _accountService_DL.RoleByAdmin("Admin", schemaName);
 
-                var employeeRoleDto = new EmployeeRoleDto
+                if (Role != null)
                 {
-                    Email = employee.Email,
-                    RoleID = Role.RoleID,
+                    var employeeRoleDto = new EmployeeRoleDto
+                    {
+                        Email = employee.Email,
+                        RoleID = Role.RoleID,
+                    };
 
-                };
-
-                var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
-                await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+                    var employeeRole = _mapper.Map<EmployeeRole>(employeeRoleDto);
+                    await _accountService_DL.CreateEmployeeRole(employeeRole, schemaName);
+                }
             }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
-
-
         }
 
         public async Task<(bool IsUpdated, string Message)> UpdateTenantSchemaAsync(string emailID, string tenantSchema, string companyName)
@@ -1095,7 +1097,7 @@ namespace SD.Nemo.BAL.Service
             var employee = await _accountService_DL.GetEmployeeByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto { Errors = "Invalid Email or Password." };
+                return new LoginResponseDto { Errors = "Invalid email" };
             }
 
             // Step 2: Check GroupTenant match
@@ -1105,6 +1107,11 @@ namespace SD.Nemo.BAL.Service
             }
 
             // Step 3: Validate password
+            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+            if (!isValid)
+            {
+                return new LoginResponseDto { Errors = "Wrong password" };
+            }
             
             // Step 4: Generate token
             var token = GenerateToken(employee);

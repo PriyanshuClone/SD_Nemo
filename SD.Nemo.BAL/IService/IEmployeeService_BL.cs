@@ -186,6 +186,9 @@ namespace SD.Nemo.BAL.IService
 
         List<PfPreviousEmployeeDetailDto> PfPreviousEmployeeDetailListByEmployeeId(Guid EmployeeId);
 
+        Task<List<string>> GetAllEmployeeEmailsAsync();
+        Task<List<EmployeeNameCodeDto>> GetEmployeeNamesWithCodesAsync();
+
 
         List<EmployeeDocumentImagesDto> GetEmployeeDocuments(Guid employeeId);
 

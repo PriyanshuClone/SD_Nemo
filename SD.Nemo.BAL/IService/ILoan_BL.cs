@@ -17,6 +17,7 @@ namespace SD.Nemo.BAL.IService
         Task<LoanResponse> CreateLoan(LoanDto UserForLoanDto);
 
         List<LoanFieldResponse> LoanList();
+        List<LoanFieldResponse> LoanListByBranchId(Guid branchId);
 
         Task<LoanFieldResponse> LoanById(Guid guidLoanId);
 
@@ -40,7 +41,7 @@ namespace SD.Nemo.BAL.IService
 
 
         List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymnetList();
-        List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID);
+        Task<List<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID);
 
 
         Task<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentByID(Guid guidEmployeeLoanPaymentId);

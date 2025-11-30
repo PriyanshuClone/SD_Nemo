@@ -35,41 +35,44 @@ namespace SD.Nemo.BAL.Service
             {
                 return null;
             }
+            var addressDetail = employeeEntity.AddressDetailes?.FirstOrDefault();
+            var familyDetail = employeeEntity.EmployeeFamilyDetails?.FirstOrDefault();
+            var familyContact = familyDetail?.EmployeeContactDetailsFamilies?.FirstOrDefault();
+            var contactDetail = employeeEntity.EmployeeContactDetails?.FirstOrDefault();
+            var personalDetail = employeeEntity.EmployeePersonalDetails?.FirstOrDefault();
+
             EmployeeSelfDTO employeeDTO = new EmployeeSelfDTO
             {
                 employeeId = employeeEntity.EmployeeId,
                 EmployeeFirstName = employeeEntity.EmployeeFirstName,
                 EmployeeLastName = employeeEntity.EmployeeLastName,
-                EmployeeContactDetailsId = employeeEntity.EmployeeContactDetails.Select(c => c.EmployeeContactDetailsId).FirstOrDefault(),
-                Email = employeeEntity.EmployeeContactDetails.Select(c => c.PersonalEmailId).FirstOrDefault(),
-                PrimaryMobileNo = employeeEntity.EmployeeContactDetails.Select(c => c.PrimaryMobileNo).FirstOrDefault(),
+                EmployeeContactDetailsId = contactDetail?.EmployeeContactDetailsId ?? Guid.Empty,
+                Email = contactDetail?.PersonalEmailId,
+                PrimaryMobileNo = contactDetail?.PrimaryMobileNo,
 
-                AddressId = employeeEntity.AddressDetailes.Select(c => c.Id).FirstOrDefault(),
-                AddressLine = employeeEntity.AddressDetailes.Select(c => c.AddressLine).FirstOrDefault(),
-                PinCode = employeeEntity.AddressDetailes.Select(c => c.PinCode).FirstOrDefault(),
+                AddressId = addressDetail?.Id ?? Guid.Empty,
+                AddressLine = addressDetail?.AddressLine,
+                PinCode = addressDetail?.PinCode,
 
-                CountryId = employeeEntity.AddressDetailes.Select(c => c.CountryId).FirstOrDefault(),
-                Country = employeeEntity.AddressDetailes.Select(c => c.Country != null ? c.Country.LocationName : null).FirstOrDefault(),
+                CountryId = addressDetail?.CountryId,
+                Country = addressDetail?.Country?.LocationName,
 
-                StateId = employeeEntity.AddressDetailes.Select(c => c.StateId).FirstOrDefault(),
-                State = employeeEntity.AddressDetailes.Select(c => c.State != null ? c.State.LocationName : null).FirstOrDefault(),
+                StateId = addressDetail?.StateId,
+                State = addressDetail?.State?.LocationName,
 
-                CityId = employeeEntity.AddressDetailes.Select(c => c.CityId).FirstOrDefault(),
-                City = employeeEntity.AddressDetailes.Select(c => c.City != null ? c.City.LocationName : null).FirstOrDefault(),
+                CityId = addressDetail?.CityId,
+                City = addressDetail?.City?.LocationName,
 
+                EmployeeFamilyId = familyDetail?.EmployeeFamilyId ?? Guid.Empty,
+                MemberName = familyDetail?.MemberName,
+                MemberRelation = familyDetail?.MemberRelation,
 
-                EmployeeFamilyId = employeeEntity.EmployeeFamilyDetails.Select(c => c.EmployeeFamilyId).FirstOrDefault(),
-                MemberName = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberName).FirstOrDefault(),
-                MemberRelation = employeeEntity.EmployeeFamilyDetails.Select(c => c.MemberRelation).FirstOrDefault(),
+                contctfamilyId = familyContact?.Id ?? Guid.Empty,
+                MemberEmailId = familyContact?.PersonalEmailId,
+                MemberPhoneNo = familyContact?.PrimaryMobileNo,
 
-                contctfamilyId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.Id).FirstOrDefault(),
-
-                MemberEmailId = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.PersonalEmailId).FirstOrDefault(),
-                MemberPhoneNo = employeeEntity.EmployeeFamilyDetails.SelectMany(f => f.EmployeeContactDetailsFamilies).Select(c => c.PrimaryMobileNo).FirstOrDefault(),
-
-
-                EmployeePersonalDetailsId = employeeEntity.EmployeePersonalDetails.Select(c => c.EmployeePersonalDetailsId).FirstOrDefault(),
-                EmployeePhoto = employeeEntity.EmployeePersonalDetails.Select(c => c.EmployeePhoto).FirstOrDefault(),
+                EmployeePersonalDetailsId = personalDetail?.EmployeePersonalDetailsId ?? Guid.Empty,
+                EmployeePhoto = personalDetail?.EmployeePhoto,
             };
 
             return employeeDTO;

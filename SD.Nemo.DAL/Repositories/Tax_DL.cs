@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,229 @@ namespace SD.Nemo.DAL.Repositories
         {
             _SD_NemoDbContext = SD_NemoDbContext;
         }
+        //........................................x.............................................x......................................x........................................x........................x
+        public async Task<TDSStandardDeduction> CreateTDSStandardDeduction(TDSStandardDeduction tDSStandardDeduction)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tDSStandardDeduction);
+            _SD_NemoDbContext.SaveChanges();
+            return tDSStandardDeduction;
+        }
+
+        public List<TDSStandardDeduction> TDSStandardDeductionList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.TDSStandardDeductions.ToList();
+        }
+
+        public async Task<TDSStandardDeduction> TDSStandardDeductionListById(Guid TDSStandardDeductionID)
+        {
+
+            var professionalTax = await _SD_NemoDbContext.TDSStandardDeductions.FindAsync(TDSStandardDeductionID);
+
+            return professionalTax;
+
+        }
+        public async Task<TDSStandardDeduction> TDSStandardDeductionUpdate(TDSStandardDeduction tDSStandardDeductions)
+        {
+            _SD_NemoDbContext.Entry(tDSStandardDeductions).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return tDSStandardDeductions;
+        }
+
+
+        //........................................x.............................................x......................................x........................................x........................x
+        public async Task<TDSSlabsSetting> CreateTDSSlabsSetting(TDSSlabsSetting tDSStandardDeduction)
+        {
+            var result = await _SD_NemoDbContext.AddAsync(tDSStandardDeduction);
+            _SD_NemoDbContext.SaveChanges();
+            return tDSStandardDeduction;
+        }
+
+        public List<TDSSlabsSetting> TDSSlabsSettingList()
+        {
+            var result = _SD_NemoDbContext;
+            return result.TDSSlabsSettings.ToList();
+        }
+
+        public async Task<TDSSlabsSetting> TDSSlabsSettingListById(Guid TDSSlabsSettingID)
+        {
+
+            var professionalTax = await _SD_NemoDbContext.TDSSlabsSettings.FindAsync(TDSSlabsSettingID);
+
+            return professionalTax;
+
+        }
+        public async Task<TDSSlabsSetting> TDSSlabsSettingUpdate(TDSSlabsSetting tDSStandardDeductions)
+        {
+            _SD_NemoDbContext.Entry(tDSStandardDeductions).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return tDSStandardDeductions;
+        }
+
+        //public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
+        //{
+        //    var result = await (
+        //        from ctc in _SD_NemoDbContext.EmployeeCtcs
+
+        //        join emp in _SD_NemoDbContext.EmployeeBasicDetails
+        //            on ctc.EmployeeId equals emp.EmployeeId
+
+        //        join dept in _SD_NemoDbContext.Departments
+        //            on emp.DepartmentId equals dept.DepartmentId into deptGroup
+        //        from dept in deptGroup.DefaultIfEmpty()
+
+        //        join stat in _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+        //            on emp.EmployeeId equals stat.EmployeeId into statGroup
+        //        from stat in statGroup.DefaultIfEmpty()
+
+        //        join sal in _SD_NemoDbContext.Salaries
+        //            on new { emp.EmployeeId, UtilityFinancialYearId = financialYearId }
+        //            equals new { sal.EmployeeId, sal.UtilityFinancialYearId } into salGroup
+        //        from sal in salGroup.DefaultIfEmpty()
+
+        //        group new { ctc, emp, dept, sal, stat } by new
+        //        {
+        //            emp.EmployeeId,
+        //            emp.EmployeeFirstName,
+        //            emp.EmployeeMiddleName,
+        //            emp.EmployeeLastName,
+        //            dept.DepartmentName,
+        //            ctc.MonthlyCtcAmount,
+        //            ctc.CtcAmount,
+        //            stat.EmployeePanno
+        //        } into grp
+
+        //        select new EmployeeDetailTDSResponseDto
+        //        {
+        //            EmployeeId = grp.Key.EmployeeId,
+        //            Name = (grp.Key.EmployeeFirstName + " " + grp.Key.EmployeeMiddleName + " " + grp.Key.EmployeeLastName).Trim(),
+        //            DepartmentName = grp.Key.DepartmentName,
+        //            MonthlySalary = grp.Key.MonthlyCtcAmount,
+        //            AnnualSalary = grp.Key.CtcAmount,
+        //            ActualEarning = grp.Sum(x => x.sal != null ? x.sal.MonthlySalaryNetAmount : 0),
+        //            PanNumber = grp.Key.EmployeePanno
+        //        }
+        //    ).ToListAsync();
+
+        //    return result;
+        //}
+        public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
+        {
+            var result = await (
+                from ctc in _SD_NemoDbContext.EmployeeCtcs
+                join emp in _SD_NemoDbContext.EmployeeBasicDetails
+                    on ctc.EmployeeId equals emp.EmployeeId
+                join dept in _SD_NemoDbContext.Departments
+                    on emp.DepartmentId equals dept.DepartmentId into deptGroup
+                from dept in deptGroup.DefaultIfEmpty()
+                join stat in _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                    on emp.EmployeeId equals stat.EmployeeId into statGroup
+                from stat in statGroup.DefaultIfEmpty()
+                join sal in _SD_NemoDbContext.Salaries
+                    on emp.EmployeeId equals sal.EmployeeId into salGroup
+                from sal in salGroup
+                    .Where(x => x.UtilityFinancialYearId == financialYearId)
+                    .DefaultIfEmpty()
+
+                group new { ctc, emp, dept, sal, stat } by new
+                {
+                    emp.EmployeeId,
+                    emp.EmployeeFirstName,
+                    emp.EmployeeMiddleName,
+                    emp.EmployeeLastName,
+                    dept.DepartmentName,
+                    ctc.MonthlyCtcAmount,
+                    ctc.CtcAmount,
+                    stat.EmployeePanno
+                } into grp
+
+                select new EmployeeDetailTDSResponseDto
+                {
+                    EmployeeId = grp.Key.EmployeeId,
+                    Name = (grp.Key.EmployeeFirstName + " " + grp.Key.EmployeeMiddleName + " " + grp.Key.EmployeeLastName).Trim(),
+                    DepartmentName = grp.Key.DepartmentName,
+                    MonthlySalary = grp.Key.MonthlyCtcAmount,
+                    AnnualSalary = grp.Key.CtcAmount,
+                    ActualEarning = grp.Sum(x => x.sal != null ? x.sal.MonthlySalaryNetAmount : 0),
+                    PanNumber = grp.Key.EmployeePanno
+                }
+            ).ToListAsync();
+
+            return result;
+        }
+
+
+        public async Task<(Guid Id, decimal? Amount)> GetLatestStandardDeductionAsync()
+        {
+            var latest = await _SD_NemoDbContext.TDSStandardDeductions
+                .OrderByDescending(x => x.EffectiveDate)
+                .FirstOrDefaultAsync();
+
+            if (latest == null)
+                return (Guid.Empty, 0);
+
+            return (latest.TDSStandardDeductionID, latest.StandardDeductionAmount);
+        }
+
+        public async Task<List<TDSSlab>> GetTDSSlabsAsync(Guid standardDeductionId)
+        {
+            return await _SD_NemoDbContext.TDSSlabsSettings
+                .Where(x => x.TDSStandardDeductionID == standardDeductionId && x.Status == 1)
+                .OrderBy(x => x.MinAmount)
+                .Select(s => new TDSSlab
+                {
+                    MinAmount = s.MinAmount,
+                    MaxAmount = s.MaxAmount,
+                    Rate = s.Rate
+                }).ToListAsync();
+        }
+    
+
+         public class TDSSlab
+         {
+        public decimal? MinAmount { get; set; }
+        public decimal? MaxAmount { get; set; }
+        public decimal? Rate { get; set; }
+         }
+
+
+
+        public async Task AddHeaderAsync(EmployeeTDSHeader header)
+        {
+            await _SD_NemoDbContext.EmployeeTDSHeaders.AddAsync(header);
+        }
+
+        public async Task AddScheduleAsync(EmployeeTDSSchedule schedule)
+        {
+            await _SD_NemoDbContext.EmployeeTDSSchedules.AddAsync(schedule);
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+        public async Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSHeaders
+                .Include(x => x.EmployeeTDSSchedules)
+                .Where(x => x.EmployeeID == employeeId)
+                .ToListAsync();
+        }
+
+
+        public async Task<List<EmployeeTDSHeader>> GetHeadersByFinancialYearAsync(Guid financialYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSHeaders
+                .Include(x => x.EmployeeTDSSchedules)
+                .Where(x => x.UtilityFinancialYearId == financialYearId)
+                .ToListAsync();
+        }
+
+
+        //........................................x.............................................x......................................x........................................x........................x
+
         public async Task<ProfessionalTax> CreateProfessionalTax(ProfessionalTax professionalTax)
         {
             var result = await _SD_NemoDbContext.AddAsync(professionalTax);

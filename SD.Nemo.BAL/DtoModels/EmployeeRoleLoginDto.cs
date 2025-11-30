@@ -21,5 +21,6 @@ namespace SD.Nemo.BAL.DtoModels
         //public EmployeeRoleLoginDto MenuParent { get; set; }
         public string RoleName { get; set; } // From Role master
         public string RoleDisplayName { get; set; } // From Role master
+        public int Status { get; set; }
     }
 }

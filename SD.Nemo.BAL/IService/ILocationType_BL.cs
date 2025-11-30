@@ -14,7 +14,7 @@ namespace SD.Nemo.BAL.IService
 
         List<LocationTypeDto> LocationTypeList();
 
-        Task<LocationTypeDto> LocationTypeById(Guid guidLocationTypeId);
+        Task<LocationTypeDto> LocationTypeById(int guidLocationTypeId);
 
         Task<LocationTypeResponse> LocationTypeUpdate(LocationTypeDto UserForLocationType);
 

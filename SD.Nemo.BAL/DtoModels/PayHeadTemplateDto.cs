@@ -12,6 +12,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string PayHeadTemplateName { get; set; } = null!;
         public string PayHeadTemplateDescription { get; set; }
         public int Status { get; set; }
+        public Guid? CompanyBranchId { get; set; }
 
         //public ICollection<PayHeadTemplateMappingFiledResponseDto> PayHeadTemplateMappingFiledResponseDtos { get; set; }
 

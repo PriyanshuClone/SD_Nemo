@@ -36,9 +36,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PayHead>> PayHeadCommanList(Guid? companyBranchId = null);
 
         Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplateAsync();
+        Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id);
         Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplateDetailAsync();
 
-
+        Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId);
         ///// PayHeadTemplate.......................x...................x...............x...................................................x............................x
 
         Task<PayHeadTemplate> CreatePayHeadTemplateCommon(PayHeadTemplate payHeadTemplate);
@@ -48,7 +49,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PayHeadTemplate>> PayHeadTemplateListCommon(Guid? companyBranchId = null);
 
 
-        List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId);
+        List<PayHeadTemplate> PayHeadTemplateList(Guid? PayheadtemplateId = null);
         Task<PayHeadTemplate> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
         Task<PayHeadTemplate> PayHeadTemplateUpdate(PayHeadTemplate payHeadTemplate);
@@ -58,6 +59,7 @@ namespace SD.Nemo.DAL.IRepositories
         // PayHeadTemplateMapping
         Task<List<PayHeadTemplateMapping>> CreatePayHeadTemplateCommon(List<PayHeadTemplateMapping> payHeadTemplateMappings);
         Task<PayHeadTemplateMapping> CreatePayHeadTemplateonUpdate(PayHeadTemplateMapping payHeadTemplateMappings);
+        Task<List<PayHeadTemplateMapping>> CreatePayHeadTemplateMappingsBatchAsync(List<PayHeadTemplateMapping> payHeadTemplateMappings);
 
         Task<PayHeadTemplateMapping> PayHeadTemplateUpdate(PayHeadTemplateMapping payHeadTemplateMappings);
 
@@ -67,6 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         // PayHeadTemplateDetails
         Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList);
         Task<PayHeadTemplateDetail> CreatePayHeadTemplateonUpdate(PayHeadTemplateDetail payHeadTemplateDetailList);
+        Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailsBatchAsync(List<PayHeadTemplateDetail> payHeadTemplateDetailList);
 
 
         List<PayHeadTemplateDetail> PayHeadTemplateDetailList();
@@ -141,6 +144,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Task<EmployeeEsiDetail> EmployeeEsiDetailsById(Guid GuidEmployeeEsiDetailsId);
 
+        Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id);
         Task<EmployeeEsiDetail> EmployeeEsiDetailUpdate(EmployeeEsiDetail employeeEsiDetail);
 
         Task<bool> DeleteEmployeeEsiDetail(Guid GuidEmployeeEsiDetailsId);
@@ -157,16 +161,29 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task SaveChangesAsync();
 
+        Task<List<Hist_Employeectc>> GetAllHist_ctcdata();
+
+
+        Task<List<Hist_Employeectc>> GetAllHist_EmployeeCtcData();
         Task<List<EmployeeCtcDetail>> GetOldEmployeeCtcdetailAsync(DateTime cutoffDate);
         Task AddHistoryRecordsAsync(List<Hist_EmployeeCtcDetail> historyData);
         void RemoveOldCtcdetails(List<EmployeeCtcDetail> oldContacts);
 
+        Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails();
+
+        Task<List<Hist_EmployeeCtcDetail>> GetAllHist_EmployeeCtcDetail();
         Task<List<Salary>> GetOldEmployeeSalaryAsync(DateTime cutoffDate);
         Task AddHistoryRecordsAsync(List<Hist_Salary> historyData);
         void RemoveOldSalary(List<Salary> oldContacts);
+        Task<List<Hist_Salary>> GetAllHist_Salary();
+
+        Task<List<Hist_Salary>> GetAllHist_EmployeeSalary();
         Task<List<SalaryDetail>> GetOldEmployeeSalarydetailAsync(DateTime cutoffDate);
         Task AddHistoryRecordsAsync(List<Hist_Salarydetails> historyData);
         void RemoveOldSalarydetails(List<SalaryDetail> oldContacts);
+
+        Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails();
+        Task<List<Hist_Salarydetails>> GetAllEmployeeHist_Salarydetails();
         Task<List<EmployeeCtc>> GetActiveEmployeeCtcsByEmployeeIds(List<Guid> employeeIds);
         Task BulkInactiveEmployeeCtcs(List<EmployeeCtc> ctcRecords);
         Task<List<EmployeeCtc>> BulkCreateMultipleEmployeeCtc(List<EmployeeCtc> employeeCtcs);
@@ -175,7 +192,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeCtcDetail>> CreateEmployeeCtcDetailComman(List<EmployeeCtcDetail> employeeCtcDetail);
 
         Task<List<Audit_EmployeeCTC>> GetAuditemployeectcsAsync();
+
+        Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id);
         Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails();
+        Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id);
         Task<EmployeeCtc> EmployeeCtcUpdateComman(EmployeeCtc employeeCtc);
         Task<List<EmployeeCtcDetail>> EmployeeCtcDetailUpdateComman(List<EmployeeCtcDetail> employeeCtcDetail);
         Task<List<EmployeeCtcDetail>> GetBasicAndDAByEmployeeAsync(Guid employeeId);

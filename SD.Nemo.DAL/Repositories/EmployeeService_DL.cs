@@ -372,6 +372,46 @@ namespace SD.Nemo.DAL.Repositories
             return columns;
         }
 
+        public async Task<List<string>> GetAllEmployeeEmailsAsync()
+        {
+            return await _SD_NemoDbContext.Employees
+                .AsNoTracking()
+                .Where(e => !string.IsNullOrEmpty(e.Email))
+                .Select(e => e.Email!)
+                .Distinct()
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeCodeName>> GetEmployeeNamesWithCodesAsync()
+        {
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Select(e => new
+                {
+                    e.EmployeeId,
+                    e.EmployeeCode,
+                    e.EmployeeFirstName,
+                    e.EmployeeMiddleName,
+                    e.EmployeeLastName
+                })
+                .ToListAsync();
+
+            return employees
+                .Select(e => new EmployeeCodeName
+                {
+                    EmployeeId = e.EmployeeId,
+                    EmployeeCode = e.EmployeeCode,
+                    EmployeeName = string.Join(" ", new[]
+                    {
+                        e.EmployeeFirstName,
+                        e.EmployeeMiddleName,
+                        e.EmployeeLastName
+                    }.Where(part => !string.IsNullOrWhiteSpace(part)))
+                })
+                .OrderBy(e => e.EmployeeName)
+                .ToList();
+        }
+
 
 
 
@@ -396,22 +436,23 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList()
+        public async Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListAsync()
         {
-            var result = _SD_NemoDbContext;
-
-            return result.EmployeePersonalDetails.Include(E => E.EmployeeBasicDetail).ThenInclude(D=> D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Company)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeContactDetails)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeStatutoryIdentityNo)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeBankDetails)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.AddressDetailes)
-
-                  .AsNoTracking()
-
-                .ToList();
+            // Optimized query: Only include necessary navigation properties, exclude collections
+            // Collections (EmployeeContactDetails, EmployeeStatutoryIdentityNo, EmployeeBankDetails, AddressDetailes) 
+            // are not needed based on EmployeePersonalDetailFieldDto and cause significant performance issues
+            return await _SD_NemoDbContext.EmployeePersonalDetails
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.Designation)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.Department)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.CompanyBranch)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.Company)
+                .Where(E => E.EmployeeBasicDetail != null && E.EmployeeBasicDetail.Status == 1) // Only active employees
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public async Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts)

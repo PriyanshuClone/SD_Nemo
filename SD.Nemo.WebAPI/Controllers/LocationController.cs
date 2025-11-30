@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -52,6 +52,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Location_BL.LocationListByTypeId(LocationTypeId);
         }
 
+        [HttpGet("LocationListById")]
+        public List<LocationDto> LocationListById(Guid LocationId)
+        {
+            return _Location_BL.LocationListById(LocationId);
+        }
+
         [HttpGet("GetAllCountry")]
         public List<LocationDto> GetAllCountry()
         {
@@ -70,6 +76,22 @@ namespace SD.Nemo.WebAPI.Controllers
         public List<LocationDto> GetAllCityOfCountry(Guid ParrentLocationId)
         {
             return _Location_BL.GetAllCityOfCountry(ParrentLocationId);
+        }
+
+        [HttpPut("UpdateLocation")]
+        public async Task<IActionResult> UpdateLocation([FromBody] LocationDto obj_LocationDto)
+        {
+            if (obj_LocationDto == null || obj_LocationDto.Id == Guid.Empty || !ModelState.IsValid)
+                return BadRequest();
+            
+            var result = await _Location_BL.UpdateLocation(obj_LocationDto);
+
+            if (!result.IsSuccessfulLocation)
+            {
+                return StatusCode(500, new LocationResponse { Errors = result.Errors });
+            }
+
+            return StatusCode(200);
         }
 
 

@@ -21,6 +21,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public List<PayheadTemplateDetailListResponseDto> PayheadTemplateDetailListResponseDtos { get; set; }
 
+        public ICollection<PayHeadDetailFieldDto> PayHeadDetailFieldDtos { get; set; }
+
         //public ICollection<PayheadTemplateDetailListResponseDto> payheadTemplateDetailListResponseDtos { get; set; }
 
 

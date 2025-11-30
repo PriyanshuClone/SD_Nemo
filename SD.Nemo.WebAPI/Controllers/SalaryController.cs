@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -19,14 +19,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("SalaryEmployeeDetailList")]
-        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth , string Year)
+        public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth, string Year)
         {
-            return await _Salary_BL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth , Year);
+            return await _Salary_BL.SalaryEmployeeDetailList(guidEmployeeId, EmployeeCode, AttendanceMonth, Year);
         }
 
 
 
-       
+
 
         [HttpPost("CreateSalary")]
         public async Task<IActionResult> CreateSalary([FromBody] SalaryDto obj_SalaryDto)
@@ -46,7 +46,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        
+
 
         [HttpGet("SalaryByMonth")]
 
@@ -89,15 +89,15 @@ namespace SD.Nemo.WebAPI.Controllers
         public async Task<ActionResult> SalaryUpdate([FromBody] SalaryUpdateDto salaryUpdateDto)
         {
 
-                foreach (var Salarydetail in salaryUpdateDto.SalaryDetailDtos)
+            foreach (var Salarydetail in salaryUpdateDto.SalaryDetailDtos)
+            {
+
+                if (salaryUpdateDto.SalaryID == null && Salarydetail.SalaryDetailId == null && salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId == null || !ModelState.IsValid)
                 {
-                    
-                        if (salaryUpdateDto.SalaryID == null && Salarydetail.SalaryDetailId == null  && salaryUpdateDto.EmployeeAttendanceDto.EmployeeAttendanceId == null || !ModelState.IsValid)
-                        {
-                            return BadRequest();
-                        }
-                    
+                    return BadRequest();
                 }
+
+            }
             await _Salary_BL.SalaryUpdate(salaryUpdateDto);
             return NoContent();
         }
@@ -142,7 +142,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("SalaryBulkList")]
         public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string AttendanceYear)
         {
-            return await _Salary_BL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth,AttendanceYear);
+            return await _Salary_BL.SalaryBulkList(BranchID, DepartmetId, DesignationID, AttendanceMonth, AttendanceYear);
         }
 
 
@@ -263,13 +263,44 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetPaymentAdviceReport")]
         public async Task<IActionResult> GetPaymentAdviceReport(string type, string month, string salaryYear)
         {
             var result = await _Salary_BL.GetPaymentAdviceReport(type, month, salaryYear);
             return Ok(result);
         }
+
+
+
+
+        [HttpGet("GetEmployeeCtcAndAttendance")]
+        public async Task<IActionResult> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year)
+        {
+            var result = await _Salary_BL.GetEmployeeCtcAndAttendance(employeeId, month, year);
+
+            if (result == null)
+                return NotFound("Employee data not found for the given month/year.");
+
+            return Ok(result);
+        }
+
+
+        [HttpPut("UpdateEmployeeCtcAndAttendance")]
+        public async Task<IActionResult> UpdateEmployeeCtcAndAttendance([FromBody] EmployeeCtcAttendanceResponseDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Invalid data");
+
+            var result = await _Salary_BL.UpdateEmployeeCtcAndAttendance(dto);
+
+            if (result)
+                return Ok(new { Message = "Employee CTC and Attendance updated successfully." });
+            else
+                return StatusCode(500, "An error occurred while updating data.");
+        }
+
+
+
 
     }
 }

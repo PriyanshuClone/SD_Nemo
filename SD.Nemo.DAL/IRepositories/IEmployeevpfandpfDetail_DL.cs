@@ -31,8 +31,10 @@ namespace SD.Nemo.DAL.IRepositories
         List<EmployeePfDetail> EmployeePfDetailList();
         Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailAsync();
 
+        Task<List<Audit_Employeevpfdetail>> GetAudit_EmployeevpfdetailbyidAsync(Guid Id);
         Task<List<Audit_Employeepfdetail>> GetAudit_EmployeepfdetailAsync();
 
+        Task<List<Audit_Employeepfdetail>> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id);
         Task<EmployeePfDetail> EmployeePfDetailById(Guid guidEmployeePfDetailId);
 
         List<EmployeePfDetail> EmployeePfDetailListbyEmployeeId(Guid EmployeeId);
@@ -41,6 +43,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeePfDetail> EmployeePfDetailUpdate(EmployeePfDetail employeePfDetail);
 
         Task<bool> DeleteEmployeePfDetail(Guid guidEmployeePfDetailId);
+
+        Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id);
+
+        Task<List<Audit_Employeevpfdetail>> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id);
 
 
     }

@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.BAL.Service;
+using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -95,7 +96,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet]
         [Route("GetMonthlyEmployeeAttendance")]
         public async Task<IActionResult> GetMonthlyEmployeeAttendance()
@@ -105,7 +105,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetLeaveTypeList")]
         public async Task<IActionResult> GetLeaveTypeList()
         {
@@ -114,7 +113,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("InsertPayHeadValues")]
         public async Task<IActionResult> InsertPayHeadValues([FromBody] CtcInsertRequestDto request)
         {
@@ -128,7 +126,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("CreateEmployeesAttendance")]
         public async Task<IActionResult> CreateEmployeesAttendance([FromBody] List<EmployeeCtcAndAttendanceDto> employeeCtcAndAttendanceList)
         {
@@ -161,7 +158,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetCtcDetails")]
         public async Task<IActionResult> GetCtcDetails(Guid employeeId)
         {
@@ -176,7 +172,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetMonthlyAttendanceWithCtc")]
         public async Task<IActionResult> GetMonthlyAttendanceWithCtc()
         {
@@ -192,7 +187,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("InsertDynamicLeaves")]
         public async Task<IActionResult> InsertDynamicLeaves([FromBody] EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
         {
@@ -208,13 +202,12 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeAttendences")]
         public async Task<IActionResult> ArchiveEmployeeAttendences()
         {
             try
             {
-                await _EmployeeAttendance_BL.ArchiveOldAttendancesAsync();
+                 await _EmployeeAttendance_BL.ArchiveOldAttendancesAsync();
                 return Ok("Archival completed successfully.");
             }
             catch (Exception ex)
@@ -222,6 +215,74 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+      
+
+
+        [HttpGet("GetAllHist_EmployeeMovement")]
+        public async Task<IActionResult> GetAllHist_EmployeeMovement()
+        {
+            try
+            {
+                 var data = await _EmployeeAttendance_BL.GetAllHist_EmployeeMovement();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [HttpGet("GetAllHist_EmployeeAttendence")]
+        public async Task<IActionResult> GetAllHist_EmployeeAttendence()
+        {
+            try
+            {
+                var data  =  await _EmployeeAttendance_BL.GetAllHist_EmployeeAttendence();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [HttpGet("GetAllEmployeeMovementHistory")]
+        public async Task<IActionResult> GetAllEmployeeMovementHistory()
+        {
+            try
+            {
+                var data = await _EmployeeAttendance_BL.GetAllEmployeeMovementHistory();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [HttpGet("GetAllEmployeeHistoryAttendance")]
+        public async Task<IActionResult> GetAllEmployeeHistoryAttendance()
+        {
+            try
+            {
+                var data = await _EmployeeAttendance_BL.GetAllEmployeeHistoryAttendance();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
     }
 }
 

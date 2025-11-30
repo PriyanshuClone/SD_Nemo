@@ -16,7 +16,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string Description { get; set; }
         public int TotalDays { get; set; }
         public Guid LeaveTypeMasterId { get; set; }
+        public string? LeaveTypeName { get; set; }
         public Guid EmployeeId { get; set; }
+        public string? EmployeeCode { get; set; }
+        public string? EmployeeName { get; set; }
         public string? RequestStatus { get; set; }
     }
 }

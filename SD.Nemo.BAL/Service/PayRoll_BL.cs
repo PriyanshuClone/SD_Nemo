@@ -444,89 +444,111 @@ namespace SD.Nemo.BAL.Service
         //extend code..........................x..........................x...............................x...................................x...............................x
         public async Task<PayHeadTemplateResponseDto> PayHeadTemplateUpdate(PayHeadTemplateCommonDto obj_PayHeadCommanDto)
         {
+            // Optimize: Use HashSet for O(1) lookups instead of O(n) Contains()
             var payHeadTemplate = _mapper.Map<PayHeadTemplate>(obj_PayHeadCommanDto.payHeadTemplateDto);
             var resultsPayHeadTemplate = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplate);
 
             var PayheadtemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
 
-            // Get existing mappings and details from the database
+            // Get existing mappings once
             List<PayHeadTemplateMapping> PayHeadMappingfromdb = _PayRoll_DL.PayHeadTemplateMappingList(PayheadtemplateId);
+            var existingMappingIds = new HashSet<Guid>(PayHeadMappingfromdb.Select(x => x.PayHeadTemplateMappingId));
+            var existingMappingDict = PayHeadMappingfromdb.ToDictionary(x => x.PayHeadTemplateMappingId);
+
+            // Get request mapping IDs for efficient lookup
+            var requestMappingIds = new HashSet<Guid>(
+                obj_PayHeadCommanDto.payHeadTemplateMapping
+                    .Where(m => m.PayHeadTemplateMappingId != Guid.Empty)
+                    .Select(m => m.PayHeadTemplateMappingId));
+
+            // Prepare batch collections for existing mappings
+            var mappingsToUpdate = new List<PayHeadTemplateMapping>();
+            var detailsToInsert = new List<PayHeadTemplateDetail>();
+            var detailsToUpdate = new List<PayHeadTemplateDetail>();
+
+            // Process new mappings first to get their IDs for details
+            var newMappingDetails = new List<PayHeadTemplateDetail>();
 
             foreach (var dataMapping in obj_PayHeadCommanDto.payHeadTemplateMapping)
             {
-                var payHeadTemplateMappingList = _mapper.Map<PayHeadTemplateMapping>(dataMapping);
-                List<Guid> result = PayHeadMappingfromdb.Select(x => x.PayHeadTemplateMappingId).ToList();
-                Guid IDFORmatch = dataMapping.PayHeadTemplateMappingId;
+                dataMapping.PayHeadTemplateId = PayheadtemplateId;
 
-                if (dataMapping.PayHeadTemplateMappingId == Guid.Empty || !result.Contains(IDFORmatch))
+                if (dataMapping.PayHeadTemplateMappingId == Guid.Empty || !existingMappingIds.Contains(dataMapping.PayHeadTemplateMappingId))
                 {
-                    // Insert new mapping
-                    dataMapping.PayHeadTemplateId = PayheadtemplateId;
-                    var resultsPayHeadTemplateMappings = await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateMappingList);
-
-                   // var resultMapping = resultsPayHeadTemplateMappings.FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
-
-
-                    // Insert detail
+                    // New mapping - insert individually to get ID immediately
+                    var payHeadTemplateMappingList = _mapper.Map<PayHeadTemplateMapping>(dataMapping);
+                    payHeadTemplateMappingList.PayHeadTemplateId = PayheadtemplateId;
+                    
+                    var insertedMapping = await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateMappingList);
+                    await _PayRoll_DL.SaveChangesAsync(); // Save to get ID
+                    
+                    // Prepare details for batch insert with correct mapping ID
                     foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
                     {
                         var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
-
-                        DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                      //  if (resultMapping != null)
-                       // {
-                            DataPayHeadDetail.PayHeadTemplateMappingId = resultsPayHeadTemplateMappings.PayHeadTemplateMappingId;
-                       // }
-
-                        await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateDetailList);
+                        payHeadTemplateDetailList.PayHeadTemplateId = PayheadtemplateId;
+                        payHeadTemplateDetailList.PayHeadTemplateMappingId = insertedMapping.PayHeadTemplateMappingId;
+                        newMappingDetails.Add(payHeadTemplateDetailList);
                     }
                 }
                 else
                 {
                     // Update existing mapping
-                    var existingMapping = PayHeadMappingfromdb.FirstOrDefault(x => x.PayHeadTemplateMappingId == dataMapping.PayHeadTemplateMappingId);
-                    if (existingMapping != null)
+                    var existingMapping = existingMappingDict[dataMapping.PayHeadTemplateMappingId];
+                    _mapper.Map(dataMapping, existingMapping);
+                    mappingsToUpdate.Add(existingMapping);
+
+                    // Update or insert details
+                    foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
                     {
+                        var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
+                        payHeadTemplateDetailList.PayHeadTemplateId = PayheadtemplateId;
+                        payHeadTemplateDetailList.PayHeadTemplateMappingId = existingMapping.PayHeadTemplateMappingId;
 
-                        dataMapping.PayHeadTemplateId = PayheadtemplateId;
-
-                         //var resultsPayHeadTemplateMappings = await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateMappingList);
-                        _mapper.Map(dataMapping, existingMapping); // Map changes to the existing entity
-                       await _PayRoll_DL.PayHeadTemplateUpdate(existingMapping);
-
-
-                        // Update or insert details
-                        foreach (var DataPayHeadDetail in dataMapping.payHeadTemplateDetailsDto)
+                        if (DataPayHeadDetail.PayHeadTemplateDetailsId == Guid.Empty)
                         {
-                            var payHeadTemplateDetailList = _mapper.Map<PayHeadTemplateDetail>(DataPayHeadDetail);
-
-                            DataPayHeadDetail.PayHeadTemplateId = resultsPayHeadTemplate.PayHeadTemplateId;
-                            // if (resultMapping != null)
-                            // {
-                            DataPayHeadDetail.PayHeadTemplateMappingId = existingMapping.PayHeadTemplateMappingId;
-                            // }
-
-                            if (DataPayHeadDetail.PayHeadTemplateDetailsId == Guid.Empty)
-                            {
-                                await _PayRoll_DL.CreatePayHeadTemplateonUpdate(payHeadTemplateDetailList);
-                            }
-                            else
-                            {
-                                await _PayRoll_DL.PayHeadTemplateUpdate(payHeadTemplateDetailList);
-                            }
+                            detailsToInsert.Add(payHeadTemplateDetailList);
+                        }
+                        else
+                        {
+                            detailsToUpdate.Add(payHeadTemplateDetailList);
                         }
                     }
                 }
             }
 
-            // Delete mappings and details not present in the request
-            foreach (var PayHeadMappingData in PayHeadMappingfromdb)
+            // Batch update existing mappings
+            foreach (var mapping in mappingsToUpdate)
             {
-                if (!obj_PayHeadCommanDto.payHeadTemplateMapping.Any(m => m.PayHeadTemplateMappingId == PayHeadMappingData.PayHeadTemplateMappingId))
-                {
-                    await _PayRoll_DL.DeletePayHeadTemplateMapping(PayHeadMappingData.PayHeadTemplateMappingId);
-                }
+                await _PayRoll_DL.PayHeadTemplateUpdate(mapping);
             }
+
+            // Batch insert details (combine new mapping details and existing mapping details)
+            var allDetailsToInsert = newMappingDetails.Concat(detailsToInsert).ToList();
+            if (allDetailsToInsert.Any())
+            {
+                await _PayRoll_DL.CreatePayHeadTemplateDetailsBatchAsync(allDetailsToInsert);
+            }
+
+            // Batch update details
+            foreach (var detail in detailsToUpdate)
+            {
+                await _PayRoll_DL.PayHeadTemplateUpdate(detail);
+            }
+
+            // Batch delete mappings not in request
+            var mappingsToDelete = PayHeadMappingfromdb
+                .Where(m => !requestMappingIds.Contains(m.PayHeadTemplateMappingId))
+                .Select(m => m.PayHeadTemplateMappingId)
+                .ToList();
+
+            foreach (var mappingId in mappingsToDelete)
+            {
+                await _PayRoll_DL.DeletePayHeadTemplateMapping(mappingId);
+            }
+
+            // Single SaveChanges call for all batch operations
+            await _PayRoll_DL.SaveChangesAsync();
 
             PayHeadTemplateResponseDto payHeadTemplateResponse = new PayHeadTemplateResponseDto
             {
@@ -774,11 +796,28 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
+        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid? PayheadtemplateId = null)
         {
             List<PayHeadTemplate> PayHeadfromdb = _PayRoll_DL.PayHeadTemplateList(PayheadtemplateId);
 
             List<PayHeadTemplateDto> payHeadTemplateDtos = _mapper.Map<List<PayHeadTemplateDto>>(PayHeadfromdb);
+            
+            // Populate CompanyBranchId from PayHead -> PayHeadGroup -> PayHeadGroupMappings
+            foreach (var dto in payHeadTemplateDtos)
+            {
+                var template = PayHeadfromdb.FirstOrDefault(t => t.PayHeadTemplateId == dto.PayHeadTemplateId);
+                if (template != null && template.PayHeadTemplateMappings != null && template.PayHeadTemplateMappings.Any())
+                {
+                    var firstMapping = template.PayHeadTemplateMappings.FirstOrDefault();
+                    if (firstMapping?.PayHead?.PayHeadGroup?.PayHeadGroupMappings != null && 
+                        firstMapping.PayHead.PayHeadGroup.PayHeadGroupMappings.Any())
+                    {
+                        dto.CompanyBranchId = firstMapping.PayHead.PayHeadGroup.PayHeadGroupMappings
+                            .FirstOrDefault()?.CompanyBranchId;
+                    }
+                }
+            }
+            
             return payHeadTemplateDtos;
         }
 
@@ -1068,6 +1107,11 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<Audit_EmployeeEsiDetail>> GetAudit_EmployeeEsiIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_EmployeeEsiIdAsync(id);   
+            return data ;
+        }
 
 
 
@@ -1131,6 +1175,63 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+
+        public async  Task<List<Hist_Employeectc>> GetAllHist_ctcdata()
+        {
+            var data = await _PayRoll_DL.GetAllHist_ctcdata();
+            return data;
+        }
+
+
+
+       public async Task<List<Hist_Employeectc>> GetAllHist_EmployeeCtcData()
+        {
+             var data = await _PayRoll_DL.GetAllHist_EmployeeCtcData();
+            return data; 
+        }
+
+
+        public async Task<List<Hist_EmployeeCtcDetail>> GetAllHist_ctcdetails()
+        {
+            var data = await _PayRoll_DL.GetAllHist_ctcdetails();
+            return data;
+        }
+
+
+
+    
+
+        public async  Task<List<Hist_EmployeeCtcDetail>> GetAllHist_EmployeeCtcDetail()
+        {
+            var data = await _PayRoll_DL.GetAllHist_EmployeeCtcDetail();
+            return data;
+        }
+
+        public async Task<List<Hist_Salary>> GetAllHist_Salary()
+        {
+            var data = await _PayRoll_DL.GetAllHist_Salary();
+            return data;
+        }
+        public async Task<List<Hist_Salarydetails>> GetAllHist_Salarydetails()
+        {
+            var data = await _PayRoll_DL.GetAllHist_Salarydetails();
+            return data;
+        }
+
+
+       public async Task<List<Hist_Salary>> GetAllHist_EmployeeSalary()
+        {
+            var data = await _PayRoll_DL.GetAllHist_EmployeeSalary();
+            return data;
+        }
+
+
+
+        public async  Task<List<Hist_Salarydetails>> GetAllEmployeeHist_Salarydetails()
+        {
+            var data = await _PayRoll_DL.GetAllEmployeeHist_Salarydetails();
+            return data;
+        }
 
         public async Task ArchiveOldCtcAsync()
         {
@@ -1439,12 +1540,41 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+        public async Task<List<Audit_EmployeeCTC>> GetAudit_Audit_EmployeeCtcIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_Audit_EmployeeCtcIdAsync(id);
+            return data;
+        }
+
+
+        public async  Task<List<Audit_PayHeadTemplate>> GetAudit_PayHeadTemplatebyidAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplatebyidAsync(id);
+            return data;
+        }
+
+
+        public async  Task<List<Audit_PayHeadTemplateDetail>> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
+        {
+            var data = await _PayRoll_DL.GetAudit_PayHeadTemplatedetailsbyidAsync(PayHeadTemplateDetailsId);
+            return data;    
+              
+        }
+
+
+
         public async Task<List<Audit_EmployeeCtcDetail>> GetAudit_EmployeeCtcDetails()
         {
             var data = await _PayRoll_DL.GetAudit_EmployeeCtcDetails();
             return data;
         }
 
+
+        public async  Task<List<Audit_EmployeeCtcDetail>> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid id)
+        {
+            var data = await _PayRoll_DL.GetAudit_Audit_EmployeeCtcDetailIdAsync(id);
+            return data;
+        }
 
         public async Task<List<EmployeeCtcFieldResponse>> EmployeeCtcCommanList(Guid? companyBranchId = null)
         {

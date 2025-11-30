@@ -102,6 +102,12 @@ namespace SD.Nemo.BAL.Service
         }
 
 
+      public async  Task<Audit_AttendenceSource?> GetAudit_AttendenceSourceByIdAsync(Guid SourceID)
+       {
+            var data = await _attendence.GetAudit_AttendenceSourceByIdAsync(SourceID);
+            return data;
+        }
+
         //EmployeeAttendanceSource
         public async Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync()
         {
@@ -164,6 +170,33 @@ namespace SD.Nemo.BAL.Service
         {
             var movements = await _attendence.GetAllMovementsAsync(companyBranchId);
             return _mapper.Map<List<EmployeeMovementDto>>(movements);
+        }
+
+        /// <summary>
+        /// Business Logic: Gets the latest check-in and check-out movement times for an employee on a specific date
+        /// This method calls the data layer to retrieve the latest check-in and check-out movements for the specified date
+        /// and maps them to a DTO containing the movement times. Returns null for check-in or check-out if no data found for that date.
+        /// </summary>
+        /// <param name="employeeId">Employee ID to get movements for</param>
+        /// <param name="date">Date to get movements for (only date part is used)</param>
+        /// <returns>DTO containing the latest check-in and check-out times for the specified date</returns>
+        public async Task<TodayMovementDto> GetLatestMovementByDateAsync(Guid employeeId, DateTime date)
+        {
+            // Get the latest check-in and check-out movements from data layer for the specified date
+            var latestCheckIn = await _attendence.GetLatestCheckInByDateAsync(employeeId, date);
+            var latestCheckOut = await _attendence.GetLatestCheckOutByDateAsync(employeeId, date);
+
+            // Map to DTO - will be null if no movement found for that date
+            var result = new TodayMovementDto
+            {
+                EmployeeId = employeeId,
+                LatestCheckInTime = latestCheckIn?.MovementTime,
+                LatestCheckOutTime = latestCheckOut?.MovementTime,
+                CheckInMovementId = latestCheckIn?.MovementID,
+                CheckOutMovementId = latestCheckOut?.MovementID
+            };
+
+            return result;
         }
 
 
@@ -771,7 +804,12 @@ namespace SD.Nemo.BAL.Service
                         StartDate = leave.Startdate,
                         EndDate = leave.Enddate,
                         TotalDays = (leave.Enddate - leave.Startdate).Days + 1,
-                        RequestStatus = leave.RequestStatus
+                        RequestStatus = leave.RequestStatus,
+                        LeaveTypeName = leave.LeaveTypeMaster.LeaveTypeName,
+                        EmployeeCode = leave.EmployeeBasicDetails?.EmployeeCode,
+                        EmployeeName = leave.EmployeeBasicDetails != null
+                            ? $"{leave.EmployeeBasicDetails.EmployeeFirstName} {leave.EmployeeBasicDetails.EmployeeMiddleName ?? ""} {leave.EmployeeBasicDetails.EmployeeLastName ?? ""}".Trim()
+                            : null
                     });
                 }
             }
@@ -804,7 +842,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
-                TotalAccumulated = x.TotalEcumulated,
+                TotalEcumulated = x.TotalEcumulated ?? 0,
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
@@ -824,7 +862,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
-                TotalAccumulated = x.TotalEcumulated,
+                TotalEcumulated = x.TotalEcumulated,
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
@@ -844,7 +882,7 @@ namespace SD.Nemo.BAL.Service
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,
                 TotalEntitlement = x.TotalEntitlement,
-                TotalAccumulated = x.TotalEcumulated,
+                TotalEcumulated = x.TotalEcumulated,
                 Availed = x.Availed,
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
@@ -861,7 +899,7 @@ namespace SD.Nemo.BAL.Service
             existingLeave.LeaveYearId = dto.LeaveYearId;
             existingLeave.LeaveTypeMasterId = dto.LeaveTypeMasterId;
             existingLeave.TotalEntitlement = dto.TotalEntitlement;
-            existingLeave.TotalEcumulated = dto.TotalAccumulated;
+            existingLeave.TotalEcumulated = dto.TotalEcumulated;
             existingLeave.Availed = dto.Availed;
             existingLeave.TotalAvailable = dto.TotalAvailable;
             existingLeave.TotalApplied = dto.TotalApplied;
@@ -984,6 +1022,16 @@ namespace SD.Nemo.BAL.Service
                 } : null
             }).ToList();
 
+            return result;
+        }
+
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync()
+        {
+            var result = await _attendence.GetEmployeeAttendanceDistinctMonthYearAsync();
             return result;
         }
 

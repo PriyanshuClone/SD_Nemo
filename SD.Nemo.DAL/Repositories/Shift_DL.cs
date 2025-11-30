@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Twilio.TwiML.Messaging;
 
@@ -164,11 +165,64 @@ namespace SD.Nemo.DAL.Repositories
             return await query.ToListAsync(); // Always return list (even if one item)
         }
 
-        public List<ShiftAllocation> ShiftAllocationList()
+        public async Task<(List<ShiftAllocation> Items, int TotalCount)> ShiftAllocationListAsync(
+            Guid? branchId,
+            Guid? employeeId,
+            DateTime? effectiveFrom,
+            DateTime? effectiveTo,
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken = default)
         {
-            var result = _SD_NemoDbContext;
-            return result.ShiftAllocations.Include(e => e.EmployeeBasicDetail).Include(s => s.Shift)
-                .ToList();
+            if (pageNumber <= 0)
+            {
+                pageNumber = 1;
+            }
+
+            if (pageSize <= 0)
+            {
+                pageSize = 50;
+            }
+
+            var query = _SD_NemoDbContext.ShiftAllocations
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Include(e => e.EmployeeBasicDetail)
+                .Include(s => s.Shift)
+                .AsQueryable();
+
+            if (employeeId.HasValue)
+            {
+                query = query.Where(sa => sa.EmployeeId == employeeId.Value);
+            }
+
+            if (branchId.HasValue)
+            {
+                query = query.Where(sa => sa.Shift != null && sa.Shift.CompanyBranchId == branchId.Value);
+            }
+
+            if (effectiveFrom.HasValue)
+            {
+                var fromDate = effectiveFrom.Value.Date;
+                query = query.Where(sa => sa.EffectiveDate >= fromDate);
+            }
+
+            if (effectiveTo.HasValue)
+            {
+                var toDateInclusive = effectiveTo.Value.Date.AddDays(1).AddTicks(-1);
+                query = query.Where(sa => sa.EffectiveDate <= toDateInclusive);
+            }
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var items = await query
+                .OrderByDescending(sa => sa.EffectiveDate)
+                .ThenByDescending(sa => sa.CreatedDate)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return (items, totalCount);
         }
 
         public async Task<ShiftAllocation> ShiftAllocationById(Guid ShiftID)

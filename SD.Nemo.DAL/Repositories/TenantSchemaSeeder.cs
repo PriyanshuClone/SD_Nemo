@@ -67,6 +67,8 @@ namespace SD_Nemo_API.Data
             FROM [dbo].[CustomFormulas];";
             await _context.Database.ExecuteSqlRawAsync(copyCustomFormulaSql);
 
+            
+
         }
         // Seed UtilityFinancialYear AFTER company creation
         public async Task SeedUtilityFinancialYearAsync(string schemaName)
@@ -201,6 +203,14 @@ namespace SD_Nemo_API.Data
                 await _context.Database.ExecuteSqlRawAsync(copyInitialSetupStepsSql,
                     new SqlParameter("@CompanyBranchId", companyBranchId));
 
+                // --- ESICalculationMonthLimit ---
+                var copyESICalculationMonthLimitSql = $@"
+                INSERT INTO [{schemaName}].[ESICalculationMonthLimits]
+                (ESICalculationMonthLimitID, BranchID, FirstMonth, SecondMonth, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT ESICalculationMonthLimitID, @CompanyBranchId, FirstMonth, SecondMonth, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[ESICalculationMonthLimits];";
+                await _context.Database.ExecuteSqlRawAsync(copyESICalculationMonthLimitSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId));
             }
             catch
             {

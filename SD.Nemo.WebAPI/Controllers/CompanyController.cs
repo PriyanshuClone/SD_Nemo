@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
+using System;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -20,7 +21,6 @@ namespace SD.Nemo.WebAPI.Controllers
             _companyService_BL = companyService_BL;
             _logger = logger;
         }
-
 
         [AllowAnonymous]
         [HttpPost("CreatCompanyRegitration")]
@@ -79,7 +79,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet("CompanyList")]
         public List<CompanyResponseFiledDto> CompanyList()
         {
@@ -90,6 +89,24 @@ namespace SD.Nemo.WebAPI.Controllers
 
             _logger.LogInformation("successfully data  CompanyList in controller with response{result}", result);
             return result;
+        }
+
+        [HttpGet("GetAllCompanies")]
+        public IActionResult GetAllCompanies()
+        {
+            _logger.LogInformation("GetAllCompanies endpoint called in controller...");
+
+            try
+            {
+                var result = _companyService_BL.CompanyList();
+                _logger.LogInformation("GetAllCompanies successfully retrieved {Count} companies", result?.Count ?? 0);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while retrieving all companies");
+                return StatusCode(500, new { error = "An error occurred while retrieving companies", message = ex.Message });
+            }
         }
 
         [HttpGet("CompanyById")]

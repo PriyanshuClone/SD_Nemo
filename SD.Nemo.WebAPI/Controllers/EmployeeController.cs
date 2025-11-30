@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
@@ -41,11 +41,38 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("EmployeeBasicDetailList")]
         public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
             return _employeeService_BL.EmployeeBasicDetailList(companyBranchId);
+        }
+
+        [HttpGet("Emails")]
+        public async Task<ActionResult<List<string>>> GetEmployeeEmails()
+        {
+            var emails = await _employeeService_BL.GetAllEmployeeEmailsAsync();
+            return Ok(emails);
+        }
+        [AllowAnonymous]
+        [HttpGet("GetAllRegisteredEmails")]
+        public async Task<IActionResult> GetAllRegisteredEmails()
+        {
+            try
+            {
+                var emails = await _employeeService_BL.GetAllEmployeeEmailsAsync();
+                return Ok(emails);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "An error occurred while retrieving registered emails", message = ex.Message });
+            }
+        }
+
+        [HttpGet("NamesWithCodes")]
+        public async Task<ActionResult<List<EmployeeNameCodeDto>>> GetEmployeeNamesWithCodes()
+        {
+            var employees = await _employeeService_BL.GetEmployeeNamesWithCodesAsync();
+            return Ok(employees);
         }
 
 
@@ -61,7 +88,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeBasicDetailRequestDto);
         }
 
-        [AllowAnonymous]
         [HttpPut("EmployeeBasicDetailUpdate")]
         public async Task<ActionResult> EmployeeBasicDetailUpdate([FromBody] commondto employeeBasicDetailRequestDto)
         {
@@ -810,7 +836,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeDocuments")]
         public IActionResult GetEmployeeDocuments(Guid employeeId)
         {
@@ -826,7 +851,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
 
 
-        [AllowAnonymous]
         [HttpGet("GetNomineesWithContacts")]
         public async Task<IActionResult> GetNomineesWithContacts(Guid employeeid)
         {
@@ -834,7 +858,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeContacts")]
         public async Task<IActionResult> ArchiveEmployeeContacts()
         {
@@ -852,7 +875,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("SetRetentionYears")]
         public async Task<IActionResult> SetRetentionYears(string tableName, int years)
         {
@@ -861,7 +883,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetRetentionSetting")]
         public async Task<IActionResult> GetRetentionSetting(string tableName)
         {

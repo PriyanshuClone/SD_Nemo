@@ -1,4 +1,5 @@
 ﻿using SD.Nemo.BAL.DtoModels;
+using SD.Nemo.DAL.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,31 @@ namespace SD.Nemo.BAL.IService
 {
     public interface ITax_BL
     {
+        //........................................x.............................................x......................................x........................................x........................x
+        Task<ProfessionalTaxResponse> CreateTDSStandardDeduction(TDSStandardDeductionDto UserForProfessionalTax);
 
+        List<TDSStandardDeductionDto> TDSStandardDeductionList();
+
+        Task<TDSStandardDeductionDto> TDSStandardDeductionListById(Guid TDSStandardDeductionID);
+
+        Task<ProfessionalTaxResponse> TDSStandardDeductionUpdate(TDSStandardDeductionDto UserForProfessionalTax);
+
+        //........................................x.............................................x......................................x........................................x........................x
+        Task<ProfessionalTaxResponse> CreateTDSSlabsSetting(TDSSlabsSettingDto UserForProfessionalTax);
+
+        List<TDSSlabsSettingDto> TDSSlabsSettingList();
+
+        Task<TDSSlabsSettingDto> TDSSlabsSettingListById(Guid TDSSlabsSettingID);
+
+        Task<ProfessionalTaxResponse> TDSSlabsSettingUpdate(TDSSlabsSettingDto UserForProfessionalTax);
+
+        Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId);
+
+        Task<List<TDSCalculationResponseDto>> CalculateTDSAsync(List<EmployeeDetailTDSResponseDto> employees);
+        Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(List<EmployeeTDSHeaderDto> headers);
+        Task<List<EmployeeTDSHeaderDto>> GetTDSByEmployeeAsync(Guid employeeId);
+        Task<List<EmployeeTDSHeaderDto>> GetTDSByFinancialYearAsync(Guid financialYearId);
+        //.........................................x..............................................x.........................................x....................................x......................x
         Task<ProfessionalTaxResponse> CreateProfessionalTax(ProfessionalTaxDto UserForProfessionalTax);
 
         List<ProfessionalTaxDto> ProfessionalTaxList();

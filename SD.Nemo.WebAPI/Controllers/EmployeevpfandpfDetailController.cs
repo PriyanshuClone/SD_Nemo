@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -67,7 +67,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeeVpfDetailDto);
         }
 
-        [AllowAnonymous]
         [HttpPut("EmployeeVpfDetailUpdate")]
         public async Task<ActionResult> EmployeeVpfDetailUpdate([FromBody] EmployeeVpfDetailDto employeeVpfDetailDto)
         {
@@ -132,7 +131,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeevpfdetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeevpfdetailAsync()
         {
@@ -146,7 +144,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
+
         [HttpGet("GetAudit_EmployeepfdetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeepfdetailAsync()
         {
@@ -158,6 +156,68 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employees);
         }
 
+
+        [HttpGet("GetAudit_EmployeepfdetailIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeepfdetailIdAsync(Guid id)
+        {
+            try
+            {
+                var employees = await _EmployeevpfandpfDetail_BL.GetAudit_Audit_EmployeepfdetailIdAsync(id);
+                if (employees == null)
+                {
+                    return NotFound("No employees found with employeepfdetails .");
+                }
+                return Ok(employees);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+           
+        }
+
+
+
+        [HttpGet("GetAudit_EmployeeEsiDetailAsyncIdAsync")]
+        public async Task<IActionResult> GetAudit_EmployeeEsiDetailAsyncIdAsync(Guid id)
+        {
+            try
+            {
+                var employees = await _EmployeevpfandpfDetail_BL.GetAudit_EmployeeEsiDetailAsyncIdAsync(id);
+                if (employees == null)
+                {
+                    return NotFound("No employees found with employesifdetails .");
+                }
+                return Ok(employees);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+        }
+
+        [HttpGet("GetAudit_EmployeevpfdetailIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeevpfdetailIdAsync(Guid id)
+        {
+            try
+            {
+                var employees = await _EmployeevpfandpfDetail_BL.GetAudit_Audit_EmployeevpfdetailIdAsync(id);
+                if (employees == null)
+                {
+                    return NotFound("No employees found with employeevpfdetails .");
+                }
+                return Ok(employees);
+            }
+
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+
+        }
 
 
 
@@ -175,7 +235,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return (employeePfDetailDto);
         }
 
-        [AllowAnonymous]
         [HttpPut("EmployeePfDetailUpdate")]
         public async Task<ActionResult> EmployeePfDetailUpdate([FromBody] EmployeePfDetailDto employeePfDetailDto)
         {

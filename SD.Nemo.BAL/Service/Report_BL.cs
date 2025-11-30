@@ -102,18 +102,12 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
+            // Data is already sorted at database level for optimal performance
             List<Salary> Salaryfromdb = await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
 
-            foreach (var salaryDto in salaryFieldResponseDtos)
-            {
-                var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
-                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber)
-                   .ThenBy(d => d.PayHead.SerialNumber)
-                   .ToList();
-
-                salaryDto.SalaryDetailFieldDtos = sortedSalaryDetails;
-            }
+            // Note: SalaryDetails are already sorted by PayHeadGroup.SerialNumber and PayHead.SerialNumber in the database query
+            // No need for in-memory sorting, which improves performance
 
             return salaryFieldResponseDtos;
         }
@@ -584,6 +578,26 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<PFAndESIReport>> GetESIReport()
         {
             return await _Report_DL.GetESIReport();
+        }
+
+        /// <summary>
+        /// Business Logic: Gets distinct month and year combinations from Employee PF Report data
+        /// This method calls the data layer to retrieve distinct month and year values from PF report
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeePFReportDistinctMonthYear()
+        {
+            return await _Report_DL.GetEmployeePFReportDistinctMonthYear();
+        }
+
+        /// <summary>
+        /// Business Logic: Gets distinct month and year combinations from ESI Report data
+        /// This method calls the data layer to retrieve distinct month and year values from ESI report
+        /// </summary>
+        /// <returns>List of distinct month and year DTOs</returns>
+        public async Task<List<MonthYearDTO>> GetESIReportDistinctMonthYear()
+        {
+            return await _Report_DL.GetESIReportDistinctMonthYear();
         }
 
         public async Task<List<SalarySummaryDTO>> GetSalarySummaries()

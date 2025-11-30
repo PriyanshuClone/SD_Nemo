@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -116,6 +116,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Loan_BL.LoanList();
         }
 
+        [HttpGet("LoanListByBranchId")]
+        public List<LoanFieldResponse> LoanListByBranchId(Guid branchId)
+        {
+            return _Loan_BL.LoanListByBranchId(branchId);
+        }
+
         [HttpGet("LoanById")]
 
         public async Task<ActionResult<LoanFieldResponse>> LoanById(Guid guidLoanId)
@@ -207,9 +213,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeLoanPaymentListByEmployeeID")]
-        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeId)
+        public async Task<ActionResult<List<EmployeeLoanPaymentFieldResponse>>> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeId)
         {
-            return _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
+            var result = await _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
+            return Ok(result);
         }
 
 
@@ -329,7 +336,6 @@ namespace SD.Nemo.WebAPI.Controllers
         ///employeeloanrequest---- <summary>
 
 
-        [AllowAnonymous]
         [HttpPost("CreateEmployeeLoanRequest")]
         public async Task<IActionResult> CreateEmployeeLoanRequest([FromBody] EmployeeloanReqestDto Requestdto)
         {
@@ -349,7 +355,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("EmployeeLoanRequestList")]
         public List<EmployeeloanResponseDto> EmployeeLoanRequestList()
         {
@@ -358,7 +363,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("EmployeeLoanrequestListByEmployeeID")]
         public List<EmployeeloanResponseDto> EmployeeLoanrequestListByEmployeeID(Guid EmployeeID)
         {
@@ -367,7 +371,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPut("UpdateLoanRequestStatus")]
         public async Task<IActionResult> UpdateLoanRequestStatus(Guid id, [FromBody] string status)
         {
@@ -383,7 +386,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         ///manager/
-        [AllowAnonymous]
 
         [HttpGet("GetLoanRequestsByManager")]
         public async Task<IActionResult> GetLoanRequestsByManager(Guid managerId)
@@ -398,7 +400,6 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpGet("GetLoanRequestById")]
         public async Task<IActionResult> GetLoanRequestById(Guid requestId)
         {
@@ -414,7 +415,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllloanAction")]
         public async Task<IActionResult> GetAllloanAction()
         {

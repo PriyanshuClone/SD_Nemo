@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -213,7 +213,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_PayHeadTemplateDetailAsync")]
         public async Task<IActionResult> GetAudit_PayHeadTemplateDetailAsync()
         {
@@ -222,7 +221,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_PayHeadTemplateAsync")]
         public async Task<IActionResult> GetAudit_PayHeadTemplateAsync()
         {
@@ -272,7 +270,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("PayHeadTemplateListCommon")]
         public async Task<List<PayHeadTemplateCommanResponseDto>> PayHeadTemplateListCommon(Guid? companyBranchId = null)
         {
@@ -285,7 +282,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("PayHeadTemplateList")]
-        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid PayheadtemplateId)
+        public List<PayHeadTemplateDto> PayHeadTemplateList(Guid? PayheadtemplateId = null)
         {
             return _PayRoll_BL.PayHeadTemplateList(PayheadtemplateId);
         }
@@ -325,30 +322,24 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("PayHeadTemplateUpdate")]
         public async Task<ActionResult> PayHeadTemplateUpdate([FromBody] PayHeadTemplateCommonDto payHeadTemplateCommon)
         {
-            foreach (var data in payHeadTemplateCommon.payHeadTemplateMapping)
+            if (payHeadTemplateCommon == null || !ModelState.IsValid)
             {
-                var PayHeadTemplateMappingId = data.PayHeadTemplateMappingId;
-                var payheadtemplatedetail = data.payHeadTemplateDetailsDto;
-
-
-                foreach (var PayheadDetailId in payheadtemplatedetail)
-                {
-                    var Id = PayheadDetailId.PayHeadTemplateDetailsId;
-
-
-                    if (payHeadTemplateCommon.payHeadTemplateDto.PayHeadTemplateId == null && Id == null && PayHeadTemplateMappingId == null || !ModelState.IsValid)
-                    {
-                        return BadRequest();
-                    }
-                }
+                return BadRequest();
             }
+
+            // Optimized validation - check all at once instead of nested loops
+            if (payHeadTemplateCommon.payHeadTemplateDto?.PayHeadTemplateId == null ||
+                payHeadTemplateCommon.payHeadTemplateMapping == null ||
+                !payHeadTemplateCommon.payHeadTemplateMapping.Any())
+            {
+                return BadRequest("Invalid PayHeadTemplate data");
+            }
+
             await _PayRoll_BL.PayHeadTemplateUpdate(payHeadTemplateCommon);
             return NoContent();
-
         }
 
         [HttpGet("PayHeadTemplateMappingList")]
@@ -657,7 +648,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAudit_EmployeeEsiDetailAsync")]
         public async Task<IActionResult> GetAudit_EmployeeEsiDetailAsync()
         {
@@ -671,7 +661,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPut("EmployeeEsiDetailUpdate")]
         public async Task<ActionResult> EmployeeEsiDetailUpdate([FromBody] EmployeeEsiDetailRequestDto employeeEsiDetailRequestDto)
         {
@@ -692,7 +681,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         // EmployeeCtc......................................x..............................................x..........................................x.....................................x.................x
-        [AllowAnonymous]
         [HttpPost("CreateEmployeeCtcComman")]
         public async Task<IActionResult> CreateEmployeeCtcComman([FromBody] EmployeeCtcCommanDto obj_EmployeeCtcCommanDto)
         {
@@ -718,7 +706,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("ArchiveEmployeeCTC")]
         public async Task<IActionResult> ArchiveEmployeeCTC()
         {
@@ -734,7 +721,40 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+
+        [HttpGet("GetAllHist_ctcdata")]
+        public async Task<IActionResult> GetAllHist_ctcdata()
+        {
+            try 
+            { 
+              var data = await _PayRoll_BL.GetAllHist_ctcdata();
+                return Ok(data);                   
+            }
+            catch ( Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        [HttpGet("Getemployeectcandhistorydata")]
+        public async Task<IActionResult> Getemployeectcandhistorydata()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_EmployeeCtcData();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
         [HttpPost("ArchiveEmployeeCTCdetails")]
         public async Task<IActionResult> ArchiveEmployeeCTCdetails()
         {
@@ -749,7 +769,40 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
+
+        [HttpGet("GetAllHist_ctcdetails")]
+        public async Task<IActionResult> GetAllHist_ctcdetails()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_ctcdetails();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+        [HttpGet("GetAllHist_EmployeeCtcDetail")]
+        public async Task<IActionResult> GetAllHist_EmployeeCtcDetail()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_EmployeeCtcDetail();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
         [HttpPost("ArchiveEmployeeSalary")]
         public async Task<IActionResult> ArchiveEmployeeSalary()
         {
@@ -765,7 +818,38 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
+
+        [HttpGet("GetAllHist_Salary")]
+        public async Task<IActionResult> GetAllHist_Salary()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_Salary();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+        [HttpGet("Getdatasalaryandhistory")]
+        public async Task<IActionResult> Getdatasalaryandhistory()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_EmployeeSalary();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+        
+
         [HttpPost("ArchiveEmployeeSalarydetails")]
         public async Task<IActionResult> ArchiveEmployeeSalarydetails()
         {
@@ -779,6 +863,47 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest($"Error: {ex.Message}");
             }
         }
+
+
+        
+       
+
+
+
+
+        [HttpGet("GetAllHist_Salarydetails")]
+        public async Task<IActionResult> GetAllHist_Salarydetails()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllHist_Salarydetails();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+        [HttpGet("GetdataAllHistandsalarydetails")]
+        public async Task<IActionResult> GetdataAllHistandsalarydetails()
+        {
+            try
+            {
+                var data = await _PayRoll_BL.GetAllEmployeeHist_Salarydetails();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
+        }
+
+
+
+
+
+
 
 
 
@@ -838,7 +963,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeCtcList")]
         public async Task<IActionResult> GetEmployeeCtcList(Guid? branchId)
         {
@@ -848,7 +972,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetBasicAndDAByEmployee")]
         public async Task<IActionResult> GetBasicAndDAByEmployee(Guid employeeId)
         {
@@ -886,7 +1009,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPut("EmployeeCtcUpdateComman")]
         public async Task<ActionResult> EmployeeCtcUpdateComman([FromBody] EmployeeCtcCommanDto employeeCtcCommanDto)
         {
@@ -907,7 +1029,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
          [HttpGet("GetAuditemployeectcsAsync")]
         public async Task<IActionResult> GetAuditemployeectcsAsync()
         {
@@ -920,7 +1041,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-         [AllowAnonymous]
          [HttpGet("GetAudit_EmployeeCtcDetails")]
         public async Task<IActionResult> GetAudit_EmployeeCtcDetails()
         {
@@ -992,7 +1112,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("CheckEmployeesBulk")]
         public async Task<IActionResult> CheckEmployeesBulk([FromBody] EmployeeBasicShortViewDto request)
         {
@@ -1024,7 +1143,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("employeectccheck")]
         public async Task<IActionResult> employeectccheck(Guid employeeId)
         {
@@ -1041,7 +1159,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("inactive-ctc")]
         public async Task<IActionResult> InactiveCurrentCTC([FromBody] Guid employeeCtcId)
         {
@@ -1056,6 +1173,101 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(new { message = resultMessage });
             }
         }
+
+
+
+
+
+        [HttpGet("GetAudit_Audit_EmployeeCtcDetailIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeeCtcDetailIdAsync(Guid EmployeeCtcDetailId)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_Audit_EmployeeCtcDetailIdAsync(EmployeeCtcDetailId);
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            
+        }
+
+          
+
+        [HttpGet("GetAudit_Audit_EmployeeCtcIdAsync")]
+        public async Task<IActionResult> GetAudit_Audit_EmployeeCtcIdAsync(Guid Employeectcid)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_Audit_EmployeeCtcIdAsync(Employeectcid);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch(Exception ex )
+            {
+                return BadRequest(ex.Message);
+            }
+        
+        }
+
+
+        [HttpGet("GetAudit_PayHeadTemplatebyidAsync")]
+        public async Task<IActionResult> GetAudit_PayHeadTemplatebyidAsync(Guid PayHeadTemplateId)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_PayHeadTemplatebyidAsync(PayHeadTemplateId);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+        [HttpGet("GetAudit_PayHeadTemplatedetailsbyidAsync")]
+        public async Task<IActionResult> GetAudit_PayHeadTemplatedetailsbyidAsync(Guid PayHeadTemplateDetailsId)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_PayHeadTemplatebyidAsync(PayHeadTemplateDetailsId);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
+        [HttpGet("GetAudit_EmployeeEsiIdAsync")]
+        public async Task<IActionResult> GetAudit_EmployeeEsiIdAsync(Guid Id)
+        {
+
+            try
+            {
+                var data = await _PayRoll_BL.GetAudit_EmployeeEsiIdAsync(Id);
+
+                return Ok(new { EmployeeCtcDetailId = data });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+
 
 
     }

@@ -13,6 +13,8 @@ namespace SD.Nemo.BAL.IService
         Task<AttendenceSourceDto> GetAttendenceByIdAsync(Guid id);
         Task UpdateAttendenceAsync(Guid id, AttendenceSourceDto attendenceDto);
         Task<List<Audit_AttendenceSource>> GetAudit_AttendenceSourcesAsync();
+
+        Task<Audit_AttendenceSource?> GetAudit_AttendenceSourceByIdAsync(Guid SourceID);
         Task DeleteAttendenceAsync(Guid id);
 
         Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync();
@@ -21,6 +23,14 @@ namespace SD.Nemo.BAL.IService
         Task CreateMovementAsync(EmployeeMovementDto movement);
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null);
+
+        /// <summary>
+        /// Gets the latest check-in and check-out movement times for an employee on a specific date
+        /// </summary>
+        /// <param name="employeeId">Employee ID</param>
+        /// <param name="date">Date to get movements for</param>
+        /// <returns>Latest movement times (check-in and check-out) for the specified date, null if no data found</returns>
+        Task<TodayMovementDto> GetLatestMovementByDateAsync(Guid employeeId, DateTime date);
 
 
         //EmployeeMovement Register
@@ -108,6 +118,12 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeAttendanceFieldDto>> GetEmployeeAndTeamAttendanceListAsync(Guid managerId, string month, string year);
         Task<List<EmployeeAttendanceFieldDto>> GetAllEmployeeAttendanceListAsync(string month, string year);
+
+        /// <summary>
+        /// Gets distinct month and year combinations from EmployeeAttendances table
+        /// </summary>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync();
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);

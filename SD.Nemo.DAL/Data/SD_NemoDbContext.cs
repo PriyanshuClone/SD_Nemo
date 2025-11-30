@@ -154,11 +154,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<BonusCalculation> BonusCalculations { get; set; }
         public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<CompanySettings> CompanySetting { get; set; }
-
-
         public DbSet<LeaveApply> LeaveApplys { get; set; }
-
-
         public DbSet<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
         public DbSet<AnnualComponents> AnnualComponents { get; set; }
         public DbSet<EmployeeLoanRequest> employeeLoanRequests { get; set; }
@@ -167,30 +163,24 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ReimburshmentLimitsDesignation> ReimburshmentLimitsDesignations { get; set; }
         public DbSet<BonusDisbursement> BonusDisbursements { get; set; }
         public DbSet<EmployeeBonusDisbursmentDetail> EmployeeBonusDisbursmentDetails { get; set; }
-
         public DbSet<EmployeeBonusDisbursmentPartAmount> EmployeeBonusDisbursmentPartAmounts { get; set; }
         public DbSet<ArrearMaster> ArrearMasters { get; set; }
         public DbSet<EmployeeArrear> EmployeeArrears { get; set; }
         public DbSet<EmployeeArrearDetail> EmployeeArrearDetails { get; set; }
         public DbSet<Shift> Shifts { get; set; }
-
         public DbSet<Gratuity> Gratuities { get; set; }
-
         public DbSet<EmployeeTempBatch> EmployeeTempBatches { get; set; }
         public DbSet<ShiftAllocation> ShiftAllocations { get; set; }
         public DbSet<ShiftChangeAndSwap> ShiftChangeAndSwaps { get; set; }
-
         public DbSet<BranchOvertimeSetting> BranchOvertimeSettings { get; set; }
         public DbSet<EmployeeAttendanceSetup> EmployeeAttendanceSetups { get; set; }
         public DbSet<OvertimeDailyDetail> OvertimeDailyDetails { get; set; }
         public DbSet<OverTimeMonthlyDetail> OverTimeMonthlyDetails { get; set; }
-
         public DbSet<OnBoardstatus> OnBoardstatuses { get; set; }
         public DbSet<EmployeeFormStatus> EmployeeFormStatuses { get; set; }
         public DbSet<HRReview> HRReviews { get; set; }  
         public DbSet<AttendencePolicy> AttendencePolicies { get; set; }
         public DbSet<EmployeeAttendencepolicy> EmployeeAttendencepolicies { get; set; }
-
         public DbSet<InitialSetupStep> InitialSetupSteps { get; set; }
         public DbSet<InitialSetupStatus> InitialSetupStatuses { get; set; }
         public DbSet<ExternalApiConfig> ExternalApiConfigs { get; set; }
@@ -198,15 +188,18 @@ namespace SD.Nemo.DAL.Data
         public DbSet<SandBoxAPIResponse> SandBoxAPIResponses { get; set; }
         public DbSet<TenantTDSSubscription> TenantTDSSubscriptions { get; set; }
         public DbSet<BranchLeaveEncashmentSetting> BranchLeaveEncashmentSettings { get; set; }
-
         public DbSet<LeaveYear> LeaveYears { get; set; }
         public DbSet<EmployeeLeaveEncashment> EmployeeLeaveEncashments { get; set; }
         public DbSet<BranchWeeklyoff> BranchWeeklyoffs { get; set; }
         public DbSet<ShiftWeeklyoff> ShiftWeeklyoffs { get; set; }
         public DbSet<EmployeeAttendanceDailyDetail> employeeAttendanceDailyDetails { get; set; }
-
         public DbSet<BranchProbationSetting> BranchProbationSettings { get; set; }
         public DbSet<GroupTenantMapping> GroupTenantMappings { get; set; }
+        public DbSet<TDSStandardDeduction> TDSStandardDeductions { get; set; }
+        public DbSet<TDSSlabsSetting> TDSSlabsSettings { get; set; }
+        public DbSet<EmployeeTDSHeader> EmployeeTDSHeaders { get; set; }
+        public DbSet<EmployeeTDSSchedule> EmployeeTDSSchedules { get; set; }
+        public DbSet<ESICalculationMonthLimit> ESICalculationMonthLimits { get; set; }
 
 
 
@@ -246,6 +239,8 @@ namespace SD.Nemo.DAL.Data
         
 
         public DbSet<ResponsiblityMaster> ResponsiblityMasters { get; set; }
+        public DbSet<ResponsiblityArchMapping> ResponsiblityArchMappings { get; set; }
+        public DbSet<EmployeeResponsblityMapping> EmployeeResponsblityMappings { get; set; }
 
 
 
@@ -540,6 +535,24 @@ namespace SD.Nemo.DAL.Data
 
 
             builder.Entity<ResponsiblityMaster>().ToTable("ResponsiblityMasters", __currentSchema);
+            builder.Entity<ResponsiblityArchMapping>().ToTable("ResponsiblityArchMappings", __currentSchema);
+            builder.Entity<EmployeeResponsblityMapping>().ToTable("EmployeeResponsblityMappings", __currentSchema);
+            builder.Entity<EmployeeResponsblityMapping>(entity =>
+            {
+
+                // Set Email as  Foreign Key to Employee
+                entity.HasOne(e => e.Employee)
+                      .WithMany(e => e.EmployeeResponsblityMappings)
+                      .HasForeignKey(e => e.Email)
+                      .HasPrincipalKey(e => e.Email);
+
+
+            });
+            builder.Entity<TDSStandardDeduction>().ToTable("TDSStandardDeductions", __currentSchema);
+            builder.Entity<TDSSlabsSetting>().ToTable("TDSSlabsSettings", __currentSchema);
+            builder.Entity<EmployeeTDSHeader>().ToTable("EmployeeTDSHeaders", __currentSchema);
+            builder.Entity<EmployeeTDSSchedule>().ToTable("EmployeeTDSSchedules", __currentSchema);
+            builder.Entity<ESICalculationMonthLimit>().ToTable("ESICalculationMonthLimits", __currentSchema);
 
 
 

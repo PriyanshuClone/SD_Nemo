@@ -1,3 +1,4 @@
+using Agent;
 using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -39,6 +40,8 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddScoped<ITenantProvider, TenantProvider>();
             builder.Services.AddScoped<IUserProvider, UserProvider>();
 
+            builder.Services.AddHttpClient();
+            builder.Services.AddScoped<AgentActionService>();
 
             builder.Services.AddDbContextFactory<SD_NemoDbContext>((serviceProvider, options) =>
             {
@@ -248,8 +251,8 @@ namespace SD.Nemo.WebAPI
 
             app.UseAuthorization();
 
-           
 
+            app.UseAgentMiddleware();
 
 
 

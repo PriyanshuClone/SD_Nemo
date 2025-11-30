@@ -20,6 +20,7 @@ namespace SD.Nemo.DAL.Models
         public TblRoleForlogin MenuParent { get; set; } // For parent menu details
         public string RoleName { get; set; } // From Role master
         public string RoleDisplayName { get; set; } // From Role master
+        public int Status { get; set; }
 
     }
 }

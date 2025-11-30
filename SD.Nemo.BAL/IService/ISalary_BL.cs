@@ -32,7 +32,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<SalaryFieldResponseDto>> SalaryPaySlipList(Guid employeeId, string month, string salaryYear);
 
-       // List<SalaryFieldResponseDto> SalaryPaySlipList();
+        // List<SalaryFieldResponseDto> SalaryPaySlipList();
 
 
         // Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
@@ -64,6 +64,10 @@ namespace SD.Nemo.BAL.IService
         //Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(Guid employeeId, string month, string salaryYear);
         Task<List<SalaryAdviceDto>> GetPaymentAdviceReport(string type, string month, string salaryYear);
 
+
+        Task<EmployeeCtcAttendanceResponseDto> GetEmployeeCtcAndAttendance(Guid employeeId, string month, string year);
+
+        Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceResponseDto dto);
 
     }
 }

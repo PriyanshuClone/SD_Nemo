@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -42,15 +42,15 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeBasicDetailAndPersonalList")]
-        public List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList()
+        public async Task<ActionResult<List<EmployeePersonalDetailFieldDto>>> EmployeeBasicDetailAndPersonalList()
         {
-            return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
+            var result = await _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalListAsync();
+            return Ok(result);
         }
 
 
 
 
-        [AllowAnonymous]
         [HttpPost("PostEmployeeBulkInsertion")]
         public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] List<EmployeeCommonDto> employeeList)
         {
@@ -64,7 +64,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllEmployeeBankAndStatutory")]
         public async Task<IActionResult> GetAllEmployeeBankAndStatutoryAsync()
         {
@@ -77,7 +76,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetAllEmployeedata")]
         public async Task<IActionResult> GetAllEmployeedata([FromQuery] Guid? companyBranchId = null)
         {
@@ -91,7 +89,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpGet("GetEmployeeColumns")]
         public async Task<IActionResult> GetEmployeeColumns()
         {
@@ -101,7 +98,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("CreateEmployeeContactDetail")]
         public async Task<IActionResult> CreateEmployeeContactDetail([FromBody] EmployeeContactDetailDto obj_EmployeeContactDetailDto)
         {
@@ -121,7 +117,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertFamilyDetails")]
         public async Task<IActionResult> BulkInsertFamilyDetails([FromBody] List<EmployeeFamilyBulkDto> familyDtos)
         {
@@ -134,7 +129,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertPersonalDetails")]
         public async Task<IActionResult> BulkInsertPersonalDetails([FromBody] List<EmployeePersonalBulkDto> familyDtos)
         {
@@ -148,7 +142,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertContactDetails")]
         public async Task<IActionResult> BulkInsertContactDetails([FromBody] List<EmployeeContactBulkDto> contact)
         {
@@ -171,7 +164,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertBasicDetails")]
         public async Task<IActionResult> BulkInsertBasicDetails([FromBody] List<EmployeeBasicBulkDto> basicList)
         {
@@ -191,7 +183,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertContactFamilyDetails")]
         public async Task<IActionResult> BulkInsertContactFamilyDetails([FromBody] List<EmployeeContactFamilyBulkDto> contactList)
         {
@@ -211,7 +202,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertBankDetails")]
         public async Task<IActionResult> BulkInsertBankDetails([FromBody] List<EmployeeBankBulkDto> bankList)
         {
@@ -231,7 +221,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertEducationDetails")]
         public async Task<IActionResult> BulkInsertEducationDetails([FromBody] List<EmployeeEducationBulkDto> educationList)
         {
@@ -250,7 +239,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertIdentificationProofs")]
         public async Task<IActionResult> BulkInsertIdentificationProofs([FromBody] List<EmployeeIdentificationBulkDto> identificationList)
         {
@@ -269,7 +257,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertStatutoryIdentities")]
         public async Task<IActionResult> BulkInsertStatutoryIdentities([FromBody] List<EmployeeStatutoryBulkDto> statutoryList)
         {
@@ -288,7 +275,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertPfPreviousEmployeeDetails")]
         public async Task<IActionResult> BulkInsertPfPreviousEmployeeDetails([FromBody] List<PfPreviousEmployeeBulkDto> bulkDtos)
         {
@@ -300,7 +286,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertAddressDetails")]
         public async Task<IActionResult> BulkInsertAddressDetails([FromBody] List<AddressDetailBulkDto> addressBulkDtos)
         {
@@ -328,7 +313,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertNominees")]
         public async Task<IActionResult> BulkInsertNominees([FromBody] List<EmployeeNomineeBulkDto> nomineeBulkDtos)
         {
@@ -340,7 +324,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertItPreviousEmployments")]
         public async Task<IActionResult> BulkInsertItPreviousEmployments([FromBody] List<ItPreviousEmploymentBulkDto> previousEmployments)
         {
@@ -349,7 +332,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertEmployeepfDetails")]
         public async Task<IActionResult> BulkInsertEmployeepfDetails([FromBody] EmployeePfbulkDetailDto employeePfBulkDetailDto)
         {
@@ -365,7 +347,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertEmployeevpfDetails")]
         public async Task<IActionResult> BulkInsertEmployeevpfDetails([FromBody] EmployeebulkVpfDetailDto employeePfBulkDetailDto)
         {
@@ -382,7 +363,6 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost("BulkInsertEmployeeEsiDetails")]
         public async Task<IActionResult> BulkInsertEmployeeEsiDetails([FromBody] Employeeesibulkdetails employeeEsiBulkDetailDto)
         {

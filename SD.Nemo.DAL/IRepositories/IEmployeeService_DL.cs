@@ -25,9 +25,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task BulkInsertEmployeeContactsAsync(List<EmployeeContactDetail> contacts);
         Task<List<EmployeeSelectResponseDto>> GetAllEmployeeBankAndStatutoryAsync();
 
-        List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList();
+        Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListAsync();
 
         Task<List<string>> GetAllEmployeeColumnNamesAsync();
+        Task<List<string>> GetAllEmployeeEmailsAsync();
+        Task<List<EmployeeCodeName>> GetEmployeeNamesWithCodesAsync();
 
         Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts);
 
