@@ -38,6 +38,8 @@ jobs:
         with:
           name: publish-files
           path: SD.Nemo.WebAPI/bin/Release/net6.0/publish
+          compression-level: 9
+          retention-days: 1
 
   deploy-ubuntu:
     needs: build-windows

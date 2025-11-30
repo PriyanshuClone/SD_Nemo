@@ -44,6 +44,8 @@ jobs:
         with:
           name: .net-app
           path: ${{env.DOTNET_ROOT}}/myapp
+          compression-level: 9
+          retention-days: 1
 
   deploy:
     runs-on: windows-latest
