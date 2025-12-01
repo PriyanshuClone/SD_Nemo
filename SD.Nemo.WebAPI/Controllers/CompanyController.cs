@@ -78,7 +78,7 @@ namespace SD.Nemo.WebAPI.Controllers
            
 
         }
-
+        [AllowAnonymous]
         [HttpGet("CompanyList")]
         public List<CompanyResponseFiledDto> CompanyList()
         {
@@ -90,7 +90,7 @@ namespace SD.Nemo.WebAPI.Controllers
             _logger.LogInformation("successfully data  CompanyList in controller with response{result}", result);
             return result;
         }
-
+        [AllowAnonymous]
         [HttpGet("GetAllCompanies")]
         public IActionResult GetAllCompanies()
         {
