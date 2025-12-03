@@ -30,7 +30,8 @@ namespace SD.Nemo.BAL.DtoModels
         public EmployeeAttendance EmployeeAttendance { get; set; }
         public Guid EmployeeBankDetailId { get; set; }
         public EmployeeBankDetail EmployeeBankDetail { get; set; }
-         public LeaveTypeMaster LeaveTypeMaster { get; set; }
+        public LeaveTypeMaster LeaveTypeMaster { get; set; }
+        public ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
 
         public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }
         public ICollection<SalaryLoanRecoveryFieldDto> SalaryLoanRecoveryFieldDtos { get; set; }

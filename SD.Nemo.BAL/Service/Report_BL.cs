@@ -106,6 +106,19 @@ namespace SD.Nemo.BAL.Service
             List<Salary> Salaryfromdb = await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
 
+            // Map LeaveTypeMaster from EmployeeleaveDetails after mapping to avoid expression tree issues
+            foreach (var dto in salaryFieldResponseDtos)
+            {
+                if (dto.EmployeeleaveDetails != null && dto.EmployeeleaveDetails.Any())
+                {
+                    var leaveDetailWithType = dto.EmployeeleaveDetails.FirstOrDefault(eld => eld.LeaveTypeMaster != null);
+                    if (leaveDetailWithType != null)
+                    {
+                        dto.LeaveTypeMaster = leaveDetailWithType.LeaveTypeMaster;
+                    }
+                }
+            }
+
             // Note: SalaryDetails are already sorted by PayHeadGroup.SerialNumber and PayHead.SerialNumber in the database query
             // No need for in-memory sorting, which improves performance
 
