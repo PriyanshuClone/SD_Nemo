@@ -371,7 +371,8 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = dto.Attendance.LeavesAvailed,
                     ArrearDays = dto.Attendance.ArrearDays,
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
-                    Status = dto.Attendance.Status
+                    Status = dto.Attendance.Status,
+                    AttendanceSourceEntry = dto.Attendance.AttendanceSourceEntry ?? "System"
                 };
 
                 var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
