@@ -20,6 +20,9 @@ namespace SD.Nemo.WebAPI.Controllers
             _EmployeeAttendance_BL = EmployeeAttendance_BL;
         }
 
+
+
+        [AllowAnonymous]
         [HttpPost("CreateEmployeeAttendence")]
         public async Task<IActionResult> CreateEmployeeAttendance([FromBody] EmployeeAttendanceListDto employeeAttendanceListDto)
         {
@@ -40,13 +43,13 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
         [HttpGet("EmployeeAttendanceListByMonth")]
         public List<EmployeeAttendanceFieldDto> EmployeeAttendanceListByMonth(string Month)
         {
             return _EmployeeAttendance_BL.EmployeeAttendanceListByMonth(Month);
         }
+
+
 
         [HttpGet("EmployeeAttendanceById")]
 
@@ -59,9 +62,6 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             return (employeeAttendance);
         }
-
-
-
 
 
         [HttpPut("EmployeeAttendanceUpdate")]
@@ -86,7 +86,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
         [HttpDelete("DeleteEmployeeAttendance")]
         public async Task<bool> DeleteEmployeeAttendance(Guid guidEmployeeAttendanceId)
         {
@@ -96,6 +95,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+
+
+
+        [AllowAnonymous]
         [HttpGet]
         [Route("GetMonthlyEmployeeAttendance")]
         public async Task<IActionResult> GetMonthlyEmployeeAttendance()

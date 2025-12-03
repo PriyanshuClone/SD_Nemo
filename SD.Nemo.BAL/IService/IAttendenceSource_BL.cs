@@ -35,7 +35,9 @@ namespace SD.Nemo.BAL.IService
 
         //EmployeeMovement Register
         Task<List<EmployeeMovemenetRegisterDto>> EmployeeMovementRegisterAsync(Guid managerId, DateTime startDate, DateTime endDate);
-        
+
+        Task<EmployeeMovemenetRegisterDto> EmployeeMovementRegisterByEmployeeIdAsync(Guid employeeId, DateTime startDate, DateTime endDate);
+
         //AttendnacePolicy
         Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy);
         Task<List<AttendencePolicyDto>> GetPoliciesAsync();
