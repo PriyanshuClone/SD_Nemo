@@ -67,6 +67,7 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("22744069-4752-4c14-af1c-000beeb4f11c"),99,"OnBoarding","Onboarding","/employee/dashboardOnboarding", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
            CreateMenu( Guid.Parse("22844069-4752-4c14-af1c-000beeb4f11c"),101,"BiometricAllocation","Biometric Allocation","/employee/employeeBiometric", "Testing", 1,Guid.Parse("22144069-4752-4c14-af1c-000beeb4f11c")),
 
+
             // AttendenceSource And Leave
            CreateMenu(Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576"),25,"Attendance & Leave", "ALMS", "/attendance", "Testing", 1, null),
            CreateMenu(Guid.Parse("fdd6ce20-2528-466c-a0d6-4295c2e913ed"),26, "Policy", "Policy", "/attendance/policy", "Testing", 1, Guid.Parse("c88b9bd6-14a4-4e72-9781-a465aabb3576")),
@@ -113,8 +114,8 @@ namespace SD.Nemo.DAL.Models
            CreateMenu( Guid.Parse("94c848a7-e087-43ec-ad31-a67fa5904bcf"),55,"Salaryadvancereport","Salary Advance","/salary/salaryadvancereport", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
            CreateMenu(Guid.Parse("de788a2c-349d-4345-ba10-2e09658c4358"),56, "Loan Report", "Loan", "/loan/loanManagement", "Testing", 1, Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
            CreateMenu(Guid.Parse("8b35e361-cc2d-438a-b2e6-eeb45f243c70"),57, "Shift-Report", "Shift", "/attendance/shift-report", "Testing", 1, Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
-           CreateMenu( Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc7"),58,"ManagementBonusReport","Bonus","/bonus/management-bonus-report", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
-           CreateMenu( Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc8"),59,"StatutoryBonus","Statutory Bonus","/bonus/statutory-bonus-report", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
+           CreateMenu( Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc7"),58,"ManagementBonusReport","Bonus","/bonus/bonus-report", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
+           //CreateMenu( Guid.Parse("8fd3abad-5d17-485a-b192-c91521820bc8"),59,"StatutoryBonus","Statutory Bonus","/bonus/statutory-bonus-report", "Testing", 1,Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
            CreateMenu(Guid.Parse("b478a86d-ec26-4a63-94b2-0beb8b5be8dc"),108, "Reimbursement MIS", "Reimbursement MIS", "/reimbursement/mis-report", "Testing", 1, Guid.Parse("d4769139-c09e-4284-9083-9f79740c118a")),
 
            //Bonus
