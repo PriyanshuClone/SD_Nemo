@@ -180,6 +180,8 @@ namespace SD.Nemo.BAL.Service
         /// <param name="employeeId">Employee ID to get movements for</param>
         /// <param name="date">Date to get movements for (only date part is used)</param>
         /// <returns>DTO containing the latest check-in and check-out times for the specified date</returns>
+        /// 
+
         public async Task<TodayMovementDto> GetLatestMovementByDateAsync(Guid employeeId, DateTime date)
         {
             // Get the latest check-in and check-out movements from data layer for the specified date
@@ -239,6 +241,45 @@ namespace SD.Nemo.BAL.Service
 
             return groupedMovements;
         }
+
+
+
+
+
+        public async Task<EmployeeMovemenetRegisterDto> EmployeeMovementRegisterByEmployeeIdAsync(Guid employeeId, DateTime startDate, DateTime endDate)
+        {
+            var movementData = await _attendence.GetEmployeeMovementsByEmployeeIdAsync(employeeId, startDate, endDate);
+
+            if (movementData == null || movementData.Count == 0)
+                throw new Exception("No records found for this employee.");
+
+            var group = movementData.GroupBy(m => m.EmployeeAttendanceSource.EmployeeId).First();
+
+            var result = new EmployeeMovemenetRegisterDto
+            {
+                EmployeeId = group.Key,
+                EmployeeCode = group.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
+                EmployeeName = $"{group.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} {group.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
+
+                Movements = group.Select(m => new MovementDto
+                {
+                    MovementID = m.MovementID,
+                    Time = m.MovementTime,
+                    Type = m.MovementType
+                })
+                .OrderBy(m => m.Time)
+                .ToList()
+            };
+
+            return result;
+        }
+
+
+
+
+
+
+
 
         public async Task<AttendencePolicyDto> AddPolicyAsync(AttendencePolicyDto policy)
         {
@@ -1669,9 +1710,6 @@ namespace SD.Nemo.BAL.Service
                 CompanyId = entity.CompanyId
             };
         }
-
-
-
         public async Task<LeaveYearDto> UpdateleaveyearAsync(LeaveYearDto dto)
         {
             if (!dto.LeaveYearId.HasValue || dto.LeaveYearId == Guid.Empty)
@@ -1699,6 +1737,8 @@ namespace SD.Nemo.BAL.Service
                 Status = dto.Status
             };
         }
+
+
 
         public async Task<bool> DeleteleaveyearAsync(Guid LeaveYearId)
         {
