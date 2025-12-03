@@ -147,7 +147,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         ///////Employee movement Api controller 
-        
+
+        [AllowAnonymous]
         [HttpPost("CreateMovement")]
         public async Task<IActionResult> CreateMovementAsyncs([FromBody] EmployeeMovementDto movementDto)
         {
@@ -180,6 +181,8 @@ namespace SD.Nemo.WebAPI.Controllers
         /// <param name="employeeId">Employee ID to get movements for</param>
         /// <param name="date">Date to get movements for (format: yyyy-MM-dd or yyyy-MM-ddTHH:mm:ss)</param>
         /// <returns>Latest check-in and check-out times for the specified date</returns>
+        /// 
+        [AllowAnonymous]
         [HttpGet("GetLatestMovementByDate")]
         public async Task<IActionResult> GetLatestMovementByDate(Guid employeeId, [FromQuery] DateTime date)
         {
@@ -1981,6 +1984,8 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+
+
         //encashable
 
        [HttpGet("GetActiveEncashableLeave")]
@@ -2069,6 +2074,25 @@ namespace SD.Nemo.WebAPI.Controllers
             }
         }
 
+
+        //This API retrieves all movement records for a specific employee within a given date range
+
+        //Atul 03-12-2025
+       [AllowAnonymous]
+        [HttpGet("GetEmployeeRegisterMovementsByEmployeeId")]
+        public async Task<IActionResult> GetEmployeeRegisterMovementsByEmployeeIdAsync(Guid employeeId, DateTime startDate, DateTime endDate)
+        {
+            try
+            {
+                var movements = await _attendenceSource_BL.EmployeeMovementRegisterByEmployeeIdAsync(employeeId, startDate, endDate);
+
+                return Ok(movements);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
 
 

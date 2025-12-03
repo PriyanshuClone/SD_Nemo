@@ -443,6 +443,8 @@ namespace SD.Nemo.DAL.Repositories
 
             return allEmployeeIds.Distinct().ToList();
         }
+
+
         public async Task<List<EmployeeMovement>> EmployeeMovementsByDateRangeAsync(List<Guid> employeeIds, DateTime startDate, DateTime endDate)
         {
             var startTimestamp = new DateTimeOffset(startDate.Date).ToUnixTimeSeconds();
@@ -456,6 +458,26 @@ namespace SD.Nemo.DAL.Repositories
                     && em.MovementTimeUnix <= endTimestamp)
                 .ToListAsync();
         }
+
+
+        public async Task<List<EmployeeMovement>> GetEmployeeMovementsByEmployeeIdAsync(Guid employeeId, DateTime startDate, DateTime endDate)
+        {
+            var startTimestamp = new DateTimeOffset(startDate.Date).ToUnixTimeSeconds();
+            var endTimestamp = new DateTimeOffset(endDate.Date.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+
+            return await _context.EmployeeMovements
+                .Include(em => em.EmployeeAttendanceSource).ThenInclude(eas => eas.EmployeeBasicDetail)
+                .Include(em => em.EmployeeAttendanceSource).ThenInclude(eas => eas.AttendenceSource)
+                .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
+                    && em.MovementTimeUnix >= startTimestamp
+                    && em.MovementTimeUnix <= endTimestamp)
+                .ToListAsync();
+        }
+
+
+
+
+
 
         //Attendencepolicy
 
@@ -5747,6 +5769,7 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
             return entity;
         }
+
 
         public async Task<LeaveYear> UpdateleaveyearAsync(LeaveYear entity)
         {
