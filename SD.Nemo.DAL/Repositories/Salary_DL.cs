@@ -663,8 +663,8 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(d => d.PayHead)
                 .Where(e =>
                     e.EmployeeCtcDetails.Any(d =>
-                        (d.PayHead.PayHeadName == "ESI_EE" && e.CtcAmount >= esiEELimit) ||
-                        (d.PayHead.PayHeadName == "ESI_ER" && e.CtcAmount >= esiERLimit)
+                        (d.PayHead.PayHeadName == "ESI_EE" && e.MonthlyCtcAmount >= esiEELimit) ||
+                        (d.PayHead.PayHeadName == "ESI_ER" && e.MonthlyCtcAmount >= esiERLimit)
                     )
                 )
                 .ToListAsync();
@@ -674,10 +674,10 @@ namespace SD.Nemo.DAL.Repositories
             {
                 foreach (var item in employee.EmployeeCtcDetails)
                 {
-                    if (item.PayHead.PayHeadName == "ESI_EE" && employee.CtcAmount >= esiEELimit)
+                    if (item.PayHead.PayHeadName == "ESI_EE" && employee.MonthlyCtcAmount >= esiEELimit)
                         item.Value = 0;
 
-                    if (item.PayHead.PayHeadName == "ESI_ER" && employee.CtcAmount >= esiERLimit)
+                    if (item.PayHead.PayHeadName == "ESI_ER" && employee.MonthlyCtcAmount >= esiERLimit)
                         item.Value = 0;
                 }
 
