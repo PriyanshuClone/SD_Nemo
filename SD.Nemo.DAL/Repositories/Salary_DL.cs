@@ -658,6 +658,7 @@ namespace SD.Nemo.DAL.Repositories
             decimal.TryParse(esiER, out esiERLimit);
 
             var filteredEmployees = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(e => e.Status == 1)
                 .Include(e => e.EmployeeCtcDetails)
                     .ThenInclude(d => d.PayHead)
                 .Where(e =>
