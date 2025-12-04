@@ -1858,7 +1858,7 @@ namespace SD.Nemo.DAL.Repositories
                 .AsSplitQuery()
                 .Include(x => x.EmployeeBasicDetails)
                 .Include(x => x.LeaveTypeMaster)
-                .Where(x => x.RequestStatus == "Approved")
+                .Where(x => x.RequestStatus == "Approved" || x.RequestStatus == "Rejected")
                 .OrderByDescending(x => x.Startdate)
                 .ToListAsync();
             return data;

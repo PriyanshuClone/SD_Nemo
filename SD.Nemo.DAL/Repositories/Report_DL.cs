@@ -170,25 +170,30 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
-            // ULTRA-OPTIMIZED: Build query directly on Salaries with efficient joins
-            // This avoids the overhead of pre-filtering and multiple queries
+            // PERFORMANCE CRITICAL: Pre-filter employees to reduce join size
+            var employeeIdsQuery = _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Where(e => e.CompanyBranchId == branchId);
+
+            if (departmentId.HasValue)
+                employeeIdsQuery = employeeIdsQuery.Where(e => e.DepartmentId == departmentId.Value);
+            
+            if (designationId.HasValue)
+                employeeIdsQuery = employeeIdsQuery.Where(e => e.DesignationId == designationId.Value);
+
+            var employeeIds = await employeeIdsQuery.Select(e => e.EmployeeId).ToListAsync();
+
+            if (!employeeIds.Any())
+                return new List<Salary>();
+
+            // Now query salaries with pre-filtered employee IDs - much faster
             var query = _SD_NemoDbContext.Salaries
                 .AsNoTracking()
-                .Where(s => s.BranchId == branchId &&
+                .Where(s => s.EmployeeId.HasValue && employeeIds.Contains(s.EmployeeId.Value) &&
                     (string.IsNullOrEmpty(month) || s.Month == month) &&
-                    (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear) &&
-                    s.EmployeeId.HasValue);
+                    (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear));
 
-            // Apply employee filters directly in the main query for better SQL generation
-            if (departmentId.HasValue || designationId.HasValue)
-            {
-                query = query.Where(s => 
-                    (!departmentId.HasValue || s.EmployeeBasicDetail.DepartmentId == departmentId.Value) &&
-                    (!designationId.HasValue || s.EmployeeBasicDetail.DesignationId == designationId.Value));
-            }
-
-            // MINIMAL INCLUDES: Only load what's absolutely required for the DTO
-            // Removed all unnecessary nested collections to minimize data transfer
+            // Use AsSplitQuery to avoid cartesian explosion - splits into multiple efficient queries
             var salaries = await query
                 .Include(s => s.EmployeeBasicDetail)
                     .ThenInclude(e => e.Designation)
@@ -198,6 +203,29 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(e => e.Company)
                 .Include(s => s.EmployeeBasicDetail)
                     .ThenInclude(e => e.CompanyBranch)
+                        .ThenInclude(cb => cb.CompanyStatutoryIdentities)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.CompanyBranch)
+                        .ThenInclude(cb => cb.Currency)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.CompanyBranch)
+                        .ThenInclude(cb => cb.BranchAddressDetails)
+                            .ThenInclude(bad => bad.Country)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.CompanyBranch)
+                        .ThenInclude(cb => cb.BranchAddressDetails)
+                            .ThenInclude(bad => bad.State)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.CompanyBranch)
+                        .ThenInclude(cb => cb.BranchAddressDetails)
+                            .ThenInclude(bad => bad.City)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.EmployeeleaveDetails)
+                        .ThenInclude(el => el.LeaveTypeMaster)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.EmployeeStatutoryIdentityNo)
+                .Include(s => s.EmployeeBasicDetail)
+                    .ThenInclude(e => e.EmployeeFamilyDetails)
                 .Include(s => s.EmployeeBankDetail)
                 .Include(s => s.EmployeeAttendance)
                 .Include(s => s.SalaryDetails)
@@ -207,11 +235,15 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(sd => sd.EmployeeCtcDetail)
                 .Include(s => s.SalaryLoanRecoveries)
                     .ThenInclude(lr => lr.EmployeeLoanRecovery)
+                        .ThenInclude(elr => elr.EmployeeLoanDue)
+                            .ThenInclude(eld => eld.EmployeeLoanPayment)
+                                .ThenInclude(elp => elp.Loan)
+                                    .ThenInclude(l => l.PayHead)
                 .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName)
-                .AsSplitQuery() // CRITICAL: Splits into multiple queries to avoid cartesian explosion
+                .AsSplitQuery() // CRITICAL: Prevents cartesian explosion by splitting into multiple queries
                 .ToListAsync();
 
-            // Sort SalaryDetails in memory (fast after split query)
+            // Sort SalaryDetails in memory (minimal overhead after split query optimization)
             foreach (var salary in salaries)
             {
                 if (salary.SalaryDetails != null && salary.SalaryDetails.Any())

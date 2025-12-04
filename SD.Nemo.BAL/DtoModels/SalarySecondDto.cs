@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using SD.Nemo.BAL.Utilities;
 
 namespace SD.Nemo.BAL.DtoModels
 {
@@ -22,7 +24,8 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? MonthlySalaryNetAmount { get; set; }
         public Guid BranchId { get; set; }
         public Guid EmployeeAttendanceId { get; set; }
-        public Guid EmployeeBankDetailId { get; set; }
+        [JsonConverter(typeof(NullableGuidConverter))]
+        public Guid? EmployeeBankDetailId { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
 
 

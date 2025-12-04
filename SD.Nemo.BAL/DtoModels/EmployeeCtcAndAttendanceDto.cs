@@ -45,6 +45,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? NormalDayOvertime { get; set; }
         public decimal? WeekOfDayOvetime { get; set; }
         public int Status { get; set; }
+        public string? AttendanceSourceEntry { get; set; } = "System";
     }
 
     public class LeavesTypeRequestsDto
