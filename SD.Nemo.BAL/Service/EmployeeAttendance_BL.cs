@@ -373,7 +373,7 @@ namespace SD.Nemo.BAL.Service
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
                     NormalDayOvertime = dto.Attendance.NormalDayOvertime,
                     WeekOfDayOvetime = dto.Attendance.WeekOfDayOvetime,
-                   Status = dto.Attendance.Status
+                   Status = dto.Attendance.Status,
               
                     AttendanceSourceEntry = dto.Attendance.AttendanceSourceEntry ?? "System"
                 };
