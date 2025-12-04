@@ -301,6 +301,8 @@ namespace SD.Nemo.BAL.Service
             if (esiMonthLimit != null)
             {
 
+
+
                 // Step 2: Check if current month matches either limit month
                 if (esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
                     esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase))

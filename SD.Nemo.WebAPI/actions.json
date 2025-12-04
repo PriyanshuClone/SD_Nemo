@@ -1,0 +1,182 @@
+[
+  {
+    "name": "add_employee",
+    "description": "Creates/Adds Employee",
+    "method": "POST",
+    "url": "/api/Employees",
+    "params": {
+      "Name": "string",
+      "Email": "string",
+      "Phone": "string",
+      "DepartmentId": "number",
+      "CTC": "number",
+      "DateOfJoining": "string",
+      "Designation": "string"
+    }
+  },
+  {
+    "name": "update_employee",
+    "description": "Updates Employee",
+    "method": "PUT",
+    "url": "/api/Employees/{id}",
+    "params": {
+      "Id": "number",
+      "Name": "string",
+      "Email": "string",
+      "Phone": "string",
+      "DepartmentId": "number",
+      "CTC": "number",
+      "Designation": "string"
+    }
+  },
+  {
+    "name": "get_employee",
+    "description": "Retrieves Employee",
+    "method": "GET",
+    "url": "/api/Employees/{id}",
+    "params": {
+      "Id": "number"
+    }
+  },
+  {
+    "name": "list_employees",
+    "description": "Retrieves Employee",
+    "method": "GET",
+    "url": "/api/Employees",
+    "params": {}
+  },
+  {
+    "name": "delete_employee",
+    "description": "Deletes Employee",
+    "method": "DELETE",
+    "url": "/api/Employees/{id}",
+    "params": {
+      "Id": "number"
+    }
+  },
+  {
+    "name": "add_department",
+    "description": "Creates/Adds Department",
+    "method": "POST",
+    "url": "/api/Departments",
+    "params": {
+      "DepartmentName": "string",
+      "Description": "string",
+      "ManagerId": "number"
+    }
+  },
+  {
+    "name": "update_department",
+    "description": "Updates Department",
+    "method": "PUT",
+    "url": "/api/Departments/{id}",
+    "params": {
+      "Id": "number",
+      "DepartmentName": "string",
+      "Description": "string",
+      "ManagerId": "number"
+    }
+  },
+  {
+    "name": "list_departments",
+    "description": "Retrieves Department",
+    "method": "GET",
+    "url": "/api/Departments",
+    "params": {}
+  },
+  {
+    "name": "delete_department",
+    "description": "Deletes Department",
+    "method": "DELETE",
+    "url": "/api/Departments/{id}",
+    "params": {
+      "Id": "number"
+    }
+  },
+  {
+    "name": "upload_attendance",
+    "description": "Creates/Adds Attendance",
+    "method": "POST",
+    "url": "/api/Attendance/Upload",
+    "params": {
+      "FileBase64": "string",
+      "Month": "string",
+      "Year": "number"
+    }
+  },
+  {
+    "name": "get_attendance",
+    "description": "Retrieves Attendance",
+    "method": "GET",
+    "url": "/api/Attendance",
+    "params": {
+      "EmployeeId": "number",
+      "Month": "string",
+      "Year": "number"
+    }
+  },
+  {
+    "name": "apply_leave",
+    "description": "Creates/Adds Leave",
+    "method": "POST",
+    "url": "/api/Leaves",
+    "params": {
+      "EmployeeId": "number",
+      "LeaveType": "string",
+      "StartDate": "string",
+      "EndDate": "string",
+      "Reason": "string"
+    }
+  },
+  {
+    "name": "list_leaves",
+    "description": "Retrieves Leave",
+    "method": "GET",
+    "url": "/api/Leaves",
+    "params": {
+      "EmployeeId": "number"
+    }
+  },
+  {
+    "name": "generate_salary",
+    "description": "Creates/Adds Payroll",
+    "method": "POST",
+    "url": "/api/Payroll/Generate",
+    "params": {
+      "EmployeeId": "number",
+      "Month": "string",
+      "Year": "number"
+    }
+  },
+  {
+    "name": "get_salary",
+    "description": "Retrieves Payroll",
+    "method": "GET",
+    "url": "/api/Payroll",
+    "params": {
+      "EmployeeId": "number",
+      "Month": "string",
+      "Year": "number"
+    }
+  },
+  {
+    "name": "update_ctc",
+    "description": "Updates Employee",
+    "method": "PUT",
+    "url": "/api/Employees/{id}/CTC",
+    "params": {
+      "Id": "number",
+      "CTC": "number"
+    }
+  },
+  {
+    "name": "bulk_upload_employees",
+    "description": "Creates/Adds Employee",
+    "method": "POST",
+    "url": "/api/Employees/BulkUpload",
+    "params": {
+      "FileBase64": "string"
+    }
+  }
+]
+

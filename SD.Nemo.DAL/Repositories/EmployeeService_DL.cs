@@ -436,22 +436,41 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeePersonalDetail> EmployeeBasicDetailAndPersonalList()
+        public async Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListAsync()
         {
-            var result = _SD_NemoDbContext;
-
-            return result.EmployeePersonalDetails.Include(E => E.EmployeeBasicDetail).ThenInclude(D=> D.Designation)
-                .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Department)
-                  .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.CompanyBranch)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.Company)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeContactDetails)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeStatutoryIdentityNo)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.EmployeeBankDetails)
-                   .Include(E => E.EmployeeBasicDetail).ThenInclude(D => D.AddressDetailes)
-
-                  .AsNoTracking()
-
-                .ToList();
+            // Optimized query with split query to avoid cartesian explosion
+            // Note: For maximum performance, consider using EmployeeBasicDetailAndPersonalListOptimizedAsync()
+            // which projects directly to DTOs, avoiding entity materialization and mapping overhead
+            
+            return await _SD_NemoDbContext.EmployeePersonalDetails
+                .Where(E => E.EmployeeBasicDetail != null && E.EmployeeBasicDetail.Status == 1)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.Designation)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.Department)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.CompanyBranch)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(D => D.Company)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(B => B.EmployeeBankDetails!)
+                        .ThenInclude(BM => BM.BankMaster)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(A => A.AddressDetailes!)
+                        .ThenInclude(C => C.Country)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(A => A.AddressDetailes!)
+                        .ThenInclude(S => S.State)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(A => A.AddressDetailes!)
+                        .ThenInclude(C => C.City)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(C => C.EmployeeContactDetails)
+                .Include(E => E.EmployeeBasicDetail)
+                    .ThenInclude(S => S.EmployeeStatutoryIdentityNo)
+                .AsSplitQuery()
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public async Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts)

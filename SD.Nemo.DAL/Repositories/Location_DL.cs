@@ -47,6 +47,28 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public List<Location> LocationListById(Guid LocationId)
+        {
+            List<Location> result = new List<Location>();
+            Guid? currentLocationId = LocationId;
+
+            while (currentLocationId.HasValue)
+            {
+                var location = _SD_NemoDbContext.Locations.FirstOrDefault(x => x.Id == currentLocationId.Value);
+                if (location != null)
+                {
+                    result.Add(location);
+                    currentLocationId = location.ParentLocationId;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            return result;
+        }
+
         public List<Location> GetAllCountry()
         {
             var result = _SD_NemoDbContext.Locations.Where(x => x.ParentLocationId == null).ToList();
@@ -65,6 +87,20 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext.Locations.Where(x =>x.ParentLocationId == ParrentLocationId).ToList();
             return result;
+        }
+
+        public async Task<Location> UpdateLocation(Location location)
+        {
+            try
+            {
+                _SD_NemoDbContext.Entry(location).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return location;
+            }
+            catch (Exception exp)
+            {
+                throw exp;
+            }
         }
 
 

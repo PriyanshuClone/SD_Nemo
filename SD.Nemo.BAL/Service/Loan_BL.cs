@@ -183,6 +183,26 @@ namespace SD.Nemo.BAL.Service
             return loanFieldResponses;
         }
 
+        public List<LoanFieldResponse> LoanListByBranchId(Guid branchId)
+        {
+            List<Loan> Loanfromdb = _Loan_DL.LoanListByBranchId(branchId);
+            List<LoanFieldResponse> loanFieldResponses = _mapper.Map<List<LoanFieldResponse>>(Loanfromdb);
+            
+            // Filter PayHeadGroupMappings to only include those mapped to the specific branch
+            foreach (var loanResponse in loanFieldResponses)
+            {
+                if (loanResponse.PayHead?.PayHeadGroup?.PayHeadGroupMappings != null)
+                {
+                    loanResponse.PayHead.PayHeadGroup.PayHeadGroupMappings = 
+                        loanResponse.PayHead.PayHeadGroup.PayHeadGroupMappings
+                            .Where(m => m.CompanyBranchId == branchId && m.Status == 1)
+                            .ToList();
+                }
+            }
+            
+            return loanFieldResponses;
+        }
+
         public async Task<LoanFieldResponse> LoanById(Guid guidLoanId)
         {
             var Loanrequest = await _Loan_DL.LoanById(guidLoanId);
@@ -275,9 +295,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
+        public async Task<List<EmployeeLoanPaymentFieldResponse>> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
         {
-            List<EmployeeLoanPayment> EemployeeLoanRecoveryfromdb = _Loan_DL.EmployeeLoanPaymentListByEmployeeID(EmployeeID);
+            List<EmployeeLoanPayment> EemployeeLoanRecoveryfromdb = await _Loan_DL.EmployeeLoanPaymentListByEmployeeID(EmployeeID);
             List<EmployeeLoanPaymentFieldResponse> employeeLoanPaymentFieldResponses = _mapper.Map<List<EmployeeLoanPaymentFieldResponse>>(EemployeeLoanRecoveryfromdb);
             return employeeLoanPaymentFieldResponses;
         }

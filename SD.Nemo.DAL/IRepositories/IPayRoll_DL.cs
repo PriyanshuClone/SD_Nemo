@@ -49,7 +49,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<PayHeadTemplate>> PayHeadTemplateListCommon(Guid? companyBranchId = null);
 
 
-        List<PayHeadTemplate> PayHeadTemplateList(Guid PayheadtemplateId);
+        List<PayHeadTemplate> PayHeadTemplateList(Guid? PayheadtemplateId = null);
         Task<PayHeadTemplate> PayHeadTemplateById(Guid guidPayHeadTemplateId);
 
         Task<PayHeadTemplate> PayHeadTemplateUpdate(PayHeadTemplate payHeadTemplate);
@@ -59,6 +59,7 @@ namespace SD.Nemo.DAL.IRepositories
         // PayHeadTemplateMapping
         Task<List<PayHeadTemplateMapping>> CreatePayHeadTemplateCommon(List<PayHeadTemplateMapping> payHeadTemplateMappings);
         Task<PayHeadTemplateMapping> CreatePayHeadTemplateonUpdate(PayHeadTemplateMapping payHeadTemplateMappings);
+        Task<List<PayHeadTemplateMapping>> CreatePayHeadTemplateMappingsBatchAsync(List<PayHeadTemplateMapping> payHeadTemplateMappings);
 
         Task<PayHeadTemplateMapping> PayHeadTemplateUpdate(PayHeadTemplateMapping payHeadTemplateMappings);
 
@@ -68,6 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         // PayHeadTemplateDetails
         Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateCommon(List<PayHeadTemplateDetail> payHeadTemplateDetailList);
         Task<PayHeadTemplateDetail> CreatePayHeadTemplateonUpdate(PayHeadTemplateDetail payHeadTemplateDetailList);
+        Task<List<PayHeadTemplateDetail>> CreatePayHeadTemplateDetailsBatchAsync(List<PayHeadTemplateDetail> payHeadTemplateDetailList);
 
 
         List<PayHeadTemplateDetail> PayHeadTemplateDetailList();

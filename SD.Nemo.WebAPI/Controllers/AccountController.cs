@@ -55,17 +55,41 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("Login")]
-        public async Task<LoginResponseDto> Login([FromBody] LoginRequestDto userForLogin)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto userForLogin)
         {
+            try
+            {
+                _logger.LogInformation("Login start from here");
+                
+                if (userForLogin == null || !ModelState.IsValid)
+                {
+                    _logger.LogWarning("Invalid login request - null or invalid model state");
+                    // Check if email validation failed specifically
+                    if (userForLogin != null && !string.IsNullOrEmpty(userForLogin.Email) && 
+                        ModelState.ContainsKey("Email") && ModelState["Email"]?.Errors?.Count > 0)
+                    {
+                        return BadRequest(new LoginResponseDto { Errors = "Invalid email" });
+                    }
+                    return BadRequest(new LoginResponseDto { Errors = "Invalid request data" });
+                }
 
-            _logger.LogInformation("Login start from here");
-            if (userForLogin == null || !ModelState.IsValid)
-                return new LoginResponseDto { Errors = "Invalid Employee Name  or Password" };
+                var response = await _accountService_BL.Login(userForLogin);
 
-            _logger.LogInformation("Login end here");
-            return await _accountService_BL.Login(userForLogin);
+                // Check if login was successful
+                if (!string.IsNullOrEmpty(response.Errors))
+                {
+                    _logger.LogWarning("Login failed for email: {Email}", userForLogin.Email);
+                    return Unauthorized(new LoginResponseDto { Errors = response.Errors });
+                }
 
-
+                _logger.LogInformation("Login successful for email: {Email}", userForLogin.Email);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred during login for email: {Email}", userForLogin?.Email);
+                return StatusCode(500, new LoginResponseDto { Errors = "An error occurred while processing your login request. Please try again later." });
+            }
         }
 
         [HttpGet("GetEmployeeLoginDetail")]
@@ -82,7 +106,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
             return Ok(result);
         }
-
+        [AllowAnonymous]
         [HttpPost("ChangePassword")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
         {
@@ -281,14 +305,34 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
         [HttpPost("ForgotPassword")]
-        public async Task<IActionResult> ForgotPassword(string email)
+        public async Task<IActionResult> ForgotPassword([FromQuery] string email)
         {
+            if (string.IsNullOrEmpty(email))
+            {
+                return BadRequest(new ForgotPasswordResponseDto 
+                { 
+                    IsSuccessful = false, 
+                    Errors = new[] { "Email is required." } 
+                });
+            }
+
             var result = await _accountService_BL.ForgotPasswordAsync(email);
             if (!result)
-                return BadRequest("User not found.");
+            {
+                return BadRequest(new ForgotPasswordResponseDto 
+                { 
+                    IsSuccessful = false, 
+                    Errors = new[] { "User not found." } 
+                });
+            }
 
-            return Ok("Password reset link sent to your email.");
+            return Ok(new ForgotPasswordResponseDto 
+            { 
+                IsSuccessful = true, 
+                Message = "Password reset link sent to your email." 
+            });
         }
 
 
@@ -470,18 +514,35 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPost("LoginGroupTenant")]
-        public async Task<LoginResponseDto> LoginGroupTenant([FromBody] LoginGroupTenantDto userForLogin)
+        public async Task<IActionResult> LoginGroupTenant([FromBody] LoginGroupTenantDto userForLogin)
         {
-            _logger.LogInformation("Login attempt started");
+            try
+            {
+                _logger.LogInformation("Login attempt started");
 
-            if (userForLogin == null || !ModelState.IsValid)
-                return new LoginResponseDto { Errors = "Invalid request data." };
+                if (userForLogin == null || !ModelState.IsValid)
+                {
+                    _logger.LogWarning("Invalid login request - null or invalid model state");
+                    return BadRequest(new LoginResponseDto { Errors = "Invalid request data." });
+                }
 
-            var response = await _accountService_BL.LoginGroupTenant(userForLogin);
+                var response = await _accountService_BL.LoginGroupTenant(userForLogin);
 
-            _logger.LogInformation("Login attempt completed");
+                // Check if login was successful
+                if (!string.IsNullOrEmpty(response.Errors))
+                {
+                    _logger.LogWarning("Login failed for email: {Email}, GroupTenant: {GroupTenant}", userForLogin.Email, userForLogin.GroupTenant);
+                    return Unauthorized(new LoginResponseDto { Errors = response.Errors });
+                }
 
-            return response;
+                _logger.LogInformation("Login attempt completed successfully for email: {Email}", userForLogin.Email);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred during login for email: {Email}", userForLogin?.Email);
+                return StatusCode(500, new LoginResponseDto { Errors = "An error occurred while processing your login request. Please try again later." });
+            }
         }
 
 

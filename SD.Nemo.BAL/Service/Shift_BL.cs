@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.Service
@@ -157,11 +158,40 @@ namespace SD.Nemo.BAL.Service
         {
             return await _Shift_DL.GetShiftEmployeesAsync(shiftId);
         }
-        public List<ShiftAllocationResponseDto> ShiftAllocationList()
+        private const int DefaultShiftAllocationPageSize = 50;
+        private const int MaxShiftAllocationPageSize = 200;
+
+        public async Task<PagedResult<ShiftAllocationResponseDto>> ShiftAllocationListAsync(
+            Guid? branchId,
+            Guid? employeeId,
+            DateTime? effectiveFrom,
+            DateTime? effectiveTo,
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken = default)
         {
-            List<ShiftAllocation> shiftfromdb = _Shift_DL.ShiftAllocationList();
-            List<ShiftAllocationResponseDto> shiftDtos = _mapper.Map<List<ShiftAllocationResponseDto>>(shiftfromdb);
-            return shiftDtos;
+            pageNumber = pageNumber <= 0 ? 1 : pageNumber;
+            pageSize = pageSize <= 0 ? DefaultShiftAllocationPageSize : pageSize;
+            pageSize = Math.Min(pageSize, MaxShiftAllocationPageSize);
+
+            var (allocations, totalCount) = await _Shift_DL.ShiftAllocationListAsync(
+                branchId,
+                employeeId,
+                effectiveFrom,
+                effectiveTo,
+                pageNumber,
+                pageSize,
+                cancellationToken);
+
+            var shiftDtos = _mapper.Map<List<ShiftAllocationResponseDto>>(allocations);
+
+            return new PagedResult<ShiftAllocationResponseDto>
+            {
+                Items = shiftDtos,
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
         }
 
         public async Task<ShiftAllocationResponseDto> ShiftAllocationById(Guid ShiftAllocationID)

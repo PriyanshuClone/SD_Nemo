@@ -42,6 +42,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? ArrearDays { get; set; }
         public decimal? TotalDaysPayable { get; set; }
         public int Status { get; set; }
+        public string? AttendanceSourceEntry { get; set; } = "System";
     }
 
     public class LeavesTypeRequestsDto

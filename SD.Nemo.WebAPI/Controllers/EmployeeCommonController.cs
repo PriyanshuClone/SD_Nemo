@@ -42,9 +42,10 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeBasicDetailAndPersonalList")]
-        public List<EmployeePersonalDetailFieldDto> EmployeeBasicDetailAndPersonalList()
+        public async Task<ActionResult<List<EmployeePersonalDetailFieldDto>>> EmployeeBasicDetailAndPersonalList()
         {
-            return _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalList();
+            var result = await _EmployeeCommon_BL.EmployeeBasicDetailAndPersonalListAsync();
+            return Ok(result);
         }
 
 

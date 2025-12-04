@@ -102,18 +102,25 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
+            // Data is already sorted at database level for optimal performance
             List<Salary> Salaryfromdb = await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
             List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
 
-            foreach (var salaryDto in salaryFieldResponseDtos)
+            // Map LeaveTypeMaster from EmployeeleaveDetails after mapping to avoid expression tree issues
+            foreach (var dto in salaryFieldResponseDtos)
             {
-                var sortedSalaryDetails = salaryDto.SalaryDetailFieldDtos
-                   .OrderBy(d => d.PayHead.PayHeadGroup.SerialNumber)
-                   .ThenBy(d => d.PayHead.SerialNumber)
-                   .ToList();
-
-                salaryDto.SalaryDetailFieldDtos = sortedSalaryDetails;
+                if (dto.EmployeeleaveDetails != null && dto.EmployeeleaveDetails.Any())
+                {
+                    var leaveDetailWithType = dto.EmployeeleaveDetails.FirstOrDefault(eld => eld.LeaveTypeMaster != null);
+                    if (leaveDetailWithType != null)
+                    {
+                        dto.LeaveTypeMaster = leaveDetailWithType.LeaveTypeMaster;
+                    }
+                }
             }
+
+            // Note: SalaryDetails are already sorted by PayHeadGroup.SerialNumber and PayHead.SerialNumber in the database query
+            // No need for in-memory sorting, which improves performance
 
             return salaryFieldResponseDtos;
         }

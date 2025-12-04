@@ -80,8 +80,15 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("SalaryReportList")]
         public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
-            var result = await _Report_BL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
-            return Ok(result);
+            try
+            {
+                var result = await _Report_BL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
   
 

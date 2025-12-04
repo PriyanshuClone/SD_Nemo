@@ -13,9 +13,11 @@ namespace SD.Nemo.DAL.IRepositories
         List<Location> LocationList();
 
         List<Location> LocationListByTypeId(int LocationTypeId);
+        List<Location> LocationListById(Guid LocationId);
         List<Location> GetAllCountry();
         List<Location> GetAllStateOfCountry(Guid ParrentLocationId);
         List<Location> GetAllCityOfCountry(Guid ParrentLocationId);
+        Task<Location> UpdateLocation(Location location);
 
 
 

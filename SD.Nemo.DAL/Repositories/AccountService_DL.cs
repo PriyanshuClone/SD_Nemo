@@ -6,6 +6,7 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Text.Json;
@@ -170,11 +171,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<Role> RoleByAdmin( string value , string schema)
         {
-
-
             var sql = $"SELECT * FROM [{schema}].[Role] WHERE RoleName = @p0";
             var result = await _SD_NemoDbContext.Roles
                             .FromSqlRaw(sql, value)
+                            .AsNoTracking()
                             .FirstOrDefaultAsync();
 
             return result;
@@ -200,19 +200,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeRole> CreateEmployeeRole(EmployeeRole employeeRole, string schema)
         {
-            // 1. Check if schema exists (using ExecuteScalarAsync extension method recommended earlier)
-            var schemaCheckSql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
-            var schemaExists = await _SD_NemoDbContext.Database.ExecuteScalarAsync<int>(schemaCheckSql, schema);
-            if (schemaExists == 0)
-                throw new Exception($"Schema '{schema}' does not exist.");
-
-            // 2. Fill system-generated fields
+            // Fill system-generated fields
             employeeRole.CreatedDate = DateTime.UtcNow;
             employeeRole.ModifiedDate = DateTime.UtcNow;
             employeeRole.CreatedBy = "System"; // or pass user ID/email from session
             employeeRole.ModifiedBy = "System";
 
-            // 3. Insert using raw SQL
+            // Insert using raw SQL (schema existence already validated in calling method)
             var sql = $@"
         INSERT INTO [{schema}].[EmployeeRoles]
         ( Email, RoleId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
@@ -391,6 +385,7 @@ namespace SD.Nemo.DAL.Repositories
                             MenuParentId = data.Menu.MenuParentId,
                             RoleName = data.RoleName,
                             RoleDisplayName = data.RoleDisplayName,
+                            Status = data.Menu.Status,
                         })
                         .ToList();
 
@@ -648,18 +643,18 @@ VALUES
             using var dbTransaction = await connection.BeginTransactionAsync();
             try
             {
-                // Check if schema already exists
+                // Check if schema already exists - use EXISTS for better performance
                 using (var command = connection.CreateCommand())
                 {
                     command.Transaction = dbTransaction;
-                    command.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0";
+                    command.CommandText = "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0) THEN 1 ELSE 0 END";
                     var param = command.CreateParameter();
                     param.ParameterName = "@p0";
                     param.Value = schemaName;
                     command.Parameters.Add(param);
 
                     var schemaExists = Convert.ToInt32(await command.ExecuteScalarAsync());
-                    if (schemaExists > 0)
+                    if (schemaExists == 1)
                     {
                         _logger.LogWarning("Schema {SchemaName} already exists. Dropping and recreating.", schemaName);
                         await CleanupSchema(schemaName, connection, dbTransaction);
@@ -902,8 +897,99 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     }
                 }
 
+                // Create views from dbo schema
+                _logger.LogInformation("Creating views in schema {SchemaName}", schemaName);
 
+                // Get all views from dbo schema
+                List<string> views;
+                using (var command = connection.CreateCommand())
+                {
+                    command.Transaction = dbTransaction;
+                    command.CommandText = @"
+                        SELECT TABLE_NAME 
+                        FROM INFORMATION_SCHEMA.VIEWS 
+                        WHERE TABLE_SCHEMA = 'dbo'
+                        ORDER BY TABLE_NAME";
+                    using var reader = await command.ExecuteReaderAsync();
+                    views = new List<string>();
+                    while (await reader.ReadAsync())
+                    {
+                        views.Add(reader.GetString(0));
+                    }
+                }
 
+                // Create each view in the new schema
+                foreach (var viewName in views)
+                {
+                    try
+                    {
+                        _logger.LogInformation("Creating view {ViewName} in schema {SchemaName}", viewName, schemaName);
+
+                        // Get view definition from dbo schema
+                        string viewDefinition;
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = $@"
+                                SELECT OBJECT_DEFINITION(OBJECT_ID('dbo.{viewName}'))";
+                            
+                            var result = await command.ExecuteScalarAsync();
+                            viewDefinition = result?.ToString();
+                        }
+
+                        if (string.IsNullOrEmpty(viewDefinition))
+                        {
+                            _logger.LogWarning("Could not get definition for view {ViewName}", viewName);
+                            continue;
+                        }
+
+                        // Replace schema references in the view definition
+                        // First, replace CREATE VIEW statement to ensure it targets the new schema
+                        // Handle: CREATE VIEW dbo.ViewName, CREATE VIEW [dbo].ViewName, CREATE VIEW ViewName
+                        viewDefinition = Regex.Replace(viewDefinition, 
+                            @"CREATE\s+VIEW\s+(?:\[?dbo\]?\.)?\[?(\w+)\]?", 
+                            $"CREATE VIEW [{schemaName}].$1", 
+                            RegexOptions.IgnoreCase);
+                        
+                        // Replace all [dbo]. references with [schemaName]. (for quoted schema references)
+                        viewDefinition = viewDefinition.Replace("[dbo].", $"[{schemaName}].");
+                        
+                        // Replace all dbo. references with schemaName. (for unquoted schema references)
+                        // But be careful not to replace "dbo" in other contexts (like in strings or comments)
+                        // Use word boundaries to avoid replacing "dbo" in other words
+                        viewDefinition = Regex.Replace(viewDefinition, 
+                            @"\bdbo\.", 
+                            $"{schemaName}.", 
+                            RegexOptions.IgnoreCase);
+
+                        // Log the modified script for debugging
+                        _logger.LogDebug("Generated script for view {ViewName}: {Script}", viewName, viewDefinition);
+
+                        // Execute the modified script
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.Transaction = dbTransaction;
+                            command.CommandText = viewDefinition;
+                            try
+                            {
+                                await command.ExecuteNonQueryAsync();
+                                _logger.LogInformation("Successfully created view {ViewName} in schema {SchemaName}", viewName, schemaName);
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogError(ex, "Failed to execute script for view {ViewName}. Script: {Script}", viewName, viewDefinition);
+                                throw;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to create view {ViewName} in schema {SchemaName}", viewName, schemaName);
+                        // Continue with other views instead of failing completely
+                        // await CleanupSchema(schemaName, connection, dbTransaction);
+                        // throw;
+                    }
+                }
 
                 //        _logger.LogInformation("Creating foreign key constraints in schema {SchemaName}", schemaName);
 
@@ -1685,21 +1771,57 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             // Add prefix to avoid conflicts
             //schemaName = $"tenant_{schemaName}";
 
-            // First, create the schema
+            // Check if schema already exists - this is much faster than creating it
+            // Performance optimization: Skip expensive schema creation if schema already exists
+            bool schemaExists = false;
+            var connection = _SD_NemoDbContext.Database.GetDbConnection();
+            var wasOpen = connection.State == System.Data.ConnectionState.Open;
+            if (!wasOpen)
+            {
+                await connection.OpenAsync();
+            }
+
             try
             {
-                await CreateAndMigrateSchema(schemaName);
-                await CopyEfMigrationHistoryAsync(schemaName);
-                var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
-                await seeder.SeedTenantSchemaAsync(schemaName);
-            }
-            catch (Exception ex)
-            {
-                return IdentityResult.Failed(new IdentityError
+                using (var command = connection.CreateCommand())
                 {
-                    Code = "SchemaCreationFailed",
-                    Description = $"Failed to create schema: {ex.Message}"
-                });
+                    // Use EXISTS for better performance - stops at first match
+                    command.CommandText = "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @p0) THEN 1 ELSE 0 END";
+                    var param = command.CreateParameter();
+                    param.ParameterName = "@p0";
+                    param.Value = schemaName;
+                    command.Parameters.Add(param);
+
+                    var exists = Convert.ToInt32(await command.ExecuteScalarAsync());
+                    schemaExists = exists == 1;
+                }
+            }
+            finally
+            {
+                if (!wasOpen)
+                {
+                    await connection.CloseAsync();
+                }
+            }
+
+            // Only create the schema if it doesn't exist - this is the performance optimization
+            if (!schemaExists)
+            {
+                try
+                {
+                    await CreateAndMigrateSchema(schemaName);
+                    await CopyEfMigrationHistoryAsync(schemaName);
+                    var seeder = new TenantSchemaSeeder(_SD_NemoDbContext);
+                    await seeder.SeedTenantSchemaAsync(schemaName);
+                }
+                catch (Exception ex)
+                {
+                    return IdentityResult.Failed(new IdentityError
+                    {
+                        Code = "SchemaCreationFailed",
+                        Description = $"Failed to create schema: {ex.Message}"
+                    });
+                }
             }
 
             // Then, register the user in a separate transaction
@@ -1714,7 +1836,42 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     return result;
                 }
 
-                // Inject validated schema name
+                // Step 1: Insert into dbo.Employees table
+                string dboSchemaName = "dbo";
+                var dboTableName = $"[{dboSchemaName}].[Employees]";
+
+                var dboSql = $@"
+            INSERT INTO {dboTableName} 
+                (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+                 PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+                 TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
+            VALUES 
+                (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+                 @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(dboSql,
+                    tblEmployee.Id,
+                    tblEmployee.FirstName,
+                    tblEmployee.LastName,
+                    tblEmployee.UserName,
+                    tblEmployee.NormalizedUserName,
+                    tblEmployee.Email,
+                    tblEmployee.NormalizedEmail,
+                    tblEmployee.EmailConfirmed,
+                    tblEmployee.PasswordHash,
+                    tblEmployee.SecurityStamp,
+                    tblEmployee.ConcurrencyStamp,
+                    tblEmployee.PhoneNumber,
+                    tblEmployee.PhoneNumberConfirmed,
+                    tblEmployee.TwoFactorEnabled,
+                    tblEmployee.LockoutEnd,
+                    tblEmployee.LockoutEnabled,
+                    tblEmployee.AccessFailedCount,
+                    tblEmployee.TenantSchema,
+                    tblEmployee.GroupTenant
+                );
+
+                // Step 2: Insert into tenant schema's Employees table
                 var tableName = $"[{schemaName}].[Employees]";
 
                 var sql = $@"

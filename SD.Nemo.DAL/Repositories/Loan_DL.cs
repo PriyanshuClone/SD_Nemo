@@ -124,10 +124,29 @@ namespace SD.Nemo.DAL.Repositories
 
         }
 
+        public List<Loan> LoanListByBranchId(Guid branchId)
+        {
+            //using var _SD_NemoDbContext = GetDbContext();
+            return _SD_NemoDbContext.Loans
+                .Include(P => P.PayHead)
+                    .ThenInclude(ph => ph.PayHeadGroup)
+                        .ThenInclude(pg => pg.PayHeadGroupMappings)
+                .Where(l => l.Status == 1 && 
+                           l.PayHead != null &&
+                           l.PayHead.PayHeadGroup != null &&
+                           l.PayHead.PayHeadGroup.PayHeadGroupMappings != null &&
+                           l.PayHead.PayHeadGroup.PayHeadGroupMappings
+                               .Any(m => m.CompanyBranchId == branchId && m.Status == 1))
+                .ToList();
+        }
+
         public async Task<Loan> LoanById(Guid LoanId)
         {
             //using var _SD_NemoDbContext = GetDbContext();
-            var Loandto = await _SD_NemoDbContext.Loans.Include(C => C.PayHead).FirstOrDefaultAsync(x => x.LoanId == LoanId);
+            var Loandto = await _SD_NemoDbContext.Loans
+                .Include(C => C.PayHead)
+                    .ThenInclude(P => P.PayHeadGroup)
+                .FirstOrDefaultAsync(x => x.LoanId == LoanId);
 
             return Loandto;
 
@@ -191,17 +210,19 @@ namespace SD.Nemo.DAL.Repositories
                 .ToList();
         }
 
-        public List<EmployeeLoanPayment> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
+        public async Task<List<EmployeeLoanPayment>> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeID)
         {
             //using var _SD_NemoDbContext = GetDbContext();
-            var result = _SD_NemoDbContext;
-            return result.EmployeeLoanPayments
+            return await _SD_NemoDbContext.EmployeeLoanPayments
+                  .AsNoTracking()
+                  .AsSplitQuery()
+                  .Where(x => x.EmployeeId == EmployeeID)
                   .Include(Eb => Eb.EmployeeBasicDetail)
                   .Include(E => E.EmployeeLoanDues)
-                 .ThenInclude(D => D.EmployeeLoanRecoveries)
-                 .Include(L => L.Loan)
-                 .ThenInclude(P => P.PayHead)
-                  .Where(x => x.EmployeeId == EmployeeID).ToList();
+                      .ThenInclude(D => D.EmployeeLoanRecoveries)
+                  .Include(L => L.Loan)
+                      .ThenInclude(P => P.PayHead)
+                  .ToListAsync();
         }
 
 

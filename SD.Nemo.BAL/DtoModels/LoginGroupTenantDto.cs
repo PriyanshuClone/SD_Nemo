@@ -13,6 +13,9 @@ namespace SD.Nemo.BAL.DtoModels
         [EmailAddress]
         public string? Email { get; set; }
         [Required]
+        [DataType(DataType.Password)]
+        public string? Password { get; set; }
+        [Required]
      
         public string? GroupTenant { get; set; }
         [Display(Name = "Remember me?")]

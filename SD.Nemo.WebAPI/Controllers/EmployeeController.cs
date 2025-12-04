@@ -53,6 +53,20 @@ namespace SD.Nemo.WebAPI.Controllers
             var emails = await _employeeService_BL.GetAllEmployeeEmailsAsync();
             return Ok(emails);
         }
+        [AllowAnonymous]
+        [HttpGet("GetAllRegisteredEmails")]
+        public async Task<IActionResult> GetAllRegisteredEmails()
+        {
+            try
+            {
+                var emails = await _employeeService_BL.GetAllEmployeeEmailsAsync();
+                return Ok(emails);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "An error occurred while retrieving registered emails", message = ex.Message });
+            }
+        }
 
         [HttpGet("NamesWithCodes")]
         public async Task<ActionResult<List<EmployeeNameCodeDto>>> GetEmployeeNamesWithCodes()

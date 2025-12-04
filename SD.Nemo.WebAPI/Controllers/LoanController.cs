@@ -116,6 +116,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return _Loan_BL.LoanList();
         }
 
+        [HttpGet("LoanListByBranchId")]
+        public List<LoanFieldResponse> LoanListByBranchId(Guid branchId)
+        {
+            return _Loan_BL.LoanListByBranchId(branchId);
+        }
+
         [HttpGet("LoanById")]
 
         public async Task<ActionResult<LoanFieldResponse>> LoanById(Guid guidLoanId)
@@ -207,9 +213,10 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EmployeeLoanPaymentListByEmployeeID")]
-        public List<EmployeeLoanPaymentFieldResponse> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeId)
+        public async Task<ActionResult<List<EmployeeLoanPaymentFieldResponse>>> EmployeeLoanPaymentListByEmployeeID(Guid EmployeeId)
         {
-            return _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
+            var result = await _Loan_BL.EmployeeLoanPaymentListByEmployeeID(EmployeeId);
+            return Ok(result);
         }
 
 
