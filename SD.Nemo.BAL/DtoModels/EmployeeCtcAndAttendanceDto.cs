@@ -41,6 +41,9 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? LeavesAvailed { get; set; }
         public decimal? ArrearDays { get; set; }
         public decimal? TotalDaysPayable { get; set; }
+
+        public decimal? NormalDayOvertime { get; set; }
+        public decimal? WeekOfDayOvetime { get; set; }
         public int Status { get; set; }
     }
 
