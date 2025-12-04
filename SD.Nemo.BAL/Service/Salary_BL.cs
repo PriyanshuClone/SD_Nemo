@@ -296,15 +296,14 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string AttendanceYear)
         {
 
-            var esiMonthLimit = _Salary_DL.ESICalculationMonthLimitList().FirstOrDefault();
+            var esiMonthLimit = _Salary_DL.ESICalculationMonthLimitList(BranchID).FirstOrDefault();
 
             if (esiMonthLimit != null)
             {
-                string currentMonth = DateTime.Now.ToString("MMMM", System.Globalization.CultureInfo.InvariantCulture);
 
                 // Step 2: Check if current month matches either limit month
-                if (esiMonthLimit.FirstMonth.Equals(currentMonth, StringComparison.OrdinalIgnoreCase) ||
-                    esiMonthLimit.SecondMonth.Equals(currentMonth, StringComparison.OrdinalIgnoreCase))
+                if (esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
+                    esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase))
                 {
                     // Step 3: Call DL method to update high salary ESI_EE values
                     await _Salary_DL.UpdateESIForHighSalaryEmployeesAsync();
