@@ -177,6 +177,39 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<EmployeeAttendanceSource> GetEmployeeAttendanceSourceByEmployeeIdAndSourceIdAsync(Guid employeeId, Guid sourceId)
+        {
+            return await _context.EmployeeAttendanceSources
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.SourceID == sourceId);
+        }
+
+        public async Task<EmployeeAttendanceSource> CreateOrUpdateEmployeeAttendanceSourceAsync(EmployeeAttendanceSource employeeAttendanceSource)
+        {
+            var existing = await _context.EmployeeAttendanceSources
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeAttendanceSource.EmployeeId && e.SourceID == employeeAttendanceSource.SourceID);
+
+            if (existing != null)
+            {
+                // Update existing record
+                existing.BiometricCode = employeeAttendanceSource.BiometricCode;
+                existing.ModifiedDate = DateTime.UtcNow;
+                existing.ModifiedBy = employeeAttendanceSource.ModifiedBy;
+                _context.EmployeeAttendanceSources.Update(existing);
+                await _context.SaveChangesAsync();
+                return existing;
+            }
+            else
+            {
+                // Create new record
+                employeeAttendanceSource.EmployeeAttendanceSouceId = Guid.NewGuid();
+                employeeAttendanceSource.CreatedDate = DateTime.UtcNow;
+                employeeAttendanceSource.ModifiedDate = DateTime.UtcNow;
+                await _context.EmployeeAttendanceSources.AddAsync(employeeAttendanceSource);
+                await _context.SaveChangesAsync();
+                return employeeAttendanceSource;
+            }
+        }
+
         //EmployeeMovement DAL Code ---------
 
         public async Task<bool> IsOvertimeAllowedAsync(Guid employeeId)

@@ -335,7 +335,7 @@ namespace SD.Nemo.WebAPI.Controllers
             });
         }
 
-
+        [AllowAnonymous]
         [HttpPost("ResetPassword")]
         public async Task<IActionResult> ResetPassword(string email, string token, string newPassword)
         {

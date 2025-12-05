@@ -19,6 +19,7 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<EmployeeAttendanceSourceDto>> GetAllEmployeeAttendanceSourcesAsync();
         Task<List<EmployeeAttendanceSourceDto>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId);
+        Task<BulkUploadBiometricCodeResponseDto> UploadBiometricCodesAsync(BulkUploadBiometricCodeRequestDto request, string modifiedBy);
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
 

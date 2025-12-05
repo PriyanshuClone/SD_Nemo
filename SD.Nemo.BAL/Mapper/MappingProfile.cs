@@ -211,7 +211,10 @@ namespace SD.Nemo.BAL.Mapper
             // Mapping for EmployeeCtcAttendanceResponseDto
             CreateMap<EmployeeCtc, CtcCommon>()
                 .ForMember(dest => dest.employeeCtcDetailRequestDtos, opt => opt.MapFrom(src => src.EmployeeCtcDetails));
-            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>();
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailRequestDto>()
+                .ForMember(dest => dest.PayHeadDisplayName, opt => opt.MapFrom(src => src.PayHead != null ? src.PayHead.PayHeadDisplayName : null))
+                .ForMember(dest => dest.PayHeadGroupName, opt => opt.MapFrom(src => src.PayHead != null && src.PayHead.PayHeadGroup != null ? src.PayHead.PayHeadGroup.PayHeadGroupName : null))
+                .ForMember(dest => dest.PayHeadType, opt => opt.MapFrom(src => src.PayHead != null ? src.PayHead.PayHeadType : null));
 
             CreateMap<EmployeeBasicDetail, EmployeeCtcAttendanceResponseDto>()
                 .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => 

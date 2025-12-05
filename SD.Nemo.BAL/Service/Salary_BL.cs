@@ -809,6 +809,23 @@ namespace SD.Nemo.BAL.Service
             return result;
         }
 
+        public async Task<List<MonthYearDTO>> GetDistinctMonths()
+        {
+            return await _Salary_DL.GetDistinctMonths();
+        }
+
+        public async Task<List<EmployeeIdCodeDto>> GetEmployeesByMonth(string month)
+        {
+            var employees = await _Salary_DL.GetEmployeesByMonth(month);
+            var employeeDtos = employees.Select(e => new EmployeeIdCodeDto
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeCode = e.EmployeeCode
+            }).ToList();
+
+            return employeeDtos;
+        }
+
 
 
 

@@ -1293,6 +1293,7 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(e => e.EmployeeCtcs)
                     .ThenInclude(c => c.EmployeeCtcDetails)
                         .ThenInclude(d => d.PayHead)
+                            .ThenInclude(p => p.PayHeadGroup)
                 .Include(e => e.EmployeeAttendances)
                 .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
 
@@ -1353,6 +1354,46 @@ namespace SD.Nemo.DAL.Repositories
             {
                 return false;
             }
+        }
+
+        public async Task<List<MonthYearDTO>> GetDistinctMonths()
+        {
+            var distinctMonthYear = await _SD_NemoDbContext.Salaries
+                .AsNoTracking()
+                .Where(s => !string.IsNullOrEmpty(s.Month))
+                .GroupBy(s => new { s.Month, s.SalaryYear })
+                .Select(g => new MonthYearDTO
+                {
+                    Month = g.Key.Month,
+                    SalaryYear = g.Key.SalaryYear ?? string.Empty
+                })
+                .OrderBy(m => m.SalaryYear)
+                .ThenBy(m => m.Month)
+                .ToListAsync();
+
+            return distinctMonthYear;
+        }
+
+        public async Task<List<EmployeeBasicDetail>> GetEmployeesByMonth(string month)
+        {
+            var distinctEmployeeIds = await _SD_NemoDbContext.Salaries
+                .AsNoTracking()
+                .Where(s => s.Month == month && s.EmployeeId.HasValue)
+                .Select(s => s.EmployeeId.Value)
+                .Distinct()
+                .ToListAsync();
+
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Where(e => distinctEmployeeIds.Contains(e.EmployeeId))
+                .Select(e => new EmployeeBasicDetail
+                {
+                    EmployeeId = e.EmployeeId,
+                    EmployeeCode = e.EmployeeCode
+                })
+                .ToListAsync();
+
+            return employees;
         }
 
 
