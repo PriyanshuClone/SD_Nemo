@@ -21,6 +21,9 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeAttendanceSourceDto>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId);
         ////employee movement Interface-----------
         Task CreateMovementAsync(EmployeeMovementDto movement);
+
+        Task<bool> BulkUploadAsync(List<EmployeeMovementBulkUploadDto> movementDtos);
+
         Task<List<EmployeeMovementDto>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovementDto>> GetAllMovementsAsync(Guid? companyBranchId = null);
 

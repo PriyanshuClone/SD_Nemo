@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -19,6 +20,9 @@ namespace SD.Nemo.BAL.Service
         private readonly IMapper _mapper;
         private readonly IOtpService_BL _otpService;
         private readonly IEmployeeService_DL _employeeService_DL;
+
+        private static readonly TimeZoneInfo IndianZone =
+       TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
         public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService , IEmployeeService_DL employeeService_DL)
         {
             _attendence = attendence;
@@ -120,6 +124,79 @@ namespace SD.Nemo.BAL.Service
             var result = await _attendence.GetEmployeeAttendanceSourcesByEmployeeIdAsync(employeeId);
             return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
         }
+
+
+
+        public async Task<bool> BulkUploadAsync(List<EmployeeMovementBulkUploadDto> movementDtos)
+        {
+            if (movementDtos == null || movementDtos.Count == 0)
+                throw new ArgumentException("Movement list cannot be empty.");
+
+            foreach (var dto in movementDtos)
+            {
+                // 1️⃣ Validate movement type
+                if (!IsValidMovementType(dto.MovementType))
+                    throw new Exception($"Invalid MovementType '{dto.MovementType}'. Allowed values: IN / OUT");
+
+                // 2️⃣ Get mapping record using EmployeeId + SourceId
+                var attendanceSource =
+                    await _attendence.GetAttendanceSourceAsync(dto.EmployeeId, dto.SourceID);
+
+                if (attendanceSource == null)
+                    throw new Exception(
+                        $"EmployeeAttendanceSource not found for EmployeeId: {dto.EmployeeId} and SourceID: {dto.SourceID}");
+
+                // 3️⃣ Convert time → IST → UNIX → DateTime
+                long unixTime = ConvertToUnixIST(dto.MovementTime);
+
+                DateTime movementDateTime = DateTimeOffset
+                    .FromUnixTimeSeconds(unixTime)
+                    .UtcDateTime;
+
+                // 4️⃣ Prepare entity
+                var movementEntity = new EmployeeMovement
+                {
+                    MovementID = dto.MovementID == Guid.Empty ? Guid.NewGuid() : dto.MovementID,
+                    MovementType = dto.MovementType,
+                    MovementTime = movementDateTime,
+                    EmployeeAttendanceSouceId = attendanceSource.EmployeeAttendanceSouceId,
+                    CreatedBy = "System",
+                    ModifiedBy = "System",
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                  
+                };
+
+                // 5️⃣ Insert
+                await _attendence.InsertMovementAsync(movementEntity);
+            }
+
+            // 6️⃣ Final save
+            await _attendence.SaveChangesAsync();
+            return true;
+        }
+
+        private long ConvertToUnixIST(DateTime utcTime)
+        {
+            // Ensure incoming time is treated as UTC
+            DateTime istTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utcTime, DateTimeKind.Utc), IndianZone);
+
+            return new DateTimeOffset(istTime).ToUnixTimeSeconds();
+        }
+
+        private bool IsValidMovementType(string type)
+        {
+            if (string.IsNullOrWhiteSpace(type)) return false;
+
+            type = type;
+            return type == "In" || type == "Out";
+        }
+
+
+
+
+
+
 
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {

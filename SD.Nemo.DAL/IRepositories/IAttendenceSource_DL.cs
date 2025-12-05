@@ -49,6 +49,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task SaveChangesAsync();
 
         Task<bool> IsOvertimeAllowedAsync(Guid employeeId);
+
+        Task<EmployeeAttendanceSource?> GetAttendanceSourceAsync(Guid employeeId, Guid sourceId);
+        Task InsertMovementAsync(EmployeeMovement movement);
+
+
         Task<OvertimeDailyDetail?> UpsertOvertimeAfterCheckoutAsync(Guid employeeId, Guid shiftId, Guid branchOtSettingId, DateTime checkoutTime);
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
         Task<List<EmployeeMovement>> GetAllMovementsAsync(Guid? companyBranchId = null);

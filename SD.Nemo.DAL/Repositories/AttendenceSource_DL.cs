@@ -188,6 +188,26 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+
+        public async Task<EmployeeAttendanceSource?> GetAttendanceSourceAsync(Guid employeeId, Guid sourceId)
+        {
+            return await _context.EmployeeAttendanceSources
+                .FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.SourceID == sourceId);
+        }
+
+        public async Task InsertMovementAsync(EmployeeMovement movement)
+        {
+            await _context.EmployeeMovements.AddAsync(movement);
+        }
+
+        
+
+
+
+
+
+
+
         public async Task CreateMovementAsync(EmployeeMovement movement)
         {
             await _context.EmployeeMovements.AddAsync(movement);

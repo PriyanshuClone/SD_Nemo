@@ -147,6 +147,27 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         ///////Employee movement Api controller 
+        [AllowAnonymous]
+        [HttpPost("BulkUploadMovements")]
+        public async Task<IActionResult> BulkUploadMovements([FromBody] List<EmployeeMovementBulkUploadDto> request)
+        {
+            if (request == null || !request.Any())
+                return BadRequest("No movement data received.");
+
+            try
+            {
+                await _attendenceSource_BL.BulkUploadAsync(request);
+                return Ok(new { Message = "Bulk upload successful", Status = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message, Status = false });
+            }
+        }
+
+
+
+
 
         [AllowAnonymous]
         [HttpPost("CreateMovement")]
