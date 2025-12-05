@@ -299,6 +299,23 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, "An error occurred while updating data.");
         }
 
+        [HttpGet("GetDistinctMonths")]
+        public async Task<IActionResult> GetDistinctMonths()
+        {
+            var months = await _Salary_BL.GetDistinctMonths();
+            return Ok(months);
+        }
+
+        [HttpGet("GetEmployeesByMonth")]
+        public async Task<IActionResult> GetEmployeesByMonth(string month)
+        {
+            if (string.IsNullOrEmpty(month))
+                return BadRequest("Month parameter is required");
+
+            var employees = await _Salary_BL.GetEmployeesByMonth(month);
+            return Ok(employees);
+        }
+
 
 
 

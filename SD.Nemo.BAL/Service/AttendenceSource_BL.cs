@@ -121,6 +121,109 @@ namespace SD.Nemo.BAL.Service
             return _mapper.Map<List<EmployeeAttendanceSourceDto>>(result);
         }
 
+        public async Task<BulkUploadBiometricCodeResponseDto> UploadBiometricCodesAsync(BulkUploadBiometricCodeRequestDto request, string modifiedBy)
+        {
+            Log.Information("Entering UploadBiometricCodesAsync with {Count} records", request?.BiometricCodes?.Count ?? 0);
+
+            var response = new BulkUploadBiometricCodeResponseDto
+            {
+                TotalRecords = request?.BiometricCodes?.Count ?? 0,
+                SuccessCount = 0,
+                FailureCount = 0,
+                Results = new List<BiometricCodeUploadResult>()
+            };
+
+            if (request == null || request.BiometricCodes == null || !request.BiometricCodes.Any())
+            {
+                response.Success = false;
+                response.Message = "No biometric codes provided";
+                return response;
+            }
+
+            foreach (var biometricCodeDto in request.BiometricCodes)
+            {
+                var result = new BiometricCodeUploadResult
+                {
+                    EmployeeId = biometricCodeDto.EmployeeId,
+                    SourceID = biometricCodeDto.SourceID
+                };
+
+                try
+                {
+                    // Validate required fields
+                    if (biometricCodeDto.EmployeeId == Guid.Empty || biometricCodeDto.SourceID == Guid.Empty)
+                    {
+                        result.Success = false;
+                        result.Message = "EmployeeId and SourceID are required";
+                        response.FailureCount++;
+                        response.Results.Add(result);
+                        continue;
+                    }
+
+                    // Check if employee exists
+                    var employee = await _attendence.GetEmployeeByIdAsync(biometricCodeDto.EmployeeId);
+                    if (employee == null)
+                    {
+                        result.Success = false;
+                        result.Message = "Employee not found";
+                        response.FailureCount++;
+                        response.Results.Add(result);
+                        continue;
+                    }
+
+                    // Check if source exists
+                    var source = await _attendence.GetAttendenceByIdAsync(biometricCodeDto.SourceID);
+                    if (source == null)
+                    {
+                        result.Success = false;
+                        result.Message = "Attendance source not found";
+                        response.FailureCount++;
+                        response.Results.Add(result);
+                        continue;
+                    }
+
+                    // Create or update EmployeeAttendanceSource
+                    var employeeAttendanceSource = new EmployeeAttendanceSource
+                    {
+                        EmployeeId = biometricCodeDto.EmployeeId,
+                        SourceID = biometricCodeDto.SourceID,
+                        BiometricCode = biometricCodeDto.BiometricCode,
+                        ModifiedBy = modifiedBy ?? "System"
+                    };
+
+                    var savedRecord = await _attendence.CreateOrUpdateEmployeeAttendanceSourceAsync(employeeAttendanceSource);
+
+                    result.Success = true;
+                    result.Message = "Biometric code saved successfully";
+                    response.SuccessCount++;
+                    response.Results.Add(result);
+
+                    Log.Information("Successfully saved biometric code for EmployeeId: {EmployeeId}, SourceID: {SourceID}, BiometricCode: {BiometricCode}",
+                        biometricCodeDto.EmployeeId, biometricCodeDto.SourceID, biometricCodeDto.BiometricCode);
+                }
+                catch (Exception ex)
+                {
+                    result.Success = false;
+                    result.Message = $"Error: {ex.Message}";
+                    response.FailureCount++;
+                    response.Results.Add(result);
+
+                    Log.Error(ex, "Error saving biometric code for EmployeeId: {EmployeeId}, SourceID: {SourceID}",
+                        biometricCodeDto.EmployeeId, biometricCodeDto.SourceID);
+                }
+            }
+
+            response.Success = response.FailureCount == 0;
+            response.Message = response.Success
+                ? $"Successfully uploaded {response.SuccessCount} biometric code(s)"
+                : $"Uploaded {response.SuccessCount} record(s) successfully, {response.FailureCount} record(s) failed";
+
+            Log.Information("Exiting UploadBiometricCodesAsync. Success: {SuccessCount}, Failure: {FailureCount}",
+                response.SuccessCount, response.FailureCount);
+
+            return response;
+        }
+
         public async Task CreateMovementAsync(EmployeeMovementDto movementDto)
         {
             try

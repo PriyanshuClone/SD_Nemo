@@ -69,5 +69,9 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceResponseDto dto);
 
+        Task<List<MonthYearDTO>> GetDistinctMonths();
+
+        Task<List<EmployeeIdCodeDto>> GetEmployeesByMonth(string month);
+
     }
 }

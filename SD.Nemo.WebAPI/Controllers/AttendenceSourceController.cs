@@ -146,6 +146,44 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(data);
         }
 
+        
+        [HttpPost("UploadBiometricCodes")]
+        public async Task<IActionResult> UploadBiometricCodes([FromBody] BulkUploadBiometricCodeRequestDto request)
+        {
+            Log.Information("Entering UploadBiometricCodes endpoint with {Count} records", request?.BiometricCodes?.Count ?? 0);
+
+            if (request == null || request.BiometricCodes == null || !request.BiometricCodes.Any())
+            {
+                Log.Warning("UploadBiometricCodes called with null or empty request");
+                return BadRequest(new { message = "Request cannot be null or empty" });
+            }
+
+            try
+            {
+                // Get the current user from the claims (you may need to adjust this based on your authentication setup)
+                var modifiedBy = User?.Identity?.Name ?? "System";
+
+                var result = await _attendenceSource_BL.UploadBiometricCodesAsync(request, modifiedBy);
+
+                if (result.Success)
+                {
+                    Log.Information("Successfully uploaded {Count} biometric codes", result.SuccessCount);
+                    return Ok(result);
+                }
+                else
+                {
+                    Log.Warning("Biometric code upload completed with {SuccessCount} successes and {FailureCount} failures",
+                        result.SuccessCount, result.FailureCount);
+                    return StatusCode(207, result); // 207 Multi-Status for partial success
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error in UploadBiometricCodes endpoint");
+                return StatusCode(500, new { message = "An error occurred while uploading biometric codes", error = ex.Message });
+            }
+        }
+
         ///////Employee movement Api controller 
 
         [AllowAnonymous]

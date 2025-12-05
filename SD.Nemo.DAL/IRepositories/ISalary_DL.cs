@@ -99,5 +99,9 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceUpdate dto);
 
+        Task<List<MonthYearDTO>> GetDistinctMonths();
+
+        Task<List<EmployeeBasicDetail>> GetEmployeesByMonth(string month);
+
     }
 }
