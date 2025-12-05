@@ -22,6 +22,8 @@ namespace SD.Nemo.BAL.IService
 
         Task<bool> DeleteCompany(Guid guidCompanyId);
 
+        Task<bool> CheckCompanyNameExists(string companyName);
+
 
 
 

@@ -20,5 +20,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> DeleteCompany(Guid guidCompanyId);
 
+        Task<bool> CheckCompanyNameExists(string companyName);
+
     }
 }

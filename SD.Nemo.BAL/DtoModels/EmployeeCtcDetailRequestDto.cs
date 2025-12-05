@@ -15,9 +15,9 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeCtcDetailId { get; set; }
         public Guid EmployeeCtcId { get; set; }
         public Guid PayHeadId { get; set; }
-        public string PayHeadDisplayName { get; set; }
-        public string PayHeadGroupName { get; set; }
-        public string PayHeadType { get; set; }
+        public string? PayHeadDisplayName { get; set; }
+        public string? PayHeadGroupName { get; set; }
+        public string? PayHeadType { get; set; }
 
         public decimal Value { get; set; }
         public int Status { get; set; }

@@ -159,6 +159,26 @@ namespace SD.Nemo.WebAPI.Controllers
 
         }
 
+        [AllowAnonymous]
+        [HttpGet("CheckCompanyNameExists")]
+        public async Task<IActionResult> CheckCompanyNameExists([FromQuery] string companyName)
+        {
+            _logger.LogInformation("CheckCompanyNameExists in controller start here with companyName: {CompanyName}", companyName);
+
+            if (string.IsNullOrWhiteSpace(companyName))
+            {
+                _logger.LogWarning("Company name is null or empty");
+                return BadRequest(new { message = "Company name is required" });
+            }
+
+            _logger.LogInformation("called  _companyService_BL.CheckCompanyNameExists ..");
+            var exists = await _companyService_BL.CheckCompanyNameExists(companyName);
+
+            _logger.LogInformation("CheckCompanyNameExists in controller end here with result: {Exists}", exists);
+
+            return Ok(new { exists = exists });
+        }
+
 
 
     }

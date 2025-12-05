@@ -182,6 +182,14 @@ namespace SD.Nemo.BAL.Service
             //await _companyService_DL.SaveChangesAsync();
         }
 
+        public async Task<bool> CheckCompanyNameExists(string companyName)
+        {
+            _logger.LogInformation("CheckCompanyNameExists in BAL start here with companyName: {CompanyName}", companyName);
+            var result = await _companyService_DL.CheckCompanyNameExists(companyName);
+            _logger.LogInformation("CheckCompanyNameExists in BAL end here with result: {Result}", result);
+            return result;
+        }
+
 
 
 

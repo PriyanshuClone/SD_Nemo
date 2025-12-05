@@ -246,5 +246,31 @@ namespace SD.Nemo.DAL.Repositories
             _logger.LogInformation("DeleteCompany in DAl end here..");
             return true;
         }
+
+        public async Task<bool> CheckCompanyNameExists(string companyName)
+        {
+            _logger.LogInformation("CheckCompanyNameExists in DAL start here with companyName: {CompanyName}", companyName);
+            
+            if (string.IsNullOrWhiteSpace(companyName))
+            {
+                _logger.LogWarning("Company name is null or empty");
+                return false;
+            }
+
+            // Check if company name exists in Companies table
+            var companyExists = await _SD_NemoDbContext.Companies
+                .AnyAsync(x => x.CompanyName.ToLower() == companyName.ToLower());
+
+            // Check if company name exists in CompanyGroups table (CompanyGroupName)
+            var companyGroupExists = await _SD_NemoDbContext.CompanyGroups
+                .AnyAsync(x => x.CompanyGroupName.ToLower() == companyName.ToLower());
+
+            var exists = companyExists || companyGroupExists;
+            
+            _logger.LogInformation("CheckCompanyNameExists in DAL end here. Company exists: {Exists}, CompanyGroup exists: {CompanyGroupExists}, Result: {Result}", 
+                companyExists, companyGroupExists, exists);
+            
+            return exists;
+        }
     }
 }
