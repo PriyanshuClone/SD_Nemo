@@ -2135,9 +2135,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
-
-
         [HttpGet("GetByManagerId")]
         public async Task<IActionResult> GetByManagerId(Guid managerId)
         {

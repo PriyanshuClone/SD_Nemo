@@ -629,40 +629,63 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<ESICalculationMonthLimit> ESICalculationMonthLimitList()
+        public List<ESICalculationMonthLimit> ESICalculationMonthLimitList(Guid? branchId)
         {
-            return _SD_NemoDbContext.ESICalculationMonthLimits.ToList();
+            return _SD_NemoDbContext.ESICalculationMonthLimits
+                .Where(x => x.BranchID == branchId && x.Status == 1)
+                .ToList();
         }
+
+
 
 
 
 
         public async Task UpdateESIForHighSalaryEmployeesAsync()
         {
-            // Step 1: Fetch all employees with CTC > 21000 and PayHead "ESI_EE" active
-            var employeeCtcList = await _SD_NemoDbContext.EmployeeCtcs
-                .Include(e => e.EmployeeCtcDetails)
-                    .ThenInclude(d => d.PayHead)
-                .Where(e => e.CtcAmount > 21000 &&
-                            e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName == "ESI_EE" && d.Status == 1))
+            var esiLimits = await _SD_NemoDbContext.PayHeads
+                .Where(p => p.PayHeadName == "ESI_EE" || p.PayHeadName == "ESI_ER")
+                .Select(p => new { p.PayHeadName, p.EligibilityMaxSalaryLimit })
                 .ToListAsync();
 
-            // Step 2: Update ESI_EE value = 0
-            foreach (var empCtc in employeeCtcList)
+            decimal esiEELimit = 0;
+            decimal esiERLimit = 0;
+
+            var esiEE = esiLimits.FirstOrDefault(x => x.PayHeadName == "ESI_EE")?.EligibilityMaxSalaryLimit;
+            var esiER = esiLimits.FirstOrDefault(x => x.PayHeadName == "ESI_ER")?.EligibilityMaxSalaryLimit;
+
+            decimal.TryParse(esiEE, out esiEELimit);
+            decimal.TryParse(esiER, out esiERLimit);
+
+            var filteredEmployees = await _SD_NemoDbContext.EmployeeCtcs
+                .Where(e => e.Status == 1)
+                .Include(e => e.EmployeeCtcDetails)
+                    .ThenInclude(d => d.PayHead)
+                .Where(e =>
+                    e.EmployeeCtcDetails.Any(d =>
+                        (d.PayHead.PayHeadName == "ESI_EE" && e.MonthlyCtcAmount >= esiEELimit) ||
+                        (d.PayHead.PayHeadName == "ESI_ER" && e.MonthlyCtcAmount >= esiERLimit)
+                    )
+                )
+                .ToListAsync();
+
+
+            foreach (var employee in filteredEmployees)
             {
-                foreach (var ctcDetail in empCtc.EmployeeCtcDetails
-                    .Where(d => d.PayHead.PayHeadName == "ESI_EE" && d.Status == 1))
+                foreach (var item in employee.EmployeeCtcDetails)
                 {
-                    ctcDetail.Value = 0;
+                    if (item.PayHead.PayHeadName == "ESI_EE" && employee.MonthlyCtcAmount >= esiEELimit)
+                        item.Value = 0;
+
+                    if (item.PayHead.PayHeadName == "ESI_ER" && employee.MonthlyCtcAmount >= esiERLimit)
+                        item.Value = 0;
                 }
 
-                _SD_NemoDbContext.Entry(empCtc).State = EntityState.Modified;
+                _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
             }
 
-            // Step 3: Save all changes
             await _SD_NemoDbContext.SaveChangesAsync();
         }
-
 
 
 

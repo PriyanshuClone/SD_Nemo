@@ -296,9 +296,13 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<SalaryEmployeeDetailsFieldDto>> SalaryBulkList(Guid? BranchID, Guid? DepartmetId, Guid? DesignationID, string AttendanceMonth, string AttendanceYear)
         {
 
-            var esiMonthLimit = _Salary_DL.ESICalculationMonthLimitList().FirstOrDefault();
-            if (esiMonthLimit.Status == 1)
+            var esiMonthLimit = _Salary_DL.ESICalculationMonthLimitList(BranchID).FirstOrDefault();
+
+            if (esiMonthLimit != null)
             {
+
+
+
                 // Step 2: Check if current month matches either limit month
                 if (esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
                     esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase))

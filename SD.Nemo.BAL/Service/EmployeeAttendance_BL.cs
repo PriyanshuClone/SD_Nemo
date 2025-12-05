@@ -371,7 +371,10 @@ namespace SD.Nemo.BAL.Service
                     LeavesAvailed = dto.Attendance.LeavesAvailed,
                     ArrearDays = dto.Attendance.ArrearDays,
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
-                    Status = dto.Attendance.Status,
+                    NormalDayOvertime = dto.Attendance.NormalDayOvertime,
+                    WeekOfDayOvetime = dto.Attendance.WeekOfDayOvetime,
+                   Status = dto.Attendance.Status,
+              
                     AttendanceSourceEntry = dto.Attendance.AttendanceSourceEntry ?? "System"
                 };
 

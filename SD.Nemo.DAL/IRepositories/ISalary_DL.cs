@@ -44,7 +44,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         // Task<List<EmployeeBasicDetail>> SalaryBulkList(Guid BranchID, Guid DepartmetId, Guid DesignationID, string AttendanceMonth);
-        List<ESICalculationMonthLimit> ESICalculationMonthLimitList();
+        List<ESICalculationMonthLimit> ESICalculationMonthLimitList(Guid? BranchID);
         Task UpdateESIForHighSalaryEmployeesAsync();
 
 
