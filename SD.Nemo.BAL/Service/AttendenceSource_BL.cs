@@ -568,7 +568,8 @@ namespace SD.Nemo.BAL.Service
             LateInToHalfDay = model.LateInToHalfDay,
             EarlyOutToHalfDay = model.EarlyOutToHalfDay,
             HalfDaysToLeave = model.HalfDaysToLeave,
-            UninformedLeaveDeduction = model.UninformedLeaveDeduction
+            UninformedLeaveDeduction = model.UninformedLeaveDeduction,
+            Status = model.Status
         };
 
         public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date)
