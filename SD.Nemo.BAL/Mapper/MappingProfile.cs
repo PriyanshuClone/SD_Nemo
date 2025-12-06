@@ -141,6 +141,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<AddressDetail, AddressDTo>().ReverseMap();
 
+            CreateMap<LocationStoreDto, Location>().ReverseMap();
 
 
             CreateMap<EmployeeBankDetailDto, EmployeeBankDetail>();

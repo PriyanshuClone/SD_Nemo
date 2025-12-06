@@ -111,6 +111,47 @@ namespace SD.Nemo.DAL.Repositories
             return dict;
         }
 
+        public async Task<Dictionary<string, Guid>> ResolveAndCreateLocations(List<string> names, int locationTypeId, Dictionary<string, Guid>? parentDict = null)
+        {
+            var result = new Dictionary<string, Guid>();
+
+            foreach (var name in names)
+            {
+                var existing = await _SD_NemoDbContext.Locations
+                    .FirstOrDefaultAsync(l => l.LocationName == name && l.LocationTypeId == locationTypeId);
+
+                if (existing != null)
+                {
+                    result[name] = existing.Id;
+                    continue;
+                }
+
+                var newLoc = new Location
+                {
+                    LocationName = name,
+                    LocationTypeId = locationTypeId,
+                    ParentLocationId = parentDict != null && parentDict.ContainsKey(name) ? parentDict[name] : null,
+                    Status = 1,
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = "system",
+                    ModifiedBy = "stem",
+
+                };
+
+                _SD_NemoDbContext.Locations.Add(newLoc);
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                result[name] = newLoc.Id;
+            }
+
+            return result;
+        }
+
+
+
+
+
         public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
         {
             await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
