@@ -249,19 +249,27 @@ namespace SD.Nemo.BAL.Service
                     throw new Exception(
                         $"EmployeeAttendanceSource not found for EmployeeId: {dto.EmployeeId} and SourceID: {dto.SourceID}");
 
-                // 3️⃣ Convert time → IST → UNIX → DateTime
-                long unixTime = ConvertToUnixIST(dto.MovementTime);
+                // 3️⃣ Get Company timezone for this employee
+                var employee = await _attendence.GetEmployeeByIdAsync(dto.EmployeeId);
+                if (employee == null)
+                    throw new Exception($"Employee not found for EmployeeId: {dto.EmployeeId}");
 
-                DateTime movementDateTime = DateTimeOffset
-                    .FromUnixTimeSeconds(unixTime)
-                    .UtcDateTime;
+                // Get Company to retrieve timezone - query directly from context via employee
+                var company = employee.Company;
+                var companyTimezone = company != null && !string.IsNullOrWhiteSpace(company.Timezone)
+                    ? GetCompanyTimezone(company.Timezone)
+                    : IndianZone; // Fallback to IST
+
+                // 4️⃣ Convert local time (in company timezone) to UTC Unix timestamp
+                // The incoming MovementTime is in company timezone, convert to UTC for storage
+                long unixTime = ConvertToUnixTimestamp(dto.MovementTime, companyTimezone);
 
                 // 4️⃣ Prepare entity
                 var movementEntity = new EmployeeMovement
                 {
                     MovementID = dto.MovementID == Guid.Empty ? Guid.NewGuid() : dto.MovementID,
                     MovementType = dto.MovementType,
-                    MovementTime = movementDateTime,
+                    MovementTimeUnix = unixTime, // Store directly as Unix timestamp
                     EmployeeAttendanceSouceId = attendanceSource.EmployeeAttendanceSouceId,
                     CreatedBy = "System",
                     ModifiedBy = "System",
@@ -279,12 +287,51 @@ namespace SD.Nemo.BAL.Service
             return true;
         }
 
-        private long ConvertToUnixIST(DateTime utcTime)
+        /// <summary>
+        /// Gets timezone from Company, with fallback to IST if not found or invalid
+        /// </summary>
+        private TimeZoneInfo GetCompanyTimezone(string timezoneName)
         {
-            // Ensure incoming time is treated as UTC
-            DateTime istTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utcTime, DateTimeKind.Utc), IndianZone);
+            if (string.IsNullOrWhiteSpace(timezoneName))
+                return IndianZone; // Fallback to IST
 
-            return new DateTimeOffset(istTime).ToUnixTimeSeconds();
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(timezoneName);
+            }
+            catch
+            {
+                // If timezone is invalid, fallback to IST
+                return IndianZone;
+            }
+        }
+
+        /// <summary>
+        /// Converts a DateTime in company timezone to Unix timestamp (UTC)
+        /// The incoming DateTime is treated as company timezone and converted to UTC for storage
+        /// </summary>
+        private long ConvertToUnixTimestamp(DateTime localTime, TimeZoneInfo timezone)
+        {
+            // Treat incoming time as local timezone (Unspecified kind)
+            DateTime localDateTime = DateTime.SpecifyKind(localTime, DateTimeKind.Unspecified);
+            
+            // Convert local timezone to UTC
+            DateTime utcDateTime = TimeZoneInfo.ConvertTimeToUtc(localDateTime, timezone);
+            
+            // Convert to Unix timestamp
+            return new DateTimeOffset(utcDateTime).ToUnixTimeSeconds();
+        }
+
+        /// <summary>
+        /// Converts UTC DateTime to company timezone for display in API responses
+        /// </summary>
+        private DateTime ConvertUtcToTimezone(DateTime utcTime, TimeZoneInfo timezone)
+        {
+            // Ensure the time is treated as UTC
+            DateTime utcDateTime = DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
+            
+            // Convert UTC to company timezone
+            return TimeZoneInfo.ConvertTimeFromUtc(utcDateTime, timezone);
         }
 
         private bool IsValidMovementType(string type)
@@ -401,17 +448,26 @@ namespace SD.Nemo.BAL.Service
 
             var groupedMovements = movementData
                 .GroupBy(m => m.EmployeeAttendanceSource.EmployeeId)
-                .Select(g => new EmployeeMovemenetRegisterDto
+                .Select(g =>
                 {
-                    EmployeeId = g.Key,
-                    EmployeeCode = g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
-                    EmployeeName = $"{g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} {g.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
-                    Movements = g.Select(m => new MovementDto
+                    var firstMovement = g.First();
+                    var company = firstMovement.EmployeeAttendanceSource?.EmployeeBasicDetail?.Company;
+                    var companyTimezone = company != null && !string.IsNullOrWhiteSpace(company.Timezone)
+                        ? GetCompanyTimezone(company.Timezone)
+                        : IndianZone; // Fallback to IST
+
+                    return new EmployeeMovemenetRegisterDto
                     {
-                        MovementID = m.MovementID,
-                        Time = m.MovementTime,
-                        Type = m.MovementType,
-                    }).OrderBy(mv => mv.Time).ToList()
+                        EmployeeId = g.Key,
+                        EmployeeCode = firstMovement.EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
+                        EmployeeName = $"{firstMovement.EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} {firstMovement.EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
+                        Movements = g.Select(m => new MovementDto
+                        {
+                            MovementID = m.MovementID,
+                            Time = ConvertUtcToTimezone(m.MovementTime, companyTimezone), // Convert UTC to company timezone
+                            Type = m.MovementType,
+                        }).OrderBy(mv => mv.Time).ToList()
+                    };
                 })
                 .OrderBy(e => e.EmployeeName)
                 .ToList();
@@ -435,16 +491,22 @@ namespace SD.Nemo.BAL.Service
 
             var group = movementData.GroupBy(m => m.EmployeeAttendanceSource.EmployeeId).First();
 
+            var firstMovement = group.First();
+            var company = firstMovement.EmployeeAttendanceSource?.EmployeeBasicDetail?.Company;
+            var companyTimezone = company != null && !string.IsNullOrWhiteSpace(company.Timezone)
+                ? GetCompanyTimezone(company.Timezone)
+                : IndianZone; // Fallback to IST
+
             var result = new EmployeeMovemenetRegisterDto
             {
                 EmployeeId = group.Key,
-                EmployeeCode = group.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
-                EmployeeName = $"{group.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} {group.First().EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
+                EmployeeCode = firstMovement.EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeCode ?? "Not Provided",
+                EmployeeName = $"{firstMovement.EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeFirstName ?? "Not Provided"} {firstMovement.EmployeeAttendanceSource.EmployeeBasicDetail?.EmployeeLastName ?? "Not Provided"}",
 
                 Movements = group.Select(m => new MovementDto
                 {
                     MovementID = m.MovementID,
-                    Time = m.MovementTime,
+                    Time = ConvertUtcToTimezone(m.MovementTime, companyTimezone), // Convert UTC to company timezone
                     Type = m.MovementType
                 })
                 .OrderBy(m => m.Time)

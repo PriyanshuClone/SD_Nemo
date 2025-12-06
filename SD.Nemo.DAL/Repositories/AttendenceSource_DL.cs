@@ -500,26 +500,97 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeMovement>> EmployeeMovementsByDateRangeAsync(List<Guid> employeeIds, DateTime startDate, DateTime endDate)
         {
-            var startTimestamp = new DateTimeOffset(startDate.Date).ToUnixTimeSeconds();
-            var endTimestamp = new DateTimeOffset(endDate.Date.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+            // Get timezone from first employee's company, fallback to IST if not found
+            TimeZoneInfo companyTimeZone;
+            if (employeeIds != null && employeeIds.Any())
+            {
+                var firstEmployee = await _context.EmployeeBasicDetails
+                    .Include(e => e.Company)
+                    .FirstOrDefaultAsync(e => employeeIds.Contains(e.EmployeeId));
+                
+                if (firstEmployee?.Company != null && !string.IsNullOrWhiteSpace(firstEmployee.Company.Timezone))
+                {
+                    try
+                    {
+                        companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById(firstEmployee.Company.Timezone);
+                    }
+                    catch
+                    {
+                        // Fallback to IST if timezone is invalid
+                        companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+                    }
+                }
+                else
+                {
+                    companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+                }
+            }
+            else
+            {
+                companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+            }
+            
+            // Convert startDate to company timezone: 2025-12-06 00:00:00 (start of day to capture all records)
+            var startDateLocal = new DateTime(startDate.Year, startDate.Month, startDate.Day, 0, 0, 0, DateTimeKind.Unspecified);
+            var startDateUTC = TimeZoneInfo.ConvertTimeToUtc(startDateLocal, companyTimeZone);
+            var startTimestamp = new DateTimeOffset(startDateUTC).ToUnixTimeSeconds();
+            
+            // Convert endDate to company timezone: 2025-12-06 23:59:59 (inclusive)
+            // Use 23:59:59.999 to ensure we capture all records up to the last millisecond of the day
+            var endDateLocal = new DateTime(endDate.Year, endDate.Month, endDate.Day, 23, 59, 59, 999, DateTimeKind.Unspecified);
+            var endDateUTC = TimeZoneInfo.ConvertTimeToUtc(endDateLocal, companyTimeZone);
+            var endTimestamp = new DateTimeOffset(endDateUTC).ToUnixTimeSeconds();
 
             return await _context.EmployeeMovements
                 .Include(em => em.EmployeeAttendanceSource).ThenInclude(eas => eas.EmployeeBasicDetail)
+                    .ThenInclude(ebd => ebd.Company)
                 .Include(em => em.EmployeeAttendanceSource).ThenInclude(eas => eas.AttendenceSource)
                 .Where(em => employeeIds.Contains(em.EmployeeAttendanceSource.EmployeeId)
                     && em.MovementTimeUnix >= startTimestamp
                     && em.MovementTimeUnix <= endTimestamp)
+                .OrderBy(em => em.MovementTimeUnix)
                 .ToListAsync();
         }
 
 
         public async Task<List<EmployeeMovement>> GetEmployeeMovementsByEmployeeIdAsync(Guid employeeId, DateTime startDate, DateTime endDate)
         {
-            var startTimestamp = new DateTimeOffset(startDate.Date).ToUnixTimeSeconds();
-            var endTimestamp = new DateTimeOffset(endDate.Date.AddDays(1).AddSeconds(-1)).ToUnixTimeSeconds();
+            // Get timezone from employee's company, fallback to IST if not found
+            TimeZoneInfo companyTimeZone;
+            var employee = await _context.EmployeeBasicDetails
+                .Include(e => e.Company)
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+            
+            if (employee?.Company != null && !string.IsNullOrWhiteSpace(employee.Company.Timezone))
+            {
+                try
+                {
+                    companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById(employee.Company.Timezone);
+                }
+                catch
+                {
+                    // Fallback to IST if timezone is invalid
+                    companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+                }
+            }
+            else
+            {
+                companyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+            }
+
+            // Convert startDate to company timezone: 2025-12-06 00:00:00 (start of day to capture all records)
+            var startDateLocal = new DateTime(startDate.Year, startDate.Month, startDate.Day, 0, 0, 0, DateTimeKind.Unspecified);
+            var startDateUTC = TimeZoneInfo.ConvertTimeToUtc(startDateLocal, companyTimeZone);
+            var startTimestamp = new DateTimeOffset(startDateUTC).ToUnixTimeSeconds();
+            
+            // Convert endDate to company timezone: 2025-12-06 23:59:59 (inclusive)
+            var endDateLocal = new DateTime(endDate.Year, endDate.Month, endDate.Day, 23, 59, 59, 999, DateTimeKind.Unspecified);
+            var endDateUTC = TimeZoneInfo.ConvertTimeToUtc(endDateLocal, companyTimeZone);
+            var endTimestamp = new DateTimeOffset(endDateUTC).ToUnixTimeSeconds();
 
             return await _context.EmployeeMovements
                 .Include(em => em.EmployeeAttendanceSource).ThenInclude(eas => eas.EmployeeBasicDetail)
+                    .ThenInclude(ebd => ebd.Company)
                 .Include(em => em.EmployeeAttendanceSource).ThenInclude(eas => eas.AttendenceSource)
                 .Where(em => em.EmployeeAttendanceSource.EmployeeId == employeeId
                     && em.MovementTimeUnix >= startTimestamp
@@ -1727,7 +1798,9 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<EmployeeBasicDetail> GetEmployeeByIdAsync(Guid employeeId)
         {
-            return await _context.EmployeeBasicDetails.FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+            return await _context.EmployeeBasicDetails
+                .Include(e => e.Company)
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
         }
 
         public async Task<EmployeeleaveDetail> GetEmployeeLeaveDetailsAsync(Guid employeeId, Guid leaveTypeId, Guid financialYearId)
