@@ -557,6 +557,7 @@ namespace SD.Nemo.BAL.Service
             existing.EarlyOutToHalfDay = policyDto.EarlyOutToHalfDay;
             existing.HalfDaysToLeave = policyDto.HalfDaysToLeave;
             existing.UninformedLeaveDeduction = policyDto.UninformedLeaveDeduction;
+            existing.Status = policyDto.Status;
 
             var updated = await _attendence.UpdatePolicyAsync(existing);
             return MapToDTO(updated);
