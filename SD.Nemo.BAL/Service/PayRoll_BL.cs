@@ -1442,6 +1442,8 @@ namespace SD.Nemo.BAL.Service
                     ctc.CreatedDate = now;
                 if (ctc.ModifiedDate == default)
                     ctc.ModifiedDate = now;
+                // Set status to active (1) for new CTCs
+                ctc.Status = 1;
             }
 
             var employeeIds = employeeCtcs.Select(c => c.EmployeeId).Distinct().ToList();
