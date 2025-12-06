@@ -98,16 +98,6 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("GetMonthlyEmployeeAttendance")]
-        public async Task<IActionResult> GetMonthlyEmployeeAttendance()
-        {
-            var attendanceData = await _EmployeeAttendance_BL.GetMonthlyEmployeeAttendanceAsync();
-            return Ok(attendanceData);
-        }
-
-
         [HttpGet("GetLeaveTypeList")]
         public async Task<IActionResult> GetLeaveTypeList()
         {

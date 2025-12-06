@@ -17,10 +17,12 @@ namespace SD.Nemo.WebAPI.Controllers
     public class AttendenceSourceController : ControllerBase
     {
         private readonly IAttendenceSource_BL _attendenceSource_BL;
+        private readonly IEmployeeAttendance_BL _employeeAttendance_BL;
 
-        public AttendenceSourceController(IAttendenceSource_BL attendenceSource_BL)
+        public AttendenceSourceController(IAttendenceSource_BL attendenceSource_BL, IEmployeeAttendance_BL employeeAttendance_BL)
         {
             _attendenceSource_BL = attendenceSource_BL;
+            _employeeAttendance_BL = employeeAttendance_BL;
 
         }
 
@@ -904,8 +906,33 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             try
             {
-                var result = await _attendenceSource_BL.GetEmployeeAttendanceListAsync(employeeId, month, year);
-                return Ok(result);
+                // Get employee-specific attendance data
+                var employeeAttendanceList = await _attendenceSource_BL.GetEmployeeAttendanceListAsync(employeeId, month, year);
+                
+                // Get monthly attendance data for all employees
+                var monthlyAttendanceData = await _employeeAttendance_BL.GetMonthlyEmployeeAttendanceAsync();
+                
+                // Filter monthly data to only include the requested month-year (case-insensitive matching)
+                var monthYearKey = $"{month}-{year}";
+                var filteredMonthlyData = new Dictionary<string, List<EmployeeAttendanceFieldDto>>();
+                
+                // Find matching key (case-insensitive)
+                var matchingKey = monthlyAttendanceData.Keys.FirstOrDefault(k => 
+                    string.Equals(k, monthYearKey, StringComparison.OrdinalIgnoreCase));
+                
+                if (matchingKey != null)
+                {
+                    filteredMonthlyData[matchingKey] = monthlyAttendanceData[matchingKey];
+                }
+                
+                // Combine both data sources
+                var combinedResult = new EmployeeMonthlyAttendanceCombinedResponseDto
+                {
+                    EmployeeAttendanceList = employeeAttendanceList,
+                    MonthlyAttendanceData = filteredMonthlyData
+                };
+                
+                return Ok(combinedResult);
             }
             catch (Exception ex)
             {
