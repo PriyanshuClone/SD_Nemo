@@ -80,10 +80,22 @@ namespace SD.Nemo.BAL.DtoModels
         public List<AddressDTo>? AddressDTos { get; set; }
 
         public List<EmployeeEducationDetailDto>? employeeEducationDetailDtos { get; set; }
+        public List<LocationStoreDto>? locationStoreDtos { get; set; }
 
     }
 
+    public class LocationStoreDto
+    {
+        public string? CountryName { get; set; }
+        public string? StateName { get; set; }
+        public string? CityName { get; set; }
 
+
+        public Guid? CountryId { get; set; }
+        public Guid? StateId { get; set; }
+        public Guid? CityId { get; set; }
+
+    }
 
     public class AddressDTo 
     {
