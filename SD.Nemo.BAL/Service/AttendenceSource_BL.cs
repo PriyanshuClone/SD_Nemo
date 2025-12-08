@@ -528,7 +528,12 @@ namespace SD.Nemo.BAL.Service
             if (policy.LateInToHalfDay <= 0 || policy.EarlyOutToHalfDay <= 0)
                 throw new System.Exception("LateInToHalfDay & EarlyOutToHalfDay must be > 0");
 
+            // Deactivate all existing policies (only one policy can be active at a time)
+            await _attendence.DeactivateAllPoliciesAsync();
+
             var entity = _mapper.Map<AttendencePolicy>(policy);
+            // Ensure the new policy is set as active
+            entity.Status = 1;
 
             var createdEntity = await _attendence.CreatePolicyAsync(entity);
             return _mapper.Map<AttendencePolicyDto>(createdEntity);

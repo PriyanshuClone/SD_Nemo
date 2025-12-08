@@ -158,6 +158,28 @@ namespace SD.Nemo.BAL.Service
         {
             return await _Shift_DL.GetShiftEmployeesAsync(shiftId);
         }
+
+        public async Task<List<ShiftAllocationEmployeeStatusDto>> GetShiftAllocationEmployeesAsync(
+            Guid branchId,
+            Guid? departmentId,
+            Guid? designationId,
+            string status)
+        {
+            var normalizedStatus = string.IsNullOrWhiteSpace(status)
+                ? "allocated"
+                : status.Trim().ToLowerInvariant();
+
+            if (normalizedStatus != "allocated" && normalizedStatus != "unallocated")
+            {
+                normalizedStatus = "allocated";
+            }
+
+            return await _Shift_DL.GetShiftAllocationEmployeesAsync(
+                branchId,
+                departmentId,
+                designationId,
+                normalizedStatus);
+        }
         private const int DefaultShiftAllocationPageSize = 50;
         private const int MaxShiftAllocationPageSize = 200;
 

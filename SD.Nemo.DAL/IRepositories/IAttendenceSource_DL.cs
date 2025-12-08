@@ -73,6 +73,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<AttendencePolicy>> GetAllPoliciesAsync();
         Task<AttendencePolicy?> GetPolicyByIdAsync(Guid id);
         Task<AttendencePolicy?> UpdatePolicyAsync(AttendencePolicy policy);
+        Task DeactivateAllPoliciesAsync();
 
         //Employee Daily Summary
         Task<List<EmployeeMovement>> EmployeeDailySummary(Guid? companyBranchId = null);

@@ -26,6 +26,11 @@ namespace SD.Nemo.BAL.IService
         //ShiftAllocation
         Task<ShiftResponseDto> CreateShiftAllocation(ShiftAllocationDto UserForShiftDto);
         Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId);
+        Task<List<ShiftAllocationEmployeeStatusDto>> GetShiftAllocationEmployeesAsync(
+            Guid branchId,
+            Guid? departmentId,
+            Guid? designationId,
+            string status);
 
         Task<PagedResult<ShiftAllocationResponseDto>> ShiftAllocationListAsync(
             Guid? branchId,

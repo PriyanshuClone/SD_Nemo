@@ -165,6 +165,116 @@ namespace SD.Nemo.DAL.Repositories
             return await query.ToListAsync(); // Always return list (even if one item)
         }
 
+        public async Task<List<ShiftAllocationEmployeeStatusDto>> GetShiftAllocationEmployeesAsync(
+            Guid branchId,
+            Guid? departmentId,
+            Guid? designationId,
+            string status)
+        {
+            var normalizedStatus = string.IsNullOrWhiteSpace(status)
+                ? "allocated"
+                : status.Trim().ToLowerInvariant();
+
+            var isAllocatedRequest = normalizedStatus == "allocated";
+
+            if (isAllocatedRequest)
+            {
+                // Push grouping to the database so only the latest allocation per employee is materialized
+                var latestAllocations = await _SD_NemoDbContext.ShiftAllocations
+                    .AsNoTracking()
+                    .Where(sa => sa.EmployeeId.HasValue)
+                    .Where(sa =>
+                        sa.EmployeeBasicDetail != null &&
+                        sa.EmployeeBasicDetail.CompanyBranchId == branchId)
+                    .Where(sa => !departmentId.HasValue || sa.EmployeeBasicDetail!.DepartmentId == departmentId.Value)
+                    .Where(sa => !designationId.HasValue || sa.EmployeeBasicDetail!.DesignationId == designationId.Value)
+                    .GroupBy(sa => sa.EmployeeId!.Value)
+                    .Select(g => g
+                        .OrderByDescending(sa => sa.EffectiveDate)
+                        .ThenByDescending(sa => sa.CreatedDate)
+                        .Select(sa => new ShiftAllocationEmployeeStatusDto
+                        {
+                            EmployeeId = sa.EmployeeId!.Value,
+                            EmployeeCode = sa.EmployeeBasicDetail!.EmployeeCode,
+                            EmployeeName = BuildEmployeeFullName(sa.EmployeeBasicDetail),
+                            DepartmentId = sa.EmployeeBasicDetail!.DepartmentId,
+                            DepartmentName = sa.EmployeeBasicDetail!.Department!.DepartmentName,
+                            DesignationId = sa.EmployeeBasicDetail!.DesignationId,
+                            DesignationName = sa.EmployeeBasicDetail!.Designation!.DesignationName,
+                            CompanyBranchId = sa.EmployeeBasicDetail!.CompanyBranchId,
+                            ShiftAllocationId = sa.ShiftAllocationID,
+                            ShiftId = sa.ShiftID,
+                            ShiftName = sa.Shift!.ShiftName,
+                            EffectiveDate = sa.EffectiveDate,
+                            AllocationStatus = "allocated"
+                        })
+                        .FirstOrDefault())
+                    .ToListAsync();
+
+                return latestAllocations.Where(x => x != null).ToList()!;
+            }
+
+            var employeeQuery = _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Where(e => e.CompanyBranchId == branchId)
+                .Where(e => e.Status == 1);
+
+            if (departmentId.HasValue)
+            {
+                employeeQuery = employeeQuery.Where(e => e.DepartmentId == departmentId.Value);
+            }
+
+            if (designationId.HasValue)
+            {
+                employeeQuery = employeeQuery.Where(e => e.DesignationId == designationId.Value);
+            }
+
+            employeeQuery = employeeQuery.Where(e => !_SD_NemoDbContext.ShiftAllocations
+                .Any(sa => sa.EmployeeId == e.EmployeeId && sa.EmployeeBasicDetail != null));
+
+            var employees = await employeeQuery.ToListAsync();
+
+            return employees.Select(e => new ShiftAllocationEmployeeStatusDto
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeCode = e.EmployeeCode,
+                EmployeeName = BuildEmployeeFullName(e),
+                DepartmentId = e.DepartmentId,
+                DepartmentName = e.Department?.DepartmentName,
+                DesignationId = e.DesignationId,
+                DesignationName = e.Designation?.DesignationName,
+                CompanyBranchId = e.CompanyBranchId,
+                AllocationStatus = "unallocated"
+            }).ToList();
+        }
+
+        private static string BuildEmployeeFullName(EmployeeBasicDetail? employee)
+        {
+            if (employee == null)
+            {
+                return string.Empty;
+            }
+
+            var nameParts = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(employee.EmployeeFirstName))
+            {
+                nameParts.Add(employee.EmployeeFirstName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(employee.EmployeeMiddleName))
+            {
+                nameParts.Add(employee.EmployeeMiddleName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(employee.EmployeeLastName))
+            {
+                nameParts.Add(employee.EmployeeLastName);
+            }
+
+            return string.Join(" ", nameParts);
+        }
+
         public async Task<(List<ShiftAllocation> Items, int TotalCount)> ShiftAllocationListAsync(
             Guid? branchId,
             Guid? employeeId,

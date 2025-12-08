@@ -27,6 +27,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<ShiftAllocation> CreateShiftAllocation(ShiftAllocation shift);
         //Task<ShiftEmployeeReportDto> GetShiftEmployeesAsync(Guid shiftId);
         Task<List<ShiftEmployeeReportDto>> GetShiftEmployeesAsync(Guid? shiftId);
+        Task<List<ShiftAllocationEmployeeStatusDto>> GetShiftAllocationEmployeesAsync(
+            Guid branchId,
+            Guid? departmentId,
+            Guid? designationId,
+            string status);
 
         Task<(List<ShiftAllocation> Items, int TotalCount)> ShiftAllocationListAsync(
             Guid? branchId,

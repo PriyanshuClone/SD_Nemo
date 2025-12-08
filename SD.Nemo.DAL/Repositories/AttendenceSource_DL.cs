@@ -635,6 +635,20 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
             return existing;
         }
+
+        public async Task DeactivateAllPoliciesAsync()
+        {
+            var activePolicies = await _context.AttendencePolicies
+                .Where(p => p.Status == 1)
+                .ToListAsync();
+
+            foreach (var policy in activePolicies)
+            {
+                policy.Status = 0;
+            }
+
+            await _context.SaveChangesAsync();
+        }
         public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
         {
             var policy = await _context.EmployeeAttendencepolicies
@@ -2073,7 +2087,8 @@ namespace SD.Nemo.DAL.Repositories
 
             int monthInt = parsedMonth.Month;
             var fromDate = new DateTime(yearInt, monthInt, 1);
-            var toDate = fromDate.AddMonths(1).AddDays(-1);
+            var lastDayOfMonth = fromDate.AddMonths(1).AddDays(-1);
+            var toDate = lastDayOfMonth.Date.AddDays(1).AddTicks(-1); // Set to end of last day (23:59:59.9999999)
 
             var employeeDetails = await _context.EmployeeBasicDetails
                 .Where(e => e.EmployeeId == employeeId)

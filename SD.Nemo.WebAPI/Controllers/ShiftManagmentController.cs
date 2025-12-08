@@ -4,6 +4,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
 using System;
+using System.Linq;
 using System.Threading;
 
 namespace SD.Nemo.WebAPI.Controllers
@@ -136,6 +137,41 @@ namespace SD.Nemo.WebAPI.Controllers
                 return NotFound(new { Message = "Shift not found or no employees allocated." });
 
             return Ok(report);
+        }
+
+        [HttpGet("ShiftEmployeeStatus")]
+        public async Task<IActionResult> GetShiftEmployeeStatus(
+            [FromQuery] Guid branchId,
+            [FromQuery] Guid? departmentId,
+            [FromQuery] Guid? designationId,
+            [FromQuery] string status = "allocated")
+        {
+            if (branchId == Guid.Empty)
+            {
+                return BadRequest("branchId is required.");
+            }
+
+            var normalizedStatus = string.IsNullOrWhiteSpace(status)
+                ? "allocated"
+                : status.Trim().ToLowerInvariant();
+
+            if (normalizedStatus != "allocated" && normalizedStatus != "unallocated")
+            {
+                return BadRequest("status must be either 'allocated' or 'unallocated'.");
+            }
+
+            var result = await _shift_BL.GetShiftAllocationEmployeesAsync(
+                branchId,
+                departmentId,
+                designationId,
+                normalizedStatus);
+
+            if (result == null || !result.Any())
+            {
+                return NotFound(new { Message = "No employees found for the specified filters." });
+            }
+
+            return Ok(result);
         }
 
 
