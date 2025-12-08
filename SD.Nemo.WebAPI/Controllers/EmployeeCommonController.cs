@@ -50,7 +50,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
-
+        [AllowAnonymous]
         [HttpPost("PostEmployeeBulkInsertion")]
         public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] List<EmployeeCommonDto> employeeList)
         {
