@@ -66,7 +66,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeMovement>> GetEmployeeMovementsByEmployeeIdAsync(Guid employeeId, DateTime startDate, DateTime endDate);
 
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
-        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date);
+        //Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date);
         Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date);
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
         Task<AttendencePolicy> CreatePolicyAsync(AttendencePolicy policy);

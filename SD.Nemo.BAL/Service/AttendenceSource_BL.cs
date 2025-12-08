@@ -571,12 +571,12 @@ namespace SD.Nemo.BAL.Service
             UninformedLeaveDeduction = model.UninformedLeaveDeduction
         };
 
-        public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date)
-        {
-            var data = await _attendence.EvaluateAttendance(shiftId ,date);
-            return data;
+        //public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date)
+        //{
+        //    var data = await _attendence.EvaluateAttendance(shiftId, date);
+        //    return data;
 
-        }
+        //}
 
         public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date)
         {
