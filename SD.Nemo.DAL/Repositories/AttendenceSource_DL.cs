@@ -815,18 +815,200 @@ namespace SD.Nemo.DAL.Repositories
         //}
 
 
+        //public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date)
+        //{
+        //    var policy = await _context.AttendencePolicies.FirstOrDefaultAsync();
+        //    if (policy == null)
+        //        throw new Exception("Attendance policy not configured!");
+        //    var fromDate = date.Date; // 00:00 today
+        //    var toDate = fromDate.AddDays(1).AddSeconds(-1); // 23:59:59 today
+        //                                                     //long startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+        //                                                     //long endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+        //    var startOfDay = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
+        //    var endOfDay = new DateTimeOffset(toDate).ToUnixTimeSeconds();
+        //    // Get employees allocated to the shift
+        //    var shiftAllocations = await _context.ShiftAllocations
+        //        .Include(sa => sa.Shift)
+        //        .Include(sa => sa.EmployeeBasicDetail)
+        //        .Where(sa => sa.ShiftID == shiftId && sa.EffectiveDate <= date)
+        //        .GroupBy(sa => sa.EmployeeId)
+        //        .Select(g => g.OrderByDescending(x => x.EffectiveDate).FirstOrDefault())
+        //        .ToListAsync();
+        //    if (!shiftAllocations.Any())
+        //        return new List<EmployeeAttendanceDailyDetail>();
+        //    var employeeIds = shiftAllocations.Select(sa => sa.EmployeeId.Value).ToList();
+        //    // Fetch movement, leave, holiday, and weekly off data
+
+        //    var movements = await (
+        //       from m in _context.EmployeeMovements
+        //       join e in _context.EmployeeAttendanceSources
+        //           on m.EmployeeAttendanceSouceId equals e.EmployeeAttendanceSouceId
+        //       where employeeIds.Contains(e.EmployeeId)
+        //           && m.MovementTimeUnix >= startOfDay
+        //           && m.MovementTimeUnix <= endOfDay
+        //       select new EmployeeMovement
+        //       {
+        //           MovementID = m.MovementID,
+        //           MovementType = m.MovementType,
+        //           MovementTimeUnix = m.MovementTimeUnix,
+        //           EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
+        //           EmployeeAttendanceSource = m.EmployeeAttendanceSource,
+        //           //EmployeeAttendanceSource = e
+        //       }
+        //   ).ToListAsync();
+
+
+        //    List<LeaveApply> leaves = new();
+        //    try
+        //    {
+        //        leaves = await _context.LeaveApplys
+        //            .Include(l => l.LeaveTypeMaster)
+        //            .Where(l => employeeIds.Contains(l.EmployeeId) &&
+        //                        l.RequestStatus == "Approved" &&
+        //                        l.Startdate.Date <= date.Date &&
+        //                        l.Enddate.Date >= date.Date)
+        //            .ToListAsync();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log the error but don't stop execution
+        //        Console.WriteLine($"Leave query failed: {ex.Message}");
+        //        leaves = new List<LeaveApply>(); // continue with empty list
+        //    }
+
+        //    var holidays = await _context.HolidayMasters
+        //        .Where(h => h.Date == startOfDay)
+        //        .ToListAsync();
+        //    var weeklyOffDays = await _context.ShiftWeeklyoffs
+        //        .Where(w => w.ShiftID == shiftId)
+        //        .Select(w => w.WeeklyOffDay)
+        //        .ToListAsync();
+        //    var results = new List<EmployeeAttendanceDailyDetail>();
+        //    foreach (var allocation in shiftAllocations)
+        //    {
+        //        var emp = allocation.EmployeeBasicDetail;
+        //        var shift = allocation.Shift;
+        //        var empMovements = movements.Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId).ToList();
+        //        var firstIn = empMovements
+        //            .Where(m => m.MovementType == "In" || m.MovementType == "IN")
+        //            .OrderBy(m => m.MovementTimeUnix)
+        //            .FirstOrDefault();
+        //        var lastOut = empMovements
+        //            .Where(m => m.MovementType == "Out" || m.MovementType == "OUT")
+        //            .OrderByDescending(m => m.MovementTimeUnix)
+        //            .FirstOrDefault();
+        //        long inUnix = firstIn?.MovementTimeUnix ?? 0;
+        //        long outUnix = lastOut?.MovementTimeUnix ?? 0;
+
+        //        // Check existing record
+        //        var existingRecord = await _context.employeeAttendanceDailyDetails
+        //            .FirstOrDefaultAsync(a => a.EmployeeId == emp.EmployeeId && a.AttendanceDate == date.Date);
+        //        var record = existingRecord ?? new EmployeeAttendanceDailyDetail
+        //        {
+        //            EmployeeAttendanceDailyDetailId = Guid.NewGuid(),
+        //            EmployeeId = emp.EmployeeId,
+        //            ShiftID = shift.ShiftID,
+        //            AttendanceDate = date.Date
+        //        };
+        //        record.InTime = inUnix;
+        //        record.OutTime = outUnix;
+        //        // Determine day type (Holiday, Weekend, or Weekday)
+        //        var dayOfWeek = date.DayOfWeek.ToString();
+        //        if (holidays.Any(h => h.Date == startOfDay))
+        //        {
+        //            record.DayType = "Holiday";
+        //            record.DayStatus = "Holiday";
+        //        }
+        //        else if (weeklyOffDays.Contains(dayOfWeek))
+        //        {
+        //            record.DayType = "Weekend";
+        //            record.DayStatus = "Weekend Off";
+        //        }
+        //        else
+        //        {
+        //            record.DayType = "Weekday";
+        //        }
+        //        DateTime? inTime = firstIn != null ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
+        //        DateTime? outTime = lastOut != null ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
+        //        // Leave Check
+        //        var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
+        //        if (leave != null)
+        //        {
+        //            record.DayStatus = "Leave";
+        //        }
+        //        else if (empMovements.Any())
+        //        {
+        //            record.DayStatus = "Present";
+        //            // LateIn check
+        //            if (inTime.HasValue)
+        //            {
+        //                var shiftStart = date.Date + shift.StartTime;
+        //                if (inTime.Value > shiftStart.Add(shift.StartTimeGracePeriod))
+        //                {
+        //                    record.LateIn = 1;
+        //                    if (policy.LateInToHalfDay > 0 && record.LateIn >= policy.LateInToHalfDay)
+        //                        record.HalfDays = 1;
+        //                }
+        //                else
+        //                {
+        //                    record.LateIn = 0;
+        //                }
+        //            }
+        //            // EarlyOut check
+        //            if (outTime.HasValue)
+        //            {
+        //                var shiftEnd = date.Date + shift.EndTime;
+        //                if (outTime.Value < shiftEnd.Subtract(shift.EndTimeGracePeriod))
+        //                {
+        //                    record.EarlyOut = 1;
+        //                }
+        //                else
+        //                {
+        //                    record.EarlyOut = 0;
+        //                }
+        //            }
+        //            // Total hours calculation
+        //            if (inTime.HasValue && outTime.HasValue)
+        //            {
+        //                var totalDuration = (outTime.Value - inTime.Value).TotalHours;
+        //                record.TotalHours = (decimal)totalDuration;
+        //                if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
+        //                    record.HalfDays = 1;
+        //            }
+        //        }
+        //        else
+        //        {
+        //            // No movement → Uninformed Leave
+        //            record.DayStatus = "Uninformed Leave";
+        //            record.TotalHours = 0;
+        //        }
+        //        // Save/update logic
+        //        if (existingRecord == null)
+        //            _context.employeeAttendanceDailyDetails.Add(record);
+        //        else
+        //            _context.employeeAttendanceDailyDetails.Update(record);
+        //        results.Add(record);
+        //    }
+        //    await _context.SaveChangesAsync();
+        //    return results;
+        //}
+
+
         public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date)
         {
+            // ---------------- CONFIGURATION FETCH ----------------
             var policy = await _context.AttendencePolicies.FirstOrDefaultAsync();
             if (policy == null)
                 throw new Exception("Attendance policy not configured!");
-            var fromDate = date.Date; // 00:00 today
-            var toDate = fromDate.AddDays(1).AddSeconds(-1); // 23:59:59 today
-                                                             //long startOfDay = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
-                                                             //long endOfDay = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
+            var fromDate = date.Date;
+            var toDate = fromDate.AddDays(1).AddSeconds(-1);
+
             var startOfDay = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
             var endOfDay = new DateTimeOffset(toDate).ToUnixTimeSeconds();
-            // Get employees allocated to the shift
+
+
+            // ---------------- SHIFT EMPLOYEE MAPPING ----------------
             var shiftAllocations = await _context.ShiftAllocations
                 .Include(sa => sa.Shift)
                 .Include(sa => sa.EmployeeBasicDetail)
@@ -834,31 +1016,33 @@ namespace SD.Nemo.DAL.Repositories
                 .GroupBy(sa => sa.EmployeeId)
                 .Select(g => g.OrderByDescending(x => x.EffectiveDate).FirstOrDefault())
                 .ToListAsync();
+
             if (!shiftAllocations.Any())
                 return new List<EmployeeAttendanceDailyDetail>();
+
             var employeeIds = shiftAllocations.Select(sa => sa.EmployeeId.Value).ToList();
-            // Fetch movement, leave, holiday, and weekly off data
-            
-            var movements = await (
-               from m in _context.EmployeeMovements
-               join e in _context.EmployeeAttendanceSources
-                   on m.EmployeeAttendanceSouceId equals e.EmployeeAttendanceSouceId
-               where employeeIds.Contains(e.EmployeeId)
-                   && m.MovementTimeUnix >= startOfDay
-                   && m.MovementTimeUnix <= endOfDay
-               select new EmployeeMovement
-               {
-                   MovementID = m.MovementID,
-                   MovementType = m.MovementType,
-                   MovementTimeUnix = m.MovementTimeUnix,
-                   EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
-                   EmployeeAttendanceSource = m.EmployeeAttendanceSource,
-                   //EmployeeAttendanceSource = e
-               }
-           ).ToListAsync();
 
 
-            List < LeaveApply> leaves = new();
+            // ---------------- MOVEMENT FETCH ----------------
+            var movements = await
+                (from m in _context.EmployeeMovements
+                 join e in _context.EmployeeAttendanceSources
+                     on m.EmployeeAttendanceSouceId equals e.EmployeeAttendanceSouceId
+                 where employeeIds.Contains(e.EmployeeId)
+                       && m.MovementTimeUnix >= startOfDay
+                       && m.MovementTimeUnix <= endOfDay
+                 select new EmployeeMovement
+                 {
+                     MovementID = m.MovementID,
+                     MovementType = m.MovementType,
+                     MovementTimeUnix = m.MovementTimeUnix,
+                     EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
+                     EmployeeAttendanceSource = m.EmployeeAttendanceSource
+                 }).ToListAsync();
+
+
+            // ---------------- LEAVE FETCH ----------------
+            List<LeaveApply> leaves = new();
             try
             {
                 leaves = await _context.LeaveApplys
@@ -871,38 +1055,56 @@ namespace SD.Nemo.DAL.Repositories
             }
             catch (Exception ex)
             {
-                // Log the error but don't stop execution
                 Console.WriteLine($"Leave query failed: {ex.Message}");
-                leaves = new List<LeaveApply>(); // continue with empty list
+                leaves = new List<LeaveApply>();
             }
 
+
+            // ---------------- HOLIDAY / WEEKLY OFF FETCH ----------------
             var holidays = await _context.HolidayMasters
                 .Where(h => h.Date == startOfDay)
                 .ToListAsync();
+
             var weeklyOffDays = await _context.ShiftWeeklyoffs
                 .Where(w => w.ShiftID == shiftId)
                 .Select(w => w.WeeklyOffDay)
                 .ToListAsync();
+
+
+            // ---------------- PROCESS ATTENDANCE ----------------
             var results = new List<EmployeeAttendanceDailyDetail>();
+
             foreach (var allocation in shiftAllocations)
             {
                 var emp = allocation.EmployeeBasicDetail;
                 var shift = allocation.Shift;
-                var empMovements = movements.Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId).ToList();
+
+                var empMovements = movements
+                    .Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId)
+                    .ToList();
+
                 var firstIn = empMovements
-                    .Where(m => m.MovementType == "In" || m.MovementType == "IN")
+                    .Where(m => m.MovementType.Equals("In", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(m => m.MovementTimeUnix)
                     .FirstOrDefault();
+
                 var lastOut = empMovements
-                    .Where(m => m.MovementType == "Out" || m.MovementType == "OUT")
+                    .Where(m => m.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                     .OrderByDescending(m => m.MovementTimeUnix)
                     .FirstOrDefault();
+
+
                 long inUnix = firstIn?.MovementTimeUnix ?? 0;
                 long outUnix = lastOut?.MovementTimeUnix ?? 0;
 
-                // Check existing record
+
+                // ---------------- EXISTING RECORD CHECK ----------------
                 var existingRecord = await _context.employeeAttendanceDailyDetails
-                    .FirstOrDefaultAsync(a => a.EmployeeId == emp.EmployeeId && a.AttendanceDate == date.Date);
+                    .FirstOrDefaultAsync(a =>
+                        a.EmployeeId == emp.EmployeeId &&
+                        a.AttendanceDate == date.Date &&
+                        a.ShiftID == shiftId);
+
                 var record = existingRecord ?? new EmployeeAttendanceDailyDetail
                 {
                     EmployeeAttendanceDailyDetailId = Guid.NewGuid(),
@@ -910,11 +1112,15 @@ namespace SD.Nemo.DAL.Repositories
                     ShiftID = shift.ShiftID,
                     AttendanceDate = date.Date
                 };
+
+
+                // ---------------- POPULATE VALUES ----------------
                 record.InTime = inUnix;
                 record.OutTime = outUnix;
-                // Determine day type (Holiday, Weekend, or Weekday)
+
                 var dayOfWeek = date.DayOfWeek.ToString();
-                if (holidays.Any(h => h.Date == startOfDay))
+
+                if (holidays.Any())
                 {
                     record.DayType = "Holiday";
                     record.DayStatus = "Holiday";
@@ -928,10 +1134,13 @@ namespace SD.Nemo.DAL.Repositories
                 {
                     record.DayType = "Weekday";
                 }
-                DateTime? inTime = firstIn != null ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
-                DateTime? outTime = lastOut != null ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
-                // Leave Check
+
+
+                DateTime? inTime = inUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
+                DateTime? outTime = outUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
+
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
+
                 if (leave != null)
                 {
                     record.DayStatus = "Leave";
@@ -939,60 +1148,65 @@ namespace SD.Nemo.DAL.Repositories
                 else if (empMovements.Any())
                 {
                     record.DayStatus = "Present";
-                    // LateIn check
+
                     if (inTime.HasValue)
                     {
                         var shiftStart = date.Date + shift.StartTime;
-                        if (inTime.Value > shiftStart.Add(shift.StartTimeGracePeriod))
-                        {
-                            record.LateIn = 1;
-                            if (policy.LateInToHalfDay > 0 && record.LateIn >= policy.LateInToHalfDay)
-                                record.HalfDays = 1;
-                        }
-                        else
-                        {
-                            record.LateIn = 0;
-                        }
+
+                        record.LateIn =
+                            inTime.Value > shiftStart.Add(shift.StartTimeGracePeriod) ? 1 : 0;
+
+                        if (record.LateIn == 1 && policy.LateInToHalfDay > 0)
+                            record.HalfDays = 1;
                     }
-                    // EarlyOut check
+
                     if (outTime.HasValue)
                     {
                         var shiftEnd = date.Date + shift.EndTime;
-                        if (outTime.Value < shiftEnd.Subtract(shift.EndTimeGracePeriod))
-                        {
-                            record.EarlyOut = 1;
-                        }
-                        else
-                        {
-                            record.EarlyOut = 0;
-                        }
+
+                        record.EarlyOut =
+                            outTime.Value < shiftEnd.Subtract(shift.EndTimeGracePeriod) ? 1 : 0;
                     }
-                    // Total hours calculation
+
                     if (inTime.HasValue && outTime.HasValue)
                     {
                         var totalDuration = (outTime.Value - inTime.Value).TotalHours;
                         record.TotalHours = (decimal)totalDuration;
+
                         if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
                             record.HalfDays = 1;
                     }
                 }
                 else
                 {
-                    // No movement → Uninformed Leave
                     record.DayStatus = "Uninformed Leave";
                     record.TotalHours = 0;
                 }
-                // Save/update logic
+
+
+                // ---------------- SAVE ----------------
                 if (existingRecord == null)
                     _context.employeeAttendanceDailyDetails.Add(record);
                 else
                     _context.employeeAttendanceDailyDetails.Update(record);
+
                 results.Add(record);
             }
-            await _context.SaveChangesAsync();
-            return results;
-        }
 
+
+            await _context.SaveChangesAsync();
+
+
+            // ---------------- RETURN STRUCTURED WITH NAVIGATION ----------------
+            return await _context.employeeAttendanceDailyDetails
+                .Include(e => e.EmployeeBasicDetails)
+                .Include(e => e.Shift)
+                .Where(e => employeeIds.Contains(e.EmployeeId) &&
+                            e.AttendanceDate == date.Date &&
+                            e.ShiftID == shiftId)
+                .AsNoTracking()
+                .ToListAsync();
+        }
 
 
 
