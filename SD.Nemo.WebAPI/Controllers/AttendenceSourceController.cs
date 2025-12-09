@@ -316,11 +316,11 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EvaluateAttendance")]
-        public async Task<IActionResult> EvaluateAttendance([FromQuery] List<Guid> shiftIds, DateTime date)
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftIds, DateTime date)
         {
             try
             {
-                if (shiftIds == null || !shiftIds.Any())
+                if (shiftIds == null)
                     return BadRequest("ShiftId is required");
 
                 var data = await _attendenceSource_BL.EvaluateAttendance(shiftIds, date);

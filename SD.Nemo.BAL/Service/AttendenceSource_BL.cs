@@ -578,17 +578,17 @@ namespace SD.Nemo.BAL.Service
             Status = model.Status
         };
 
-        //public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date)
-        //{
-        //    var data = await _attendence.EvaluateAttendance(shiftId, date);
-        //    return data;
-
-        //}
-
-        public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date)
+        public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date)
         {
-            return await _attendence.EvaluateAttendance(shiftIds, date);
+            var data = await _attendence.EvaluateAttendance(shiftId, date);
+            return data;
+
         }
+
+        //public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date)
+        //{
+        //    return await _attendence.EvaluateAttendance(shiftIds, date);
+        //}
 
         public async Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year)
         {

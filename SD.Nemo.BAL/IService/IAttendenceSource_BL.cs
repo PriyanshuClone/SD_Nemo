@@ -48,8 +48,8 @@ namespace SD.Nemo.BAL.IService
         Task<AttendencePolicyDto?> GetPolicyByIdAsync(Guid id);
         Task<AttendencePolicyDto?> UpdatePolicyAsync(AttendencePolicyDto policyDto);
 
-        //Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date);
-        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date);
+        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date);
+        //Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date);
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
         // Employee Daily Summary
