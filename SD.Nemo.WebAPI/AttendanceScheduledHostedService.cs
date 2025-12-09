@@ -328,10 +328,10 @@ namespace SD.Nemo.WebAPI
 
                     try
                     {
-                        //var result = await attendanceBL.EvaluateAttendance(shift.ShiftID, DateTime.Today);
-                        var result = await attendanceBL.EvaluateAttendance(
-                           new List<Guid> { shift.ShiftID },
-                               DateTime.Today);
+                        var result = await attendanceBL.EvaluateAttendance(shift.ShiftID, DateTime.Today);
+                        //var result = await attendanceBL.EvaluateAttendance(
+                        //   new List<Guid> { shift.ShiftID },
+                        //       DateTime.Today);
 
 
                         _logger.LogInformation($"✅ Attendance evaluated for shift {shift.ShiftID}, records: {result.Count}");
