@@ -338,6 +338,7 @@ namespace SD.Nemo.BAL.Service
                 companyId = employeeBasicData.Company?.CompanyId;
                 branchName = employeeBasicData.CompanyBranch?.CompanyBranchName;
                 branchId = employeeBasicData.CompanyBranch?.Id;
+                employeeId = employeeBasicData.EmployeeId;
                 // Try getting employeeId from TempBatch if missing/empty
                 if (employeeId == null || employeeId == Guid.Empty)
                 {
@@ -386,7 +387,7 @@ namespace SD.Nemo.BAL.Service
                 TenantSchema = tenantSchema,
                 FirstName = employeeBasicData?.EmployeeFirstName,
                 LastName = employeeBasicData?.EmployeeLastName,
-                EmployeId = employeeBasicData?.EmployeeId,
+                EmployeId = employeeId,
                 EmployeePhoto = employeeBasicData?.EmployeePersonalDetails?.SingleOrDefault()?.EmployeePhoto,
                 CompanyName = companyName,
                 CompanyId = companyId,
