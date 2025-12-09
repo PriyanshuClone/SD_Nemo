@@ -63,7 +63,9 @@ namespace SD.Nemo.DAL.Repositories
         public List<Shift> ShiftList()
         {
             var result = _SD_NemoDbContext;
-            return result.Shifts.ToList();
+            return result.Shifts
+                .Include(s => s.ShiftAllocations)
+                .ToList();
         }
 
         public async Task<Shift> ShiftById(Guid ShiftID)

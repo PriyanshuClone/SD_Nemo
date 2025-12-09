@@ -878,7 +878,9 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.EndTimeGracePeriod, opt => opt.MapFrom(src => src.EndTimeGracePeriod.ToString(@"hh\:mm")))
                 .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => src.WorkDuration.ToString(@"hh\:mm")))
                 .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => src.HalfDayDuration.ToString(@"hh\:mm")))
-                .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => src.MaximumBreakDuration.ToString(@"hh\:mm")));
+                .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => src.MaximumBreakDuration.ToString(@"hh\:mm")))
+                .ForMember(dest => dest.RemainingEmployeesInShift, opt => opt.MapFrom(src =>
+                    Math.Max(0, src.NoOFEmployeesInShift - (src.ShiftAllocations != null ? src.ShiftAllocations.Count : 0))));
 
             // DTO → Entity
             CreateMap<ShiftDto, Shift>()
