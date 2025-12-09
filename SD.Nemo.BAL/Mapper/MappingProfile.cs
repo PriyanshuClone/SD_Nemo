@@ -231,6 +231,27 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.EmployeeAttendances, opt => opt.MapFrom(src => src.EmployeeAttendances))
                 .ForMember(dest => dest.EmployeeCtcs, opt => opt.MapFrom(src => src.EmployeeCtcs));
 
+            // Mapping for EmployeeCtcAttendanceResponseDto to EmployeeCtcAttendanceUpdate
+            CreateMap<EmployeeCtcAttendanceResponseDto, EmployeeCtcAttendanceUpdate>()
+                .ForMember(dest => dest.EmployeeAttendances, opt => opt.MapFrom(src => src.EmployeeAttendances))
+                .AfterMap((src, dest, context) =>
+                {
+                    // Convert EmployeeCtcDetailRequestDto list to EmployeeCtcDetail list
+                    if (src.EmployeeCtcs != null && src.EmployeeCtcs.Any())
+                    {
+                        var ctcDetails = src.EmployeeCtcs
+                            .Where(ctc => ctc.employeeCtcDetailRequestDtos != null)
+                            .SelectMany(ctc => ctc.employeeCtcDetailRequestDtos)
+                            .Select(dto => context.Mapper.Map<EmployeeCtcDetail>(dto))
+                            .ToList();
+                        dest.EmployeeCtcDetails = ctcDetails;
+                    }
+                    else
+                    {
+                        dest.EmployeeCtcDetails = new List<EmployeeCtcDetail>();
+                    }
+                });
+
             // PerquisitesHead Module Mapping......................x.............................x...........................x.......................................x
 
             CreateMap<PerquisitesHeadRequestDto, PerquisitesHead>();

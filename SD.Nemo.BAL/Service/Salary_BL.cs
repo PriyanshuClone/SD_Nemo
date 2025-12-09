@@ -795,7 +795,70 @@ namespace SD.Nemo.BAL.Service
             if (employeeData == null)
                 return null;
 
-            return _mapper.Map<EmployeeCtcAttendanceResponseDto>(employeeData);
+            var result = _mapper.Map<EmployeeCtcAttendanceResponseDto>(employeeData);
+
+            // Filter EmployeeCtcs to only include records with status = 1
+            if (result != null && result.EmployeeCtcs != null)
+            {
+                result.EmployeeCtcs = result.EmployeeCtcs.Where(ctc => ctc.Status == 1).ToList();
+            }
+
+            // Calculate monthly salary amounts for each payhead based on CTC and attendance
+            if (result != null && result.EmployeeAttendances != null && result.EmployeeAttendances.Any())
+            {
+                var attendance = result.EmployeeAttendances.First();
+                decimal? totalDaysPayable = attendance.TotalDaysPayable;
+                decimal? workingDays = attendance.WorkingDays;
+
+                // Calculate salary amount for each CTC payhead
+                if (result.EmployeeCtcs != null)
+                {
+                    foreach (var ctc in result.EmployeeCtcs)
+                    {
+                        if (ctc.employeeCtcDetailRequestDtos != null)
+                        {
+                            foreach (var payhead in ctc.employeeCtcDetailRequestDtos)
+                            {
+                                // Set CTC amount (annual)
+                                payhead.CtcAmount = payhead.Value;
+
+                                // Calculate monthly salary amount based on attendance
+                                if (workingDays.HasValue && workingDays.Value > 0 && totalDaysPayable.HasValue)
+                                {
+                                    // Monthly salary = (Annual CTC / 12) * (TotalDaysPayable / WorkingDays)
+                                    decimal monthlyCtcAmount = payhead.Value / 12;
+                                    payhead.SalaryAmount = monthlyCtcAmount * (totalDaysPayable.Value / workingDays.Value);
+                                }
+                                else
+                                {
+                                    // If no working days, use simple monthly calculation
+                                    payhead.SalaryAmount = payhead.Value / 12;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                // If no attendance data, still set CTC amount and calculate basic monthly salary
+                if (result != null && result.EmployeeCtcs != null)
+                {
+                    foreach (var ctc in result.EmployeeCtcs)
+                    {
+                        if (ctc.employeeCtcDetailRequestDtos != null)
+                        {
+                            foreach (var payhead in ctc.employeeCtcDetailRequestDtos)
+                            {
+                                payhead.CtcAmount = payhead.Value;
+                                payhead.SalaryAmount = payhead.Value / 12;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return result;
         }
 
         public async Task<bool> UpdateEmployeeCtcAndAttendance(EmployeeCtcAttendanceResponseDto dto)
@@ -824,6 +887,47 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
 
             return employeeDtos;
+        }
+
+        public async Task<List<ActiveSalaryRecordDto>> GetActiveSalaryRecords(Guid employeeId, string month, string year)
+        {
+            var salaries = await _Salary_DL.GetActiveSalaryRecords(employeeId, month, year);
+            
+            var salaryDtos = salaries.Select(s => new ActiveSalaryRecordDto
+            {
+                SalaryID = s.SalaryID,
+                EmployeeId = s.EmployeeId,
+                UtilityFinancialYearId = s.UtilityFinancialYearId,
+                Month = s.Month,
+                SalaryYear = s.SalaryYear,
+                MonthlySalaryAmount = s.MonthlySalaryAmount,
+                MonthlySalaryDeduction = s.MonthlySalaryDeduction,
+                MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+                TotalSalary = s.TotalSalary,
+                BranchId = s.BranchId,
+                EmployeeAttendanceId = s.EmployeeAttendanceId,
+                EmployeeBankDetailId = s.EmployeeBankDetailId,
+                MinimumWagesCategoryId = s.MinimumWagesCategoryId,
+                SalaryDetails = s.SalaryDetails != null ? s.SalaryDetails.Select(sd => new ActiveSalaryDetailDto
+                {
+                    SalaryDetailId = sd.SalaryDetailId,
+                    SalaryID = sd.SalaryID,
+                    PayHeadId = sd.PayHeadId,
+                    Amount = sd.Amount,
+                    EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
+                    PayHeadName = sd.PayHead?.PayHeadName,
+                    PayHeadDisplayName = sd.PayHead?.PayHeadDisplayName,
+                    PayHeadType = sd.PayHead?.PayHeadType
+                }).ToList() : new List<ActiveSalaryDetailDto>(),
+                SalaryLoanRecoveries = s.SalaryLoanRecoveries != null ? s.SalaryLoanRecoveries.Select(slr => new ActiveSalaryLoanRecoveryDto
+                {
+                    SalaryLoanRecoveryId = slr.SalaryLoanRecoveryId,
+                    EmployeeLoanRecoveryId = slr.EmployeeLoanRecoveryId,
+                    SalaryID = slr.SalaryID
+                }).ToList() : new List<ActiveSalaryLoanRecoveryDto>()
+            }).ToList();
+
+            return salaryDtos;
         }
 
 

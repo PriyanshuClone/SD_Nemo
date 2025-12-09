@@ -20,6 +20,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string? PayHeadType { get; set; }
 
         public decimal Value { get; set; }
+        public decimal CtcAmount { get; set; }  // Annual CTC amount (same as Value)
+        public decimal? SalaryAmount { get; set; }  // Monthly salary amount based on attendance
         public int Status { get; set; }
     }
 }

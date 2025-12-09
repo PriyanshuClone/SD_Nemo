@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using Serilog;
+using System.Linq;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
@@ -284,6 +285,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("GetActiveSalaryRecords")]
+        public async Task<IActionResult> GetActiveSalaryRecords(Guid guidEmployeeId, string AttendanceMonth, string Year)
+        {
+            var result = await _Salary_BL.GetActiveSalaryRecords(guidEmployeeId, AttendanceMonth, Year);
+
+            if (result == null || !result.Any())
+                return NotFound("No active salary records found for the given filters.");
+
+            return Ok(result);
+        }
 
         [HttpPut("UpdateEmployeeCtcAndAttendance")]
         public async Task<IActionResult> UpdateEmployeeCtcAndAttendance([FromBody] EmployeeCtcAttendanceResponseDto dto)

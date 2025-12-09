@@ -103,5 +103,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeBasicDetail>> GetEmployeesByMonth(string month);
 
+        Task<List<Salary>> GetActiveSalaryRecords(Guid employeeId, string month, string year);
+
     }
 }

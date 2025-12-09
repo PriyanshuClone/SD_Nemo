@@ -6,6 +6,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
+using System.Globalization;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -91,6 +92,8 @@ namespace SD.Nemo.DAL.Repositories
         {
             var query = await _SD_NemoDbContext.Salaries
                 .AsNoTracking()
+                // Split into multiple queries to avoid cartesian explosion and huge result sets
+                .AsSplitQuery()
                 .Where(s =>
                     (!branchId.HasValue || s.BranchId == branchId.Value) &&
                     (string.IsNullOrEmpty(month) || s.Month == month) &&
@@ -268,19 +271,52 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Salary> SalaryById(Guid guidSalaryId)
         {
 
+            // Split queries avoid cartesian explosion that was duplicating SalaryDetails
             var Salarydto = await _SD_NemoDbContext.Salaries
-                       .AsNoTracking() // Apply AsNoTracking here
+                       .AsNoTracking()
+                       .AsSplitQuery()
                     .Include(Ed => Ed.EmployeeBasicDetail).ThenInclude(D => D.Designation)
-                  .Include(B => B.EmployeeBankDetail)
-                 .Include(A => A.EmployeeAttendance)
-                .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(P => P.PayHead).ThenInclude(G => G.PayHeadGroup)
-                .Include(Sd => Sd.SalaryDetails).ThenInclude(Ec => Ec.EmployeeCtcDetail)
-                .Include(Sl => Sl.SalaryLoanRecoveries).ThenInclude(El => El.EmployeeLoanRecovery)
-                .ThenInclude(D => D.EmployeeLoanDue).ThenInclude(P => P.EmployeeLoanPayment).ThenInclude(L => L.Loan).ThenInclude(P => P.PayHead)
-
-
+                    .Include(B => B.EmployeeBankDetail)
+                    .Include(A => A.EmployeeAttendance)
+                    .Include(C => C.CompanyBranch).ThenInclude(Cu => Cu.Currency)
+                    .Include(Sd => Sd.SalaryDetails)
+                        .ThenInclude(P => P.PayHead)
+                            .ThenInclude(G => G.PayHeadGroup)
+                    .Include(Sd => Sd.SalaryDetails)
+                        .ThenInclude(Ec => Ec.EmployeeCtcDetail)
+                            .ThenInclude(ctc => ctc.EmployeeCtc) // surface CTC (with EffectiveDate) used for this salary
+                    .Include(Sl => Sl.SalaryLoanRecoveries)
+                        .ThenInclude(El => El.EmployeeLoanRecovery)
+                            .ThenInclude(D => D.EmployeeLoanDue)
+                                .ThenInclude(P => P.EmployeeLoanPayment)
+                                    .ThenInclude(L => L.Loan)
+                                        .ThenInclude(P => P.PayHead)
                 .FirstOrDefaultAsync(x => x.SalaryID == guidSalaryId);
+
+            if (Salarydto != null && !string.IsNullOrWhiteSpace(Salarydto.Month) && !string.IsNullOrWhiteSpace(Salarydto.SalaryYear))
+            {
+                // Keep only CTC (and its salary details) effective for the salary month/year
+                var monthNumber = DateTime.TryParseExact(Salarydto.Month, "MMMM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedMonth)
+                    ? parsedMonth.Month
+                    : DateTime.Now.Month; // fallback to avoid crash; data issue
+                var yearNumber = int.TryParse(Salarydto.SalaryYear, out var parsedYear) ? parsedYear : DateTime.Now.Year;
+                var salaryPeriod = new DateTime(yearNumber, monthNumber, 1);
+
+                var activeCtc = Salarydto.SalaryDetails?
+                    .Select(sd => sd.EmployeeCtcDetail?.EmployeeCtc)
+                    .Where(ctc => ctc != null && ctc.EffectiveDate <= salaryPeriod)
+                    // Prefer active CTC (Status == 1) for the period; otherwise fallback to latest effective
+                    .OrderByDescending(ctc => ctc.Status == 1)
+                    .ThenByDescending(ctc => ctc.EffectiveDate)
+                    .FirstOrDefault();
+
+                if (activeCtc != null)
+                {
+                    Salarydto.SalaryDetails = Salarydto.SalaryDetails
+                        .Where(sd => sd.EmployeeCtcDetail?.EmployeeCtc?.EmployeeCtcId == activeCtc.EmployeeCtcId)
+                        .ToList();
+                }
+            }
 
             return Salarydto;
 
@@ -627,7 +663,54 @@ namespace SD.Nemo.DAL.Repositories
             return salaries;
         }
 
+        public async Task<List<Salary>> GetActiveSalaryRecords(Guid employeeId, string month, string year)
+        {
+            var salaries = await _SD_NemoDbContext.Salaries
+                .AsNoTracking()
+                .Where(s => s.EmployeeId == employeeId
+                 && s.Month == month
+                 && s.SalaryYear == year)
+                .Select(s => new Salary
+                {
+                    SalaryID = s.SalaryID,
+                    EmployeeId = s.EmployeeId,
+                    UtilityFinancialYearId = s.UtilityFinancialYearId,
+                    Month = s.Month,
+                    SalaryYear = s.SalaryYear,
+                    MonthlySalaryAmount = s.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = s.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+                    TotalSalary = s.TotalSalary,
+                    BranchId = s.BranchId,
+                    EmployeeAttendanceId = s.EmployeeAttendanceId,
+                    EmployeeBankDetailId = s.EmployeeBankDetailId,
+                    MinimumWagesCategoryId = s.MinimumWagesCategoryId,
+                    SalaryDetails = s.SalaryDetails.Select(sd => new SalaryDetail
+                    {
+                        SalaryDetailId = sd.SalaryDetailId,
+                        SalaryID = sd.SalaryID,
+                        PayHeadId = sd.PayHeadId,
+                        Amount = sd.Amount,
+                        EmployeeCtcDetailId = sd.EmployeeCtcDetailId,
+                        PayHead = new PayHead
+                        {
+                            PayHeadId = sd.PayHead.PayHeadId,
+                            PayHeadName = sd.PayHead.PayHeadName,
+                            PayHeadDisplayName = sd.PayHead.PayHeadDisplayName,
+                            PayHeadType = sd.PayHead.PayHeadType
+                        }
+                    }).ToList(),
+                    SalaryLoanRecoveries = s.SalaryLoanRecoveries.Select(slr => new SalaryLoanRecovery
+                    {
+                        SalaryLoanRecoveryId = slr.SalaryLoanRecoveryId,
+                        EmployeeLoanRecoveryId = slr.EmployeeLoanRecoveryId,
+                        SalaryID = slr.SalaryID
+                    }).ToList()
+                })
+                .ToListAsync();
 
+            return salaries;
+        }
 
         public List<ESICalculationMonthLimit> ESICalculationMonthLimitList(Guid? branchId)
         {
@@ -1300,7 +1383,12 @@ namespace SD.Nemo.DAL.Repositories
             if (employee == null)
                 return null;
 
-            // Filter CTC and Attendance based on Month/Year
+            // Filter CTC by status = 1 (only active CTCs)
+            employee.EmployeeCtcs = employee.EmployeeCtcs
+                .Where(c => c.Status == 1)
+                .ToList();
+
+            // Filter Attendance based on Month/Year
             employee.EmployeeAttendances = employee.EmployeeAttendances
                 .Where(a => a.AttendanceMonth == month && a.AttendanceYear == year)
                 .ToList();
