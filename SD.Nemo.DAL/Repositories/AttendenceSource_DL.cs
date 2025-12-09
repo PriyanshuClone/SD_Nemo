@@ -2402,8 +2402,7 @@ namespace SD.Nemo.DAL.Repositories
 
             int monthInt = parsedMonth.Month;
             var fromDate = new DateTime(yearInt, monthInt, 1);
-            var lastDayOfMonth = fromDate.AddMonths(1).AddDays(-1);
-            var toDate = lastDayOfMonth.Date.AddDays(1).AddTicks(-1); // Set to end of last day (23:59:59.9999999)
+            var toDate = fromDate.AddMonths(1).AddDays(-1);
 
 
             var employeeDetails = await _context.EmployeeBasicDetails
@@ -2426,6 +2425,30 @@ namespace SD.Nemo.DAL.Repositories
                 .OrderBy(d => d.AttendanceDate)
                 .ToListAsync();
 
+            var leaves = await _context.LeaveApplys
+        .Include(l => l.LeaveTypeMaster)
+        .Where(l => l.EmployeeId == employeeId &&
+                    l.RequestStatus == "Approved" &&
+                    l.Startdate.Date <= toDate &&
+                    l.Enddate.Date >= fromDate)
+        .ToListAsync();
+
+            // 📌 Load Holiday list for month
+            var holidays = await _context.HolidayMasters
+                .Where(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date >= fromDate.Date &&
+                            DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date <= toDate.Date)
+                .ToListAsync();
+
+            // 📌 Load Weekly Offs for employee's shift
+            //var weeklyOffDays = await _context.ShiftWeeklyoffs
+            //    .Where(w => w.ShiftID == shiftId)
+            //    .Select(w => w.WeeklyOffDay) // returns e.g. "Sunday", "Saturday"
+            //    .ToListAsync();
+
+
+
+
+
             var result = new List<DailyAttendanceDto>();
 
             // Optionally loop through every day in range and fill missing (absent) days:
@@ -2433,7 +2456,48 @@ namespace SD.Nemo.DAL.Repositories
             {
                 var rec = dailyRecords.FirstOrDefault(r => r.AttendanceDate.Date == date.Date);
 
-                string status = rec?.DayStatus ?? "Absent";
+                //string status = rec?.DayStatus ?? "Absent";
+
+                string status;
+
+                if (rec != null)
+                {
+                    status = rec.DayStatus;
+                }
+                else
+                {
+                    // Holiday Check
+                    bool isHoliday = holidays.Any(h =>
+                        DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date == date.Date);
+
+                    if (isHoliday)
+                    {
+                        status = "Holiday";
+                    }
+                    else
+                    {
+                        // Weekly off check
+                        bool isWeeklyOff = date.DayOfWeek == DayOfWeek.Saturday ||
+                           date.DayOfWeek == DayOfWeek.Sunday;
+
+                        if (isWeeklyOff)
+                        {
+                            status = "Weekly Off";
+                        }
+                        else
+                        {
+                            // Leave check
+                            bool hasLeave = leaves.Any(l =>
+                                l.Startdate.Date <= date.Date &&
+                                l.Enddate.Date >= date.Date);
+
+                            status = hasLeave ? "Leave" : "Absent";
+                        }
+                    }
+                }
+
+
+
                 string firstIn = rec?.InTime > 0
                     ? DateTimeOffset.FromUnixTimeSeconds(rec.InTime).UtcDateTime.ToString("hh:mm tt")
                     : "Not Available";
@@ -2462,7 +2526,6 @@ namespace SD.Nemo.DAL.Repositories
             }
             return result;
         }
-
 
         public async Task<Dictionary<Guid, List<DailyAttendanceDto>>> GetTeamAttendanceSummaryAsync(Guid managerId, string month, string year)
         {
