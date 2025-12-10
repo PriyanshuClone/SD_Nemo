@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid SalaryFreezingID { get; set; }
 
-        public string SalaryMonth { get; set; }
+        public DateTime? SalaryMonthAndYear { get; set; }
         public string SalaryYear { get; set; }
         public DateTime? PayRunDate { get; set; }
 
