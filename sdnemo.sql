@@ -1,4 +1,4 @@
-﻿BEGIN TRANSACTION;
+BEGIN TRANSACTION;
 GO
 
 ALTER TABLE [dbo].[SalaryFreezings] ADD [SalaryYear] nvarchar(max) NOT NULL DEFAULT N'';
