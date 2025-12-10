@@ -104,28 +104,91 @@ namespace SD.Nemo.BAL.Service
         public async Task<ShiftDto> ShiftById(Guid ShiftID)
         {
             var shiftfromdb = await _Shift_DL.ShiftById(ShiftID);
-            ShiftDto shiftDtos = _mapper.Map<ShiftDto>(shiftfromdb);
-            return shiftDtos;
+            if (shiftfromdb == null)
+                return null;
+
+            var shiftDto = _mapper.Map<ShiftDto>(shiftfromdb);
+
+            // Map WeeklyOffs if Shift has navigation property
+            shiftDto.WeeklyOffs = shiftfromdb.ShiftWeeklyoffs
+         .Select(wo => new ShiftWeeklyoffDto
+         {
+             ShiftWeeklyoffId = wo.ShiftWeeklyoffId,
+             ShiftID = wo.ShiftID,
+             WeeklyOffDay = wo.WeeklyOffDay
+         })
+         .ToList();
+
+            //ShiftDto shiftDtos = _mapper.Map<ShiftDto>(shiftfromdb);
+            return shiftDto;
         }
 
 
+
+        //public async Task<ShiftResponseDto> ShiftUpdate(ShiftDto shiftDto)
+        //{
+        //    Shift shift = _mapper.Map<Shift>(shiftDto);
+
+        //    var result = await _Shift_DL.ShiftUpdate(shift);
+        //    ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+        //    if (result != null)
+        //    {
+        //        shiftResponseDto.IsSuccessfulBonusRule = true;
+        //    }
+        //    else
+        //    {
+        //        shiftResponseDto.Errors = new List<string>();
+        //    }
+        //    return shiftResponseDto;
+        //}
 
         public async Task<ShiftResponseDto> ShiftUpdate(ShiftDto shiftDto)
         {
-            Shift shift = _mapper.Map<Shift>(shiftDto);
+            var shift = _mapper.Map<Shift>(shiftDto);
+
+            if (shift.EndTime > shift.StartTime)
+                shift.WorkDuration = shift.EndTime - shift.StartTime;
+            else
+                shift.WorkDuration = (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
 
             var result = await _Shift_DL.ShiftUpdate(shift);
             ShiftResponseDto shiftResponseDto = new ShiftResponseDto();
+
             if (result != null)
             {
                 shiftResponseDto.IsSuccessfulBonusRule = true;
+
+                // Handle WeeklyOffs update - first delete existing, then create new
+                if (shiftDto.WeeklyOffs != null && shiftDto.WeeklyOffs.Any())
+                {
+                    // Delete existing weekly offs for this shift
+                    await _Shift_DL.DeleteShiftWeeklyOffsByShiftId(result.ShiftID);
+
+                    // Create new weekly offs
+                    foreach (var weeklyOffDto in shiftDto.WeeklyOffs)
+                    {
+                        var weeklyOff = new ShiftWeeklyoff
+                        {
+                            ShiftWeeklyoffId = Guid.NewGuid(),
+                            ShiftID = result.ShiftID,
+                            WeeklyOffDay = weeklyOffDto.WeeklyOffDay
+                        };
+                        await _Shift_DL.CreateShiftWeeklyOff(weeklyOff);
+                    }
+                }
             }
             else
             {
-                shiftResponseDto.Errors = new List<string>();
+                shiftResponseDto.Errors = new List<string> { "Failed to update shift" };
             }
+
             return shiftResponseDto;
         }
+
+
+
+
+
 
         public async Task<bool> DeleteShift(Guid ShiftID)
         {

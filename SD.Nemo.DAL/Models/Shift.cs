@@ -42,6 +42,7 @@ namespace SD.Nemo.DAL.Models
         public CompanyBranch CompanyBranch { get; set; }
 
         public virtual ICollection<ShiftAllocation> ShiftAllocations { get; set; }
+        public virtual ICollection<ShiftWeeklyoff> ShiftWeeklyoffs { get; set; } = new List<ShiftWeeklyoff>();
 
 
 
