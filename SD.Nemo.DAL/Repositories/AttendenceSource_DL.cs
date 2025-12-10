@@ -2434,10 +2434,22 @@ namespace SD.Nemo.DAL.Repositories
         .ToListAsync();
 
             // 📌 Load Holiday list for month
-            var holidays = await _context.HolidayMasters
-                .Where(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date >= fromDate.Date &&
-                            DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date <= toDate.Date)
+            //var holidays = await _context.HolidayMasters
+            //    .Where(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date >= fromDate.Date &&
+            //                DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date <= toDate.Date)
+            //    .ToListAsync();
+
+            // Step 1: Load all holidays for that year (or month)
+            var holidayList = await _context.HolidayMasters
+                .Where(h => h.HolidayYear == year)   // Optional filter
                 .ToListAsync();
+
+            // Step 2: Convert & filter in memory (LINQ-to-Objects)
+            var holidays = holidayList
+                .Where(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date >= fromDate &&
+                            DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date <= toDate)
+                .ToList();
+
 
             // 📌 Load Weekly Offs for employee's shift
             //var weeklyOffDays = await _context.ShiftWeeklyoffs
