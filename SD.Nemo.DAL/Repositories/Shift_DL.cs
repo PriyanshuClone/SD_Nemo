@@ -981,8 +981,15 @@ namespace SD.Nemo.DAL.Repositories
                        .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId);
 
                     // If branch rule exists and overtime < BranchOTHoursRule, skip this day
-                    if (branchOTSetting != null && overtime.TotalHours < (double)branchOTSetting.BranchOTHoursRule.GetValueOrDefault())
+                    var ruleMinutes = branchOTSetting.BranchOTHoursRule.GetValueOrDefault();
+                    var overtimeMinutes = overtime.TotalMinutes;
+
+                    if (branchOTSetting != null && overtimeMinutes < (double)ruleMinutes)
                         continue;
+
+
+                    //if (branchOTSetting != null && overtime.TotalHours < (double)branchOTSetting.BranchOTHoursRule.GetValueOrDefault())
+                    //    continue;
                     var overtimeType = (group.Key.DayOfWeek == DayOfWeek.Saturday || group.Key.DayOfWeek == DayOfWeek.Sunday)
                         ? "Weekend"
                         : "Weekday";
