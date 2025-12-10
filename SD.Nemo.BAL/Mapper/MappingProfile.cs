@@ -879,6 +879,7 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => src.WorkDuration.ToString(@"hh\:mm")))
                 .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => src.HalfDayDuration.ToString(@"hh\:mm")))
                 .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => src.MaximumBreakDuration.ToString(@"hh\:mm")))
+               
                 .ForMember(dest => dest.RemainingEmployeesInShift, opt => opt.MapFrom(src =>
                     Math.Max(0, src.NoOFEmployeesInShift - (src.ShiftAllocations != null ? src.ShiftAllocations.Count : 0))));
 
@@ -890,10 +891,10 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.EndTimeGracePeriod, opt => opt.MapFrom(src => TimeSpan.Parse(src.EndTimeGracePeriod)))
                 .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.HalfDayDuration)))
                 .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.MaximumBreakDuration)))
+               
                 .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.WorkDuration)));
 
             // .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
-
 
 
             CreateMap<ShiftAllocation, ShiftAllocationDto>();

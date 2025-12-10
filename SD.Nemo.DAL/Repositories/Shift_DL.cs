@@ -71,21 +71,32 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Shift> ShiftById(Guid ShiftID)
         {
 
-            var shiftMaster = await _SD_NemoDbContext.Shifts.FindAsync(ShiftID);
+            var shiftMaster = await _SD_NemoDbContext.Shifts
+            .Include(s => s.ShiftWeeklyoffs)  // Include WeeklyOffs navigation property
+        .FirstOrDefaultAsync(s => s.ShiftID == ShiftID);
 
             return shiftMaster;
 
         }
-
-
-
-
 
         public async Task<Shift> ShiftUpdate(Shift shift)
         {
             _SD_NemoDbContext.Entry(shift).State = EntityState.Modified;
             await _SD_NemoDbContext.SaveChangesAsync();
             return shift;
+        }
+
+        public async Task DeleteShiftWeeklyOffsByShiftId(Guid shiftId)
+        {
+            var weeklyOffs = await _SD_NemoDbContext.ShiftWeeklyoffs
+                .Where(swo => swo.ShiftID == shiftId)
+                .ToListAsync();
+
+            if (weeklyOffs.Any())
+            {
+                _SD_NemoDbContext.ShiftWeeklyoffs.RemoveRange(weeklyOffs);
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
         }
 
         public async Task<bool> DeleteShift(Guid ShiftID)
