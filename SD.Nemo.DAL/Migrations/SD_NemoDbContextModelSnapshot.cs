@@ -10788,10 +10788,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("SalaryMonthAndYear")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("SalaryYear")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal?>("TotalCTC")
                         .HasColumnType("decimal(18,2)");
 
