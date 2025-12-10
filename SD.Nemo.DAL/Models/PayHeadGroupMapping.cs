@@ -7,9 +7,11 @@ using System.Text;
 using System.Threading.Tasks;
 using SD_Nemo_API.Data;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 
 namespace SD.Nemo.DAL.Models
 {
+    [Index(nameof(PayHeadGroupId), nameof(CompanyBranchId), IsUnique = true)]
     public class PayHeadGroupMapping : BaseClass
     {
         [Key]

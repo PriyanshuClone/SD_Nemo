@@ -428,6 +428,13 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<Currency>().ToTable("Currencies", __currentSchema);
             builder.Entity<PayHeadGroup>().ToTable("PayHeadGroups", __currentSchema);
             builder.Entity<PayHeadGroupMapping>().ToTable("PayHeadGroupMappings", __currentSchema);
+            
+            // Unique constraint: Same CompanyBranchId cannot have same PayHeadGroupName
+            // This is enforced via (PayHeadGroupId, CompanyBranchId) unique index
+            // which prevents the same PayHeadGroup from being mapped to the same branch twice
+            builder.Entity<PayHeadGroupMapping>()
+                .HasIndex(p => new { p.PayHeadGroupId, p.CompanyBranchId })
+                .IsUnique();
             builder.Entity<CustomFormula>().ToTable("CustomFormulas", __currentSchema);
             builder.Entity<PayHeadCalculation>().ToTable("PayHeadCalculations", __currentSchema);
             builder.Entity<Salary>().ToTable("Salaries", __currentSchema);

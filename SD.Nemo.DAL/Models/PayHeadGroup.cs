@@ -10,7 +10,6 @@ using SD_Nemo_API.Data;
 
 namespace SD.Nemo.DAL.Models
 {
-    [Index(nameof(PayHeadGroupName), IsUnique = true)]
     public class PayHeadGroup : BaseClass 
     {
         [Key]

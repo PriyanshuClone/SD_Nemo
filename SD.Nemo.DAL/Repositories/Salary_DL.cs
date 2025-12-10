@@ -1496,12 +1496,13 @@ namespace SD.Nemo.DAL.Repositories
             Log.Information("Updating salary summary for Month: {Month}, Year: {Year}", month, year);
 
             // Get aggregated data from salaries for the given month and year
+            // TotalFixedSalaryAmount = Sum of MonthlySalaryAmount (the fixed monthly salary amount shown on screen)
             var salaryData = await _SD_NemoDbContext.Salaries
                 .Where(s => s.Month == month && s.SalaryYear == year)
                 .GroupBy(s => 1)
                 .Select(g => new
                 {
-                    TotalFixedSalaryAmount = g.Sum(s => s.TotalSalary ?? 0),
+                    TotalFixedSalaryAmount = g.Sum(s => s.MonthlySalaryAmount ?? 0),
                     TotalGrossSalary = g.Sum(s => s.MonthlySalaryAmount ?? 0),
                     TotalDeductions = g.Sum(s => s.MonthlySalaryDeduction ?? 0),
                     TotalNetSalary = g.Sum(s => s.MonthlySalaryNetAmount ?? 0),

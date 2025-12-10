@@ -7075,8 +7075,8 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("929e181f-7cb1-833c-9c0e-4910570765da"),
-                            MenuDisplayName = "ESI Rule",
-                            MenuName = "ESIRule",
+                            MenuDisplayName = "ESI Contribution Period",
+                            MenuName = "ESIContributionPeriod",
                             MenuParentId = new Guid("df66588c-8e38-4124-ba99-16d7ca9ee184"),
                             MenuPath = "/master/esiCalculationMonthLimit",
                             Remarks = "Testing",
@@ -7644,20 +7644,9 @@ namespace SD.Nemo.DAL.Migrations
                             MenuDisplayName = "Bonus",
                             MenuName = "ManagementBonusReport",
                             MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
-                            MenuPath = "/bonus/management-bonus-report",
+                            MenuPath = "/bonus/bonus-report",
                             Remarks = "Testing",
                             SrNo = 58,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8fd3abad-5d17-485a-b192-c91521820bc8"),
-                            MenuDisplayName = "Statutory Bonus",
-                            MenuName = "StatutoryBonus",
-                            MenuParentId = new Guid("d4769139-c09e-4284-9083-9f79740c118a"),
-                            MenuPath = "/bonus/statutory-bonus-report",
-                            Remarks = "Testing",
-                            SrNo = 59,
                             Status = 1
                         },
                         new
@@ -9896,7 +9885,7 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("PayHeadGroupName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)")
+                        .HasColumnType("nvarchar(max)")
                         .HasColumnName("PayHeadGroupName");
 
                     b.Property<decimal>("RoundedOff")
@@ -9909,9 +9898,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("PayHeadGroupId");
-
-                    b.HasIndex("PayHeadGroupName")
-                        .IsUnique();
 
                     b.ToTable("PayHeadGroups", "dbo");
                 });
@@ -9950,7 +9936,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasIndex("CompanyBranchId");
 
-                    b.HasIndex("PayHeadGroupId");
+                    b.HasIndex("PayHeadGroupId", "CompanyBranchId")
+                        .IsUnique();
 
                     b.ToTable("PayHeadGroupMappings", "dbo");
                 });
@@ -10853,6 +10840,61 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("SalaryID");
 
                     b.ToTable("SalaryLoanRecoveries", "dbo");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.SalarySummary", b =>
+                {
+                    b.Property<Guid>("SalarySummaryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("SalarySummaryId");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Month")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("PayRunDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SalaryYear")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalDeductions")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalEarnedSalaryAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TotalEmployeesProcessed")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalFixedSalaryAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalGrossSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalNetSalary")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("SalarySummaryId");
+
+                    b.ToTable("SalarySummaries", "dbo");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.SandBoxAPIRequest", b =>
