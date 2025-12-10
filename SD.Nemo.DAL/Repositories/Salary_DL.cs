@@ -1484,6 +1484,82 @@ namespace SD.Nemo.DAL.Repositories
             return employees;
         }
 
+        public async Task<SalarySummary> GetSalarySummaryByMonth(string month, string year)
+        {
+            return await _SD_NemoDbContext.SalarySummaries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Month == month && s.SalaryYear == year);
+        }
+
+        public async Task<SalarySummary> UpdateOrCreateSalarySummary(string month, string year)
+        {
+            Log.Information("Updating salary summary for Month: {Month}, Year: {Year}", month, year);
+
+            // Get aggregated data from salaries for the given month and year
+            var salaryData = await _SD_NemoDbContext.Salaries
+                .Where(s => s.Month == month && s.SalaryYear == year)
+                .GroupBy(s => 1)
+                .Select(g => new
+                {
+                    TotalFixedSalaryAmount = g.Sum(s => s.TotalSalary ?? 0),
+                    TotalEarnedSalaryAmount = g.Sum(s => s.MonthlySalaryAmount ?? 0),
+                    TotalEmployeesProcessed = g.Where(s => s.EmployeeId.HasValue).Select(s => s.EmployeeId.Value).Distinct().Count(),
+                    PayRunDate = g.Max(s => s.CreatedDate)
+                })
+                .FirstOrDefaultAsync();
+
+            if (salaryData == null)
+            {
+                Log.Warning("No salary data found for Month: {Month}, Year: {Year}", month, year);
+                return null;
+            }
+
+            // Check if summary already exists
+            var existingSummary = await _SD_NemoDbContext.SalarySummaries
+                .FirstOrDefaultAsync(s => s.Month == month && s.SalaryYear == year);
+
+            if (existingSummary != null)
+            {
+                // Update existing summary
+                existingSummary.TotalFixedSalaryAmount = salaryData.TotalFixedSalaryAmount;
+                existingSummary.TotalEarnedSalaryAmount = salaryData.TotalEarnedSalaryAmount;
+                existingSummary.TotalEmployeesProcessed = salaryData.TotalEmployeesProcessed;
+                existingSummary.PayRunDate = salaryData.PayRunDate;
+                existingSummary.ModifiedDate = DateTime.UtcNow;
+                existingSummary.ModifiedBy = "System";
+
+                _SD_NemoDbContext.Entry(existingSummary).State = EntityState.Modified;
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                Log.Information("Updated existing salary summary for Month: {Month}, Year: {Year}", month, year);
+                return existingSummary;
+            }
+            else
+            {
+                // Create new summary
+                var newSummary = new SalarySummary
+                {
+                    SalarySummaryId = Guid.NewGuid(),
+                    Month = month,
+                    SalaryYear = year,
+                    TotalFixedSalaryAmount = salaryData.TotalFixedSalaryAmount,
+                    TotalEarnedSalaryAmount = salaryData.TotalEarnedSalaryAmount,
+                    TotalEmployeesProcessed = salaryData.TotalEmployeesProcessed,
+                    PayRunDate = salaryData.PayRunDate,
+                    CreatedDate = DateTime.UtcNow,
+                    ModifiedDate = DateTime.UtcNow,
+                    CreatedBy = "System",
+                    ModifiedBy = "System"
+                };
+
+                await _SD_NemoDbContext.SalarySummaries.AddAsync(newSummary);
+                await _SD_NemoDbContext.SaveChangesAsync();
+
+                Log.Information("Created new salary summary for Month: {Month}, Year: {Year}", month, year);
+                return newSummary;
+            }
+        }
+
 
 
 

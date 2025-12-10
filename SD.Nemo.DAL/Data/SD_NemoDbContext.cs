@@ -114,6 +114,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<CustomFormula> CustomFormulas { get; set; }
         public DbSet<PayHeadCalculation> PayHeadCalculations { get; set; }
         public DbSet<Salary> Salaries { get; set; }
+        public DbSet<SalarySummary> SalarySummaries { get; set; }
         public DbSet<PayHeadTemplateMapping> PayHeadTemplateMappings { get; set; }
         public DbSet<SalaryDetail> SalaryDetails { get; set; }
         public DbSet<SalaryLoanRecovery> SalaryLoanRecoveries { get; set; }

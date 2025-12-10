@@ -41,6 +41,17 @@ namespace SD.Nemo.BAL.Service
         {
             var salary = _mapper.Map<Salary>(obj_SalaryDto);
 
+            // Check if salary already exists for this employee, month, and year
+            if (salary.EmployeeId.HasValue && !string.IsNullOrEmpty(salary.Month) && !string.IsNullOrEmpty(salary.SalaryYear))
+            {
+                var existingSalary = await _Salary_DL.SalaryByEmployeeIdandMonth(salary.EmployeeId.Value, salary.Month, salary.SalaryYear);
+                if (existingSalary != null)
+                {
+                    // Delete existing salary to avoid duplicates
+                    await HandleSalaryDeletion(existingSalary, salary.EmployeeId.Value, salary.Month, salary.SalaryYear);
+                }
+            }
+
             var salaryDetailList = _mapper.Map<List<SalaryDetail>>(obj_SalaryDto.SalaryDetailDtos);
             var salaryLoanRecoveryList = _mapper.Map<List<SalaryLoanRecovery>>(obj_SalaryDto.SalaryLoanRecoveryDtos);
 
@@ -51,8 +62,18 @@ namespace SD.Nemo.BAL.Service
 
             var resultSalaryLoanRecovery = await _Salary_DL.CreateSalary(salaryLoanRecoveryList);
 
-
-
+            // Update salary summary for the month
+            if (!string.IsNullOrEmpty(salary.Month) && !string.IsNullOrEmpty(salary.SalaryYear))
+            {
+                try
+                {
+                    await _Salary_DL.UpdateOrCreateSalarySummary(salary.Month, salary.SalaryYear);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "Failed to update salary summary for Month: {Month}, Year: {Year}", salary.Month, salary.SalaryYear);
+                }
+            }
 
             SalaryResponse salaryResponse = new SalaryResponse();
             if (resultsalary != null && resultSalaryDetail != null && resultSalaryLoanRecovery != null)
@@ -559,6 +580,26 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 await _Salary_DL.SaveSalaryBulk(allSalaries, allSalaryDetails, allEmployeeLoanRecoveries, allSalaryLoanRecoveries);
+                
+                // Update salary summary for each unique month/year combination
+                var uniqueMonthYears = allSalaries
+                    .Where(s => !string.IsNullOrEmpty(s.Month) && !string.IsNullOrEmpty(s.SalaryYear))
+                    .Select(s => new { s.Month, s.SalaryYear })
+                    .Distinct()
+                    .ToList();
+
+                foreach (var monthYear in uniqueMonthYears)
+                {
+                    try
+                    {
+                        await _Salary_DL.UpdateOrCreateSalarySummary(monthYear.Month, monthYear.SalaryYear);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning(ex, "Failed to update salary summary for Month: {Month}, Year: {Year}", monthYear.Month, monthYear.SalaryYear);
+                    }
+                }
+
                 await _Salary_DL.CommitTransactionAsync();
             }
             catch (Exception ex)
@@ -928,6 +969,33 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
 
             return salaryDtos;
+        }
+
+        public async Task<SalarySummaryDto> GetSalarySummary(string month, string year)
+        {
+            var summary = await _Salary_DL.GetSalarySummaryByMonth(month, year);
+            
+            if (summary == null)
+            {
+                // If summary doesn't exist, create/update it from current salary data
+                summary = await _Salary_DL.UpdateOrCreateSalarySummary(month, year);
+            }
+
+            if (summary == null)
+            {
+                return null;
+            }
+
+            return new SalarySummaryDto
+            {
+                SalarySummaryId = summary.SalarySummaryId,
+                Month = summary.Month,
+                SalaryYear = summary.SalaryYear,
+                TotalFixedSalaryAmount = summary.TotalFixedSalaryAmount,
+                TotalEarnedSalaryAmount = summary.TotalEarnedSalaryAmount,
+                TotalEmployeesProcessed = summary.TotalEmployeesProcessed,
+                PayRunDate = summary.PayRunDate
+            };
         }
 
 

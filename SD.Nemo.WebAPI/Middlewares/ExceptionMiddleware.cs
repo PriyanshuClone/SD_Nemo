@@ -47,9 +47,31 @@ namespace SD.Nemo.WebAPI.Middlewares
             string detailedError = exception.Message;
             //Global_handling ---Atul--
 
+            // If the exception message contains detailed information (from our BL layer), use it
+            // Otherwise, check inner exceptions for more details
             if (exception.InnerException != null)
             {
-                detailedError = exception.InnerException.Message;
+                // If our exception message is generic or short, prefer inner exception details
+                // But if our message is detailed (contains "Bulk Employee Insert Failed" or similar), use it
+                if (exception.Message.Contains("Bulk Employee Insert Failed") || 
+                    exception.Message.Contains("Database error occurred") ||
+                    exception.Message.Length > 100)
+                {
+                    // Use our detailed message, but append inner exception details if helpful
+                    var innerMsg = exception.InnerException.Message;
+                    if (!exception.Message.Contains(innerMsg) && !string.IsNullOrWhiteSpace(innerMsg))
+                    {
+                        detailedError = $"{exception.Message}\nInner: {innerMsg}";
+                    }
+                    else
+                    {
+                        detailedError = exception.Message;
+                    }
+                }
+                else
+                {
+                    detailedError = exception.InnerException.Message;
+                }
             }
 
 
@@ -187,7 +209,39 @@ namespace SD.Nemo.WebAPI.Middlewares
 
 
                 default:
-                    Log.Error(exception, "Unhandled exception in {Controller}/{Action}", controllerName, actionName);
+                    // Check if this is a wrapped DbUpdateException
+                    var dbUpdateEx = exception.InnerException as DbUpdateException;
+                    if (dbUpdateEx != null)
+                    {
+                        statusCode = HttpStatusCode.BadRequest;
+                        string wrappedDbErrorMessage = dbUpdateEx.InnerException?.Message ?? dbUpdateEx.Message;
+                        
+                        // Use our detailed message if available, otherwise use the DbUpdateException message
+                        if (exception.Message.Contains("Bulk Employee Insert Failed") || 
+                            exception.Message.Contains("Database error occurred"))
+                        {
+                            detailedError = exception.Message;
+                        }
+                        else
+                        {
+                            detailedError = wrappedDbErrorMessage;
+                        }
+                        
+                        errorResponse = new
+                        {
+                            Message = "Error while updating the database.",
+                            DetailedError = detailedError,
+                            Controller = controllerName,
+                            Action = actionName,
+                            ErrorType = "DbUpdateException",
+                            exception.Source
+                        };
+                        Log.Error(dbUpdateEx, "Database update error in {Controller}/{Action}", controllerName, actionName);
+                    }
+                    else
+                    {
+                        Log.Error(exception, "Unhandled exception in {Controller}/{Action}", controllerName, actionName);
+                    }
                     break;
             }
 

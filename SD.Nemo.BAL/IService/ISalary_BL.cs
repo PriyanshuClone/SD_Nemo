@@ -75,5 +75,6 @@ namespace SD.Nemo.BAL.IService
 
         Task<List<ActiveSalaryRecordDto>> GetActiveSalaryRecords(Guid employeeId, string month, string year);
 
+        Task<SalarySummaryDto> GetSalarySummary(string month, string year);
     }
 }

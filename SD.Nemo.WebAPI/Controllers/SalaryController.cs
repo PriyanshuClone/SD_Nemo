@@ -327,8 +327,22 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(employees);
         }
 
+        [HttpGet("GetSalarySummary")]
+        public async Task<IActionResult> GetSalarySummary(string month, string year)
+        {
+            if (string.IsNullOrEmpty(month))
+                return BadRequest("Month parameter is required");
 
+            if (string.IsNullOrEmpty(year))
+                return BadRequest("Year parameter is required");
 
+            var summary = await _Salary_BL.GetSalarySummary(month, year);
+            
+            if (summary == null)
+                return NotFound("No salary data found for the specified month and year.");
+
+            return Ok(summary);
+        }
 
     }
 }

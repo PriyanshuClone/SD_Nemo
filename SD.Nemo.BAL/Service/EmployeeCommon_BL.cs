@@ -709,6 +709,9 @@ namespace SD.Nemo.BAL.Service
                 var stateDict = new Dictionary<string, Guid>();
                 foreach (var st in stateTuples)
                 {
+                    if (!countryDict.ContainsKey(st.CountryName.Trim()))
+                        throw new Exception($"State '{st.StateName}' cannot be resolved because Country '{st.CountryName}' was not found or could not be created.");
+                    
                     var parentId = countryDict[st.CountryName.Trim()];
                     var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(
                         new List<string> { st.StateName.Trim() }, 2,
@@ -728,6 +731,9 @@ namespace SD.Nemo.BAL.Service
                 var cityDict = new Dictionary<string, Guid>();
                 foreach (var ct in cityTuples)
                 {
+                    if (!stateDict.ContainsKey(ct.StateName.Trim()))
+                        throw new Exception($"City '{ct.CityName}' cannot be resolved because State '{ct.StateName}' was not found or could not be created. Ensure CountryName is also provided.");
+                    
                     var parentId = stateDict[ct.StateName.Trim()];
                     var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(
                         new List<string> { ct.CityName.Trim() }, 3,
@@ -744,13 +750,25 @@ namespace SD.Nemo.BAL.Service
                     foreach (var loc in emp.locationStoreDtos)
                     {
                         if (!string.IsNullOrWhiteSpace(loc.CountryName))
+                        {
+                            if (!countryDict.ContainsKey(loc.CountryName.Trim()))
+                                throw new Exception($"Country '{loc.CountryName}' could not be resolved for employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}'.");
                             loc.CountryId = countryDict[loc.CountryName.Trim()];
+                        }
 
                         if (!string.IsNullOrWhiteSpace(loc.StateName))
+                        {
+                            if (!stateDict.ContainsKey(loc.StateName.Trim()))
+                                throw new Exception($"State '{loc.StateName}' could not be resolved for employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}'. Ensure CountryName is also provided.");
                             loc.StateId = stateDict[loc.StateName.Trim()];
+                        }
 
                         if (!string.IsNullOrWhiteSpace(loc.CityName))
+                        {
+                            if (!cityDict.ContainsKey(loc.CityName.Trim()))
+                                throw new Exception($"City '{loc.CityName}' could not be resolved for employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}'. Ensure both StateName and CountryName are also provided.");
                             loc.CityId = cityDict[loc.CityName.Trim()];
+                        }
                     }
                 }
 
@@ -761,6 +779,122 @@ namespace SD.Nemo.BAL.Service
 
                 foreach (var emp in employeeList)
                 {
+                    // VALIDATE EMPLOYEE ID CONSISTENCY IN NESTED COLLECTIONS
+                    var mainEmployeeId = emp.EmployeeId;
+                    
+                    // Validate PF details
+                    if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
+                    {
+                        var mismatchedPf = emp.Employeepfdetail.FirstOrDefault(pf => pf.EmployeeId != mainEmployeeId && pf.EmployeeId != Guid.Empty);
+                        if (mismatchedPf != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF detail has mismatched EmployeeId '{mismatchedPf.EmployeeId}' which doesn't match main EmployeeId '{mainEmployeeId}'. All nested collections must use the same EmployeeId or leave it empty for auto-assignment.");
+                        }
+                    }
+                    
+                    // Validate VPF details
+                    if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
+                    {
+                        var mismatchedVpf = emp.employeeVpfDetailDtos.FirstOrDefault(vpf => vpf.EmployeeId != mainEmployeeId && vpf.EmployeeId != Guid.Empty);
+                        if (mismatchedVpf != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': VPF detail has mismatched EmployeeId '{mismatchedVpf.EmployeeId}' which doesn't match main EmployeeId '{mainEmployeeId}'.");
+                        }
+                    }
+                    
+                    // Validate ESI details
+                    if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
+                    {
+                        var mismatchedEsi = emp.employeeEsiDetailRequestDtos.FirstOrDefault(esi => esi.EmployeeId != mainEmployeeId && esi.EmployeeId != Guid.Empty);
+                        if (mismatchedEsi != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': ESI detail has mismatched EmployeeId '{mismatchedEsi.EmployeeId}' which doesn't match main EmployeeId '{mainEmployeeId}'.");
+                        }
+                    }
+                    
+                    // Validate Address details
+                    if (emp.AddressDTos != null && emp.AddressDTos.Any())
+                    {
+                        var mismatchedAddr = emp.AddressDTos.FirstOrDefault(addr => addr.EmployeeId != mainEmployeeId && addr.EmployeeId != Guid.Empty);
+                        if (mismatchedAddr != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Address detail has mismatched EmployeeId '{mismatchedAddr.EmployeeId}' which doesn't match main EmployeeId '{mainEmployeeId}'.");
+                        }
+                    }
+                    
+                    // Validate other nested collections
+                    if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
+                    {
+                        var mismatched = emp.EmployeeBankDetails.FirstOrDefault(b => b.EmployeeId != mainEmployeeId && b.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Bank detail has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
+                    {
+                        var mismatched = emp.EmployeeStatutoryIdentityNos.FirstOrDefault(s => s.EmployeeId != mainEmployeeId && s.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Statutory identity has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
+                    {
+                        var mismatched = emp.FamilyDetails.FirstOrDefault(f => f.EmployeeId != mainEmployeeId && f.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Family detail has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
+                    {
+                        var mismatched = emp.employeeEducationDetailDtos.FirstOrDefault(e => e.EmployeeId != mainEmployeeId && e.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Education detail has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
+                    {
+                        var mismatched = emp.itPreviousEmploymentDtos.FirstOrDefault(p => p.EmployeeId != mainEmployeeId && p.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Previous employment has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
+                    {
+                        var mismatched = emp.pfPreviousEmployeeDetailDtos.FirstOrDefault(p => p.EmployeeId != mainEmployeeId && p.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF previous employee detail has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
+                    {
+                        var mismatched = emp.employeeNomineeDtos.FirstOrDefault(n => n.EmployeeId != mainEmployeeId && n.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Nominee detail has mismatched EmployeeId.");
+                        }
+                    }
+                    
+                    if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
+                    {
+                        var mismatched = emp.EmployeeIdentificationProof.FirstOrDefault(i => i.EmployeeId != mainEmployeeId && i.EmployeeId != Guid.Empty);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Identification proof has mismatched EmployeeId.");
+                        }
+                    }
+                    
                     // BASIC
                     var basicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
 
@@ -872,20 +1006,58 @@ namespace SD.Nemo.BAL.Service
                     }
 
                     // ADDRESS
-                    if (emp.AddressDTos != null)
+                    if (emp.AddressDTos != null && emp.AddressDTos.Any())
                     {
+                        // Validate that locationStoreDtos exists and has CityName when addresses are provided
+                        if (emp.locationStoreDtos == null || !emp.locationStoreDtos.Any())
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Address details provided but locationStoreDtos is missing. Please provide CountryName, StateName, and CityName in locationStoreDtos.");
+                        }
+
+                        var loc = emp.locationStoreDtos.FirstOrDefault();
+                        if (loc == null || string.IsNullOrWhiteSpace(loc.CityName))
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Address details provided but CityName is missing in locationStoreDtos. CityName is required when AddressDTos are provided.");
+                        }
+
+                        // Ensure CityId is resolved
+                        if (!loc.CityId.HasValue || loc.CityId == Guid.Empty)
+                        {
+                            throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': CityId could not be resolved for CityName '{loc.CityName}'. Please ensure CityName is provided in locationStoreDtos.");
+                        }
+
                         foreach (var addr in emp.AddressDTos)
                         {
-                            var loc = emp.locationStoreDtos?.FirstOrDefault();
-                            if (loc != null)
+                            addr.CountryId = loc.CountryId;
+                            addr.StateId = loc.StateId;
+                            addr.CityId = loc.CityId;
+
+                            // Final validation before mapping
+                            if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
                             {
-                                addr.CountryId = loc.CountryId;
-                                addr.StateId = loc.StateId;
-                                addr.CityId = loc.CityId;
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': CityId is required for address but is missing. Please provide CityName in locationStoreDtos.");
                             }
                         }
 
                         var list = _mapper.Map<List<AddressDetail>>(emp.AddressDTos);
+                        
+                        // Validate all mapped addresses have required IDs
+                        foreach (var addr in list)
+                        {
+                            if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': AddressDetail mapping resulted in null/empty CityId. Original CityId was: {loc.CityId}. This indicates a mapping configuration issue.");
+                            }
+                            if (!addr.StateId.HasValue || addr.StateId == Guid.Empty)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': AddressDetail mapping resulted in null/empty StateId. Original StateId was: {loc.StateId}.");
+                            }
+                            if (!addr.CountryId.HasValue || addr.CountryId == Guid.Empty)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': AddressDetail mapping resulted in null/empty CountryId. Original CountryId was: {loc.CountryId}.");
+                            }
+                        }
+                        
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.AddressDetailes = list;
                     }
@@ -896,6 +1068,29 @@ namespace SD.Nemo.BAL.Service
                     var personal = _mapper.Map<EmployeePersonalDetail>(emp);
                     SetAuditFields(personal, now, auditUser);
                     personalDetailsToInsert.Add(personal);
+                }
+
+                // -------------------- Step 5: FINAL VALIDATION BEFORE BULK INSERT --------------------
+                foreach (var basic in basicDetailsToInsert)
+                {
+                    if (basic.AddressDetailes != null && basic.AddressDetailes.Any())
+                    {
+                        foreach (var addr in basic.AddressDetailes)
+                        {
+                            if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
+                            {
+                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty CityId. This should not happen after all validations.");
+                            }
+                            if (!addr.StateId.HasValue || addr.StateId == Guid.Empty)
+                            {
+                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty StateId.");
+                            }
+                            if (!addr.CountryId.HasValue || addr.CountryId == Guid.Empty)
+                            {
+                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty CountryId.");
+                            }
+                        }
+                    }
                 }
 
                 // -------------------- Step 5: BULK INSERT --------------------
@@ -982,9 +1177,56 @@ namespace SD.Nemo.BAL.Service
 
                 return employeeList;
             }
+            catch (DbUpdateException dbEx)
+            {
+                // Extract all inner exception messages
+                var exceptionMessages = new List<string>();
+                Exception currentEx = dbEx;
+                
+                while (currentEx != null)
+                {
+                    exceptionMessages.Add($"{currentEx.GetType().Name}: {currentEx.Message}");
+                    currentEx = currentEx.InnerException;
+                }
+                
+                var fullMessage = $"Bulk Employee Insert Failed: Database error occurred.\n" + 
+                                 string.Join("\n", exceptionMessages);
+                
+                // Get the deepest inner exception message for pattern matching
+                var deepestMessage = exceptionMessages.LastOrDefault() ?? dbEx.Message;
+                
+                // Check for specific constraint violations
+                if (deepestMessage.Contains("DBNull") || deepestMessage.Contains("NULL") || deepestMessage.Contains("does not allow DBNull"))
+                {
+                    fullMessage += "\n\nThis usually means a required field (like CityId, StateId, CountryId, or EmployeeId in nested collections) is missing or null.";
+                }
+                else if (deepestMessage.Contains("PRIMARY KEY") || deepestMessage.Contains("duplicate key") || deepestMessage.Contains("2627"))
+                {
+                    fullMessage += "\n\nThis usually means an employee or related entity with the same ID already exists.";
+                }
+                else if (deepestMessage.Contains("FOREIGN KEY") || deepestMessage.Contains("REFERENCE constraint") || deepestMessage.Contains("547"))
+                {
+                    fullMessage += "\n\nThis usually means a referenced entity doesn't exist. Common causes:\n" +
+                                 "- EmployeeId in nested collections (PF, VPF, ESI, Address, etc.) doesn't match the main EmployeeId\n" +
+                                 "- Department, Designation, or Location IDs don't exist\n" +
+                                 "- Referenced foreign key values are invalid";
+                }
+                
+                throw new Exception(fullMessage, dbEx);
+            }
             catch (Exception ex)
             {
-                throw new Exception("Bulk Employee Insert Failed: " + ex.Message);
+                var exceptionMessages = new List<string>();
+                var currentEx = ex;
+                
+                while (currentEx != null)
+                {
+                    exceptionMessages.Add($"{currentEx.GetType().Name}: {currentEx.Message}");
+                    currentEx = currentEx.InnerException;
+                }
+                
+                var fullMessage = $"Bulk Employee Insert Failed:\n" + string.Join("\n", exceptionMessages);
+                throw new Exception(fullMessage, ex);
             }
         }
 

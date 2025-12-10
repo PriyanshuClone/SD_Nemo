@@ -115,10 +115,54 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = new Dictionary<string, Guid>();
 
+            // Determine LocationType name based on locationTypeId
+            string locationTypeName = locationTypeId switch
+            {
+                1 => "Country",
+                2 => "State",
+                3 => "City",
+                _ => $"LocationType_{locationTypeId}"
+            };
+
+            // Find LocationType by name first (more reliable than ID)
+            var locationType = await _SD_NemoDbContext.LocationTypes
+                .FirstOrDefaultAsync(lt => lt.LocationTypeName == locationTypeName);
+
+            int actualLocationTypeId = locationTypeId;
+
+            if (locationType == null)
+            {
+                // Try to find by ID as fallback
+                locationType = await _SD_NemoDbContext.LocationTypes
+                    .FirstOrDefaultAsync(lt => lt.Id == locationTypeId);
+
+                if (locationType == null)
+                {
+                    // Create the LocationType if it doesn't exist
+                    // Note: Since Id is auto-generated, we can't set it manually
+                    // We'll create it and use the generated ID
+                    locationType = new LocationType
+                    {
+                        LocationTypeName = locationTypeName,
+                        Status = 1,
+                        CreatedDate = DateTime.UtcNow,
+                        ModifiedDate = DateTime.UtcNow,
+                        CreatedBy = "system",
+                        ModifiedBy = "system"
+                    };
+
+                    _SD_NemoDbContext.LocationTypes.Add(locationType);
+                    await _SD_NemoDbContext.SaveChangesAsync();
+                }
+            }
+
+            // Use the actual LocationType ID (either found or newly created)
+            actualLocationTypeId = locationType.Id;
+
             foreach (var name in names)
             {
                 var existing = await _SD_NemoDbContext.Locations
-                    .FirstOrDefaultAsync(l => l.LocationName == name && l.LocationTypeId == locationTypeId);
+                    .FirstOrDefaultAsync(l => l.LocationName == name && l.LocationTypeId == actualLocationTypeId);
 
                 if (existing != null)
                 {
@@ -129,13 +173,13 @@ namespace SD.Nemo.DAL.Repositories
                 var newLoc = new Location
                 {
                     LocationName = name,
-                    LocationTypeId = locationTypeId,
+                    LocationTypeId = actualLocationTypeId,
                     ParentLocationId = parentDict != null && parentDict.ContainsKey(name) ? parentDict[name] : null,
                     Status = 1,
                     CreatedDate = DateTime.UtcNow,
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = "system",
-                    ModifiedBy = "stem",
+                    ModifiedBy = "system",
 
                 };
 
