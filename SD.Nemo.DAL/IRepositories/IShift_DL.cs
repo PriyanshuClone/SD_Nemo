@@ -19,7 +19,7 @@ namespace SD.Nemo.DAL.IRepositories
 
 
         Task<Shift> ShiftUpdate(Shift shift);
-
+        Task DeleteShiftWeeklyOffsByShiftId(Guid shiftId);
         Task<bool> DeleteShift(Guid ShiftID);
 
         //update code of shift alloation 
