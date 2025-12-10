@@ -992,6 +992,9 @@ namespace SD.Nemo.BAL.Service
                 Month = summary.Month,
                 SalaryYear = summary.SalaryYear,
                 TotalFixedSalaryAmount = summary.TotalFixedSalaryAmount,
+                TotalGrossSalary = summary.TotalGrossSalary,
+                TotalDeductions = summary.TotalDeductions,
+                TotalNetSalary = summary.TotalNetSalary,
                 TotalEarnedSalaryAmount = summary.TotalEarnedSalaryAmount,
                 TotalEmployeesProcessed = summary.TotalEmployeesProcessed,
                 PayRunDate = summary.PayRunDate

@@ -1502,6 +1502,9 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(g => new
                 {
                     TotalFixedSalaryAmount = g.Sum(s => s.TotalSalary ?? 0),
+                    TotalGrossSalary = g.Sum(s => s.MonthlySalaryAmount ?? 0),
+                    TotalDeductions = g.Sum(s => s.MonthlySalaryDeduction ?? 0),
+                    TotalNetSalary = g.Sum(s => s.MonthlySalaryNetAmount ?? 0),
                     TotalEarnedSalaryAmount = g.Sum(s => s.MonthlySalaryAmount ?? 0),
                     TotalEmployeesProcessed = g.Where(s => s.EmployeeId.HasValue).Select(s => s.EmployeeId.Value).Distinct().Count(),
                     PayRunDate = g.Max(s => s.CreatedDate)
@@ -1522,6 +1525,9 @@ namespace SD.Nemo.DAL.Repositories
             {
                 // Update existing summary
                 existingSummary.TotalFixedSalaryAmount = salaryData.TotalFixedSalaryAmount;
+                existingSummary.TotalGrossSalary = salaryData.TotalGrossSalary;
+                existingSummary.TotalDeductions = salaryData.TotalDeductions;
+                existingSummary.TotalNetSalary = salaryData.TotalNetSalary;
                 existingSummary.TotalEarnedSalaryAmount = salaryData.TotalEarnedSalaryAmount;
                 existingSummary.TotalEmployeesProcessed = salaryData.TotalEmployeesProcessed;
                 existingSummary.PayRunDate = salaryData.PayRunDate;
@@ -1543,6 +1549,9 @@ namespace SD.Nemo.DAL.Repositories
                     Month = month,
                     SalaryYear = year,
                     TotalFixedSalaryAmount = salaryData.TotalFixedSalaryAmount,
+                    TotalGrossSalary = salaryData.TotalGrossSalary,
+                    TotalDeductions = salaryData.TotalDeductions,
+                    TotalNetSalary = salaryData.TotalNetSalary,
                     TotalEarnedSalaryAmount = salaryData.TotalEarnedSalaryAmount,
                     TotalEmployeesProcessed = salaryData.TotalEmployeesProcessed,
                     PayRunDate = salaryData.PayRunDate,

@@ -24,6 +24,21 @@ namespace SD.Nemo.DAL.Models
         public decimal TotalFixedSalaryAmount { get; set; }
 
         /// <summary>
+        /// Total gross salary amount (MonthlySalaryAmount) of all employees processed for this month
+        /// </summary>
+        public decimal TotalGrossSalary { get; set; }
+
+        /// <summary>
+        /// Total deductions (MonthlySalaryDeduction) of all employees processed for this month
+        /// </summary>
+        public decimal TotalDeductions { get; set; }
+
+        /// <summary>
+        /// Total net salary amount (MonthlySalaryNetAmount) of all employees processed for this month
+        /// </summary>
+        public decimal TotalNetSalary { get; set; }
+
+        /// <summary>
         /// Total earned salary amount (MonthlySalaryAmount) of all employees processed for this month
         /// </summary>
         public decimal TotalEarnedSalaryAmount { get; set; }
