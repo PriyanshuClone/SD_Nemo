@@ -1,4 +1,5 @@
-﻿using SD.Nemo.DAL.Models;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
 {
     public interface IEmployeeService_DL
     {
+        Task<IDbContextTransaction> BeginTransactionAsync();
        //Employee common..............x....................x.....................x.................x......................................x.......................x.............x
         Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail);
 

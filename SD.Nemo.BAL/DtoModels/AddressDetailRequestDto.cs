@@ -27,6 +27,9 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid? CityId { get; set; }
 
         public int Status { get; set; }
+
+        // Optional location names to resolve Country/State/City when IDs are not provided.
+        public List<LocationStoreDto>? LocationStoreDtos { get; set; }
     }
 
     public class AddressDetailBulkDto

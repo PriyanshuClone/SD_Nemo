@@ -3,6 +3,7 @@ using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Data;
@@ -661,6 +662,10 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
         {
+            await using var transaction = await _EmployeeService_DL.BeginTransactionAsync();
+            // Ensure the BL-level DbContext and the DL share the same transaction scope.
+            await _dbContext.Database.UseTransactionAsync(transaction.GetDbTransaction());
+
             try
             {
                 if (employeeList == null || employeeList.Count == 0)
@@ -1175,10 +1180,13 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
+                await transaction.CommitAsync();
                 return employeeList;
             }
             catch (DbUpdateException dbEx)
             {
+                await transaction.RollbackAsync();
+
                 // Extract all inner exception messages
                 var exceptionMessages = new List<string>();
                 Exception currentEx = dbEx;
@@ -1216,6 +1224,8 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync();
+
                 var exceptionMessages = new List<string>();
                 var currentEx = ex;
                 
@@ -1593,27 +1603,143 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<AddressDetail>> BulkInsertAddressDetails(List<AddressDetailBulkDto> addressBulkDtos)
         {
+            if (addressBulkDtos == null || !addressBulkDtos.Any())
+                return new List<AddressDetail>();
+
             List<AddressDetail> allAddresses = new();
 
-            foreach (var bulk in addressBulkDtos)
-            {
-                foreach (var dto in bulk.AddressDetails)
-                {
-                    var entity = new AddressDetail
-                    {
-                        Id = Guid.NewGuid(),
-                        EmployeeId = dto.EmployeeId,
-                        AddressType = dto.AddressType,
-                        AddressLine = dto.AddressLine,
-                        PinCode = dto.PinCode,
-                        CountryId = dto.CountryId,
-                        StateId = dto.StateId,
-                        CityId = dto.CityId,
-                        Status = dto.Status
-                    };
+            // Flatten for easier processing
+            var allRequestDtos = addressBulkDtos
+                .SelectMany(b => b.AddressDetails ?? new List<AddressDetailRequestDto>())
+                .ToList();
 
-                    allAddresses.Add(entity);
+            // Resolve locations if provided by name via LocationStoreDtos
+            var locationDtos = allRequestDtos
+                .SelectMany(a => a.LocationStoreDtos ?? new List<LocationStoreDto>())
+                .ToList();
+
+            Dictionary<string, Guid> countryDict = new();
+            Dictionary<string, Guid> stateDict = new();
+            Dictionary<string, Guid> cityDict = new();
+
+            if (locationDtos.Any())
+            {
+                var countryNames = locationDtos
+                    .Where(ls => !string.IsNullOrWhiteSpace(ls.CountryName))
+                    .Select(ls => ls.CountryName!.Trim())
+                    .Distinct()
+                    .ToList();
+
+                if (countryNames.Any())
+                    countryDict = await _EmployeeService_DL.ResolveAndCreateLocations(countryNames, 1, null);
+
+                var stateTuples = locationDtos
+                    .Where(ls => !string.IsNullOrWhiteSpace(ls.StateName) &&
+                                 !string.IsNullOrWhiteSpace(ls.CountryName))
+                    .Select(ls => new { State = ls.StateName!.Trim(), Country = ls.CountryName!.Trim() })
+                    .Distinct()
+                    .ToList();
+
+                foreach (var st in stateTuples)
+                {
+                    if (!countryDict.ContainsKey(st.Country))
+                        throw new Exception($"State '{st.State}' cannot be resolved because Country '{st.Country}' was not found or created.");
+
+                    var parentId = countryDict[st.Country];
+                    var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(
+                        new List<string> { st.State }, 2,
+                        new Dictionary<string, Guid> { { st.State, parentId } });
+
+                    stateDict[st.State] = resolved[st.State];
                 }
+
+                var cityTuples = locationDtos
+                    .Where(ls => !string.IsNullOrWhiteSpace(ls.CityName) &&
+                                 !string.IsNullOrWhiteSpace(ls.StateName))
+                    .Select(ls => new { City = ls.CityName!.Trim(), State = ls.StateName!.Trim() })
+                    .Distinct()
+                    .ToList();
+
+                foreach (var ct in cityTuples)
+                {
+                    if (!stateDict.ContainsKey(ct.State))
+                        throw new Exception($"City '{ct.City}' cannot be resolved because State '{ct.State}' was not found or created. Ensure CountryName is also provided.");
+
+                    var parentId = stateDict[ct.State];
+                    var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(
+                        new List<string> { ct.City }, 3,
+                        new Dictionary<string, Guid> { { ct.City, parentId } });
+
+                    cityDict[ct.City] = resolved[ct.City];
+                }
+            }
+
+            // Seed fallback from resolved dictionaries if available (even before per-item resolution)
+            Guid? fallbackCountryId = countryDict.Values.FirstOrDefault();
+            Guid? fallbackStateId = stateDict.Values.FirstOrDefault();
+            Guid? fallbackCityId = cityDict.Values.FirstOrDefault();
+
+            // First pass: resolve names to IDs and capture a batch fallback if any item has complete location
+            var resolvedLocations = new List<(AddressDetailRequestDto dto, Guid? countryId, Guid? stateId, Guid? cityId)>();
+
+            foreach (var dto in allRequestDtos)
+            {
+                Guid? countryId = dto.CountryId;
+                Guid? stateId = dto.StateId;
+                Guid? cityId = dto.CityId;
+
+                var loc = dto.LocationStoreDtos?.FirstOrDefault();
+                if (loc != null)
+                {
+                    if (!countryId.HasValue && !string.IsNullOrWhiteSpace(loc.CountryName) && countryDict.TryGetValue(loc.CountryName.Trim(), out var cId))
+                        countryId = cId;
+
+                    if (!stateId.HasValue && !string.IsNullOrWhiteSpace(loc.StateName) && stateDict.TryGetValue(loc.StateName.Trim(), out var sId))
+                        stateId = sId;
+
+                    if (!cityId.HasValue && !string.IsNullOrWhiteSpace(loc.CityName) && cityDict.TryGetValue(loc.CityName.Trim(), out var ciId))
+                        cityId = ciId;
+                }
+
+                if (!fallbackCityId.HasValue && cityId.HasValue && stateId.HasValue && countryId.HasValue)
+                {
+                    fallbackCityId = cityId;
+                    fallbackStateId = stateId;
+                    fallbackCountryId = countryId;
+                }
+
+                resolvedLocations.Add((dto, countryId, stateId, cityId));
+            }
+
+            // Second pass: apply fallback and validate
+            foreach (var item in resolvedLocations)
+            {
+                var dto = item.dto;
+                var countryId = item.countryId ?? fallbackCountryId;
+                var stateId = item.stateId ?? fallbackStateId;
+                var cityId = item.cityId ?? fallbackCityId;
+
+                if (!cityId.HasValue || cityId == Guid.Empty)
+                    throw new Exception($"Address for employee '{dto.EmployeeId}' is missing CityId/CityName.");
+                if (!stateId.HasValue || stateId == Guid.Empty)
+                    throw new Exception($"Address for employee '{dto.EmployeeId}' is missing StateId/StateName.");
+                if (!countryId.HasValue || countryId == Guid.Empty)
+                    throw new Exception($"Address for employee '{dto.EmployeeId}' is missing CountryId/CountryName.");
+
+                var entity = new AddressDetail
+                {
+                    Id = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id,
+                    EmployeeId = dto.EmployeeId,
+                    AddressType = dto.AddressType,
+                    AddressLine = dto.AddressLine,
+                    PinCode = dto.PinCode,
+                    CountryId = countryId,
+                    StateId = stateId,
+                    CityId = cityId,
+                    Status = dto.Status
+                };
+
+                allAddresses.Add(entity);
             }
 
             return await _EmployeeService_DL.BulkInsertAddressDetails(allAddresses);

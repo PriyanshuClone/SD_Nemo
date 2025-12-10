@@ -10788,6 +10788,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime?>("SalaryMonthAndYear")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("SalaryYear")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("TotalCTC")
                         .HasColumnType("decimal(18,2)");
 
@@ -13866,7 +13870,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.ShiftWeeklyoff", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.Shift", "shifts")
-                        .WithMany()
+                        .WithMany("ShiftWeeklyoffs")
                         .HasForeignKey("ShiftID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -14118,6 +14122,8 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.Shift", b =>
                 {
                     b.Navigation("ShiftAllocations");
+
+                    b.Navigation("ShiftWeeklyoffs");
                 });
 #pragma warning restore 612, 618
         }

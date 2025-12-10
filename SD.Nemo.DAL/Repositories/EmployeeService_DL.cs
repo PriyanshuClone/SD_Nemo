@@ -1,6 +1,7 @@
 ﻿using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
@@ -22,6 +23,11 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            // Let callers coordinate a single transaction across all employee inserts.
+            return await _SD_NemoDbContext.Database.BeginTransactionAsync();
+        }
 
         //Employee common..............x....................x.....................x.................x......................................x.......................x.............x
         //public async Task<EmployeeBasicDetail> CreateEmployeeCommon(EmployeeBasicDetail tblEmployeeBasicDetail)
@@ -212,17 +218,32 @@ namespace SD.Nemo.DAL.Repositories
 
     public async Task<List<EmployeeBasicDetail>> BulkInsertEmployeeBasicsAsync(List<EmployeeBasicDetail> basics)
     {
-        using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+        var ownsTransaction = _SD_NemoDbContext.Database.CurrentTransaction == null;
+        IDbContextTransaction? transaction = null;
+
         try
         {
+            if (ownsTransaction)
+            {
+                transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
+            }
+
             await _SD_NemoDbContext.BulkInsertAsync(basics, new BulkConfig { IncludeGraph = true });
-            await transaction.CommitAsync();
+
+            if (ownsTransaction && transaction != null)
+            {
+                await transaction.CommitAsync();
+            }
         }
         catch
         {
-            await transaction.RollbackAsync();
+            if (ownsTransaction && transaction != null)
+            {
+                await transaction.RollbackAsync();
+            }
             throw;
         }
+
         return basics;
     }
 
