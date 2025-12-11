@@ -1154,8 +1154,7 @@ namespace SD.Nemo.DAL.Repositories
                 DateTime? outTime = outUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
 
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
-                
-                if (record.DayType == "Weekday") {
+
                 if (leave != null)
                 {
                     record.DayStatus = "Leave";
@@ -1197,8 +1196,8 @@ namespace SD.Nemo.DAL.Repositories
                     record.DayStatus = "Uninformed Leave";
                     record.TotalHours = 0;
                 }
-                }
-                
+
+
                 // ---------------- SAVE ----------------
                 if (existingRecord == null)
                     _context.employeeAttendanceDailyDetails.Add(record);
@@ -2446,10 +2445,14 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
 
             // Step 2: Convert & filter in memory (LINQ-to-Objects)
-            var holidays = holidayList
-                .Where(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date >= fromDate &&
-                            DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date <= toDate)
-                .ToList();
+            // Note: Holiday dates are stored as Unix seconds (long). When they were saved
+            // the local timezone offset was applied, so converting using UtcDateTime can
+            // shift the date (e.g., IST midnight becomes previous UTC day). Use local time
+            // and precompute to a hashset for fast lookups.
+            var holidayDates = holidayList
+                .Select(h => DateTimeOffset.FromUnixTimeSeconds(h.Date).ToLocalTime().Date)
+                .Where(d => d >= fromDate.Date && d <= toDate.Date)
+                .ToHashSet();
 
 
             // 📌 Load Weekly Offs for employee's shift
@@ -2480,8 +2483,7 @@ namespace SD.Nemo.DAL.Repositories
                 else
                 {
                     // Holiday Check
-                    bool isHoliday = holidays.Any(h =>
-                        DateTimeOffset.FromUnixTimeSeconds(h.Date).UtcDateTime.Date == date.Date);
+                    bool isHoliday = holidayDates.Contains(date.Date);
 
                     if (isHoliday)
                     {
