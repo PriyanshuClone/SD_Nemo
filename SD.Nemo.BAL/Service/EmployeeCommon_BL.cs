@@ -1612,6 +1612,12 @@ namespace SD.Nemo.BAL.Service
             var allRequestDtos = addressBulkDtos
                 .SelectMany(b => b.AddressDetails ?? new List<AddressDetailRequestDto>())
                 .ToList();
+            
+            // Validate that we have addresses to process
+            if (!allRequestDtos.Any())
+            {
+                throw new Exception("No address details found in the request. Ensure the payload contains AddressDetails.");
+            }
 
             // Resolve locations if provided by name via LocationStoreDtos
             var locationDtos = allRequestDtos
@@ -1684,21 +1690,38 @@ namespace SD.Nemo.BAL.Service
 
             foreach (var dto in allRequestDtos)
             {
-                Guid? countryId = dto.CountryId;
-                Guid? stateId = dto.StateId;
-                Guid? cityId = dto.CityId;
+                Guid? countryId = null;
+                Guid? stateId = null;
+                Guid? cityId = null;
 
                 var loc = dto.LocationStoreDtos?.FirstOrDefault();
+                
+                // Prefer resolved names over provided IDs when names are available
+                // This ensures we use IDs that are guaranteed to exist or be created
                 if (loc != null)
                 {
-                    if (!countryId.HasValue && !string.IsNullOrWhiteSpace(loc.CountryName) && countryDict.TryGetValue(loc.CountryName.Trim(), out var cId))
+                    // Use resolved name-based IDs first (these are guaranteed to exist or be created)
+                    if (!string.IsNullOrWhiteSpace(loc.CountryName) && countryDict.TryGetValue(loc.CountryName.Trim(), out var cId))
                         countryId = cId;
+                    else if (dto.CountryId.HasValue && dto.CountryId != Guid.Empty)
+                        countryId = dto.CountryId; // Fallback to provided ID if name not available
 
-                    if (!stateId.HasValue && !string.IsNullOrWhiteSpace(loc.StateName) && stateDict.TryGetValue(loc.StateName.Trim(), out var sId))
+                    if (!string.IsNullOrWhiteSpace(loc.StateName) && stateDict.TryGetValue(loc.StateName.Trim(), out var sId))
                         stateId = sId;
+                    else if (dto.StateId.HasValue && dto.StateId != Guid.Empty)
+                        stateId = dto.StateId; // Fallback to provided ID if name not available
 
-                    if (!cityId.HasValue && !string.IsNullOrWhiteSpace(loc.CityName) && cityDict.TryGetValue(loc.CityName.Trim(), out var ciId))
+                    if (!string.IsNullOrWhiteSpace(loc.CityName) && cityDict.TryGetValue(loc.CityName.Trim(), out var ciId))
                         cityId = ciId;
+                    else if (dto.CityId.HasValue && dto.CityId != Guid.Empty)
+                        cityId = dto.CityId; // Fallback to provided ID if name not available
+                }
+                else
+                {
+                    // No location names provided, use provided IDs as fallback
+                    countryId = dto.CountryId;
+                    stateId = dto.StateId;
+                    cityId = dto.CityId;
                 }
 
                 if (!fallbackCityId.HasValue && cityId.HasValue && stateId.HasValue && countryId.HasValue)
@@ -1712,6 +1735,38 @@ namespace SD.Nemo.BAL.Service
             }
 
             // Second pass: apply fallback and validate
+            // Collect all unique location IDs to validate in batch
+            var allLocationIds = new HashSet<Guid>();
+            foreach (var item in resolvedLocations)
+            {
+                var countryId = item.countryId ?? fallbackCountryId;
+                var stateId = item.stateId ?? fallbackStateId;
+                var cityId = item.cityId ?? fallbackCityId;
+
+                if (countryId.HasValue && countryId != Guid.Empty)
+                    allLocationIds.Add(countryId.Value);
+                if (stateId.HasValue && stateId != Guid.Empty)
+                    allLocationIds.Add(stateId.Value);
+                if (cityId.HasValue && cityId != Guid.Empty)
+                    allLocationIds.Add(cityId.Value);
+            }
+
+            // Validate all location IDs exist in database (batch validation)
+            if (allLocationIds.Any())
+            {
+                var existingLocationIds = await _EmployeeService_DL.ValidateLocationIdsExist(allLocationIds.ToList());
+                var missingIds = allLocationIds.Except(existingLocationIds).ToList();
+                
+                if (missingIds.Any())
+                {
+                    throw new Exception($"The following location IDs do not exist in the database: {string.Join(", ", missingIds)}. Please provide valid location names or IDs.");
+                }
+            }
+
+            // Deduplicate addresses within the same payload
+            // Use a dictionary to track unique addresses by EmployeeId + AddressType + Location
+            var uniqueAddresses = new Dictionary<string, AddressDetail>();
+
             foreach (var item in resolvedLocations)
             {
                 var dto = item.dto;
@@ -1726,6 +1781,26 @@ namespace SD.Nemo.BAL.Service
                 if (!countryId.HasValue || countryId == Guid.Empty)
                     throw new Exception($"Address for employee '{dto.EmployeeId}' is missing CountryId/CountryName.");
 
+                // Create a unique key for deduplication: EmployeeId + AddressType + CityId + StateId + CountryId
+                var uniqueKey = $"{dto.EmployeeId}|{dto.AddressType}|{cityId}|{stateId}|{countryId}";
+
+                // If this address already exists in the payload, use the one with the most complete data
+                // (prefer the one with non-empty PinCode and Status = 1)
+                if (uniqueAddresses.TryGetValue(uniqueKey, out var existingEntity))
+                {
+                    // Update if the new one has better data (has PinCode or Status = 1)
+                    if ((string.IsNullOrWhiteSpace(existingEntity.PinCode) && !string.IsNullOrWhiteSpace(dto.PinCode)) ||
+                        (existingEntity.Status == 0 && dto.Status == 1))
+                    {
+                        existingEntity.AddressLine = dto.AddressLine;
+                        existingEntity.PinCode = dto.PinCode ?? existingEntity.PinCode;
+                        existingEntity.Status = dto.Status;
+                        if (dto.Id != Guid.Empty)
+                            existingEntity.Id = dto.Id;
+                    }
+                    continue; // Skip duplicate
+                }
+
                 var entity = new AddressDetail
                 {
                     Id = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id,
@@ -1739,8 +1814,11 @@ namespace SD.Nemo.BAL.Service
                     Status = dto.Status
                 };
 
-                allAddresses.Add(entity);
+                uniqueAddresses[uniqueKey] = entity;
             }
+
+            // Convert dictionary values to list
+            allAddresses = uniqueAddresses.Values.ToList();
 
             return await _EmployeeService_DL.BulkInsertAddressDetails(allAddresses);
         }

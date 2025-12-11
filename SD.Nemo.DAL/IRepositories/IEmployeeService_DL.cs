@@ -23,6 +23,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<Dictionary<string, Guid>> ResolveAndCreateMinimumWages(List<string> wageNames);
 
         Task<Dictionary<string, Guid>> ResolveAndCreateLocations(List<string> names, int locationTypeId, Dictionary<string, Guid>? parentDict = null);
+        Task<List<Guid>> ValidateLocationIdsExist(List<Guid> locationIds);
 
         Task<List<EmployeeBasicDetail>> BulkInsertEmployeeBasicsAsync(List<EmployeeBasicDetail> basics);
         Task BulkInsertEmployeePersonalsAsync(List<EmployeePersonalDetail> personals);

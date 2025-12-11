@@ -292,7 +292,7 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 if (addressBulkDtos == null || !addressBulkDtos.Any())
-                    return BadRequest("Address details are required.");
+                    return BadRequest(new { message = "Address details are required." });
 
                 var result = await _EmployeeCommon_BL.BulkInsertAddressDetails(addressBulkDtos);
                 return Ok(result);
@@ -304,7 +304,9 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { message = ex.Message });
+                // Return the actual exception message instead of a generic one
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = errorMessage });
             }
 
         }

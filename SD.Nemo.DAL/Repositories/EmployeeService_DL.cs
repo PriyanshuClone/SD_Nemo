@@ -198,6 +198,19 @@ namespace SD.Nemo.DAL.Repositories
             return result;
         }
 
+        public async Task<List<Guid>> ValidateLocationIdsExist(List<Guid> locationIds)
+        {
+            if (locationIds == null || !locationIds.Any())
+                return new List<Guid>();
+
+            var existingIds = await _SD_NemoDbContext.Locations
+                .Where(l => locationIds.Contains(l.Id))
+                .Select(l => l.Id)
+                .ToListAsync();
+
+            return existingIds;
+        }
+
 
 
 
@@ -1419,16 +1432,74 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<AddressDetail>> BulkInsertAddressDetails(List<AddressDetail> details)
         {
-            try
+            if (details == null || !details.Any())
+                return new List<AddressDetail>();
+
+            // Get all unique employee IDs from the incoming addresses
+            var employeeIds = details.Select(d => d.EmployeeId).Distinct().ToList();
+
+            // Fetch existing addresses for these employees
+            var existingAddresses = await _SD_NemoDbContext.AddressDetails
+                .Where(a => employeeIds.Contains(a.EmployeeId))
+                .ToListAsync();
+
+            var addressesToInsert = new List<AddressDetail>();
+            var addressesToUpdate = new List<AddressDetail>();
+
+            foreach (var newAddress in details)
             {
-                await _SD_NemoDbContext.AddressDetails.AddRangeAsync(details);
-                await _SD_NemoDbContext.SaveChangesAsync();
-                return details;
+                AddressDetail? existingAddress = null;
+
+                // First, try to match by ID if provided (and not empty)
+                if (newAddress.Id != Guid.Empty)
+                {
+                    existingAddress = existingAddresses.FirstOrDefault(ea => ea.Id == newAddress.Id);
+                }
+
+                // If not found by ID, match by: EmployeeId + AddressType + CityId + StateId + CountryId
+                if (existingAddress == null)
+                {
+                    existingAddress = existingAddresses.FirstOrDefault(ea =>
+                        ea.EmployeeId == newAddress.EmployeeId &&
+                        ea.AddressType == newAddress.AddressType &&
+                        ea.CityId == newAddress.CityId &&
+                        ea.StateId == newAddress.StateId &&
+                        ea.CountryId == newAddress.CountryId);
+                }
+
+                if (existingAddress != null)
+                {
+                    // Update existing address
+                    existingAddress.AddressLine = newAddress.AddressLine;
+                    existingAddress.PinCode = newAddress.PinCode;
+                    existingAddress.Status = newAddress.Status;
+                    existingAddress.ModifiedDate = DateTime.UtcNow;
+                    existingAddress.ModifiedBy = newAddress.ModifiedBy ?? "System";
+                    addressesToUpdate.Add(existingAddress);
+                }
+                else
+                {
+                    // Insert new address
+                    addressesToInsert.Add(newAddress);
+                }
             }
-            catch (Exception ex)
+
+            // Update existing addresses
+            if (addressesToUpdate.Any())
             {
-                throw new Exception("Error while bulk inserting AddressDetails", ex);
+                _SD_NemoDbContext.AddressDetails.UpdateRange(addressesToUpdate);
             }
+
+            // Insert new addresses
+            if (addressesToInsert.Any())
+            {
+                await _SD_NemoDbContext.AddressDetails.AddRangeAsync(addressesToInsert);
+            }
+
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            // Return all addresses (both updated and newly inserted)
+            return addressesToUpdate.Concat(addressesToInsert).ToList();
         }
 
 
