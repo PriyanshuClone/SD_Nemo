@@ -1154,7 +1154,8 @@ namespace SD.Nemo.DAL.Repositories
                 DateTime? outTime = outUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
 
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
-
+                
+                if (record.DayType == "Weekday") {
                 if (leave != null)
                 {
                     record.DayStatus = "Leave";
@@ -1196,8 +1197,8 @@ namespace SD.Nemo.DAL.Repositories
                     record.DayStatus = "Uninformed Leave";
                     record.TotalHours = 0;
                 }
-
-
+                }
+                
                 // ---------------- SAVE ----------------
                 if (existingRecord == null)
                     _context.employeeAttendanceDailyDetails.Add(record);
