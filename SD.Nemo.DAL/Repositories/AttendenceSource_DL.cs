@@ -2621,12 +2621,12 @@ namespace SD.Nemo.DAL.Repositories
             var absentDays = originalAbsentDays + absentDaysFromHalfDays;
             // Recalculate attendance counts based on updated daily statuses
             var holidays = dailyAttendanceList.Count(d => d.Status == "Holiday");
-            var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekend Off" || d.Status == "Weekend");
+            var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off" || d.Status == "Weekend Off" || d.Status == "Weekend");
             var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
 
-            // Calculate absent days as total days minus sum of other statuses
+            // Derive present days only from explicit Present status (do not treat offs/holidays as present)
+            var presentDays = dailyAttendanceList.Count(d => d.Status == "Present");
             int totalDaysInMonth = dailyAttendanceList.Count;
-            var presentDays = totalDaysInMonth - absentDays;
             if (!int.TryParse(year, out int yearInt))
                 throw new ArgumentException("Year must be numeric like '2024'");
             if (!DateTime.TryParseExact(month, "MMMM", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedMonth))
@@ -2657,31 +2657,41 @@ namespace SD.Nemo.DAL.Repositories
                 _context.OverTimeMonthlyDetails.Add(OverTimeMonthlyDetail);
             }
 
-            var employeeAttendance = new EmployeeAttendance
-            {
-                EmployeeAttendanceId = Guid.NewGuid(),
-                EmployeeId = employeeId,
-                AttendanceMonth = month,
-                AttendanceYear = year,
-                WorkingDays = totalDaysInMonth,
-                PresentDays = presentDays,
-                AbsentDays = absentDays,
-                Holidays = holidays,
-                WeekOffDays = weeklyOffs,
-                LeavesAvailed = leaves,
-                CompOffDays = 0,
-                ArrearDays = 0,
-                NormalDayOvertime = totalWeeklyOvertime,
-                WeekOfDayOvetime = totalWeeklyOffOvertime,
-                TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
-                Status = 1,
-                LeaveYearId = null,
-                CreatedDate = DateTime.UtcNow,
-                CreatedBy = "System",
-                ModifiedBy = "System"
-            };
+            // Upsert monthly attendance (update existing row if present)
+            var employeeAttendance = await _context.EmployeeAttendances
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId &&
+                                          e.AttendanceMonth == month &&
+                                          e.AttendanceYear == year);
 
-            _context.EmployeeAttendances.Add(employeeAttendance);
+            if (employeeAttendance == null)
+            {
+                employeeAttendance = new EmployeeAttendance
+                {
+                    EmployeeAttendanceId = Guid.NewGuid(),
+                    EmployeeId = employeeId,
+                    AttendanceMonth = month,
+                    AttendanceYear = year,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System"
+                };
+                _context.EmployeeAttendances.Add(employeeAttendance);
+            }
+
+            employeeAttendance.WorkingDays = totalDaysInMonth;
+            employeeAttendance.PresentDays = presentDays;
+            employeeAttendance.AbsentDays = absentDays;
+            employeeAttendance.Holidays = holidays;
+            employeeAttendance.WeekOffDays = weeklyOffs;
+            employeeAttendance.LeavesAvailed = leaves;
+            employeeAttendance.CompOffDays = 0;
+            employeeAttendance.ArrearDays = 0;
+            employeeAttendance.NormalDayOvertime = totalWeeklyOvertime;
+            employeeAttendance.WeekOfDayOvetime = totalWeeklyOffOvertime;
+            employeeAttendance.TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves;
+            employeeAttendance.Status = 1;
+            employeeAttendance.LeaveYearId = null;
+            employeeAttendance.ModifiedBy = "System";
+            employeeAttendance.ModifiedDate = DateTime.UtcNow;
 
             var pendingLeaves = await _context.LeaveApplys
                  .Where(l => l.EmployeeId == employeeId &&
