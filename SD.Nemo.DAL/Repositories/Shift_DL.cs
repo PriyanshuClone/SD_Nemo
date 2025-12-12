@@ -926,7 +926,7 @@ namespace SD.Nemo.DAL.Repositories
               e => e.EmployeeId,
               a => a.EmployeeID,
               (e, a) => new { Employee = e, Attendance = a })
-            .Where(x => x.Attendance.OvertimeAllowed)  
+            .Where(x => x.Attendance.OvertimeAllowed)
             .Select(x => x.Employee)
                 .ToListAsync();
 
@@ -934,7 +934,7 @@ namespace SD.Nemo.DAL.Repositories
 
             foreach (var emp in employees)
             {
-              
+
 
                 var movements = await _SD_NemoDbContext.EmployeeMovements
 
@@ -972,6 +972,7 @@ namespace SD.Nemo.DAL.Repositories
                     var shiftAllocation = await _SD_NemoDbContext.ShiftAllocations
                         .AsNoTracking()
                         .Include(sa => sa.Shift)
+                            .ThenInclude(s => s.ShiftWeeklyoffs)
                         .Where(sa => sa.EmployeeId == emp.EmployeeId && sa.EffectiveDate.Date <= group.Key)
                         .OrderByDescending(sa => sa.EffectiveDate)
                         .FirstOrDefaultAsync();
@@ -983,27 +984,69 @@ namespace SD.Nemo.DAL.Repositories
                         ? shiftAllocation.Shift.EndTime - shiftAllocation.Shift.StartTime
                         : (new TimeSpan(24, 0, 0) - shiftAllocation.Shift.StartTime) + shiftAllocation.Shift.EndTime;
 
-                    if (workedDuration <= shiftDuration) continue;
+                    // Determine if it's a weekend based on shift's weekly off days
+                    var currentDayOfWeek = group.Key.DayOfWeek;
+                    var currentDayName = currentDayOfWeek.ToString();
 
-                    var overtime = workedDuration - shiftDuration;
+                    var weeklyOffDays = shiftAllocation.Shift.ShiftWeeklyoffs?
+                        .Select(wo => wo.WeeklyOffDay?.Trim())
+                        .Where(wo => !string.IsNullOrEmpty(wo))
+                        .ToList() ?? new List<string>();
+
+                    // Check if current day matches any weekly off day
+                    // Handle both full names (Saturday, Sunday) and abbreviations (Sat, Sun)
+                    var isWeekend = weeklyOffDays.Any(wo =>
+                    {
+                        var woTrimmed = wo.Trim();
+                        // Direct match (case-insensitive)
+                        if (string.Equals(woTrimmed, currentDayName, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                        // Check if it's an abbreviation (e.g., "Sat" matches "Saturday")
+                        if (currentDayName.StartsWith(woTrimmed, StringComparison.OrdinalIgnoreCase) ||
+                            woTrimmed.StartsWith(currentDayName, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                        return false;
+                    });
+
+                    var overtimeType = isWeekend ? "Weekend" : "Weekday";
+
+                    // For weekends: ALL hours worked are considered overtime
+                    // For weekdays: Only hours beyond shift duration are overtime
+                    TimeSpan overtime;
+                    if (isWeekend)
+                    {
+                        // Weekend: All worked hours are overtime
+                        overtime = workedDuration;
+                    }
+                    else
+                    {
+                        // Weekday: Only hours beyond shift duration
+                        if (workedDuration <= shiftDuration) continue;
+                        overtime = workedDuration - shiftDuration;
+                    }
 
                     var branchOTSetting = await _SD_NemoDbContext.BranchOvertimeSettings
                        .AsNoTracking()
                        .FirstOrDefaultAsync(b => b.CompanyBranchId == branchId);
 
                     // If branch rule exists and overtime < BranchOTHoursRule, skip this day
-                    var ruleMinutes = branchOTSetting.BranchOTHoursRule.GetValueOrDefault();
-                    var overtimeMinutes = overtime.TotalMinutes;
+                    // Note: For weekends, all hours worked are overtime, so we don't apply the minimum threshold
+                    if (!isWeekend && branchOTSetting != null && branchOTSetting.BranchOTHoursRule.HasValue)
+                    {
+                        var ruleMinutes = branchOTSetting.BranchOTHoursRule.GetValueOrDefault();
+                        var overtimeMinutes = overtime.TotalMinutes;
 
-                    if (branchOTSetting != null && overtimeMinutes < (double)ruleMinutes)
+                        if (overtimeMinutes < (double)ruleMinutes)
+                            continue;
+                    }
+
+                    // For weekends, ensure we have valid overtime (workedDuration > 0)
+                    if (isWeekend && overtime.TotalHours <= 0)
                         continue;
 
 
                     //if (branchOTSetting != null && overtime.TotalHours < (double)branchOTSetting.BranchOTHoursRule.GetValueOrDefault())
                     //    continue;
-                    var overtimeType = (group.Key.DayOfWeek == DayOfWeek.Saturday || group.Key.DayOfWeek == DayOfWeek.Sunday)
-                        ? "Weekend"
-                        : "Weekday";
 
                     dailyOtList.Add(new OvertimeDailyDetailModelDto
                     {
@@ -1217,7 +1260,7 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-       
+
 
         public List<BranchWeeklyoff> BranchWeeklyOfList()
         {
@@ -1244,7 +1287,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId)
         {
-            var shift = await _SD_NemoDbContext.BranchWeeklyoffs.FirstOrDefaultAsync(x => x.BranchWeeklyoffId== BranchWeeklyoffId);
+            var shift = await _SD_NemoDbContext.BranchWeeklyoffs.FirstOrDefaultAsync(x => x.BranchWeeklyoffId == BranchWeeklyoffId);
             var result = _SD_NemoDbContext.BranchWeeklyoffs.Remove(shift);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

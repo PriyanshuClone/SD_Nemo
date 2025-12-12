@@ -1015,17 +1015,11 @@ namespace SD.Nemo.DAL.Repositories
             if (policy == null)
                 throw new Exception("Attendance policy not configured!");
 
-            var fromDate = date.Date;
-            var toDate = fromDate.AddDays(1).AddSeconds(-1);
-
-            var startOfDay = new DateTimeOffset(fromDate).ToUnixTimeSeconds();
-            var endOfDay = new DateTimeOffset(toDate).ToUnixTimeSeconds();
-
-
             // ---------------- SHIFT EMPLOYEE MAPPING ----------------
             var shiftAllocations = await _context.ShiftAllocations
                 .Include(sa => sa.Shift)
                 .Include(sa => sa.EmployeeBasicDetail)
+                    .ThenInclude(e => e.Company)
                 .Where(sa => sa.ShiftID == shiftId && sa.EffectiveDate <= date)
                 .GroupBy(sa => sa.EmployeeId)
                 .Select(g => g.OrderByDescending(x => x.EffectiveDate).FirstOrDefault())
@@ -1036,55 +1030,6 @@ namespace SD.Nemo.DAL.Repositories
 
             var employeeIds = shiftAllocations.Select(sa => sa.EmployeeId.Value).ToList();
 
-
-            // ---------------- MOVEMENT FETCH ----------------
-            var movements = await
-                (from m in _context.EmployeeMovements
-                 join e in _context.EmployeeAttendanceSources
-                     on m.EmployeeAttendanceSouceId equals e.EmployeeAttendanceSouceId
-                 where employeeIds.Contains(e.EmployeeId)
-                       && m.MovementTimeUnix >= startOfDay
-                       && m.MovementTimeUnix <= endOfDay
-                 select new EmployeeMovement
-                 {
-                     MovementID = m.MovementID,
-                     MovementType = m.MovementType,
-                     MovementTimeUnix = m.MovementTimeUnix,
-                     EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
-                     EmployeeAttendanceSource = m.EmployeeAttendanceSource
-                 }).ToListAsync();
-
-
-            // ---------------- LEAVE FETCH ----------------
-            List<LeaveApply> leaves = new();
-            try
-            {
-                leaves = await _context.LeaveApplys
-                    .Include(l => l.LeaveTypeMaster)
-                    .Where(l => employeeIds.Contains(l.EmployeeId) &&
-                                l.RequestStatus == "Approved" &&
-                                l.Startdate.Date <= date.Date &&
-                                l.Enddate.Date >= date.Date)
-                    .ToListAsync();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Leave query failed: {ex.Message}");
-                leaves = new List<LeaveApply>();
-            }
-
-
-            // ---------------- HOLIDAY / WEEKLY OFF FETCH ----------------
-            var holidays = await _context.HolidayMasters
-                .Where(h => h.Date == startOfDay)
-                .ToListAsync();
-
-            var weeklyOffDays = await _context.ShiftWeeklyoffs
-                .Where(w => w.ShiftID == shiftId)
-                .Select(w => w.WeeklyOffDay)
-                .ToListAsync();
-
-
             // ---------------- PROCESS ATTENDANCE ----------------
             var results = new List<EmployeeAttendanceDailyDetail>();
 
@@ -1093,10 +1038,172 @@ namespace SD.Nemo.DAL.Repositories
                 var emp = allocation.EmployeeBasicDetail;
                 var shift = allocation.Shift;
 
-                var empMovements = movements
-                    .Where(m => m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId)
+                // Resolve timezone per employee/company with support for various formats
+                TimeZoneInfo ResolveTimeZone(string? tzId)
+                {
+                    if (string.IsNullOrWhiteSpace(tzId))
+                        return TimeZoneInfo.Utc;
+
+                    // Clean up the timezone string - remove extra descriptions
+                    var cleanTzId = tzId.Trim();
+                    
+                    // Handle formats like "IST (Indian Standard Time, UTC+5:30)"
+                    if (cleanTzId.Contains("("))
+                    {
+                        // Extract the part before the parenthesis
+                        var beforeParen = cleanTzId.Split('(')[0].Trim();
+                        if (!string.IsNullOrWhiteSpace(beforeParen))
+                            cleanTzId = beforeParen;
+                    }
+
+                    // Map common abbreviations and IANA IDs to Windows timezone IDs
+                    var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        { "IST", "India Standard Time" },
+                        { "Asia/Kolkata", "India Standard Time" },
+                        { "Asia/Calcutta", "India Standard Time" },
+                        { "Indian Standard Time", "India Standard Time" },
+                        { "India Standard Time", "India Standard Time" }
+                    };
+
+                    // Try to find a mapping
+                    if (map.TryGetValue(cleanTzId, out var mappedId))
+                        cleanTzId = mappedId;
+
+                    // Try Windows timezone ID first (works on Windows)
+                    try
+                    {
+                        return TimeZoneInfo.FindSystemTimeZoneById(cleanTzId);
+                    }
+                    catch (TimeZoneNotFoundException)
+                    {
+                        // If not found, try common alternatives
+                        if (cleanTzId.Contains("IST", StringComparison.OrdinalIgnoreCase) || 
+                            cleanTzId.Contains("India", StringComparison.OrdinalIgnoreCase))
+                        {
+                            try
+                            {
+                                return TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+                            }
+                            catch
+                            {
+                                // Fallback to UTC+5:30 offset if India Standard Time not found
+                                return TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromHours(5.5), "IST", "IST");
+                            }
+                        }
+                        
+                        return TimeZoneInfo.Utc;
+                    }
+                }
+
+                var companyTimeZone = ResolveTimeZone(emp.Company?.Timezone);
+
+                // Build day window in company local time
+                var localDayStart = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Unspecified);
+                var localDayEnd = localDayStart.AddDays(1).AddTicks(-1);
+
+                // Use local day for attendance date storage / matching
+                var attendanceDateLocal = localDayStart;
+
+                // Convert local time to UTC - TimeZoneInfo.ConvertTimeToUtc treats Unspecified as being in the source timezone
+                var startOfDayUtc = TimeZoneInfo.ConvertTimeToUtc(localDayStart, companyTimeZone);
+                var endOfDayUtc = TimeZoneInfo.ConvertTimeToUtc(localDayEnd, companyTimeZone);
+
+                var startOfDay = new DateTimeOffset(startOfDayUtc, TimeSpan.Zero).ToUnixTimeSeconds();
+                var endOfDay = new DateTimeOffset(endOfDayUtc, TimeSpan.Zero).ToUnixTimeSeconds();
+
+                // Movements for this employee in the computed window
+                // First, get all source IDs for this employee
+                var empSourceIds = await _context.EmployeeAttendanceSources
+                    .Where(s => s.EmployeeId == emp.EmployeeId)
+                    .Select(s => s.EmployeeAttendanceSouceId)
+                    .ToListAsync();
+
+                // Query 1: Movements with matching source IDs
+                var movementsBySource = await _context.EmployeeMovements
+                    .Where(m => empSourceIds.Contains(m.EmployeeAttendanceSouceId) &&
+                                m.MovementTimeUnix >= startOfDay &&
+                                m.MovementTimeUnix <= endOfDay)
+                    .Select(m => new EmployeeMovement
+                    {
+                        MovementID = m.MovementID,
+                        MovementType = m.MovementType,
+                        MovementTimeUnix = m.MovementTimeUnix,
+                        EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
+                        EmployeeAttendanceSource = m.EmployeeAttendanceSource
+                    })
+                    .ToListAsync();
+
+                // Query 2: Movements via join on EmployeeId (fallback)
+                var movementsByJoin = await (
+                    from m in _context.EmployeeMovements
+                    join s in _context.EmployeeAttendanceSources
+                        on m.EmployeeAttendanceSouceId equals s.EmployeeAttendanceSouceId
+                    where s.EmployeeId == emp.EmployeeId &&
+                          m.MovementTimeUnix >= startOfDay &&
+                          m.MovementTimeUnix <= endOfDay
+                    select new EmployeeMovement
+                    {
+                        MovementID = m.MovementID,
+                        MovementType = m.MovementType,
+                        MovementTimeUnix = m.MovementTimeUnix,
+                        EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
+                        EmployeeAttendanceSource = m.EmployeeAttendanceSource
+                    }).ToListAsync();
+
+                // Query 3: Movements via navigation property (final fallback)
+                var movementsByNav = await _context.EmployeeMovements
+                    .Where(m => m.EmployeeAttendanceSource != null &&
+                                m.EmployeeAttendanceSource.EmployeeId == emp.EmployeeId &&
+                                m.MovementTimeUnix >= startOfDay &&
+                                m.MovementTimeUnix <= endOfDay)
+                    .Select(m => new EmployeeMovement
+                    {
+                        MovementID = m.MovementID,
+                        MovementType = m.MovementType,
+                        MovementTimeUnix = m.MovementTimeUnix,
+                        EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
+                        EmployeeAttendanceSource = m.EmployeeAttendanceSource
+                    })
+                    .ToListAsync();
+
+                // Combine all results and remove duplicates
+                var empMovements = movementsBySource
+                    .Concat(movementsByJoin)
+                    .Concat(movementsByNav)
+                    .GroupBy(m => m.MovementID)
+                    .Select(g => g.First())
                     .ToList();
 
+                // Leaves for this employee on this date
+                List<LeaveApply> leaves = new();
+                try
+                {
+                    leaves = await _context.LeaveApplys
+                        .Include(l => l.LeaveTypeMaster)
+                        .Where(l => l.EmployeeId == emp.EmployeeId &&
+                                    l.RequestStatus == "Approved" &&
+                                    l.Startdate.Date <= date.Date &&
+                                    l.Enddate.Date >= date.Date)
+                        .ToListAsync();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Leave query failed: {ex.Message}");
+                    leaves = new List<LeaveApply>();
+                }
+
+                // Holiday / weekly off
+                var holidays = await _context.HolidayMasters
+                    .Where(h => h.Date == startOfDay)
+                    .ToListAsync();
+
+                var weeklyOffDays = await _context.ShiftWeeklyoffs
+                    .Where(w => w.ShiftID == shiftId)
+                    .Select(w => w.WeeklyOffDay)
+                    .ToListAsync();
+
+                // Find In and Out movements - ensure they're different
                 var firstIn = empMovements
                     .Where(m => m.MovementType.Equals("In", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(m => m.MovementTimeUnix)
@@ -1107,6 +1214,38 @@ namespace SD.Nemo.DAL.Repositories
                     .OrderByDescending(m => m.MovementTimeUnix)
                     .FirstOrDefault();
 
+                // Fallback: if no explicit In/Out, use earliest/latest but ensure they're different movements
+                if (firstIn == null && empMovements.Any())
+                {
+                    // Use earliest movement as In, but only if it's not already used as Out
+                    var earliest = empMovements.OrderBy(m => m.MovementTimeUnix).FirstOrDefault();
+                    if (earliest != null && (lastOut == null || earliest.MovementID != lastOut.MovementID))
+                    {
+                        firstIn = earliest;
+                    }
+                }
+
+                if (lastOut == null && empMovements.Any())
+                {
+                    // Get the latest movement that's different from firstIn
+                    var candidate = empMovements
+                        .Where(m => firstIn == null || m.MovementID != firstIn.MovementID)
+                        .OrderByDescending(m => m.MovementTimeUnix)
+                        .FirstOrDefault();
+                    
+                    // Only use it if it's different from firstIn and has a later timestamp
+                    if (candidate != null && (firstIn == null || candidate.MovementTimeUnix > firstIn.MovementTimeUnix))
+                    {
+                        lastOut = candidate;
+                    }
+                }
+
+                // CRITICAL: Never use the same movement for both In and Out
+                if (firstIn != null && lastOut != null && firstIn.MovementID == lastOut.MovementID)
+                {
+                    // If they're the same, only use it for InTime, clear OutTime
+                    lastOut = null;
+                }
 
                 long inUnix = firstIn?.MovementTimeUnix ?? 0;
                 long outUnix = lastOut?.MovementTimeUnix ?? 0;
@@ -1116,7 +1255,7 @@ namespace SD.Nemo.DAL.Repositories
                 var existingRecord = await _context.employeeAttendanceDailyDetails
                     .FirstOrDefaultAsync(a =>
                         a.EmployeeId == emp.EmployeeId &&
-                        a.AttendanceDate == date.Date &&
+                        a.AttendanceDate == attendanceDateLocal &&
                         a.ShiftID == shiftId);
 
                 var record = existingRecord ?? new EmployeeAttendanceDailyDetail
@@ -1124,7 +1263,7 @@ namespace SD.Nemo.DAL.Repositories
                     EmployeeAttendanceDailyDetailId = Guid.NewGuid(),
                     EmployeeId = emp.EmployeeId,
                     ShiftID = shift.ShiftID,
-                    AttendanceDate = date.Date
+                    AttendanceDate = attendanceDateLocal
                 };
 
 
@@ -1150,53 +1289,76 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
 
-                DateTime? inTime = inUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime : null;
-                DateTime? outTime = outUnix > 0 ? DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime : null;
+                // Convert Unix timestamps to local time in company timezone
+                DateTime? inTimeLocal = null;
+                DateTime? outTimeLocal = null;
+                
+                if (inUnix > 0)
+                {
+                    var inTimeUtc = DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime;
+                    inTimeLocal = TimeZoneInfo.ConvertTimeFromUtc(inTimeUtc, companyTimeZone);
+                }
+                
+                if (outUnix > 0)
+                {
+                    var outTimeUtc = DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime;
+                    outTimeLocal = TimeZoneInfo.ConvertTimeFromUtc(outTimeUtc, companyTimeZone);
+                }
 
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
 
-                if (leave != null)
+                if (inTimeLocal.HasValue && outTimeLocal.HasValue)
                 {
-                    record.DayStatus = "Leave";
+                    // Calculate total hours in local time
+                    var totalDuration = (outTimeLocal.Value - inTimeLocal.Value).TotalHours;
+                    record.TotalHours = (decimal)totalDuration;
                 }
-                else if (empMovements.Any())
-                {
-                    record.DayStatus = "Present";
-
-                    if (inTime.HasValue)
+                if (record.DayType == "Weekday") {
+                    if (leave != null)
                     {
-                        var shiftStart = date.Date + shift.StartTime;
-
-                        record.LateIn =
-                            inTime.Value > shiftStart.Add(shift.StartTimeGracePeriod) ? 1 : 0;
-
-                        if (record.LateIn == 1 && policy.LateInToHalfDay > 0)
-                            record.HalfDays = 1;
+                        record.DayStatus = "Leave";
                     }
-
-                    if (outTime.HasValue)
+                    else if (empMovements.Any())
                     {
-                        var shiftEnd = date.Date + shift.EndTime;
+                        record.DayStatus = "Present";
 
-                        record.EarlyOut =
-                            outTime.Value < shiftEnd.Subtract(shift.EndTimeGracePeriod) ? 1 : 0;
+                        if (inTimeLocal.HasValue)
+                        {
+                            // Shift start time in company local timezone for the attendance date
+                            var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
+
+                            record.LateIn =
+                                inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod) ? 1 : 0;
+
+                            if (record.LateIn == 1 && policy.LateInToHalfDay > 0)
+                                record.HalfDays = 1;
+                        }
+
+                        if (outTimeLocal.HasValue)
+                        {
+                            // Shift end time in company local timezone for the attendance date
+                            var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
+
+                            record.EarlyOut =
+                                outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod) ? 1 : 0;
+                        }
+
+                        if (inTimeLocal.HasValue && outTimeLocal.HasValue)
+                        {
+                            // Calculate total hours in local time
+                            var totalDuration = (outTimeLocal.Value - inTimeLocal.Value).TotalHours;
+                            record.TotalHours = (decimal)totalDuration;
+
+                            if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
+                                record.HalfDays = 1;
+                        }
                     }
-
-                    if (inTime.HasValue && outTime.HasValue)
+                    else
                     {
-                        var totalDuration = (outTime.Value - inTime.Value).TotalHours;
-                        record.TotalHours = (decimal)totalDuration;
-
-                        if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
-                            record.HalfDays = 1;
+                        record.DayStatus = "Uninformed Leave";
+                        record.TotalHours = 0;
                     }
                 }
-                else
-                {
-                    record.DayStatus = "Uninformed Leave";
-                    record.TotalHours = 0;
-                }
-
 
                 // ---------------- SAVE ----------------
                 if (existingRecord == null)
@@ -2576,7 +2738,7 @@ namespace SD.Nemo.DAL.Repositories
             double halfDayCount = 0;
             int LateIn = 0;
             int EarlyOut = 0;
-            // Initialize total half days
+            // Initialize total half days (excluding those already counted from LateIn/EarlyOut)
             double totalHalfDays = 0;
 
             foreach (var day in dailyAttendanceList)
@@ -2597,8 +2759,17 @@ namespace SD.Nemo.DAL.Repositories
                     EarlyOut -= policy.EarlyOutToHalfDay;
                 }
 
-                // Accumulate half days for the current day
-                totalHalfDays += day.HalfDays;
+                // Accumulate half days for the current day, but exclude those already counted from LateIn/EarlyOut
+                // When LateIn=1, the daily record sets HalfDays=1 (line 1174), which would cause double counting
+                // Similarly for EarlyOut. We only count half days that are NOT from late in or early out.
+                // Note: HalfDays can also be set from insufficient hours (line 1191), which should be counted.
+                bool isHalfDayFromLateIn = day.LateIn == 1 && policy.LateInToHalfDay > 0;
+                bool isHalfDayFromEarlyOut = day.EarlyOut == 1 && policy.EarlyOutToHalfDay > 0;
+                
+                if (!isHalfDayFromLateIn && !isHalfDayFromEarlyOut)
+                {
+                    totalHalfDays += day.HalfDays;
+                }
             }
 
             // Convert total half days into full absence equivalents based on policy
