@@ -587,6 +587,42 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task<List<EmployeeAttendanceDailyDetailResponseDto>> EvaluateAttendanceWithLocalTime(Guid shiftId, DateTime date)
+        {
+            var data = await _attendence.EvaluateAttendance(shiftId, date);
+            
+            var result = new List<EmployeeAttendanceDailyDetailResponseDto>();
+            
+            foreach (var record in data)
+            {
+                // Get company timezone from employee
+                var employee = record.EmployeeBasicDetails;
+                var companyTimezone = employee?.Company?.Timezone;
+                
+                // Convert epoch to local timezone
+                var inTimeLocal = Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone);
+                var outTimeLocal = Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone);
+                
+                result.Add(new EmployeeAttendanceDailyDetailResponseDto
+                {
+                    EmployeeAttendanceDailyDetailId = record.EmployeeAttendanceDailyDetailId,
+                    EmployeeId = record.EmployeeId,
+                    ShiftID = record.ShiftID,
+                    LateIn = record.LateIn,
+                    EarlyOut = record.EarlyOut,
+                    HalfDays = record.HalfDays,
+                    InTime = inTimeLocal,
+                    OutTime = outTimeLocal,
+                    TotalHours = record.TotalHours,
+                    DayType = record.DayType,
+                    DayStatus = record.DayStatus,
+                    AttendanceDate = record.AttendanceDate
+                });
+            }
+            
+            return result;
+        }
+
         //public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date)
         //{
         //    return await _attendence.EvaluateAttendance(shiftIds, date);

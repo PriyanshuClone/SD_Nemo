@@ -1038,65 +1038,8 @@ namespace SD.Nemo.DAL.Repositories
                 var emp = allocation.EmployeeBasicDetail;
                 var shift = allocation.Shift;
 
-                // Resolve timezone per employee/company with support for various formats
-                TimeZoneInfo ResolveTimeZone(string? tzId)
-                {
-                    if (string.IsNullOrWhiteSpace(tzId))
-                        return TimeZoneInfo.Utc;
-
-                    // Clean up the timezone string - remove extra descriptions
-                    var cleanTzId = tzId.Trim();
-                    
-                    // Handle formats like "IST (Indian Standard Time, UTC+5:30)"
-                    if (cleanTzId.Contains("("))
-                    {
-                        // Extract the part before the parenthesis
-                        var beforeParen = cleanTzId.Split('(')[0].Trim();
-                        if (!string.IsNullOrWhiteSpace(beforeParen))
-                            cleanTzId = beforeParen;
-                    }
-
-                    // Map common abbreviations and IANA IDs to Windows timezone IDs
-                    var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                    {
-                        { "IST", "India Standard Time" },
-                        { "Asia/Kolkata", "India Standard Time" },
-                        { "Asia/Calcutta", "India Standard Time" },
-                        { "Indian Standard Time", "India Standard Time" },
-                        { "India Standard Time", "India Standard Time" }
-                    };
-
-                    // Try to find a mapping
-                    if (map.TryGetValue(cleanTzId, out var mappedId))
-                        cleanTzId = mappedId;
-
-                    // Try Windows timezone ID first (works on Windows)
-                    try
-                    {
-                        return TimeZoneInfo.FindSystemTimeZoneById(cleanTzId);
-                    }
-                    catch (TimeZoneNotFoundException)
-                    {
-                        // If not found, try common alternatives
-                        if (cleanTzId.Contains("IST", StringComparison.OrdinalIgnoreCase) || 
-                            cleanTzId.Contains("India", StringComparison.OrdinalIgnoreCase))
-                        {
-                            try
-                            {
-                                return TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
-                            }
-                            catch
-                            {
-                                // Fallback to UTC+5:30 offset if India Standard Time not found
-                                return TimeZoneInfo.CreateCustomTimeZone("IST", TimeSpan.FromHours(5.5), "IST", "IST");
-                            }
-                        }
-                        
-                        return TimeZoneInfo.Utc;
-                    }
-                }
-
-                var companyTimeZone = ResolveTimeZone(emp.Company?.Timezone);
+                // Resolve timezone per employee/company using common utility
+                var companyTimeZone = SD.Nemo.BAL.Utilities.TimezoneHelper.ResolveTimeZone(emp.Company?.Timezone);
 
                 // Build day window in company local time
                 var localDayStart = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Unspecified);
@@ -1289,21 +1232,9 @@ namespace SD.Nemo.DAL.Repositories
                 }
 
 
-                // Convert Unix timestamps to local time in company timezone
-                DateTime? inTimeLocal = null;
-                DateTime? outTimeLocal = null;
-                
-                if (inUnix > 0)
-                {
-                    var inTimeUtc = DateTimeOffset.FromUnixTimeSeconds(inUnix).UtcDateTime;
-                    inTimeLocal = TimeZoneInfo.ConvertTimeFromUtc(inTimeUtc, companyTimeZone);
-                }
-                
-                if (outUnix > 0)
-                {
-                    var outTimeUtc = DateTimeOffset.FromUnixTimeSeconds(outUnix).UtcDateTime;
-                    outTimeLocal = TimeZoneInfo.ConvertTimeFromUtc(outTimeUtc, companyTimeZone);
-                }
+                // Convert Unix timestamps to local time in company timezone using common utility
+                var inTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(inUnix, companyTimeZone);
+                var outTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(outUnix, companyTimeZone);
 
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
 
@@ -1392,6 +1323,7 @@ namespace SD.Nemo.DAL.Repositories
             // ---------------- RETURN STRUCTURED WITH NAVIGATION ----------------
             return await _context.employeeAttendanceDailyDetails
                 .Include(e => e.EmployeeBasicDetails)
+                    .ThenInclude(emp => emp.Company)
                 .Include(e => e.Shift)
                 .Where(e => employeeIds.Contains(e.EmployeeId) &&
                             e.AttendanceDate == date.Date &&
@@ -2597,12 +2529,14 @@ namespace SD.Nemo.DAL.Repositories
 
 
             var employeeDetails = await _context.EmployeeBasicDetails
+                .Include(e => e.Company)
                 .Where(e => e.EmployeeId == employeeId)
                 .Select(e => new
                 {
                     e.EmployeeFirstName,
                     e.EmployeeLastName,
-                    e.EmployeeCode
+                    e.EmployeeCode,
+                    e.Company.Timezone
                 })
                 .FirstOrDefaultAsync();
 
@@ -2704,11 +2638,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-                string firstIn = rec?.InTime > 0
-                    ? DateTimeOffset.FromUnixTimeSeconds(rec.InTime).UtcDateTime.ToString("hh:mm tt")
+                // Convert epoch to local timezone using common utility
+                var companyTimezone = employeeDetails?.Timezone;
+                var inTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(rec?.InTime ?? 0, companyTimezone);
+                var outTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(rec?.OutTime ?? 0, companyTimezone);
+                
+                string firstIn = inTimeLocal.HasValue
+                    ? inTimeLocal.Value.ToString("hh:mm tt")
                     : "Not Available";
-                string lastOut = rec?.OutTime > 0
-                    ? DateTimeOffset.FromUnixTimeSeconds(rec.OutTime).UtcDateTime.ToString("hh:mm tt")
+                string lastOut = outTimeLocal.HasValue
+                    ? outTimeLocal.Value.ToString("hh:mm tt")
                     : "Not Available";
                 string totalHours = rec != null && rec.TotalHours > 0
                     ? TimeSpan.FromHours((double)rec.TotalHours).ToString(@"hh\:mm")

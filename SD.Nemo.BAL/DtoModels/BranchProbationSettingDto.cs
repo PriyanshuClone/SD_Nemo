@@ -14,7 +14,9 @@ namespace SD.Nemo.BAL.DtoModels
         public bool IsProbationMandatory { get; set; }
         public int Status { get; set; }
         public Guid? DepartmentId { get; set; }
+        public string? DepartmentName { get; set; }
         public Guid? DesignationId { get; set; }
+        public string? DesignationName { get; set; }
     }
 
 }

@@ -323,7 +323,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 if (shiftIds == null)
                     return BadRequest("ShiftId is required");
 
-                var data = await _attendenceSource_BL.EvaluateAttendance(shiftIds, date);
+                var data = await _attendenceSource_BL.EvaluateAttendanceWithLocalTime(shiftIds, date);
 
                 if (data == null || !data.Any())
                     return NotFound("No attendance records found for this date.");
