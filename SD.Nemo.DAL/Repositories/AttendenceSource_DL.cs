@@ -1039,7 +1039,7 @@ namespace SD.Nemo.DAL.Repositories
                 var shift = allocation.Shift;
 
                 // Resolve timezone per employee/company using common utility
-                var companyTimeZone = SD.Nemo.BAL.Utilities.TimezoneHelper.ResolveTimeZone(emp.Company?.Timezone);
+                var companyTimeZone = SD.Nemo.DAL.Utilities.TimezoneHelper.ResolveTimeZone(emp.Company?.Timezone);
 
                 // Build day window in company local time
                 var localDayStart = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Unspecified);
@@ -1233,8 +1233,8 @@ namespace SD.Nemo.DAL.Repositories
 
 
                 // Convert Unix timestamps to local time in company timezone using common utility
-                var inTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(inUnix, companyTimeZone);
-                var outTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(outUnix, companyTimeZone);
+                var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(inUnix, companyTimeZone);
+                var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(outUnix, companyTimeZone);
 
                 var leave = leaves.FirstOrDefault(l => l.EmployeeId == emp.EmployeeId);
 
@@ -2640,8 +2640,8 @@ namespace SD.Nemo.DAL.Repositories
 
                 // Convert epoch to local timezone using common utility
                 var companyTimezone = employeeDetails?.Timezone;
-                var inTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(rec?.InTime ?? 0, companyTimezone);
-                var outTimeLocal = SD.Nemo.BAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(rec?.OutTime ?? 0, companyTimezone);
+                var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(rec?.InTime ?? 0, companyTimezone);
+                var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(rec?.OutTime ?? 0, companyTimezone);
                 
                 string firstIn = inTimeLocal.HasValue
                     ? inTimeLocal.Value.ToString("hh:mm tt")

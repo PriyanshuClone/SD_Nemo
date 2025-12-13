@@ -600,8 +600,8 @@ namespace SD.Nemo.BAL.Service
                 var companyTimezone = employee?.Company?.Timezone;
                 
                 // Convert epoch to local timezone
-                var inTimeLocal = Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone);
-                var outTimeLocal = Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone);
+                var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone);
+                var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone);
                 
                 result.Add(new EmployeeAttendanceDailyDetailResponseDto
                 {

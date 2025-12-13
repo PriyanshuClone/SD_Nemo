@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SD.Nemo.BAL.Utilities
+namespace SD.Nemo.DAL.Utilities
 {
     /// <summary>
     /// Utility class for timezone-related operations
