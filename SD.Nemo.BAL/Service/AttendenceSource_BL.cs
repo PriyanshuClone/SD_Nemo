@@ -593,6 +593,27 @@ namespace SD.Nemo.BAL.Service
             
             var result = new List<EmployeeAttendanceDailyDetailResponseDto>();
             
+            // Get shift information for aggregations
+            string shiftName = null;
+            if (data.Any() && data.First().Shift != null)
+            {
+                shiftName = data.First().Shift.ShiftName;
+            }
+            
+            // Get actual count of employees allocated to the shift for this date
+            int noOfEmployeesInShift = await _attendence.GetEmployeesCountInShiftAsync(shiftId, date);
+            
+            // Calculate total employees in shift (use actual count from shift allocations)
+            int totalEmployeesInShift = noOfEmployeesInShift > 0 ? noOfEmployeesInShift : data.Count;
+            
+            // Calculate present employees (Present, Late In, Early Out, Half Day)
+            var presentStatuses = new[] { "Present", "Late In", "Early Out", "Half Day" };
+            int totalEmployeesPresentInShift = data.Count(r => 
+                r.DayStatus != null && presentStatuses.Contains(r.DayStatus));
+            
+            // Calculate absent employees (total in shift minus present)
+            int absentInShift = totalEmployeesInShift - totalEmployeesPresentInShift;
+            
             foreach (var record in data)
             {
                 // Get company timezone from employee
@@ -602,6 +623,20 @@ namespace SD.Nemo.BAL.Service
                 // Convert epoch to local timezone
                 var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone);
                 var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone);
+                
+                // Build employee name
+                var employeeName = string.Empty;
+                if (employee != null)
+                {
+                    var nameParts = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(employee.EmployeeFirstName))
+                        nameParts.Add(employee.EmployeeFirstName);
+                    if (!string.IsNullOrWhiteSpace(employee.EmployeeMiddleName))
+                        nameParts.Add(employee.EmployeeMiddleName);
+                    if (!string.IsNullOrWhiteSpace(employee.EmployeeLastName))
+                        nameParts.Add(employee.EmployeeLastName);
+                    employeeName = string.Join(" ", nameParts).Trim();
+                }
                 
                 result.Add(new EmployeeAttendanceDailyDetailResponseDto
                 {
@@ -616,7 +651,13 @@ namespace SD.Nemo.BAL.Service
                     TotalHours = record.TotalHours,
                     DayType = record.DayType,
                     DayStatus = record.DayStatus,
-                    AttendanceDate = record.AttendanceDate
+                    AttendanceDate = record.AttendanceDate,
+                    EmployeeName = employeeName,
+                    EmployeeCode = employee?.EmployeeCode ?? string.Empty,
+                    ShiftName = shiftName ?? string.Empty,
+                    NoOfEmployeesInShift = totalEmployeesInShift,
+                    TotalEmployeesPresentInShift = totalEmployeesPresentInShift,
+                    AbsentInShift = absentInShift
                 });
             }
             

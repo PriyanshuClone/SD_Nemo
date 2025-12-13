@@ -7338,13 +7338,24 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuID = new Guid("8b35e358-cc2d-438a-b2e6-eeb45f243c76"),
+                            MenuDisplayName = "Regularization Type",
+                            MenuName = "RegularizationType",
+                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
+                            MenuPath = "/attendance/regularization-list",
+                            Remarks = "Testing",
+                            SrNo = 33,
+                            Status = 1
+                        },
+                        new
+                        {
                             MenuID = new Guid("7c410b14-e4ce-4807-94e5-f061240b0f7c"),
                             MenuDisplayName = "Leave Master Setting",
                             MenuName = "LeaveMasterSetting",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/leavemaster-list",
                             Remarks = "Testing",
-                            SrNo = 33,
+                            SrNo = 34,
                             Status = 1
                         },
                         new
@@ -7355,7 +7366,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/attendance/employee-leave-details",
                             Remarks = "Testing",
-                            SrNo = 34,
+                            SrNo = 35,
                             Status = 1
                         },
                         new
@@ -7366,7 +7377,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employeeSelfService/shift-wise-attendance",
                             Remarks = "Testing",
-                            SrNo = 35,
+                            SrNo = 103,
                             Status = 1
                         },
                         new
@@ -7377,7 +7388,7 @@ namespace SD.Nemo.DAL.Migrations
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employee/employeeAttendance",
                             Remarks = "Testing",
-                            SrNo = 103,
+                            SrNo = 104,
                             Status = 1
                         },
                         new
@@ -7387,17 +7398,6 @@ namespace SD.Nemo.DAL.Migrations
                             MenuName = "Upload Attendance By Sheet",
                             MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/employee/addEmployeeAttendanceBysheet",
-                            Remarks = "Testing",
-                            SrNo = 104,
-                            Status = 1
-                        },
-                        new
-                        {
-                            MenuID = new Guid("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),
-                            MenuDisplayName = "View Attendance By Sheet",
-                            MenuName = "View Attendance By Sheet",
-                            MenuParentId = new Guid("c88b9bd6-14a4-4e72-9781-a465aabb3576"),
-                            MenuPath = "/employee/employeeAttendanceBysheet",
                             Remarks = "Testing",
                             SrNo = 105,
                             Status = 1
@@ -8240,6 +8240,12 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("20488b66-6c5b-46fe-f2d3-08dd49ca0c78"),
+                            MenuID = new Guid("df66588c-8e38-5124-ba99-16d7ca9ee196"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("81488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
@@ -8378,12 +8384,6 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("80488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),
-                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
-                        },
-                        new
-                        {
                             MenuRoleMappingId = new Guid("74488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
@@ -8404,6 +8404,12 @@ namespace SD.Nemo.DAL.Migrations
                         {
                             MenuRoleMappingId = new Guid("74788b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("8b35e363-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("74888b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e358-cc2d-438a-b2e6-eeb45f243c76"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
@@ -8852,6 +8858,12 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("20488b66-6c5b-46fe-f2d3-08dd49ca0c38"),
+                            MenuID = new Guid("df66588c-8e38-5124-ba99-16d7ca9ee196"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("81488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("fc8fbf4e-c455-4c9d-a8bd-1707eb247042"),
                             RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
@@ -8978,15 +8990,15 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("80488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("8b35e287-cc2d-438a-b2e6-eeb45f233c70"),
+                            MenuRoleMappingId = new Guid("74488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),
                             RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
                         },
                         new
                         {
-                            MenuRoleMappingId = new Guid("74488b66-7c5b-46fe-f2d3-08dd49ca0c67"),
-                            MenuID = new Guid("8b35e347-cc2d-438a-b2e6-eeb45f243c70"),
-                            RoleID = new Guid("12488b66-6c5b-46fe-f2d3-08dd49ca0c67")
+                            MenuRoleMappingId = new Guid("74898b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e358-cc2d-438a-b2e6-eeb45f243c76"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
                         },
                         new
                         {

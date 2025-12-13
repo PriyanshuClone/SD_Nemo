@@ -19,6 +19,14 @@ namespace SD.Nemo.BAL.DtoModels
         public string DayType { get; set; }
         public string DayStatus { get; set; }
         public DateTime AttendanceDate { get; set; }
+        
+        // Additional fields for API response
+        public string EmployeeName { get; set; }
+        public string EmployeeCode { get; set; }
+        public string ShiftName { get; set; }
+        public int NoOfEmployeesInShift { get; set; }
+        public int TotalEmployeesPresentInShift { get; set; }
+        public int AbsentInShift { get; set; }
     }
 }
 

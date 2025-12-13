@@ -1332,6 +1332,18 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<int> GetEmployeesCountInShiftAsync(Guid shiftId, DateTime date)
+        {
+            // Get employees allocated to the shift for the specific date
+            var shiftAllocations = await _context.ShiftAllocations
+                .Where(sa => sa.ShiftID == shiftId && sa.EffectiveDate <= date)
+                .GroupBy(sa => sa.EmployeeId)
+                .Select(g => g.OrderByDescending(x => x.EffectiveDate).FirstOrDefault())
+                .CountAsync();
+
+            return shiftAllocations;
+        }
+
 
 
 
