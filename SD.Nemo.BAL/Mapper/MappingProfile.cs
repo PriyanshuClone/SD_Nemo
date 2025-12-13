@@ -946,7 +946,11 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<TDSStandardDeduction, TDSStandardDeductionDto>().ReverseMap();
 
 
-            CreateMap<BranchProbationSetting, BranchProbationSettingDto>().ReverseMap();
+            CreateMap<BranchProbationSetting, BranchProbationSettingDto>();
+            CreateMap<BranchProbationSettingDto, BranchProbationSetting>()
+                .ForMember(dest => dest.CompanyBranch, opt => opt.Ignore())
+                .ForMember(dest => dest.Department, opt => opt.Ignore())
+                .ForMember(dest => dest.Designation, opt => opt.Ignore());
             CreateMap<TDSSlabsSettingDto, TDSSlabsSetting>().ReverseMap();
 
             CreateMap<ESICalculationMonthLimit, ESICalculationMonthLimitDto>().ReverseMap();

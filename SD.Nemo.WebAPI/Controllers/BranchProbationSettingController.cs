@@ -5,6 +5,8 @@ using SD.Nemo.DAL.Models;
 
 namespace SD.Nemo.WebAPI.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
     public class BranchProbationSettingController : ControllerBase
     {
         private readonly IBranchProbationSetting_BL _service;

@@ -79,7 +79,47 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<BranchProbationSetting> AddBranchProbationSettingAsync(BranchProbationSetting entity)
         {
-            _SD_NemoDbContext.BranchProbationSettings.Add(entity);
+            if (_SD_NemoDbContext == null)
+                throw new InvalidOperationException("DbContext is null. Ensure BranchProbationSetting_DL is properly registered in dependency injection.");
+
+            if (entity == null)
+                throw new ArgumentNullException(nameof(entity));
+
+            // Ensure DepartmentId and DesignationId are null if they are Guid.Empty
+            if (entity.DepartmentId == Guid.Empty)
+                entity.DepartmentId = null;
+
+            if (entity.DesignationId == Guid.Empty)
+                entity.DesignationId = null;
+
+            // Validate that CompanyBranch exists
+            var companyBranchExists = await _SD_NemoDbContext.CompanyBranches
+                .AnyAsync(cb => cb.Id == entity.CompanyBranchId);
+            
+            if (!companyBranchExists)
+                throw new InvalidOperationException($"CompanyBranch with ID {entity.CompanyBranchId} does not exist.");
+
+            // Validate DepartmentId if provided
+            if (entity.DepartmentId.HasValue)
+            {
+                var departmentExists = await _SD_NemoDbContext.Departments
+                    .AnyAsync(d => d.DepartmentId == entity.DepartmentId.Value);
+                
+                if (!departmentExists)
+                    throw new InvalidOperationException($"Department with ID {entity.DepartmentId.Value} does not exist.");
+            }
+
+            // Validate DesignationId if provided
+            if (entity.DesignationId.HasValue)
+            {
+                var designationExists = await _SD_NemoDbContext.Designations
+                    .AnyAsync(d => d.Id == entity.DesignationId.Value);
+                
+                if (!designationExists)
+                    throw new InvalidOperationException($"Designation with ID {entity.DesignationId.Value} does not exist.");
+            }
+
+            await _SD_NemoDbContext.BranchProbationSettings.AddAsync(entity);
             await _SD_NemoDbContext.SaveChangesAsync();
             return entity;
         }

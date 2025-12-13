@@ -37,6 +37,17 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<BranchProbationSettingDto> AddBranchProbationSettingAsync(BranchProbationSettingDto dto)
         {
+            // Handle empty strings for optional Guid fields - convert to null
+            if (dto.DepartmentId == Guid.Empty)
+                dto.DepartmentId = null;
+            
+            if (dto.DesignationId == Guid.Empty)
+                dto.DesignationId = null;
+
+            // Generate new ID if not provided
+            if (dto.BranchProbationSettingId == Guid.Empty)
+                dto.BranchProbationSettingId = Guid.NewGuid();
+
             var entity = _mapper.Map<BranchProbationSetting>(dto);
             var createdEntity = await _repository.AddBranchProbationSettingAsync(entity);
             return _mapper.Map<BranchProbationSettingDto>(createdEntity);

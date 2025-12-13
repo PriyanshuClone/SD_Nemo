@@ -1151,7 +1151,12 @@ namespace SD.Nemo.BAL.Service
                 if (contactsToInsert.Any())
                     await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
 
-                // -------------------- Step 7: IDENTITY CREATION AND ROLE ASSIGNMENT --------------------
+                // -------------------- Step 7: COMMIT TRANSACTION FIRST --------------------
+                // Commit the bulk insert transaction before identity registration
+                // This avoids transaction conflicts with EmployeeRegisterWithContactID
+                await transaction.CommitAsync();
+
+                // -------------------- Step 8: IDENTITY CREATION AND ROLE ASSIGNMENT (AFTER TRANSACTION) --------------------
                 foreach (var empDto in employeeList)
                 {
                     // Validate that Employees collection exists and has work email (frontend always sends this)
@@ -1186,33 +1191,45 @@ namespace SD.Nemo.BAL.Service
 
                     if (existing == null)
                     {
-                        // Create identity user directly within the existing transaction
-                        // (Contact is already inserted, so we don't need to create it again)
-                        var identityEmployee = new Employee
+                        // Prepare registration request
+                        var registrationRequest = new EmployeeRegistrationWithContactRequestDto
                         {
-                            UserName = workEmail,
-                            Email = workEmail,
-                            NormalizedEmail = workEmail.ToUpper(),
-                            NormalizedUserName = workEmail.ToUpper(),
-                            EmailConfirmed = true,
                             FirstName = empDto.EmployeeFirstName,
                             LastName = empDto.EmployeeLastName,
                             TenantSchema = tenantSchema,
-                            SecurityStamp = Guid.NewGuid().ToString()
+                            Email = workEmail,
+                            Password = "Nemo@123", // Default password
+                            ConfirmPassword = "Nemo@123",
+                            EmployeeContactDetailsId = insertedContact?.EmployeeContactDetailsId ?? Guid.Empty,
+                            EmployeeId = basic.EmployeeId,
+                            PersonalEmailId = workContact.PersonalEmailId,
+                            PrimaryMobileNo = workContact.PrimaryMobileNo,
+                            SecondaryMobileNo = workContact.SecondaryMobileNo ?? string.Empty,
+                            WorkPhoneNo = workContact.WorkPhoneNo,
+                            FloorNumber = workContact.FloorNumber,
+                            SeatingType = workContact.SeatingType,
+                            ExtensionNo = workContact.ExtensionNo ?? string.Empty,
+                            Remark = workContact.Remark,
+                            Status = workContact.Status
                         };
 
-                        // Create employee identity within the existing transaction
-                        var result = await _accountService_DL.CreateEmployeeAsync(identityEmployee, "Nemo@123");
-                        if (!result.Succeeded)
+                        // Call EmployeeRegisterWithContactID - this creates its own transaction
+                        var registrationResult = await _accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
+                        if (!registrationResult.IsSuccessfulRegistration)
                         {
                             throw new Exception($"Employee Registration Failed for {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}: " +
-                                string.Join(", ", result.Errors.Select(e => e.Description)));
+                                string.Join(", ", registrationResult.Errors ?? new List<string>()));
                         }
 
-                        // Assign role if provided
+                        // Assign role AFTER registration completes
                         if (!string.IsNullOrWhiteSpace(empDto.Role))
                         {
-                            var roleAssigned = await _accountService_DL.AssignEmployeeRole(workEmail, empDto.Role);
+                            var roleRequest = new RoleRequestDto
+                            {
+                                Email = workEmail,
+                                Role = empDto.Role
+                            };
+                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
                             if (!roleAssigned)
                             {
                                 throw new Exception($"Failed to assign role '{empDto.Role}' to employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
@@ -1224,7 +1241,12 @@ namespace SD.Nemo.BAL.Service
                         // User already exists, just assign role if provided
                         if (!string.IsNullOrWhiteSpace(empDto.Role))
                         {
-                            var roleAssigned = await _accountService_DL.AssignEmployeeRole(workEmail, empDto.Role);
+                            var roleRequest = new RoleRequestDto
+                            {
+                                Email = workEmail,
+                                Role = empDto.Role
+                            };
+                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
                             if (!roleAssigned)
                             {
                                 throw new Exception($"Failed to assign role '{empDto.Role}' to existing employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
@@ -1233,7 +1255,7 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
-                // -------------------- Step 8: RETURN IDs BACK TO DTO --------------------
+                // -------------------- Step 9: RETURN IDs BACK TO DTO --------------------
                 foreach (var emp in employeeList)
                 {
                     var basic = insertedBasicDetails.FirstOrDefault(b =>
@@ -1249,7 +1271,6 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
-                await transaction.CommitAsync();
                 return employeeList;
             }
             catch (DbUpdateException dbEx)
