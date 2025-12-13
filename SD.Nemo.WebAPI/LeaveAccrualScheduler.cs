@@ -7,6 +7,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -91,7 +92,7 @@ namespace SD.Nemo.WebAPI
                 }
 
                 // Get all active employees
-                var employees = await dbContext.EmployeeBasicDetailes
+                var employees = await dbContext.EmployeeBasicDetails
                     .Where(e => e.Status == 1 && e.DateOfJoining.HasValue && e.DateOfExit == null)
                     .Include(e => e.CompanyBranch)
                     .ToListAsync();
@@ -104,6 +105,10 @@ namespace SD.Nemo.WebAPI
 
                 int processedCount = 0;
                 int accrualCount = 0;
+
+                // Group employees by company for efficient leave year and carryforward processing
+                var employeesByCompany = employees.GroupBy(e => e.CompanyId).ToList();
+                var processedCarryForwardCompanies = new HashSet<Guid>();
 
                 foreach (var employee in employees)
                 {
@@ -126,12 +131,12 @@ namespace SD.Nemo.WebAPI
                             if (isOnProbation && employee.IsOnProbation == 0)
                             {
                                 employee.IsOnProbation = 1;
-                                dbContext.EmployeeBasicDetailes.Update(employee);
+                                dbContext.EmployeeBasicDetails.Update(employee);
                             }
                             else if (!isOnProbation && employee.IsOnProbation == 1)
                             {
                                 employee.IsOnProbation = 0;
-                                dbContext.EmployeeBasicDetailes.Update(employee);
+                                dbContext.EmployeeBasicDetails.Update(employee);
                             }
                         }
 
@@ -145,6 +150,14 @@ namespace SD.Nemo.WebAPI
                         {
                             _logger.LogWarning($"⚠️ No active leave year found for employee {employee.EmployeeCode} (Company: {employee.CompanyId})");
                             continue;
+                        }
+
+                        // Check if it's the start of a new leave year and handle carryforward (once per company)
+                        if (!processedCarryForwardCompanies.Contains(employee.CompanyId) && IsNewLeaveYearStart(leaveYear, today))
+                        {
+                            var companyEmployees = employees.Where(e => e.CompanyId == employee.CompanyId).ToList();
+                            await ProcessCarryForwardForCompanyAsync(dbContext, companyEmployees, leaveYear, leaveTypes);
+                            processedCarryForwardCompanies.Add(employee.CompanyId);
                         }
 
                         // Process each leave type
@@ -269,6 +282,161 @@ namespace SD.Nemo.WebAPI
                     if (today.Day == accrualDay)
                         return accrualRate;
                     return 0;
+            }
+        }
+
+        /// <summary>
+        /// Checks if today is the start date of a new leave year
+        /// </summary>
+        private bool IsNewLeaveYearStart(LeaveYear leaveYear, DateTime today)
+        {
+            if (string.IsNullOrWhiteSpace(leaveYear.LeaveyearStartDate))
+                return false;
+
+            // Try to parse the start date
+            if (DateTime.TryParse(leaveYear.LeaveyearStartDate, out DateTime startDate))
+            {
+                // Check if today matches the start date (same month and day)
+                return today.Month == startDate.Month && today.Day == startDate.Day;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Processes carryforward of leaves from previous year to new year for all employees in a company
+        /// </summary>
+        private async Task ProcessCarryForwardForCompanyAsync(
+            SD_NemoDbContext dbContext,
+            List<EmployeeBasicDetail> employees,
+            LeaveYear currentLeaveYear,
+            List<LeaveTypeMaster> leaveTypes)
+        {
+            try
+            {
+                if (!employees.Any())
+                    return;
+
+                var companyId = employees.First().CompanyId;
+
+                // Get previous leave year
+                var previousLeaveYear = await dbContext.LeaveYears
+                    .Where(ly => ly.CompanyId == companyId && 
+                                 ly.Status == 1 && 
+                                 ly.LeaveYearId != currentLeaveYear.LeaveYearId)
+                    .OrderByDescending(ly => ly.LeaveyearStartDate)
+                    .FirstOrDefaultAsync();
+
+                if (previousLeaveYear == null)
+                {
+                    _logger.LogInformation($"ℹ️ No previous leave year found for company {companyId}. Skipping carryforward.");
+                    return;
+                }
+
+                int totalCarryForwardCount = 0;
+
+                foreach (var employee in employees)
+                {
+                    int employeeCarryForwardCount = 0;
+
+                    foreach (var leaveType in leaveTypes.Where(lt => lt.CompanyBranchId == null || lt.CompanyBranchId == employee.CompanyBranchId))
+                    {
+                        // Skip if carryforward is not allowed (Carryforward = 0)
+                        if (leaveType.Carryforward <= 0)
+                            continue;
+
+                        // Get previous year's leave detail
+                        var prevLeaveDetail = await dbContext.EmployeeleaveDetails
+                            .FirstOrDefaultAsync(eld =>
+                                eld.EmployeeId == employee.EmployeeId &&
+                                eld.LeaveTypeMasterId == leaveType.LeaveTypeMasterId &&
+                                eld.LeaveYearId == previousLeaveYear.LeaveYearId);
+
+                        if (prevLeaveDetail == null || (prevLeaveDetail.TotalAvailable ?? 0) <= 0)
+                            continue;
+
+                        // Calculate carryforward amount (limited by Carryforward value)
+                        decimal availableBalance = prevLeaveDetail.TotalAvailable ?? 0;
+                        decimal carryForwardAmount = Math.Min(availableBalance, leaveType.Carryforward);
+
+                        if (carryForwardAmount <= 0)
+                            continue;
+
+                        // Check if carryforward already processed (avoid duplicates)
+                        var existingCurrentLeaveDetail = await dbContext.EmployeeleaveDetails
+                            .FirstOrDefaultAsync(eld =>
+                                eld.EmployeeId == employee.EmployeeId &&
+                                eld.LeaveTypeMasterId == leaveType.LeaveTypeMasterId &&
+                                eld.LeaveYearId == currentLeaveYear.LeaveYearId);
+
+                        // Only process if this is a new record or if carryforward hasn't been added yet
+                        // (We check if TotalEntitlement is less than carryForwardAmount to avoid duplicate processing)
+                        if (existingCurrentLeaveDetail != null && 
+                            (existingCurrentLeaveDetail.TotalEntitlement ?? 0) >= carryForwardAmount)
+                        {
+                            // Carryforward already processed for this leave type
+                            continue;
+                        }
+
+                        if (existingCurrentLeaveDetail == null)
+                        {
+                            // Create new leave detail with carryforward
+                            var newLeaveDetail = new EmployeeleaveDetail
+                            {
+                                EmployeeleaveDetailID = Guid.NewGuid(),
+                                EmployeeId = employee.EmployeeId,
+                                LeaveTypeMasterId = leaveType.LeaveTypeMasterId,
+                                LeaveYearId = currentLeaveYear.LeaveYearId,
+                                TotalEntitlement = carryForwardAmount,
+                                TotalEcumulated = 0,
+                                Availed = 0,
+                                TotalAvailable = carryForwardAmount,
+                                TotalApplied = 0,
+                                CreatedDate = DateTime.UtcNow,
+                                ModifiedDate = DateTime.UtcNow,
+                                CreatedBy = "System",
+                                ModifiedBy = "System"
+                            };
+                            dbContext.EmployeeleaveDetails.Add(newLeaveDetail);
+                        }
+                        else
+                        {
+                            // Add carryforward to existing leave detail
+                            existingCurrentLeaveDetail.TotalEntitlement = (existingCurrentLeaveDetail.TotalEntitlement ?? 0) + carryForwardAmount;
+                            existingCurrentLeaveDetail.TotalAvailable = (existingCurrentLeaveDetail.TotalAvailable ?? 0) + carryForwardAmount;
+                            existingCurrentLeaveDetail.ModifiedDate = DateTime.UtcNow;
+                            existingCurrentLeaveDetail.ModifiedBy = "System";
+                            dbContext.EmployeeleaveDetails.Update(existingCurrentLeaveDetail);
+                        }
+
+                        employeeCarryForwardCount++;
+                        totalCarryForwardCount++;
+
+                        _logger.LogInformation(
+                            $"✅ Carried forward {carryForwardAmount} days of {leaveType.LeaveTypeName} " +
+                            $"for employee {employee.EmployeeCode} from previous year " +
+                            $"(Available: {availableBalance}, Max Carryforward: {leaveType.Carryforward})");
+                    }
+
+                    if (employeeCarryForwardCount > 0)
+                    {
+                        _logger.LogInformation(
+                            $"✅ Carryforward completed for employee {employee.EmployeeCode}. " +
+                            $"Carried forward {employeeCarryForwardCount} leave type(s).");
+                    }
+                }
+
+                if (totalCarryForwardCount > 0)
+                {
+                    await dbContext.SaveChangesAsync();
+                    _logger.LogInformation(
+                        $"✅ Company-wide carryforward completed. " +
+                        $"Total {totalCarryForwardCount} carryforward operation(s) processed for {employees.Count} employee(s).");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"❌ Error processing carryforward for company");
             }
         }
     }
