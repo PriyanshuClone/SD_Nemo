@@ -1186,45 +1186,33 @@ namespace SD.Nemo.BAL.Service
 
                     if (existing == null)
                     {
-                        // Prepare registration request - contact already exists, so we'll use it
-                        var registrationRequest = new EmployeeRegistrationWithContactRequestDto
+                        // Create identity user directly within the existing transaction
+                        // (Contact is already inserted, so we don't need to create it again)
+                        var identityEmployee = new Employee
                         {
+                            UserName = workEmail,
+                            Email = workEmail,
+                            NormalizedEmail = workEmail.ToUpper(),
+                            NormalizedUserName = workEmail.ToUpper(),
+                            EmailConfirmed = true,
                             FirstName = empDto.EmployeeFirstName,
                             LastName = empDto.EmployeeLastName,
                             TenantSchema = tenantSchema,
-                            Email = workEmail,
-                            Password = "Nemo@123", // Default password
-                            ConfirmPassword = "Nemo@123",
-                            EmployeeContactDetailsId = insertedContact?.EmployeeContactDetailsId ?? Guid.Empty,
-                            EmployeeId = basic.EmployeeId,
-                            PersonalEmailId = workContact.PersonalEmailId,
-                            PrimaryMobileNo = workContact.PrimaryMobileNo,
-                            SecondaryMobileNo = workContact.SecondaryMobileNo ?? string.Empty,
-                            WorkPhoneNo = workContact.WorkPhoneNo,
-                            FloorNumber = workContact.FloorNumber,
-                            SeatingType = workContact.SeatingType,
-                            ExtensionNo = workContact.ExtensionNo ?? string.Empty,
-                            Remark = workContact.Remark,
-                            Status = workContact.Status
+                            SecurityStamp = Guid.NewGuid().ToString()
                         };
 
-                        // Call EmployeeRegisterWithContactID - if this fails, the exception will rollback the entire transaction
-                        var registrationResult = await _accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
-                        if (!registrationResult.IsSuccessfulRegistration)
+                        // Create employee identity within the existing transaction
+                        var result = await _accountService_DL.CreateEmployeeAsync(identityEmployee, "Nemo@123");
+                        if (!result.Succeeded)
                         {
                             throw new Exception($"Employee Registration Failed for {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}: " +
-                                string.Join(", ", registrationResult.Errors ?? new List<string>()));
+                                string.Join(", ", result.Errors.Select(e => e.Description)));
                         }
 
                         // Assign role if provided
                         if (!string.IsNullOrWhiteSpace(empDto.Role))
                         {
-                            var roleRequest = new RoleRequestDto
-                            {
-                                Email = workEmail,
-                                Role = empDto.Role
-                            };
-                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                            var roleAssigned = await _accountService_DL.AssignEmployeeRole(workEmail, empDto.Role);
                             if (!roleAssigned)
                             {
                                 throw new Exception($"Failed to assign role '{empDto.Role}' to employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
@@ -1236,12 +1224,7 @@ namespace SD.Nemo.BAL.Service
                         // User already exists, just assign role if provided
                         if (!string.IsNullOrWhiteSpace(empDto.Role))
                         {
-                            var roleRequest = new RoleRequestDto
-                            {
-                                Email = workEmail,
-                                Role = empDto.Role
-                            };
-                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                            var roleAssigned = await _accountService_DL.AssignEmployeeRole(workEmail, empDto.Role);
                             if (!roleAssigned)
                             {
                                 throw new Exception($"Failed to assign role '{empDto.Role}' to existing employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");

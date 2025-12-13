@@ -4174,6 +4174,12 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("DesignationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool>("IsProbationMandatory")
                         .HasColumnType("bit");
 
@@ -4187,9 +4193,16 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<int>("ProbationPeriodDays")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("BranchProbationSettingId");
 
                     b.HasIndex("CompanyBranchId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DesignationId");
 
                     b.ToTable("BranchProbationSettings", "dbo");
                 });
@@ -12625,7 +12638,19 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SD_Nemo_API.Data.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("SD_Nemo_API.Data.Designation", "Designation")
+                        .WithMany()
+                        .HasForeignKey("DesignationId");
+
                     b.Navigation("CompanyBranch");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Designation");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.BranchWeeklyoff", b =>

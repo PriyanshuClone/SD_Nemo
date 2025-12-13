@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -9,14 +9,6 @@ namespace SD.Nemo.DAL.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "Status",
-                schema: "dbo",
-                table: "BranchProbationSettings",
-                type: "int",
-                nullable: false,
-                defaultValue: 1);
-
             migrationBuilder.AddColumn<Guid>(
                 name: "DepartmentId",
                 schema: "dbo",
@@ -30,6 +22,14 @@ namespace SD.Nemo.DAL.Migrations
                 table: "BranchProbationSettings",
                 type: "uniqueidentifier",
                 nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "Status",
+                schema: "dbo",
+                table: "BranchProbationSettings",
+                type: "int",
+                nullable: false,
+                defaultValue: 1);
 
             migrationBuilder.CreateIndex(
                 name: "IX_BranchProbationSettings_DepartmentId",
@@ -50,8 +50,7 @@ namespace SD.Nemo.DAL.Migrations
                 column: "DepartmentId",
                 principalSchema: "dbo",
                 principalTable: "Departments",
-                principalColumn: "DepartmentId",
-                onDelete: ReferentialAction.Restrict);
+                principalColumn: "DepartmentId");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_BranchProbationSettings_Designations_DesignationId",
@@ -60,8 +59,7 @@ namespace SD.Nemo.DAL.Migrations
                 column: "DesignationId",
                 principalSchema: "dbo",
                 principalTable: "Designations",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+                principalColumn: "DesignationId");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
@@ -77,22 +75,22 @@ namespace SD.Nemo.DAL.Migrations
                 table: "BranchProbationSettings");
 
             migrationBuilder.DropIndex(
-                name: "IX_BranchProbationSettings_DesignationId",
-                schema: "dbo",
-                table: "BranchProbationSettings");
-
-            migrationBuilder.DropIndex(
                 name: "IX_BranchProbationSettings_DepartmentId",
                 schema: "dbo",
                 table: "BranchProbationSettings");
 
-            migrationBuilder.DropColumn(
-                name: "DesignationId",
+            migrationBuilder.DropIndex(
+                name: "IX_BranchProbationSettings_DesignationId",
                 schema: "dbo",
                 table: "BranchProbationSettings");
 
             migrationBuilder.DropColumn(
                 name: "DepartmentId",
+                schema: "dbo",
+                table: "BranchProbationSettings");
+
+            migrationBuilder.DropColumn(
+                name: "DesignationId",
                 schema: "dbo",
                 table: "BranchProbationSettings");
 
@@ -103,4 +101,3 @@ namespace SD.Nemo.DAL.Migrations
         }
     }
 }
-
