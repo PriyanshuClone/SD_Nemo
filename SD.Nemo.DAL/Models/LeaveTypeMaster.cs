@@ -26,7 +26,9 @@ namespace SD.Nemo.DAL.Models
         public string LeaveTypeName { get; set; }
         public string? Description { get; set; }
         public int Carryforward { get; set; }
-        public int TotalEntitled { get; set; }
+        
+        [Column("PaidLeave")]
+        public int PaidLeave { get; set; }
         public decimal RegularLeaveAccrual { get; set; }
         public decimal ProbationLeaveAccrual { get; set; }
         public string AccrualFrequency { get; set; }

@@ -137,6 +137,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<LeaveApply>> GetAllLeaveApplications();
         Task<LeaveApply> GetLeaveApplicationById(Guid LeaveApplyId);
         Task<EmployeeleaveDetail> AddLeaveDetailsAsync(EmployeeleaveDetail entity);
+        Task<List<EmployeeleaveDetail>> AddLeaveDetailsBulkAsync(List<EmployeeleaveDetail> entities);
         Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId);
 
 

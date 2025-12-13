@@ -14,5 +14,17 @@ namespace SD.Nemo.DAL.Models
         public CompanyBranch CompanyBranch { get; set; }
         public int ProbationPeriodDays { get; set; }
         public bool IsProbationMandatory { get; set; }
+        
+        public int Status { get; set; }
+        
+        public Guid? DepartmentId { get; set; }
+        
+        [ForeignKey(nameof(DepartmentId))]
+        public Department? Department { get; set; }
+        
+        public Guid? DesignationId { get; set; }
+        
+        [ForeignKey(nameof(DesignationId))]
+        public Designation? Designation { get; set; }
     }
 }

@@ -926,7 +926,7 @@ namespace SD.Nemo.DAL.Repositories
               e => e.EmployeeId,
               a => a.EmployeeID,
               (e, a) => new { Employee = e, Attendance = a })
-            .Where(x => x.Attendance.OvertimeAllowed)
+            .Where(x => x.Attendance.OvertimeAllowed)  
             .Select(x => x.Employee)
                 .ToListAsync();
 
@@ -934,7 +934,7 @@ namespace SD.Nemo.DAL.Repositories
 
             foreach (var emp in employees)
             {
-
+              
 
                 var movements = await _SD_NemoDbContext.EmployeeMovements
 
@@ -987,15 +987,15 @@ namespace SD.Nemo.DAL.Repositories
                     // Determine if it's a weekend based on shift's weekly off days
                     var currentDayOfWeek = group.Key.DayOfWeek;
                     var currentDayName = currentDayOfWeek.ToString();
-
+                    
                     var weeklyOffDays = shiftAllocation.Shift.ShiftWeeklyoffs?
                         .Select(wo => wo.WeeklyOffDay?.Trim())
                         .Where(wo => !string.IsNullOrEmpty(wo))
                         .ToList() ?? new List<string>();
-
+                    
                     // Check if current day matches any weekly off day
                     // Handle both full names (Saturday, Sunday) and abbreviations (Sat, Sun)
-                    var isWeekend = weeklyOffDays.Any(wo =>
+                    var isWeekend = weeklyOffDays.Any(wo => 
                     {
                         var woTrimmed = wo.Trim();
                         // Direct match (case-insensitive)
@@ -1007,7 +1007,7 @@ namespace SD.Nemo.DAL.Repositories
                             return true;
                         return false;
                     });
-
+                    
                     var overtimeType = isWeekend ? "Weekend" : "Weekday";
 
                     // For weekends: ALL hours worked are considered overtime
@@ -1039,7 +1039,7 @@ namespace SD.Nemo.DAL.Repositories
                         if (overtimeMinutes < (double)ruleMinutes)
                             continue;
                     }
-
+                    
                     // For weekends, ensure we have valid overtime (workedDuration > 0)
                     if (isWeekend && overtime.TotalHours <= 0)
                         continue;
@@ -1260,7 +1260,7 @@ namespace SD.Nemo.DAL.Repositories
             return shift;
         }
 
-
+       
 
         public List<BranchWeeklyoff> BranchWeeklyOfList()
         {
@@ -1287,7 +1287,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<bool> DeleteBranchWeeklyOf(Guid BranchWeeklyoffId)
         {
-            var shift = await _SD_NemoDbContext.BranchWeeklyoffs.FirstOrDefaultAsync(x => x.BranchWeeklyoffId == BranchWeeklyoffId);
+            var shift = await _SD_NemoDbContext.BranchWeeklyoffs.FirstOrDefaultAsync(x => x.BranchWeeklyoffId== BranchWeeklyoffId);
             var result = _SD_NemoDbContext.BranchWeeklyoffs.Remove(shift);
             await _SD_NemoDbContext.SaveChangesAsync();
             return true;

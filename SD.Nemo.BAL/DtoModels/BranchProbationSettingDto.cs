@@ -12,6 +12,9 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid CompanyBranchId { get; set; }
         public int ProbationPeriodDays { get; set; }
         public bool IsProbationMandatory { get; set; }
+        public int Status { get; set; }
+        public Guid? DepartmentId { get; set; }
+        public Guid? DesignationId { get; set; }
     }
 
 }

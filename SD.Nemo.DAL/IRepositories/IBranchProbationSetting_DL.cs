@@ -11,6 +11,7 @@ namespace SD.Nemo.DAL.IRepositories
     {
         Task<IEnumerable<BranchProbationSetting>> GetAllBranchProbationSettingAsync();
         Task<BranchProbationSetting?> GetBranchProbationSettingByIdAsync(Guid id);
+        Task<BranchProbationSetting?> GetBranchProbationSettingByCompanyBranchIdAsync(Guid companyBranchId, Guid? departmentId = null, Guid? designationId = null);
         Task<BranchProbationSetting> AddBranchProbationSettingAsync(BranchProbationSetting entity);
         Task<BranchProbationSetting> UpdateBranchProbationSettingAsync(BranchProbationSetting entity);
         Task<bool> DeleteBranchProbationSettingAsync(Guid id);

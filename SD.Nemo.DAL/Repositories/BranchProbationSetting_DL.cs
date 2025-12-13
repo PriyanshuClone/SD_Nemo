@@ -22,6 +22,8 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _SD_NemoDbContext.BranchProbationSettings
                    .Include(x => x.CompanyBranch)
+                   .Include(x => x.Department)
+                   .Include(x => x.Designation)
                    .ToListAsync();
         }
 
@@ -29,7 +31,50 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _SD_NemoDbContext.BranchProbationSettings
                    .Include(x => x.CompanyBranch)
+                   .Include(x => x.Department)
+                   .Include(x => x.Designation)
                    .FirstOrDefaultAsync(x => x.BranchProbationSettingId == id);
+        }
+
+        public async Task<BranchProbationSetting?> GetBranchProbationSettingByCompanyBranchIdAsync(Guid companyBranchId, Guid? departmentId = null, Guid? designationId = null)
+        {
+            var query = _SD_NemoDbContext.BranchProbationSettings
+                .Include(x => x.CompanyBranch)
+                .Include(x => x.Department)
+                .Include(x => x.Designation)
+                .Where(x => x.CompanyBranchId == companyBranchId && x.Status == 1);
+
+            // First try to find specific match with department and designation
+            if (departmentId.HasValue && designationId.HasValue)
+            {
+                var specificMatch = await query
+                    .Where(x => x.DepartmentId == departmentId && x.DesignationId == designationId)
+                    .FirstOrDefaultAsync();
+                if (specificMatch != null) return specificMatch;
+            }
+
+            // Try department match
+            if (departmentId.HasValue)
+            {
+                var deptMatch = await query
+                    .Where(x => x.DepartmentId == departmentId && x.DesignationId == null)
+                    .FirstOrDefaultAsync();
+                if (deptMatch != null) return deptMatch;
+            }
+
+            // Try designation match
+            if (designationId.HasValue)
+            {
+                var desigMatch = await query
+                    .Where(x => x.DesignationId == designationId && x.DepartmentId == null)
+                    .FirstOrDefaultAsync();
+                if (desigMatch != null) return desigMatch;
+            }
+
+            // Return branch-level default (no department or designation specified)
+            return await query
+                .Where(x => x.DepartmentId == null && x.DesignationId == null)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<BranchProbationSetting> AddBranchProbationSettingAsync(BranchProbationSetting entity)

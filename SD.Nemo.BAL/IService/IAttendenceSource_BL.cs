@@ -102,6 +102,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc();
 
         Task AddLeaveDetailAsync(EmployeeleavedetailDto dto);
+        Task<List<EmployeeleavedetailDto>> AddLeaveDetailsBulkAsync(List<EmployeeleavedetailDto> dtos);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails();
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID);

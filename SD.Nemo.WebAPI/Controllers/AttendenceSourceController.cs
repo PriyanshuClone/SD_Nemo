@@ -750,6 +750,21 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new { message = "Leave detail added successfully." });
         }
 
+        [HttpPost("AddLeaveDetailsBulk")]
+        public async Task<IActionResult> AddLeaveDetailsBulk([FromBody] List<EmployeeleavedetailDto> dtos)
+        {
+            if (dtos == null || !dtos.Any())
+            {
+                return BadRequest(new { message = "Leave details list cannot be null or empty." });
+            }
+
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _attendenceSource_BL.AddLeaveDetailsBulkAsync(dtos);
+            return Ok(new { message = $"{result.Count} leave detail(s) added successfully.", data = result });
+        }
+
 
 
         [HttpGet("GetAllLeavesDetails")]

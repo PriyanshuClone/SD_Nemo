@@ -19,7 +19,6 @@ namespace SD.Nemo.BAL.DtoModels
         public int PaidLeave { get; set; }
 
         public int Carryforward { get; set; }
-        public int ProbationPeriod { get; set; }
 
         public decimal RegularLeaveAccrual { get; set; }
 

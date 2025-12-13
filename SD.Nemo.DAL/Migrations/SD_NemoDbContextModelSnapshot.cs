@@ -6824,6 +6824,10 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("PaidLeave")
+                        .HasColumnType("int")
+                        .HasColumnName("PaidLeave");
+
                     b.Property<byte>("ProRatedAccrual")
                         .HasColumnType("tinyint");
 
@@ -6834,9 +6838,6 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TotalEntitled")
                         .HasColumnType("int");
 
                     b.HasKey("LeaveTypeMasterId");

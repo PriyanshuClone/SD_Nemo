@@ -101,6 +101,7 @@ namespace SD.Nemo.WebAPI
             builder.Services.AddMemoryCache();
 
             builder.Services.AddHostedService<AttendanceScheduledHostedService>();
+            builder.Services.AddHostedService<LeaveAccrualScheduler>();
 
             //start code custom validation
             builder.Services.Configure<ApiBehaviorOptions>(options =>

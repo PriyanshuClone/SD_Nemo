@@ -45,6 +45,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid? ManagerId { get; set; }
 
         public int Status { get; set; }
+        public byte IsOnProbation { get; set; }
 
         //EmployePersonal Detail.....................x..................x..................x.................x......................x..................x...........................x
 
@@ -81,6 +82,8 @@ namespace SD.Nemo.BAL.DtoModels
 
         public List<EmployeeEducationDetailDto>? employeeEducationDetailDtos { get; set; }
         public List<LocationStoreDto>? locationStoreDtos { get; set; }
+
+        public string? Role { get; set; }
 
     }
 

@@ -20,15 +20,17 @@ namespace SD.Nemo.BAL.Service
         private readonly IMapper _mapper;
         private readonly IOtpService_BL _otpService;
         private readonly IEmployeeService_DL _employeeService_DL;
+        private readonly IBranchProbationSetting_DL _branchProbationSetting_DL;
 
         private static readonly TimeZoneInfo IndianZone =
        TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
-        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService , IEmployeeService_DL employeeService_DL)
+        public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService , IEmployeeService_DL employeeService_DL, IBranchProbationSetting_DL branchProbationSetting_DL)
         {
             _attendence = attendence;
             _mapper = mapper;
             _otpService = otpService;
             _employeeService_DL = employeeService_DL;
+            _branchProbationSetting_DL = branchProbationSetting_DL;
         }
 
 
@@ -813,6 +815,53 @@ namespace SD.Nemo.BAL.Service
         public async Task AddRegularizationRequest(AttendanceRegularizationRequestsDto requestDto)
         {
             var master = _mapper.Map<AttendanceRegularizationRequest>(requestDto);
+            
+            // Retrieve employee details for probation check
+            var employee = await _attendence.GetEmployeeByIdAsync(master.EmployeeId);
+            if (employee == null)
+            {
+                throw new Exception("Employee not found");
+            }
+
+            // Probation check for regularization request
+            if (employee.DateOfJoining.HasValue)
+            {
+                var branchProbationSetting = await _branchProbationSetting_DL.GetBranchProbationSettingByCompanyBranchIdAsync(
+                    employee.CompanyBranchId, 
+                    employee.DepartmentId, 
+                    employee.DesignationId);
+
+                if (branchProbationSetting != null && branchProbationSetting.IsProbationMandatory)
+                {
+                    var probationEndDate = employee.DateOfJoining.Value.AddDays(branchProbationSetting.ProbationPeriodDays);
+                    if (DateTime.Today < probationEndDate)
+                    {
+                        master.RequestStatus = "Rejected (Probation Period)";
+                    }
+                    else
+                    {
+                        if (string.IsNullOrEmpty(master.RequestStatus))
+                        {
+                            master.RequestStatus = "Pending";
+                        }
+                    }
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(master.RequestStatus))
+                    {
+                        master.RequestStatus = "Pending";
+                    }
+                }
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(master.RequestStatus))
+                {
+                    master.RequestStatus = "Pending";
+                }
+            }
+
             await _attendence.AddRegularizationRequest(master);
         }
         public async Task<IEnumerable<AttendanceRegularizationRequestsDto>> GetAllRegularizationRequest()
@@ -961,12 +1010,36 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
-            // Probation check
-            var branchProbationSetting = new BranchProbationSetting();
-            var probationEndDate = employee.DateOfJoining.Value.AddMonths(branchProbationSetting.ProbationPeriodDays);
-            if (DateTime.Today < probationEndDate)
+            // Probation check - Fixed logic
+            if (employee.DateOfJoining.HasValue)
             {
-                leave.RequestStatus = "Rejected (Probation Period)";
+                var branchProbationSetting = await _branchProbationSetting_DL.GetBranchProbationSettingByCompanyBranchIdAsync(
+                    employee.CompanyBranchId, 
+                    employee.DepartmentId, 
+                    employee.DesignationId);
+
+                if (branchProbationSetting != null && branchProbationSetting.IsProbationMandatory)
+                {
+                    var probationEndDate = employee.DateOfJoining.Value.AddDays(branchProbationSetting.ProbationPeriodDays);
+                    if (DateTime.Today < probationEndDate)
+                    {
+                        leave.RequestStatus = "Rejected (Probation Period)";
+                    }
+                    else
+                    {
+                        if (string.IsNullOrEmpty(leave.RequestStatus))
+                        {
+                            leave.RequestStatus = "Pending";
+                        }
+                    }
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(leave.RequestStatus))
+                    {
+                        leave.RequestStatus = "Pending";
+                    }
+                }
             }
             else
             {
@@ -1115,6 +1188,19 @@ namespace SD.Nemo.BAL.Service
             
             var leave = _mapper.Map<EmployeeleaveDetail>(dto);
             await _attendence.AddLeaveDetailsAsync(leave);
+        }
+
+        public async Task<List<EmployeeleavedetailDto>> AddLeaveDetailsBulkAsync(List<EmployeeleavedetailDto> dtos)
+        {
+            if (dtos == null || !dtos.Any())
+            {
+                return new List<EmployeeleavedetailDto>();
+            }
+
+            var leaveDetails = _mapper.Map<List<EmployeeleaveDetail>>(dtos);
+            var result = await _attendence.AddLeaveDetailsBulkAsync(leaveDetails);
+            
+            return _mapper.Map<List<EmployeeleavedetailDto>>(result);
         }
 
 

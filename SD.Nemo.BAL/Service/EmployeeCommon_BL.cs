@@ -19,22 +19,26 @@ namespace SD.Nemo.BAL.Service
 
         private readonly IEmployeeService_DL _EmployeeService_DL;
         private readonly IAccountService_DL _accountService_DL;
+        private readonly IAccountService_BL _accountService_BL;
         private readonly UserManager<Employee> _userManager;
         private readonly ITenantProvider _tenantProvider;
         private readonly SD_NemoDbContext _dbContext;
         //private readonly IPayHeadTemplate_DL _PayHeadTemplate_DL;
         //private readonly IPayHeadTemplateDetail_DL _PayHeadTemplateDetail_DL;
         private readonly IMapper _mapper;
+        private readonly IBranchProbationSetting_DL _branchProbationSetting_DL;
 
 
-        public EmployeeCommon_BL(IEmployeeService_DL EmployeeService_DL, IAccountService_DL accountService_DL, UserManager<Employee> userManager, ITenantProvider tenantProvider, IMapper mapper, SD_NemoDbContext dbContext)
+        public EmployeeCommon_BL(IEmployeeService_DL EmployeeService_DL, IAccountService_DL accountService_DL, IAccountService_BL accountService_BL, UserManager<Employee> userManager, ITenantProvider tenantProvider, IMapper mapper, SD_NemoDbContext dbContext, IBranchProbationSetting_DL branchProbationSetting_DL)
         {
             _EmployeeService_DL = EmployeeService_DL;
-            _accountService_DL = accountService_DL; 
+            _accountService_DL = accountService_DL;
+            _accountService_BL = accountService_BL;
             _userManager = userManager;
             _tenantProvider = tenantProvider;
             _mapper = mapper;
             _dbContext = dbContext;
+            _branchProbationSetting_DL = branchProbationSetting_DL;
            
         }
 
@@ -43,6 +47,12 @@ namespace SD.Nemo.BAL.Service
             var employeeBasicDetail = _mapper.Map<EmployeeBasicDetail>(obj_EmployeeCommonDto);
             var employeePersonalDetail = _mapper.Map<EmployeePersonalDetail>(obj_EmployeeCommonDto);
 
+            // Set IsOnProbation based on probation settings
+            employeeBasicDetail.IsOnProbation = await CalculateIsOnProbationAsync(
+                employeeBasicDetail.CompanyBranchId,
+                employeeBasicDetail.DepartmentId,
+                employeeBasicDetail.DesignationId,
+                employeeBasicDetail.DateOfJoining);
 
             var results = await _EmployeeService_DL.CreateEmployeeCommon(employeeBasicDetail);
             employeePersonalDetail.EmployeeId = results.EmployeeId;
@@ -912,6 +922,13 @@ namespace SD.Nemo.BAL.Service
                     if (!string.IsNullOrWhiteSpace(emp.MinimumWagesCategoryName))
                         basicDetail.MinimumWagesCategoryId = wageDict[emp.MinimumWagesCategoryName.Trim()];
 
+                    // Set IsOnProbation based on probation settings
+                    basicDetail.IsOnProbation = await CalculateIsOnProbationAsync(
+                        basicDetail.CompanyBranchId,
+                        basicDetail.DepartmentId,
+                        basicDetail.DesignationId,
+                        basicDetail.DateOfJoining);
+
                     SetAuditFields(basicDetail, now, auditUser);
 
                     // ---------------- CHILD TABLES ----------------
@@ -1134,33 +1151,102 @@ namespace SD.Nemo.BAL.Service
                 if (contactsToInsert.Any())
                     await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
 
-                // -------------------- Step 7: IDENTITY CREATION --------------------
+                // -------------------- Step 7: IDENTITY CREATION AND ROLE ASSIGNMENT --------------------
                 foreach (var empDto in employeeList)
                 {
-                    if (empDto.Employees == null) continue;
+                    // Validate that Employees collection exists and has work email (frontend always sends this)
+                    if (empDto.Employees == null || !empDto.Employees.Any())
+                    {
+                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Employees collection is missing or empty. Work email is required.");
+                    }
 
-                    var firstContact = empDto.Employees.First();
-                    var existing = await _userManager.FindByEmailAsync(firstContact.Email);
+                    // Find work email (Email field) - this is the primary work email
+                    var workContact = empDto.Employees.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.Email));
+                    if (workContact == null || string.IsNullOrWhiteSpace(workContact.Email))
+                    {
+                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Work email is missing. Work email is required in the Employees collection.");
+                    }
+
+                    var workEmail = workContact.Email.Trim();
+                    var existing = await _userManager.FindByEmailAsync(workEmail);
+
+                    // Get the employee basic detail to get EmployeeId
+                    var basic = insertedBasicDetails.FirstOrDefault(b =>
+                        b.EmployeeFirstName == empDto.EmployeeFirstName &&
+                        b.EmployeeLastName == empDto.EmployeeLastName);
+
+                    if (basic == null)
+                    {
+                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion. This should not happen.");
+                    }
+
+                    // Get the inserted contact detail from database
+                    var insertedContact = await _dbContext.EmployeeContactDetails
+                        .FirstOrDefaultAsync(c => c.Email == workEmail && c.EmployeeId == basic.EmployeeId);
 
                     if (existing == null)
                     {
-                        var identityEmployee = new Employee
+                        // Prepare registration request - contact already exists, so we'll use it
+                        var registrationRequest = new EmployeeRegistrationWithContactRequestDto
                         {
-                            UserName = firstContact.Email,
-                            Email = firstContact.Email,
-                            NormalizedEmail = firstContact.Email.ToUpper(),
-                            NormalizedUserName = firstContact.Email.ToUpper(),
-                            EmailConfirmed = true,
                             FirstName = empDto.EmployeeFirstName,
                             LastName = empDto.EmployeeLastName,
                             TenantSchema = tenantSchema,
-                            SecurityStamp = Guid.NewGuid().ToString()
+                            Email = workEmail,
+                            Password = "Nemo@123", // Default password
+                            ConfirmPassword = "Nemo@123",
+                            EmployeeContactDetailsId = insertedContact?.EmployeeContactDetailsId ?? Guid.Empty,
+                            EmployeeId = basic.EmployeeId,
+                            PersonalEmailId = workContact.PersonalEmailId,
+                            PrimaryMobileNo = workContact.PrimaryMobileNo,
+                            SecondaryMobileNo = workContact.SecondaryMobileNo ?? string.Empty,
+                            WorkPhoneNo = workContact.WorkPhoneNo,
+                            FloorNumber = workContact.FloorNumber,
+                            SeatingType = workContact.SeatingType,
+                            ExtensionNo = workContact.ExtensionNo ?? string.Empty,
+                            Remark = workContact.Remark,
+                            Status = workContact.Status
                         };
 
-                        var result = await _userManager.CreateAsync(identityEmployee, "Nemo@123");
-                        if (!result.Succeeded)
-                            throw new Exception("Identity Insert Error: " +
-                                string.Join(", ", result.Errors.Select(e => e.Description)));
+                        // Call EmployeeRegisterWithContactID - if this fails, the exception will rollback the entire transaction
+                        var registrationResult = await _accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
+                        if (!registrationResult.IsSuccessfulRegistration)
+                        {
+                            throw new Exception($"Employee Registration Failed for {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}: " +
+                                string.Join(", ", registrationResult.Errors ?? new List<string>()));
+                        }
+
+                        // Assign role if provided
+                        if (!string.IsNullOrWhiteSpace(empDto.Role))
+                        {
+                            var roleRequest = new RoleRequestDto
+                            {
+                                Email = workEmail,
+                                Role = empDto.Role
+                            };
+                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                            if (!roleAssigned)
+                            {
+                                throw new Exception($"Failed to assign role '{empDto.Role}' to employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // User already exists, just assign role if provided
+                        if (!string.IsNullOrWhiteSpace(empDto.Role))
+                        {
+                            var roleRequest = new RoleRequestDto
+                            {
+                                Email = workEmail,
+                                Role = empDto.Role
+                            };
+                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                            if (!roleAssigned)
+                            {
+                                throw new Exception($"Failed to assign role '{empDto.Role}' to existing employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
+                            }
+                        }
                     }
                 }
 
@@ -1408,7 +1494,12 @@ namespace SD.Nemo.BAL.Service
                         Status = b.Status,
                         CompanyId = b.CompanyId,
                         CompanyBranchId = b.CompanyBranchId,
-                        MinimumWagesCategoryId = b.MinimumWagesCategoryId
+                        MinimumWagesCategoryId = b.MinimumWagesCategoryId,
+                        IsOnProbation = await CalculateIsOnProbationAsync(
+                            b.CompanyBranchId,
+                            b.DepartmentId,
+                            b.DesignationId,
+                            b.DateOfJoining)
                     };
 
                     allBasics.Add(basicEntity);
@@ -1946,7 +2037,38 @@ namespace SD.Nemo.BAL.Service
             return await _EmployeeService_DL.BulkInsertVPfdetails(allEsiDetails);
         }
 
+        /// <summary>
+        /// Calculates if an employee is on probation based on probation settings and date of joining
+        /// </summary>
+        private async Task<byte> CalculateIsOnProbationAsync(Guid companyBranchId, Guid departmentId, Guid designationId, DateTime? dateOfJoining)
+        {
+            if (!dateOfJoining.HasValue)
+                return 0; // Not on probation if no date of joining
 
+            try
+            {
+                var probationSetting = await _branchProbationSetting_DL.GetBranchProbationSettingByCompanyBranchIdAsync(
+                    companyBranchId,
+                    departmentId,
+                    designationId);
+
+                if (probationSetting != null && probationSetting.IsProbationMandatory)
+                {
+                    var probationEndDate = dateOfJoining.Value.AddDays(probationSetting.ProbationPeriodDays);
+                    var today = DateTime.Today;
+                    
+                    // Return 1 if still on probation, 0 if probation period has ended
+                    return (byte)(today < probationEndDate ? 1 : 0);
+                }
+
+                return 0; // Not on probation if no mandatory probation setting
+            }
+            catch
+            {
+                // If there's an error, default to not on probation
+                return 0;
+            }
+        }
 
     }
 }

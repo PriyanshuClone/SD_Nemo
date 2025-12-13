@@ -1320,6 +1320,7 @@ namespace SD.Nemo.DAL.Repositories
                     }
                     else if (empMovements.Any())
                     {
+                        // Initialize as Present, will be updated based on LateIn/EarlyOut/HalfDays
                         record.DayStatus = "Present";
 
                         if (inTimeLocal.HasValue)
@@ -1352,6 +1353,21 @@ namespace SD.Nemo.DAL.Repositories
                             if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
                                 record.HalfDays = 1;
                         }
+
+                        // Update DayStatus based on LateIn, EarlyOut, or HalfDays
+                        if (record.HalfDays == 1)
+                        {
+                            record.DayStatus = "Half Day";
+                        }
+                        else if (record.LateIn == 1)
+                        {
+                            record.DayStatus = "Late In";
+                        }
+                        else if (record.EarlyOut == 1)
+                        {
+                            record.DayStatus = "Early Out";
+                        }
+                        // Otherwise remains "Present"
                     }
                     else
                     {
@@ -2379,6 +2395,19 @@ namespace SD.Nemo.DAL.Repositories
             await _context.Entry(entity).Reference(e => e.LeaveTypeMaster).LoadAsync();
 
             return entity;
+        }
+
+        public async Task<List<EmployeeleaveDetail>> AddLeaveDetailsBulkAsync(List<EmployeeleaveDetail> entities)
+        {
+            if (entities == null || !entities.Any())
+            {
+                return new List<EmployeeleaveDetail>();
+            }
+
+            await _context.EmployeeleaveDetails.AddRangeAsync(entities);
+            await _context.SaveChangesAsync();
+
+            return entities;
         }
 
 

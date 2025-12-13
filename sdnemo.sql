@@ -1,11 +1,11 @@
-BEGIN TRANSACTION;
+﻿BEGIN TRANSACTION;
 GO
 
-ALTER TABLE [dbo].[SalaryFreezings] ADD [SalaryYear] nvarchar(max) NOT NULL DEFAULT N'';
+EXEC sp_rename N'[dbo].[LeaveTypeMasters].[TotalEntitled]', N'PaidLeave', N'COLUMN';
 GO
 
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20251210115944_AddSalaryYearToSalaryFreezing', N'6.0.20');
+VALUES (N'20251213063056_RenameTotalEntitledToPaidLeave', N'6.0.20');
 GO
 
 COMMIT;
