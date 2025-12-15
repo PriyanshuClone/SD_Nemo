@@ -6,7 +6,11 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using Serilog;
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -22,7 +26,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeBasicDetail>> SalaryEmployeeDetailList(Guid guidEmployeeId, string EmployeeCode, string AttendanceMonth, string Year)
         {
-            return await _SD_NemoDbContext.EmployeeBasicDetails
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(x => x.EmployeeId == guidEmployeeId || x.EmployeeCode == EmployeeCode)
                 .Include(ctc => ctc.EmployeeCtcs)
                     .ThenInclude(ctcD => ctcD.EmployeeCtcDetails)
@@ -37,6 +41,62 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(lp => lp.EmployeeLoanPayments)
                     .ThenInclude(lpD => lpD.EmployeeLoanDues).AsNoTracking()
                 .ToListAsync();
+
+            // Apply ESI logic: If salary month is before first/second month, use old CTC for ESI
+            foreach (var employee in employees)
+            {
+                // CompanyBranchId is a non-nullable Guid, so we just check if it's not empty and attendance month is provided
+                if (employee.CompanyBranchId != Guid.Empty && !string.IsNullOrEmpty(AttendanceMonth))
+                {
+                    // Get ESI month limit for the branch
+                    var esiMonthLimit = ESICalculationMonthLimitList(employee.CompanyBranchId).FirstOrDefault();
+                    
+                    if (esiMonthLimit != null)
+                    {
+                        // Check if current month matches first or second month
+                        bool isLimitMonth = esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
+                                           esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase);
+
+                        if (!isLimitMonth)
+                        {
+                            // Before limit month: Use old CTC for ESI payheads, new CTC for others
+                            var activeCtc = employee.EmployeeCtcs
+                                .Where(c => c.Status == 1)
+                                .OrderByDescending(c => c.EffectiveDate)
+                                .FirstOrDefault();
+
+                            var oldCtc = employee.EmployeeCtcs
+                                .Where(c => c.Status == 0 && c.EmployeeCtcId != activeCtc?.EmployeeCtcId)
+                                .OrderByDescending(c => c.EffectiveDate)
+                                .FirstOrDefault();
+
+                            if (activeCtc != null && oldCtc != null && oldCtc.EmployeeCtcDetails != null)
+                            {
+                                // Get ESI payheads from old CTC
+                                var oldEsiDetails = oldCtc.EmployeeCtcDetails
+                                    .Where(d => d.PayHead != null && 
+                                           (d.PayHead.PayHeadName == "ESI_EE" || d.PayHead.PayHeadName == "ESI_ER"))
+                                    .ToList();
+
+                                if (oldEsiDetails.Any())
+                                {
+                                    // Remove ESI payheads from new CTC
+                                    var newCtcDetails = activeCtc.EmployeeCtcDetails
+                                        .Where(d => d.PayHead == null || 
+                                               (d.PayHead.PayHeadName != "ESI_EE" && d.PayHead.PayHeadName != "ESI_ER"))
+                                        .ToList();
+
+                                    // Combine: new CTC details (non-ESI) + old CTC ESI details
+                                    activeCtc.EmployeeCtcDetails = newCtcDetails.Concat(oldEsiDetails).ToList();
+                                }
+                            }
+                        }
+                        // If isLimitMonth is true, use new CTC as-is (ESI values will be 0)
+                    }
+                }
+            }
+
+            return employees;
         }
 
         //Salary APi ...............................x..............................................x..............................x...........................................x
@@ -788,6 +848,19 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        /// <summary>
+        /// Retrieves employee details for bulk salary creation with ESI calculation logic.
+        /// ESI Logic: 
+        /// - New CTCs created by users have ESI values as 0
+        /// - Before the first/second month (from ESICalculationMonthLimit): ESI values from old CTCs are used
+        /// - On or after the first/second month: ESI values are not calculated (new CTC has ESI = 0)
+        /// </summary>
+        /// <param name="BranchID">Optional branch ID to filter employees</param>
+        /// <param name="DepartmetId">Optional department ID to filter employees</param>
+        /// <param name="DesignationID">Optional designation ID to filter employees</param>
+        /// <param name="AttendanceMonth">Month name (e.g., "January") for salary creation</param>
+        /// <param name="AttendanceYear">Year for salary creation</param>
+        /// <returns>List of employee basic details with CTC information adjusted for ESI calculation</returns>
         public async Task<List<EmployeeBasicDetail>> SalaryBulkList(
          Guid? BranchID,
          Guid? DepartmetId,
@@ -795,51 +868,48 @@ namespace SD.Nemo.DAL.Repositories
          string AttendanceMonth,
          string AttendanceYear)
         {
-
+            // Month name to number mapping for date calculations
             var monthMapping = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
             {
-        { "January", 1 },
-        { "February", 2 },
-        { "March", 3 },
-        { "April", 4 },
-        { "May", 5 },
-        { "June", 6 },
-        { "July", 7 },
-        { "August", 8 },
-        { "September", 9 },
-        { "October", 10 },
-        { "November", 11 },
-        { "December", 12 }
-             };
+                { "January", 1 },
+                { "February", 2 },
+                { "March", 3 },
+                { "April", 4 },
+                { "May", 5 },
+                { "June", 6 },
+                { "July", 7 },
+                { "August", 8 },
+                { "September", 9 },
+                { "October", 10 },
+                { "November", 11 },
+                { "December", 12 }
+            };
 
-            // Get numeric values for AttendanceMonth and AttendanceYear
+            // Convert month name to numeric value for date comparisons
             int? attendanceMonthNumber = !string.IsNullOrEmpty(AttendanceMonth) && monthMapping.ContainsKey(AttendanceMonth)
                 ? monthMapping[AttendanceMonth]
                 : null;
+            
+            // Convert year string to integer
             int? attendanceYearNumber = !string.IsNullOrEmpty(AttendanceYear) ? int.Parse(AttendanceYear) : null;
 
-            //// Parse AttendanceMonth and AttendanceYear to numeric values
-            //int? attendanceMonthNumber = !string.IsNullOrEmpty(AttendanceMonth)
-            //    ? (int?)DateTime.ParseExact(AttendanceMonth, "MMMM", System.Globalization.CultureInfo.InvariantCulture).Month
-            //    : null;
-            //int? attendanceYearNumber = !string.IsNullOrEmpty(AttendanceYear) ? int.Parse(AttendanceYear) : null;
-
-            // Filter employees based on input parameters
+            // Build base query to filter employees based on input parameters
             var employeeQuery = _SD_NemoDbContext.EmployeeBasicDetails
                 .Where(e =>
                     (!BranchID.HasValue || e.CompanyBranchId == BranchID.Value) &&
                     (!DepartmetId.HasValue || e.DepartmentId == DepartmetId.Value) &&
                     (!DesignationID.HasValue || e.DesignationId == DesignationID.Value) &&
-                    e.EmployeeCtcs.Any());
+                    e.EmployeeCtcs.Any()); // Only include employees who have CTC records
 
-            // Filter employee attendance if provided
+            // Further filter by attendance month and year if provided
             if (attendanceMonthNumber.HasValue && attendanceYearNumber.HasValue)
             {
                 employeeQuery = employeeQuery.Where(e => e.EmployeeAttendances
                     .Any(a => a.AttendanceMonth == AttendanceMonth && a.AttendanceYear == AttendanceYear));
             }
 
-            // Retrieve and map the necessary data
+            // Project employee data with all related entities (bank details, PF, loans, attendance, CTC)
+            // Note: We're creating new objects here, so we can modify them later for ESI logic
             var result = await employeeQuery
                 .Select(e => new EmployeeBasicDetail
                 {
@@ -852,7 +922,7 @@ namespace SD.Nemo.DAL.Repositories
                     DesignationId = e.DesignationId,
                     MinimumWagesCategoryId = e.MinimumWagesCategoryId,
 
-                    // Employee Bank Details
+                    // Employee Bank Details - map all bank details for the employee
                     EmployeeBankDetails = e.EmployeeBankDetails.Select(b => new EmployeeBankDetail
                     {
                         Id = b.Id,
@@ -865,16 +935,16 @@ namespace SD.Nemo.DAL.Repositories
                         Status = b.Status,
                     }).ToList(),
 
-
+                    // Employee PF Details - map PF contribution settings
                     EmployeePfDetails = e.EmployeePfDetails.Select(c => new EmployeePfDetail
                     {
                         Id = c.Id,
                         EmployeeContributionCalculate = c.EmployeeContributionCalculate,
                         EmployerContributionCalculate = c.EmployerContributionCalculate,
                         PfCalculationOn = c.PfCalculationOn
-
                     }).ToList(),
-                    // Employee Loan Payments and related entities (filter dues by AttendanceMonth and Year)
+
+                    // Employee Loan Payments - map loan payments and filter dues by attendance month/year
                     EmployeeLoanPayments = e.EmployeeLoanPayments
                         .Select(lp => new EmployeeLoanPayment
                         {
@@ -924,6 +994,7 @@ namespace SD.Nemo.DAL.Repositories
                                     }
                                 }
                             },
+                            // Filter loan dues to only include those due in the attendance month/year
                             EmployeeLoanDues = lp.EmployeeLoanDues
                                 .Where(due => due.DueDate.HasValue &&
                                               attendanceMonthNumber.HasValue &&
@@ -942,7 +1013,7 @@ namespace SD.Nemo.DAL.Repositories
                                 }).ToList()
                         }).ToList(),
 
-                    // Employee Attendance
+                    // Employee Attendance - filter by attendance month and year
                     EmployeeAttendances = e.EmployeeAttendances
                         .Where(a => a.AttendanceMonth == AttendanceMonth && a.AttendanceYear == AttendanceYear)
                         .Select(a => new EmployeeAttendance
@@ -961,7 +1032,9 @@ namespace SD.Nemo.DAL.Repositories
                             TotalDaysPayable = a.TotalDaysPayable,
                         }).ToList(),
 
-                    // Employee CTC and related details
+                    // Employee CTC and related details - map all CTCs with their details and payhead information
+                    // This includes both active (Status = 1) and inactive (Status = 0) CTCs
+                    // We need both to apply ESI logic later
                     EmployeeCtcs = e.EmployeeCtcs.Select(ctc => new EmployeeCtc
                     {
                         EmployeeCtcId = ctc.EmployeeCtcId,
@@ -969,16 +1042,19 @@ namespace SD.Nemo.DAL.Repositories
                         EffectiveDate = ctc.EffectiveDate,
                         EmployeeId = ctc.EmployeeId,
                         Status = ctc.Status,
+                        // Map all CTC details with full payhead information
+                        // PayHead information is critical for ESI logic (to identify ESI_EE and ESI_ER)
                         EmployeeCtcDetails = ctc.EmployeeCtcDetails.Select(ctcDetail => new EmployeeCtcDetail
                         {
                             EmployeeCtcDetailId = ctcDetail.EmployeeCtcDetailId,
                             Value = ctcDetail.Value,
                             Status = ctcDetail.Status,
+                            // Include full PayHead information - needed to identify ESI payheads
                             PayHead = new PayHead
                             {
                                 PayHeadId = ctcDetail.PayHead.PayHeadId,
                                 SerialNumber = ctcDetail.PayHead.SerialNumber,
-                                PayHeadName = ctcDetail.PayHead.PayHeadName,
+                                PayHeadName = ctcDetail.PayHead.PayHeadName, // Critical for ESI logic
                                 PayHeadDisplayName = ctcDetail.PayHead.PayHeadDisplayName,
                                 PayHeadFrequency = ctcDetail.PayHead.PayHeadFrequency,
                                 PayHeadType = ctcDetail.PayHead.PayHeadType,
@@ -1004,8 +1080,86 @@ namespace SD.Nemo.DAL.Repositories
                         }).ToList()
                     }).ToList()
                 })
-                .AsNoTracking()
+                .AsNoTracking() // Use AsNoTracking for read-only operations (better performance)
                 .ToListAsync();
+
+            // ====================================================================================
+            // ESI CALCULATION LOGIC
+            // ====================================================================================
+            // Business Rule: When a new CTC is created, ESI values are set to 0.
+            // However, employees should continue paying ESI until the salary creation month 
+            // matches the first or second month configured in ESICalculationMonthLimit.
+            // 
+            // Logic:
+            // 1. If salary month is BEFORE first/second month: Use old CTC's ESI values
+            // 2. If salary month is ON or AFTER first/second month: Use new CTC (ESI = 0, no ESI calculation)
+            // ====================================================================================
+            
+            foreach (var employee in result)
+            {
+                // Only process employees that have a branch and attendance month specified
+                // CompanyBranchId is a non-nullable Guid, so we just check if it's not empty and attendance month is provided
+                if (employee.CompanyBranchId != Guid.Empty && !string.IsNullOrEmpty(AttendanceMonth))
+                {
+                    // Get ESI calculation month limit configuration for this branch
+                    // This determines which months trigger the ESI exit logic
+                    var esiMonthLimit = ESICalculationMonthLimitList(employee.CompanyBranchId).FirstOrDefault();
+                    
+                    if (esiMonthLimit != null)
+                    {
+                        // Check if the current salary creation month matches the first or second limit month
+                        // If it matches, this is the transition month where ESI should stop being calculated
+                        bool isLimitMonth = esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
+                                           esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase);
+
+                        // If we're BEFORE the limit month, we need to use old CTC's ESI values
+                        if (!isLimitMonth)
+                        {
+                            // Get the active (current) CTC - Status = 1, ordered by most recent effective date
+                            var activeCtc = employee.EmployeeCtcs
+                                .Where(c => c.Status == 1)
+                                .OrderByDescending(c => c.EffectiveDate)
+                                .FirstOrDefault();
+
+                            // Get the previous (old) CTC - Status = 0, excluding the active one, ordered by most recent
+                            var oldCtc = employee.EmployeeCtcs
+                                .Where(c => c.Status == 0 && c.EmployeeCtcId != activeCtc?.EmployeeCtcId)
+                                .OrderByDescending(c => c.EffectiveDate)
+                                .FirstOrDefault();
+
+                            // Only proceed if both active and old CTCs exist, and old CTC has details
+                            if (activeCtc != null && oldCtc != null && oldCtc.EmployeeCtcDetails != null)
+                            {
+                                // Extract ESI payheads (ESI_EE and ESI_ER) from the old CTC
+                                // These are the ESI values that should continue to be used
+                                var oldEsiDetails = oldCtc.EmployeeCtcDetails
+                                    .Where(d => d.PayHead != null && 
+                                           (d.PayHead.PayHeadName == "ESI_EE" || d.PayHead.PayHeadName == "ESI_ER"))
+                                    .ToList();
+
+                                // Only combine if old CTC actually has ESI details
+                                if (oldEsiDetails.Any())
+                                {
+                                    // Remove ESI payheads from the new (active) CTC
+                                    // The new CTC has ESI = 0, so we don't want those zero values
+                                    var newCtcDetails = activeCtc.EmployeeCtcDetails
+                                        .Where(d => d.PayHead == null || 
+                                               (d.PayHead.PayHeadName != "ESI_EE" && d.PayHead.PayHeadName != "ESI_ER"))
+                                        .ToList();
+
+                                    // Combine: new CTC details (all non-ESI payheads) + old CTC ESI details
+                                    // This ensures salary calculation uses:
+                                    // - New CTC values for all payheads EXCEPT ESI
+                                    // - Old CTC values for ESI payheads (ESI_EE and ESI_ER)
+                                    activeCtc.EmployeeCtcDetails = newCtcDetails.Concat(oldEsiDetails).ToList();
+                                }
+                            }
+                        }
+                        // If isLimitMonth is true, we're on or after the limit month
+                        // In this case, use the new CTC as-is (ESI values will be 0, so ESI won't be calculated)
+                    }
+                }
+            }
 
             return result;
         }

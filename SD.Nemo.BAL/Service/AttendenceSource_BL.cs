@@ -509,7 +509,9 @@ namespace SD.Nemo.BAL.Service
                 {
                     MovementID = m.MovementID,
                     Time = ConvertUtcToTimezone(m.MovementTime, companyTimezone), // Convert UTC to company timezone
-                    Type = m.MovementType
+                    Type = m.MovementType,
+                    SourceID = m.EmployeeAttendanceSource?.AttendenceSource?.SourceID ?? Guid.Empty,
+                    SourceName = m.EmployeeAttendanceSource?.AttendenceSource?.Name ?? "Not Available"
                 })
                 .OrderBy(m => m.Time)
                 .ToList()

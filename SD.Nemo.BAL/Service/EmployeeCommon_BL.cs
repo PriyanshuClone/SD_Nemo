@@ -675,6 +675,7 @@ namespace SD.Nemo.BAL.Service
             await using var transaction = await _EmployeeService_DL.BeginTransactionAsync();
             // Ensure the BL-level DbContext and the DL share the same transaction scope.
             await _dbContext.Database.UseTransactionAsync(transaction.GetDbTransaction());
+            var transactionCommitted = false;
 
             try
             {
@@ -911,7 +912,11 @@ namespace SD.Nemo.BAL.Service
                     }
                     
                     // BASIC
+                    if (emp.EmployeeId == Guid.Empty)
+                        emp.EmployeeId = Guid.NewGuid();
+
                     var basicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
+                    basicDetail.EmployeeId = emp.EmployeeId;
 
                     if (!string.IsNullOrWhiteSpace(emp.DepartmentName))
                         basicDetail.DepartmentId = deptDict[emp.DepartmentName.Trim()];
@@ -937,6 +942,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.EmployeeBankDetails != null)
                     {
                         var list = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeBankDetails = list;
                     }
@@ -945,6 +951,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.EmployeeStatutoryIdentityNos != null)
                     {
                         var list = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeStatutoryIdentityNo = list;
                     }
@@ -953,6 +960,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.FamilyDetails != null)
                     {
                         var list = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeFamilyDetails = list;
                     }
@@ -963,6 +971,7 @@ namespace SD.Nemo.BAL.Service
                         var idList = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
                         foreach (var id in idList)
                         {
+                            id.EmployeeId = emp.EmployeeId;
                             if (!string.IsNullOrEmpty(id.EmployeeIdentificationNo))
                                 id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
 
@@ -975,6 +984,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.itPreviousEmploymentDtos != null)
                     {
                         var list = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.ItPreviousEmployments = list;
                     }
@@ -983,6 +993,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.Employeepfdetail != null)
                     {
                         var list = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeePfDetails = list;
                     }
@@ -991,6 +1002,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.employeeVpfDetailDtos != null)
                     {
                         var list = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeVpfDetails = list;
                     }
@@ -999,6 +1011,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.employeeEsiDetailRequestDtos != null)
                     {
                         var list = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeEsiDetails = list;
                     }
@@ -1007,6 +1020,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.pfPreviousEmployeeDetailDtos != null)
                     {
                         var list = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.PfPreviousEmployeeDetails = list;
                     }
@@ -1015,6 +1029,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.employeeNomineeDtos != null)
                     {
                         var list = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
+                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeNomineeDetails = list;
                     }
@@ -1023,6 +1038,7 @@ namespace SD.Nemo.BAL.Service
                     if (emp.employeeEducationDetailDtos != null)
                     {
                         var edu = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
+                        edu.ForEach(a => a.EmployeeId = emp.EmployeeId);
                         edu.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.EmployeeEducationDetails = edu;
                     }
@@ -1053,6 +1069,7 @@ namespace SD.Nemo.BAL.Service
                             addr.CountryId = loc.CountryId;
                             addr.StateId = loc.StateId;
                             addr.CityId = loc.CityId;
+                            addr.EmployeeId = emp.EmployeeId;
 
                             // Final validation before mapping
                             if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
@@ -1088,6 +1105,7 @@ namespace SD.Nemo.BAL.Service
 
                     // PERSONAL
                     var personal = _mapper.Map<EmployeePersonalDetail>(emp);
+                    personal.EmployeeId = emp.EmployeeId;
                     SetAuditFields(personal, now, auditUser);
                     personalDetailsToInsert.Add(personal);
                 }
@@ -1118,47 +1136,75 @@ namespace SD.Nemo.BAL.Service
                 // -------------------- Step 5: BULK INSERT --------------------
                 var insertedBasicDetails = await _EmployeeService_DL.BulkInsertEmployeeBasicsAsync(basicDetailsToInsert);
 
-                // assign employeeIds
-                for (int i = 0; i < insertedBasicDetails.Count; i++)
-                {
-                    personalDetailsToInsert[i].EmployeeId = insertedBasicDetails[i].EmployeeId;
-                }
+                // Validate insert count matches input count to keep deterministic ordering
+                if (insertedBasicDetails.Count != employeeList.Count)
+                    throw new Exception($"Mismatch between inserted basics ({insertedBasicDetails.Count}) and input employees ({employeeList.Count}).");
+
+                // Map by EmployeeId to avoid ordering issues from bulk insert
+                var basicById = insertedBasicDetails.ToDictionary(b => b.EmployeeId, b => b);
 
                 await _EmployeeService_DL.BulkInsertEmployeePersonalsAsync(personalDetailsToInsert);
 
                 // -------------------- Step 6: CONTACTS INSERT --------------------
-                foreach (var empDto in employeeList)
+                for (int i = 0; i < employeeList.Count; i++)
                 {
+                    var empDto = employeeList[i];
                     if (empDto.Employees == null) continue;
 
-                    var basic = insertedBasicDetails.FirstOrDefault(b =>
-                        b.EmployeeFirstName == empDto.EmployeeFirstName &&
-                        b.EmployeeLastName == empDto.EmployeeLastName);
+                    if (!basicById.TryGetValue(empDto.EmployeeId, out var basic))
+                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion.");
 
-                    if (basic != null)
+                    var contacts = _mapper.Map<List<EmployeeContactDetail>>(empDto.Employees);
+                    contacts.ForEach(c =>
                     {
-                        var contacts = _mapper.Map<List<EmployeeContactDetail>>(empDto.Employees);
-                        contacts.ForEach(c =>
-                        {
-                            c.EmployeeId = basic.EmployeeId;
-                            SetAuditFields(c, now, auditUser);
-                        });
+                        c.EmployeeId = basic.EmployeeId;
+                        SetAuditFields(c, now, auditUser);
+                    });
 
-                        contactsToInsert.AddRange(contacts);
-                    }
+                    contactsToInsert.AddRange(contacts);
                 }
 
                 if (contactsToInsert.Any())
                     await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
 
+                // -------------------- Step 6a: QUERY CONTACT DETAILS BEFORE COMMIT --------------------
+                // Query contact details before committing transaction to avoid "transaction completed" error
+                // Use AsNoTracking() to prevent entity tracking conflicts
+                var contactDetailsMap = new Dictionary<Guid, Guid>();
+                for (int i = 0; i < employeeList.Count; i++)
+                {
+                    var empDto = employeeList[i];
+                    if (empDto.Employees == null || !empDto.Employees.Any()) continue;
+
+                    var workContact = empDto.Employees.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.Email));
+                    if (workContact == null || string.IsNullOrWhiteSpace(workContact.Email)) continue;
+
+                    var workEmail = workContact.Email.Trim();
+                    if (!basicById.TryGetValue(empDto.EmployeeId, out var basic))
+                        continue;
+
+                    var insertedContact = await _dbContext.EmployeeContactDetails
+                        .AsNoTracking()
+                        .Where(c => c.Email == workEmail && c.EmployeeId == basic.EmployeeId)
+                        .Select(c => c.EmployeeContactDetailsId)
+                        .FirstOrDefaultAsync();
+                    
+                    if (insertedContact != Guid.Empty)
+                    {
+                        contactDetailsMap[basic.EmployeeId] = insertedContact;
+                    }
+                }
+
                 // -------------------- Step 7: COMMIT TRANSACTION FIRST --------------------
                 // Commit the bulk insert transaction before identity registration
                 // This avoids transaction conflicts with EmployeeRegisterWithContactID
                 await transaction.CommitAsync();
+                transactionCommitted = true;
 
                 // -------------------- Step 8: IDENTITY CREATION AND ROLE ASSIGNMENT (AFTER TRANSACTION) --------------------
-                foreach (var empDto in employeeList)
+                for (int i = 0; i < employeeList.Count; i++)
                 {
+                    var empDto = employeeList[i];
                     // Validate that Employees collection exists and has work email (frontend always sends this)
                     if (empDto.Employees == null || !empDto.Employees.Any())
                     {
@@ -1176,18 +1222,16 @@ namespace SD.Nemo.BAL.Service
                     var existing = await _userManager.FindByEmailAsync(workEmail);
 
                     // Get the employee basic detail to get EmployeeId
-                    var basic = insertedBasicDetails.FirstOrDefault(b =>
-                        b.EmployeeFirstName == empDto.EmployeeFirstName &&
-                        b.EmployeeLastName == empDto.EmployeeLastName);
+                    if (!basicById.TryGetValue(empDto.EmployeeId, out var basic))
+                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion.");
 
                     if (basic == null)
                     {
                         throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion. This should not happen.");
                     }
 
-                    // Get the inserted contact detail from database
-                    var insertedContact = await _dbContext.EmployeeContactDetails
-                        .FirstOrDefaultAsync(c => c.Email == workEmail && c.EmployeeId == basic.EmployeeId);
+                    // Get the inserted contact detail ID from the map (queried before commit)
+                    var contactDetailsId = contactDetailsMap.TryGetValue(basic.EmployeeId, out var contactId) ? contactId : Guid.Empty;
 
                     if (existing == null)
                     {
@@ -1200,7 +1244,7 @@ namespace SD.Nemo.BAL.Service
                             Email = workEmail,
                             Password = "Nemo@123", // Default password
                             ConfirmPassword = "Nemo@123",
-                            EmployeeContactDetailsId = insertedContact?.EmployeeContactDetailsId ?? Guid.Empty,
+                            EmployeeContactDetailsId = contactDetailsId,
                             EmployeeId = basic.EmployeeId,
                             PersonalEmailId = workContact.PersonalEmailId,
                             PrimaryMobileNo = workContact.PrimaryMobileNo,
@@ -1222,45 +1266,80 @@ namespace SD.Nemo.BAL.Service
                         }
 
                         // Assign role AFTER registration completes
-                        if (!string.IsNullOrWhiteSpace(empDto.Role))
+                        // Trim role value from Excel to handle whitespace issues
+                        var roleToAssign = empDto.Role?.Trim();
+                        if (!string.IsNullOrWhiteSpace(roleToAssign))
                         {
-                            var roleRequest = new RoleRequestDto
+                            // Re-find user after registration to ensure they're available
+                            // Try multiple times with increasing delays as Identity store may need time to sync
+                            Employee? registeredUser = null;
+                            for (int retry = 0; retry < 3; retry++)
                             {
-                                Email = workEmail,
-                                Role = empDto.Role
-                            };
-                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                            if (!roleAssigned)
+                                registeredUser = await _userManager.FindByEmailAsync(workEmail);
+                                if (registeredUser != null)
+                                    break;
+                                
+                                // Wait before retry (100ms, 200ms, 300ms)
+                                await Task.Delay(100 * (retry + 1));
+                            }
+
+                            if (registeredUser != null)
                             {
-                                throw new Exception($"Failed to assign role '{empDto.Role}' to employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
+                                var roleRequest = new RoleRequestDto
+                                {
+                                    Email = workEmail.Trim(), // Ensure email is trimmed
+                                    Role = roleToAssign
+                                };
+                                var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                if (!roleAssigned)
+                                {
+                                    // Try one more time with a longer delay
+                                    await Task.Delay(500);
+                                    roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                    if (!roleAssigned)
+                                    {
+                                        throw new Exception($"Failed to assign role '{roleToAssign}' to employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}. Please verify the role name is correct and the user exists in the Identity store.");
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                throw new Exception($"User with email {workEmail} was not found after registration. Cannot assign role '{roleToAssign}'. The user may not have been created successfully in the Identity store.");
                             }
                         }
                     }
                     else
                     {
                         // User already exists, just assign role if provided
-                        if (!string.IsNullOrWhiteSpace(empDto.Role))
+                        // Trim role value from Excel to handle whitespace issues
+                        var roleToAssign = empDto.Role?.Trim();
+                        if (!string.IsNullOrWhiteSpace(roleToAssign))
                         {
                             var roleRequest = new RoleRequestDto
                             {
-                                Email = workEmail,
-                                Role = empDto.Role
+                                Email = workEmail.Trim(), // Ensure email is trimmed
+                                Role = roleToAssign
                             };
                             var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
                             if (!roleAssigned)
                             {
-                                throw new Exception($"Failed to assign role '{empDto.Role}' to existing employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}.");
+                                // Try one more time with a delay
+                                await Task.Delay(500);
+                                roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                if (!roleAssigned)
+                                {
+                                    throw new Exception($"Failed to assign role '{roleToAssign}' to existing employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}. Please verify the role name is correct and the user exists in the Identity store.");
+                                }
                             }
                         }
                     }
                 }
 
                 // -------------------- Step 9: RETURN IDs BACK TO DTO --------------------
-                foreach (var emp in employeeList)
+                for (int i = 0; i < employeeList.Count; i++)
                 {
-                    var basic = insertedBasicDetails.FirstOrDefault(b =>
-                        b.EmployeeFirstName == emp.EmployeeFirstName &&
-                        b.EmployeeLastName == emp.EmployeeLastName);
+                    var emp = employeeList[i];
+                    basicById.TryGetValue(emp.EmployeeId, out var basic);
 
                     if (basic != null)
                     {
@@ -1275,7 +1354,10 @@ namespace SD.Nemo.BAL.Service
             }
             catch (DbUpdateException dbEx)
             {
-                await transaction.RollbackAsync();
+                if (!transactionCommitted)
+                {
+                    await transaction.RollbackAsync();
+                }
 
                 // Extract all inner exception messages
                 var exceptionMessages = new List<string>();
@@ -1314,7 +1396,10 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
+                if (!transactionCommitted)
+                {
+                    await transaction.RollbackAsync();
+                }
 
                 var exceptionMessages = new List<string>();
                 var currentEx = ex;

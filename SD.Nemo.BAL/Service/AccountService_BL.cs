@@ -516,7 +516,13 @@ namespace SD.Nemo.BAL.Service
                     return result;
                 }
 
-                await _accountService_DL.CreateEmployeeContactAsync(employeeContactDetail);
+                // Only create contact detail if it doesn't already exist (EmployeeContactDetailsId is empty)
+                // If EmployeeContactDetailsId is provided, the contact was already created in bulk insert
+                // and we should skip creating it to avoid duplicate key errors
+                if (employeeContactDetail.EmployeeContactDetailsId == Guid.Empty)
+                {
+                    await _accountService_DL.CreateEmployeeContactAsync(employeeContactDetail);
+                }
 
                 await _SD_NemoDbContext.SaveChangesAsync();
 

@@ -1357,23 +1357,52 @@ namespace SD.Nemo.DAL.Repositories
                                 }
                                 else
                                 {
-                                    // Only check for late in or early out if NOT a half day
-                                    // Shift start time in company local timezone for the attendance date
-                                    var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
-                                    var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
-
-                                    // Check late in
-                                    if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
+                                    // Check for overtime first (if total hours > shift working hours)
+                                    var shiftWorkingHours = (decimal)shift.WorkDuration.TotalHours;
+                                    if (record.TotalHours > shiftWorkingHours)
                                     {
-                                        record.LateIn = 1;
-                                        record.DayStatus = "Late In";
+                                        record.DayStatus = "Overtime";
+                                        // Overtime can still have late in or early out flags, but status is Overtime
                                     }
-
-                                    // Check early out (only if not already marked as late in)
-                                    if (record.LateIn == 0 && outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
+                                    
+                                    // Only check for late in or early out if NOT overtime (or if overtime, still check but don't change status)
+                                    if (record.DayStatus != "Overtime")
                                     {
-                                        record.EarlyOut = 1;
-                                        record.DayStatus = "Early Out";
+                                        // Shift start time in company local timezone for the attendance date
+                                        var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
+                                        var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
+
+                                        // Check late in
+                                        if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
+                                        {
+                                            record.LateIn = 1;
+                                            record.DayStatus = "Late In";
+                                        }
+
+                                        // Check early out (only if not already marked as late in)
+                                        if (record.LateIn == 0 && outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
+                                        {
+                                            record.EarlyOut = 1;
+                                            record.DayStatus = "Early Out";
+                                        }
+                                    }
+                                    else
+                                    {
+                                        // Even if overtime, still check for late in/early out flags (but keep status as Overtime)
+                                        var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
+                                        var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
+
+                                        // Check late in (set flag but don't change status)
+                                        if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
+                                        {
+                                            record.LateIn = 1;
+                                        }
+
+                                        // Check early out (set flag but don't change status)
+                                        if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
+                                        {
+                                            record.EarlyOut = 1;
+                                        }
                                     }
                                 }
                             }
@@ -2719,15 +2748,48 @@ namespace SD.Nemo.DAL.Repositories
                 .ToHashSet();
 
 
-            // 📌 Load Weekly Offs for employee's shift
-            //var weeklyOffDays = await _context.ShiftWeeklyoffs
-            //    .Where(w => w.ShiftID == shiftId)
-            //    .Select(w => w.WeeklyOffDay) // returns e.g. "Sunday", "Saturday"
-            //    .ToListAsync();
+            // 📌 Get employee's shift allocation for the month/year
+            // Get the most recent shift allocation that is effective on or before the month
+            var shiftAllocation = await _context.ShiftAllocations
+                .Include(sa => sa.Shift)
+                .Where(sa => sa.EmployeeId == employeeId && 
+                            sa.EffectiveDate <= toDate &&
+                            sa.Status == 1) // Active status
+                .OrderByDescending(sa => sa.EffectiveDate)
+                .FirstOrDefaultAsync();
 
+            // Check if shift exists
+            bool hasShift = shiftAllocation != null && shiftAllocation.ShiftID.HasValue && shiftAllocation.Shift != null;
+            Guid? shiftId = hasShift ? shiftAllocation.ShiftID : null;
+            string shiftName = hasShift ? shiftAllocation.Shift.ShiftName : "N/A";
 
+            // 📌 Load Weekly Offs for employee's shift (if shift exists)
+            HashSet<string> weeklyOffDays = new HashSet<string>();
+            if (hasShift && shiftId.HasValue)
+            {
+                var weeklyOffs = await _context.ShiftWeeklyoffs
+                    .Where(w => w.ShiftID == shiftId.Value)
+                    .Select(w => w.WeeklyOffDay)
+                    .ToListAsync();
+                
+                weeklyOffDays = new HashSet<string>(weeklyOffs, StringComparer.OrdinalIgnoreCase);
+            }
 
-
+            // Helper function to convert DayOfWeek to string format used in database
+            string GetDayOfWeekString(DayOfWeek dayOfWeek)
+            {
+                return dayOfWeek switch
+                {
+                    DayOfWeek.Sunday => "Sunday",
+                    DayOfWeek.Monday => "Monday",
+                    DayOfWeek.Tuesday => "Tuesday",
+                    DayOfWeek.Wednesday => "Wednesday",
+                    DayOfWeek.Thursday => "Thursday",
+                    DayOfWeek.Friday => "Friday",
+                    DayOfWeek.Saturday => "Saturday",
+                    _ => dayOfWeek.ToString()
+                };
+            }
 
             var result = new List<DailyAttendanceDto>();
 
@@ -2735,8 +2797,6 @@ namespace SD.Nemo.DAL.Repositories
             for (var date = fromDate; date <= toDate; date = date.AddDays(1))
             {
                 var rec = dailyRecords.FirstOrDefault(r => r.AttendanceDate.Date == date.Date);
-
-                //string status = rec?.DayStatus ?? "Absent";
 
                 string status;
 
@@ -2746,31 +2806,39 @@ namespace SD.Nemo.DAL.Repositories
                 }
                 else
                 {
-                    // Holiday Check
-                    bool isHoliday = holidayDates.Contains(date.Date);
-
-                    if (isHoliday)
+                    // If no shift is assigned, show N/A
+                    if (!hasShift)
                     {
-                        status = "Holiday";
+                        status = "N/A";
                     }
                     else
                     {
-                        // Weekly off check
-                        bool isWeeklyOff = date.DayOfWeek == DayOfWeek.Saturday ||
-                           date.DayOfWeek == DayOfWeek.Sunday;
+                        // Holiday Check
+                        bool isHoliday = holidayDates.Contains(date.Date);
 
-                        if (isWeeklyOff)
+                        if (isHoliday)
                         {
-                            status = "Weekly Off";
+                            status = "Holiday";
                         }
                         else
                         {
-                            // Leave check
-                            bool hasLeave = leaves.Any(l =>
-                                l.Startdate.Date <= date.Date &&
-                                l.Enddate.Date >= date.Date);
+                            // Weekly off check - use shift's weekly off days from database
+                            string dayOfWeekString = GetDayOfWeekString(date.DayOfWeek);
+                            bool isWeeklyOff = weeklyOffDays.Contains(dayOfWeekString);
 
-                            status = hasLeave ? "Leave" : "Absent";
+                            if (isWeeklyOff)
+                            {
+                                status = "Weekly Off";
+                            }
+                            else
+                            {
+                                // Leave check
+                                bool hasLeave = leaves.Any(l =>
+                                    l.Startdate.Date <= date.Date &&
+                                    l.Enddate.Date >= date.Date);
+
+                                status = hasLeave ? "Leave" : "Absent";
+                            }
                         }
                     }
                 }
@@ -2842,29 +2910,17 @@ namespace SD.Nemo.DAL.Repositories
             if (policy == null)
                 throw new Exception("Attendance policy not defined");
 
-            double halfDayCount = 0;
-            int LateIn = 0;
-            int EarlyOut = 0;
+            // First, accumulate all LateIn and EarlyOut counts across all days
+            int totalLateIn = 0;
+            int totalEarlyOut = 0;
             // Initialize total half days (excluding those already counted from LateIn/EarlyOut)
             double totalHalfDays = 0;
 
             foreach (var day in dailyAttendanceList)
             {
                 // Increment late/early counters
-                if (day.LateIn == 1) LateIn++;
-                if (day.EarlyOut == 1) EarlyOut++;
-
-                // Handle late arrivals and early departures
-                if (LateIn >= policy.LateInToHalfDay)
-                {
-                    halfDayCount++;
-                    LateIn -= policy.LateInToHalfDay;
-                }
-                if (EarlyOut >= policy.EarlyOutToHalfDay)
-                {
-                    halfDayCount++;
-                    EarlyOut -= policy.EarlyOutToHalfDay;
-                }
+                if (day.LateIn == 1) totalLateIn++;
+                if (day.EarlyOut == 1) totalEarlyOut++;
 
                 // Accumulate half days for the current day, but exclude those already counted from LateIn/EarlyOut
                 // When LateIn=1, the daily record sets HalfDays=1 (line 1174), which would cause double counting
@@ -2879,21 +2935,34 @@ namespace SD.Nemo.DAL.Repositories
                 }
             }
 
+            // Convert LateIn to half days based on policy (after accumulating all counts)
+            double halfDayCountFromLateIn = 0;
+            if (policy.LateInToHalfDay > 0 && totalLateIn > 0)
+            {
+                halfDayCountFromLateIn = (double)totalLateIn / policy.LateInToHalfDay;
+            }
+
+            // Convert EarlyOut to half days based on policy (after accumulating all counts)
+            double halfDayCountFromEarlyOut = 0;
+            if (policy.EarlyOutToHalfDay > 0 && totalEarlyOut > 0)
+            {
+                halfDayCountFromEarlyOut = (double)totalEarlyOut / policy.EarlyOutToHalfDay;
+            }
+
+            // Total half days from all sources
+            double totalHalfDayCount = halfDayCountFromLateIn + halfDayCountFromEarlyOut + totalHalfDays;
+
             // Convert total half days into full absence equivalents based on policy
-            double absencesFromHalfDays = totalHalfDays / policy.HalfDaysToLeave;
+            double absencesFromHalfDays = totalHalfDayCount / policy.HalfDaysToLeave;
 
             // Round to nearest 0.1 for your example (e.g., 1.7)
             double roundedAbsences = Math.Round(absencesFromHalfDays, 1);
 
-            // Update the total half-day count as full days converted to absence
-            halfDayCount += roundedAbsences;
+            // Calculate absent days from half days
+            int absentDaysFromHalfDays = (int)Math.Floor(roundedAbsences);
 
-            // Mark day as absent if halfDayCount exceeds or equals the threshold
-
-            int absentDaysFromHalfDays = (int)(halfDayCount / policy.HalfDaysToLeave);
-
-            // Original absent days count from dailyAttendanceList.Status == "Absent"
-            int originalAbsentDays = dailyAttendanceList.Count(d => d.Status == "Absent");
+            // Original absent days count from dailyAttendanceList.Status == "Absent" or "Uninformed Leave"
+            int originalAbsentDays = dailyAttendanceList.Count(d => d.Status == "Absent" || d.Status == "Uninformed Leave");
 
             // Combine both to get total absent days
             var absentDays = originalAbsentDays + absentDaysFromHalfDays;
@@ -2941,6 +3010,9 @@ namespace SD.Nemo.DAL.Repositories
                                           e.AttendanceMonth == month &&
                                           e.AttendanceYear == year);
 
+            // Preserve existing CompOffDays value, or use 0 if new record
+            decimal compOffDays = employeeAttendance?.CompOffDays ?? 0;
+
             if (employeeAttendance == null)
             {
                 employeeAttendance = new EmployeeAttendance
@@ -2955,17 +3027,19 @@ namespace SD.Nemo.DAL.Repositories
                 _context.EmployeeAttendances.Add(employeeAttendance);
             }
 
-            employeeAttendance.WorkingDays = totalDaysInMonth;
+            // WorkingDays = TotalDays in a month - Holidays - WeekOffDays - CompOffDays
+            employeeAttendance.WorkingDays = totalDaysInMonth - holidays - weeklyOffs - compOffDays;
             employeeAttendance.PresentDays = presentDays;
             employeeAttendance.AbsentDays = absentDays;
             employeeAttendance.Holidays = holidays;
             employeeAttendance.WeekOffDays = weeklyOffs;
             employeeAttendance.LeavesAvailed = leaves;
-            employeeAttendance.CompOffDays = 0;
+            employeeAttendance.CompOffDays = compOffDays;
             employeeAttendance.ArrearDays = 0;
             employeeAttendance.NormalDayOvertime = totalWeeklyOvertime;
             employeeAttendance.WeekOfDayOvetime = totalWeeklyOffOvertime;
-            employeeAttendance.TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves;
+            // TotalDaysPayable = TotalDays in a month - AbsentDays
+            employeeAttendance.TotalDaysPayable = totalDaysInMonth - absentDays;
             employeeAttendance.Status = 1;
             employeeAttendance.LeaveYearId = null;
             employeeAttendance.ModifiedBy = "System";
@@ -3048,10 +3122,13 @@ namespace SD.Nemo.DAL.Repositories
                     continue;
 
                 var presentDays = dailyAttendanceList.Count(d => d.Status == "Present");
-                var absentDays = dailyAttendanceList.Count(d => d.Status == "Absent");
+                // Include "Uninformed Leave" in absent days count
+                var absentDays = dailyAttendanceList.Count(d => d.Status == "Absent" || d.Status == "Uninformed Leave");
                 var holidays = dailyAttendanceList.Count(d => d.Status == "Holiday");
-                var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off");
+                var weeklyOffs = dailyAttendanceList.Count(d => d.Status == "Weekly Off" || d.Status == "Weekend Off" || d.Status == "Weekend");
                 var leaves = dailyAttendanceList.Count(d => d.Status == "Leave");
+                int totalDaysInMonth = dailyAttendanceList.Count;
+                int compOffDays = 0; // CompOffDays value, can be set from employeeAttendance if exists
 
                 var employeeAttendance = new EmployeeAttendance
                 {
@@ -3059,15 +3136,17 @@ namespace SD.Nemo.DAL.Repositories
                     EmployeeId = employeeId,
                     AttendanceMonth = month,
                     AttendanceYear = year,
-                    WorkingDays = dailyAttendanceList.Count,
+                    // WorkingDays = TotalDays in a month - Holidays - WeekOffDays - CompOffDays
+                    WorkingDays = totalDaysInMonth - holidays - weeklyOffs - compOffDays,
                     PresentDays = presentDays,
                     AbsentDays = absentDays,
                     Holidays = holidays,
                     WeekOffDays = weeklyOffs,
                     LeavesAvailed = leaves,
-                    CompOffDays = 0,
+                    CompOffDays = compOffDays,
                     ArrearDays = 0,
-                    TotalDaysPayable = presentDays + holidays + weeklyOffs + leaves,
+                    // TotalDaysPayable = TotalDays in a month - AbsentDays
+                    TotalDaysPayable = totalDaysInMonth - absentDays,
                     Status = 1,
                     LeaveYearId = null,
                     CreatedDate = DateTime.UtcNow,

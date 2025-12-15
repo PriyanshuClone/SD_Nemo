@@ -567,19 +567,120 @@ VALUES
 
         public async Task<bool> AssignEmployeeRole(string email, string role)
         {
-            var user = _SD_NemoDbContext.Employees.FirstOrDefault(x => x.Email.ToLower() == email.ToLower());
-            if (user != null)
+            try
             {
-                if (!_roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
+                // Trim email and role to handle whitespace
+                email = email?.Trim();
+                role = role?.Trim();
+
+                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
                 {
-                    _roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
+                    _logger.LogWarning("AssignEmployeeRole: Email or role is empty. Email: {Email}, Role: {Role}", email, role);
+                    return false;
                 }
 
-                await _userManager.AddToRoleAsync(user, role);
+                // Use UserManager to find user by email (case-insensitive and uses Identity store)
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    _logger.LogWarning("AssignEmployeeRole: User not found with email: {Email}", email);
+                    return false;
+                }
 
-               return  true;
+                _logger.LogInformation("AssignEmployeeRole: Found user {Email}, UserId: {UserId}", email, user.Id);
+
+                // Get tenant schema for custom EmployeeRole table
+                var tenantSchema = user.TenantSchema ?? "dbo";
+
+                // Step 1: Look up Role in custom Role table by RoleName to get RoleID
+                var customRole = await _SD_NemoDbContext.Roles
+                    .FirstOrDefaultAsync(r => r.RoleName == role);
+                
+                if (customRole == null)
+                {
+                    _logger.LogWarning("AssignEmployeeRole: Role '{Role}' not found in Role table. Please create the role first.", role);
+                    return false;
+                }
+
+                _logger.LogInformation("AssignEmployeeRole: Found custom role '{Role}' with RoleID: {RoleID}", role, customRole.RoleID);
+
+                // Step 2: Check if EmployeeRole entry already exists
+                var existingEmployeeRole = await _SD_NemoDbContext.EmployeeRoles
+                    .FirstOrDefaultAsync(er => er.Email == email && er.RoleID == customRole.RoleID);
+
+                if (existingEmployeeRole == null)
+                {
+                    // Step 3: Create EmployeeRole entry in custom table
+                    var employeeRole = new EmployeeRole
+                    {
+                        Email = email,
+                        RoleID = customRole.RoleID,
+                        CreatedDate = DateTime.UtcNow,
+                        ModifiedDate = DateTime.UtcNow,
+                        CreatedBy = "System",
+                        ModifiedBy = "System"
+                    };
+
+                    try
+                    {
+                        await _SD_NemoDbContext.EmployeeRoles.AddAsync(employeeRole);
+                        await _SD_NemoDbContext.SaveChangesAsync();
+                        _logger.LogInformation("AssignEmployeeRole: Created EmployeeRole entry for {Email} with RoleID {RoleID}", email, customRole.RoleID);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "AssignEmployeeRole: Failed to create EmployeeRole entry for {Email} with RoleID {RoleID}", email, customRole.RoleID);
+                        // Continue to try Identity role assignment even if custom table insert fails
+                    }
+                }
+                else
+                {
+                    _logger.LogInformation("AssignEmployeeRole: EmployeeRole entry already exists for {Email} with RoleID {RoleID}", email, customRole.RoleID);
+                }
+
+                // Step 4: Also assign Identity role (for ASP.NET Identity compatibility)
+                if (!await _roleManager.RoleExistsAsync(role))
+                {
+                    _logger.LogInformation("AssignEmployeeRole: Identity role '{Role}' does not exist, creating it.", role);
+                    var createRoleResult = await _roleManager.CreateAsync(new IdentityRole(role));
+                    if (!createRoleResult.Succeeded)
+                    {
+                        _logger.LogWarning("AssignEmployeeRole: Failed to create Identity role '{Role}'. Errors: {Errors}. Continuing anyway.", 
+                            role, string.Join(", ", createRoleResult.Errors.Select(e => e.Description)));
+                    }
+                    else
+                    {
+                        _logger.LogInformation("AssignEmployeeRole: Identity role '{Role}' created successfully.", role);
+                    }
+                }
+
+                // Check if user already has the Identity role to avoid duplicate assignment
+                var isInRole = await _userManager.IsInRoleAsync(user, role);
+                if (!isInRole)
+                {
+                    var result = await _userManager.AddToRoleAsync(user, role);
+                    if (!result.Succeeded)
+                    {
+                        _logger.LogWarning("AssignEmployeeRole: Failed to assign Identity role '{Role}' to user {Email}. Errors: {Errors}. Custom EmployeeRole was created successfully.", 
+                            role, email, string.Join(", ", result.Errors.Select(e => e.Description)));
+                        // Return true anyway since custom EmployeeRole was created
+                        return true;
+                    }
+                    _logger.LogInformation("AssignEmployeeRole: Successfully assigned Identity role '{Role}' to user {Email}.", role, email);
+                }
+                else
+                {
+                    _logger.LogInformation("AssignEmployeeRole: User {Email} already has Identity role '{Role}'.", email, role);
+                }
+
+                _logger.LogInformation("AssignEmployeeRole: Successfully assigned role '{Role}' to user {Email} (both custom and Identity).", role, email);
+                return true;
             }
-            return false;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "AssignEmployeeRole: Exception occurred while assigning role '{Role}' to user {Email}.", role, email);
+                return false;
+            }
         }
 
 
