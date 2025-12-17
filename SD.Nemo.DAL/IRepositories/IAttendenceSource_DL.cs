@@ -86,6 +86,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Holiday Master
         Task AddholidayMaster(HolidayMaster master);
+        Task<List<HolidayMaster>> BulkCreateHolidayMaster(List<HolidayMaster> masters);
         Task<HolidayMaster> GetAllmasterbyid(Guid id);
         Task<IEnumerable<HolidayMaster>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null);
         Task UpdateHolidayMasterAsync(HolidayMaster master);

@@ -65,7 +65,12 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             catch (DbUpdateException ex)
             {
-                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                // If our BL layer wrapped this with a detailed message, use that, otherwise use inner exception details
+                var errorMessage = ex.Message;
+                if (errorMessage.Contains("An error occurred while saving the entity changes") && ex.InnerException != null)
+                {
+                    errorMessage = ex.InnerException.Message;
+                }
                 return StatusCode(500, new
                 {
                     StatusCode = 500,
@@ -81,14 +86,38 @@ namespace SD.Nemo.WebAPI.Controllers
             }
             catch (Exception ex)
             {
-                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                // Extract full exception chain for detailed error reporting
+                var errorMessages = new List<string>();
+                Exception currentEx = ex;
+                int depth = 0;
+                while (currentEx != null && depth < 10)
+                {
+                    errorMessages.Add($"[{currentEx.GetType().Name}]: {currentEx.Message}");
+                    currentEx = currentEx.InnerException;
+                    depth++;
+                }
+                
+                var fullErrorMessage = string.Join(" -> ", errorMessages);
+                
+                // If our BL layer provided a detailed message (contains "Error bulk inserting" or "Full error chain"), use it
+                // Otherwise, use the full exception chain
+                var detailedError = ex.Message;
+                if (ex.Message.Contains("Error bulk inserting") || ex.Message.Contains("Full error chain"))
+                {
+                    detailedError = ex.Message; // Use our detailed wrapper message
+                }
+                else
+                {
+                    detailedError = fullErrorMessage; // Use full chain
+                }
+                
                 return StatusCode(500, new
                 {
                     StatusCode = 500,
                     Error = new
                     {
                         Message = "An unexpected error occurred. Please contact support.",
-                        DetailedError = errorMessage,
+                        DetailedError = detailedError,
                         Controller = "EmployeeCommon",
                         Action = "PostEmployeeBulkInsertion",
                         ErrorType = "UnhandledException",

@@ -47,31 +47,33 @@ namespace SD.Nemo.WebAPI.Middlewares
             string detailedError = exception.Message;
             //Global_handling ---Atul--
 
-            // If the exception message contains detailed information (from our BL layer), use it
-            // Otherwise, check inner exceptions for more details
-            if (exception.InnerException != null)
+            // Extract full exception chain for better error reporting
+            var errorMessages = new List<string>();
+            Exception currentEx = exception;
+            int depth = 0;
+            while (currentEx != null && depth < 10)
             {
-                // If our exception message is generic or short, prefer inner exception details
-                // But if our message is detailed (contains "Bulk Employee Insert Failed" or similar), use it
-                if (exception.Message.Contains("Bulk Employee Insert Failed") || 
-                    exception.Message.Contains("Database error occurred") ||
-                    exception.Message.Length > 100)
-                {
-                    // Use our detailed message, but append inner exception details if helpful
-                    var innerMsg = exception.InnerException.Message;
-                    if (!exception.Message.Contains(innerMsg) && !string.IsNullOrWhiteSpace(innerMsg))
-                    {
-                        detailedError = $"{exception.Message}\nInner: {innerMsg}";
-                    }
-                    else
-                    {
-                        detailedError = exception.Message;
-                    }
-                }
-                else
-                {
-                    detailedError = exception.InnerException.Message;
-                }
+                errorMessages.Add($"[{currentEx.GetType().Name}]: {currentEx.Message}");
+                currentEx = currentEx.InnerException;
+                depth++;
+            }
+            
+            // If our BL layer provided a detailed message (contains "Error bulk inserting" or "Full error chain"), use it
+            if (exception.Message.Contains("Error bulk inserting") || 
+                exception.Message.Contains("Full error chain") ||
+                exception.Message.Contains("Bulk Employee Insert Failed") ||
+                exception.Message.Length > 200)
+            {
+                detailedError = exception.Message; // Use our detailed wrapper message
+            }
+            else if (exception.InnerException != null)
+            {
+                // Use full exception chain if we don't have a detailed wrapper
+                detailedError = string.Join(" -> ", errorMessages);
+            }
+            else
+            {
+                detailedError = exception.Message;
             }
 
 

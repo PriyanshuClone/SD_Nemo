@@ -692,6 +692,24 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
+        // Helper method to extract the deepest exception message
+        private string GetDeepestExceptionMessage(Exception ex)
+        {
+            var messages = new List<string>();
+            Exception currentEx = ex;
+            int depth = 0;
+            const int maxDepth = 10; // Prevent infinite loops
+            
+            while (currentEx != null && depth < maxDepth)
+            {
+                messages.Add($"[{currentEx.GetType().Name}]: {currentEx.Message}");
+                currentEx = currentEx.InnerException;
+                depth++;
+            }
+            
+            return string.Join(" -> ", messages);
+        }
+
         private async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertionInternal(List<EmployeeCommonDto> employeeList)
         {
             await using var transaction = await _EmployeeService_DL.BeginTransactionAsync();
@@ -708,18 +726,25 @@ namespace SD.Nemo.BAL.Service
                 var now = DateTime.UtcNow;
                 var auditUser = "System";
 
-                // -------------------- Step 1: DISTINCT NAME COLLECTION --------------------
+                // -------------------- Step 1: DISTINCT NAME COLLECTION (case-insensitive) --------------------
+                // Use case-insensitive distinct to handle "Accounts" vs "accounts" as the same
                 var deptNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DepartmentName))
                                             .Select(e => e.DepartmentName!.Trim())
-                                            .Distinct().ToList();
+                                            .GroupBy(d => d, StringComparer.OrdinalIgnoreCase)
+                                            .Select(g => g.First()) // Take first occurrence (preserves original casing)
+                                            .ToList();
 
                 var desgNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.DesignationName))
                                             .Select(e => e.DesignationName!.Trim())
-                                            .Distinct().ToList();
+                                            .GroupBy(d => d, StringComparer.OrdinalIgnoreCase)
+                                            .Select(g => g.First())
+                                            .ToList();
 
                 var wageNames = employeeList.Where(e => !string.IsNullOrWhiteSpace(e.MinimumWagesCategoryName))
                                             .Select(e => e.MinimumWagesCategoryName!.Trim())
-                                            .Distinct().ToList();
+                                            .GroupBy(w => w, StringComparer.OrdinalIgnoreCase)
+                                            .Select(g => g.First())
+                                            .ToList();
 
                 // -------------------- Step 2: RESOLVE MASTER TABLES --------------------
                 var deptDict = await _EmployeeService_DL.ResolveAndCreateDepartments(deptNames);
@@ -841,6 +866,24 @@ namespace SD.Nemo.BAL.Service
                 var basicDetailsToInsert = new List<EmployeeBasicDetail>();
                 var personalDetailsToInsert = new List<EmployeePersonalDetail>();
                 var contactsToInsert = new List<EmployeeContactDetail>();
+                
+                // CRITICAL: Store nested collections separately to insert them AFTER parent entities
+                // This prevents EF Core Bulk Extensions IncludeGraph from mixing relationships
+                var allBankDetails = new List<EmployeeBankDetail>();
+                var allFamilyDetails = new List<EmployeeFamilyDetail>();
+                var allEducationDetails = new List<EmployeeEducationDetail>();
+                var allItPreviousEmployments = new List<ItPreviousEmployment>();
+                var allPfPreviousEmployeeDetails = new List<PfPreviousEmployeeDetail>();
+                var allStatutoryIdentities = new List<EmployeeStatutoryIdentityNo>();
+                var allIdentificationProofs = new List<EmployeeIdentificationProof>();
+                var allPfDetails = new List<EmployeePfDetail>();
+                var allVpfDetails = new List<EmployeeVpfDetail>();
+                var allEsiDetails = new List<EmployeeEsiDetail>();
+                var allNomineeDetails = new List<EmployeeNominee>();
+                var allAddressDetails = new List<AddressDetail>();
+                
+                // Dictionary to map EmployeeId to employee name for error reporting
+                var employeeIdToName = new Dictionary<Guid, string>();
 
                 foreach (var emp in employeeList)
                 {
@@ -1057,15 +1100,16 @@ namespace SD.Nemo.BAL.Service
                     // BANK
                     if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
                     {
-                        var list = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
-                        for (int idx = 0; idx < list.Count; idx++)
+                        var list = new List<EmployeeBankDetail>();
+                        for (int idx = 0; idx < emp.EmployeeBankDetails.Count; idx++)
                         {
-                            var item = list[idx];
                             var dto = emp.EmployeeBankDetails[idx];
                             
-                            // Verify EmployeeId is correct (should already be set from DTO mapping)
-                            if (item.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Bank detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<EmployeeBankDetail>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
                             
                             // Verify critical field values are preserved after mapping (using null-safe comparison)
                             if (item.BankMasterId != dto.BankMasterId ||
@@ -1081,11 +1125,16 @@ namespace SD.Nemo.BAL.Service
                                 item.Status != dto.Status ||
                                 (item.PaymentType ?? string.Empty) != (dto.PaymentType ?? string.Empty) ||
                                 (item.CancelledCheque ?? string.Empty) != (dto.CancelledCheque ?? string.Empty))
-                            {
+                        {
                                 throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Bank detail field values were not preserved during mapping. Expected AccountNumber='{dto.AccountNumber}', Ifsccode='{dto.Ifsccode}', AccountHolderName='{dto.AccountHolderName}', BranchName='{dto.BranchName}', Bank='{dto.Bank}', AccountType='{dto.AccountType}', Status='{dto.Status}'. Got AccountNumber='{item.AccountNumber}', Ifsccode='{item.Ifsccode}', AccountHolderName='{item.AccountHolderName}', BranchName='{item.BranchName}', Bank='{item.Bank}', AccountType='{item.AccountType}', Status='{item.Status}'. This indicates a mapping configuration issue.");
                             }
                             
+                            // Final verification that EmployeeId is correct before adding to list
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Bank detail EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
                             SetAuditFields(item, now, auditUser);
+                            list.Add(item);
                         }
                         basicDetail.EmployeeBankDetails = list;
                     }
@@ -1093,12 +1142,34 @@ namespace SD.Nemo.BAL.Service
                     // STATUTORY IDENTITY
                     if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
                     {
-                        var list = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
-                        foreach (var item in list)
+                        var list = new List<EmployeeStatutoryIdentityNo>();
+                        for (int idx = 0; idx < emp.EmployeeStatutoryIdentityNos.Count; idx++)
                         {
+                            var dto = emp.EmployeeStatutoryIdentityNos[idx];
+                            
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<EmployeeStatutoryIdentityNo>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
+                            
+                            // Verify field values are preserved after mapping
+                            if ((item.EmployeePanno ?? string.Empty) != (dto.EmployeePanno ?? string.Empty) ||
+                                (item.TDSRegime ?? string.Empty) != (dto.TDSRegime ?? string.Empty) ||
+                                (item.EmployeePfno ?? string.Empty) != (dto.EmployeePfno ?? string.Empty) ||
+                                (item.EmployeeUanno ?? string.Empty) != (dto.EmployeeUanno ?? string.Empty) ||
+                                (item.EmployeeEsino ?? string.Empty) != (dto.EmployeeEsino ?? string.Empty) ||
+                                item.Status != dto.Status)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Statutory identity field values were not preserved during mapping. Expected PAN='{dto.EmployeePanno}', TDSRegime='{dto.TDSRegime}', PFNo='{dto.EmployeePfno}', UANNo='{dto.EmployeeUanno}', ESINo='{dto.EmployeeEsino}', Status='{dto.Status}'. Got PAN='{item.EmployeePanno}', TDSRegime='{item.TDSRegime}', PFNo='{item.EmployeePfno}', UANNo='{item.EmployeeUanno}', ESINo='{item.EmployeeEsino}', Status='{item.Status}'. This indicates a mapping configuration issue.");
+                            }
+                            
+                            // Final verification that EmployeeId is correct before adding to list
                             if (item.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Statutory identity EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Statutory identity EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
                             SetAuditFields(item, now, auditUser);
+                            list.Add(item);
                         }
                         basicDetail.EmployeeStatutoryIdentityNo = list;
                     }
@@ -1106,12 +1177,36 @@ namespace SD.Nemo.BAL.Service
                     // FAMILY
                     if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
                     {
-                        var list = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
-                        foreach (var item in list)
+                        var list = new List<EmployeeFamilyDetail>();
+                        for (int idx = 0; idx < emp.FamilyDetails.Count; idx++)
                         {
+                            var dto = emp.FamilyDetails[idx];
+                            
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<EmployeeFamilyDetail>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
+                            
+                            // Verify field values are preserved after mapping
+                            if (item.MemberName != dto.MemberName ||
+                                item.MemberRelation != dto.MemberRelation ||
+                                item.MemberDob != dto.MemberDob ||
+                                item.Status != dto.Status)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Family detail field values were not preserved during mapping. Expected MemberName='{dto.MemberName}', MemberRelation='{dto.MemberRelation}', MemberDob='{dto.MemberDob}', Status='{dto.Status}'. Got MemberName='{item.MemberName}', MemberRelation='{item.MemberRelation}', MemberDob='{item.MemberDob}', Status='{item.Status}'. This indicates a mapping configuration issue.");
+                            }
+                            
+                            // Final verification that EmployeeId is correct before adding to list
                             if (item.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Family detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Family detail EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
+                            // Final verification that EmployeeId is correct before adding to list
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Family detail EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
                             SetAuditFields(item, now, auditUser);
+                            list.Add(item);
                         }
                         basicDetail.EmployeeFamilyDetails = list;
                     }
@@ -1119,14 +1214,35 @@ namespace SD.Nemo.BAL.Service
                     // IDENTIFICATION PROOF (Documentation)
                     if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
                     {
-                        var idList = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
-                        foreach (var id in idList)
+                        var idList = new List<EmployeeIdentificationProof>();
+                        for (int idx = 0; idx < emp.EmployeeIdentificationProof.Count; idx++)
                         {
-                            if (id.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Identification proof EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {id.EmployeeId}");
-                            if (!string.IsNullOrEmpty(id.EmployeeIdentificationNo))
-                                id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
-                            SetAuditFields(id, now, auditUser);
+                            var dto = emp.EmployeeIdentificationProof[idx];
+                            
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<EmployeeIdentificationProof>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
+                            
+                            // Encrypt identification number if present
+                            if (!string.IsNullOrEmpty(item.EmployeeIdentificationNo))
+                                item.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(item.EmployeeIdentificationNo);
+                            
+                            // Verify field values are preserved after mapping (check original DTO value before encryption)
+                            if (item.EmployeeIdentificationType != dto.EmployeeIdentificationType ||
+                                (item.EmployeeIdentificationProofImage ?? string.Empty) != (dto.EmployeeIdentificationProofImage ?? string.Empty) ||
+                                item.Status != dto.Status)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Identification proof field values were not preserved during mapping. Expected Type='{dto.EmployeeIdentificationType}', Image='{dto.EmployeeIdentificationProofImage}', Status='{dto.Status}'. Got Type='{item.EmployeeIdentificationType}', Image='{item.EmployeeIdentificationProofImage}', Status='{item.Status}'. This indicates a mapping configuration issue.");
+                            }
+                            
+                            // Final verification that EmployeeId is correct before adding to list
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Identification proof EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
+                            SetAuditFields(item, now, auditUser);
+                            idList.Add(item);
                         }
                         basicDetail.EmployeeIdentificationProofs = idList;
                     }
@@ -1134,14 +1250,16 @@ namespace SD.Nemo.BAL.Service
                     // PREVIOUS EMPLOYMENT (IT Previous Employment)
                     if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
                     {
-                        var list = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
-                        for (int idx = 0; idx < list.Count; idx++)
+                        var list = new List<ItPreviousEmployment>();
+                        for (int idx = 0; idx < emp.itPreviousEmploymentDtos.Count; idx++)
                         {
-                            var item = list[idx];
                             var dto = emp.itPreviousEmploymentDtos[idx];
                             
-                            if (item.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': IT Previous Employment EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<ItPreviousEmployment>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
                             
                             // Verify field values are preserved after mapping
                             if (item.IncomeAfterExemptions != dto.IncomeAfterExemptions ||
@@ -1154,7 +1272,12 @@ namespace SD.Nemo.BAL.Service
                                 throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': IT Previous Employment field values were not preserved during mapping. This indicates a mapping configuration issue.");
                             }
                             
+                            // Final verification that EmployeeId is correct before adding to list
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': IT Previous Employment EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
                             SetAuditFields(item, now, auditUser);
+                            list.Add(item);
                         }
                         basicDetail.ItPreviousEmployments = list;
                     }
@@ -1201,14 +1324,16 @@ namespace SD.Nemo.BAL.Service
                     // PF PREVIOUS EMPLOYEE
                     if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
                     {
-                        var list = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
-                        for (int idx = 0; idx < list.Count; idx++)
+                        var list = new List<PfPreviousEmployeeDetail>();
+                        for (int idx = 0; idx < emp.pfPreviousEmployeeDetailDtos.Count; idx++)
                         {
-                            var item = list[idx];
                             var dto = emp.pfPreviousEmployeeDetailDtos[idx];
                             
-                            if (item.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF Previous Employee Detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<PfPreviousEmployeeDetail>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
                             
                             // Verify field values are preserved after mapping
                             if (item.CompanyName != dto.CompanyName ||
@@ -1222,7 +1347,12 @@ namespace SD.Nemo.BAL.Service
                                 throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF Previous Employee Detail field values were not preserved during mapping. This indicates a mapping configuration issue.");
                             }
                             
+                            // Final verification that EmployeeId is correct before adding to list
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF Previous Employee Detail EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
                             SetAuditFields(item, now, auditUser);
+                            list.Add(item);
                         }
                         basicDetail.PfPreviousEmployeeDetails = list;
                     }
@@ -1243,12 +1373,36 @@ namespace SD.Nemo.BAL.Service
                     // EDUCATION
                     if (emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
                     {
-                        var edu = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
-                        foreach (var item in edu)
+                        var edu = new List<EmployeeEducationDetail>();
+                        for (int idx = 0; idx < emp.employeeEducationDetailDtos.Count; idx++)
                         {
+                            var dto = emp.employeeEducationDetailDtos[idx];
+                            
+                            // CRITICAL: Map each item individually and set EmployeeId immediately to prevent data mixing
+                            var item = _mapper.Map<EmployeeEducationDetail>(dto);
+                            
+                            // CRITICAL: Explicitly set EmployeeId IMMEDIATELY after mapping to ensure correct association
+                            item.EmployeeId = emp.EmployeeId;
+                            
+                            // Verify field values are preserved after mapping
+                            if ((item.EmployeeQualification ?? string.Empty) != (dto.EmployeeQualification ?? string.Empty) ||
+                                item.EmployeeYearOfPassing != dto.EmployeeYearOfPassing ||
+                                (item.EmployeeBoardOrUniversity ?? string.Empty) != (dto.EmployeeBoardOrUniversity ?? string.Empty) ||
+                                item.EmployeePercentageSecured != dto.EmployeePercentageSecured ||
+                                item.EmployeeCgpasecured != dto.EmployeeCgpasecured ||
+                                (item.EmployeeCertificateImage ?? string.Empty) != (dto.EmployeeCertificateImage ?? string.Empty) ||
+                                (item.EmployeeMarksheetImage ?? string.Empty) != (dto.EmployeeMarksheetImage ?? string.Empty) ||
+                                item.Status != dto.Status)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Education detail field values were not preserved during mapping. Expected Qualification='{dto.EmployeeQualification}', YearOfPassing='{dto.EmployeeYearOfPassing}', BoardOrUniversity='{dto.EmployeeBoardOrUniversity}', PercentageSecured='{dto.EmployeePercentageSecured}', Cgpasecured='{dto.EmployeeCgpasecured}', Status='{dto.Status}'. Got Qualification='{item.EmployeeQualification}', YearOfPassing='{item.EmployeeYearOfPassing}', BoardOrUniversity='{item.EmployeeBoardOrUniversity}', PercentageSecured='{item.EmployeePercentageSecured}', Cgpasecured='{item.EmployeeCgpasecured}', Status='{item.Status}'. This indicates a mapping configuration issue.");
+                            }
+                            
+                            // Final verification that EmployeeId is correct before adding to list
                             if (item.EmployeeId != emp.EmployeeId)
-                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Education detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Education detail EmployeeId is incorrect before adding to collection. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
                             SetAuditFields(item, now, auditUser);
+                            edu.Add(item);
                         }
                         basicDetail.EmployeeEducationDetails = edu;
                     }
@@ -1310,6 +1464,133 @@ namespace SD.Nemo.BAL.Service
                         list.ForEach(a => SetAuditFields(a, now, auditUser));
                         basicDetail.AddressDetailes = list;
                     }
+
+                    // CRITICAL: Final verification - ensure all nested collections have correct EmployeeId before adding to list
+                    // This prevents EF Core Bulk Extensions from mixing up data during IncludeGraph insert
+                    var finalEmployeeId = basicDetail.EmployeeId;
+                    
+                    // CRITICAL: Set navigation property to the correct parent for all child entities
+                    // This ensures EF Core Bulk Extensions knows exactly which parent each child belongs to
+                    if (basicDetail.EmployeeBankDetails != null && basicDetail.EmployeeBankDetails.Any())
+                    {
+                        foreach (var bank in basicDetail.EmployeeBankDetails)
+                        {
+                            if (bank.EmployeeId != finalEmployeeId)
+                            {
+                                throw new Exception($"CRITICAL: Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}' - Bank detail has wrong EmployeeId '{bank.EmployeeId}' before bulk insert. Expected: '{finalEmployeeId}'. This indicates data corruption.");
+                            }
+                            // Force set EmployeeId one more time as final safety measure
+                            bank.EmployeeId = finalEmployeeId;
+                            // Set navigation property to the correct parent to ensure proper relationship
+                            bank.EmployeeBasicDetail = basicDetail;
+                        }
+                    }
+                    
+                    if (basicDetail.EmployeeFamilyDetails != null && basicDetail.EmployeeFamilyDetails.Any())
+                    {
+                        foreach (var family in basicDetail.EmployeeFamilyDetails)
+                        {
+                            if (family.EmployeeId != finalEmployeeId)
+                            {
+                                throw new Exception($"CRITICAL: Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}' - Family detail has wrong EmployeeId '{family.EmployeeId}' before bulk insert. Expected: '{finalEmployeeId}'. This indicates data corruption.");
+                            }
+                            // Force set EmployeeId one more time as final safety measure
+                            family.EmployeeId = finalEmployeeId;
+                            // Set navigation property to the correct parent to ensure proper relationship
+                            family.EmployeeBasicDetail = basicDetail;
+                        }
+                    }
+                    
+                    if (basicDetail.EmployeeEducationDetails != null && basicDetail.EmployeeEducationDetails.Any())
+                    {
+                        foreach (var edu in basicDetail.EmployeeEducationDetails)
+                        {
+                            if (edu.EmployeeId != finalEmployeeId)
+                            {
+                                throw new Exception($"CRITICAL: Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}' - Education detail has wrong EmployeeId '{edu.EmployeeId}' before bulk insert. Expected: '{finalEmployeeId}'. This indicates data corruption.");
+                            }
+                            // Force set EmployeeId one more time as final safety measure
+                            edu.EmployeeId = finalEmployeeId;
+                            // Set navigation property to the correct parent to ensure proper relationship
+                            edu.EmployeeBasicDetail = basicDetail;
+                        }
+                    }
+                    
+                    if (basicDetail.ItPreviousEmployments != null && basicDetail.ItPreviousEmployments.Any())
+                    {
+                        foreach (var prev in basicDetail.ItPreviousEmployments)
+                        {
+                            if (prev.EmployeeId != finalEmployeeId)
+                            {
+                                throw new Exception($"CRITICAL: Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}' - IT Previous Employment has wrong EmployeeId '{prev.EmployeeId}' before bulk insert. Expected: '{finalEmployeeId}'. This indicates data corruption.");
+                            }
+                            // Force set EmployeeId one more time as final safety measure
+                            prev.EmployeeId = finalEmployeeId;
+                            // Set navigation property to the correct parent to ensure proper relationship
+                            prev.EmployeeBasicDetail = basicDetail;
+                        }
+                    }
+                    
+                    if (basicDetail.PfPreviousEmployeeDetails != null && basicDetail.PfPreviousEmployeeDetails.Any())
+                    {
+                        foreach (var pfPrev in basicDetail.PfPreviousEmployeeDetails)
+                        {
+                            if (pfPrev.EmployeeId != finalEmployeeId)
+                            {
+                                throw new Exception($"CRITICAL: Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}' - PF Previous Employee Detail has wrong EmployeeId '{pfPrev.EmployeeId}' before bulk insert. Expected: '{finalEmployeeId}'. This indicates data corruption.");
+                            }
+                            // Force set EmployeeId one more time as final safety measure
+                            pfPrev.EmployeeId = finalEmployeeId;
+                            // Set navigation property to the correct parent to ensure proper relationship
+                            pfPrev.EmployeeBasicDetail = basicDetail;
+                        }
+                    }
+                    
+                    // CRITICAL: Store employee name for error reporting
+                    employeeIdToName[emp.EmployeeId] = $"{emp.EmployeeFirstName} {emp.EmployeeLastName}";
+                    
+                    // CRITICAL: Extract nested collections BEFORE adding to basicDetailsToInsert
+                    // We'll insert them separately after parent entities are inserted to prevent data mixing
+                    var bankDetailsForEmployee = basicDetail.EmployeeBankDetails?.ToList() ?? new List<EmployeeBankDetail>();
+                    var familyDetailsForEmployee = basicDetail.EmployeeFamilyDetails?.ToList() ?? new List<EmployeeFamilyDetail>();
+                    var educationDetailsForEmployee = basicDetail.EmployeeEducationDetails?.ToList() ?? new List<EmployeeEducationDetail>();
+                    var itPreviousEmploymentsForEmployee = basicDetail.ItPreviousEmployments?.ToList() ?? new List<ItPreviousEmployment>();
+                    var pfPreviousEmployeeDetailsForEmployee = basicDetail.PfPreviousEmployeeDetails?.ToList() ?? new List<PfPreviousEmployeeDetail>();
+                    var statutoryIdentitiesForEmployee = basicDetail.EmployeeStatutoryIdentityNo?.ToList() ?? new List<EmployeeStatutoryIdentityNo>();
+                    var identificationProofsForEmployee = basicDetail.EmployeeIdentificationProofs?.ToList() ?? new List<EmployeeIdentificationProof>();
+                    var pfDetailsForEmployee = basicDetail.EmployeePfDetails?.ToList() ?? new List<EmployeePfDetail>();
+                    var vpfDetailsForEmployee = basicDetail.EmployeeVpfDetails?.ToList() ?? new List<EmployeeVpfDetail>();
+                    var esiDetailsForEmployee = basicDetail.EmployeeEsiDetails?.ToList() ?? new List<EmployeeEsiDetail>();
+                    var nomineeDetailsForEmployee = basicDetail.EmployeeNomineeDetails?.ToList() ?? new List<EmployeeNominee>();
+                    var addressDetailsForEmployee = basicDetail.AddressDetailes?.ToList() ?? new List<AddressDetail>();
+                    
+                    // CRITICAL: Clear nested collections from basicDetail to insert parent WITHOUT IncludeGraph
+                    basicDetail.EmployeeBankDetails = null;
+                    basicDetail.EmployeeFamilyDetails = null;
+                    basicDetail.EmployeeEducationDetails = null;
+                    basicDetail.ItPreviousEmployments = null;
+                    basicDetail.PfPreviousEmployeeDetails = null;
+                    basicDetail.EmployeeStatutoryIdentityNo = null;
+                    basicDetail.EmployeeIdentificationProofs = null;
+                    basicDetail.EmployeePfDetails = null;
+                    basicDetail.EmployeeVpfDetails = null;
+                    basicDetail.EmployeeEsiDetails = null;
+                    basicDetail.EmployeeNomineeDetails = null;
+                    basicDetail.AddressDetailes = null;
+                    
+                    // Add to separate collections for later bulk insert
+                    allBankDetails.AddRange(bankDetailsForEmployee);
+                    allFamilyDetails.AddRange(familyDetailsForEmployee);
+                    allEducationDetails.AddRange(educationDetailsForEmployee);
+                    allItPreviousEmployments.AddRange(itPreviousEmploymentsForEmployee);
+                    allPfPreviousEmployeeDetails.AddRange(pfPreviousEmployeeDetailsForEmployee);
+                    allStatutoryIdentities.AddRange(statutoryIdentitiesForEmployee);
+                    allIdentificationProofs.AddRange(identificationProofsForEmployee);
+                    allPfDetails.AddRange(pfDetailsForEmployee);
+                    allVpfDetails.AddRange(vpfDetailsForEmployee);
+                    allEsiDetails.AddRange(esiDetailsForEmployee);
+                    allNomineeDetails.AddRange(nomineeDetailsForEmployee);
+                    allAddressDetails.AddRange(addressDetailsForEmployee);
 
                     basicDetailsToInsert.Add(basicDetail);
 
@@ -1389,148 +1670,75 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 // -------------------- Step 5: FINAL VALIDATION BEFORE BULK INSERT --------------------
-                // Validate that all nested collections have correct EmployeeId to prevent data mismatch
-                foreach (var basic in basicDetailsToInsert)
+                // Validate that all extracted nested collections have correct EmployeeId to prevent data mismatch
+                // Note: Collections are now stored separately, so validate the extracted collections
+                
+                // Validate all Bank Details
+                foreach (var bank in allBankDetails)
                 {
-                    var employeeId = basic.EmployeeId;
-                    
-                    // Validate Address details
-                    if (basic.AddressDetailes != null && basic.AddressDetailes.Any())
-                    {
-                        foreach (var addr in basic.AddressDetailes)
-                        {
-                            if (addr.EmployeeId != employeeId)
-                            {
-                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with mismatched EmployeeId '{addr.EmployeeId}' (expected '{employeeId}').");
-                            }
-                            if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
-                            {
-                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty CityId. This should not happen after all validations.");
-                            }
-                            if (!addr.StateId.HasValue || addr.StateId == Guid.Empty)
-                            {
-                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty StateId.");
-                            }
-                            if (!addr.CountryId.HasValue || addr.CountryId == Guid.Empty)
-                            {
-                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty CountryId.");
-                            }
-                        }
-                    }
-                    
-                    // Validate Bank Details
-                    if (basic.EmployeeBankDetails != null && basic.EmployeeBankDetails.Any())
-                    {
-                        var mismatched = basic.EmployeeBankDetails.FirstOrDefault(b => b.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has BankDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate Statutory Identity
-                    if (basic.EmployeeStatutoryIdentityNo != null && basic.EmployeeStatutoryIdentityNo.Any())
-                    {
-                        var mismatched = basic.EmployeeStatutoryIdentityNo.FirstOrDefault(s => s.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has StatutoryIdentity with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate Family Details
-                    if (basic.EmployeeFamilyDetails != null && basic.EmployeeFamilyDetails.Any())
-                    {
-                        var mismatched = basic.EmployeeFamilyDetails.FirstOrDefault(f => f.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has FamilyDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate Education Details
-                    if (basic.EmployeeEducationDetails != null && basic.EmployeeEducationDetails.Any())
-                    {
-                        var mismatched = basic.EmployeeEducationDetails.FirstOrDefault(e => e.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has EducationDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate IT Previous Employment
-                    if (basic.ItPreviousEmployments != null && basic.ItPreviousEmployments.Any())
-                    {
-                        var mismatched = basic.ItPreviousEmployments.FirstOrDefault(p => p.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has ItPreviousEmployment with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate PF Previous Employee Details
-                    if (basic.PfPreviousEmployeeDetails != null && basic.PfPreviousEmployeeDetails.Any())
-                    {
-                        var mismatched = basic.PfPreviousEmployeeDetails.FirstOrDefault(p => p.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has PfPreviousEmployeeDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate Identification Proof
-                    if (basic.EmployeeIdentificationProofs != null && basic.EmployeeIdentificationProofs.Any())
-                    {
-                        var mismatched = basic.EmployeeIdentificationProofs.FirstOrDefault(i => i.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has IdentificationProof with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate PF Details
-                    if (basic.EmployeePfDetails != null && basic.EmployeePfDetails.Any())
-                    {
-                        var mismatched = basic.EmployeePfDetails.FirstOrDefault(pf => pf.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has PfDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate VPF Details
-                    if (basic.EmployeeVpfDetails != null && basic.EmployeeVpfDetails.Any())
-                    {
-                        var mismatched = basic.EmployeeVpfDetails.FirstOrDefault(vpf => vpf.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has VpfDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate ESI Details
-                    if (basic.EmployeeEsiDetails != null && basic.EmployeeEsiDetails.Any())
-                    {
-                        var mismatched = basic.EmployeeEsiDetails.FirstOrDefault(esi => esi.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has EsiDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
-                    
-                    // Validate Nominee Details
-                    if (basic.EmployeeNomineeDetails != null && basic.EmployeeNomineeDetails.Any())
-                    {
-                        var mismatched = basic.EmployeeNomineeDetails.FirstOrDefault(n => n.EmployeeId != employeeId);
-                        if (mismatched != null)
-                        {
-                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has NomineeDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
-                        }
-                    }
+                    if (!employeeIdToName.ContainsKey(bank.EmployeeId))
+                        throw new Exception($"Final validation failed: Bank detail has invalid EmployeeId '{bank.EmployeeId}' that doesn't match any employee.");
                 }
-
+                
+                // Validate all Family Details
+                foreach (var family in allFamilyDetails)
+                {
+                    if (!employeeIdToName.ContainsKey(family.EmployeeId))
+                        throw new Exception($"Final validation failed: Family detail has invalid EmployeeId '{family.EmployeeId}' that doesn't match any employee.");
+                }
+                
+                // Validate all Education Details
+                foreach (var edu in allEducationDetails)
+                        {
+                    if (edu.EmployeeId == null || !employeeIdToName.ContainsKey(edu.EmployeeId.Value))
+                        throw new Exception($"Final validation failed: Education detail has invalid EmployeeId '{edu.EmployeeId}' that doesn't match any employee.");
+                }
+                
+                // Validate all IT Previous Employments
+                foreach (var prev in allItPreviousEmployments)
+                {
+                    if (!employeeIdToName.ContainsKey(prev.EmployeeId))
+                        throw new Exception($"Final validation failed: IT Previous Employment has invalid EmployeeId '{prev.EmployeeId}' that doesn't match any employee.");
+                }
+                
+                // Validate all PF Previous Employee Details
+                foreach (var pfPrev in allPfPreviousEmployeeDetails)
+                {
+                    if (!employeeIdToName.ContainsKey(pfPrev.EmployeeId))
+                        throw new Exception($"Final validation failed: PF Previous Employee Detail has invalid EmployeeId '{pfPrev.EmployeeId}' that doesn't match any employee.");
+                            }
+                
+                // Validate all Statutory Identities
+                foreach (var stat in allStatutoryIdentities)
+                {
+                    if (!employeeIdToName.ContainsKey(stat.EmployeeId))
+                        throw new Exception($"Final validation failed: Statutory Identity has invalid EmployeeId '{stat.EmployeeId}' that doesn't match any employee.");
+                }
+                
+                // Validate all Address Details
+                foreach (var addr in allAddressDetails)
+                {
+                    if (!employeeIdToName.ContainsKey(addr.EmployeeId))
+                        throw new Exception($"Final validation failed: Address Detail has invalid EmployeeId '{addr.EmployeeId}' that doesn't match any employee.");
+                    if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
+                        throw new Exception($"Final validation failed: Address Detail has null/empty CityId for EmployeeId '{addr.EmployeeId}'.");
+                    if (!addr.StateId.HasValue || addr.StateId == Guid.Empty)
+                        throw new Exception($"Final validation failed: Address Detail has null/empty StateId for EmployeeId '{addr.EmployeeId}'.");
+                            if (!addr.CountryId.HasValue || addr.CountryId == Guid.Empty)
+                        throw new Exception($"Final validation failed: Address Detail has null/empty CountryId for EmployeeId '{addr.EmployeeId}'.");
+                    }
+                    
                 // -------------------- Step 5: BULK INSERT --------------------
-                var insertedBasicDetails = await _EmployeeService_DL.BulkInsertEmployeeBasicsAsync(basicDetailsToInsert);
+                List<EmployeeBasicDetail> insertedBasicDetails;
+                try
+                {
+                    insertedBasicDetails = await _EmployeeService_DL.BulkInsertEmployeeBasicsAsync(basicDetailsToInsert);
+                }
+                catch (Exception ex)
+                    {
+                    var deepestMsg = GetDeepestExceptionMessage(ex);
+                    throw new Exception($"Error bulk inserting employee basic details. Full error chain: {deepestMsg}", ex);
+                }
 
                 // Validate insert count matches input count to keep deterministic ordering
                 if (insertedBasicDetails.Count != employeeList.Count)
@@ -1539,7 +1747,257 @@ namespace SD.Nemo.BAL.Service
                 // Map by EmployeeId to avoid ordering issues from bulk insert
                 var basicById = insertedBasicDetails.ToDictionary(b => b.EmployeeId, b => b);
 
-                await _EmployeeService_DL.BulkInsertEmployeePersonalsAsync(personalDetailsToInsert);
+                try
+                {
+                    await _EmployeeService_DL.BulkInsertEmployeePersonalsAsync(personalDetailsToInsert);
+                }
+                catch (Exception ex)
+                {
+                    var deepestMsg = GetDeepestExceptionMessage(ex);
+                    throw new Exception($"Error bulk inserting employee personal details. Full error chain: {deepestMsg}", ex);
+                    }
+                    
+                // -------------------- Step 5b: INSERT NESTED COLLECTIONS SEPARATELY --------------------
+                // CRITICAL: Insert nested collections separately to prevent data mixing
+                // This ensures each child entity is correctly linked to its parent by EmployeeId
+                
+                if (allBankDetails.Any())
+                    {
+                    // Final verification and EmployeeId setting
+                    foreach (var bank in allBankDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(bank.EmployeeId))
+                            throw new Exception($"Bank detail has invalid EmployeeId '{bank.EmployeeId}' that doesn't match any inserted employee.");
+                        bank.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allBankDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting bank details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allFamilyDetails.Any())
+                    {
+                    foreach (var family in allFamilyDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(family.EmployeeId))
+                            throw new Exception($"Family detail has invalid EmployeeId '{family.EmployeeId}' that doesn't match any inserted employee.");
+                        family.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allFamilyDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting family details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allEducationDetails.Any())
+                    {
+                    foreach (var edu in allEducationDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(edu.EmployeeId ?? Guid.Empty))
+                            throw new Exception($"Education detail has invalid EmployeeId '{edu.EmployeeId}' that doesn't match any inserted employee.");
+                        edu.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allEducationDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting education details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allItPreviousEmployments.Any())
+                    {
+                    foreach (var prev in allItPreviousEmployments)
+                    {
+                        if (!employeeIdToName.ContainsKey(prev.EmployeeId))
+                            throw new Exception($"IT Previous Employment has invalid EmployeeId '{prev.EmployeeId}' that doesn't match any inserted employee.");
+                        prev.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allItPreviousEmployments);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting IT previous employments. Full error chain: {deepestMsg}", ex);
+                        }
+                    }
+                    
+                if (allPfPreviousEmployeeDetails.Any())
+                {
+                    foreach (var pfPrev in allPfPreviousEmployeeDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(pfPrev.EmployeeId))
+                            throw new Exception($"PF Previous Employee Detail has invalid EmployeeId '{pfPrev.EmployeeId}' that doesn't match any inserted employee.");
+                        pfPrev.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allPfPreviousEmployeeDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting PF previous employee details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allStatutoryIdentities.Any())
+                {
+                    foreach (var stat in allStatutoryIdentities)
+                    {
+                        if (!employeeIdToName.ContainsKey(stat.EmployeeId))
+                            throw new Exception($"Statutory Identity has invalid EmployeeId '{stat.EmployeeId}' that doesn't match any inserted employee.");
+                        stat.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allStatutoryIdentities);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting statutory identities. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allIdentificationProofs.Any())
+                    {
+                    foreach (var idProof in allIdentificationProofs)
+                    {
+                        if (!employeeIdToName.ContainsKey(idProof.EmployeeId))
+                            throw new Exception($"Identification Proof has invalid EmployeeId '{idProof.EmployeeId}' that doesn't match any inserted employee.");
+                        idProof.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        // Encrypt identification numbers before bulk insert
+                        foreach (var proof in allIdentificationProofs)
+                        {
+                            if (!string.IsNullOrWhiteSpace(proof.EmployeeIdentificationNo))
+                    {
+                                proof.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(proof.EmployeeIdentificationNo);
+                            }
+                        }
+                        await _dbContext.BulkInsertAsync(allIdentificationProofs);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting identification proofs. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allPfDetails.Any())
+                {
+                    foreach (var pf in allPfDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(pf.EmployeeId))
+                            throw new Exception($"PF Detail has invalid EmployeeId '{pf.EmployeeId}' that doesn't match any inserted employee.");
+                        pf.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allPfDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting PF details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allVpfDetails.Any())
+                {
+                    foreach (var vpf in allVpfDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(vpf.EmployeeId))
+                            throw new Exception($"VPF Detail has invalid EmployeeId '{vpf.EmployeeId}' that doesn't match any inserted employee.");
+                        vpf.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allVpfDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting VPF details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allEsiDetails.Any())
+                    {
+                    foreach (var esi in allEsiDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(esi.EmployeeId))
+                            throw new Exception($"ESI Detail has invalid EmployeeId '{esi.EmployeeId}' that doesn't match any inserted employee.");
+                        esi.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allEsiDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting ESI details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allNomineeDetails.Any())
+                    {
+                    foreach (var nominee in allNomineeDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(nominee.EmployeeId))
+                            throw new Exception($"Nominee Detail has invalid EmployeeId '{nominee.EmployeeId}' that doesn't match any inserted employee.");
+                        nominee.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        await _dbContext.BulkInsertAsync(allNomineeDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting nominee details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
+                
+                if (allAddressDetails.Any())
+                {
+                    foreach (var addr in allAddressDetails)
+                    {
+                        if (!employeeIdToName.ContainsKey(addr.EmployeeId))
+                            throw new Exception($"Address Detail has invalid EmployeeId '{addr.EmployeeId}' that doesn't match any inserted employee.");
+                        addr.EmployeeBasicDetail = null; // Clear navigation to rely only on EmployeeId FK
+                    }
+                    try
+                    {
+                        // For bulk insertion of new employees, we only insert new addresses (no updates needed)
+                        await _dbContext.BulkInsertAsync(allAddressDetails);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting address details. Full error chain: {deepestMsg}", ex);
+                    }
+                }
 
                 // -------------------- Step 6: CONTACTS INSERT --------------------
                 for (int i = 0; i < employeeList.Count; i++)
@@ -1561,7 +2019,17 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 if (contactsToInsert.Any())
+                {
+                    try
+                    {
                     await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
+                    }
+                    catch (Exception ex)
+                    {
+                        var deepestMsg = GetDeepestExceptionMessage(ex);
+                        throw new Exception($"Error bulk inserting employee contacts. Full error chain: {deepestMsg}", ex);
+                    }
+                }
 
                 // -------------------- Step 6a: BATCH QUERY CONTACT DETAILS BEFORE COMMIT --------------------
                 // Query contact details before committing transaction to avoid "transaction completed" error
@@ -1749,8 +2217,9 @@ namespace SD.Nemo.BAL.Service
                     await transaction.RollbackAsync();
                 }
 
+                // Extract all inner exception messages for better error reporting
                 var exceptionMessages = new List<string>();
-                var currentEx = ex;
+                Exception currentEx = ex;
                 
                 while (currentEx != null)
                 {
@@ -1758,7 +2227,8 @@ namespace SD.Nemo.BAL.Service
                     currentEx = currentEx.InnerException;
                 }
                 
-                var fullMessage = $"Bulk Employee Insert Failed:\n" + string.Join("\n", exceptionMessages);
+                var fullMessage = $"Bulk Employee Insert Failed: {string.Join(" -> ", exceptionMessages)}";
+                
                 throw new Exception(fullMessage, ex);
             }
         }

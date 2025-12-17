@@ -669,6 +669,25 @@ namespace SD.Nemo.BAL.Service
         {
             List<EmployeeIdentificationProof> EmployeeIdentificationDetailFromdb = _employeeService_DL.EmployeeIdentificationDetailListbyEmployeeId(EmployeeId);
             List<EmployeeIdentificationProofDto> employeeIdentificationProofDtos = _mapper.Map<List<EmployeeIdentificationProofDto>>(EmployeeIdentificationDetailFromdb);
+            
+            // Ensure all identification numbers are decrypted in the DTO
+            foreach (var dto in employeeIdentificationProofDtos)
+            {
+                if (!string.IsNullOrWhiteSpace(dto.EmployeeIdentificationNo))
+                {
+                    try
+                    {
+                        // Check if it looks like encrypted data (base64 encoded)
+                        // If it's already decrypted, Decrypt will throw or return garbage, so try-catch handles it
+                        dto.EmployeeIdentificationNo = EncryptDecryptManager.Decrypt(dto.EmployeeIdentificationNo);
+                    }
+                    catch
+                    {
+                        // If decryption fails, assume it's already decrypted or invalid, keep as is
+                    }
+                }
+            }
+            
             return employeeIdentificationProofDtos;
         }
 

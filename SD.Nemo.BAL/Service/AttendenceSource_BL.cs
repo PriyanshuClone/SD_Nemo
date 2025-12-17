@@ -877,6 +877,18 @@ namespace SD.Nemo.BAL.Service
             await _attendence.AddholidayMaster(Master);
         }
 
+        public async Task<List<HolidayMasterDto>> BulkCreateHolidayMaster(List<HolidayMasterDto> masterDtos)
+        {
+            if (masterDtos == null || !masterDtos.Any())
+            {
+                return new List<HolidayMasterDto>();
+            }
+
+            var masters = _mapper.Map<List<HolidayMaster>>(masterDtos);
+            var result = await _attendence.BulkCreateHolidayMaster(masters);
+            return _mapper.Map<List<HolidayMasterDto>>(result);
+        }
+
         public async Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id)
         {
             var attendence = await _attendence.GetAllmasterbyid(id);

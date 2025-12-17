@@ -102,7 +102,21 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeeBasicDetailRequestDto, EmployeeBasicDetail>();
             CreateMap<EmployeeBasicDetail, EmployeeBasicDetailRequestDto>();
 
-            CreateMap<EmployeeCommonDto, EmployeeBasicDetail>();
+            CreateMap<EmployeeCommonDto, EmployeeBasicDetail>()
+                .ForMember(dest => dest.EmployeeBankDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeFamilyDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeEducationDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.ItPreviousEmployments, opt => opt.Ignore())
+                .ForMember(dest => dest.PfPreviousEmployeeDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeStatutoryIdentityNo, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeIdentificationProofs, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeePfDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeVpfDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeEsiDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeNomineeDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.AddressDetailes, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeeContactDetails, opt => opt.Ignore())
+                .ForMember(dest => dest.EmployeePersonalDetails, opt => opt.Ignore());
             CreateMap<EmployeeCommonDto, EmployeePersonalDetail>();
 
             CreateMap<EmployeeBasicDetail, EmployeeCommonDto>();

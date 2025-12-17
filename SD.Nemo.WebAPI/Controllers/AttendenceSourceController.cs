@@ -490,6 +490,25 @@ namespace SD.Nemo.WebAPI.Controllers
             return CreatedAtAction(nameof(GetAttendenceById), new { id = masterDto.HolidayId }, masterDto);
         }
 
+        [HttpPost("BulkCreateHolidayMaster")]
+        public async Task<ActionResult> BulkCreateHolidayMaster([FromBody] List<HolidayMasterDto> masterDtos)
+        {
+            if (masterDtos == null || !masterDtos.Any())
+            {
+                return BadRequest("Holiday master data is null or empty.");
+            }
+
+            try
+            {
+                var result = await _attendenceSource_BL.BulkCreateHolidayMaster(masterDtos);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         [HttpGet("GetAllHolidayMaster")]
         public async Task<ActionResult<IEnumerable<HolidayMasterDto>>> GetAllHolidaymaster(Guid? companyBranchId = null)
         {

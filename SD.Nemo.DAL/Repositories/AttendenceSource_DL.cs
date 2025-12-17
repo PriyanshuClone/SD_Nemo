@@ -2835,6 +2835,19 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<List<HolidayMaster>> BulkCreateHolidayMaster(List<HolidayMaster> masters)
+        {
+            if (masters == null || !masters.Any())
+            {
+                return new List<HolidayMaster>();
+            }
+
+            await _context.HolidayMasters.AddRangeAsync(masters);
+            await _context.SaveChangesAsync();
+
+            return masters;
+        }
+
 
         public async Task<HolidayMaster> GetAllmasterbyid(Guid id)
         {

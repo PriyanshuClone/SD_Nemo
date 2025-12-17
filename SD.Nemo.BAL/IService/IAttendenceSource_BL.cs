@@ -63,6 +63,7 @@ namespace SD.Nemo.BAL.IService
 
         // holiday Master
         Task AddholidayMaster(HolidayMasterDto masterDto);
+        Task<List<HolidayMasterDto>> BulkCreateHolidayMaster(List<HolidayMasterDto> masterDtos);
         Task<HolidayMasterResponseDto> GetAllmasterbyid(Guid id);
         Task<IEnumerable<HolidayMasterResponseDto>> GetAlHolidayMAsterAsync(Guid? companyBranchId = null);
         //Task<IEnumerable<HolidayMasterDto>> GetAlHolidayMAsterAsync();

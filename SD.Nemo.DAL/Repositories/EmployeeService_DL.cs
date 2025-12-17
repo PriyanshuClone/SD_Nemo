@@ -128,75 +128,189 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task<Dictionary<string, Guid>> ResolveAndCreateDepartments(List<string> departmentNames)
         {
-            var existing = await _SD_NemoDbContext.Departments
-                .Where(d => departmentNames.Contains(d.DepartmentName))
-                .ToListAsync();
-
-            var dict = existing.ToDictionary(x => x.DepartmentName, x => x.DepartmentId);
-
-            foreach (var name in departmentNames.Except(dict.Keys))
+            // Get all existing departments
+            var allExisting = await _SD_NemoDbContext.Departments.ToListAsync();
+            
+            // Create a case-insensitive lookup: normalized name -> (actual DB name, ID)
+            var existingLookup = new Dictionary<string, (string ActualName, Guid Id)>(StringComparer.OrdinalIgnoreCase);
+            foreach (var dept in allExisting)
             {
+                var normalizedKey = dept.DepartmentName.ToLowerInvariant();
+                if (!existingLookup.ContainsKey(normalizedKey))
+                {
+                    existingLookup[normalizedKey] = (dept.DepartmentName, dept.DepartmentId);
+                }
+            }
+
+            var resultDict = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
+            var departmentsToAdd = new List<Department>();
+            var normalizedToGuid = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase); // normalized -> Guid mapping
+
+            // First pass: resolve all unique normalized names
+            foreach (var inputName in departmentNames)
+            {
+                if (string.IsNullOrWhiteSpace(inputName))
+                    continue;
+
+                var normalizedInput = inputName.ToLowerInvariant();
+
+                // Skip if we already processed this normalized name
+                if (normalizedToGuid.ContainsKey(normalizedInput))
+                    continue;
+
+                // Check if department exists in DB (case-insensitive)
+                if (existingLookup.TryGetValue(normalizedInput, out var existing))
+            {
+                    // Use existing department ID
+                    normalizedToGuid[normalizedInput] = existing.Id;
+                }
+                else
+                {
+                    // Need to create new department - use the first occurrence's exact casing
                 var newDept = new Department
                 {
                     DepartmentId = Guid.NewGuid(),
-                    DepartmentName = name,
-                    DepartmentCode = GenerateDepartmentCode(name),
-                    Status=1
+                        DepartmentName = inputName,
+                        DepartmentCode = GenerateDepartmentCode(inputName),
+                        Status = 1
                 };
-                await _SD_NemoDbContext.Departments.AddAsync(newDept);
-                dict[name] = newDept.DepartmentId;
+                    departmentsToAdd.Add(newDept);
+                    normalizedToGuid[normalizedInput] = newDept.DepartmentId;
+                }
             }
 
+            // Second pass: populate result dictionary with all input variations mapped to their normalized Guid
+            foreach (var inputName in departmentNames)
+            {
+                if (string.IsNullOrWhiteSpace(inputName))
+                    continue;
+
+                var normalizedInput = inputName.ToLowerInvariant();
+                if (normalizedToGuid.TryGetValue(normalizedInput, out var guid))
+                {
+                    resultDict[inputName] = guid; // Case-insensitive dictionary, so "Accounts" and "accounts" both work
+                }
+            }
+
+            // Bulk insert new departments only if any
+            if (departmentsToAdd.Any())
+            {
+                await _SD_NemoDbContext.Departments.AddRangeAsync(departmentsToAdd);
             await _SD_NemoDbContext.SaveChangesAsync();
-            return dict;
+            }
+
+            // Return a case-insensitive dictionary so lookups work regardless of casing
+            return new Dictionary<string, Guid>(resultDict, StringComparer.OrdinalIgnoreCase);
         }
 
         public async Task<Dictionary<string, Guid>> ResolveAndCreateDesignations(List<string> designationNames)
         {
-            var existing = await _SD_NemoDbContext.Designations
-                .Where(d => designationNames.Contains(d.DesignationName))
-                .ToListAsync();
+            // Get all existing designations and use case-insensitive comparison
+            var allExisting = await _SD_NemoDbContext.Designations.ToListAsync();
 
-            var dict = existing.ToDictionary(x => x.DesignationName, x => x.Id);
+            var resultDict = new Dictionary<string, Guid>();
+            var designationsToAdd = new List<Designation>();
 
-            foreach (var name in designationNames.Except(dict.Keys))
+            foreach (var inputName in designationNames)
             {
+                // Check if designation exists (case-insensitive)
+                var existingDesg = allExisting.FirstOrDefault(d => 
+                    string.Equals(d.DesignationName, inputName, StringComparison.OrdinalIgnoreCase));
+
+                if (existingDesg != null)
+                {
+                    // Use existing designation ID
+                    resultDict[inputName] = existingDesg.Id;
+                }
+                else
+                {
+                    // Check if we already have this in our "to add" list (case-insensitive)
+                    var existingToAdd = designationsToAdd.FirstOrDefault(d => 
+                        string.Equals(d.DesignationName, inputName, StringComparison.OrdinalIgnoreCase));
+
+                    if (existingToAdd != null)
+                    {
+                        resultDict[inputName] = existingToAdd.Id;
+                    }
+                    else
+                    {
+                        // Create new designation
                 var newDesg = new Designation
                 {
                     Id = Guid.NewGuid(),
-                    DesignationName = name,
-                    Status=1
+                            DesignationName = inputName,
+                            Status = 1
                 };
-                await _SD_NemoDbContext.Designations.AddAsync(newDesg);
-                dict[name] = newDesg.Id;
+                        designationsToAdd.Add(newDesg);
+                        resultDict[inputName] = newDesg.Id;
+                    }
+                }
             }
 
+            // Bulk insert new designations
+            if (designationsToAdd.Any())
+            {
+                await _SD_NemoDbContext.Designations.AddRangeAsync(designationsToAdd);
             await _SD_NemoDbContext.SaveChangesAsync();
-            return dict;
+            }
+
+            // Return a case-insensitive dictionary so lookups work regardless of casing
+            return new Dictionary<string, Guid>(resultDict, StringComparer.OrdinalIgnoreCase);
         }
 
         public async Task<Dictionary<string, Guid>> ResolveAndCreateMinimumWages(List<string> wageNames)
         {
-            var existing = await _SD_NemoDbContext.MinimumWagesCategories
-                .Where(w => wageNames.Contains(w.MinimumWagesCategoryName))
-                .ToListAsync();
+            // Get all existing minimum wages and use case-insensitive comparison
+            var allExisting = await _SD_NemoDbContext.MinimumWagesCategories.ToListAsync();
 
-            var dict = existing.ToDictionary(x => x.MinimumWagesCategoryName, x => x.Id);
+            var resultDict = new Dictionary<string, Guid>();
+            var wagesToAdd = new List<MinimumWagesCategory>();
 
-            foreach (var name in wageNames.Except(dict.Keys))
+            foreach (var inputName in wageNames)
             {
+                // Check if minimum wage exists (case-insensitive)
+                var existingWage = allExisting.FirstOrDefault(w => 
+                    string.Equals(w.MinimumWagesCategoryName, inputName, StringComparison.OrdinalIgnoreCase));
+
+                if (existingWage != null)
+                {
+                    // Use existing minimum wage ID
+                    resultDict[inputName] = existingWage.Id;
+                }
+                else
+                {
+                    // Check if we already have this in our "to add" list (case-insensitive)
+                    var existingToAdd = wagesToAdd.FirstOrDefault(w => 
+                        string.Equals(w.MinimumWagesCategoryName, inputName, StringComparison.OrdinalIgnoreCase));
+
+                    if (existingToAdd != null)
+                    {
+                        resultDict[inputName] = existingToAdd.Id;
+                    }
+                    else
+                    {
+                        // Create new minimum wage
                 var newWage = new MinimumWagesCategory
                 {
                     Id = Guid.NewGuid(),
-                    MinimumWagesCategoryName = name,
-                    Status=1
+                            MinimumWagesCategoryName = inputName,
+                            Status = 1
                 };
-                await _SD_NemoDbContext.MinimumWagesCategories.AddAsync(newWage);
-                dict[name] = newWage.Id;
+                        wagesToAdd.Add(newWage);
+                        resultDict[inputName] = newWage.Id;
+                    }
+                }
             }
 
+            // Bulk insert new minimum wages
+            if (wagesToAdd.Any())
+            {
+                await _SD_NemoDbContext.MinimumWagesCategories.AddRangeAsync(wagesToAdd);
             await _SD_NemoDbContext.SaveChangesAsync();
-            return dict;
+            }
+
+            // Return a case-insensitive dictionary so lookups work regardless of casing
+            return new Dictionary<string, Guid>(resultDict, StringComparer.OrdinalIgnoreCase);
         }
 
         public async Task<Dictionary<string, Guid>> ResolveAndCreateLocations(List<string> names, int locationTypeId, Dictionary<string, Guid>? parentDict = null)
@@ -342,7 +456,9 @@ namespace SD.Nemo.DAL.Repositories
                 transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
             }
 
-            await _SD_NemoDbContext.BulkInsertAsync(basics, new BulkConfig { IncludeGraph = true });
+            // CRITICAL: Insert WITHOUT IncludeGraph to prevent relationship mixing
+            // Nested collections will be inserted separately after parent entities
+            await _SD_NemoDbContext.BulkInsertAsync(basics, new BulkConfig { IncludeGraph = false });
 
             // Auto-assign default shift and attendance source for each inserted employee
             var branchIds = basics.Select(b => b.CompanyBranchId).Distinct().ToList();
@@ -408,14 +524,12 @@ namespace SD.Nemo.DAL.Repositories
                 }
             }
 
+            // Use BulkInsertAsync instead of AddRangeAsync + SaveChangesAsync to work properly with transactions
             if (allocationsToAdd.Any())
-                await _SD_NemoDbContext.ShiftAllocations.AddRangeAsync(allocationsToAdd);
+                await _SD_NemoDbContext.BulkInsertAsync(allocationsToAdd);
 
             if (attendanceSourcesToAdd.Any())
-                await _SD_NemoDbContext.EmployeeAttendanceSources.AddRangeAsync(attendanceSourcesToAdd);
-
-            if (allocationsToAdd.Any() || attendanceSourcesToAdd.Any())
-                await _SD_NemoDbContext.SaveChangesAsync();
+                await _SD_NemoDbContext.BulkInsertAsync(attendanceSourcesToAdd);
 
             if (ownsTransaction && transaction != null)
             {
@@ -1117,8 +1231,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeBankDetail>> BulkInsertBankDetails(List<EmployeeBankDetail> bankDetails)
         {
-            await _SD_NemoDbContext.EmployeeBankDetails.AddRangeAsync(bankDetails);
-            await _SD_NemoDbContext.SaveChangesAsync();
+            if (bankDetails == null || !bankDetails.Any())
+                return new List<EmployeeBankDetail>();
+            
+            await _SD_NemoDbContext.BulkInsertAsync(bankDetails);
             return bankDetails;
         }
 
@@ -1178,8 +1294,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyDetail> familyEntities)
         {
-            await _SD_NemoDbContext.EmployeeFamilyDetails.AddRangeAsync(familyEntities);
-            await _SD_NemoDbContext.SaveChangesAsync();
+            if (familyEntities == null || !familyEntities.Any())
+                return new List<EmployeeFamilyDetail>();
+            
+            await _SD_NemoDbContext.BulkInsertAsync(familyEntities);
             return familyEntities;
         }
 
@@ -1236,8 +1354,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeEducationDetail>> BulkInsertEducationDetails(List<EmployeeEducationDetail> educationDetails)
         {
-            await _SD_NemoDbContext.EmployeeEducationDetails.AddRangeAsync(educationDetails);
-            await _SD_NemoDbContext.SaveChangesAsync();
+            if (educationDetails == null || !educationDetails.Any())
+                return new List<EmployeeEducationDetail>();
+            
+            await _SD_NemoDbContext.BulkInsertAsync(educationDetails);
             return educationDetails;
         }
 
@@ -1357,8 +1477,19 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeIdentificationProof>> BulkInsertIdentificationProofs(List<EmployeeIdentificationProof> proofs)
         {
-            await _SD_NemoDbContext.EmployeeIdentificationProofs.AddRangeAsync(proofs);
-            await _SD_NemoDbContext.SaveChangesAsync();
+            if (proofs == null || !proofs.Any())
+                return new List<EmployeeIdentificationProof>();
+            
+            // Encrypt identification numbers before bulk insert
+            foreach (var proof in proofs)
+            {
+                if (!string.IsNullOrWhiteSpace(proof.EmployeeIdentificationNo))
+                {
+                    proof.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(proof.EmployeeIdentificationNo);
+                }
+            }
+            
+            await _SD_NemoDbContext.BulkInsertAsync(proofs);
             return proofs;
         }
 
@@ -1382,10 +1513,24 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeIdentificationProof> EmployeeIdentificationDetailListbyEmployeeId(Guid EmployeeId)
         {
-            var employeeIdentificationDetail = _SD_NemoDbContext.EmployeeIdentificationProofs.Where(x => x.EmployeeId == EmployeeId).ToList();
+            var employeeIdentificationDetail = _SD_NemoDbContext.EmployeeIdentificationProofs
+                .AsNoTracking()
+                .Where(x => x.EmployeeId == EmployeeId)
+                .ToList();
             foreach(var item in employeeIdentificationDetail)
             {
+                if (!string.IsNullOrWhiteSpace(item.EmployeeIdentificationNo))
+                {
+                    try
+            {
                 item.EmployeeIdentificationNo = EncryptDecryptManager.Decrypt(item.EmployeeIdentificationNo);
+                    }
+                    catch
+                    {
+                        // If decryption fails, keep the original value (might already be decrypted or invalid)
+                        // This prevents exceptions from breaking the API response
+                    }
+                }
             }
             return employeeIdentificationDetail;
         }
@@ -1435,8 +1580,10 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeStatutoryIdentityNo>> BulkInsertStatutoryIdentities(List<EmployeeStatutoryIdentityNo> identities)
         {
-            await _SD_NemoDbContext.EmployeeStatutoryIdentityNos.AddRangeAsync(identities);
-            await _SD_NemoDbContext.SaveChangesAsync();
+            if (identities == null || !identities.Any())
+                return new List<EmployeeStatutoryIdentityNo>();
+            
+            await _SD_NemoDbContext.BulkInsertAsync(identities);
             return identities;
         }
 
@@ -1543,16 +1690,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<PfPreviousEmployeeDetail>> BulkInsertPfPreviousEmployeeDetails(List<PfPreviousEmployeeDetail> details)
         {
-            try
-            {
-                await _SD_NemoDbContext.PfPreviousEmployeeDetails.AddRangeAsync(details);
-                await _SD_NemoDbContext.SaveChangesAsync();
+            if (details == null || !details.Any())
+                return new List<PfPreviousEmployeeDetail>();
+            
+            await _SD_NemoDbContext.BulkInsertAsync(details);
                 return details;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error while bulk inserting PfPreviousEmployeeDetails", ex);
-            }
         }
 
 
@@ -1670,13 +1812,17 @@ namespace SD.Nemo.DAL.Repositories
                 _SD_NemoDbContext.AddressDetails.UpdateRange(addressesToUpdate);
             }
 
-            // Insert new addresses
+            // Insert new addresses using BulkInsertAsync for better performance
             if (addressesToInsert.Any())
             {
-                await _SD_NemoDbContext.AddressDetails.AddRangeAsync(addressesToInsert);
+                await _SD_NemoDbContext.BulkInsertAsync(addressesToInsert);
             }
 
+            // Save changes for updates (BulkInsertAsync handles its own save)
+            if (addressesToUpdate.Any())
+            {
             await _SD_NemoDbContext.SaveChangesAsync();
+            }
 
             // Return all addresses (both updated and newly inserted)
             return addressesToUpdate.Concat(addressesToInsert).ToList();
@@ -1686,16 +1832,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeNominee>> BulkInsertNominees(List<EmployeeNominee> nominees)
         {
-            try
-            {
-                await _SD_NemoDbContext.EmployeeNominees.AddRangeAsync(nominees);
-                await _SD_NemoDbContext.SaveChangesAsync();
+            if (nominees == null || !nominees.Any())
+                return new List<EmployeeNominee>();
+            
+            await _SD_NemoDbContext.BulkInsertAsync(nominees);
                 return nominees;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error while bulk inserting EmployeeNominees", ex);
-            }
         }
 
 
@@ -1704,9 +1845,7 @@ namespace SD.Nemo.DAL.Repositories
             if (previousEmployments == null || !previousEmployments.Any())
                 return new List<ItPreviousEmployment>();
 
-            await _SD_NemoDbContext.ItPreviousEmployments.AddRangeAsync(previousEmployments);
-            await _SD_NemoDbContext.SaveChangesAsync();
-
+            await _SD_NemoDbContext.BulkInsertAsync(previousEmployments);
             return previousEmployments;
         }
 
@@ -1717,9 +1856,7 @@ namespace SD.Nemo.DAL.Repositories
             if (pfDetails == null || !pfDetails.Any())
                 return new List<EmployeePfDetail>();
 
-            await _SD_NemoDbContext.EmployeePfDetails.AddRangeAsync(pfDetails);
-            await _SD_NemoDbContext.SaveChangesAsync();
-
+            await _SD_NemoDbContext.BulkInsertAsync(pfDetails);
             return pfDetails;
         }
 
@@ -1730,9 +1867,7 @@ namespace SD.Nemo.DAL.Repositories
             if (vpfDetails == null || !vpfDetails.Any())
                 return new List<EmployeeVpfDetail>();
 
-            await _SD_NemoDbContext.EmployeeVpfDetails.AddRangeAsync(vpfDetails);
-            await _SD_NemoDbContext.SaveChangesAsync();
-
+            await _SD_NemoDbContext.BulkInsertAsync(vpfDetails);
             return vpfDetails;
         }
 
@@ -1742,9 +1877,7 @@ namespace SD.Nemo.DAL.Repositories
             if (vpfDetails == null || !vpfDetails.Any())
                 return new List<EmployeeEsiDetail>();
 
-            await _SD_NemoDbContext.EmployeeEsiDetails.AddRangeAsync(vpfDetails);
-            await _SD_NemoDbContext.SaveChangesAsync();
-
+            await _SD_NemoDbContext.BulkInsertAsync(vpfDetails);
             return vpfDetails;
         }
 
