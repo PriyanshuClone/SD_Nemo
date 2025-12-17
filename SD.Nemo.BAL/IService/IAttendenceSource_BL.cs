@@ -100,7 +100,7 @@ namespace SD.Nemo.BAL.IService
         Task CarryForwardLeavesAsync(Guid previousYearId, Guid newYearId);
         Task<IEnumerable<LeaveapplyDto>> GetAllLeaveApply();
         Task<LeaveapplyDto> GetAllLeaveApply(Guid LeaveApplyId);
-        Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId);
+        Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId, Guid? leaveYearId = null);
 
         Task<List<Employeeselfmomentdto>> GetAllMovementsAsyncc();
 

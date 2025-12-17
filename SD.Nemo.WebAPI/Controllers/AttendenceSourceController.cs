@@ -740,14 +740,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         
         [HttpGet("GetEmployeeLeaveDetails")]
-        public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId)
+        public async Task<IActionResult> GetEmployeeLeaveDetails(Guid employeeId, Guid? leaveYearId = null)
         {
             if (employeeId == Guid.Empty)
             {
                 return BadRequest("Invalid Employee ID.");
             }
 
-            var leaveDetails = await _attendenceSource_BL.GetEmployeeLeaveDetails(employeeId);
+            var leaveDetails = await _attendenceSource_BL.GetEmployeeLeaveDetails(employeeId, leaveYearId);
 
             if (leaveDetails == null || !leaveDetails.Any())
             {

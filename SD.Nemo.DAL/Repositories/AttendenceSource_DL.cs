@@ -3173,14 +3173,26 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId)
+        public async Task<List<LeaveApply>> GetEmployeeLeaveDetails(Guid employeeId, Guid? leaveYearId = null)
         {
-            var data = await _context.LeaveApplys
+            var query = _context.LeaveApplys
                 .AsNoTracking()
                 .AsSplitQuery()
                 .Include(x => x.EmployeeBasicDetails)
                 .Include(x => x.LeaveTypeMaster)
-                .Where(x => x.EmployeeId == employeeId)
+                .Where(x => x.EmployeeId == employeeId);
+
+            // Filter by LeaveYearId if provided
+            if (leaveYearId.HasValue && leaveYearId.Value != Guid.Empty)
+            {
+                // Join with EmployeeleaveDetail to filter by LeaveYearId
+                query = query.Where(la => _context.EmployeeleaveDetails
+                    .Any(eld => eld.EmployeeId == la.EmployeeId 
+                        && eld.LeaveTypeMasterId == la.LeaveTypeMasterId 
+                        && eld.LeaveYearId == leaveYearId.Value));
+            }
+
+            var data = await query
                 .OrderByDescending(x => x.Startdate)
                 .ToListAsync();
 

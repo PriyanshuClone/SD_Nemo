@@ -1317,9 +1317,9 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        public async Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId)
+        public async Task<List<LeaveapplyResponseDto>> GetEmployeeLeaveDetails(Guid employeeId, Guid? leaveYearId = null)
         {
-            var leaveApplications = await _attendence.GetEmployeeLeaveDetails(employeeId);
+            var leaveApplications = await _attendence.GetEmployeeLeaveDetails(employeeId, leaveYearId);
 
             if (leaveApplications == null || !leaveApplications.Any())
             {
