@@ -598,8 +598,28 @@ VALUES
                 
                 if (customRole == null)
                 {
-                    _logger.LogWarning("AssignEmployeeRole: Role '{Role}' not found in Role table. Please create the role first.", role);
-                    return false;
+                    // Auto-create the role if it doesn't exist (similar to Identity roles)
+                    _logger.LogInformation("AssignEmployeeRole: Role '{Role}' not found in Role table. Creating it automatically.", role);
+                    customRole = new Role
+                    {
+                        RoleID = Guid.NewGuid(),
+                        RoleName = role,
+                        RoleDisplayName = role,
+                        Remarks = "Auto-created during employee role assignment",
+                        Status = 1
+                    };
+                    
+                    try
+                    {
+                        await _SD_NemoDbContext.Roles.AddAsync(customRole);
+                        await _SD_NemoDbContext.SaveChangesAsync();
+                        _logger.LogInformation("AssignEmployeeRole: Successfully created role '{Role}' with RoleID: {RoleID}", role, customRole.RoleID);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "AssignEmployeeRole: Failed to create role '{Role}' in Role table.", role);
+                        return false;
+                    }
                 }
 
                 _logger.LogInformation("AssignEmployeeRole: Found custom role '{Role}' with RoleID: {RoleID}", role, customRole.RoleID);

@@ -589,6 +589,12 @@ namespace SD.Nemo.BAL.Service
 
         }
 
+        public async Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime fromDate, DateTime toDate)
+        {
+            var data = await _attendence.EvaluateAttendance(shiftId, fromDate, toDate);
+            return data;
+        }
+
         public async Task<List<EmployeeAttendanceDailyDetailResponseDto>> EvaluateAttendanceWithLocalTime(Guid shiftId, DateTime date)
         {
             var data = await _attendence.EvaluateAttendance(shiftId, date);
@@ -639,6 +645,93 @@ namespace SD.Nemo.BAL.Service
                         nameParts.Add(employee.EmployeeLastName);
                     employeeName = string.Join(" ", nameParts).Trim();
                 }
+                
+                result.Add(new EmployeeAttendanceDailyDetailResponseDto
+                {
+                    EmployeeAttendanceDailyDetailId = record.EmployeeAttendanceDailyDetailId,
+                    EmployeeId = record.EmployeeId,
+                    ShiftID = record.ShiftID,
+                    LateIn = record.LateIn,
+                    EarlyOut = record.EarlyOut,
+                    HalfDays = record.HalfDays,
+                    InTime = inTimeLocal,
+                    OutTime = outTimeLocal,
+                    TotalHours = record.TotalHours,
+                    DayType = record.DayType,
+                    DayStatus = record.DayStatus,
+                    AttendanceDate = record.AttendanceDate,
+                    EmployeeName = employeeName,
+                    EmployeeCode = employee?.EmployeeCode ?? string.Empty,
+                    ShiftName = shiftName ?? string.Empty,
+                    NoOfEmployeesInShift = totalEmployeesInShift,
+                    TotalEmployeesPresentInShift = totalEmployeesPresentInShift,
+                    AbsentInShift = absentInShift
+                });
+            }
+            
+            return result;
+        }
+
+        public async Task<List<EmployeeAttendanceDailyDetailResponseDto>> EvaluateAttendanceWithLocalTime(Guid shiftId, DateTime fromDate, DateTime toDate)
+        {
+            var data = await _attendence.EvaluateAttendance(shiftId, fromDate, toDate);
+            
+            var result = new List<EmployeeAttendanceDailyDetailResponseDto>();
+            
+            if (!data.Any())
+                return result;
+            
+            // Get shift information for aggregations
+            string shiftName = null;
+            if (data.First().Shift != null)
+            {
+                shiftName = data.First().Shift.ShiftName;
+            }
+            
+            // Group data by date for aggregations per date
+            var dataByDate = data.GroupBy(d => d.AttendanceDate.Date).ToList();
+            
+            foreach (var record in data)
+            {
+                // Get company timezone from employee
+                var employee = record.EmployeeBasicDetails;
+                var companyTimezone = employee?.Company?.Timezone;
+                
+                // Convert epoch to local timezone
+                var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone);
+                var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone);
+                
+                // Build employee name
+                var employeeName = string.Empty;
+                if (employee != null)
+                {
+                    var nameParts = new List<string>();
+                    if (!string.IsNullOrWhiteSpace(employee.EmployeeFirstName))
+                        nameParts.Add(employee.EmployeeFirstName);
+                    if (!string.IsNullOrWhiteSpace(employee.EmployeeMiddleName))
+                        nameParts.Add(employee.EmployeeMiddleName);
+                    if (!string.IsNullOrWhiteSpace(employee.EmployeeLastName))
+                        nameParts.Add(employee.EmployeeLastName);
+                    employeeName = string.Join(" ", nameParts).Trim();
+                }
+                
+                // Calculate aggregations for this specific date
+                var dateData = dataByDate.FirstOrDefault(g => g.Key == record.AttendanceDate.Date);
+                var dateRecords = dateData?.ToList() ?? new List<EmployeeAttendanceDailyDetail>();
+                
+                // Get actual count of employees allocated to the shift for this date
+                int noOfEmployeesInShift = await _attendence.GetEmployeesCountInShiftAsync(shiftId, record.AttendanceDate);
+                
+                // Calculate total employees in shift (use actual count from shift allocations)
+                int totalEmployeesInShift = noOfEmployeesInShift > 0 ? noOfEmployeesInShift : dateRecords.Count;
+                
+                // Calculate present employees (Present, Late In, Early Out, Half Day)
+                var presentStatuses = new[] { "Present", "Late In", "Early Out", "Half Day" };
+                int totalEmployeesPresentInShift = dateRecords.Count(r => 
+                    r.DayStatus != null && presentStatuses.Contains(r.DayStatus));
+                
+                // Calculate absent employees (total in shift minus present)
+                int absentInShift = totalEmployeesInShift - totalEmployeesPresentInShift;
                 
                 result.Add(new EmployeeAttendanceDailyDetailResponseDto
                 {
@@ -1487,6 +1580,17 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync()
         {
             var result = await _attendence.GetEmployeeAttendanceDistinctMonthYearAsync();
+            return result;
+        }
+
+        /// <summary>
+        /// Gets distinct month and year combinations from employeeAttendanceDailyDetails table for a specific employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter by</param>
+        /// <returns>List of distinct month and year combinations</returns>
+        public async Task<List<MonthYearDTO>> GetEmployeeDailyAttendanceDistinctMonthYearAsync(Guid employeeId)
+        {
+            var result = await _attendence.GetEmployeeDailyAttendanceDistinctMonthYearAsync(employeeId);
             return result;
         }
 

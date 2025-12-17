@@ -60,6 +60,15 @@ namespace SD.Nemo.WebAPI.Controllers
             try
             {
                 var emails = await _employeeService_BL.GetAllEmployeeEmailsAsync();
+                
+                // Add response headers to help verify all records are returned
+                // These headers will show the total count and can help debug if UI is limiting results
+                if (Response.Headers.ContainsKey("X-Total-Count"))
+                {
+                    Response.Headers.Remove("X-Total-Count");
+                }
+                Response.Headers.Append("X-Total-Count", emails.Count.ToString());
+                
                 return Ok(emails);
             }
             catch (Exception ex)

@@ -49,7 +49,9 @@ namespace SD.Nemo.BAL.IService
         Task<AttendencePolicyDto?> UpdatePolicyAsync(AttendencePolicyDto policyDto);
 
         Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId,DateTime date);
+        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime fromDate, DateTime toDate);
         Task<List<EmployeeAttendanceDailyDetailResponseDto>> EvaluateAttendanceWithLocalTime(Guid shiftId, DateTime date);
+        Task<List<EmployeeAttendanceDailyDetailResponseDto>> EvaluateAttendanceWithLocalTime(Guid shiftId, DateTime fromDate, DateTime toDate);
         //Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date);
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
@@ -132,6 +134,13 @@ namespace SD.Nemo.BAL.IService
         /// </summary>
         /// <returns>List of distinct month and year combinations</returns>
         Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync();
+
+        /// <summary>
+        /// Gets distinct month and year combinations from employeeAttendanceDailyDetails table for a specific employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter by</param>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetEmployeeDailyAttendanceDistinctMonthYearAsync(Guid employeeId);
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);

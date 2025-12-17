@@ -23,6 +23,88 @@ namespace SD.Nemo.DAL.Repositories
             _SD_NemoDbContext = SD_NemoDbContext;
         }
 
+        /// <summary>
+        /// Automatically allocate the default shift (first active shift for the employee's branch)
+        /// when a new employee is created. If the employee already has a shift allocation, or the
+        /// branch has no active shifts, this becomes a no-op.
+        /// </summary>
+        private async Task AssignDefaultShiftAsync(EmployeeBasicDetail employee)
+        {
+            if (employee == null || employee.EmployeeId == Guid.Empty || employee.CompanyBranchId == Guid.Empty)
+                return;
+
+            // Skip if an allocation already exists for this employee
+            var alreadyAllocated = await _SD_NemoDbContext.ShiftAllocations
+                .AnyAsync(sa => sa.EmployeeId == employee.EmployeeId);
+            if (alreadyAllocated)
+                return;
+
+            // Pick the earliest created shift for the employee's branch (acts as the default)
+            var defaultShift = await _SD_NemoDbContext.Shifts
+                .AsNoTracking()
+                .Where(s => s.CompanyBranchId == employee.CompanyBranchId)
+                .OrderBy(s => s.CreatedDate)
+                .FirstOrDefaultAsync();
+
+            if (defaultShift == null)
+                return; // No shift configured for the branch yet
+
+            var allocation = new ShiftAllocation
+            {
+                ShiftAllocationID = Guid.NewGuid(),
+                EmployeeId = employee.EmployeeId,
+                ShiftID = defaultShift.ShiftID,
+                EffectiveDate = (employee.DateOfJoining ?? DateTime.UtcNow).Date,
+                Status = 1,
+                CreatedDate = DateTime.UtcNow,
+                ModifiedDate = DateTime.UtcNow,
+                CreatedBy = string.IsNullOrWhiteSpace(employee.CreatedBy) ? "system" : employee.CreatedBy,
+                ModifiedBy = string.IsNullOrWhiteSpace(employee.ModifiedBy) ? "system" : employee.ModifiedBy
+            };
+
+            await _SD_NemoDbContext.ShiftAllocations.AddAsync(allocation);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Automatically create an EmployeeAttendanceSource for the employee using the first active
+        /// attendance source of the employee's branch. BiometricCode is left null.
+        /// </summary>
+        private async Task CreateDefaultAttendanceSourceAsync(EmployeeBasicDetail employee)
+        {
+            if (employee == null || employee.EmployeeId == Guid.Empty || employee.CompanyBranchId == Guid.Empty)
+                return;
+
+            var alreadyExists = await _SD_NemoDbContext.EmployeeAttendanceSources
+                .AnyAsync(eas => eas.EmployeeId == employee.EmployeeId);
+            if (alreadyExists)
+                return;
+
+            var defaultSource = await _SD_NemoDbContext.AttendenceSources
+                .AsNoTracking()
+                .Where(s => s.CompanyBranchId == employee.CompanyBranchId && s.Status == 1)
+                .OrderBy(s => s.CreatedDate)
+                .FirstOrDefaultAsync();
+
+            if (defaultSource == null)
+                return;
+
+            var attendanceSource = new EmployeeAttendanceSource
+            {
+                EmployeeAttendanceSouceId = Guid.NewGuid(),
+                EmployeeId = employee.EmployeeId,
+                SourceID = defaultSource.SourceID,
+                BiometricCode = null,
+                CreatedDate = DateTime.UtcNow,
+                ModifiedDate = DateTime.UtcNow,
+                CreatedBy = string.IsNullOrWhiteSpace(employee.CreatedBy) ? "system" : employee.CreatedBy,
+                ModifiedBy = string.IsNullOrWhiteSpace(employee.ModifiedBy) ? "system" : employee.ModifiedBy
+            };
+
+            await _SD_NemoDbContext.EmployeeAttendanceSources.AddAsync(attendanceSource);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
         public async Task<IDbContextTransaction> BeginTransactionAsync()
         {
             // Let callers coordinate a single transaction across all employee inserts.
@@ -165,14 +247,20 @@ namespace SD.Nemo.DAL.Repositories
             // Use the actual LocationType ID (either found or newly created)
             actualLocationTypeId = locationType.Id;
 
+            // Batch query existing locations
+            var existingLocations = await _SD_NemoDbContext.Locations
+                .Where(l => names.Contains(l.LocationName) && l.LocationTypeId == actualLocationTypeId)
+                .ToListAsync();
+
+            var existingDict = existingLocations.ToDictionary(l => l.LocationName, l => l.Id);
+
+            var locationsToAdd = new List<Location>();
+
             foreach (var name in names)
             {
-                var existing = await _SD_NemoDbContext.Locations
-                    .FirstOrDefaultAsync(l => l.LocationName == name && l.LocationTypeId == actualLocationTypeId);
-
-                if (existing != null)
+                if (existingDict.ContainsKey(name))
                 {
-                    result[name] = existing.Id;
+                    result[name] = existingDict[name];
                     continue;
                 }
 
@@ -186,13 +274,23 @@ namespace SD.Nemo.DAL.Repositories
                     ModifiedDate = DateTime.UtcNow,
                     CreatedBy = "system",
                     ModifiedBy = "system",
-
                 };
 
-                _SD_NemoDbContext.Locations.Add(newLoc);
+                locationsToAdd.Add(newLoc);
+                result[name] = newLoc.Id; // Will be updated after save
+            }
+
+            // Batch insert new locations
+            if (locationsToAdd.Any())
+            {
+                await _SD_NemoDbContext.Locations.AddRangeAsync(locationsToAdd);
                 await _SD_NemoDbContext.SaveChangesAsync();
 
-                result[name] = newLoc.Id;
+                // Update result dictionary with actual IDs after save
+                foreach (var loc in locationsToAdd)
+                {
+                    result[loc.LocationName] = loc.Id;
+                }
             }
 
             return result;
@@ -220,6 +318,9 @@ namespace SD.Nemo.DAL.Repositories
             await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
             await _SD_NemoDbContext.SaveChangesAsync();
 
+            await AssignDefaultShiftAsync(tblEmployeeBasicDetail);
+            await CreateDefaultAttendanceSourceAsync(tblEmployeeBasicDetail);
+
             var result = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Include(e => e.Designation)
                 .Include(e => e.Department)
@@ -242,6 +343,79 @@ namespace SD.Nemo.DAL.Repositories
             }
 
             await _SD_NemoDbContext.BulkInsertAsync(basics, new BulkConfig { IncludeGraph = true });
+
+            // Auto-assign default shift and attendance source for each inserted employee
+            var branchIds = basics.Select(b => b.CompanyBranchId).Distinct().ToList();
+
+            // Get all shifts for the branches, then process in memory to get the first by CreatedDate
+            var allShifts = await _SD_NemoDbContext.Shifts
+                .AsNoTracking()
+                .Where(s => branchIds.Contains(s.CompanyBranchId))
+                .ToListAsync();
+
+            var defaultShifts = allShifts
+                .GroupBy(s => s.CompanyBranchId)
+                .Select(g => g.OrderBy(s => s.CreatedDate).First())
+                .ToDictionary(s => s.CompanyBranchId, s => s);
+
+            // Get all attendance sources for the branches, then process in memory to get the first by CreatedDate
+            var allAttendanceSources = await _SD_NemoDbContext.AttendenceSources
+                .AsNoTracking()
+                .Where(a => branchIds.Contains(a.CompanyBranchId) && a.Status == 1)
+                .ToListAsync();
+
+            var defaultAttendanceSources = allAttendanceSources
+                .GroupBy(a => a.CompanyBranchId)
+                .Select(g => g.OrderBy(a => a.CreatedDate).First())
+                .ToDictionary(a => a.CompanyBranchId, a => a);
+
+            var allocationsToAdd = new List<ShiftAllocation>();
+            var attendanceSourcesToAdd = new List<EmployeeAttendanceSource>();
+
+            foreach (var basic in basics)
+            {
+                // Shift allocation
+                if (defaultShifts.TryGetValue(basic.CompanyBranchId, out var shift))
+                {
+                    allocationsToAdd.Add(new ShiftAllocation
+                    {
+                        ShiftAllocationID = Guid.NewGuid(),
+                        EmployeeId = basic.EmployeeId,
+                        ShiftID = shift.ShiftID,
+                        EffectiveDate = (basic.DateOfJoining ?? DateTime.UtcNow).Date,
+                        Status = 1,
+                        CreatedDate = DateTime.UtcNow,
+                        ModifiedDate = DateTime.UtcNow,
+                        CreatedBy = string.IsNullOrWhiteSpace(basic.CreatedBy) ? "system" : basic.CreatedBy,
+                        ModifiedBy = string.IsNullOrWhiteSpace(basic.ModifiedBy) ? "system" : basic.ModifiedBy
+                    });
+                }
+
+                // Attendance source
+                if (defaultAttendanceSources.TryGetValue(basic.CompanyBranchId, out var source))
+                {
+                    attendanceSourcesToAdd.Add(new EmployeeAttendanceSource
+                    {
+                        EmployeeAttendanceSouceId = Guid.NewGuid(),
+                        EmployeeId = basic.EmployeeId,
+                        SourceID = source.SourceID,
+                        BiometricCode = null,
+                        CreatedDate = DateTime.UtcNow,
+                        ModifiedDate = DateTime.UtcNow,
+                        CreatedBy = string.IsNullOrWhiteSpace(basic.CreatedBy) ? "system" : basic.CreatedBy,
+                        ModifiedBy = string.IsNullOrWhiteSpace(basic.ModifiedBy) ? "system" : basic.ModifiedBy
+                    });
+                }
+            }
+
+            if (allocationsToAdd.Any())
+                await _SD_NemoDbContext.ShiftAllocations.AddRangeAsync(allocationsToAdd);
+
+            if (attendanceSourcesToAdd.Any())
+                await _SD_NemoDbContext.EmployeeAttendanceSources.AddRangeAsync(attendanceSourcesToAdd);
+
+            if (allocationsToAdd.Any() || attendanceSourcesToAdd.Any())
+                await _SD_NemoDbContext.SaveChangesAsync();
 
             if (ownsTransaction && transaction != null)
             {
@@ -493,11 +667,13 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<string>> GetAllEmployeeEmailsAsync()
         {
+            // Query all emails from [dbo].[Employees] table
             return await _SD_NemoDbContext.Employees
                 .AsNoTracking()
-                .Where(e => !string.IsNullOrEmpty(e.Email))
-                .Select(e => e.Email!)
+                .Where(e => !string.IsNullOrWhiteSpace(e.Email))
+                .Select(e => e.Email!.Trim())
                 .Distinct()
+                .OrderBy(email => email)
                 .ToListAsync();
         }
 
@@ -646,6 +822,10 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = await _SD_NemoDbContext.AddAsync(tblEmployeeBasicDetail);
             _SD_NemoDbContext.SaveChanges();
+
+            await AssignDefaultShiftAsync(tblEmployeeBasicDetail);
+            await CreateDefaultAttendanceSourceAsync(tblEmployeeBasicDetail);
+
             return tblEmployeeBasicDetail;
         }
 

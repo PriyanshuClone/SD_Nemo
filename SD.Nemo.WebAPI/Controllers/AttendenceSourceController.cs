@@ -316,17 +316,35 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("EvaluateAttendance")]
-        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftIds, DateTime date)
+        public async Task<IActionResult> EvaluateAttendance([FromQuery] Guid shiftIds, [FromQuery] DateTime? date = null, [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null)
         {
             try
             {
-                if (shiftIds == null)
+                if (shiftIds == null || shiftIds == Guid.Empty)
                     return BadRequest("ShiftId is required");
 
-                var data = await _attendenceSource_BL.EvaluateAttendanceWithLocalTime(shiftIds, date);
+                List<EmployeeAttendanceDailyDetailResponseDto> data;
+
+                // If both fromDate and toDate are provided, use date range
+                if (fromDate.HasValue && toDate.HasValue)
+                {
+                    if (fromDate.Value > toDate.Value)
+                        return BadRequest("From date cannot be greater than to date.");
+
+                    data = await _attendenceSource_BL.EvaluateAttendanceWithLocalTime(shiftIds, fromDate.Value, toDate.Value);
+                }
+                // If only date is provided, use single date (backward compatibility)
+                else if (date.HasValue)
+                {
+                    data = await _attendenceSource_BL.EvaluateAttendanceWithLocalTime(shiftIds, date.Value);
+                }
+                else
+                {
+                    return BadRequest("Either 'date' or both 'fromDate' and 'toDate' parameters are required.");
+                }
 
                 if (data == null || !data.Any())
-                    return NotFound("No attendance records found for this date.");
+                    return NotFound("No attendance records found for the specified date(s).");
 
                 return Ok(data); 
             }
@@ -1648,6 +1666,33 @@ namespace SD.Nemo.WebAPI.Controllers
         {
             var result = await _attendenceSource_BL.GetEmployeeRecordsAsync(status, employeeId);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// Gets distinct month and year combinations from employeeAttendanceDailyDetails table for a specific employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter by</param>
+        /// <returns>List of distinct month and year combinations</returns>
+        [HttpGet("GetEmployeeDailyAttendanceDistinctMonthYear")]
+        public async Task<IActionResult> GetEmployeeDailyAttendanceDistinctMonthYear(Guid employeeId)
+        {
+            try
+            {
+                if (employeeId == Guid.Empty)
+                    return BadRequest("Employee ID is required.");
+
+                var result = await _attendenceSource_BL.GetEmployeeDailyAttendanceDistinctMonthYearAsync(employeeId);
+                
+                if (result == null || !result.Any())
+                    return NotFound("No attendance records found for this employee.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error retrieving distinct month/year for employee {EmployeeId}", employeeId);
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
         }
 
 

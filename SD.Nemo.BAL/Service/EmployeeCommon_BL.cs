@@ -10,12 +10,15 @@ using SD.Nemo.DAL.Data;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
+using System.Threading;
 
 
 namespace SD.Nemo.BAL.Service
 {
     public class EmployeeCommon_BL : IEmployeeCommon_BL
     {
+        // Static semaphore to prevent concurrent bulk insertions (max 1 at a time)
+        private static readonly SemaphoreSlim _bulkInsertSemaphore = new SemaphoreSlim(1, 1);
 
         private readonly IEmployeeService_DL _EmployeeService_DL;
         private readonly IAccountService_DL _accountService_DL;
@@ -672,6 +675,25 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList)
         {
+            // Acquire semaphore to prevent concurrent bulk insertions (with timeout to prevent deadlocks)
+            var acquired = await _bulkInsertSemaphore.WaitAsync(TimeSpan.FromMinutes(5));
+            if (!acquired)
+            {
+                throw new Exception("Bulk insertion is currently in progress. Please wait and try again.");
+            }
+            
+            try
+            {
+                return await PostEmployeeBulkInsertionInternal(employeeList);
+            }
+            finally
+            {
+                _bulkInsertSemaphore.Release();
+            }
+        }
+
+        private async Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertionInternal(List<EmployeeCommonDto> employeeList)
+        {
             await using var transaction = await _EmployeeService_DL.BeginTransactionAsync();
             // Ensure the BL-level DbContext and the DL share the same transaction scope.
             await _dbContext.Database.UseTransactionAsync(transaction.GetDbTransaction());
@@ -713,49 +735,76 @@ namespace SD.Nemo.BAL.Service
 
                 var countryDict = await _EmployeeService_DL.ResolveAndCreateLocations(countryNames, 1, null);
 
-                // State
+                // State - Batch by country for efficient resolution
                 var stateTuples = employeeList
                     .SelectMany(e => e.locationStoreDtos ?? new List<LocationStoreDto>())
                     .Where(ls => !string.IsNullOrWhiteSpace(ls.StateName) &&
                                  !string.IsNullOrWhiteSpace(ls.CountryName))
-                    .Select(ls => new { ls.StateName, ls.CountryName })
+                    .Select(ls => new { StateName = ls.StateName!.Trim(), CountryName = ls.CountryName!.Trim() })
                     .Distinct()
                     .ToList();
 
                 var stateDict = new Dictionary<string, Guid>();
-                foreach (var st in stateTuples)
+                if (stateTuples.Any())
                 {
-                    if (!countryDict.ContainsKey(st.CountryName.Trim()))
-                        throw new Exception($"State '{st.StateName}' cannot be resolved because Country '{st.CountryName}' was not found or could not be created.");
-                    
-                    var parentId = countryDict[st.CountryName.Trim()];
-                    var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(
-                        new List<string> { st.StateName.Trim() }, 2,
-                        new Dictionary<string, Guid> { { st.StateName.Trim(), parentId } });
+                    // Group states by country for batch processing
+                    var statesByCountry = stateTuples
+                        .GroupBy(st => st.CountryName)
+                        .ToList();
 
-                    stateDict[st.StateName.Trim()] = resolved[st.StateName.Trim()];
+                    foreach (var countryGroup in statesByCountry)
+                {
+                        var countryName = countryGroup.Key;
+                        if (!countryDict.ContainsKey(countryName))
+                            throw new Exception($"State '{countryGroup.First().StateName}' cannot be resolved because Country '{countryName}' was not found or could not be created.");
+                    
+                        var parentId = countryDict[countryName];
+                        var stateNames = countryGroup.Select(g => g.StateName).Distinct().ToList();
+                        var parentDict = stateNames.ToDictionary(s => s, s => parentId);
+                        
+                        var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(stateNames, 2, parentDict);
+                        
+                        foreach (var kvp in resolved)
+                        {
+                            stateDict[kvp.Key] = kvp.Value;
+                        }
+                    }
                 }
 
-                // City
+                // City - Batch by state for efficient resolution
                 var cityTuples = employeeList
                     .SelectMany(e => e.locationStoreDtos ?? new List<LocationStoreDto>())
                     .Where(ls => !string.IsNullOrWhiteSpace(ls.CityName) &&
                                  !string.IsNullOrWhiteSpace(ls.StateName))
-                    .Select(ls => new { ls.CityName, ls.StateName })
-                    .Distinct().ToList();
+                    .Select(ls => new { CityName = ls.CityName!.Trim(), StateName = ls.StateName!.Trim() })
+                    .Distinct()
+                    .ToList();
 
                 var cityDict = new Dictionary<string, Guid>();
-                foreach (var ct in cityTuples)
+                if (cityTuples.Any())
                 {
-                    if (!stateDict.ContainsKey(ct.StateName.Trim()))
-                        throw new Exception($"City '{ct.CityName}' cannot be resolved because State '{ct.StateName}' was not found or could not be created. Ensure CountryName is also provided.");
-                    
-                    var parentId = stateDict[ct.StateName.Trim()];
-                    var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(
-                        new List<string> { ct.CityName.Trim() }, 3,
-                        new Dictionary<string, Guid> { { ct.CityName.Trim(), parentId } });
+                    // Group cities by state for batch processing
+                    var citiesByState = cityTuples
+                        .GroupBy(ct => ct.StateName)
+                        .ToList();
 
-                    cityDict[ct.CityName.Trim()] = resolved[ct.CityName.Trim()];
+                    foreach (var stateGroup in citiesByState)
+                {
+                        var stateName = stateGroup.Key;
+                        if (!stateDict.ContainsKey(stateName))
+                            throw new Exception($"City '{stateGroup.First().CityName}' cannot be resolved because State '{stateName}' was not found or could not be created. Ensure CountryName is also provided.");
+                    
+                        var parentId = stateDict[stateName];
+                        var cityNames = stateGroup.Select(g => g.CityName).Distinct().ToList();
+                        var parentDict = cityNames.ToDictionary(c => c, c => parentId);
+                        
+                        var resolved = await _EmployeeService_DL.ResolveAndCreateLocations(cityNames, 3, parentDict);
+                        
+                        foreach (var kvp in resolved)
+                        {
+                            cityDict[kvp.Key] = kvp.Value;
+                        }
+                    }
                 }
 
                 // -------------------- Step 3: ASSIGN LOCATION IDs TO DTOs --------------------
@@ -915,6 +964,78 @@ namespace SD.Nemo.BAL.Service
                     if (emp.EmployeeId == Guid.Empty)
                         emp.EmployeeId = Guid.NewGuid();
 
+                    // ---------------- CRITICAL: Set EmployeeId in ALL DTOs BEFORE mapping ----------------
+                    // This ensures AutoMapper maps collections with the correct EmployeeId from the start
+                    // Setting it after mapping can cause data mismatch during bulk insert with IncludeGraph
+
+                    // Set EmployeeId in all nested DTOs BEFORE mapping
+                    if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
+                    {
+                        foreach (var bankDto in emp.EmployeeBankDetails)
+                            bankDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
+                    {
+                        foreach (var statDto in emp.EmployeeStatutoryIdentityNos)
+                            statDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
+                    {
+                        foreach (var familyDto in emp.FamilyDetails)
+                            familyDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
+                    {
+                        foreach (var idDto in emp.EmployeeIdentificationProof)
+                            idDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
+                    {
+                        foreach (var prevDto in emp.itPreviousEmploymentDtos)
+                            prevDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
+                    {
+                        foreach (var pfDto in emp.Employeepfdetail)
+                            pfDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
+                    {
+                        foreach (var vpfDto in emp.employeeVpfDetailDtos)
+                            vpfDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
+                    {
+                        foreach (var esiDto in emp.employeeEsiDetailRequestDtos)
+                            esiDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
+                    {
+                        foreach (var pfPrevDto in emp.pfPreviousEmployeeDetailDtos)
+                            pfPrevDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
+                    {
+                        foreach (var nomineeDto in emp.employeeNomineeDtos)
+                            nomineeDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    if (emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
+                    {
+                        foreach (var eduDto in emp.employeeEducationDetailDtos)
+                            eduDto.EmployeeId = emp.EmployeeId;
+                    }
+
+                    // Now map the main entity (nested collections need to be mapped separately)
                     var basicDetail = _mapper.Map<EmployeeBasicDetail>(emp);
                     basicDetail.EmployeeId = emp.EmployeeId;
 
@@ -927,119 +1048,208 @@ namespace SD.Nemo.BAL.Service
                     if (!string.IsNullOrWhiteSpace(emp.MinimumWagesCategoryName))
                         basicDetail.MinimumWagesCategoryId = wageDict[emp.MinimumWagesCategoryName.Trim()];
 
-                    // Set IsOnProbation based on probation settings
-                    basicDetail.IsOnProbation = await CalculateIsOnProbationAsync(
-                        basicDetail.CompanyBranchId,
-                        basicDetail.DepartmentId,
-                        basicDetail.DesignationId,
-                        basicDetail.DateOfJoining);
-
                     SetAuditFields(basicDetail, now, auditUser);
 
                     // ---------------- CHILD TABLES ----------------
+                    // Map nested collections separately with EmployeeId already set in DTOs
+                    // This ensures correct association during bulk insert
 
                     // BANK
-                    if (emp.EmployeeBankDetails != null)
+                    if (emp.EmployeeBankDetails != null && emp.EmployeeBankDetails.Any())
                     {
                         var list = _mapper.Map<List<EmployeeBankDetail>>(emp.EmployeeBankDetails);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        for (int idx = 0; idx < list.Count; idx++)
+                        {
+                            var item = list[idx];
+                            var dto = emp.EmployeeBankDetails[idx];
+                            
+                            // Verify EmployeeId is correct (should already be set from DTO mapping)
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Bank detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
+                            // Verify critical field values are preserved after mapping (using null-safe comparison)
+                            if (item.BankMasterId != dto.BankMasterId ||
+                                item.AccountNumber != dto.AccountNumber ||
+                                item.Ifsccode != dto.Ifsccode ||
+                                (item.MicrCode ?? string.Empty) != (dto.MicrCode ?? string.Empty) ||
+                                item.AccountHolderName != dto.AccountHolderName ||
+                                (item.BranchName ?? string.Empty) != (dto.BranchName ?? string.Empty) ||
+                                (item.BranchAddress ?? string.Empty) != (dto.BranchAddress ?? string.Empty) ||
+                                (item.Bank ?? string.Empty) != (dto.Bank ?? string.Empty) ||
+                                item.AccountType != dto.AccountType ||
+                                (item.IBANNumber ?? string.Empty) != (dto.IBANNumber ?? string.Empty) ||
+                                item.Status != dto.Status ||
+                                (item.PaymentType ?? string.Empty) != (dto.PaymentType ?? string.Empty) ||
+                                (item.CancelledCheque ?? string.Empty) != (dto.CancelledCheque ?? string.Empty))
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Bank detail field values were not preserved during mapping. Expected AccountNumber='{dto.AccountNumber}', Ifsccode='{dto.Ifsccode}', AccountHolderName='{dto.AccountHolderName}', BranchName='{dto.BranchName}', Bank='{dto.Bank}', AccountType='{dto.AccountType}', Status='{dto.Status}'. Got AccountNumber='{item.AccountNumber}', Ifsccode='{item.Ifsccode}', AccountHolderName='{item.AccountHolderName}', BranchName='{item.BranchName}', Bank='{item.Bank}', AccountType='{item.AccountType}', Status='{item.Status}'. This indicates a mapping configuration issue.");
+                            }
+                            
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeBankDetails = list;
                     }
 
                     // STATUTORY IDENTITY
-                    if (emp.EmployeeStatutoryIdentityNos != null)
+                    if (emp.EmployeeStatutoryIdentityNos != null && emp.EmployeeStatutoryIdentityNos.Any())
                     {
                         var list = _mapper.Map<List<EmployeeStatutoryIdentityNo>>(emp.EmployeeStatutoryIdentityNos);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in list)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Statutory identity EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeStatutoryIdentityNo = list;
                     }
 
                     // FAMILY
-                    if (emp.FamilyDetails != null)
+                    if (emp.FamilyDetails != null && emp.FamilyDetails.Any())
                     {
                         var list = _mapper.Map<List<EmployeeFamilyDetail>>(emp.FamilyDetails);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in list)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Family detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeFamilyDetails = list;
                     }
 
-                    // IDENTIFICATION PROOF
-                    if (emp.EmployeeIdentificationProof != null)
+                    // IDENTIFICATION PROOF (Documentation)
+                    if (emp.EmployeeIdentificationProof != null && emp.EmployeeIdentificationProof.Any())
                     {
                         var idList = _mapper.Map<List<EmployeeIdentificationProof>>(emp.EmployeeIdentificationProof);
                         foreach (var id in idList)
                         {
-                            id.EmployeeId = emp.EmployeeId;
+                            if (id.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Identification proof EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {id.EmployeeId}");
                             if (!string.IsNullOrEmpty(id.EmployeeIdentificationNo))
                                 id.EmployeeIdentificationNo = EncryptDecryptManager.Encrypt(id.EmployeeIdentificationNo);
-
                             SetAuditFields(id, now, auditUser);
                         }
                         basicDetail.EmployeeIdentificationProofs = idList;
                     }
 
-                    // PREVIOUS EMPLOYMENT
-                    if (emp.itPreviousEmploymentDtos != null)
+                    // PREVIOUS EMPLOYMENT (IT Previous Employment)
+                    if (emp.itPreviousEmploymentDtos != null && emp.itPreviousEmploymentDtos.Any())
                     {
                         var list = _mapper.Map<List<ItPreviousEmployment>>(emp.itPreviousEmploymentDtos);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        for (int idx = 0; idx < list.Count; idx++)
+                        {
+                            var item = list[idx];
+                            var dto = emp.itPreviousEmploymentDtos[idx];
+                            
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': IT Previous Employment EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
+                            // Verify field values are preserved after mapping
+                            if (item.IncomeAfterExemptions != dto.IncomeAfterExemptions ||
+                                item.IncomeTaxAmount != dto.IncomeTaxAmount ||
+                                item.ProfessionalTaxAmount != dto.ProfessionalTaxAmount ||
+                                item.EmployeePfamount != dto.EmployeePfamount ||
+                                item.LeaveEncashmentAmountExemptions != dto.LeaveEncashmentAmountExemptions ||
+                                item.UtilityFinancialYearId != dto.UtilityFinancialYearId)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': IT Previous Employment field values were not preserved during mapping. This indicates a mapping configuration issue.");
+                            }
+                            
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.ItPreviousEmployments = list;
                     }
 
                     // PF DETAIL
-                    if (emp.Employeepfdetail != null)
+                    if (emp.Employeepfdetail != null && emp.Employeepfdetail.Any())
                     {
                         var list = _mapper.Map<List<EmployeePfDetail>>(emp.Employeepfdetail);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in list)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeePfDetails = list;
                     }
 
                     // VPF DETAIL
-                    if (emp.employeeVpfDetailDtos != null)
+                    if (emp.employeeVpfDetailDtos != null && emp.employeeVpfDetailDtos.Any())
                     {
                         var list = _mapper.Map<List<EmployeeVpfDetail>>(emp.employeeVpfDetailDtos);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in list)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': VPF detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeVpfDetails = list;
                     }
 
                     // ESI DETAIL
-                    if (emp.employeeEsiDetailRequestDtos != null)
+                    if (emp.employeeEsiDetailRequestDtos != null && emp.employeeEsiDetailRequestDtos.Any())
                     {
                         var list = _mapper.Map<List<EmployeeEsiDetail>>(emp.employeeEsiDetailRequestDtos);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in list)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': ESI detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeEsiDetails = list;
                     }
 
                     // PF PREVIOUS EMPLOYEE
-                    if (emp.pfPreviousEmployeeDetailDtos != null)
+                    if (emp.pfPreviousEmployeeDetailDtos != null && emp.pfPreviousEmployeeDetailDtos.Any())
                     {
                         var list = _mapper.Map<List<PfPreviousEmployeeDetail>>(emp.pfPreviousEmployeeDetailDtos);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        for (int idx = 0; idx < list.Count; idx++)
+                        {
+                            var item = list[idx];
+                            var dto = emp.pfPreviousEmployeeDetailDtos[idx];
+                            
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF Previous Employee Detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            
+                            // Verify field values are preserved after mapping
+                            if (item.CompanyName != dto.CompanyName ||
+                                item.UANnumber != dto.UANnumber ||
+                                item.DateOfJoining != dto.DateOfJoining ||
+                                item.DateOfExit != dto.DateOfExit ||
+                                item.IsEPFapplicable != dto.IsEPFapplicable ||
+                                item.TotalWorkingExperience != dto.TotalWorkingExperience ||
+                                item.Status != dto.Status)
+                            {
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': PF Previous Employee Detail field values were not preserved during mapping. This indicates a mapping configuration issue.");
+                            }
+                            
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.PfPreviousEmployeeDetails = list;
                     }
 
                     // NOMINEE
-                    if (emp.employeeNomineeDtos != null)
+                    if (emp.employeeNomineeDtos != null && emp.employeeNomineeDtos.Any())
                     {
                         var list = _mapper.Map<List<EmployeeNominee>>(emp.employeeNomineeDtos);
-                        list.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        list.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in list)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Nominee detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeNomineeDetails = list;
                     }
 
                     // EDUCATION
-                    if (emp.employeeEducationDetailDtos != null)
+                    if (emp.employeeEducationDetailDtos != null && emp.employeeEducationDetailDtos.Any())
                     {
                         var edu = _mapper.Map<List<EmployeeEducationDetail>>(emp.employeeEducationDetailDtos);
-                        edu.ForEach(a => a.EmployeeId = emp.EmployeeId);
-                        edu.ForEach(a => SetAuditFields(a, now, auditUser));
+                        foreach (var item in edu)
+                        {
+                            if (item.EmployeeId != emp.EmployeeId)
+                                throw new Exception($"Employee '{emp.EmployeeFirstName} {emp.EmployeeLastName}': Education detail EmployeeId mismatch after mapping. Expected: {emp.EmployeeId}, Got: {item.EmployeeId}");
+                            SetAuditFields(item, now, auditUser);
+                        }
                         basicDetail.EmployeeEducationDetails = edu;
                     }
 
@@ -1110,13 +1320,89 @@ namespace SD.Nemo.BAL.Service
                     personalDetailsToInsert.Add(personal);
                 }
 
-                // -------------------- Step 5: FINAL VALIDATION BEFORE BULK INSERT --------------------
+                // -------------------- Step 4a: BATCH CALCULATE PROBATION STATUS --------------------
+                // Load all probation settings for all branches/departments/designations at once
+                var branchIds = basicDetailsToInsert.Select(b => b.CompanyBranchId).Distinct().ToList();
+                var allProbationSettings = await _dbContext.BranchProbationSettings
+                    .AsNoTracking()
+                    .Where(p => branchIds.Contains(p.CompanyBranchId) && p.Status == 1)
+                    .ToListAsync();
+
+                // Calculate probation for all employees in memory
+                var today = DateTime.Today;
                 foreach (var basic in basicDetailsToInsert)
                 {
+                    if (!basic.DateOfJoining.HasValue)
+                    {
+                        basic.IsOnProbation = 0;
+                        continue;
+                    }
+
+                    // Find matching probation setting (specific match first, then fallback)
+                    BranchProbationSetting? matchingSetting = null;
+
+                    // Try specific match (department + designation)
+                    if (basic.DepartmentId != Guid.Empty && basic.DesignationId != Guid.Empty)
+                    {
+                        matchingSetting = allProbationSettings.FirstOrDefault(p =>
+                            p.CompanyBranchId == basic.CompanyBranchId &&
+                            p.DepartmentId == basic.DepartmentId &&
+                            p.DesignationId == basic.DesignationId);
+                    }
+
+                    // Try department match
+                    if (matchingSetting == null && basic.DepartmentId != Guid.Empty)
+                    {
+                        matchingSetting = allProbationSettings.FirstOrDefault(p =>
+                            p.CompanyBranchId == basic.CompanyBranchId &&
+                            p.DepartmentId == basic.DepartmentId &&
+                            p.DesignationId == null);
+                    }
+
+                    // Try designation match
+                    if (matchingSetting == null && basic.DesignationId != Guid.Empty)
+                    {
+                        matchingSetting = allProbationSettings.FirstOrDefault(p =>
+                            p.CompanyBranchId == basic.CompanyBranchId &&
+                            p.DesignationId == basic.DesignationId &&
+                            p.DepartmentId == null);
+                    }
+
+                    // Try branch-level default
+                    if (matchingSetting == null)
+                    {
+                        matchingSetting = allProbationSettings.FirstOrDefault(p =>
+                            p.CompanyBranchId == basic.CompanyBranchId &&
+                            p.DepartmentId == null &&
+                            p.DesignationId == null);
+                    }
+
+                    if (matchingSetting != null && matchingSetting.IsProbationMandatory)
+                    {
+                        var probationEndDate = basic.DateOfJoining.Value.AddDays(matchingSetting.ProbationPeriodDays);
+                        basic.IsOnProbation = (byte)(today < probationEndDate ? 1 : 0);
+                    }
+                    else
+                    {
+                        basic.IsOnProbation = 0;
+                    }
+                }
+
+                // -------------------- Step 5: FINAL VALIDATION BEFORE BULK INSERT --------------------
+                // Validate that all nested collections have correct EmployeeId to prevent data mismatch
+                foreach (var basic in basicDetailsToInsert)
+                {
+                    var employeeId = basic.EmployeeId;
+                    
+                    // Validate Address details
                     if (basic.AddressDetailes != null && basic.AddressDetailes.Any())
                     {
                         foreach (var addr in basic.AddressDetailes)
                         {
+                            if (addr.EmployeeId != employeeId)
+                            {
+                                throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with mismatched EmployeeId '{addr.EmployeeId}' (expected '{employeeId}').");
+                            }
                             if (!addr.CityId.HasValue || addr.CityId == Guid.Empty)
                             {
                                 throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty CityId. This should not happen after all validations.");
@@ -1129,6 +1415,116 @@ namespace SD.Nemo.BAL.Service
                             {
                                 throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has AddressDetail with null/empty CountryId.");
                             }
+                        }
+                    }
+                    
+                    // Validate Bank Details
+                    if (basic.EmployeeBankDetails != null && basic.EmployeeBankDetails.Any())
+                    {
+                        var mismatched = basic.EmployeeBankDetails.FirstOrDefault(b => b.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has BankDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate Statutory Identity
+                    if (basic.EmployeeStatutoryIdentityNo != null && basic.EmployeeStatutoryIdentityNo.Any())
+                    {
+                        var mismatched = basic.EmployeeStatutoryIdentityNo.FirstOrDefault(s => s.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has StatutoryIdentity with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate Family Details
+                    if (basic.EmployeeFamilyDetails != null && basic.EmployeeFamilyDetails.Any())
+                    {
+                        var mismatched = basic.EmployeeFamilyDetails.FirstOrDefault(f => f.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has FamilyDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate Education Details
+                    if (basic.EmployeeEducationDetails != null && basic.EmployeeEducationDetails.Any())
+                    {
+                        var mismatched = basic.EmployeeEducationDetails.FirstOrDefault(e => e.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has EducationDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate IT Previous Employment
+                    if (basic.ItPreviousEmployments != null && basic.ItPreviousEmployments.Any())
+                    {
+                        var mismatched = basic.ItPreviousEmployments.FirstOrDefault(p => p.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has ItPreviousEmployment with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate PF Previous Employee Details
+                    if (basic.PfPreviousEmployeeDetails != null && basic.PfPreviousEmployeeDetails.Any())
+                    {
+                        var mismatched = basic.PfPreviousEmployeeDetails.FirstOrDefault(p => p.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has PfPreviousEmployeeDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate Identification Proof
+                    if (basic.EmployeeIdentificationProofs != null && basic.EmployeeIdentificationProofs.Any())
+                    {
+                        var mismatched = basic.EmployeeIdentificationProofs.FirstOrDefault(i => i.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has IdentificationProof with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate PF Details
+                    if (basic.EmployeePfDetails != null && basic.EmployeePfDetails.Any())
+                    {
+                        var mismatched = basic.EmployeePfDetails.FirstOrDefault(pf => pf.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has PfDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate VPF Details
+                    if (basic.EmployeeVpfDetails != null && basic.EmployeeVpfDetails.Any())
+                    {
+                        var mismatched = basic.EmployeeVpfDetails.FirstOrDefault(vpf => vpf.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has VpfDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate ESI Details
+                    if (basic.EmployeeEsiDetails != null && basic.EmployeeEsiDetails.Any())
+                    {
+                        var mismatched = basic.EmployeeEsiDetails.FirstOrDefault(esi => esi.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has EsiDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
+                        }
+                    }
+                    
+                    // Validate Nominee Details
+                    if (basic.EmployeeNomineeDetails != null && basic.EmployeeNomineeDetails.Any())
+                    {
+                        var mismatched = basic.EmployeeNomineeDetails.FirstOrDefault(n => n.EmployeeId != employeeId);
+                        if (mismatched != null)
+                        {
+                            throw new Exception($"Final validation failed: Employee '{basic.EmployeeFirstName} {basic.EmployeeLastName}' has NomineeDetail with mismatched EmployeeId '{mismatched.EmployeeId}' (expected '{employeeId}').");
                         }
                     }
                 }
@@ -1167,10 +1563,13 @@ namespace SD.Nemo.BAL.Service
                 if (contactsToInsert.Any())
                     await _EmployeeService_DL.BulkInsertEmployeeContactsAsync(contactsToInsert);
 
-                // -------------------- Step 6a: QUERY CONTACT DETAILS BEFORE COMMIT --------------------
+                // -------------------- Step 6a: BATCH QUERY CONTACT DETAILS BEFORE COMMIT --------------------
                 // Query contact details before committing transaction to avoid "transaction completed" error
                 // Use AsNoTracking() to prevent entity tracking conflicts
                 var contactDetailsMap = new Dictionary<Guid, Guid>();
+                
+                // Collect all employee IDs and emails for batch query
+                var employeeEmailMap = new Dictionary<Guid, string>();
                 for (int i = 0; i < employeeList.Count; i++)
                 {
                     var empDto = employeeList[i];
@@ -1179,19 +1578,32 @@ namespace SD.Nemo.BAL.Service
                     var workContact = empDto.Employees.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.Email));
                     if (workContact == null || string.IsNullOrWhiteSpace(workContact.Email)) continue;
 
-                    var workEmail = workContact.Email.Trim();
                     if (!basicById.TryGetValue(empDto.EmployeeId, out var basic))
                         continue;
 
-                    var insertedContact = await _dbContext.EmployeeContactDetails
+                    employeeEmailMap[basic.EmployeeId] = workContact.Email.Trim();
+                }
+
+                // Batch query all contact details at once
+                if (employeeEmailMap.Any())
+                {
+                    var employeeIds = employeeEmailMap.Keys.ToList();
+                    var emails = employeeEmailMap.Values.ToList();
+
+                    var insertedContacts = await _dbContext.EmployeeContactDetails
                         .AsNoTracking()
-                        .Where(c => c.Email == workEmail && c.EmployeeId == basic.EmployeeId)
-                        .Select(c => c.EmployeeContactDetailsId)
-                        .FirstOrDefaultAsync();
+                        .Where(c => employeeIds.Contains(c.EmployeeId) && emails.Contains(c.Email))
+                        .Select(c => new { c.EmployeeId, c.EmployeeContactDetailsId, c.Email })
+                        .ToListAsync();
                     
-                    if (insertedContact != Guid.Empty)
+                    // Build map using EmployeeId and Email match
+                    foreach (var contact in insertedContacts)
                     {
-                        contactDetailsMap[basic.EmployeeId] = insertedContact;
+                        if (employeeEmailMap.TryGetValue(contact.EmployeeId, out var expectedEmail) &&
+                            contact.Email == expectedEmail)
+                    {
+                            contactDetailsMap[contact.EmployeeId] = contact.EmployeeContactDetailsId;
+                        }
                     }
                 }
 
@@ -1202,137 +1614,73 @@ namespace SD.Nemo.BAL.Service
                 transactionCommitted = true;
 
                 // -------------------- Step 8: IDENTITY CREATION AND ROLE ASSIGNMENT (AFTER TRANSACTION) --------------------
+                // Prepare all registration data first (non-blocking - skip employees without required data)
+                var registrationData = new List<(EmployeeCommonDto empDto, Guid employeeId, string workEmail, Guid? contactDetailsId, string? role, EmployeeContactDetailDto workContact)>();
+                var skippedEmployees = new List<string>();
+                
                 for (int i = 0; i < employeeList.Count; i++)
                 {
                     var empDto = employeeList[i];
-                    // Validate that Employees collection exists and has work email (frontend always sends this)
+                    
+                    // Validate that Employees collection exists and has work email (skip if missing, don't fail)
                     if (empDto.Employees == null || !empDto.Employees.Any())
                     {
-                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Employees collection is missing or empty. Work email is required.");
+                        skippedEmployees.Add($"'{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Employees collection is missing or empty.");
+                        continue;
                     }
 
                     // Find work email (Email field) - this is the primary work email
                     var workContact = empDto.Employees.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.Email));
                     if (workContact == null || string.IsNullOrWhiteSpace(workContact.Email))
                     {
-                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Work email is missing. Work email is required in the Employees collection.");
+                        skippedEmployees.Add($"'{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Work email is missing.");
+                        continue;
                     }
 
                     var workEmail = workContact.Email.Trim();
-                    var existing = await _userManager.FindByEmailAsync(workEmail);
 
-                    // Get the employee basic detail to get EmployeeId
+                    // Get the employee basic detail to get EmployeeId (skip if not found)
                     if (!basicById.TryGetValue(empDto.EmployeeId, out var basic))
-                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion.");
+                    {
+                        skippedEmployees.Add($"'{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion.");
+                        continue;
+                    }
 
                     if (basic == null)
                     {
-                        throw new Exception($"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail not found after insertion. This should not happen.");
+                        skippedEmployees.Add($"'{empDto.EmployeeFirstName} {empDto.EmployeeLastName}': Basic detail is null after insertion.");
+                        continue;
                     }
 
                     // Get the inserted contact detail ID from the map (queried before commit)
                     var contactDetailsId = contactDetailsMap.TryGetValue(basic.EmployeeId, out var contactId) ? contactId : Guid.Empty;
+                    var roleToAssign = empDto.Role?.Trim();
 
-                    if (existing == null)
-                    {
-                        // Prepare registration request
-                        var registrationRequest = new EmployeeRegistrationWithContactRequestDto
-                        {
-                            FirstName = empDto.EmployeeFirstName,
-                            LastName = empDto.EmployeeLastName,
-                            TenantSchema = tenantSchema,
-                            Email = workEmail,
-                            Password = "Nemo@123", // Default password
-                            ConfirmPassword = "Nemo@123",
-                            EmployeeContactDetailsId = contactDetailsId,
-                            EmployeeId = basic.EmployeeId,
-                            PersonalEmailId = workContact.PersonalEmailId,
-                            PrimaryMobileNo = workContact.PrimaryMobileNo,
-                            SecondaryMobileNo = workContact.SecondaryMobileNo ?? string.Empty,
-                            WorkPhoneNo = workContact.WorkPhoneNo,
-                            FloorNumber = workContact.FloorNumber,
-                            SeatingType = workContact.SeatingType,
-                            ExtensionNo = workContact.ExtensionNo ?? string.Empty,
-                            Remark = workContact.Remark,
-                            Status = workContact.Status
-                        };
+                    registrationData.Add((empDto, basic.EmployeeId, workEmail, contactDetailsId != Guid.Empty ? contactDetailsId : null, roleToAssign, workContact));
+                }
 
-                        // Call EmployeeRegisterWithContactID - this creates its own transaction
-                        var registrationResult = await _accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
-                        if (!registrationResult.IsSuccessfulRegistration)
-                        {
-                            throw new Exception($"Employee Registration Failed for {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}: " +
-                                string.Join(", ", registrationResult.Errors ?? new List<string>()));
+                // Log skipped employees if any
+                if (skippedEmployees.Any())
+                {
+                    System.Diagnostics.Debug.WriteLine($"Warning: {skippedEmployees.Count} employees skipped from identity registration: {string.Join("; ", skippedEmployees)}");
                         }
 
-                        // Assign role AFTER registration completes
-                        // Trim role value from Excel to handle whitespace issues
-                        var roleToAssign = empDto.Role?.Trim();
-                        if (!string.IsNullOrWhiteSpace(roleToAssign))
+                // Run identity registration in background (fire and forget) to avoid timeout
+                // This allows the API to return immediately after data is committed
+                if (registrationData.Any())
+                {
+                    _ = Task.Run(async () =>
+                    {
+                        try
                         {
-                            // Re-find user after registration to ensure they're available
-                            // Try multiple times with increasing delays as Identity store may need time to sync
-                            Employee? registeredUser = null;
-                            for (int retry = 0; retry < 3; retry++)
-                            {
-                                registeredUser = await _userManager.FindByEmailAsync(workEmail);
-                                if (registeredUser != null)
-                                    break;
-                                
-                                // Wait before retry (100ms, 200ms, 300ms)
-                                await Task.Delay(100 * (retry + 1));
-                            }
-
-                            if (registeredUser != null)
-                            {
-                                var roleRequest = new RoleRequestDto
-                                {
-                                    Email = workEmail.Trim(), // Ensure email is trimmed
-                                    Role = roleToAssign
-                                };
-                                var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                if (!roleAssigned)
-                                {
-                                    // Try one more time with a longer delay
-                                    await Task.Delay(500);
-                                    roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                    if (!roleAssigned)
-                                    {
-                                        throw new Exception($"Failed to assign role '{roleToAssign}' to employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}. Please verify the role name is correct and the user exists in the Identity store.");
+                            await ProcessIdentityRegistrationAsync(registrationData, tenantSchema, basicById, contactDetailsMap);
                                     }
-                                }
-                            }
-                            else
-                            {
-                                throw new Exception($"User with email {workEmail} was not found after registration. Cannot assign role '{roleToAssign}'. The user may not have been created successfully in the Identity store.");
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // User already exists, just assign role if provided
-                        // Trim role value from Excel to handle whitespace issues
-                        var roleToAssign = empDto.Role?.Trim();
-                        if (!string.IsNullOrWhiteSpace(roleToAssign))
+                        catch (Exception ex)
                         {
-                            var roleRequest = new RoleRequestDto
-                            {
-                                Email = workEmail.Trim(), // Ensure email is trimmed
-                                Role = roleToAssign
-                            };
-                            var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                            if (!roleAssigned)
-                            {
-                                // Try one more time with a delay
-                                await Task.Delay(500);
-                                roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                if (!roleAssigned)
-                                {
-                                    throw new Exception($"Failed to assign role '{roleToAssign}' to existing employee {empDto.EmployeeFirstName} {empDto.EmployeeLastName} with email {workEmail}. Please verify the role name is correct and the user exists in the Identity store.");
+                            // Log background task errors but don't affect the API response
+                            System.Diagnostics.Debug.WriteLine($"Error in background identity registration: {ex.Message}");
                                 }
-                            }
-                        }
-                    }
+                    });
                 }
 
                 // -------------------- Step 9: RETURN IDs BACK TO DTO --------------------
@@ -1417,6 +1765,137 @@ namespace SD.Nemo.BAL.Service
 
 
         // Private helper method inside your BL class
+        // Background task for identity registration (non-blocking)
+        private async Task ProcessIdentityRegistrationAsync(
+            List<(EmployeeCommonDto empDto, Guid employeeId, string workEmail, Guid? contactDetailsId, string? role, EmployeeContactDetailDto workContact)> registrationData,
+            string tenantSchema,
+            Dictionary<Guid, EmployeeBasicDetail> basicById,
+            Dictionary<Guid, Guid> contactDetailsMap)
+        {
+            try
+            {
+                // Batch check existing users to avoid individual queries
+                var emailsToCheck = registrationData.Select(r => r.workEmail).ToList();
+                var existingUsers = await _userManager.Users
+                    .Where(u => emailsToCheck.Contains(u.Email))
+                    .ToDictionaryAsync(u => u.Email, u => u);
+
+                // Process registrations sequentially (but optimized with batched lookups)
+                // Collect warnings instead of throwing exceptions since data is already committed
+                var identityWarnings = new List<string>();
+                
+                foreach (var (empDto, employeeId, workEmail, contactDetailsId, roleToAssign, workContact) in registrationData)
+                {
+                    try
+                    {
+                        var existing = existingUsers.TryGetValue(workEmail, out var user) ? user : null;
+
+                        if (existing == null)
+                        {
+                            // Prepare registration request
+                            var registrationRequest = new EmployeeRegistrationWithContactRequestDto
+                            {
+                                FirstName = empDto.EmployeeFirstName,
+                                LastName = empDto.EmployeeLastName,
+                                TenantSchema = tenantSchema,
+                                Email = workEmail,
+                                Password = "Nemo@123", // Default password
+                                ConfirmPassword = "Nemo@123",
+                                EmployeeContactDetailsId = contactDetailsId ?? Guid.Empty,
+                                EmployeeId = employeeId,
+                                PersonalEmailId = workContact.PersonalEmailId,
+                                PrimaryMobileNo = workContact.PrimaryMobileNo,
+                                SecondaryMobileNo = workContact.SecondaryMobileNo ?? string.Empty,
+                                WorkPhoneNo = workContact.WorkPhoneNo,
+                                FloorNumber = workContact.FloorNumber,
+                                SeatingType = workContact.SeatingType,
+                                ExtensionNo = workContact.ExtensionNo ?? string.Empty,
+                                Remark = workContact.Remark,
+                                Status = workContact.Status
+                            };
+
+                            // Call EmployeeRegisterWithContactID - this creates its own transaction
+                            var registrationResult = await _accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
+                            if (!registrationResult.IsSuccessfulRegistration)
+                            {
+                                // Log warning instead of throwing - data is already committed
+                                var errorMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Identity registration failed - {string.Join(", ", registrationResult.Errors ?? new List<string>())}";
+                                identityWarnings.Add(errorMsg);
+                                System.Diagnostics.Debug.WriteLine($"Warning: {errorMsg}");
+                                continue; // Skip role assignment if registration failed
+                            }
+
+                            // Assign role AFTER registration completes (no delays - let it fail gracefully if needed)
+                            if (!string.IsNullOrWhiteSpace(roleToAssign))
+                            {
+                                var roleRequest = new RoleRequestDto
+                                {
+                                    Email = workEmail.Trim(),
+                                    Role = roleToAssign
+                                };
+                                var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                if (!roleAssigned)
+                                {
+                                    // Single retry without delay (immediate retry)
+                                    roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                    if (!roleAssigned)
+                                    {
+                                        // Log warning but don't fail the entire operation
+                                        var warningMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Failed to assign role '{roleToAssign}'. Role can be assigned manually later.";
+                                        identityWarnings.Add(warningMsg);
+                                        System.Diagnostics.Debug.WriteLine($"Warning: {warningMsg}");
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            // User already exists, just assign role if provided
+                            if (!string.IsNullOrWhiteSpace(roleToAssign))
+                            {
+                                var roleRequest = new RoleRequestDto
+                                {
+                                    Email = workEmail.Trim(),
+                                    Role = roleToAssign
+                                };
+                                var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                if (!roleAssigned)
+                                {
+                                    // Single retry without delay
+                                    roleAssigned = await _accountService_BL.AssignRole(roleRequest);
+                                    if (!roleAssigned)
+                                    {
+                                        // Log warning but don't fail the entire operation
+                                        var warningMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Failed to assign role '{roleToAssign}' to existing user. Role can be assigned manually later.";
+                                        identityWarnings.Add(warningMsg);
+                                        System.Diagnostics.Debug.WriteLine($"Warning: {warningMsg}");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        // Catch any unexpected errors during identity registration
+                        // Don't throw - data is already committed, just log the warning
+                        var errorMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Identity registration error - {ex.Message}";
+                        identityWarnings.Add(errorMsg);
+                        System.Diagnostics.Debug.WriteLine($"Warning: {errorMsg}");
+                    }
+                }
+
+                // Log summary of identity registration warnings if any
+                if (identityWarnings.Any())
+                {
+                    System.Diagnostics.Debug.WriteLine($"Bulk Insert Summary: {registrationData.Count} employees processed for identity registration. {identityWarnings.Count} warnings occurred.");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Critical error in background identity registration: {ex.Message}");
+            }
+        }
+
         private static void SetAuditFields(object obj, DateTime dateTime, string user)
         {
             if (obj == null) return;

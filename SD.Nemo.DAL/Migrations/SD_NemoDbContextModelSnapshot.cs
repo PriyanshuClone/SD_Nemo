@@ -8618,6 +8618,18 @@ namespace SD.Nemo.DAL.Migrations
                         },
                         new
                         {
+                            MenuRoleMappingId = new Guid("92288b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e357-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
+                            MenuRoleMappingId = new Guid("92388b66-6c5b-46fe-f2d3-08dd49ca0c67"),
+                            MenuID = new Guid("8b35e358-cc2d-438a-b2e6-eeb45f243c70"),
+                            RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")
+                        },
+                        new
+                        {
                             MenuRoleMappingId = new Guid("59488b66-6c5b-46fe-f2d3-08dd49ca0c67"),
                             MenuID = new Guid("12fa1336-63f0-4ac0-8fcf-006ee1297141"),
                             RoleID = new Guid("24c37ee9-70f2-4ac0-fa83-08dd49b50109")

@@ -304,7 +304,7 @@ namespace SD.Nemo.DAL.Repositories
 
             if (pageSize <= 0)
             {
-                pageSize = 50;
+                pageSize = int.MaxValue;
             }
 
             var query = _SD_NemoDbContext.ShiftAllocations

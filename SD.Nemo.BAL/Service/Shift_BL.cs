@@ -243,8 +243,7 @@ namespace SD.Nemo.BAL.Service
                 designationId,
                 normalizedStatus);
         }
-        private const int DefaultShiftAllocationPageSize = 50;
-        private const int MaxShiftAllocationPageSize = 200;
+        private const int DefaultShiftAllocationPageSize = int.MaxValue;
 
         public async Task<PagedResult<ShiftAllocationResponseDto>> ShiftAllocationListAsync(
             Guid? branchId,
@@ -257,7 +256,6 @@ namespace SD.Nemo.BAL.Service
         {
             pageNumber = pageNumber <= 0 ? 1 : pageNumber;
             pageSize = pageSize <= 0 ? DefaultShiftAllocationPageSize : pageSize;
-            pageSize = Math.Min(pageSize, MaxShiftAllocationPageSize);
 
             var (allocations, totalCount) = await _Shift_DL.ShiftAllocationListAsync(
                 branchId,

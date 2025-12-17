@@ -54,12 +54,48 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPost("PostEmployeeBulkInsertion")]
         public async Task<IActionResult> PostEmployeeBulkInsertion([FromBody] List<EmployeeCommonDto> employeeList)
         {
-            if (employeeList == null || !ModelState.IsValid)
-                return BadRequest();
+            try
+            {
+                if (employeeList == null || !ModelState.IsValid)
+                    return BadRequest(new { message = "Invalid request payload." });
 
-            var resultList = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(employeeList);
+                var resultList = await _EmployeeCommon_BL.PostEmployeeBulkInsertion(employeeList);
 
-            return Ok(resultList);
+                return Ok(resultList);
+            }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return StatusCode(500, new
+                {
+                    StatusCode = 500,
+                    Error = new
+                    {
+                        Message = "Database error occurred during bulk employee insertion.",
+                        DetailedError = errorMessage,
+                        Controller = "EmployeeCommon",
+                        Action = "PostEmployeeBulkInsertion",
+                        ErrorType = "DbUpdateException"
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return StatusCode(500, new
+                {
+                    StatusCode = 500,
+                    Error = new
+                    {
+                        Message = "An unexpected error occurred. Please contact support.",
+                        DetailedError = errorMessage,
+                        Controller = "EmployeeCommon",
+                        Action = "PostEmployeeBulkInsertion",
+                        ErrorType = "UnhandledException",
+                        Source = ex.Source
+                    }
+                });
+            }
         }
 
 

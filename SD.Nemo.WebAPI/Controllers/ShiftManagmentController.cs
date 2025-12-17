@@ -183,7 +183,7 @@ namespace SD.Nemo.WebAPI.Controllers
             [FromQuery] DateTime? effectiveFrom,
             [FromQuery] DateTime? effectiveTo,
             [FromQuery] int pageNumber = 1,
-            [FromQuery] int pageSize = 50,
+            [FromQuery] int pageSize = int.MaxValue,
             CancellationToken cancellationToken = default)
         {
             var result = await _shift_BL.ShiftAllocationListAsync(

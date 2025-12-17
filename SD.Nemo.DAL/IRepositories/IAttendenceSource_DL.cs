@@ -67,6 +67,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeAttendencepolicy> GetPolicy(Guid employeeId, int month, int year);
         Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime date);
+        Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(Guid shiftId, DateTime fromDate, DateTime toDate);
         //Task<List<EmployeeAttendanceDailyDetail>> EvaluateAttendance(List<Guid> shiftIds, DateTime date);
         Task<int> GetEmployeesCountInShiftAsync(Guid shiftId, DateTime date);
         Task<List<AttendanceDtos>> EvaluateMonthlyAttendanceByEmployee(Guid employeeId, int month, int year);
@@ -190,6 +191,13 @@ namespace SD.Nemo.DAL.IRepositories
         /// </summary>
         /// <returns>List of distinct month and year combinations</returns>
         Task<List<MonthYearDTO>> GetEmployeeAttendanceDistinctMonthYearAsync();
+
+        /// <summary>
+        /// Gets distinct month and year combinations from employeeAttendanceDailyDetails table for a specific employee
+        /// </summary>
+        /// <param name="employeeId">Employee ID to filter by</param>
+        /// <returns>List of distinct month and year combinations</returns>
+        Task<List<MonthYearDTO>> GetEmployeeDailyAttendanceDistinctMonthYearAsync(Guid employeeId);
 
 
         Task<bool> UpdateEmployeeLeaveCountsAsync(Guid employeeId, Guid leaveTypeId, DateTime startDate, DateTime endDate);
@@ -325,6 +333,14 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeLeaveEncashment>> GetLeaveEncashmentByManagerIdAsync(Guid managerId);
 
         Task<List<EmployeeLeaveEncashment>> GetAlllleaveencashmentDashboard();
+
+        /// <summary>
+        /// Gets approved overtime daily details for the specified employees and date
+        /// </summary>
+        /// <param name="employeeIds">List of employee IDs</param>
+        /// <param name="date">Date to get overtime for</param>
+        /// <returns>List of approved OvertimeDailyDetail records</returns>
+        Task<List<OvertimeDailyDetail>> GetApprovedOvertimeDailyDetailsAsync(List<Guid> employeeIds, DateTime date);
     }
 
 
