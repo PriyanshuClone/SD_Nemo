@@ -567,6 +567,9 @@ VALUES
 
         public async Task<bool> AssignEmployeeRole(string email, string role)
         {
+            Console.WriteLine($"[AssignEmployeeRole] Called with Email: {email}, Role: {role}");
+            _logger.LogInformation("AssignEmployeeRole: Called with Email: {Email}, Role: {Role}", email, role);
+            
             try
             {
                 // Trim email and role to handle whitespace
@@ -575,6 +578,7 @@ VALUES
 
                 if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
                 {
+                    Console.WriteLine($"[AssignEmployeeRole] ERROR: Email or role is empty. Email: {email}, Role: {role}");
                     _logger.LogWarning("AssignEmployeeRole: Email or role is empty. Email: {Email}, Role: {Role}", email, role);
                     return false;
                 }
@@ -643,12 +647,21 @@ VALUES
 
                     try
                     {
+                        Console.WriteLine($"[AssignEmployeeRole] Adding EmployeeRole to DbContext: Email={email}, RoleID={customRole.RoleID}");
                         await _SD_NemoDbContext.EmployeeRoles.AddAsync(employeeRole);
-                        await _SD_NemoDbContext.SaveChangesAsync();
+                        Console.WriteLine($"[AssignEmployeeRole] Calling SaveChangesAsync...");
+                        var rowsAffected = await _SD_NemoDbContext.SaveChangesAsync();
+                        Console.WriteLine($"[AssignEmployeeRole] SaveChangesAsync completed. Rows affected: {rowsAffected}");
                         _logger.LogInformation("AssignEmployeeRole: Created EmployeeRole entry for {Email} with RoleID {RoleID}", email, customRole.RoleID);
                     }
                     catch (Exception ex)
                     {
+                        Console.WriteLine($"[AssignEmployeeRole] EXCEPTION during SaveChangesAsync: {ex.Message}");
+                        Console.WriteLine($"[AssignEmployeeRole] Exception type: {ex.GetType().Name}");
+                        if (ex.InnerException != null)
+                        {
+                            Console.WriteLine($"[AssignEmployeeRole] Inner exception: {ex.InnerException.Message}");
+                        }
                         _logger.LogError(ex, "AssignEmployeeRole: Failed to create EmployeeRole entry for {Email} with RoleID {RoleID}", email, customRole.RoleID);
                         // Continue to try Identity role assignment even if custom table insert fails
                     }
@@ -2057,21 +2070,33 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                 if (employee == null)
                     return (false, $"Employee with email '{emailID}' not found in dbo schema.");
 
-                // Step 2: Check if the company exists in the provided tenant schema
-                string companyCheckQuery = $@"
-            SELECT * 
-            FROM [{employee.TenantSchema}].Companies 
+                // Step 2: Check if the company exists in dbo schema (Companies table is in dbo schema)
+                // Use direct SQL connection to bypass DbContext schema configuration
+                var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                await connection.OpenAsync();
+                
+                try
+                {
+                    using var command = connection.CreateCommand();
+                    command.CommandText = @"
+                        SELECT COUNT(*) 
+                        FROM [dbo].[Companies] 
             WHERE CompanyName = @CompanyName";
 
-                var companyParam = new SqlParameter("@CompanyName", companyName);
+                    var companyParam = command.CreateParameter();
+                    companyParam.ParameterName = "@CompanyName";
+                    companyParam.Value = companyName;
+                    command.Parameters.Add(companyParam);
+                    
+                    var companyCount = Convert.ToInt32(await command.ExecuteScalarAsync());
 
-                var companyExists = await _SD_NemoDbContext.Companies
-                    .FromSqlRaw(companyCheckQuery, companyParam)
-                    .AsNoTracking()
-                    .AnyAsync();
-
-                if (!companyExists)
-                    return (false, $"The specified company '{companyName}' does not exist in schema '{employee.TenantSchema}'.");
+                    if (companyCount == 0)
+                        return (false, $"The specified company '{companyName}' does not exist in dbo schema.");
+                }
+                finally
+                {
+                    await connection.CloseAsync();
+                }
 
                 // Step 3: Update GroupTenant directly in dbo.Employees using SQL query
                 string updateQuery = @"
@@ -2102,17 +2127,43 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
 
 
 
-        public async Task<bool> RemoveTenantSchemaAsync(string emailID)
+        public async Task<(bool IsRemoved, string Message)> RemoveTenantSchemaAsync(string emailID)
         {
-            var employee = await _SD_NemoDbContext.Employees.FindAsync(emailID);
-            if (employee == null)
-                return false;
+            try
+            {
+                // Step 1: Fetch employee directly from dbo schema using raw SQL (same as UpdateTenantSchemaAsync)
+                var employeeQuery = "SELECT * FROM [dbo].[Employees] WHERE Email = @Email";
+                var emailParam = new SqlParameter("@Email", emailID);
 
-            employee.GroupTenant = null;
-            _SD_NemoDbContext.Entry(employee).State = EntityState.Modified;
+                var employee = await _SD_NemoDbContext.Employees
+                    .FromSqlRaw(employeeQuery, emailParam)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync();
 
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
+                if (employee == null)
+                    return (false, $"Employee with email '{emailID}' not found in dbo schema.");
+
+                // Step 2: Update GroupTenant to NULL directly in dbo.Employees using SQL query (same pattern as UpdateTenantSchemaAsync)
+                string updateQuery = @"
+            UPDATE [dbo].[Employees]
+            SET GroupTenant = NULL
+            WHERE Email = @Email";
+
+                int rowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(
+                    updateQuery,
+                    emailParam
+                );
+
+                if (rowsAffected == 0)
+                    return (false, "Remove failed. No rows were affected.");
+
+                // Step 3: Return success message
+                return (true, "Tenant control removed successfully.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"An error occurred while removing tenant control: {ex.Message}");
+            }
         }
 
       

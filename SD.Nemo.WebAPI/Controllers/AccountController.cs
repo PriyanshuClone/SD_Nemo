@@ -470,8 +470,12 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPut("UpdateTenantControl")]
-        public async Task<IActionResult> UpdateTenantControl(string EmailID, string tenantSchema, string companyName)
+        [HttpGet("UpdateTenantControl")]
+        public async Task<IActionResult> UpdateTenantControl([FromQuery] string EmailID, [FromQuery] string tenantSchema, [FromQuery] string companyName)
         {
+            if (string.IsNullOrWhiteSpace(EmailID))
+                return BadRequest("Email ID cannot be empty.");
+
             if (string.IsNullOrWhiteSpace(tenantSchema))
                 return BadRequest("Tenant schema cannot be empty.");
 
@@ -492,11 +496,11 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("RemoveTenantControl")]
         public async Task<IActionResult> RemoveTenantControl(string EmailID)
         {
-            var result = await _accountService_BL.RemoveTenantSchemaAsync(EmailID);
-            if (!result)
-                return NotFound($"Employee with ID {EmailID} not found.");
+            var (isRemoved, message) = await _accountService_BL.RemoveTenantSchemaAsync(EmailID);
+            if (!isRemoved)
+                return BadRequest(message);
 
-            return Ok("Tenant schema removed successfully.");
+            return Ok(message);
         }
 
 

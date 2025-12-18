@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Data;
@@ -30,9 +31,10 @@ namespace SD.Nemo.BAL.Service
         //private readonly IPayHeadTemplateDetail_DL _PayHeadTemplateDetail_DL;
         private readonly IMapper _mapper;
         private readonly IBranchProbationSetting_DL _branchProbationSetting_DL;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
 
 
-        public EmployeeCommon_BL(IEmployeeService_DL EmployeeService_DL, IAccountService_DL accountService_DL, IAccountService_BL accountService_BL, UserManager<Employee> userManager, ITenantProvider tenantProvider, IMapper mapper, SD_NemoDbContext dbContext, IBranchProbationSetting_DL branchProbationSetting_DL)
+        public EmployeeCommon_BL(IEmployeeService_DL EmployeeService_DL, IAccountService_DL accountService_DL, IAccountService_BL accountService_BL, UserManager<Employee> userManager, ITenantProvider tenantProvider, IMapper mapper, SD_NemoDbContext dbContext, IBranchProbationSetting_DL branchProbationSetting_DL, IServiceScopeFactory serviceScopeFactory)
         {
             _EmployeeService_DL = EmployeeService_DL;
             _accountService_DL = accountService_DL;
@@ -42,6 +44,7 @@ namespace SD.Nemo.BAL.Service
             _mapper = mapper;
             _dbContext = dbContext;
             _branchProbationSetting_DL = branchProbationSetting_DL;
+            _serviceScopeFactory = serviceScopeFactory;
            
         }
 
@@ -2124,6 +2127,16 @@ namespace SD.Nemo.BAL.Service
                     var contactDetailsId = contactDetailsMap.TryGetValue(basic.EmployeeId, out var contactId) ? contactId : Guid.Empty;
                     var roleToAssign = empDto.Role?.Trim();
 
+                    // Log role information for debugging
+                    if (string.IsNullOrWhiteSpace(roleToAssign))
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Warning: No role specified in DTO for employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}). Role property value: '{empDto.Role ?? "null"}'");
+                    }
+                    else
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Role '{roleToAssign}' found for employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail})");
+                    }
+
                     registrationData.Add((empDto, basic.EmployeeId, workEmail, contactDetailsId != Guid.Empty ? contactDetailsId : null, roleToAssign, workContact));
                 }
 
@@ -2133,22 +2146,66 @@ namespace SD.Nemo.BAL.Service
                     System.Diagnostics.Debug.WriteLine($"Warning: {skippedEmployees.Count} employees skipped from identity registration: {string.Join("; ", skippedEmployees)}");
                         }
 
-                // Run identity registration in background (fire and forget) to avoid timeout
-                // This allows the API to return immediately after data is committed
+                // Run identity registration and role assignment in background
+                // This allows the API to return immediately while roles are assigned asynchronously
                 if (registrationData.Any())
                 {
+                    // Log before starting background task
+                    Console.WriteLine($"[INFO] Starting background identity registration for {registrationData.Count} employees.");
+                    System.Diagnostics.Debug.WriteLine($"Started background identity registration and role assignment for {registrationData.Count} employees.");
+                    
+                    // Capture tenant schema and registration data for background task
+                    var capturedTenantSchema = tenantSchema;
+                    var capturedRegistrationData = registrationData.ToList(); // Create a copy
+                    
+                    // Use Task.Run with proper error handling to ensure the background task executes
+                    // Create a new service scope to avoid disposed DbContext issues
                     _ = Task.Run(async () =>
                     {
-                        try
+                        // Create a new scope for the background task to get fresh services
+                        using (var scope = _serviceScopeFactory.CreateScope())
                         {
-                            await ProcessIdentityRegistrationAsync(registrationData, tenantSchema, basicById, contactDetailsMap);
-                                    }
-                        catch (Exception ex)
-                        {
-                            // Log background task errors but don't affect the API response
-                            System.Diagnostics.Debug.WriteLine($"Error in background identity registration: {ex.Message}");
+                            try
+                            {
+                                Console.WriteLine($"[INFO] Background task started. Waiting 2 seconds for transaction commit...");
+                                
+                                // Add a delay to ensure the transaction is fully committed
+                                await Task.Delay(2000).ConfigureAwait(false);
+                                
+                                Console.WriteLine($"[INFO] Starting ProcessIdentityRegistrationAsync for {capturedRegistrationData.Count} employees...");
+                                
+                                // Get services from the new scope
+                                var scopedUserManager = scope.ServiceProvider.GetRequiredService<UserManager<Employee>>();
+                                var scopedAccountService_BL = scope.ServiceProvider.GetRequiredService<IAccountService_BL>();
+                                
+                                await ProcessIdentityRegistrationAsyncWithScope(
+                                    capturedRegistrationData, 
+                                    capturedTenantSchema, 
+                                    scopedUserManager,
+                                    scopedAccountService_BL
+                                ).ConfigureAwait(false);
+                                
+                                Console.WriteLine($"[INFO] ProcessIdentityRegistrationAsync completed successfully.");
+                            }
+                            catch (Exception ex)
+                            {
+                                // Log background task errors - use Console for visibility in production
+                                Console.WriteLine($"[ERROR] Background identity registration failed: {ex.Message}");
+                                Console.WriteLine($"[ERROR] Exception type: {ex.GetType().Name}");
+                                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
+                                if (ex.InnerException != null)
+                                {
+                                    Console.WriteLine($"[ERROR] Inner exception: {ex.InnerException.Message}");
                                 }
-                    });
+                                System.Diagnostics.Debug.WriteLine($"Error in background identity registration: {ex.Message}");
+                                System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+                            }
+                        }
+                    }, CancellationToken.None);
+                }
+                else
+                {
+                    Console.WriteLine($"[WARNING] No registration data to process. Skipping identity registration and role assignment.");
                 }
 
                 // -------------------- Step 9: RETURN IDs BACK TO DTO --------------------
@@ -2235,27 +2292,38 @@ namespace SD.Nemo.BAL.Service
 
 
         // Private helper method inside your BL class
-        // Background task for identity registration (non-blocking)
-        private async Task ProcessIdentityRegistrationAsync(
+        // Background task for identity registration (non-blocking) - uses scoped services
+        private async Task ProcessIdentityRegistrationAsyncWithScope(
             List<(EmployeeCommonDto empDto, Guid employeeId, string workEmail, Guid? contactDetailsId, string? role, EmployeeContactDetailDto workContact)> registrationData,
             string tenantSchema,
-            Dictionary<Guid, EmployeeBasicDetail> basicById,
-            Dictionary<Guid, Guid> contactDetailsMap)
+            UserManager<Employee> userManager,
+            IAccountService_BL accountService_BL)
         {
+            Console.WriteLine($"[INFO] ProcessIdentityRegistrationAsync called with {registrationData.Count} employees");
+            
             try
             {
                 // Batch check existing users to avoid individual queries
+                Console.WriteLine($"[INFO] Checking for existing users...");
                 var emailsToCheck = registrationData.Select(r => r.workEmail).ToList();
-                var existingUsers = await _userManager.Users
+                var existingUsers = await userManager.Users
                     .Where(u => emailsToCheck.Contains(u.Email))
                     .ToDictionaryAsync(u => u.Email, u => u);
+                
+                Console.WriteLine($"[INFO] Found {existingUsers.Count} existing users out of {emailsToCheck.Count} emails checked.");
 
                 // Process registrations sequentially (but optimized with batched lookups)
                 // Collect warnings instead of throwing exceptions since data is already committed
                 var identityWarnings = new List<string>();
                 
+                int processedCount = 0;
+                int roleAssignedCount = 0;
+                
                 foreach (var (empDto, employeeId, workEmail, contactDetailsId, roleToAssign, workContact) in registrationData)
                 {
+                    processedCount++;
+                    Console.WriteLine($"[INFO] Processing employee {processedCount}/{registrationData.Count}: {empDto.EmployeeFirstName} {empDto.EmployeeLastName} (Email: {workEmail}, Role: {roleToAssign ?? "NULL"})");
+                    
                     try
                     {
                         var existing = existingUsers.TryGetValue(workEmail, out var user) ? user : null;
@@ -2285,7 +2353,7 @@ namespace SD.Nemo.BAL.Service
                             };
 
                             // Call EmployeeRegisterWithContactID - this creates its own transaction
-                            var registrationResult = await _accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
+                            var registrationResult = await accountService_BL.EmployeeRegisterWithContactID(registrationRequest);
                             if (!registrationResult.IsSuccessfulRegistration)
                             {
                                 // Log warning instead of throwing - data is already committed
@@ -2295,27 +2363,61 @@ namespace SD.Nemo.BAL.Service
                                 continue; // Skip role assignment if registration failed
                             }
 
-                            // Assign role AFTER registration completes (no delays - let it fail gracefully if needed)
+                            // Assign role AFTER registration completes
+                            // Add a small delay to ensure user is fully available in the database
                             if (!string.IsNullOrWhiteSpace(roleToAssign))
                             {
+                                // Wait a bit for the user to be fully committed to the database
+                                await Task.Delay(500); // 500ms delay to ensure user is available
+                                
                                 var roleRequest = new RoleRequestDto
                                 {
                                     Email = workEmail.Trim(),
                                     Role = roleToAssign
                                 };
-                                var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                if (!roleAssigned)
+                                
+                                // Try to assign role with retries
+                                bool roleAssigned = false;
+                                int maxRetries = 3;
+                                int retryDelay = 1000; // 1 second between retries
+                                
+                                for (int retry = 0; retry < maxRetries; retry++)
                                 {
-                                    // Single retry without delay (immediate retry)
-                                    roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                    if (!roleAssigned)
+                                    System.Diagnostics.Debug.WriteLine($"Attempting to assign role '{roleToAssign}' to employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}), attempt {retry + 1} of {maxRetries}");
+                                    
+                                    roleAssigned = await accountService_BL.AssignRole(roleRequest);
+                                    
+                                    if (roleAssigned)
                                     {
-                                        // Log warning but don't fail the entire operation
-                                        var warningMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Failed to assign role '{roleToAssign}'. Role can be assigned manually later.";
-                                        identityWarnings.Add(warningMsg);
-                                        System.Diagnostics.Debug.WriteLine($"Warning: {warningMsg}");
+                                        roleAssignedCount++;
+                                        Console.WriteLine($"[SUCCESS] Role '{roleToAssign}' assigned to employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}) on attempt {retry + 1}");
+                                        System.Diagnostics.Debug.WriteLine($"✓ Successfully assigned role '{roleToAssign}' to employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}) on attempt {retry + 1}");
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        System.Diagnostics.Debug.WriteLine($"✗ Failed to assign role '{roleToAssign}' to employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}) on attempt {retry + 1}");
+                                    }
+                                    
+                                    if (retry < maxRetries - 1)
+                                    {
+                                        // Wait before retry (exponential backoff)
+                                        await Task.Delay(retryDelay * (retry + 1));
+                                        System.Diagnostics.Debug.WriteLine($"Waiting {retryDelay * (retry + 1)}ms before retry {retry + 2} of {maxRetries}");
                                     }
                                 }
+                                
+                                if (!roleAssigned)
+                                {
+                                    // Log warning but don't fail the entire operation
+                                    var warningMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Failed to assign role '{roleToAssign}' after {maxRetries} attempts. Role can be assigned manually later.";
+                                    identityWarnings.Add(warningMsg);
+                                    System.Diagnostics.Debug.WriteLine($"⚠ Warning: {warningMsg}");
+                                }
+                                }
+                            else
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Warning: No role specified for employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}). Role will not be assigned.");
                             }
                         }
                         else
@@ -2328,19 +2430,49 @@ namespace SD.Nemo.BAL.Service
                                     Email = workEmail.Trim(),
                                     Role = roleToAssign
                                 };
-                                var roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                if (!roleAssigned)
+                                
+                                // Try to assign role with retries
+                                bool roleAssigned = false;
+                                int maxRetries = 3;
+                                int retryDelay = 1000; // 1 second between retries
+                                
+                                for (int retry = 0; retry < maxRetries; retry++)
                                 {
-                                    // Single retry without delay
-                                    roleAssigned = await _accountService_BL.AssignRole(roleRequest);
-                                    if (!roleAssigned)
+                                    System.Diagnostics.Debug.WriteLine($"Attempting to assign role '{roleToAssign}' to existing user '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}), attempt {retry + 1} of {maxRetries}");
+                                    
+                                    roleAssigned = await accountService_BL.AssignRole(roleRequest);
+                                    
+                                    if (roleAssigned)
                                     {
-                                        // Log warning but don't fail the entire operation
-                                        var warningMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Failed to assign role '{roleToAssign}' to existing user. Role can be assigned manually later.";
-                                        identityWarnings.Add(warningMsg);
-                                        System.Diagnostics.Debug.WriteLine($"Warning: {warningMsg}");
+                                        roleAssignedCount++;
+                                        Console.WriteLine($"[SUCCESS] Role '{roleToAssign}' assigned to existing user '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}) on attempt {retry + 1}");
+                                        System.Diagnostics.Debug.WriteLine($"✓ Successfully assigned role '{roleToAssign}' to existing user '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}) on attempt {retry + 1}");
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        System.Diagnostics.Debug.WriteLine($"✗ Failed to assign role '{roleToAssign}' to existing user '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}) on attempt {retry + 1}");
+                                    }
+                                    
+                                    if (retry < maxRetries - 1)
+                                    {
+                                        // Wait before retry (exponential backoff)
+                                        await Task.Delay(retryDelay * (retry + 1));
+                                        System.Diagnostics.Debug.WriteLine($"Waiting {retryDelay * (retry + 1)}ms before retry {retry + 2} of {maxRetries}");
                                     }
                                 }
+                                
+                                if (!roleAssigned)
+                                {
+                                    // Log warning but don't fail the entire operation
+                                    var warningMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Failed to assign role '{roleToAssign}' to existing user after {maxRetries} attempts. Role can be assigned manually later.";
+                                    identityWarnings.Add(warningMsg);
+                                    System.Diagnostics.Debug.WriteLine($"⚠ Warning: {warningMsg}");
+                                }
+                                }
+                            else
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Warning: No role specified for existing user '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}). Role will not be assigned.");
                             }
                         }
                     }
@@ -2354,11 +2486,32 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
-                // Log summary of identity registration warnings if any
+                // Log summary of identity registration and role assignment
+                var successCount = registrationData.Count - identityWarnings.Count;
+                Console.WriteLine($"=== Bulk Insert Identity & Role Assignment Summary ===");
+                Console.WriteLine($"Total employees processed: {registrationData.Count}");
+                Console.WriteLine($"Successful: {successCount}");
+                Console.WriteLine($"Roles assigned: {roleAssignedCount}");
+                Console.WriteLine($"Warnings/Errors: {identityWarnings.Count}");
+                
+                System.Diagnostics.Debug.WriteLine($"=== Bulk Insert Identity & Role Assignment Summary ===");
+                System.Diagnostics.Debug.WriteLine($"Total employees processed: {registrationData.Count}");
+                System.Diagnostics.Debug.WriteLine($"Successful: {successCount}");
+                System.Diagnostics.Debug.WriteLine($"Roles assigned: {roleAssignedCount}");
+                System.Diagnostics.Debug.WriteLine($"Warnings/Errors: {identityWarnings.Count}");
+                
                 if (identityWarnings.Any())
                 {
-                    System.Diagnostics.Debug.WriteLine($"Bulk Insert Summary: {registrationData.Count} employees processed for identity registration. {identityWarnings.Count} warnings occurred.");
+                    Console.WriteLine($"Warnings/Errors details:");
+                    System.Diagnostics.Debug.WriteLine($"Warnings/Errors details:");
+                    foreach (var warning in identityWarnings)
+                    {
+                        Console.WriteLine($"  - {warning}");
+                        System.Diagnostics.Debug.WriteLine($"  - {warning}");
+                    }
                 }
+                Console.WriteLine($"=====================================================");
+                System.Diagnostics.Debug.WriteLine($"=====================================================");
             }
             catch (Exception ex)
             {

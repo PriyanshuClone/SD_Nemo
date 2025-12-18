@@ -926,7 +926,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<bool> RemoveTenantSchemaAsync(string EmailId)
+        public async Task<(bool IsRemoved, string Message)> RemoveTenantSchemaAsync(string EmailId)
         {
             return await _accountService_DL.RemoveTenantSchemaAsync(EmailId);
         }
@@ -1113,11 +1113,14 @@ namespace SD.Nemo.BAL.Service
                 return new LoginResponseDto { Errors = "This user does not have authority to access the specified tenant." };
             }
 
-            // Step 3: Validate password
-            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
-            if (!isValid)
+            // Step 3: Validate password (only if provided)
+            if (!string.IsNullOrWhiteSpace(userForLogin.Password))
             {
-                return new LoginResponseDto { Errors = "Wrong password" };
+                var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+                if (!isValid)
+                {
+                    return new LoginResponseDto { Errors = "Wrong password" };
+                }
             }
             
             // Step 4: Generate token
