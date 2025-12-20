@@ -19,7 +19,10 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
 
             CreateMap<EmployeeRegistrationWithContactRequestDto, Employee>()
-                .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email));
+                .ForMember(u => u.UserName, opt => opt.MapFrom(x => x.Email))
+                .ForMember(u => u.FirstName, opt => opt.MapFrom(x => x.FirstName))
+                .ForMember(u => u.LastName, opt => opt.MapFrom(x => x.LastName))
+                .ForMember(u => u.TenantSchema, opt => opt.MapFrom(x => x.TenantSchema));
 
             CreateMap<EmployeeRegistrationWithContactRequestDto, EmployeeContactDetail>();
 
@@ -140,7 +143,8 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.EmployeeBankDetails, opt => opt.MapFrom(src => src.EmployeeBankDetails))
                 .ForMember(dest => dest.AddressDetails, opt => opt.MapFrom(src => src.AddressDetailes))
                 .ForMember(dest => dest.EmployeeContactDetails, opt => opt.MapFrom(src => src.EmployeeContactDetails))
-                .ForMember(dest => dest.EmployeeStatutoryIdentityNos, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo));
+                .ForMember(dest => dest.EmployeeStatutoryIdentityNos, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status));
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>();
             CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
             CreateMap<EmployeeReport, EmployeeDataReportDto>();
@@ -187,7 +191,8 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<EmployeePersonalDetailDto, EmployeePersonalDetail>();
             CreateMap<EmployeePersonalDetail, EmployeePersonalDetailDto>();
             CreateMap<EmployeePersonalDetail, EmployeePersonalDetailFieldDto>()
-                .ForMember(dest => dest.EmployeeBasicDetail, opt => opt.MapFrom(src => src.EmployeeBasicDetail));
+                .ForMember(dest => dest.EmployeeBasicDetail, opt => opt.MapFrom(src => src.EmployeeBasicDetail))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status));
 
             CreateMap<EmployeeIdentificationProofDto, EmployeeIdentificationProof>();
             CreateMap<EmployeeIdentificationProof, EmployeeIdentificationProofDto>();

@@ -24,6 +24,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeePersonalDetail>> BulkInsertPersonalDetails(List<EmployeePersonalBulkDto> personalList);
 
         Task<List<EmployeeContactDetail>> BulkInsertContactDetails(List<EmployeeContactBulkDto> contacts);
+        Task<List<EmployeeContactDetail>> BulkUpdateContactDetails(List<EmployeeContactBulkUpdateDto> contacts);
 
         Task<List<EmployeeBasicDetail>> BulkInsertBasicDetails(List<EmployeeBasicBulkDto> basicList);
         Task<List<EmployeeCommonDto>> PostEmployeeBulkInsertion(List<EmployeeCommonDto> employeeList);

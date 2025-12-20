@@ -504,6 +504,23 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<IdentityResult> EmployeerRegister(Employee employee, string password, EmployeeContactDetail employeeContactDetail)
         {
+            // Ensure Employee object has required values before insertion
+            // This prevents null/empty TenantSchema, FirstName, or LastName from being inserted
+            if (string.IsNullOrWhiteSpace(employee.TenantSchema))
+            {
+                throw new Exception($"Employee registration failed: TenantSchema is required but was null or empty for employee with email '{employee.Email}'");
+            }
+            
+            if (string.IsNullOrWhiteSpace(employee.FirstName))
+            {
+                throw new Exception($"Employee registration failed: FirstName is required but was null or empty for employee with email '{employee.Email}'");
+            }
+            
+            if (string.IsNullOrWhiteSpace(employee.LastName))
+            {
+                throw new Exception($"Employee registration failed: LastName is required but was null or empty for employee with email '{employee.Email}'");
+            }
+
             using var transaction = await _SD_NemoDbContext.Database.BeginTransactionAsync();
 
             try

@@ -75,6 +75,72 @@ namespace SD_Nemo_API.Data
                 FROM [dbo].[RegularizationTypeMasters];";
             await _context.Database.ExecuteSqlRawAsync(copyRegularizationTypeMasterSql);
 
+            // Try to get CompanyBranchId if it exists (for tables that require it)
+            var getCompanyBranchIdSql = $"SELECT TOP 1 CompanyBranchId FROM [{schemaName}].[CompanyBranches]";
+            Guid? companyBranchId = null;
+            try
+            {
+                var branchId = await _context.CompanyBranches
+                    .FromSqlRaw(getCompanyBranchIdSql)
+                    .Select(c => c.Id)
+                    .FirstOrDefaultAsync();
+                if (branchId != Guid.Empty)
+                {
+                    companyBranchId = branchId;
+                }
+            }
+            catch
+            {
+                // CompanyBranchId not available yet, skip tables that require it
+            }
+
+            // --- Shifts (requires CompanyBranchId) ---
+            if (companyBranchId.HasValue)
+            {
+                var copyShiftSql = $@"
+                    INSERT INTO [{schemaName}].[Shifts]
+                    (ShiftID, ShiftName, StartTime, EndTime, StartTimeGracePeriod, EndTimeGracePeriod, WorkDuration, HalfDayDuration, MaximumBreakDuration, MaximumNumberOfBreak, AutoClockOut, ThresholdHours, EarlyEntryIncl, ShiftStartDays, ShiftEndDays, NoOFEmployeesInShift, CompanyBranchId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                    SELECT ShiftID, ShiftName, StartTime, EndTime, StartTimeGracePeriod, EndTimeGracePeriod, WorkDuration, HalfDayDuration, MaximumBreakDuration, MaximumNumberOfBreak, AutoClockOut, ThresholdHours, EarlyEntryIncl, ShiftStartDays, ShiftEndDays, NoOFEmployeesInShift, @CompanyBranchId, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                    FROM [dbo].[Shifts];";
+                await _context.Database.ExecuteSqlRawAsync(copyShiftSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId.Value));
+            }
+
+            // --- AttendenceSources / SourceMaster (requires CompanyBranchId) ---
+            if (companyBranchId.HasValue)
+            {
+                var copyAttendenceSourceSql = $@"
+                    INSERT INTO [{schemaName}].[AttendenceSources]
+                    (SourceID, Name, Type, Location, Status, CompanyBranchId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                    SELECT SourceID, Name, Type, Location, Status, @CompanyBranchId, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                    FROM [dbo].[AttendenceSources];";
+                await _context.Database.ExecuteSqlRawAsync(copyAttendenceSourceSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId.Value));
+            }
+
+            // --- ESICalculationMonthLimits (requires CompanyBranchId) ---
+            if (companyBranchId.HasValue)
+            {
+                var copyESICalculationMonthLimitSql = $@"
+                    INSERT INTO [{schemaName}].[ESICalculationMonthLimits]
+                    (ESICalculationMonthLimitID, BranchID, FirstMonth, SecondMonth, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                    SELECT ESICalculationMonthLimitID, @CompanyBranchId, FirstMonth, SecondMonth, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                    FROM [dbo].[ESICalculationMonthLimits];";
+                await _context.Database.ExecuteSqlRawAsync(copyESICalculationMonthLimitSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId.Value));
+            }
+
+            // --- BranchOvertimeSettings (requires CompanyBranchId) ---
+            if (companyBranchId.HasValue)
+            {
+                var copyBranchOvertimeSettingSql = $@"
+                    INSERT INTO [{schemaName}].[BranchOvertimeSettings]
+                    (BranchOvertimeSettingID, CompanyBranchId, OTDailyLimit, OTWeeklyLimit, OTMonthlyLimit, OTQuarterlyLimit, OTAnuualyLimit, NormalOTRateMultiplierBase, NormalOTRate, HolidayOTRateMultiplierBase, HolidayOTRate, OverTimeWorkingDay, WorkkingHours, BranchOTHoursRule, BookKeeping, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                    SELECT BranchOvertimeSettingID, @CompanyBranchId, OTDailyLimit, OTWeeklyLimit, OTMonthlyLimit, OTQuarterlyLimit, OTAnuualyLimit, NormalOTRateMultiplierBase, NormalOTRate, HolidayOTRateMultiplierBase, HolidayOTRate, OverTimeWorkingDay, WorkkingHours, BranchOTHoursRule, BookKeeping, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                    FROM [dbo].[BranchOvertimeSettings];";
+                await _context.Database.ExecuteSqlRawAsync(copyBranchOvertimeSettingSql,
+                    new SqlParameter("@CompanyBranchId", companyBranchId.Value));
+            }
 
         }
         // Seed UtilityFinancialYear AFTER company creation
@@ -217,35 +283,6 @@ namespace SD_Nemo_API.Data
                 SELECT ESICalculationMonthLimitID, @CompanyBranchId, FirstMonth, SecondMonth, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
                 FROM [dbo].[ESICalculationMonthLimits];";
                 await _context.Database.ExecuteSqlRawAsync(copyESICalculationMonthLimitSql,
-                    new SqlParameter("@CompanyBranchId", companyBranchId));
-
-                
-            
-                 var copyShiftSql = $@"
-                        INSERT INTO [{schemaName}].[Shifts]
-                        (ShiftID, ShiftName, StartTime, EndTime, StartTimeGracePeriod, EndTimeGracePeriod, WorkDuration, HalfDayDuration, MaximumBreakDuration, MaximumNumberOfBreak, AutoClockOut, ThresholdHours, EarlyEntryIncl, ShiftStartDays, ShiftEndDays, NoOFEmployeesInShift, CompanyBranchId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                        SELECT ShiftID, ShiftName, StartTime, EndTime, StartTimeGracePeriod, EndTimeGracePeriod, WorkDuration, HalfDayDuration, MaximumBreakDuration, MaximumNumberOfBreak, AutoClockOut, ThresholdHours, EarlyEntryIncl, ShiftStartDays, ShiftEndDays, NoOFEmployeesInShift, @CompanyBranchId, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                        FROM [dbo].[Shifts];";
-                    await _context.Database.ExecuteSqlRawAsync(copyShiftSql,
-                        new SqlParameter("@CompanyBranchId", companyBranchId));
-
-            // --- AttendenceSources / SourceMaster (requires CompanyBranchId) ---
-                var copyAttendenceSourceSql = $@"
-                    INSERT INTO [{schemaName}].[AttendenceSources]
-                    (SourceID, Name, Type, Location, Status, CompanyBranchId, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                    SELECT SourceID, Name, Type, Location, Status, @CompanyBranchId, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                    FROM [dbo].[AttendenceSources];";
-                await _context.Database.ExecuteSqlRawAsync(copyAttendenceSourceSql,
-                    new SqlParameter("@CompanyBranchId", companyBranchId));
-
-
-            // --- BranchOvertimeSettings (requires CompanyBranchId) ---
-                var copyBranchOvertimeSettingSql = $@"
-                    INSERT INTO [{schemaName}].[BranchOvertimeSettings]
-                    (BranchOvertimeSettingID, CompanyBranchId, OTDailyLimit, OTWeeklyLimit, OTMonthlyLimit, OTQuarterlyLimit, OTAnuualyLimit, NormalOTRateMultiplierBase, NormalOTRate, HolidayOTRateMultiplierBase, HolidayOTRate, OverTimeWorkingDay, WorkkingHours, BranchOTHoursRule, BookKeeping, Status, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
-                    SELECT BranchOvertimeSettingID, @CompanyBranchId, OTDailyLimit, OTWeeklyLimit, OTMonthlyLimit, OTQuarterlyLimit, OTAnuualyLimit, NormalOTRateMultiplierBase, NormalOTRate, HolidayOTRateMultiplierBase, HolidayOTRate, OverTimeWorkingDay, WorkkingHours, BranchOTHoursRule, BookKeeping, Status, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
-                    FROM [dbo].[BranchOvertimeSettings];";
-                await _context.Database.ExecuteSqlRawAsync(copyBranchOvertimeSettingSql,
                     new SqlParameter("@CompanyBranchId", companyBranchId));
             }
             catch

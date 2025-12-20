@@ -354,9 +354,32 @@ namespace SD.Nemo.BAL.Service
         {
             try
             {
-                TimeZoneInfo indianZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
-                DateTime movementTimeInIST = TimeZoneInfo.ConvertTimeFromUtc(movementDto.MovementTime, indianZone);
-                movementDto.MovementTime = movementTimeInIST;
+                // Convert the incoming MovementTime to UTC before storing
+                // The incoming time might be in IST or UTC, so we need to handle both cases
+                DateTime utcMovementTime;
+                
+                if (movementDto.MovementTime.Kind == DateTimeKind.Utc)
+                {
+                    // Already UTC, use as-is
+                    utcMovementTime = movementDto.MovementTime;
+                }
+                else if (movementDto.MovementTime.Kind == DateTimeKind.Local)
+                {
+                    // Convert from local time to UTC
+                    utcMovementTime = movementDto.MovementTime.ToUniversalTime();
+                }
+                else
+                {
+                    // DateTimeKind.Unspecified - assume it's in IST and convert to UTC
+                    TimeZoneInfo indianZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+                    // Create a DateTimeOffset from IST timezone and convert to UTC
+                    DateTimeOffset istOffset = new DateTimeOffset(movementDto.MovementTime, indianZone.GetUtcOffset(movementDto.MovementTime));
+                    utcMovementTime = istOffset.UtcDateTime;
+                }
+                
+                // Set the UTC time in the DTO
+                movementDto.MovementTime = DateTime.SpecifyKind(utcMovementTime, DateTimeKind.Utc);
+                
                 var movement = _mapper.Map<EmployeeMovement>(movementDto);
                 await _attendence.CreateMovementAsync(movement);
 

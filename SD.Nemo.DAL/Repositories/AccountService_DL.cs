@@ -510,19 +510,20 @@ VALUES
             if (!result.Succeeded)
                 return result;
 
-            string schemaName = "dbo";
-            var tableName = $"[{schemaName}].[Employees]";
+            // Step 1: Insert into dbo.Employees table
+            string dboSchemaName = "dbo";
+            var dboTableName = $"[{dboSchemaName}].[Employees]";
 
-            var sql = $@"
-INSERT INTO {tableName} 
+            var dboSql = $@"
+INSERT INTO {dboTableName} 
     (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
      PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema)
+     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
 VALUES 
     (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17)";
+     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
 
-            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(dboSql,
                 employee.Id,
                 employee.FirstName,
                 employee.LastName,
@@ -540,8 +541,47 @@ VALUES
                 employee.LockoutEnd,
                 employee.LockoutEnabled,
                 employee.AccessFailedCount,
-                employee.TenantSchema
+                employee.TenantSchema,
+                employee.GroupTenant
             );
+
+            // Step 2: Insert into tenant schema's Employees table (if TenantSchema is provided)
+            if (!string.IsNullOrWhiteSpace(employee.TenantSchema))
+            {
+                var tenantSchemaName = employee.TenantSchema;
+                var tenantTableName = $"[{tenantSchemaName}].[Employees]";
+
+                var tenantSql = $@"
+INSERT INTO {tenantTableName} 
+    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
+VALUES 
+    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(tenantSql,
+                    employee.Id,
+                    employee.FirstName,
+                    employee.LastName,
+                    employee.UserName,
+                    employee.NormalizedUserName,
+                    employee.Email,
+                    employee.NormalizedEmail,
+                    employee.EmailConfirmed,
+                    employee.PasswordHash,
+                    employee.SecurityStamp,
+                    employee.ConcurrencyStamp,
+                    employee.PhoneNumber,
+                    employee.PhoneNumberConfirmed,
+                    employee.TwoFactorEnabled,
+                    employee.LockoutEnd,
+                    employee.LockoutEnabled,
+                    employee.AccessFailedCount,
+                    employee.TenantSchema,
+                    employee.GroupTenant
+                );
+            }
 
             // Do NOT call SaveChangesAsync here, defer to BL layer for transaction control
 

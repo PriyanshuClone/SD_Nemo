@@ -1217,7 +1217,8 @@ namespace SD.Nemo.DAL.Repositories
                     var holidays = await _context.HolidayMasters
                         .Where(h => h.CompanyBranchId == employeeBranchId &&
                                     h.Date >= holidayDateStartUnix && 
-                                    h.Date <= holidayDateEndUnix)
+                                    h.Date <= holidayDateEndUnix &&
+                                    h.status == 1)
                         .ToListAsync();
 
                     var weeklyOffDays = await _context.ShiftWeeklyoffs
@@ -1297,8 +1298,21 @@ namespace SD.Nemo.DAL.Repositories
 
                     if (holidays.Any())
                     {
-                        record.DayType = "Holiday";
-                        record.DayStatus = "Holiday";
+                        // Check if it's an Optional Holiday and employee has check-in/out
+                        var optionalHoliday = holidays.FirstOrDefault(h => h.HolidayType == "Optional Holidays");
+                        bool hasEmployeeMovement = empMovements.Any() || inUnix > 0 || outUnix > 0;
+                        
+                        if (optionalHoliday != null && hasEmployeeMovement)
+                        {
+                            // Optional Holiday with employee attendance - treat as normal weekday
+                            record.DayType = "Weekday";
+                        }
+                        else
+                        {
+                            // Regular holiday or Optional Holiday without attendance
+                            record.DayType = "Holiday";
+                            record.DayStatus = "Holiday";
+                        }
                     }
                     else if (weeklyOffDays.Contains(dayOfWeek))
                     {
@@ -1357,23 +1371,27 @@ namespace SD.Nemo.DAL.Repositories
                                 }
                                 else
                                 {
-                                    // Check for late in and early out, but keep status as "Present"
+                                    // Check for late in and early out
                                     // Shift start time in company local timezone for the attendance date
                                     var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
                                     var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
 
-                                    // Check late in (set flag but keep status as "Present")
+                                    // Check late in
                                     if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
                                     {
                                         record.LateIn = 1;
-                                        // Status remains "Present"
+                                        record.DayStatus = "latein";
                                     }
 
-                                    // Check early out (set flag but keep status as "Present")
+                                    // Check early out
                                     if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
                                     {
                                         record.EarlyOut = 1;
-                                        // Status remains "Present"
+                                        // If already latein, keep it; otherwise set to lateout
+                                        if (record.LateIn != 1)
+                                        {
+                                            record.DayStatus = "lateout";
+                                        }
                                     }
                                 }
                             }
@@ -1387,7 +1405,7 @@ namespace SD.Nemo.DAL.Repositories
                                     if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
                                     {
                                         record.LateIn = 1;
-                                        // Status remains "Present"
+                                        record.DayStatus = "latein";
                                     }
                                 }
                             }
@@ -1401,7 +1419,7 @@ namespace SD.Nemo.DAL.Repositories
                                     if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
                                     {
                                         record.EarlyOut = 1;
-                                        // Status remains "Present"
+                                        record.DayStatus = "lateout";
                                     }
                                 }
                             }
@@ -1734,7 +1752,8 @@ namespace SD.Nemo.DAL.Repositories
                 var allHolidays = await _context.HolidayMasters
                     .Where(h => branchIds.Contains(h.CompanyBranchId) &&
                                 h.Date >= holidayStartUtc && 
-                                h.Date <= holidayEndUtc)
+                                h.Date <= holidayEndUtc &&
+                                h.status == 1)
                     .ToListAsync();
 
                 // Group holidays by branch and date
@@ -1898,8 +1917,21 @@ namespace SD.Nemo.DAL.Repositories
 
                         if (holidays.Any())
                         {
-                            record.DayType = "Holiday";
-                            record.DayStatus = "Holiday";
+                            // Check if it's an Optional Holiday and employee has check-in/out
+                            var optionalHoliday = holidays.FirstOrDefault(h => h.HolidayType == "Optional Holidays");
+                            bool hasEmployeeMovement = empMovements.Any() || inUnix > 0 || outUnix > 0;
+                            
+                            if (optionalHoliday != null && hasEmployeeMovement)
+                            {
+                                // Optional Holiday with employee attendance - treat as normal weekday
+                                record.DayType = "Weekday";
+                            }
+                            else
+                            {
+                                // Regular holiday or Optional Holiday without attendance
+                                record.DayType = "Holiday";
+                                record.DayStatus = "Holiday";
+                            }
                         }
                         else if (weeklyOffDays.Contains(dayOfWeek))
                         {
@@ -1953,10 +1985,20 @@ namespace SD.Nemo.DAL.Repositories
                                         var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
 
                                         if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
+                                        {
                                             record.LateIn = 1;
+                                            record.DayStatus = "latein";
+                                        }
 
                                         if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
+                                        {
                                             record.EarlyOut = 1;
+                                            // If already latein, keep it; otherwise set to lateout
+                                            if (record.LateIn != 1)
+                                            {
+                                                record.DayStatus = "lateout";
+                                            }
+                                        }
                                     }
                                 }
                                 else if (inTimeLocal.HasValue && !outTimeLocal.HasValue)
@@ -1965,7 +2007,10 @@ namespace SD.Nemo.DAL.Repositories
                                     {
                                         var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
                                         if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
+                                        {
                                             record.LateIn = 1;
+                                            record.DayStatus = "Late In";
+                                        }
                                     }
                                 }
                                 else if (!inTimeLocal.HasValue && outTimeLocal.HasValue)
@@ -1974,7 +2019,10 @@ namespace SD.Nemo.DAL.Repositories
                                     {
                                         var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
                                         if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
+                                        {
                                             record.EarlyOut = 1;
+                                            record.DayStatus = "Late Out";
+                                        }
                                     }
                                 }
                             }

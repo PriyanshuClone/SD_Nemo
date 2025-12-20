@@ -32,4 +32,23 @@ namespace SD.Nemo.BAL.DtoModels
         public List<EmployeeContactDetailDto> ContactDetails { get; set; } = new();
     }
 
+    public class EmployeeContactDetailUpdateDto
+    {
+        public Guid EmployeeContactDetailsId { get; set; }
+        public Guid EmployeeId { get; set; }
+        public string? PersonalEmailId { get; set; }
+        public string SecondaryMobileNo { get; set; } = null!;
+        public string? WorkPhoneNo { get; set; }
+        public string? FloorNumber { get; set; }
+        public string? SeatingType { get; set; }
+        public string ExtensionNo { get; set; }
+        public string? Remark { get; set; }
+        public int Status { get; set; }
+    }
+
+    public class EmployeeContactBulkUpdateDto
+    {
+        public List<EmployeeContactDetailUpdateDto> ContactDetails { get; set; } = new();
+    }
+
 }

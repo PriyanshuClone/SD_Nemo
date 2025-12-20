@@ -24,7 +24,15 @@ namespace SD.Nemo.DAL.Models
         public DateTime MovementTime
         {
             get => DateTimeOffset.FromUnixTimeSeconds(MovementTimeUnix).UtcDateTime;
-            set => MovementTimeUnix = new DateTimeOffset(value).ToUnixTimeSeconds();
+            set
+            {
+                // Ensure DateTime is treated as UTC when converting to Unix timestamp
+                // If DateTime.Kind is Unspecified or Local, treat it as UTC
+                DateTime utcDateTime = value.Kind == DateTimeKind.Utc 
+                    ? value 
+                    : DateTime.SpecifyKind(value, DateTimeKind.Utc);
+                MovementTimeUnix = new DateTimeOffset(utcDateTime, TimeSpan.Zero).ToUnixTimeSeconds();
+            }
         }
 
         [Column("MovementTime")]

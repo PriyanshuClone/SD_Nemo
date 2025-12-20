@@ -2177,12 +2177,14 @@ namespace SD.Nemo.BAL.Service
                                 // Get services from the new scope
                                 var scopedUserManager = scope.ServiceProvider.GetRequiredService<UserManager<Employee>>();
                                 var scopedAccountService_BL = scope.ServiceProvider.GetRequiredService<IAccountService_BL>();
+                                var scopedDbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
                                 
                                 await ProcessIdentityRegistrationAsyncWithScope(
                                     capturedRegistrationData, 
                                     capturedTenantSchema, 
                                     scopedUserManager,
-                                    scopedAccountService_BL
+                                    scopedAccountService_BL,
+                                    scopedDbContext
                                 ).ConfigureAwait(false);
                                 
                                 Console.WriteLine($"[INFO] ProcessIdentityRegistrationAsync completed successfully.");
@@ -2297,7 +2299,8 @@ namespace SD.Nemo.BAL.Service
             List<(EmployeeCommonDto empDto, Guid employeeId, string workEmail, Guid? contactDetailsId, string? role, EmployeeContactDetailDto workContact)> registrationData,
             string tenantSchema,
             UserManager<Employee> userManager,
-            IAccountService_BL accountService_BL)
+            IAccountService_BL accountService_BL,
+            SD_NemoDbContext scopedDbContext)
         {
             Console.WriteLine($"[INFO] ProcessIdentityRegistrationAsync called with {registrationData.Count} employees");
             
@@ -2326,10 +2329,53 @@ namespace SD.Nemo.BAL.Service
                     
                     try
                     {
+                        // Try to find existing user from the batch query first
                         var existing = existingUsers.TryGetValue(workEmail, out var user) ? user : null;
+                        
+                        // If not found in batch query, try to find by email directly (in case user was created between batch query and now)
+                        if (existing == null)
+                        {
+                            try
+                            {
+                                existing = await userManager.FindByEmailAsync(workEmail);
+                                if (existing != null)
+                                {
+                                    Console.WriteLine($"[INFO] Found existing user '{workEmail}' via direct lookup (wasn't in batch query)");
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"[WARNING] Error looking up existing user '{workEmail}': {ex.Message}");
+                            }
+                        }
 
                         if (existing == null)
                         {
+                            // Validate required fields before creating registration request
+                            if (string.IsNullOrWhiteSpace(empDto.EmployeeFirstName))
+                            {
+                                var errorMsg = $"Employee registration skipped for email '{workEmail}': EmployeeFirstName is null or empty in DTO.";
+                                identityWarnings.Add(errorMsg);
+                                System.Diagnostics.Debug.WriteLine($"Warning: {errorMsg}");
+                                continue;
+                            }
+                            
+                            if (string.IsNullOrWhiteSpace(empDto.EmployeeLastName))
+                            {
+                                var errorMsg = $"Employee registration skipped for email '{workEmail}': EmployeeLastName is null or empty in DTO.";
+                                identityWarnings.Add(errorMsg);
+                                System.Diagnostics.Debug.WriteLine($"Warning: {errorMsg}");
+                                continue;
+                            }
+                            
+                            if (string.IsNullOrWhiteSpace(tenantSchema))
+                            {
+                                var errorMsg = $"Employee registration skipped for email '{workEmail}': TenantSchema is null or empty.";
+                                identityWarnings.Add(errorMsg);
+                                System.Diagnostics.Debug.WriteLine($"Warning: {errorMsg}");
+                                continue;
+                            }
+                            
                             // Prepare registration request
                             var registrationRequest = new EmployeeRegistrationWithContactRequestDto
                             {
@@ -2360,6 +2406,35 @@ namespace SD.Nemo.BAL.Service
                                 var errorMsg = $"Employee '{empDto.EmployeeFirstName} {empDto.EmployeeLastName}' (Email: {workEmail}): Identity registration failed - {string.Join(", ", registrationResult.Errors ?? new List<string>())}";
                                 identityWarnings.Add(errorMsg);
                                 System.Diagnostics.Debug.WriteLine($"Warning: {errorMsg}");
+                                Console.WriteLine($"[ERROR] {errorMsg}");
+                                
+                                // Check if user was created despite registration failure (might have partial data)
+                                // Try to find and update the user if it exists
+                                try
+                                {
+                                    var partialUser = await userManager.FindByEmailAsync(workEmail);
+                                    if (partialUser != null)
+                                    {
+                                        Console.WriteLine($"[INFO] Found partially created user '{workEmail}', attempting to update with correct data");
+                                        
+                                        // Update with correct data
+                                        partialUser.FirstName = empDto.EmployeeFirstName;
+                                        partialUser.LastName = empDto.EmployeeLastName;
+                                        partialUser.TenantSchema = tenantSchema;
+                                        
+                                        var updateResult = await userManager.UpdateAsync(partialUser);
+                                        if (updateResult.Succeeded)
+                                        {
+                                            await UpdateEmployeeInBothSchemasAsync(scopedDbContext, partialUser.Id, partialUser.FirstName, partialUser.LastName, partialUser.TenantSchema);
+                                            Console.WriteLine($"[SUCCESS] Updated partially created user '{workEmail}' with correct data");
+                                        }
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"[WARNING] Error checking/updating partial user '{workEmail}': {ex.Message}");
+                                }
+                                
                                 continue; // Skip role assignment if registration failed
                             }
 
@@ -2422,7 +2497,75 @@ namespace SD.Nemo.BAL.Service
                         }
                         else
                         {
-                            // User already exists, just assign role if provided
+                            // User already exists - update TenantSchema, FirstName, and LastName if they're incorrect
+                            bool needsUpdate = false;
+                            
+                            if (string.IsNullOrWhiteSpace(existing.TenantSchema) || existing.TenantSchema != tenantSchema)
+                            {
+                                existing.TenantSchema = tenantSchema;
+                                needsUpdate = true;
+                                Console.WriteLine($"[INFO] Updating TenantSchema for existing user '{workEmail}' from '{existing.TenantSchema}' to '{tenantSchema}'");
+                            }
+                            
+                            // Update FirstName if it's null/empty OR if it's different from DTO (to fix incorrect data)
+                            if (!string.IsNullOrWhiteSpace(empDto.EmployeeFirstName))
+                            {
+                                if (string.IsNullOrWhiteSpace(existing.FirstName) || existing.FirstName != empDto.EmployeeFirstName)
+                                {
+                                    var oldValue = existing.FirstName ?? "null/empty";
+                                    existing.FirstName = empDto.EmployeeFirstName;
+                                    needsUpdate = true;
+                                    Console.WriteLine($"[INFO] Updating FirstName for existing user '{workEmail}' from '{oldValue}' to '{empDto.EmployeeFirstName}'");
+                                }
+                            }
+                            
+                            // Update LastName if it's null/empty OR if it's different from DTO (to fix incorrect data)
+                            if (!string.IsNullOrWhiteSpace(empDto.EmployeeLastName))
+                            {
+                                if (string.IsNullOrWhiteSpace(existing.LastName) || existing.LastName != empDto.EmployeeLastName)
+                                {
+                                    var oldValue = existing.LastName ?? "null/empty";
+                                    existing.LastName = empDto.EmployeeLastName;
+                                    needsUpdate = true;
+                                    Console.WriteLine($"[INFO] Updating LastName for existing user '{workEmail}' from '{oldValue}' to '{empDto.EmployeeLastName}'");
+                                }
+                            }
+                            
+                            if (needsUpdate)
+                            {
+                                try
+                                {
+                                    var updateResult = await userManager.UpdateAsync(existing);
+                                    if (updateResult.Succeeded)
+                                    {
+                                        Console.WriteLine($"[SUCCESS] Updated existing user '{workEmail}' with correct TenantSchema, FirstName, and LastName");
+                                        
+                                        // Also update in both dbo and tenant schema tables using raw SQL
+                                        try
+                                        {
+                                            await UpdateEmployeeInBothSchemasAsync(scopedDbContext, existing.Id, existing.FirstName, existing.LastName, existing.TenantSchema);
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            Console.WriteLine($"[WARNING] Failed to update employee in both schemas for '{workEmail}': {ex.Message}");
+                                        }
+                                    }
+                                    else
+                                    {
+                                        var errorMsg = $"Failed to update existing user '{workEmail}': {string.Join(", ", updateResult.Errors.Select(e => e.Description))}";
+                                        identityWarnings.Add(errorMsg);
+                                        Console.WriteLine($"[ERROR] {errorMsg}");
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    var errorMsg = $"Exception while updating existing user '{workEmail}': {ex.Message}";
+                                    identityWarnings.Add(errorMsg);
+                                    Console.WriteLine($"[ERROR] {errorMsg}");
+                                }
+                            }
+                            
+                            // Assign role if provided
                             if (!string.IsNullOrWhiteSpace(roleToAssign))
                             {
                                 var roleRequest = new RoleRequestDto
@@ -2599,6 +2742,15 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
+            // Set audit fields for all family details before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so we need to set audit fields manually
+            var now = DateTime.UtcNow;
+            var auditUser = "System";
+            foreach (var family in allFamilies)
+            {
+                SetAuditFields(family, now, auditUser);
+            }
+
             return await _EmployeeService_DL.BulkInsertFamilyDetails(allFamilies);
         }
 
@@ -2659,6 +2811,47 @@ namespace SD.Nemo.BAL.Service
             }
 
             return await _EmployeeService_DL.BulkInsertContactDetails(allContacts);
+        }
+
+        public async Task<List<EmployeeContactDetail>> BulkUpdateContactDetails(List<EmployeeContactBulkUpdateDto> contacts)
+        {
+            if (contacts == null || !contacts.Any())
+                return new List<EmployeeContactDetail>();
+
+            List<EmployeeContactDetail> allContacts = new();
+
+            foreach (var empContact in contacts)
+            {
+                foreach (var c in empContact.ContactDetails)
+                {
+                    var contactEntity = new EmployeeContactDetail
+                    {
+                        EmployeeContactDetailsId = c.EmployeeContactDetailsId != Guid.Empty ? c.EmployeeContactDetailsId : Guid.NewGuid(),
+                        EmployeeId = c.EmployeeId,
+                        PersonalEmailId = c.PersonalEmailId,
+                        SecondaryMobileNo = c.SecondaryMobileNo,
+                        WorkPhoneNo = c.WorkPhoneNo,
+                        FloorNumber = c.FloorNumber,
+                        SeatingType = c.SeatingType,
+                        ExtensionNo = c.ExtensionNo,
+                        Remark = c.Remark,
+                        Status = c.Status
+                    };
+
+                    allContacts.Add(contactEntity);
+                }
+            }
+
+            // Set audit fields for all contacts before bulk update/insert
+            // BulkInsertAsync and UpdateRange bypass EF Core change tracking, so we need to set audit fields manually
+            var now = DateTime.UtcNow;
+            var auditUser = "System";
+            foreach (var contact in allContacts)
+            {
+                SetAuditFields(contact, now, auditUser);
+            }
+
+            return await _EmployeeService_DL.BulkUpdateContactDetails(allContacts);
         }
 
 
@@ -2794,6 +2987,15 @@ namespace SD.Nemo.BAL.Service
                 }
             }
 
+            // Set audit fields for all education details before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so we need to set audit fields manually
+            var now = DateTime.UtcNow;
+            var auditUser = "System";
+            foreach (var education in allEducations)
+            {
+                SetAuditFields(education, now, auditUser);
+            }
+
             return await _EmployeeService_DL.BulkInsertEducationDetails(allEducations);
         }
 
@@ -2877,6 +3079,15 @@ namespace SD.Nemo.BAL.Service
 
                     allDetails.Add(entity);
                 }
+            }
+
+            // Set audit fields for all PF previous employee details before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so we need to set audit fields manually
+            var now = DateTime.UtcNow;
+            var auditUser = "System";
+            foreach (var detail in allDetails)
+            {
+                SetAuditFields(detail, now, auditUser);
             }
 
             return await _EmployeeService_DL.BulkInsertPfPreviousEmployeeDetails(allDetails);
@@ -3102,6 +3313,15 @@ namespace SD.Nemo.BAL.Service
             // Convert dictionary values to list
             allAddresses = uniqueAddresses.Values.ToList();
 
+            // Set audit fields for all addresses before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so we need to set audit fields manually
+            var now = DateTime.UtcNow;
+            var auditUser = "System";
+            foreach (var address in allAddresses)
+            {
+                SetAuditFields(address, now, auditUser);
+            }
+
             return await _EmployeeService_DL.BulkInsertAddressDetails(allAddresses);
         }
 
@@ -3152,6 +3372,15 @@ namespace SD.Nemo.BAL.Service
                     };
                     allPrev.Add(entity);
                 }
+            }
+
+            // Set audit fields for all previous employments before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so we need to set audit fields manually
+            var now = DateTime.UtcNow;
+            var auditUser = "System";
+            foreach (var prev in allPrev)
+            {
+                SetAuditFields(prev, now, auditUser);
             }
 
             return await _EmployeeService_DL.BulkInsertItPreviousEmployments(allPrev);
@@ -3259,6 +3488,39 @@ namespace SD.Nemo.BAL.Service
                 // If there's an error, default to not on probation
                 return 0;
             }
+        }
+
+        // Helper method to update employee in both dbo and tenant schema tables
+        private async Task UpdateEmployeeInBothSchemasAsync(SD_NemoDbContext dbContext, string employeeId, string firstName, string lastName, string tenantSchema)
+        {
+            if (string.IsNullOrWhiteSpace(tenantSchema))
+                return;
+
+            // Update dbo.Employees
+            var dboUpdateSql = @"
+                UPDATE [dbo].[Employees]
+                SET FirstName = @FirstName, LastName = @LastName, TenantSchema = @TenantSchema
+                WHERE Id = @EmployeeId";
+
+            await dbContext.Database.ExecuteSqlRawAsync(dboUpdateSql,
+                new Microsoft.Data.SqlClient.SqlParameter("@FirstName", firstName ?? (object)DBNull.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@LastName", lastName ?? (object)DBNull.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@TenantSchema", tenantSchema),
+                new Microsoft.Data.SqlClient.SqlParameter("@EmployeeId", employeeId)
+            );
+
+            // Update tenant schema Employees table
+            var tenantUpdateSql = $@"
+                UPDATE [{tenantSchema}].[Employees]
+                SET FirstName = @FirstName, LastName = @LastName, TenantSchema = @TenantSchema
+                WHERE Id = @EmployeeId";
+
+            await dbContext.Database.ExecuteSqlRawAsync(tenantUpdateSql,
+                new Microsoft.Data.SqlClient.SqlParameter("@FirstName", firstName ?? (object)DBNull.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@LastName", lastName ?? (object)DBNull.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@TenantSchema", tenantSchema),
+                new Microsoft.Data.SqlClient.SqlParameter("@EmployeeId", employeeId)
+            );
         }
 
     }

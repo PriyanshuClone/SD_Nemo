@@ -39,6 +39,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task CreateEmployeeContacts(List<EmployeeContactDetail> contacts);
 
         Task<List<EmployeeContactDetail>> BulkInsertContactDetails(List<EmployeeContactDetail> contacts);
+        Task<List<EmployeeContactDetail>> BulkUpdateContactDetails(List<EmployeeContactDetail> contacts);
         Task InsertTenantEmployee(Employee identityEmployee, string tenantSchema);
         //Employee..................x...................x.................x...........................x.............................x.....................x......................x
 

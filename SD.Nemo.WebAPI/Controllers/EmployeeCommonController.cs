@@ -225,6 +225,28 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
+
+        [HttpPut("BulkUpdateContactDetails")]
+        public async Task<IActionResult> BulkUpdateContactDetails([FromBody] List<EmployeeContactBulkUpdateDto> contact)
+        {
+            try
+            {
+                if (contact == null || !contact.Any())
+                    return BadRequest("No contact details provided.");
+
+                var result = await _EmployeeCommon_BL.BulkUpdateContactDetails(contact);
+                return Ok(result);
+            }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = errorMessage });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
         
 
 

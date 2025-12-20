@@ -896,6 +896,91 @@ namespace SD.Nemo.DAL.Repositories
             return contacts;
         }
 
+        public async Task<List<EmployeeContactDetail>> BulkUpdateContactDetails(List<EmployeeContactDetail> contacts)
+        {
+            if (contacts == null || !contacts.Any())
+                return new List<EmployeeContactDetail>();
+
+            // Get all unique employee IDs and contact IDs from the incoming contacts
+            var employeeIds = contacts.Select(c => c.EmployeeId).Distinct().ToList();
+            var contactIds = contacts.Where(c => c.EmployeeContactDetailsId != Guid.Empty)
+                .Select(c => c.EmployeeContactDetailsId)
+                .Distinct()
+                .ToList();
+
+            // Fetch existing contacts for these employees
+            var existingContacts = await _SD_NemoDbContext.EmployeeContactDetails
+                .Where(c => employeeIds.Contains(c.EmployeeId) || contactIds.Contains(c.EmployeeContactDetailsId))
+                .ToListAsync();
+
+            var contactsToInsert = new List<EmployeeContactDetail>();
+            var contactsToUpdate = new List<EmployeeContactDetail>();
+
+            foreach (var newContact in contacts)
+            {
+                EmployeeContactDetail? existingContact = null;
+
+                // Match by EmployeeContactDetailsId (required for updates)
+                if (newContact.EmployeeContactDetailsId != Guid.Empty)
+                {
+                    existingContact = existingContacts.FirstOrDefault(ec => ec.EmployeeContactDetailsId == newContact.EmployeeContactDetailsId);
+                }
+
+                if (existingContact != null)
+                {
+                    // Update existing contact (Email and PrimaryMobileNo are not updated)
+                    existingContact.PersonalEmailId = newContact.PersonalEmailId;
+                    existingContact.SecondaryMobileNo = newContact.SecondaryMobileNo;
+                    existingContact.WorkPhoneNo = newContact.WorkPhoneNo;
+                    existingContact.FloorNumber = newContact.FloorNumber;
+                    existingContact.SeatingType = newContact.SeatingType;
+                    existingContact.ExtensionNo = newContact.ExtensionNo;
+                    existingContact.Remark = newContact.Remark;
+                    existingContact.Status = newContact.Status;
+                    existingContact.ModifiedDate = DateTime.UtcNow;
+                    existingContact.ModifiedBy = !string.IsNullOrWhiteSpace(newContact.ModifiedBy) ? newContact.ModifiedBy : "System";
+                    contactsToUpdate.Add(existingContact);
+                }
+                else
+                {
+                    // Insert new contact - ensure audit fields are set
+                    if (newContact.EmployeeContactDetailsId == Guid.Empty)
+                        newContact.EmployeeContactDetailsId = Guid.NewGuid();
+                    if (string.IsNullOrWhiteSpace(newContact.CreatedBy))
+                        newContact.CreatedBy = "System";
+                    if (string.IsNullOrWhiteSpace(newContact.ModifiedBy))
+                        newContact.ModifiedBy = "System";
+                    if (newContact.CreatedDate == default(DateTime))
+                        newContact.CreatedDate = DateTime.UtcNow;
+                    if (newContact.ModifiedDate == default(DateTime))
+                        newContact.ModifiedDate = DateTime.UtcNow;
+
+                    contactsToInsert.Add(newContact);
+                }
+            }
+
+            // Update existing contacts
+            if (contactsToUpdate.Any())
+            {
+                _SD_NemoDbContext.EmployeeContactDetails.UpdateRange(contactsToUpdate);
+            }
+
+            // Insert new contacts using BulkInsertAsync for better performance
+            if (contactsToInsert.Any())
+            {
+                await _SD_NemoDbContext.BulkInsertAsync(contactsToInsert);
+            }
+
+            // Save changes for updates (BulkInsertAsync handles its own save)
+            if (contactsToUpdate.Any())
+            {
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+
+            // Return all contacts (both updated and newly inserted)
+            return contactsToUpdate.Concat(contactsToInsert).ToList();
+        }
+
 
 
         public async Task InsertTenantEmployee(Employee identityEmployee, string tenantSchema)
@@ -1297,6 +1382,20 @@ namespace SD.Nemo.DAL.Repositories
             if (familyEntities == null || !familyEntities.Any())
                 return new List<EmployeeFamilyDetail>();
             
+            // Ensure audit fields are set before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so audit fields must be set manually
+            foreach (var family in familyEntities)
+            {
+                if (string.IsNullOrWhiteSpace(family.CreatedBy))
+                    family.CreatedBy = "System";
+                if (string.IsNullOrWhiteSpace(family.ModifiedBy))
+                    family.ModifiedBy = "System";
+                if (family.CreatedDate == default(DateTime))
+                    family.CreatedDate = DateTime.UtcNow;
+                if (family.ModifiedDate == default(DateTime))
+                    family.ModifiedDate = DateTime.UtcNow;
+            }
+            
             await _SD_NemoDbContext.BulkInsertAsync(familyEntities);
             return familyEntities;
         }
@@ -1356,6 +1455,20 @@ namespace SD.Nemo.DAL.Repositories
         {
             if (educationDetails == null || !educationDetails.Any())
                 return new List<EmployeeEducationDetail>();
+            
+            // Ensure audit fields are set before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so audit fields must be set manually
+            foreach (var education in educationDetails)
+            {
+                if (string.IsNullOrWhiteSpace(education.CreatedBy))
+                    education.CreatedBy = "System";
+                if (string.IsNullOrWhiteSpace(education.ModifiedBy))
+                    education.ModifiedBy = "System";
+                if (education.CreatedDate == default(DateTime))
+                    education.CreatedDate = DateTime.UtcNow;
+                if (education.ModifiedDate == default(DateTime))
+                    education.ModifiedDate = DateTime.UtcNow;
+            }
             
             await _SD_NemoDbContext.BulkInsertAsync(educationDetails);
             return educationDetails;
@@ -1693,8 +1806,22 @@ namespace SD.Nemo.DAL.Repositories
             if (details == null || !details.Any())
                 return new List<PfPreviousEmployeeDetail>();
             
+            // Ensure audit fields are set before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so audit fields must be set manually
+            foreach (var detail in details)
+            {
+                if (string.IsNullOrWhiteSpace(detail.CreatedBy))
+                    detail.CreatedBy = "System";
+                if (string.IsNullOrWhiteSpace(detail.ModifiedBy))
+                    detail.ModifiedBy = "System";
+                if (detail.CreatedDate == default(DateTime))
+                    detail.CreatedDate = DateTime.UtcNow;
+                if (detail.ModifiedDate == default(DateTime))
+                    detail.ModifiedDate = DateTime.UtcNow;
+            }
+            
             await _SD_NemoDbContext.BulkInsertAsync(details);
-                return details;
+            return details;
         }
 
 
@@ -1796,12 +1923,21 @@ namespace SD.Nemo.DAL.Repositories
                     existingAddress.PinCode = newAddress.PinCode;
                     existingAddress.Status = newAddress.Status;
                     existingAddress.ModifiedDate = DateTime.UtcNow;
-                    existingAddress.ModifiedBy = newAddress.ModifiedBy ?? "System";
+                    existingAddress.ModifiedBy = !string.IsNullOrWhiteSpace(newAddress.ModifiedBy) ? newAddress.ModifiedBy : "System";
                     addressesToUpdate.Add(existingAddress);
                 }
                 else
                 {
-                    // Insert new address
+                    // Insert new address - ensure audit fields are set
+                    if (string.IsNullOrWhiteSpace(newAddress.CreatedBy))
+                        newAddress.CreatedBy = "System";
+                    if (string.IsNullOrWhiteSpace(newAddress.ModifiedBy))
+                        newAddress.ModifiedBy = "System";
+                    if (newAddress.CreatedDate == default(DateTime))
+                        newAddress.CreatedDate = DateTime.UtcNow;
+                    if (newAddress.ModifiedDate == default(DateTime))
+                        newAddress.ModifiedDate = DateTime.UtcNow;
+                    
                     addressesToInsert.Add(newAddress);
                 }
             }
@@ -1844,6 +1980,20 @@ namespace SD.Nemo.DAL.Repositories
         {
             if (previousEmployments == null || !previousEmployments.Any())
                 return new List<ItPreviousEmployment>();
+
+            // Ensure audit fields are set before bulk insert
+            // BulkInsertAsync bypasses EF Core change tracking, so audit fields must be set manually
+            foreach (var prev in previousEmployments)
+            {
+                if (string.IsNullOrWhiteSpace(prev.CreatedBy))
+                    prev.CreatedBy = "System";
+                if (string.IsNullOrWhiteSpace(prev.ModifiedBy))
+                    prev.ModifiedBy = "System";
+                if (prev.CreatedDate == default(DateTime))
+                    prev.CreatedDate = DateTime.UtcNow;
+                if (prev.ModifiedDate == default(DateTime))
+                    prev.ModifiedDate = DateTime.UtcNow;
+            }
 
             await _SD_NemoDbContext.BulkInsertAsync(previousEmployments);
             return previousEmployments;

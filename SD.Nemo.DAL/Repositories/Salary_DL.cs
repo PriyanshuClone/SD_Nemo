@@ -1033,9 +1033,10 @@ namespace SD.Nemo.DAL.Repositories
                         }).ToList(),
 
                     // Employee CTC and related details - map all CTCs with their details and payhead information
-                    // This includes both active (Status = 1) and inactive (Status = 0) CTCs
-                    // We need both to apply ESI logic later
-                    EmployeeCtcs = e.EmployeeCtcs.Select(ctc => new EmployeeCtc
+                    // We need to fetch both active and inactive CTCs to apply ESI logic, but only return active ones
+                    // Fetch all CTCs (both active and inactive) for ESI logic processing
+                    EmployeeCtcs = e.EmployeeCtcs
+                    .Select(ctc => new EmployeeCtc
                     {
                         EmployeeCtcId = ctc.EmployeeCtcId,
                         CtcAmount = ctc.CtcAmount,
@@ -1091,74 +1092,144 @@ namespace SD.Nemo.DAL.Repositories
             // matches the first or second month configured in ESICalculationMonthLimit.
             // 
             // Logic:
-            // 1. If salary month is BEFORE first/second month: Use old CTC's ESI values
-            // 2. If salary month is ON or AFTER first/second month: Use new CTC (ESI = 0, no ESI calculation)
+            // 1. Return only active CTC values (Status = 1)
+            // 2. If current active CTC has ESI_EE = 0 and ESI_ER = 0:
+            //    - Check if there exists a previous (inactive) CTC with ESI_EE > 0 and ESI_ER > 0
+            //    - If current month is NOT limit month: Map ESI values from previous inactive CTC
+            //    - If current month IS limit month: Update previous CTC's ESI values to 0 in database
             // ====================================================================================
             
+            // List to track CTC details that need to be updated in the database
+            var ctcDetailsToUpdate = new List<EmployeeCtcDetail>();
+
             foreach (var employee in result)
             {
                 // Only process employees that have a branch and attendance month specified
-                // CompanyBranchId is a non-nullable Guid, so we just check if it's not empty and attendance month is provided
                 if (employee.CompanyBranchId != Guid.Empty && !string.IsNullOrEmpty(AttendanceMonth))
                 {
                     // Get ESI calculation month limit configuration for this branch
-                    // This determines which months trigger the ESI exit logic
                     var esiMonthLimit = ESICalculationMonthLimitList(employee.CompanyBranchId).FirstOrDefault();
                     
                     if (esiMonthLimit != null)
                     {
                         // Check if the current salary creation month matches the first or second limit month
-                        // If it matches, this is the transition month where ESI should stop being calculated
                         bool isLimitMonth = esiMonthLimit.FirstMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase) ||
                                            esiMonthLimit.SecondMonth.Equals(AttendanceMonth, StringComparison.OrdinalIgnoreCase);
 
-                        // If we're BEFORE the limit month, we need to use old CTC's ESI values
-                        if (!isLimitMonth)
+                        // Get the active (current) CTC - Status = 1, ordered by most recent effective date
+                        var activeCtc = employee.EmployeeCtcs
+                            .Where(c => c.Status == 1)
+                            .OrderByDescending(c => c.EffectiveDate)
+                            .FirstOrDefault();
+
+                        if (activeCtc != null && activeCtc.EmployeeCtcDetails != null)
                         {
-                            // Get the active (current) CTC - Status = 1, ordered by most recent effective date
-                            var activeCtc = employee.EmployeeCtcs
-                                .Where(c => c.Status == 1)
-                                .OrderByDescending(c => c.EffectiveDate)
-                                .FirstOrDefault();
+                            // Check if active CTC has ESI_EE = 0 and ESI_ER = 0
+                            var activeEsiEe = activeCtc.EmployeeCtcDetails
+                                .FirstOrDefault(d => d.PayHead != null && d.PayHead.PayHeadName == "ESI_EE");
+                            var activeEsiEr = activeCtc.EmployeeCtcDetails
+                                .FirstOrDefault(d => d.PayHead != null && d.PayHead.PayHeadName == "ESI_ER");
 
-                            // Get the previous (old) CTC - Status = 0, excluding the active one, ordered by most recent
-                            var oldCtc = employee.EmployeeCtcs
-                                .Where(c => c.Status == 0 && c.EmployeeCtcId != activeCtc?.EmployeeCtcId)
-                                .OrderByDescending(c => c.EffectiveDate)
-                                .FirstOrDefault();
+                            bool activeHasZeroEsi = (activeEsiEe == null || activeEsiEe.Value == 0) &&
+                                                   (activeEsiEr == null || activeEsiEr.Value == 0);
 
-                            // Only proceed if both active and old CTCs exist, and old CTC has details
-                            if (activeCtc != null && oldCtc != null && oldCtc.EmployeeCtcDetails != null)
+                            if (activeHasZeroEsi)
                             {
-                                // Extract ESI payheads (ESI_EE and ESI_ER) from the old CTC
-                                // These are the ESI values that should continue to be used
-                                var oldEsiDetails = oldCtc.EmployeeCtcDetails
-                                    .Where(d => d.PayHead != null && 
-                                           (d.PayHead.PayHeadName == "ESI_EE" || d.PayHead.PayHeadName == "ESI_ER"))
-                                    .ToList();
+                                // Get the previous (inactive) CTC - Status = 0, ordered by most recent effective date
+                                // The previous CTC should have an effective date before the active CTC's effective date
+                                var previousInactiveCtc = employee.EmployeeCtcs
+                                    .Where(c => c.Status == 0 && 
+                                           (activeCtc.EffectiveDate == null || c.EffectiveDate < activeCtc.EffectiveDate))
+                                    .OrderByDescending(c => c.EffectiveDate)
+                                    .FirstOrDefault();
 
-                                // Only combine if old CTC actually has ESI details
-                                if (oldEsiDetails.Any())
+                                if (previousInactiveCtc != null && previousInactiveCtc.EmployeeCtcDetails != null)
                                 {
-                                    // Remove ESI payheads from the new (active) CTC
-                                    // The new CTC has ESI = 0, so we don't want those zero values
-                                    var newCtcDetails = activeCtc.EmployeeCtcDetails
-                                        .Where(d => d.PayHead == null || 
-                                               (d.PayHead.PayHeadName != "ESI_EE" && d.PayHead.PayHeadName != "ESI_ER"))
-                                        .ToList();
+                                    // Check if previous inactive CTC has ESI_EE > 0 and ESI_ER > 0
+                                    var previousEsiEe = previousInactiveCtc.EmployeeCtcDetails
+                                        .FirstOrDefault(d => d.PayHead != null && d.PayHead.PayHeadName == "ESI_EE");
+                                    var previousEsiEr = previousInactiveCtc.EmployeeCtcDetails
+                                        .FirstOrDefault(d => d.PayHead != null && d.PayHead.PayHeadName == "ESI_ER");
 
-                                    // Combine: new CTC details (all non-ESI payheads) + old CTC ESI details
-                                    // This ensures salary calculation uses:
-                                    // - New CTC values for all payheads EXCEPT ESI
-                                    // - Old CTC values for ESI payheads (ESI_EE and ESI_ER)
-                                    activeCtc.EmployeeCtcDetails = newCtcDetails.Concat(oldEsiDetails).ToList();
+                                    bool previousHasNonZeroEsi = (previousEsiEe != null && previousEsiEe.Value > 0) &&
+                                                                 (previousEsiEr != null && previousEsiEr.Value > 0);
+
+                                    if (previousHasNonZeroEsi)
+                                    {
+                                        if (!isLimitMonth)
+                                        {
+                                            // Current month is NOT limit month: Map ESI values from previous inactive CTC
+                                            // Remove ESI payheads from active CTC
+                                            var newCtcDetails = activeCtc.EmployeeCtcDetails
+                                                .Where(d => d.PayHead == null || 
+                                                       (d.PayHead.PayHeadName != "ESI_EE" && d.PayHead.PayHeadName != "ESI_ER"))
+                                                .ToList();
+
+                                            // Create new ESI detail objects from previous CTC (with new IDs but same values)
+                                            // These are in-memory objects for the result, not database records
+                                            var previousEsiDetails = previousInactiveCtc.EmployeeCtcDetails
+                                                .Where(d => d.PayHead != null && 
+                                                       (d.PayHead.PayHeadName == "ESI_EE" || d.PayHead.PayHeadName == "ESI_ER"))
+                                                .Select(d => new EmployeeCtcDetail
+                                                {
+                                                    EmployeeCtcDetailId = Guid.NewGuid(), // New ID for the mapped detail (in-memory only)
+                                                    EmployeeCtcId = activeCtc.EmployeeCtcId,
+                                                    PayHeadId = d.PayHeadId, // Use PayHeadId from the previous CTC detail
+                                                    Value = d.Value, // Use previous CTC's ESI value
+                                                    Status = d.Status,
+                                                    PayHead = d.PayHead // Reference to the same PayHead object
+                                                })
+                                                .ToList();
+
+                                            // Combine: active CTC details (all non-ESI payheads) + previous CTC ESI details
+                                            activeCtc.EmployeeCtcDetails = newCtcDetails.Concat(previousEsiDetails).ToList();
+                                        }
+                                        else
+                                        {
+                                            // Current month IS limit month: Update previous CTC's ESI values to 0 in database
+                                            if (previousEsiEe != null)
+                                            {
+                                                previousEsiEe.Value = 0;
+                                                ctcDetailsToUpdate.Add(previousEsiEe);
+                                            }
+                                            if (previousEsiEr != null)
+                                            {
+                                                previousEsiEr.Value = 0;
+                                                ctcDetailsToUpdate.Add(previousEsiEr);
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
-                        // If isLimitMonth is true, we're on or after the limit month
-                        // In this case, use the new CTC as-is (ESI values will be 0, so ESI won't be calculated)
                     }
                 }
+            }
+
+            // Update previous CTC's ESI values to 0 in database if limit month
+            // Since we're using AsNoTracking(), we need to fetch tracked entities from the database
+            if (ctcDetailsToUpdate.Any())
+            {
+                var detailIds = ctcDetailsToUpdate.Select(d => d.EmployeeCtcDetailId).Distinct().ToList();
+                var existingDetails = await _SD_NemoDbContext.EmployeeCtcDetails
+                    .Where(d => detailIds.Contains(d.EmployeeCtcDetailId))
+                    .ToListAsync();
+                
+                foreach (var existingDetail in existingDetails)
+                {
+                    existingDetail.Value = 0;
+                    existingDetail.ModifiedDate = DateTime.UtcNow;
+                    existingDetail.ModifiedBy = "System";
+                }
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+
+            // Filter to return only active CTCs (Status = 1) in the result
+            foreach (var employee in result)
+            {
+                employee.EmployeeCtcs = employee.EmployeeCtcs
+                    .Where(c => c.Status == 1)
+                    .ToList();
             }
 
             return result;
