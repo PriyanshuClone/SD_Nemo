@@ -505,62 +505,56 @@ VALUES
 
         public async Task<IdentityResult> CreateEmployeeAsync(Employee employee, string password)
         {
+            Console.WriteLine($"[INFO] CreateEmployeeAsync called. EmployeeId: {employee.Id}, Email: {employee.Email}, TenantSchema: {employee.TenantSchema}");
+            
             var result = await _userManager.CreateAsync(employee, password);
 
             if (!result.Succeeded)
-                return result;
-
-            // Step 1: Insert into dbo.Employees table
-            string dboSchemaName = "dbo";
-            var dboTableName = $"[{dboSchemaName}].[Employees]";
-
-            var dboSql = $@"
-INSERT INTO {dboTableName} 
-    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
-VALUES 
-    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
-
-            await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(dboSql,
-                employee.Id,
-                employee.FirstName,
-                employee.LastName,
-                employee.UserName,
-                employee.NormalizedUserName,
-                employee.Email,
-                employee.NormalizedEmail,
-                employee.EmailConfirmed,
-                employee.PasswordHash,
-                employee.SecurityStamp,
-                employee.ConcurrencyStamp,
-                employee.PhoneNumber,
-                employee.PhoneNumberConfirmed,
-                employee.TwoFactorEnabled,
-                employee.LockoutEnd,
-                employee.LockoutEnabled,
-                employee.AccessFailedCount,
-                employee.TenantSchema,
-                employee.GroupTenant
-            );
-
-            // Step 2: Insert into tenant schema's Employees table (if TenantSchema is provided)
-            if (!string.IsNullOrWhiteSpace(employee.TenantSchema))
             {
-                var tenantSchemaName = employee.TenantSchema;
-                var tenantTableName = $"[{tenantSchemaName}].[Employees]";
+                Console.WriteLine($"[ERROR] Identity user creation failed. EmployeeId: {employee.Id}, Email: {employee.Email}, Errors: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+                return result;
+            }
 
-                var tenantSql = $@"
-INSERT INTO {tenantTableName} 
-    (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
-     PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
-     TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
-VALUES 
-    (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
-     @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)";
+            Console.WriteLine($"[SUCCESS] Identity user created successfully. EmployeeId: {employee.Id}, Email: {employee.Email}");
 
-                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(tenantSql,
+            try
+            {
+                Console.WriteLine($"[INFO] Starting SQL insertion into Employees table. EmployeeId: {employee.Id}");
+                // Step 1: Insert into dbo.Employees table (using MERGE to handle existing records)
+                string dboSchemaName = "dbo";
+                var dboTableName = $"[{dboSchemaName}].[Employees]";
+
+                var dboSql = $@"
+MERGE {dboTableName} AS target
+USING (SELECT @p0 AS Id) AS source ON target.Id = source.Id
+WHEN NOT MATCHED THEN
+    INSERT (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+            PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+            TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
+    VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+            @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)
+WHEN MATCHED THEN
+    UPDATE SET 
+        FirstName = @p1,
+        LastName = @p2,
+        UserName = @p3,
+        NormalizedUserName = @p4,
+        Email = @p5,
+        NormalizedEmail = @p6,
+        EmailConfirmed = @p7,
+        PasswordHash = @p8,
+        SecurityStamp = @p9,
+        ConcurrencyStamp = @p10,
+        PhoneNumber = @p11,
+        PhoneNumberConfirmed = @p12,
+        TwoFactorEnabled = @p13,
+        LockoutEnd = @p14,
+        LockoutEnabled = @p15,
+        AccessFailedCount = @p16,
+        TenantSchema = @p17,
+        GroupTenant = @p18;";
+
+                var rowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(dboSql,
                     employee.Id,
                     employee.FirstName,
                     employee.LastName,
@@ -581,7 +575,84 @@ VALUES
                     employee.TenantSchema,
                     employee.GroupTenant
                 );
+
+                Console.WriteLine($"[INFO] dbo.Employees MERGE executed. Rows affected: {rowsAffected}, EmployeeId: {employee.Id}");
+
+                // Step 2: Insert into tenant schema's Employees table (if TenantSchema is provided)
+                if (!string.IsNullOrWhiteSpace(employee.TenantSchema))
+                {
+                    var tenantSchemaName = employee.TenantSchema;
+                    var tenantTableName = $"[{tenantSchemaName}].[Employees]";
+
+                    var tenantSql = $@"
+MERGE {tenantTableName} AS target
+USING (SELECT @p0 AS Id) AS source ON target.Id = source.Id
+WHEN NOT MATCHED THEN
+    INSERT (Id, FirstName, LastName, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, 
+            PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, 
+            TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, TenantSchema, GroupTenant)
+    VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, 
+            @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17, @p18)
+WHEN MATCHED THEN
+    UPDATE SET 
+        FirstName = @p1,
+        LastName = @p2,
+        UserName = @p3,
+        NormalizedUserName = @p4,
+        Email = @p5,
+        NormalizedEmail = @p6,
+        EmailConfirmed = @p7,
+        PasswordHash = @p8,
+        SecurityStamp = @p9,
+        ConcurrencyStamp = @p10,
+        PhoneNumber = @p11,
+        PhoneNumberConfirmed = @p12,
+        TwoFactorEnabled = @p13,
+        LockoutEnd = @p14,
+        LockoutEnabled = @p15,
+        AccessFailedCount = @p16,
+        TenantSchema = @p17,
+        GroupTenant = @p18;";
+
+                    var tenantRowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(tenantSql,
+                        employee.Id,
+                        employee.FirstName,
+                        employee.LastName,
+                        employee.UserName,
+                        employee.NormalizedUserName,
+                        employee.Email,
+                        employee.NormalizedEmail,
+                        employee.EmailConfirmed,
+                        employee.PasswordHash,
+                        employee.SecurityStamp,
+                        employee.ConcurrencyStamp,
+                        employee.PhoneNumber,
+                        employee.PhoneNumberConfirmed,
+                        employee.TwoFactorEnabled,
+                        employee.LockoutEnd,
+                        employee.LockoutEnabled,
+                        employee.AccessFailedCount,
+                        employee.TenantSchema,
+                        employee.GroupTenant
+                    );
+
+                    Console.WriteLine($"[INFO] {tenantSchemaName}.Employees MERGE executed. Rows affected: {tenantRowsAffected}, EmployeeId: {employee.Id}");
+                }
             }
+            catch (Exception ex)
+            {
+                // Log the error and rethrow to ensure transaction rollback
+                Console.WriteLine($"[ERROR] Exception in CreateEmployeeAsync SQL insertion. EmployeeId: {employee.Id}, Email: {employee.Email}, Error: {ex.Message}");
+                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"[ERROR] Inner exception: {ex.InnerException.Message}");
+                }
+                Serilog.Log.Error(ex, $"Error inserting employee into Employees table. EmployeeId: {employee.Id}, Email: {employee.Email}");
+                throw new Exception($"Failed to insert employee into Employees table: {ex.Message}", ex);
+            }
+            
+            Console.WriteLine($"[SUCCESS] SQL insertion completed successfully. EmployeeId: {employee.Id}, Email: {employee.Email}");
 
             // Do NOT call SaveChangesAsync here, defer to BL layer for transaction control
 

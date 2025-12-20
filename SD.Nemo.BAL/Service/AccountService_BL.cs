@@ -543,12 +543,24 @@ namespace SD.Nemo.BAL.Service
 
                 await _SD_NemoDbContext.SaveChangesAsync();
 
+                Console.WriteLine($"[INFO] SaveChangesAsync completed. Committing transaction for EmployeeId: {employee.Id}");
                 await transaction.CommitAsync();
+                Console.WriteLine($"[INFO] Transaction committed successfully for EmployeeId: {employee.Id}");
+                
+                // Log successful employee creation
+                Console.WriteLine($"[SUCCESS] Employee created successfully in Employees table. EmployeeId: {employee.Id}, Email: {employee.Email}");
+                Serilog.Log.Information($"Employee created successfully in Employees table. EmployeeId: {employee.Id}, Email: {employee.Email}");
+                
                 return result;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 await transaction.RollbackAsync();
+                
+                // Log the error with full details
+                Console.WriteLine($"[ERROR] Failed to create employee in Employees table. EmployeeId: {employee.Id}, Email: {employee.Email}, Error: {ex.Message}");
+                Serilog.Log.Error(ex, $"Failed to create employee in Employees table. EmployeeId: {employee.Id}, Email: {employee.Email}");
+                
                 throw;
             }
         }
