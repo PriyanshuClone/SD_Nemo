@@ -1667,7 +1667,7 @@ int? status = null, string? orderBy = null,
 
 
         public async Task<List<EmployeePersonalDetail>> EmployeeBasicDetailAndPersonalListFiltered(
-                        Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy)
+                        Guid? branchId, Guid? departmentId, Guid? designationId, int? status, string? orderBy, string? groupBy)
         {
             var query = _SD_NemoDbContext.EmployeePersonalDetails
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
@@ -1680,8 +1680,12 @@ int? status = null, string? orderBy = null,
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes)
                 .AsQueryable();
 
-            // ✅ Only Active Employees
-            query = query.Where(e => e.EmployeeBasicDetail.Status == 1);
+            // ✅ Apply Status Filter (if provided, otherwise return all employees - active and inactive)
+            if (status.HasValue)
+            {
+                query = query.Where(e => e.EmployeeBasicDetail.Status == status.Value);
+            }
+            // If status is not provided, don't filter by status - return all employees
 
             // ✅ Apply Filters (optional)
             if (branchId.HasValue)

@@ -122,7 +122,7 @@ namespace SD.Nemo.BAL.IService
         List<GratuityRuleDto> GratuityRuleList();
 
         Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListFiltered(
-              Guid? branchId, Guid? departmentId, Guid? designationId, string? orderBy, string? groupBy);
+              Guid? branchId, Guid? departmentId, Guid? designationId, int? status, string? orderBy, string? groupBy);
 
     }
 }

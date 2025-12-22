@@ -553,13 +553,14 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [HttpGet("EmployeeBasicDetailReportbyFiltered")]
         public async Task<ActionResult<List<EmployeePersonalDetailFieldDto>>> EmployeeBasicDetailReportbyFiltered(
-            Guid? branchId = null,
-            Guid? departmentId = null,
-            Guid? designationId = null,
-             string? orderBy = null,   // ? New Parameter
-             string? groupBy = null)  
+            [FromQuery] Guid? branchId = null,
+            [FromQuery] Guid? departmentId = null,
+            [FromQuery] Guid? designationId = null,
+            [FromQuery] int? status = null,
+            [FromQuery] string? orderBy = null,
+            [FromQuery] string? groupBy = null)  
         {
-            var result = await _Report_BL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId, orderBy, groupBy);
+            var result = await _Report_BL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId, status, orderBy, groupBy);
 
             if (result == null || result.Count == 0)
                 return NotFound("No active employees found with the given filters.");
