@@ -9,6 +9,7 @@ namespace SD.Nemo.DAL.Models
     public class EmployeeDetailTDSResponseDto
     {
         public Guid EmployeeId { get; set; }
+        public string EmployeeCode { get; set; }
         public string Name { get; set; }
         public string DepartmentName { get; set; }
         public decimal? MonthlySalary { get; set; }

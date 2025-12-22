@@ -77,13 +77,20 @@ namespace SD.Nemo.DAL.Repositories
             return tDSStandardDeductions;
         }
 
+        
+        //---------------------------------------------
         //public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
         //{
-        //    var result = await (
-        //        from ctc in _SD_NemoDbContext.EmployeeCtcs
+        //    var rawData = await (
+        //        from emp in _SD_NemoDbContext.EmployeeBasicDetails
 
-        //        join emp in _SD_NemoDbContext.EmployeeBasicDetails
-        //            on ctc.EmployeeId equals emp.EmployeeId
+        //        join sal in _SD_NemoDbContext.Salaries
+        //            .Where(s => s.UtilityFinancialYearId == financialYearId)
+        //            on emp.EmployeeId equals sal.EmployeeId
+
+        //        join ctc in _SD_NemoDbContext.EmployeeCtcs
+        //            .Where(c => c.Status == 1)
+        //            on emp.EmployeeId equals ctc.EmployeeId
 
         //        join dept in _SD_NemoDbContext.Departments
         //            on emp.DepartmentId equals dept.DepartmentId into deptGroup
@@ -93,81 +100,132 @@ namespace SD.Nemo.DAL.Repositories
         //            on emp.EmployeeId equals stat.EmployeeId into statGroup
         //        from stat in statGroup.DefaultIfEmpty()
 
-        //        join sal in _SD_NemoDbContext.Salaries
-        //            on new { emp.EmployeeId, UtilityFinancialYearId = financialYearId }
-        //            equals new { sal.EmployeeId, sal.UtilityFinancialYearId } into salGroup
-        //        from sal in salGroup.DefaultIfEmpty()
-
-        //        group new { ctc, emp, dept, sal, stat } by new
+        //        select new
         //        {
         //            emp.EmployeeId,
+        //            emp.EmployeeCode,
         //            emp.EmployeeFirstName,
         //            emp.EmployeeMiddleName,
         //            emp.EmployeeLastName,
-        //            dept.DepartmentName,
-        //            ctc.MonthlyCtcAmount,
-        //            ctc.CtcAmount,
-        //            stat.EmployeePanno
-        //        } into grp
 
-        //        select new EmployeeDetailTDSResponseDto
-        //        {
-        //            EmployeeId = grp.Key.EmployeeId,
-        //            Name = (grp.Key.EmployeeFirstName + " " + grp.Key.EmployeeMiddleName + " " + grp.Key.EmployeeLastName).Trim(),
-        //            DepartmentName = grp.Key.DepartmentName,
-        //            MonthlySalary = grp.Key.MonthlyCtcAmount,
-        //            AnnualSalary = grp.Key.CtcAmount,
-        //            ActualEarning = grp.Sum(x => x.sal != null ? x.sal.MonthlySalaryNetAmount : 0),
-        //            PanNumber = grp.Key.EmployeePanno
+        //            DepartmentName = dept.DepartmentName,
+        //            AnnualCtc = ctc.CtcAmount,
+        //            PanNumber = stat.EmployeePanno,
+
+        //            SalaryAmount = sal.MonthlySalaryNetAmount
         //        }
         //    ).ToListAsync();
 
+        //    var result = rawData
+        //        .GroupBy(x => new
+        //        {
+        //            x.EmployeeId,
+        //            x.EmployeeCode,
+        //            x.EmployeeFirstName,
+        //            x.EmployeeMiddleName,
+        //            x.EmployeeLastName,
+        //            x.DepartmentName,
+        //            x.PanNumber
+        //        })
+        //        .Select(g =>
+        //        {
+        //            var annualCtc = g.Max(x => x.AnnualCtc);   // single valid CTC
+
+        //            return new EmployeeDetailTDSResponseDto
+        //            {
+        //                EmployeeId = g.Key.EmployeeId,
+        //                EmployeeCode = g.Key.EmployeeCode,
+        //                Name = $"{g.Key.EmployeeFirstName} {g.Key.EmployeeMiddleName} {g.Key.EmployeeLastName}".Trim(),
+        //                DepartmentName = g.Key.DepartmentName,
+
+        //                AnnualSalary = annualCtc,
+        //                MonthlySalary = annualCtc / 12,        // ✅ correct calculation
+        //                ActualEarning = g.Sum(x => x.SalaryAmount),
+
+        //                PanNumber = g.Key.PanNumber
+        //            };
+        //        })
+        //        .OrderBy(x => x.EmployeeCode)
+        //        .ToList();
+
         //    return result;
         //}
+
+
+
+        //------------------------------------------
+
+
         public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
         {
-            var result = await (
-                from ctc in _SD_NemoDbContext.EmployeeCtcs
-                join emp in _SD_NemoDbContext.EmployeeBasicDetails
-                    on ctc.EmployeeId equals emp.EmployeeId
+            var rawData = await (
+                from emp in _SD_NemoDbContext.EmployeeBasicDetails
+
+                    // ✅ Only employees who have salary in this financial year
+                join sal in _SD_NemoDbContext.Salaries
+                    .Where(s => s.UtilityFinancialYearId == financialYearId)
+                    on emp.EmployeeId equals sal.EmployeeId
+
+                // ✅ Only ACTIVE CTC
+                join ctc in _SD_NemoDbContext.EmployeeCtcs
+                    .Where(c => c.Status == 1)
+                    on emp.EmployeeId equals ctc.EmployeeId
+
                 join dept in _SD_NemoDbContext.Departments
                     on emp.DepartmentId equals dept.DepartmentId into deptGroup
                 from dept in deptGroup.DefaultIfEmpty()
+
                 join stat in _SD_NemoDbContext.EmployeeStatutoryIdentityNos
                     on emp.EmployeeId equals stat.EmployeeId into statGroup
                 from stat in statGroup.DefaultIfEmpty()
-                join sal in _SD_NemoDbContext.Salaries
-                    on emp.EmployeeId equals sal.EmployeeId into salGroup
-                from sal in salGroup
-                    .Where(x => x.UtilityFinancialYearId == financialYearId)
-                    .DefaultIfEmpty()
 
-                group new { ctc, emp, dept, sal, stat } by new
+                select new
                 {
                     emp.EmployeeId,
+                    emp.EmployeeCode,               // ✅ INCLUDED
                     emp.EmployeeFirstName,
                     emp.EmployeeMiddleName,
                     emp.EmployeeLastName,
-                    dept.DepartmentName,
-                    ctc.MonthlyCtcAmount,
-                    ctc.CtcAmount,
-                    stat.EmployeePanno
-                } into grp
-
-                select new EmployeeDetailTDSResponseDto
-                {
-                    EmployeeId = grp.Key.EmployeeId,
-                    Name = (grp.Key.EmployeeFirstName + " " + grp.Key.EmployeeMiddleName + " " + grp.Key.EmployeeLastName).Trim(),
-                    DepartmentName = grp.Key.DepartmentName,
-                    MonthlySalary = grp.Key.MonthlyCtcAmount,
-                    AnnualSalary = grp.Key.CtcAmount,
-                    ActualEarning = grp.Sum(x => x.sal != null ? x.sal.MonthlySalaryNetAmount : 0),
-                    PanNumber = grp.Key.EmployeePanno
+                    DepartmentName = dept.DepartmentName,
+                    MonthlyCtc = ctc.MonthlyCtcAmount,
+                    AnnualCtc = ctc.CtcAmount,
+                    PanNumber = stat.EmployeePanno,
+                    SalaryAmount = sal.MonthlySalaryNetAmount
                 }
             ).ToListAsync();
 
+            // ✅ ONE ROW PER EMPLOYEE
+            var result = rawData
+                .GroupBy(x => new
+                {
+                    x.EmployeeId,
+                    x.EmployeeCode,                 // ✅ GROUPED
+                    x.EmployeeFirstName,
+                    x.EmployeeMiddleName,
+                    x.EmployeeLastName,
+                    x.DepartmentName,
+                    x.MonthlyCtc,
+                    x.AnnualCtc,
+                    x.PanNumber
+                })
+                .Select(g => new EmployeeDetailTDSResponseDto
+                {
+                    EmployeeId = g.Key.EmployeeId,
+                    EmployeeCode = g.Key.EmployeeCode, // ✅ MAPPED
+                    Name = $"{g.Key.EmployeeFirstName} {g.Key.EmployeeMiddleName} {g.Key.EmployeeLastName}".Trim(),
+                    DepartmentName = g.Key.DepartmentName,
+                    MonthlySalary = g.Key.MonthlyCtc,
+                    AnnualSalary = g.Key.AnnualCtc,
+                    ActualEarning = g.Sum(x => x.SalaryAmount),
+                    PanNumber = g.Key.PanNumber
+                })
+                .OrderBy(x => x.EmployeeCode)
+                .ToList();
+
             return result;
         }
+
+
 
 
         public async Task<(Guid Id, decimal? Amount)> GetLatestStandardDeductionAsync()
