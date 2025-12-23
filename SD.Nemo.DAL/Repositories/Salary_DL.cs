@@ -1165,14 +1165,15 @@ namespace SD.Nemo.DAL.Repositories
                                                        (d.PayHead.PayHeadName != "ESI_EE" && d.PayHead.PayHeadName != "ESI_ER"))
                                                 .ToList();
 
-                                            // Create new ESI detail objects from previous CTC (with new IDs but same values)
-                                            // These are in-memory objects for the result, not database records
+                                            // Create new ESI detail objects from previous CTC (using original IDs to maintain database reference)
+                                            // These are in-memory objects for the result, but use original EmployeeCtcDetailId
+                                            // so that salary details can correctly reference the actual database record
                                             var previousEsiDetails = previousInactiveCtc.EmployeeCtcDetails
                                                 .Where(d => d.PayHead != null && 
                                                        (d.PayHead.PayHeadName == "ESI_EE" || d.PayHead.PayHeadName == "ESI_ER"))
                                                 .Select(d => new EmployeeCtcDetail
                                                 {
-                                                    EmployeeCtcDetailId = Guid.NewGuid(), // New ID for the mapped detail (in-memory only)
+                                                    EmployeeCtcDetailId = d.EmployeeCtcDetailId, // Use original ID from previous CTC detail to maintain database reference
                                                     EmployeeCtcId = activeCtc.EmployeeCtcId,
                                                     PayHeadId = d.PayHeadId, // Use PayHeadId from the previous CTC detail
                                                     Value = d.Value, // Use previous CTC's ESI value
