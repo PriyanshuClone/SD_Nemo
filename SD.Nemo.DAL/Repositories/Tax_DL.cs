@@ -231,6 +231,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<(Guid Id, decimal? Amount)> GetLatestStandardDeductionAsync()
         {
             var latest = await _SD_NemoDbContext.TDSStandardDeductions
+                 .Where(x => x.Status == 1)
                 .OrderByDescending(x => x.EffectiveDate)
                 .FirstOrDefaultAsync();
 
