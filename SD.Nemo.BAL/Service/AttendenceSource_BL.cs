@@ -1420,7 +1420,10 @@ namespace SD.Nemo.BAL.Service
             {
                 EmployeeleaveDetailID = x.EmployeeleaveDetailID,
                 EmployeeId = x.EmployeeId,
-                EmployeeName = x.EmployeeBasicDetail?.EmployeeFirstName,
+                EmployeeName = x.EmployeeBasicDetail != null
+                    ? $"{x.EmployeeBasicDetail.EmployeeFirstName} {x.EmployeeBasicDetail.EmployeeMiddleName ?? ""} {x.EmployeeBasicDetail.EmployeeLastName ?? ""}".Trim()
+                    : null,
+                EmployeeCode = x.EmployeeBasicDetail?.EmployeeCode,
                 LeaveYearId = x.LeaveYearId,
                 LeaveTypeMasterId = x.LeaveTypeMasterId,
                 LeaveTypeName = x.LeaveTypeMaster?.LeaveTypeName,

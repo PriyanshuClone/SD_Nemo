@@ -12,8 +12,13 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class EmployeeRegistrationWithContactRequestDto
     {
+        [Required(ErrorMessage = "FirstName is required.")]
         public string? FirstName { get; set; }
+        
+        [Required(ErrorMessage = "LastName is required.")]
         public string? LastName { get; set; }
+        
+        [Required(ErrorMessage = "TenantSchema is required.")]
         public string? TenantSchema { get; set; }
 
 
