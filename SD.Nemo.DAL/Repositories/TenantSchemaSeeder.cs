@@ -246,6 +246,14 @@ namespace SD_Nemo_API.Data
                 FROM [dbo].[Shifts];";
                 await _context.Database.ExecuteSqlRawAsync(copyShiftSql,
                         new SqlParameter("@CompanyBranchId", companyBranchId));
+
+                // --- ShiftWeeklyoffs (requires ShiftID from Shifts) ---
+                var copyShiftWeeklyoffSql = $@"
+                INSERT INTO [{schemaName}].[ShiftWeeklyoffs]
+                (ShiftWeeklyoffId, ShiftID, WeeklyOffDay, CreatedBy, CreatedDate, ModifiedBy, ModifiedDate)
+                SELECT ShiftWeeklyoffId, ShiftID, WeeklyOffDay, CreatedBy, GETUTCDATE(), ModifiedBy, GETUTCDATE()
+                FROM [dbo].[ShiftWeeklyoffs];";
+                await _context.Database.ExecuteSqlRawAsync(copyShiftWeeklyoffSql);
             }
             catch
             {
