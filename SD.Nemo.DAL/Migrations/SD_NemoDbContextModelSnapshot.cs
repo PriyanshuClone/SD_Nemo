@@ -5801,6 +5801,9 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<decimal>("AnnualSalary")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("BalanceTaxAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

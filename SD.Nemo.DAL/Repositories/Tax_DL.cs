@@ -297,6 +297,15 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<EmployeeCtc>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Include(x => x.EmployeeBasicDetail)
+                .Where(x => x.EmployeeId == employeeId && x.Status == 1)
+                .OrderBy(x => x.EffectiveDate)
+                .ToListAsync();
+        }
+
 
         //........................................x.............................................x......................................x........................................x........................x
 

@@ -169,6 +169,16 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("GetEmployeeCtcByEmployeeId")]
+        public async Task<IActionResult> GetEmployeeCtcByEmployeeId(Guid employeeId)
+        {
+            var result = await _Tax_BL.GetEmployeeCtcByEmployeeIdAsync(employeeId);
+
+            if (result == null || !result.Any())
+                return NotFound("No CTC records found.");
+
+            return Ok(result);
+        }
 
 
 

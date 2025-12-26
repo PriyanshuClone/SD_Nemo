@@ -255,6 +255,7 @@ namespace SD.Nemo.BAL.Service
                         TaxableIncome = headerDto.TaxableIncome,
                         TotalTax = headerDto.TotalTax,
                         MonthlyTax = headerDto.MonthlyTax,
+                        BalanceTaxAmount = headerDto.BalanceTaxAmount,
                         Status = headerDto.Status,
                         UtilityFinancialYearId = headerDto.UtilityFinancialYearId,
                         CreatedDate = DateTime.Now
@@ -351,6 +352,72 @@ namespace SD.Nemo.BAL.Service
                 }).ToList()
             }).ToList();
         }
+
+
+
+        //public async Task<List<EmployeeCtcWithTDSResponseDto>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId)
+        //{
+        //    var data = await _Tax_DL.GetEmployeeCtcByEmployeeIdAsync(employeeId);
+
+        //    return data.Select(x => new EmployeeCtcWithTDSResponseDto
+        //    {
+        //        EmployeeCtcId = x.EmployeeCtcId,
+        //        EmployeeId = x.EmployeeId,
+        //        EmployeeName = x.EmployeeBasicDetail.EmployeeFirstName,
+        //        EmployeeCode = x.EmployeeBasicDetail.EmployeeCode,
+        //        EffectiveDate = x.EffectiveDate,
+        //        CtcAmount = x.CtcAmount,
+        //        MonthlyCtcAmount = x.MonthlyCtcAmount
+        //    }).ToList();
+        //}
+
+        public async Task<List<EmployeeCtcWithTDSResponseDto>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId)
+        {
+            var data = await _Tax_DL.GetEmployeeCtcByEmployeeIdAsync(employeeId);
+
+            // Ensure ascending order (important safety check)
+            var orderedData = data
+                .OrderBy(x => x.EffectiveDate)
+                .ToList();
+
+            var response = new List<EmployeeCtcWithTDSResponseDto>();
+
+            for (int i = 0; i < orderedData.Count; i++)
+            {
+                var current = orderedData[i];
+                decimal? previousCtc = 0;
+                decimal? incrementPercentage = 0;
+
+                if (i > 0)
+                {
+                    previousCtc = orderedData[i - 1].CtcAmount;
+
+                    if (previousCtc > 0)
+                    {
+                        incrementPercentage =
+                            ((current.CtcAmount - previousCtc) / previousCtc) * 100;
+                    }
+                }
+
+                response.Add(new EmployeeCtcWithTDSResponseDto
+                {
+                    EmployeeCtcId = current.EmployeeCtcId,
+                    EmployeeId = current.EmployeeId,
+                    EmployeeName = current.EmployeeBasicDetail.EmployeeFirstName,
+                    EmployeeCode = current.EmployeeBasicDetail.EmployeeCode,
+                    EffectiveDate = current.EffectiveDate,
+                    CtcAmount = current.CtcAmount,
+                    MonthlyCtcAmount = current.MonthlyCtcAmount,
+                    PreviousCtcAmount = previousCtc,
+                    IncrementPercentage = Math.Round((decimal)incrementPercentage, 2)
+                });
+            }
+
+            return response;
+        }
+
+
+
 
 
         //........................................x.............................................x......................................x........................................x........................x
