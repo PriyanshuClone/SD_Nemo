@@ -20,6 +20,7 @@ namespace SD.Nemo.BAL.Service
     {
         private readonly ISalary_DL _Salary_DL;
         private readonly IMapper _mapper;
+        private readonly Guid _tdsPayHeadId;
 
 
         public Salary_BL(ISalary_DL Salary_DL, IMapper mapper)
@@ -578,6 +579,14 @@ namespace SD.Nemo.BAL.Service
                             }
                         }
                     }
+
+                    await HandleTDSDeductionAsync(
+                         data,
+                         employeeId,
+                         month,
+                         year
+                      );
+
                 }
 
                 await _Salary_DL.SaveSalaryBulk(allSalaries, allSalaryDetails, allEmployeeLoanRecoveries, allSalaryLoanRecoveries);
@@ -647,6 +656,70 @@ namespace SD.Nemo.BAL.Service
                 await _Salary_DL.DeleteEmployeeLoanRecoverySalary(recovery.EmployeeLoanRecoveryId);
             }
         }
+
+
+        private async Task HandleTDSDeductionAsync(
+    SalarySecondDto salaryDto,
+    Guid employeeId,
+    string month,
+    string year)
+        {
+            // 1️⃣ Check TDS PayHead in Salary Details
+            //var tdsDetail = salaryDto.SalaryDetailDtos
+            //    .FirstOrDefault(x => x.PayHeadId == "TDS");
+            var tdsDetail = salaryDto.SalaryDetailDtos
+      .FirstOrDefault(x =>
+          x.PayHeadId == _tdsPayHeadId &&
+          x.Amount > 0);
+
+
+            if (tdsDetail == null || tdsDetail.Amount <= 0)
+                return;
+
+            // 2️⃣ Convert Month + Year → yyyy-MM-01
+            var salaryMonthDate = new DateTime(
+                int.Parse(year),
+                DateTime.ParseExact(month, "MMMM", CultureInfo.InvariantCulture).Month,
+                1
+            );
+
+            // 3️⃣ Get active TDS Header
+            var tdsHeader = await _Salary_DL.GetActiveTDSHeaderAsync(
+                employeeId,
+                salaryDto.UtilityFinancialYearId);
+
+            if (tdsHeader == null || tdsHeader.BalanceTaxAmount <= 0)
+                return;
+
+            // 4️⃣ Get schedule for month
+            var tdsSchedule = await _Salary_DL.GetTDSScheduleByMonthAsync(
+                tdsHeader.EmployeeTDSHeaderID,
+                salaryMonthDate);
+
+            if (tdsSchedule == null || tdsSchedule.TDSStatus == "Paid")
+                return;
+
+            // 5️⃣ Validate deduction amount
+            var deductionAmount = tdsDetail.Amount;
+
+            if (deductionAmount > tdsHeader.BalanceTaxAmount)
+                return;
+
+            // 6️⃣ Update Schedule
+            tdsSchedule.TDSStatus = "Paid";
+            tdsSchedule.TaxDeduction = deductionAmount;
+            tdsSchedule.ModifiedDate = DateTime.UtcNow;
+            tdsSchedule.ModifiedBy = "System";
+
+            // 7️⃣ Update Header Balance
+            tdsHeader.BalanceTaxAmount -= deductionAmount;
+            tdsHeader.ModifiedDate = DateTime.UtcNow;
+            tdsHeader.ModifiedBy = "System";
+
+            await _Salary_DL.UpdateTDSScheduleAsync(tdsSchedule);
+            await _Salary_DL.UpdateTDSHeaderAsync(tdsHeader);
+        }
+
 
 
         //--------------------------------------------------------------------------------------------------tem code end ---------------------------------------------------//
