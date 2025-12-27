@@ -180,6 +180,12 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("TDSCalculatedfinancialyears")]
+        public async Task<IActionResult> TDSCalculatedfinancialyears()
+        {
+            return Ok(await _Tax_BL.GetDistinctFinancialYearsAsync());
+        }
+
 
 
         //ProfessionalTax ..................................x.................................................x............................x..........................x..........................x
