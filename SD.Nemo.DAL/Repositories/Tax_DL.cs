@@ -323,6 +323,33 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync<object>();
         }
 
+        public async Task<EmployeeCtc?> GetActiveEmployeeCtcAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Where(x => x.EmployeeId == employeeId && x.Status == 1)
+                .OrderByDescending(x => x.EffectiveDate)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<EmployeeCtcDetail?> GetTdsCtcDetailAsync(Guid employeeCtcId)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcDetails
+                .Include(x => x.PayHead)
+                .Where(x =>
+                    x.EmployeeCtcId == employeeCtcId &&
+                   // x.Status == 1 &&
+                    x.PayHead.PayHeadName == "TDS"
+                )
+                .FirstOrDefaultAsync();
+        }
+
+        public void UpdateEmployeeCtcDetail(EmployeeCtcDetail detail)
+        {
+            _SD_NemoDbContext.EmployeeCtcDetails.Update(detail);
+        }
+
+
+
 
 
         //........................................x.............................................x......................................x........................................x........................x

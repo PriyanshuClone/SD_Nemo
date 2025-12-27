@@ -32,6 +32,10 @@ namespace SD.Nemo.DAL.IRepositories
         Task AddHeaderAsync(EmployeeTDSHeader header);
         Task AddScheduleAsync(EmployeeTDSSchedule schedule);
         Task SaveChangesAsync();
+
+        Task<EmployeeCtc?> GetActiveEmployeeCtcAsync(Guid employeeId);
+        Task<EmployeeCtcDetail?> GetTdsCtcDetailAsync(Guid employeeCtcId);
+        void UpdateEmployeeCtcDetail(EmployeeCtcDetail detail);
         Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeTDSHeader>> GetHeadersByFinancialYearAsync(Guid financialYearId);
         Task<List<EmployeeCtc>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId);
