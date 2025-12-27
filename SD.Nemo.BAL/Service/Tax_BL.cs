@@ -280,6 +280,23 @@ namespace SD.Nemo.BAL.Service
 
                         await _Tax_DL.AddScheduleAsync(schedule);
                     }
+
+                    var activeCtc = await _Tax_DL.GetActiveEmployeeCtcAsync(headerDto.EmployeeID);
+
+                    if (activeCtc != null)
+                    {
+                        var tdsDetail = await _Tax_DL.GetTdsCtcDetailAsync(activeCtc.EmployeeCtcId);
+
+                        if (tdsDetail != null)
+                        {
+                            tdsDetail.Value = headerDto.MonthlyTax;
+                            tdsDetail.ModifiedDate = DateTime.Now;
+
+                            _Tax_DL.UpdateEmployeeCtcDetail(tdsDetail);
+                        }
+                    }
+
+
                 }
 
                 await _Tax_DL.SaveChangesAsync();
