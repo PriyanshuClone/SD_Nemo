@@ -169,8 +169,8 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
-        [HttpGet("GetEmployeeCtcByEmployeeId")]
-        public async Task<IActionResult> GetEmployeeCtcByEmployeeId(Guid employeeId)
+        [HttpGet("GetCtcRevisionByEmployeeId")]
+        public async Task<IActionResult> GetCtcRevisionByEmployeeId(Guid employeeId)
         {
             var result = await _Tax_BL.GetEmployeeCtcByEmployeeIdAsync(employeeId);
 

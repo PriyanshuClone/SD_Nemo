@@ -80,6 +80,19 @@ namespace SD.Nemo.DAL.IRepositories
         Task<bool> UpdateColumnLoanPaymentStatus(Guid id, string? newValue);
 
 
+        Task<EmployeeTDSHeader> GetActiveTDSHeaderAsync(
+      Guid employeeId,
+      Guid utilityFinancialYearId);
+
+        Task<EmployeeTDSSchedule> GetTDSScheduleByMonthAsync(
+            Guid employeeTDSHeaderId,
+            DateTime monthAndYear);
+
+        Task UpdateTDSScheduleAsync(EmployeeTDSSchedule schedule);
+        Task UpdateTDSHeaderAsync(EmployeeTDSHeader header);
+        Task<Guid> GetPayHeadIdByNameAsync(string payHeadName);
+
+
 
         //SalaryFreezing...................x.......................x.......................x.......................x.........................x
         Task<SalaryFreezing> CreateSalaryFreezing(SalaryFreezing salaryFreezing);

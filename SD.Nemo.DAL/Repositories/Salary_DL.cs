@@ -1500,6 +1500,54 @@ namespace SD.Nemo.DAL.Repositories
             return true;
         }
 
+        public async Task<Guid> GetPayHeadIdByNameAsync(string payHeadName)
+        {
+            return await _SD_NemoDbContext.PayHeads
+                .Where(p => p.PayHeadName == payHeadName && p.Status == 1)
+                .Select(p => p.PayHeadId)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<EmployeeTDSHeader> GetActiveTDSHeaderAsync(
+    Guid employeeId,
+    Guid utilityFinancialYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSHeaders
+                .FirstOrDefaultAsync(x =>
+                    x.EmployeeID == employeeId &&
+                    x.UtilityFinancialYearId == utilityFinancialYearId &&
+                    x.Status == 1);
+        }
+
+        public async Task<EmployeeTDSSchedule> GetTDSScheduleByMonthAsync(
+    Guid employeeTDSHeaderId,
+    DateTime monthAndYear)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSSchedules
+                .FirstOrDefaultAsync(x =>
+                    x.EmployeeTDSHeaderID == employeeTDSHeaderId &&
+                    x.MonthAndYear == monthAndYear);
+        }
+
+        public async Task UpdateTDSScheduleAsync(EmployeeTDSSchedule schedule)
+        {
+            _SD_NemoDbContext.EmployeeTDSSchedules.Update(schedule);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        public async Task UpdateTDSHeaderAsync(EmployeeTDSHeader header)
+        {
+            _SD_NemoDbContext.EmployeeTDSHeaders.Update(header);
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+
+
+
+
+
+
+
         //SalaryFreezing.............x.................x.................x.................................x...................................x....................................x
         public async Task<SalaryFreezing> CreateSalaryFreezing(SalaryFreezing salaryFreezing)
         {
