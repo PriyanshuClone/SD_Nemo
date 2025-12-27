@@ -12,6 +12,10 @@ namespace SD.Nemo.BAL.DtoModels
     {
         public Guid EmployeeTDSHeaderID { get; set; }
         public Guid EmployeeID { get; set; }
+
+        public string EmployeeName { get; set; }   
+        public string EmployeeCode { get; set; }
+
         public DateTime FromDate { get; set; }
         public DateTime ToDate { get; set; }
         public decimal MonthlySalary { get; set; }

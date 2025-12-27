@@ -330,6 +330,13 @@ namespace SD.Nemo.BAL.Service
             {
                 EmployeeTDSHeaderID = h.EmployeeTDSHeaderID,
                 EmployeeID = h.EmployeeID,
+                EmployeeName = string.Join(" ",
+            h.EmployeeBasicDetails.EmployeeFirstName,
+            h.EmployeeBasicDetails.EmployeeLastName
+        ).Trim(),
+
+                EmployeeCode = h.EmployeeBasicDetails.EmployeeCode,
+
                 FromDate = h.FromDate,
                 ToDate = h.ToDate,
                 MonthlySalary = h.MonthlySalary,
