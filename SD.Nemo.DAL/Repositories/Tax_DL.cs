@@ -77,7 +77,7 @@ namespace SD.Nemo.DAL.Repositories
             return tDSStandardDeductions;
         }
 
-        
+
         //---------------------------------------------
         //public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
         //{
@@ -154,27 +154,33 @@ namespace SD.Nemo.DAL.Repositories
 
 
         //------------------------------------------
-
-
         public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
         {
             var rawData = await (
-                from emp in _SD_NemoDbContext.EmployeeBasicDetails
+                from ctc in _SD_NemoDbContext.EmployeeCtcs
 
-                    // ✅ Only employees who have salary in this financial year
+                    // ✅ ONLY ACTIVE CTC
+                where ctc.Status == 1
+
+                // ✅ ONLY EMPLOYEES HAVING TDS PAYHEAD
+                where ctc.EmployeeCtcDetails.Any(d =>
+                    d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
+
+                join emp in _SD_NemoDbContext.EmployeeBasicDetails
+                    on ctc.EmployeeId equals emp.EmployeeId
+
+                // ✅ LEFT JOIN SALARY (RETURN 0 IF NOT EXISTS)
                 join sal in _SD_NemoDbContext.Salaries
                     .Where(s => s.UtilityFinancialYearId == financialYearId)
-                    on emp.EmployeeId equals sal.EmployeeId
+                    on emp.EmployeeId equals sal.EmployeeId into salGroup
+                from sal in salGroup.DefaultIfEmpty()
 
-                // ✅ Only ACTIVE CTC
-                join ctc in _SD_NemoDbContext.EmployeeCtcs
-                    .Where(c => c.Status == 1)
-                    on emp.EmployeeId equals ctc.EmployeeId
-
+                    // ✅ DEPARTMENT
                 join dept in _SD_NemoDbContext.Departments
                     on emp.DepartmentId equals dept.DepartmentId into deptGroup
                 from dept in deptGroup.DefaultIfEmpty()
 
+                    // ✅ STATUTORY DETAILS
                 join stat in _SD_NemoDbContext.EmployeeStatutoryIdentityNos
                     on emp.EmployeeId equals stat.EmployeeId into statGroup
                 from stat in statGroup.DefaultIfEmpty()
@@ -182,7 +188,7 @@ namespace SD.Nemo.DAL.Repositories
                 select new
                 {
                     emp.EmployeeId,
-                    emp.EmployeeCode,               // ✅ INCLUDED
+                    emp.EmployeeCode,
                     emp.EmployeeFirstName,
                     emp.EmployeeMiddleName,
                     emp.EmployeeLastName,
@@ -190,16 +196,17 @@ namespace SD.Nemo.DAL.Repositories
                     MonthlyCtc = ctc.MonthlyCtcAmount,
                     AnnualCtc = ctc.CtcAmount,
                     PanNumber = stat.EmployeePanno,
-                    SalaryAmount = sal.MonthlySalaryNetAmount
+
+                    // ✅ NULL SAFE SALARY
+                    SalaryAmount = sal != null ? sal.MonthlySalaryNetAmount : 0
                 }
             ).ToListAsync();
 
-            // ✅ ONE ROW PER EMPLOYEE
             var result = rawData
                 .GroupBy(x => new
                 {
                     x.EmployeeId,
-                    x.EmployeeCode,                 // ✅ GROUPED
+                    x.EmployeeCode,
                     x.EmployeeFirstName,
                     x.EmployeeMiddleName,
                     x.EmployeeLastName,
@@ -211,11 +218,13 @@ namespace SD.Nemo.DAL.Repositories
                 .Select(g => new EmployeeDetailTDSResponseDto
                 {
                     EmployeeId = g.Key.EmployeeId,
-                    EmployeeCode = g.Key.EmployeeCode, // ✅ MAPPED
+                    EmployeeCode = g.Key.EmployeeCode,
                     Name = $"{g.Key.EmployeeFirstName} {g.Key.EmployeeMiddleName} {g.Key.EmployeeLastName}".Trim(),
                     DepartmentName = g.Key.DepartmentName,
                     MonthlySalary = g.Key.MonthlyCtc,
                     AnnualSalary = g.Key.AnnualCtc,
+
+                    // ✅ SUM WILL BE 0 IF NO SALARY ROW
                     ActualEarning = g.Sum(x => x.SalaryAmount),
                     PanNumber = g.Key.PanNumber
                 })
@@ -224,6 +233,76 @@ namespace SD.Nemo.DAL.Repositories
 
             return result;
         }
+
+
+        //public async Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId)
+        //{
+        //    var rawData = await (
+        //        from emp in _SD_NemoDbContext.EmployeeBasicDetails
+
+        //            // ✅ Only employees who have salary in this financial year
+        //        join sal in _SD_NemoDbContext.Salaries
+        //            .Where(s => s.UtilityFinancialYearId == financialYearId)
+        //            on emp.EmployeeId equals sal.EmployeeId
+
+        //        // ✅ Only ACTIVE CTC
+        //        join ctc in _SD_NemoDbContext.EmployeeCtcs
+        //            .Where(c => c.Status == 1)
+        //            on emp.EmployeeId equals ctc.EmployeeId
+
+        //        join dept in _SD_NemoDbContext.Departments
+        //            on emp.DepartmentId equals dept.DepartmentId into deptGroup
+        //        from dept in deptGroup.DefaultIfEmpty()
+
+        //        join stat in _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+        //            on emp.EmployeeId equals stat.EmployeeId into statGroup
+        //        from stat in statGroup.DefaultIfEmpty()
+
+        //        select new
+        //        {
+        //            emp.EmployeeId,
+        //            emp.EmployeeCode,               // ✅ INCLUDED
+        //            emp.EmployeeFirstName,
+        //            emp.EmployeeMiddleName,
+        //            emp.EmployeeLastName,
+        //            DepartmentName = dept.DepartmentName,
+        //            MonthlyCtc = ctc.MonthlyCtcAmount,
+        //            AnnualCtc = ctc.CtcAmount,
+        //            PanNumber = stat.EmployeePanno,
+        //            SalaryAmount = sal.MonthlySalaryNetAmount
+        //        }
+        //    ).ToListAsync();
+
+        //    // ✅ ONE ROW PER EMPLOYEE
+        //    var result = rawData
+        //        .GroupBy(x => new
+        //        {
+        //            x.EmployeeId,
+        //            x.EmployeeCode,                 // ✅ GROUPED
+        //            x.EmployeeFirstName,
+        //            x.EmployeeMiddleName,
+        //            x.EmployeeLastName,
+        //            x.DepartmentName,
+        //            x.MonthlyCtc,
+        //            x.AnnualCtc,
+        //            x.PanNumber
+        //        })
+        //        .Select(g => new EmployeeDetailTDSResponseDto
+        //        {
+        //            EmployeeId = g.Key.EmployeeId,
+        //            EmployeeCode = g.Key.EmployeeCode, // ✅ MAPPED
+        //            Name = $"{g.Key.EmployeeFirstName} {g.Key.EmployeeMiddleName} {g.Key.EmployeeLastName}".Trim(),
+        //            DepartmentName = g.Key.DepartmentName,
+        //            MonthlySalary = g.Key.MonthlyCtc,
+        //            AnnualSalary = g.Key.AnnualCtc,
+        //            ActualEarning = g.Sum(x => x.SalaryAmount),
+        //            PanNumber = g.Key.PanNumber
+        //        })
+        //        .OrderBy(x => x.EmployeeCode)
+        //        .ToList();
+
+        //    return result;
+        //}
 
 
 
