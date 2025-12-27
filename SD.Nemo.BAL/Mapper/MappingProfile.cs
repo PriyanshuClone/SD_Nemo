@@ -714,7 +714,7 @@ namespace SD.Nemo.BAL.Mapper
 
             CreateMap<HolidayMasterDto, HolidayMaster>()
              .ForMember(dest => dest.Date,
-            opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date).ToUnixTimeSeconds()))
+            opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date, TimeSpan.Zero).ToUnixTimeSeconds()))
           .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId));
 
             CreateMap<HolidayMaster, HolidayMasterDto>()
@@ -729,7 +729,7 @@ namespace SD.Nemo.BAL.Mapper
              .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch.CompanyBranchName));
 
             CreateMap<HolidayMasterResponseDto, HolidayMaster>()
-                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date).ToUnixTimeSeconds()))
+                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => new DateTimeOffset(src.Date.Date, TimeSpan.Zero).ToUnixTimeSeconds()))
                 .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.BranchId))
                 .ForPath(dest => dest.CompanyBranch.CompanyBranchName, opt => opt.MapFrom(src => src.BranchName));
 

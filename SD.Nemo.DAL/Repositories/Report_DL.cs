@@ -194,6 +194,8 @@ namespace SD.Nemo.DAL.Repositories
                     (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear));
 
             // Use AsSplitQuery to avoid cartesian explosion - splits into multiple efficient queries
+            // OPTIMIZED: Removed unnecessary includes (CompanyStatutoryIdentities, Currency, BranchAddressDetails, EmployeeStatutoryIdentityNo, EmployeeFamilyDetails)
+            // These are not used in SalaryReportFieldDto and were causing significant performance degradation
             var salaries = await query
                 .Include(s => s.EmployeeBasicDetail)
                     .ThenInclude(e => e.Designation)
@@ -203,29 +205,9 @@ namespace SD.Nemo.DAL.Repositories
                     .ThenInclude(e => e.Company)
                 .Include(s => s.EmployeeBasicDetail)
                     .ThenInclude(e => e.CompanyBranch)
-                        .ThenInclude(cb => cb.CompanyStatutoryIdentities)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.CompanyBranch)
-                        .ThenInclude(cb => cb.Currency)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.CompanyBranch)
-                        .ThenInclude(cb => cb.BranchAddressDetails)
-                            .ThenInclude(bad => bad.Country)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.CompanyBranch)
-                        .ThenInclude(cb => cb.BranchAddressDetails)
-                            .ThenInclude(bad => bad.State)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.CompanyBranch)
-                        .ThenInclude(cb => cb.BranchAddressDetails)
-                            .ThenInclude(bad => bad.City)
                 .Include(s => s.EmployeeBasicDetail)
                     .ThenInclude(e => e.EmployeeleaveDetails)
                         .ThenInclude(el => el.LeaveTypeMaster)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.EmployeeStatutoryIdentityNo)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.EmployeeFamilyDetails)
                 .Include(s => s.EmployeeBankDetail)
                 .Include(s => s.EmployeeAttendance)
                 .Include(s => s.SalaryDetails)
