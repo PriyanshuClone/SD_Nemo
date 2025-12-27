@@ -222,6 +222,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     EmployeeId = emp.EmployeeId,
                     Name = emp.Name,
+                    EmployeeCode = emp.EmployeeCode,
                     MonthlySalary = emp.MonthlySalary,
                     AnnualSalary = emp.AnnualSalary,
                     TaxableIncome = taxableIncome,
