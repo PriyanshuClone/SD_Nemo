@@ -30,6 +30,7 @@ namespace SD.Nemo.DAL.Models
         public decimal TaxableIncome { get; set; }
         public decimal TotalTax { get; set; }
         public decimal MonthlyTax { get; set; }
+        public decimal BalanceTaxAmount { get; set; }
         public int Status { get; set; }
         public Guid UtilityFinancialYearId { get; set; }
 

@@ -34,6 +34,8 @@ namespace SD.Nemo.BAL.IService
         Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(List<EmployeeTDSHeaderDto> headers);
         Task<List<EmployeeTDSHeaderDto>> GetTDSByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeTDSHeaderDto>> GetTDSByFinancialYearAsync(Guid financialYearId);
+        Task<List<EmployeeCtcWithTDSResponseDto>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId);
+
         //.........................................x..............................................x.........................................x....................................x......................x
         Task<ProfessionalTaxResponse> CreateProfessionalTax(ProfessionalTaxDto UserForProfessionalTax);
 

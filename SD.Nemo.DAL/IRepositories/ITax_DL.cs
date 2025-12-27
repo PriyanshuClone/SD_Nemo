@@ -34,6 +34,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task SaveChangesAsync();
         Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeTDSHeader>> GetHeadersByFinancialYearAsync(Guid financialYearId);
+        Task<List<EmployeeCtc>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId);
 
         //........................................x.............................................x......................................x........................................x........................x
 

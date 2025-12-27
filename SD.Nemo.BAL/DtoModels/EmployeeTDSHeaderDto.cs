@@ -20,6 +20,7 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal TaxableIncome { get; set; }
         public decimal TotalTax { get; set; }
         public decimal MonthlyTax { get; set; }
+        public decimal BalanceTaxAmount { get; set; }
         public int Status { get; set; }
         public Guid UtilityFinancialYearId { get; set; }
         public List<EmployeeTDSScheduleDto> Schedules { get; set; }
