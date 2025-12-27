@@ -35,6 +35,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeTDSHeaderDto>> GetTDSByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeTDSHeaderDto>> GetTDSByFinancialYearAsync(Guid financialYearId);
         Task<List<EmployeeCtcWithTDSResponseDto>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId);
+        Task<List<object>> GetDistinctFinancialYearsAsync();
 
         //.........................................x..............................................x.........................................x....................................x......................x
         Task<ProfessionalTaxResponse> CreateProfessionalTax(ProfessionalTaxDto UserForProfessionalTax);

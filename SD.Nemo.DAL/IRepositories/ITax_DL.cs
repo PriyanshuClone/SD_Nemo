@@ -35,6 +35,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId);
         Task<List<EmployeeTDSHeader>> GetHeadersByFinancialYearAsync(Guid financialYearId);
         Task<List<EmployeeCtc>> GetEmployeeCtcByEmployeeIdAsync(Guid employeeId);
+        Task<List<object>> GetDistinctFinancialYearsFromTDSAsync();
 
         //........................................x.............................................x......................................x........................................x........................x
 

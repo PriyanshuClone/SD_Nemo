@@ -416,6 +416,10 @@ namespace SD.Nemo.BAL.Service
             return response;
         }
 
+        public async Task<List<object>> GetDistinctFinancialYearsAsync()
+        {
+            return await _Tax_DL.GetDistinctFinancialYearsFromTDSAsync();
+        }
 
 
 

@@ -306,6 +306,24 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<object>> GetDistinctFinancialYearsFromTDSAsync()
+        {
+            return await _SD_NemoDbContext.EmployeeTDSHeaders
+                .Where(x => x.Status == 1)
+                .Select(x => x.UtilityFinancialYear)
+                .Where(fy => fy.Status == 1)
+                .Distinct()
+                .OrderByDescending(fy => fy.FinancialYearStarts)
+                .Select(fy => new
+                {
+                    fy.UtilityFinancialYearId,
+                    fy.FinancialYearStarts,
+                    fy.FinancialYearEnds
+                })
+                .ToListAsync<object>();
+        }
+
+
 
         //........................................x.............................................x......................................x........................................x........................x
 
