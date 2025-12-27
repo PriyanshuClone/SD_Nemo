@@ -293,6 +293,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _SD_NemoDbContext.EmployeeTDSHeaders
                 .Include(x => x.EmployeeTDSSchedules)
+                 .Include(x => x.EmployeeBasicDetails)
                 .Where(x => x.UtilityFinancialYearId == financialYearId)
                 .ToListAsync();
         }
