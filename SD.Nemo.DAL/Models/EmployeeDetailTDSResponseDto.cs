@@ -16,5 +16,7 @@ namespace SD.Nemo.DAL.Models
         public decimal? AnnualSalary { get; set; }
         public decimal? ActualEarning { get; set; }
         public string PanNumber { get; set; }
+        public Guid FinancialYearID { get; set; }
+
     }
 }

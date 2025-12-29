@@ -29,6 +29,8 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeDetailTDSResponseDto>> GetEmployeeSalarySummaryAsync(Guid financialYearId);
         Task<(Guid Id, decimal? Amount)> GetLatestStandardDeductionAsync();
         Task<List<TDSSlab>> GetTDSSlabsAsync(Guid standardDeductionId);
+        Task<EmployeeTDSHeader?> GetEmployeeTDSHeaderAsync(Guid employeeId, Guid FinancialYearID);
+        Task<List<EmployeeTDSSchedule>> GetEmployeeTDSSchedulesAsync(Guid headerId);
         Task AddHeaderAsync(EmployeeTDSHeader header);
         Task AddScheduleAsync(EmployeeTDSSchedule schedule);
         Task SaveChangesAsync();
