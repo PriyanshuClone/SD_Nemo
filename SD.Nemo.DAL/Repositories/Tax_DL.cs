@@ -47,6 +47,16 @@ namespace SD.Nemo.DAL.Repositories
             return tDSStandardDeductions;
         }
 
+        public async Task<List<TDSStandardDeduction>> GetActiveStandardDeductionsWithSlabsAsync()
+        {
+            return await _SD_NemoDbContext.TDSStandardDeductions
+                .AsNoTracking()
+                .Include(x => x.TDSSlabsSettings)
+                .Where(x => x.Status == 1)
+                .OrderByDescending(x => x.EffectiveDate)
+                .ToListAsync();
+        }
+
 
         //........................................x.............................................x......................................x........................................x........................x
         public async Task<TDSSlabsSetting> CreateTDSSlabsSetting(TDSSlabsSetting tDSStandardDeduction)
@@ -60,7 +70,6 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = _SD_NemoDbContext;
             return result.TDSSlabsSettings
-               .Include(x => x.TDSStandardDeduction)
                 .ToList();
 
 

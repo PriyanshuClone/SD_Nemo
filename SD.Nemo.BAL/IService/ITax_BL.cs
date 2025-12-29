@@ -18,6 +18,8 @@ namespace SD.Nemo.BAL.IService
         Task<TDSStandardDeductionDto> TDSStandardDeductionListById(Guid TDSStandardDeductionID);
 
         Task<ProfessionalTaxResponse> TDSStandardDeductionUpdate(TDSStandardDeductionDto UserForProfessionalTax);
+        Task<List<TdsStandardDeductionResponseDto>> GetActiveTdsStandardDeductionsAsync();
+
 
         //........................................x.............................................x......................................x........................................x........................x
         Task<ProfessionalTaxResponse> CreateTDSSlabsSetting(TDSSlabsSettingDto UserForProfessionalTax);
