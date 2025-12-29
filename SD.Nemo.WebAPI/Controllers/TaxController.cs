@@ -70,6 +70,14 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
+        [HttpGet("GetActiveStandardDeductions")]
+        public async Task<IActionResult> GetActiveStandardDeductions()
+        {
+            var result = await _Tax_BL.GetActiveTdsStandardDeductionsAsync();
+            return Ok(result);
+        }
+
+
         //TDS Slabs Setting....................................x.....................................x.....................................x...................................x..............................x 
 
         [AllowAnonymous]

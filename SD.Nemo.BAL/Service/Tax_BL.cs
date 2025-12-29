@@ -73,6 +73,33 @@ namespace SD.Nemo.BAL.Service
             return professionalTaxResponse;
         }
 
+
+        public async Task<List<TdsStandardDeductionResponseDto>> GetActiveTdsStandardDeductionsAsync()
+        {
+            var data = await _Tax_DL.GetActiveStandardDeductionsWithSlabsAsync();
+
+            return data.Select(sd => new TdsStandardDeductionResponseDto
+            {
+                TDSStandardDeductionID = sd.TDSStandardDeductionID,
+                StandardDeductionAmount = sd.StandardDeductionAmount,
+                EffectiveDate = sd.EffectiveDate,
+
+                Slabs = sd.TDSSlabsSettings
+                    .Where(s => s.Status == 1)
+                    .OrderBy(s => s.MinAmount)
+                    .Select(s => new TDSSlabsSettingDto
+                    {
+                        TDSSlabsSettingID = s.TDSSlabsSettingID,
+                        MinAmount = s.MinAmount,
+                        MaxAmount = s.MaxAmount,
+                        Rate = s.Rate
+                    }).ToList()
+            }).ToList();
+        }
+
+
+
+
         //......................................x..................................x...............................x................................x......................................x
 
         public async Task<ProfessionalTaxResponse> CreateTDSSlabsSetting(TDSSlabsSettingDto obj_ProfessionalTax)

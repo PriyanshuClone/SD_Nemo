@@ -19,7 +19,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<TDSStandardDeduction> TDSStandardDeductionUpdate(TDSStandardDeduction professionalTax);
 
-
+        Task<List<TDSStandardDeduction>> GetActiveStandardDeductionsWithSlabsAsync();
         //........................................x.............................................x......................................x........................................x........................x
         Task<TDSSlabsSetting> CreateTDSSlabsSetting(TDSSlabsSetting professionalTax);
         List<TDSSlabsSetting> TDSSlabsSettingList();
