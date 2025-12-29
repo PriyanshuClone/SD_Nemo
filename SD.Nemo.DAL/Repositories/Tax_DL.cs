@@ -164,7 +164,7 @@ namespace SD.Nemo.DAL.Repositories
 
                 // ✅ ONLY EMPLOYEES HAVING TDS PAYHEAD
                 where ctc.EmployeeCtcDetails.Any(d =>
-                    d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
+                    d.PayHead.PayHeadName.Contains("TDS"))
 
                 join emp in _SD_NemoDbContext.EmployeeBasicDetails
                     on ctc.EmployeeId equals emp.EmployeeId
