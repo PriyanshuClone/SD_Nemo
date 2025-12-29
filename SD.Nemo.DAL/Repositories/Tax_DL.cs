@@ -347,6 +347,18 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<EmployeeTDSSchedule>> GetPendingSchedulesAsync(Guid headerId)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSSchedules
+                .Where(x =>
+                    x.EmployeeTDSHeaderID == headerId &&
+                    x.TDSStatus != "Paid")
+                .ToListAsync();
+        }
+        public void RemoveSchedules(List<EmployeeTDSSchedule> schedules)
+        {
+            _SD_NemoDbContext.EmployeeTDSSchedules.RemoveRange(schedules);
+        }
 
 
         public class TDSSlab
@@ -372,6 +384,9 @@ namespace SD.Nemo.DAL.Repositories
         {
             await _SD_NemoDbContext.SaveChangesAsync();
         }
+
+
+
 
 
         public async Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId)

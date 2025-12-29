@@ -427,76 +427,194 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(List<EmployeeTDSHeaderDto> headers)
+        //public async Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(List<EmployeeTDSHeaderDto> headers)
+        //{
+        //    try
+        //    {
+        //        foreach (var headerDto in headers)
+        //        {
+        //            var header = new EmployeeTDSHeader
+        //            {
+        //                EmployeeTDSHeaderID = headerDto.EmployeeTDSHeaderID == Guid.Empty ? Guid.NewGuid() : headerDto.EmployeeTDSHeaderID,
+        //                EmployeeID = headerDto.EmployeeID,
+        //                FromDate = headerDto.FromDate,
+        //                ToDate = headerDto.ToDate,
+        //                MonthlySalary = headerDto.MonthlySalary,
+        //                AnnualSalary = headerDto.AnnualSalary,
+        //                ActualAnnualEarning = headerDto.ActualAnnualEarning,
+        //                TaxableIncome = headerDto.TaxableIncome,
+        //                TotalTax = headerDto.TotalTax,
+        //                MonthlyTax = headerDto.MonthlyTax,
+        //                BalanceTaxAmount = headerDto.BalanceTaxAmount,
+        //                Status = headerDto.Status,
+        //                UtilityFinancialYearId = headerDto.UtilityFinancialYearId,
+        //                CreatedDate = DateTime.Now
+        //            };
+
+        //            await _Tax_DL.AddHeaderAsync(header);
+
+        //            // Insert related schedules
+        //            foreach (var scheduleDto in headerDto.Schedules)
+        //            {
+        //                var schedule = new EmployeeTDSSchedule
+        //                {
+        //                    EmployeeTDSScheduleID = Guid.NewGuid(),
+        //                    EmployeeTDSHeaderID = header.EmployeeTDSHeaderID,
+        //                    MonthAndYear = scheduleDto.MonthAndYear,
+        //                    MonthlyIncome = scheduleDto.MonthlyIncome,
+        //                    TaxDeduction = scheduleDto.TaxDeduction,
+        //                    TDSStatus = scheduleDto.TDSStatus,
+        //                    Revised = scheduleDto.Revised,
+        //                    CreatedDate = DateTime.Now
+        //                };
+
+        //                await _Tax_DL.AddScheduleAsync(schedule);
+        //            }
+
+        //            var activeCtc = await _Tax_DL.GetActiveEmployeeCtcAsync(headerDto.EmployeeID);
+
+        //            if (activeCtc != null)
+        //            {
+        //                var tdsDetail = await _Tax_DL.GetTdsCtcDetailAsync(activeCtc.EmployeeCtcId);
+
+        //                if (tdsDetail != null)
+        //                {
+        //                    tdsDetail.Value = headerDto.MonthlyTax;
+        //                    tdsDetail.ModifiedDate = DateTime.Now;
+
+        //                    _Tax_DL.UpdateEmployeeCtcDetail(tdsDetail);
+        //                }
+        //            }
+
+
+        //        }
+
+        //        await _Tax_DL.SaveChangesAsync();
+        //        return (true, "TDS data saved successfully.");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return (false, $"Error while saving TDS data: {ex.Message}");
+        //    }
+        //}
+
+        public async Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(
+    List<EmployeeTDSHeaderDto> headers)
         {
             try
             {
-                foreach (var headerDto in headers)
+                foreach (var dto in headers)
                 {
-                    var header = new EmployeeTDSHeader
+                    // 🔹 Check existing header (Employee + FY)
+                    var existingHeader =
+                        await _Tax_DL.GetEmployeeTDSHeaderAsync(
+                            dto.EmployeeID, dto.UtilityFinancialYearId);
+
+                    EmployeeTDSHeader header;
+
+                    // ==========================================
+                    // 🟢 CASE 1: HEADER EXISTS → UPDATE
+                    // ==========================================
+                    if (existingHeader != null)
                     {
-                        EmployeeTDSHeaderID = headerDto.EmployeeTDSHeaderID == Guid.Empty ? Guid.NewGuid() : headerDto.EmployeeTDSHeaderID,
-                        EmployeeID = headerDto.EmployeeID,
-                        FromDate = headerDto.FromDate,
-                        ToDate = headerDto.ToDate,
-                        MonthlySalary = headerDto.MonthlySalary,
-                        AnnualSalary = headerDto.AnnualSalary,
-                        ActualAnnualEarning = headerDto.ActualAnnualEarning,
-                        TaxableIncome = headerDto.TaxableIncome,
-                        TotalTax = headerDto.TotalTax,
-                        MonthlyTax = headerDto.MonthlyTax,
-                        BalanceTaxAmount = headerDto.BalanceTaxAmount,
-                        Status = headerDto.Status,
-                        UtilityFinancialYearId = headerDto.UtilityFinancialYearId,
-                        CreatedDate = DateTime.Now
-                    };
+                        header = existingHeader;
 
-                    await _Tax_DL.AddHeaderAsync(header);
+                        header.FromDate = dto.FromDate;
+                        header.ToDate = dto.ToDate;
+                        header.MonthlySalary = dto.MonthlySalary;
+                        header.AnnualSalary = dto.AnnualSalary;
+                        header.ActualAnnualEarning = dto.ActualAnnualEarning;
+                        header.TaxableIncome = dto.TaxableIncome;
+                        header.TotalTax = dto.TotalTax;
+                        header.MonthlyTax = dto.MonthlyTax;
+                        header.BalanceTaxAmount = dto.BalanceTaxAmount;
+                        header.ModifiedDate = DateTime.Now;
 
-                    // Insert related schedules
-                    foreach (var scheduleDto in headerDto.Schedules)
+                        // 🔹 Remove ONLY pending schedules
+                        var pendingSchedules =
+                            await _Tax_DL.GetPendingSchedulesAsync(
+                                header.EmployeeTDSHeaderID);
+
+                        if (pendingSchedules.Any())
+                            _Tax_DL.RemoveSchedules(pendingSchedules);
+                    }
+                    // ==========================================
+                    // 🟢 CASE 2: HEADER DOES NOT EXIST → INSERT
+                    // ==========================================
+                    else
+                    {
+                        header = new EmployeeTDSHeader
+                        {
+                            EmployeeTDSHeaderID = Guid.NewGuid(),
+                            EmployeeID = dto.EmployeeID,
+                            FromDate = dto.FromDate,
+                            ToDate = dto.ToDate,
+                            MonthlySalary = dto.MonthlySalary,
+                            AnnualSalary = dto.AnnualSalary,
+                            ActualAnnualEarning = dto.ActualAnnualEarning,
+                            TaxableIncome = dto.TaxableIncome,
+                            TotalTax = dto.TotalTax,
+                            MonthlyTax = dto.MonthlyTax,
+                            BalanceTaxAmount = dto.BalanceTaxAmount,
+                            Status = dto.Status,
+                            UtilityFinancialYearId = dto.UtilityFinancialYearId,
+                            CreatedDate = DateTime.Now
+                        };
+
+                        await _Tax_DL.AddHeaderAsync(header);
+                    }
+
+                    // ==========================================
+                    // 🔹 INSERT ONLY NEW PENDING SCHEDULES
+                    // ==========================================
+                    foreach (var sch in dto.Schedules.Where(x => x.TDSStatus != "Paid"))
                     {
                         var schedule = new EmployeeTDSSchedule
                         {
                             EmployeeTDSScheduleID = Guid.NewGuid(),
                             EmployeeTDSHeaderID = header.EmployeeTDSHeaderID,
-                            MonthAndYear = scheduleDto.MonthAndYear,
-                            MonthlyIncome = scheduleDto.MonthlyIncome,
-                            TaxDeduction = scheduleDto.TaxDeduction,
-                            TDSStatus = scheduleDto.TDSStatus,
-                            Revised = scheduleDto.Revised,
+                            MonthAndYear = sch.MonthAndYear,
+                            MonthlyIncome = sch.MonthlyIncome,
+                            TaxDeduction = sch.TaxDeduction,
+                            TDSStatus = sch.TDSStatus,
+                            Revised = sch.Revised,
                             CreatedDate = DateTime.Now
                         };
 
                         await _Tax_DL.AddScheduleAsync(schedule);
                     }
 
-                    var activeCtc = await _Tax_DL.GetActiveEmployeeCtcAsync(headerDto.EmployeeID);
+                    // ==========================================
+                    // 🔹 UPDATE EMPLOYEE CTC (TDS PAYHEAD)
+                    // ==========================================
+                    var activeCtc =
+                        await _Tax_DL.GetActiveEmployeeCtcAsync(dto.EmployeeID);
 
                     if (activeCtc != null)
                     {
-                        var tdsDetail = await _Tax_DL.GetTdsCtcDetailAsync(activeCtc.EmployeeCtcId);
+                        var tdsDetail =
+                            await _Tax_DL.GetTdsCtcDetailAsync(
+                                activeCtc.EmployeeCtcId);
 
                         if (tdsDetail != null)
                         {
-                            tdsDetail.Value = headerDto.MonthlyTax;
+                            tdsDetail.Value = dto.MonthlyTax;
                             tdsDetail.ModifiedDate = DateTime.Now;
-
                             _Tax_DL.UpdateEmployeeCtcDetail(tdsDetail);
                         }
                     }
-
-
                 }
 
                 await _Tax_DL.SaveChangesAsync();
-                return (true, "TDS data saved successfully.");
+                return (true, "TDS saved/updated successfully.");
             }
             catch (Exception ex)
             {
-                return (false, $"Error while saving TDS data: {ex.Message}");
+                return (false, $"Error while saving TDS: {ex.Message}");
             }
         }
+
+
 
         public async Task<List<EmployeeTDSHeaderDto>> GetTDSByEmployeeAsync(Guid employeeId)
         {
