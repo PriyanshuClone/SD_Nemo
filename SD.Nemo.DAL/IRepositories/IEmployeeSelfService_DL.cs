@@ -22,5 +22,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<string> GetStartFinancialYearAsync(Guid utilityFinancialYearId);
 
         Task<List<Salary>> GetSalariesForEmployeeFromDateAsync(Guid employeeId, DateTime fromDate);
+        Task<EmployeeCtc> GetActiveEmployeeCtcAsync(Guid employeeId);
     }
 }

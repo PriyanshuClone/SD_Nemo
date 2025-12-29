@@ -382,7 +382,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _SD_NemoDbContext.EmployeeCtcs
                 .Include(x => x.EmployeeBasicDetail)
-                .Where(x => x.EmployeeId == employeeId && x.Status == 1)
+                .Where(x => x.EmployeeId == employeeId)
                 .OrderBy(x => x.EffectiveDate)
                 .ToListAsync();
         }
