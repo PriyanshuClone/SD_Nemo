@@ -11,7 +11,7 @@ namespace SD.Nemo.BAL.DtoModels
         public DateTime MonthAndYear { get; set; }
         public decimal MonthlyIncome { get; set; }
         public decimal TaxDeduction { get; set; }
-        public string TDSStatus { get; set; } = "Pending";
+        public string TDSStatus { get; set; }
         public string Revised { get; set; } = "No";
     }
 }

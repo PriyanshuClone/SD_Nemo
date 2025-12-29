@@ -332,9 +332,24 @@ namespace SD.Nemo.DAL.Repositories
                     Rate = s.Rate
                 }).ToListAsync();
         }
-    
 
-         public class TDSSlab
+        public async Task<EmployeeTDSHeader?> GetEmployeeTDSHeaderAsync(Guid employeeId, Guid FinancialYearID)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSHeaders
+                .FirstOrDefaultAsync(x => x.EmployeeID == employeeId && x.Status == 1 && x.UtilityFinancialYearId == FinancialYearID);
+        }
+
+        public async Task<List<EmployeeTDSSchedule>> GetEmployeeTDSSchedulesAsync(Guid headerId)
+        {
+            return await _SD_NemoDbContext.EmployeeTDSSchedules
+                .Where(x => x.EmployeeTDSHeaderID == headerId)
+                .OrderBy(x => x.MonthAndYear)
+                .ToListAsync();
+        }
+
+
+
+        public class TDSSlab
          {
         public decimal? MinAmount { get; set; }
         public decimal? MaxAmount { get; set; }
