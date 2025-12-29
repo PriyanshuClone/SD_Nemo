@@ -59,13 +59,20 @@ namespace SD.Nemo.DAL.Repositories
         public List<TDSSlabsSetting> TDSSlabsSettingList()
         {
             var result = _SD_NemoDbContext;
-            return result.TDSSlabsSettings.ToList();
+            return result.TDSSlabsSettings
+               .Include(x => x.TDSStandardDeduction)
+                .ToList();
+
+
         }
 
         public async Task<TDSSlabsSetting> TDSSlabsSettingListById(Guid TDSSlabsSettingID)
         {
 
-            var professionalTax = await _SD_NemoDbContext.TDSSlabsSettings.FindAsync(TDSSlabsSettingID);
+            var professionalTax = await _SD_NemoDbContext.TDSSlabsSettings
+                               .Include(x => x.TDSStandardDeduction)
+                .FirstOrDefaultAsync(x => x.TDSSlabsSettingID == TDSSlabsSettingID);
+
 
             return professionalTax;
 
@@ -392,8 +399,10 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeTDSHeader>> GetHeadersByEmployeeAsync(Guid employeeId)
         {
             return await _SD_NemoDbContext.EmployeeTDSHeaders
+                .AsNoTracking()
                 .Include(x => x.EmployeeTDSSchedules)
                 .Include(x => x.EmployeeBasicDetails)
+                            .ThenInclude(e => e.Department)
                 .Where(x => x.EmployeeID == employeeId)
                 .ToListAsync();
         }

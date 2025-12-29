@@ -631,6 +631,14 @@ namespace SD.Nemo.BAL.Service
 
                 EmployeeCode = h.EmployeeBasicDetails.EmployeeCode,
 
+                DepartmentName = h.EmployeeBasicDetails.Department != null
+            ? h.EmployeeBasicDetails.Department.DepartmentName
+            : string.Empty,
+
+                // ✅ PAN FROM STATUTORY TABLE
+               
+
+
                 FromDate = h.FromDate,
                 ToDate = h.ToDate,
                 MonthlySalary = h.MonthlySalary,
