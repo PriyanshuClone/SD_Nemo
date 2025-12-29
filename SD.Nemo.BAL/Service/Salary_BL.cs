@@ -664,9 +664,12 @@ namespace SD.Nemo.BAL.Service
     string month,
     string year)
         {
+            var tdsPayHeadId = await _Salary_DL.GetPayHeadIdByNameAsync("TDS");
+            if (tdsPayHeadId == null || tdsPayHeadId == Guid.Empty)
+                return;
+
             // 1️⃣ Check TDS PayHead in Salary Details
-            //var tdsDetail = salaryDto.SalaryDetailDtos
-            //    .FirstOrDefault(x => x.PayHeadId == "TDS");
+
             var tdsDetail = salaryDto.SalaryDetailDtos
       .FirstOrDefault(x =>
           x.PayHeadId == _tdsPayHeadId &&
