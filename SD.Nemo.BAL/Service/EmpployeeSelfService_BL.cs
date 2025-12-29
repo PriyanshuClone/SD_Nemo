@@ -186,7 +186,7 @@ namespace SD.Nemo.BAL.Service
                 TotalGrossSalary = salaries.Sum(s => s.MonthlySalaryAmount ?? 0),
                 TotalDeductions = salaries.Sum(s => s.MonthlySalaryDeduction ?? 0),
                 TotalNetSalary = salaries.Sum(s => s.MonthlySalaryNetAmount ?? 0),
-                
+
             };
 
             return result;
@@ -214,6 +214,25 @@ namespace SD.Nemo.BAL.Service
 
         //    return result;
         //}
+
+
+
+        public async Task<EmployeeCtc> GetSalaryBreakupAsync(Guid employeeId)
+        {
+            var ctc = await _employeeSelfService_DL.GetActiveEmployeeCtcAsync(employeeId);
+
+            if (ctc == null)
+                return null;
+
+            // Optional: remove inactive CTC details
+            ctc.EmployeeCtcDetails = ctc.EmployeeCtcDetails
+                .Where(d => d.Status == 1)
+                .ToList();
+
+            return ctc;
+        }
+
+
 
 
     }

@@ -88,6 +88,16 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<EmployeeCtc> GetActiveEmployeeCtcAsync(Guid employeeId)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Where(x => x.EmployeeId == employeeId && x.Status == 1)
+                .Include(x => x.EmployeeCtcDetails)
+                    .ThenInclude(d => d.PayHead)
+                .OrderByDescending(x => x.EffectiveDate) // latest active CTC
+                .FirstOrDefaultAsync();
+        }
+
 
 
 

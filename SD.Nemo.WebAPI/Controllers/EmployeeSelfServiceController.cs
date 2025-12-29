@@ -100,5 +100,19 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("GetSalaryBreakup")]
+        public async Task<IActionResult> GetSalaryBreakup(Guid employeeId)
+        {
+            var result = await _employeeSelfservice_BL.GetSalaryBreakupAsync(employeeId);
+
+            if (result == null)
+                return NotFound("Active CTC not found for this employee.");
+
+            return Ok(result);
+        }
+
+
+
+
     }
 }
