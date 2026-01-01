@@ -63,6 +63,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<ITranslationService_BL, TranslationService_BL>();
             services.AddScoped<IBranchProbationSetting_BL, BranchProbationSetting_BL>();
             services.AddScoped<IResponsblity_BL, Responsblity_BL>();
+            services.AddScoped<IFaceService_BL, FaceService_BL>();
 
             return services;
         }
@@ -120,6 +121,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IShift_DL, Shift_DL>();
             services.AddScoped<IAttendanceRepository, AttendanceRepository>();
             services.AddScoped<IResponsblity_DL, Responsblity_DL>();
+            services.AddScoped<IFaceRepository_DL, FaceRepository_DL>();
 
 
             //code For  SandBox Integration - By Priyanshu - Date : 25/9/2025 -- start 

@@ -13,9 +13,11 @@ namespace SD.Nemo.WebAPI.Controllers
     public class EmployeeController : ControllerBase
     {
         private readonly IEmployeeService_BL _employeeService_BL;
-        public EmployeeController(IEmployeeService_BL employeeService_BL)
+        private readonly IFaceService_BL _faceService_BL;
+        public EmployeeController(IEmployeeService_BL employeeService_BL, IFaceService_BL faceService_BL)
         {
             _employeeService_BL = employeeService_BL;
+            _faceService_BL = faceService_BL;
         }
 
 
@@ -835,6 +837,23 @@ namespace SD.Nemo.WebAPI.Controllers
             return NoContent();
         }
 
+
+        [HttpPost("SaveFace")]
+        public async Task<IActionResult> SaveFace([FromBody] SaveFaceRequestDto request)
+        {
+            if (request == null || !ModelState.IsValid)
+                return BadRequest();
+
+            await _faceService_BL.SaveFaceAsync(request);
+            return Ok();
+        }
+
+        [HttpGet("KioskData")]
+        public async Task<ActionResult<List<KioskDataResponseDto>>> GetKioskData()
+        {
+            var result = await _faceService_BL.GetKioskDataAsync();
+            return Ok(result);
+        }
 
         [HttpDelete("DeletePfPreviousEmployeeDetail")]
         public async Task<bool> DeletePfPreviousEmployeeDetail(Guid PfPreviousEmployeeDetailId)

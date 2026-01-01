@@ -126,6 +126,7 @@ namespace SD.Nemo.DAL.Data
         public DbSet<SalaryFreezing> SalaryFreezings { get; set; }
         public DbSet<EmployeeFamilyIdentificationProof> EmployeeFamilyIdentificationProofs { get; set; }
         public DbSet<PfPreviousEmployeeDetail> PfPreviousEmployeeDetails { get; set; }
+        public DbSet<EmployeeFaceDetail> EmployeeFaceDetails { get; set; }
         public DbSet<PFAndESIReport> PFAndESIReport { get; set; }
 
         public DbSet<EmployeeExtensionReport> EmployeeExtensionReport { get; set; }
@@ -454,6 +455,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<SalaryFreezing>().ToTable("SalaryFreezings", __currentSchema);
             builder.Entity<EmployeeFamilyIdentificationProof>().ToTable("EmployeeFamilyIdentificationProofs", __currentSchema);
             builder.Entity<PfPreviousEmployeeDetail>().ToTable("PfPreviousEmployeeDetails", __currentSchema);
+            builder.Entity<EmployeeFaceDetail>().ToTable("EmployeeFaceDetails", __currentSchema);
             builder.Entity<AttendenceSource>().ToTable("AttendenceSources", __currentSchema);
             builder.Entity<EmployeeMovement>().ToTable("EmployeeMovements", __currentSchema);
             builder.Entity<ReimburshmentMaster>().ToTable("ReimburshmentMasters", __currentSchema);
