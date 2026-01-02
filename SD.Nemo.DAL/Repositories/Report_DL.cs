@@ -1660,6 +1660,8 @@ int? status = null, string? orderBy = null,
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeStatutoryIdentityNo)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeBankDetails)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeIdentificationProofs)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Manager)
                 .AsQueryable();
 
             // ✅ Apply Status Filter (if provided, otherwise return all employees - active and inactive)

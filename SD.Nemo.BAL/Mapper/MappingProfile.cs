@@ -144,6 +144,8 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.AddressDetails, opt => opt.MapFrom(src => src.AddressDetailes))
                 .ForMember(dest => dest.EmployeeContactDetails, opt => opt.MapFrom(src => src.EmployeeContactDetails))
                 .ForMember(dest => dest.EmployeeStatutoryIdentityNos, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo))
+                .ForMember(dest => dest.AadharNo, opt => opt.MapFrom(src => src.EmployeeIdentificationProofs.Where(x => x.EmployeeIdentificationType == "Aadhar Card").Select(x => x.EmployeeIdentificationNo).FirstOrDefault()))
+                .ForMember(dest => dest.ManagerName, opt => opt.MapFrom(src => src.Manager != null ? $"{src.Manager.EmployeeFirstName} {src.Manager.EmployeeMiddleName ?? ""} {src.Manager.EmployeeLastName ?? ""}".Trim() : null))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status));
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>();
             CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
