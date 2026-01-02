@@ -49,7 +49,12 @@ namespace SD.Nemo.BAL.DtoModels
         public string? CompanyBranchName { get; set; }
         public Guid CompanyBranchId { get; set; }
         public string? AadharNo { get; set; }
+        public string? PanNo { get; set; }
         public string? ManagerName { get; set; }
+        public string? AddressLine { get; set; }
+        public string? CityName { get; set; }
+        public string? StateName { get; set; }
+        public string? CountryName { get; set; }
         
         public List<EmployeeBankDetailSimpleDto>? EmployeeBankDetails { get; set; }
         public List<AddressDetailSimpleDto>? AddressDetails { get; set; }

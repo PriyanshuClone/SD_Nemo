@@ -1659,7 +1659,9 @@ int? status = null, string? orderBy = null,
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeContactDetails)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeStatutoryIdentityNo)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeBankDetails)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes).ThenInclude(a => a.Country)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes).ThenInclude(a => a.State)
+                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes).ThenInclude(a => a.City)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeIdentificationProofs)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Manager)
                 .AsQueryable();

@@ -144,8 +144,13 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.AddressDetails, opt => opt.MapFrom(src => src.AddressDetailes))
                 .ForMember(dest => dest.EmployeeContactDetails, opt => opt.MapFrom(src => src.EmployeeContactDetails))
                 .ForMember(dest => dest.EmployeeStatutoryIdentityNos, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo))
-                .ForMember(dest => dest.AadharNo, opt => opt.MapFrom(src => src.EmployeeIdentificationProofs.Where(x => x.EmployeeIdentificationType == "Aadhar Card").Select(x => x.EmployeeIdentificationNo).FirstOrDefault()))
+                .ForMember(dest => dest.AadharNo, opt => opt.MapFrom(src => src.EmployeeIdentificationProofs.Where(x => x.EmployeeIdentificationType == "Aadhar Card").Select(x => EncryptDecryptManager.Decrypt(x.EmployeeIdentificationNo)).FirstOrDefault()))
+                .ForMember(dest => dest.PanNo, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo != null && src.EmployeeStatutoryIdentityNo.Any() ? src.EmployeeStatutoryIdentityNo.First().EmployeePanno : null))
                 .ForMember(dest => dest.ManagerName, opt => opt.MapFrom(src => src.Manager != null ? $"{src.Manager.EmployeeFirstName} {src.Manager.EmployeeMiddleName ?? ""} {src.Manager.EmployeeLastName ?? ""}".Trim() : null))
+                .ForMember(dest => dest.AddressLine, opt => opt.MapFrom(src => src.AddressDetailes != null && src.AddressDetailes.Any() ? src.AddressDetailes.First().AddressLine : null))
+                .ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.AddressDetailes != null && src.AddressDetailes.Any() && src.AddressDetailes.First().City != null ? src.AddressDetailes.First().City.LocationName : null))
+                .ForMember(dest => dest.StateName, opt => opt.MapFrom(src => src.AddressDetailes != null && src.AddressDetailes.Any() && src.AddressDetailes.First().State != null ? src.AddressDetailes.First().State.LocationName : null))
+                .ForMember(dest => dest.CountryName, opt => opt.MapFrom(src => src.AddressDetailes != null && src.AddressDetailes.Any() && src.AddressDetailes.First().Country != null ? src.AddressDetailes.First().Country.LocationName : null))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status));
             CreateMap<EmployeeBasicDetail, SalaryEmployeeDetailsFieldDto>();
             CreateMap<EmployeeBasicDetail, EmployeeColumnReportDto>();
