@@ -5,8 +5,8 @@ namespace SD.Nemo.BAL.DtoModels
 {
     public class SaveFaceRequestDto
     {
-        public Guid EmployeeId { get; set; }
-        public Guid? EmployeeAttendanceSouceId { get; set; }
-        public List<float> FaceDescriptor { get; set; }
+        public string EmployeeCode { get; set; }
+        public List<float> FaceData { get; set; }
+        public string SourceName { get; set; }
     }
 }

@@ -5150,6 +5150,50 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToView("EmployeeExtensionReport", "dbo");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFaceDetail", b =>
+                {
+                    b.Property<Guid>("EmployeeFaceDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("EmployeeAttendanceSouceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FaceDescriptor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ShiftId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EmployeeFaceDetailId");
+
+                    b.HasIndex("EmployeeAttendanceSouceId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("EmployeeFaceDetails", "dbo");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
                 {
                     b.Property<Guid>("EmployeeFamilyIdentificationProofId")
@@ -12868,6 +12912,29 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("utilityFinancialYear");
                 });
 
+            modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFaceDetail", b =>
+                {
+                    b.HasOne("SD.Nemo.DAL.Models.EmployeeAttendanceSource", "EmployeeAttendanceSource")
+                        .WithMany()
+                        .HasForeignKey("EmployeeAttendanceSouceId");
+
+                    b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SD.Nemo.DAL.Models.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId");
+
+                    b.Navigation("EmployeeAttendanceSource");
+
+                    b.Navigation("EmployeeBasicDetail");
+
+                    b.Navigation("Shift");
+                });
+
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeFamilyDetail", "EmployeeFamilyDetail")
@@ -13846,7 +13913,7 @@ namespace SD.Nemo.DAL.Migrations
             modelBuilder.Entity("SD.Nemo.DAL.Models.TDSSlabsSetting", b =>
                 {
                     b.HasOne("SD.Nemo.DAL.Models.TDSStandardDeduction", "TDSStandardDeduction")
-                        .WithMany()
+                        .WithMany("TDSSlabsSettings")
                         .HasForeignKey("TDSStandardDeductionID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -14089,6 +14156,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("ShiftAllocations");
 
                     b.Navigation("ShiftWeeklyoffs");
+                });
+
+            modelBuilder.Entity("SD.Nemo.DAL.Models.TDSStandardDeduction", b =>
+                {
+                    b.Navigation("TDSSlabsSettings");
                 });
 #pragma warning restore 612, 618
         }

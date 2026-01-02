@@ -25,6 +25,7 @@ namespace SD.Nemo.DAL.Repositories
             {
                 existing.FaceDescriptor = detail.FaceDescriptor;
                 existing.EmployeeAttendanceSouceId = detail.EmployeeAttendanceSouceId;
+                existing.ShiftId = detail.ShiftId;
                 _context.EmployeeFaceDetails.Update(existing);
             }
             else
@@ -38,6 +39,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeFaceDetail>> GetKioskDataAsync()
         {
             return await _context.EmployeeFaceDetails
+                .Include(f => f.EmployeeBasicDetail)
                 .AsNoTracking()
                 .ToListAsync();
         }

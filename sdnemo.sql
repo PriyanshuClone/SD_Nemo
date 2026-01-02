@@ -1,23 +1,34 @@
 ﻿BEGIN TRANSACTION;
 GO
 
-IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'MenuRoleMappingId', N'MenuID', N'RoleID') AND [object_id] = OBJECT_ID(N'[dbo].[MenuRoleMappings]'))
-    SET IDENTITY_INSERT [dbo].[MenuRoleMappings] ON;
-INSERT INTO [dbo].[MenuRoleMappings] ([MenuRoleMappingId], [MenuID], [RoleID])
-VALUES ('67488b66-6c5b-46fe-f2d3-08dd49ca0c67', '94fe850f-d059-48f2-8c2d-6833d256962b', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
-('74782b66-6c5b-46fe-f2d3-08dd49ca0c67', '8b35e363-cc2d-438a-b2e6-eeb45f243c70', '13488b66-6c5b-46fe-f2d3-08dd49ca0c67'),
-('74784b66-6c5b-46fe-f2d3-08dd49ca0c67', '8b35e363-cc2d-438a-b2e6-eeb45f243c70', '12488b66-6c5b-46fe-f2d3-08dd49ca0c67'),
-('91188b66-6c5b-46fe-f2d3-08dd49ca0c67', 'a88b9bd6-14a4-4e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
-('91488b66-6c5b-46fe-f2d3-08dd49ca0c87', 'a83b4bd6-14a4-4e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
-('91488b66-6c5b-46fe-f2d3-08dd49ca0c97', 'a83b5bd6-14a4-4e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
-('92588b66-6c5b-46fe-f2d3-08dd49ca0c67', '8b35e360-cc2d-438a-b2e6-eeb45f243c70', '24c37ee9-70f2-4ac0-fa83-08dd49b50109'),
-('92598b66-6c5b-46fe-f2d3-08dd49ca0c67', 'a83b4bd6-14a4-5e72-9781-a465aabb3576', '24c37ee9-70f2-4ac0-fa83-08dd49b50109');
-IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'MenuRoleMappingId', N'MenuID', N'RoleID') AND [object_id] = OBJECT_ID(N'[dbo].[MenuRoleMappings]'))
-    SET IDENTITY_INSERT [dbo].[MenuRoleMappings] OFF;
+CREATE TABLE [dbo].[EmployeeFaceDetails] (
+    [EmployeeFaceDetailId] uniqueidentifier NOT NULL,
+    [EmployeeId] uniqueidentifier NOT NULL,
+    [EmployeeAttendanceSouceId] uniqueidentifier NULL,
+    [ShiftId] uniqueidentifier NULL,
+    [FaceDescriptor] nvarchar(max) NOT NULL,
+    [CreatedDate] datetime2 NOT NULL,
+    [ModifiedDate] datetime2 NOT NULL,
+    [CreatedBy] nvarchar(max) NOT NULL,
+    [ModifiedBy] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_EmployeeFaceDetails] PRIMARY KEY ([EmployeeFaceDetailId]),
+    CONSTRAINT [FK_EmployeeFaceDetails_EmployeeAttendanceSources_EmployeeAttendanceSouceId] FOREIGN KEY ([EmployeeAttendanceSouceId]) REFERENCES [dbo].[EmployeeAttendanceSources] ([EmployeeAttendanceSouceId]),
+    CONSTRAINT [FK_EmployeeFaceDetails_EmployeeBasicDetailes_EmployeeId] FOREIGN KEY ([EmployeeId]) REFERENCES [dbo].[EmployeeBasicDetailes] ([EmployeeId]) ON DELETE CASCADE,
+    CONSTRAINT [FK_EmployeeFaceDetails_Shifts_ShiftId] FOREIGN KEY ([ShiftId]) REFERENCES [dbo].[Shifts] ([ShiftID])
+);
+GO
+
+CREATE INDEX [IX_EmployeeFaceDetails_EmployeeAttendanceSouceId] ON [dbo].[EmployeeFaceDetails] ([EmployeeAttendanceSouceId]);
+GO
+
+CREATE INDEX [IX_EmployeeFaceDetails_EmployeeId] ON [dbo].[EmployeeFaceDetails] ([EmployeeId]);
+GO
+
+CREATE INDEX [IX_EmployeeFaceDetails_ShiftId] ON [dbo].[EmployeeFaceDetails] ([ShiftId]);
 GO
 
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-VALUES (N'20251217093207_addedMenusForAdminApproval', N'6.0.20');
+VALUES (N'20260101094557_addedkiosktable', N'6.0.20');
 GO
 
 COMMIT;
