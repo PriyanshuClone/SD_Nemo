@@ -1712,7 +1712,7 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentNullException(nameof(basicDetailDto));
 
             var result = await _attendence.SaveBasicDetailTempAsync(basicDetailDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(basicDetailDto.EmployeeId);
             return result;
         }
 
@@ -1728,7 +1728,11 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentNullException(nameof(basicDetailDto));
 
             var result = await _attendence.SaveEmployeeDetailsTempAsync(basicDetailDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            var employeeId = basicDetailDto.BasicDetail?.EmployeeId 
+                             ?? basicDetailDto.PersonalDetail?.EmployeeId 
+                             ?? basicDetailDto.contactDetails?.EmployeeId 
+                             ?? Guid.Empty;
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return result;
         }
 
@@ -1736,42 +1740,42 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> UpdateBasicDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBasicdetaildto basicDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdateBasicDetailTempByEmployeeIdAsync(employeeId, basicDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
         public async Task<bool> UpdatepersonalDetailTempByEmployeeIdAsync(Guid employeeId, EmployeePersonalDetailsDto personalDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdatepersonalDetailTempByEmployeeIdAsync(employeeId, personalDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
         public async Task<bool> UpdatecontactDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeContactDetailsDto contactDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdatecontactDetailTempByEmployeeIdAsync(employeeId, contactDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
         public async Task<bool> UpdateAddressDetailTempByEmployeeIdAsync(Guid employeeId, AddressDetailRequestsDto addressDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdateAddressDetailTempByEmployeeIdAsync(employeeId, addressDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
         public async Task<string> UpdateFamilyDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeFamilyDetailsDto> familyDetailDto, string modifiedBy)
         {
             var result = await _attendence.UpdateFamilyDetailTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return result;
         }
 
         public async Task<string> UpdateFamilycontactDetailTempByEmployeeIdAsync(Guid employeeId, List<EmployeeContactDetaalFamilyDto> contactfamilydto, string modifiedBy)
         {
             var data = await _attendence.UpdateFamilycontactDetailTempByEmployeeIdAsync(employeeId, contactfamilydto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
@@ -1780,7 +1784,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<string> UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(Guid employeeId, List<EmployeeIdentificationProofsDto> IdentificationProofs, string modifiedBy)
         {
             var data = await _attendence.UpdateEmployeeIdentificationProofsDtoTempByEmployeeIdAsync(employeeId, IdentificationProofs, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
@@ -1822,7 +1826,7 @@ namespace SD.Nemo.BAL.Service
                 throw new ArgumentNullException(nameof(bankDetailDto));
 
             var result = await _attendence.SaveBankDetailTempAsync(bankDetailDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(bankDetailDto.EmployeeId);
             return result;
         }
 
@@ -1830,7 +1834,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> UpdateBankDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeBankDetaelDto bankDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdateBankDetailTempByEmployeeIdAsync(employeeId, bankDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
         public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
@@ -1845,14 +1849,14 @@ namespace SD.Nemo.BAL.Service
         public async Task<Guid> SaveeducationDetailTempAsync(EmployeeEducationDetailsDto educationDetailDto, string submittedBy)
         {
             var data = await _attendence.SaveeducationDetailTempAsync(educationDetailDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(educationDetailDto.EmployeeId ?? Guid.Empty);
             return data;
         }
 
         public async Task<bool> UpdateEducationDetailTempByEmployeeIdAsync(Guid employeeId, EmployeeEducationDetailsDto educationDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdateEducationDetailTempByEmployeeIdAsync(employeeId, educationDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
@@ -1866,7 +1870,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<Guid> SaveStatutoriesTempAsync(EmployeeStatutoriesIdentityNoDto StatutoriesDto, string submittedBy)
         {
             var data = await _attendence.SaveStatutoriesTempAsync(StatutoriesDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(StatutoriesDto.EmployeeId);
             return data;
         }
 
@@ -1874,7 +1878,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> UpdateStatutoriesTempByEmployeeIdAsync(Guid employeeId, EmployeeStatutoriesIdentityNoDto statutoriesDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdateStatutoriesTempByEmployeeIdAsync(employeeId, statutoriesDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
@@ -1891,21 +1895,21 @@ namespace SD.Nemo.BAL.Service
         public async Task<Guid> SaveemployeefamilydetailsTempAsync(EmployeeFamilyDetailsDto familyDto, string submittedBy)
         {
             var data = await _attendence.SaveemployeefamilydetailsTempAsync(familyDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(familyDto.EmployeeId);
             return data;
         }
 
         public async Task<bool> UpdatefamilyTempByEmployeeIdAsync(Guid employeeId, EmployeeFamilyDetailsDto familyDetailDto, string modifiedBy)
         {
             var data = await _attendence.UpdatefamilyTempByEmployeeIdAsync(employeeId, familyDetailDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
         public async Task<Guid> SaveemployeenomineedetailsTempAsync(EmployeeNomineesDto nomineeDto, string submittedBy)
         {
             var result = await _attendence.SaveemployeenomineedetailsTempAsync(nomineeDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(nomineeDto.EmployeeId);
             return result;
         }
 
@@ -1925,7 +1929,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<Guid> SavePfPreviousEmployeeDetailsTempAsync(PfPreviousEmployeeDetailsDto previousDto, string submittedBy)
         {
             var data = await _attendence.SavePfPreviousEmployeeDetailsTempAsync(previousDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(previousDto.EmployeeId);
             return data;
         }
 
@@ -1936,7 +1940,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> UpdateEmployeeMedicalDetailsByEmployeeIdAsync(Guid employeeId, EmployeeMedicalDetailDto medicaldto, string modifiedby)
         {
             var data = await _attendence.UpdateEmployeeMedicalDetailsByEmployeeIdAsync(employeeId, medicaldto, modifiedby);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedby);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
         public async Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
@@ -1949,7 +1953,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<Guid> SaveEmployeeMedicalDetailsTempAsync(EmployeeMedicalDetailDto previousDto, string submittedBy)
         {
             var data = await _attendence.SaveEmployeeMedicalDetailsTempAsync(previousDto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(previousDto.EmployeeId);
             return data;
         }
 
@@ -1957,7 +1961,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> UpdatepfpreviousTempByEmployeeIdAsync(Guid employeeId, PfPreviousEmployeeDetailsDto previousDto, string modifiedBy)
         {
             var data = await _attendence.UpdatepfpreviousTempByEmployeeIdAsync(employeeId, previousDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             return data;
         }
 
@@ -1971,7 +1975,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<Guid> SaveEmployeeDecelarationTempAsync(DeclarationAndAgreementDto Dto, string submittedBy)
         {
             var data = await _attendence.SaveEmployeeDecelarationTempAsync(Dto, submittedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(submittedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(Dto.EmployeeId);
             await _attendence.GetEmployeeFormStatusesAsync(Dto.EmployeeId);
             return data;
         }
@@ -1980,7 +1984,7 @@ namespace SD.Nemo.BAL.Service
         public async Task<bool> UpdateEmployeeDecelarationByEmployeeIdAsync(Guid employeeId, DeclarationAndAgreementDto declarationDto, string modifiedBy)
         {
             var data = await _attendence.UpdateEmployeeDecelarationByEmployeeIdAsync(employeeId, declarationDto, modifiedBy);
-            await _attendence.UpdateOnboardingStatusFromTempBatchByEmailAsync(modifiedBy);
+            await _attendence.UpdateOnboardingStatusFromTempBatchesAsync(employeeId);
             await _attendence.GetEmployeeFormStatusesAsync(employeeId);
             return data;
         }

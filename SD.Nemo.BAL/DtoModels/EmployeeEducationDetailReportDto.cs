@@ -41,6 +41,9 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeCode { get; set; }
         public string? EmployeeFirstName { get; set; }
         public string? EmployeeLastName { get; set; }
+        
+        public string? DepartmentName { get; set; }
+        public string? DesignationName { get; set; }
 
         public int Status { get; set; }
 

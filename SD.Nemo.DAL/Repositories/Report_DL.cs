@@ -406,6 +406,10 @@ int? status = null, string? orderBy = null,
         {
             var query = _SD_NemoDbContext.EmployeeEducationDetails
                 .AsNoTracking()
+                .Include(e => e.EmployeeBasicDetail)
+                    .ThenInclude(eb => eb.Department)
+                .Include(e => e.EmployeeBasicDetail)
+                    .ThenInclude(eb => eb.Designation)
                 .Where(e => !companyId.HasValue || e.EmployeeBasicDetail.CompanyId == companyId.Value)
                 .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
                 .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)

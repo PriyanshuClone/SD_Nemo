@@ -7004,15 +7004,26 @@ namespace SD.Nemo.DAL.Repositories
 
             if (batch == null) return new OnboardingStatusSummary();
 
-            string employeeEmail = null;
-            if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
+            string employeeEmail = await _context.EmployeeContactDetails
+                .Where(x => x.EmployeeId == employeeId)
+                .Select(x => x.Email)
+                .FirstOrDefaultAsync();
+
+            if (string.IsNullOrEmpty(employeeEmail))
             {
-                var jsonDoc = JsonDocument.Parse(batch.SubmittedDataJson);
-                if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact))
+                if (!string.IsNullOrEmpty(batch.SubmittedDataJson))
                 {
-                    if (contact.TryGetProperty("email", out var emailProp))
+                    var jsonDoc = JsonDocument.Parse(batch.SubmittedDataJson);
+                    if (jsonDoc.RootElement.TryGetProperty("contactDetails", out var contact))
                     {
-                        employeeEmail = emailProp.GetString();
+                        if (contact.TryGetProperty("email", out var emailProp))
+                        {
+                            employeeEmail = emailProp.GetString();
+                        }
+                        else if (contact.TryGetProperty("Email", out var emailPropCase))
+                        {
+                            employeeEmail = emailPropCase.GetString();
+                        }
                     }
                 }
             }

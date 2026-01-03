@@ -218,6 +218,9 @@ namespace SD.Nemo.BAL.Service
                     EmployeeCode = e.EmployeeBasicDetail.EmployeeCode,
                     EmployeeFirstName = e.EmployeeBasicDetail.EmployeeFirstName,
                     EmployeeLastName = e.EmployeeBasicDetail.EmployeeLastName,
+                    
+                    DepartmentName = e.EmployeeBasicDetail.Department.DepartmentName,
+                    DesignationName = e.EmployeeBasicDetail.Designation.DesignationName,
 
                     Status = e.Status
                 })
