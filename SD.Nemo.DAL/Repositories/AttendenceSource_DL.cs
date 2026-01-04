@@ -7169,7 +7169,6 @@ namespace SD.Nemo.DAL.Repositories
         "employeeFamilyDetailsDto",
         "contactfamilydto",
         "IdentificationProofs",
-        "Nomineedetail",
         "familydetail",
         "Bankdetail",
         "Educationdetail",
