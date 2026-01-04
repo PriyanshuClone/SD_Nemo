@@ -7196,7 +7196,7 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 });
 
-                var status = isFilled ? "Completed" : "Inprogress";
+                var status = isFilled ? "Completed" : "InProgress";
 
                 var existing = await _context.EmployeeFormStatuses
                     .FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.FormName == form);
@@ -7230,11 +7230,11 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(x => x.EmployeeId == employeeId)
                 .ToListAsync();
 
-            bool anyInProgress = allFormStatuses.Any(f => f.Status == "Inprogress");
+            bool anyInProgress = allFormStatuses.Any(f => f.Status == "InProgress");
 
             if (board != null)
             {
-                board.Status = anyInProgress ? "Inprogress" : "Completed";
+                board.Status = anyInProgress ? "InProgress" : "Completed";
                 await _context.SaveChangesAsync();
             }
 
