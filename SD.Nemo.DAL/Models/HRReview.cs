@@ -23,4 +23,14 @@ namespace SD.Nemo.DAL.Models
         public DateTime CreatedDate { get; set; }
         public DateTime? UpdatedDate { get; set; }
     }
+
+    public class HRReviewListDto
+    {
+        public Guid EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public string Email { get; set; }
+        public string Status { get; set; }
+        public string? Remark { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+    }
 }

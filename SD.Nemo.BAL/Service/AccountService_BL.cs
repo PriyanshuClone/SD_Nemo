@@ -1173,6 +1173,68 @@ namespace SD.Nemo.BAL.Service
 
 
 
+        public async Task<List<string>> SendOnboardingRemindersAsync(string type)
+        {
+            var sentTo = new List<string>();
+            var progressList = await _accountService_DL.GetPendingOnboardingProgressAsync();
+
+            string subject = "Action Required: Complete Your Onboarding";
+            string bodyNotStarted = "Dear Employee,<br/><br/>You have not yet started your onboarding process. Please log in and begin immediately.<br/><br/>Thank you,<br/>HR Team";
+            string bodyIncomplete = "Dear Employee,<br/><br/>You have started but not completed your onboarding process. Please log in and submit your forms.<br/><br/>Thank you,<br/>HR Team";
+
+            foreach (var item in progressList)
+            {
+                bool shouldSend = false;
+                string body = "";
+
+                if (type.Equals("NotStarted", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!item.HasStarted)
+                    {
+                        shouldSend = true;
+                        body = bodyNotStarted;
+                    }
+                }
+                else if (type.Equals("Incomplete", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (item.HasStarted)
+                    {
+                        shouldSend = true;
+                        body = bodyIncomplete;
+                    }
+                }
+
+                if (shouldSend)
+                {
+                    try
+                    {
+                        await _otpService.SendGenericEmailAsync(item.Email, subject, body);
+                        sentTo.Add(item.Email);
+                    }
+                    catch (Exception)
+                    {
+                        // Proceed to next
+                    }
+                }
+            }
+            return sentTo;
+        }
+
+        public async Task<bool> SendHRRemarkAsync(string email, string remark)
+        {
+            try
+            {
+                 string subject = "Update Required: Onboarding Application";
+                 string body = $"Dear Employee,<br/><br/>HR has reviewed your application and has the following remark:<br/><b>{remark}</b><br/><br/>Please log in to the portal and correct the information/documents.<br/><br/>Thank you,<br/>HR Team";
+
+                 await _otpService.SendGenericEmailAsync(email, subject, body);
+                 return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
     }
 
 

@@ -2140,7 +2140,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<HRReview>> GetHRReview(string status)
+        public async Task<List<SD.Nemo.DAL.Models.HRReviewListDto>> GetHRReview(string status)
         {
             return await _attendence.GetHRReview(status);
         }

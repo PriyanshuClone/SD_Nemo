@@ -249,9 +249,9 @@ namespace SD.Nemo.BAL.Service
         //        var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
         //            .GroupBy(detail => new
         //            {
-        //                detail.PayHead.PayHeadGroup.PayHeadGroupName,
-        //                detail.PayHead.SerialNumber,
-        //                detail.PayHead.PayHeadName
+        //                detail.PayHeadGroupName,
+        //                detail.SerialNumber,
+        //                detail.PayHeadName
         //            })
         //            .OrderBy(group => group.Key.PayHeadGroupName) // Order by PayHeadGroupName
         //            .ThenBy(group => group.Key.SerialNumber)      // Then order by SerialNumber
@@ -289,9 +289,9 @@ namespace SD.Nemo.BAL.Service
                 var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
                     .GroupBy(detail => new
                     {
-                        detail.PayHead.PayHeadGroup.PayHeadGroupName,
-                        detail.PayHead.SerialNumber,
-                        detail.PayHead.PayHeadName
+                        detail.PayHeadGroupName,
+                        detail.SerialNumber,
+                        detail.PayHeadName
                     })
                     .OrderBy(group => group.Key.PayHeadGroupName)
                     .ThenBy(group => group.Key.SerialNumber)

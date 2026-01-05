@@ -16,6 +16,8 @@ namespace SD.Nemo.BAL.DtoModels
        
 
         public Guid EmployeeLoanRecoveryId { get; set; }
-        public EmployeeLoanRecovery EmployeeLoanRecovery { get; set; }
+        
+        // Use simplified DTO instead of entity
+        public EmployeeLoanRecoverySimpleDto EmployeeLoanRecovery { get; set; } = null!;
     }
 }

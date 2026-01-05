@@ -299,7 +299,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
 
         Task<HRReview> GetHRReviewAsync(Guid employeeId);
-        Task<List<HRReview>> GetHRReview(string status);
+        Task<List<SD.Nemo.DAL.Models.HRReviewListDto>> GetHRReview(string status);
 
         Task<DashboardSummaryDto> GetDashboardSummaryFromOnBoardStatusesAsync();
         Task<DashboardSummaryDto> GetHRDashboardSummaryFromOnBoardStatusesAsync();

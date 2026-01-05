@@ -657,21 +657,59 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<SalaryDto, Salary>();
             CreateMap<SalaryUpdateDto, Salary>();
 
-            CreateMap<Salary, SalaryFieldResponseDto>().ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails))
-               .ForMember(H => H.SalaryLoanRecoveryFieldDtos, M => M.MapFrom(S => S.SalaryLoanRecoveries))
-               .ForMember(dest => dest.Currency, opt => opt.MapFrom(src => src.CompanyBranch.Currency));
+            CreateMap<Salary, SalaryFieldResponseDto>()
+                .ForMember(H => H.EmployeeBasicDetail, M => M.MapFrom(S => S.EmployeeBasicDetail))
+                .ForMember(H => H.EmployeeAttendance, M => M.MapFrom(S => S.EmployeeAttendance))
+                .ForMember(H => H.EmployeeBankDetail, M => M.MapFrom(S => S.EmployeeBankDetail))
+                .ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails))
+                .ForMember(H => H.SalaryLoanRecoveryFieldDtos, M => M.MapFrom(S => S.SalaryLoanRecoveries))
+                .ForMember(dest => dest.Currency, opt => opt.MapFrom(src => src.CompanyBranch != null ? src.CompanyBranch.Currency : null));
 
             CreateMap<Currency, Currencydto>();
 
 
-            CreateMap<SalaryDetail, SalaryDetailFieldDto>();
+            CreateMap<SalaryDetail, SalaryDetailFieldDto>()
+                .ForMember(dest => dest.PayHeadName, opt => opt.MapFrom(src => src.PayHead != null ? src.PayHead.PayHeadName : null))
+                .ForMember(dest => dest.PayHeadGroupName, opt => opt.MapFrom(src => (src.PayHead != null && src.PayHead.PayHeadGroup != null) ? src.PayHead.PayHeadGroup.PayHeadGroupName : null))
+                .ForMember(dest => dest.SerialNumber, opt => opt.MapFrom(src => src.PayHead != null ? src.PayHead.SerialNumber : null));
+
             CreateMap<SalaryLoanRecovery, SalaryLoanRecoveryFieldDto>();
 
-            CreateMap<Salary, SalaryReportFieldDto>().ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails))
+            // Updated mapping for SalaryReportFieldDto to use simplified DTOs to avoid circular references
+            CreateMap<Salary, SalaryReportFieldDto>()
+                .ForMember(H => H.SalaryDetailFieldDtos, M => M.MapFrom(S => S.SalaryDetails))
                 .ForMember(H => H.SalaryLoanRecoveryFieldDtos, M => M.MapFrom(S => S.SalaryLoanRecoveries))
+                .ForMember(H => H.EmployeeBasicDetail, M => M.MapFrom(S => S.EmployeeBasicDetail))
+                .ForMember(H => H.EmployeeAttendance, M => M.MapFrom(S => S.EmployeeAttendance))
+                .ForMember(H => H.EmployeeBankDetail, M => M.MapFrom(S => S.EmployeeBankDetail))
                 .ForMember(H => H.EmployeeleaveDetails, M => M.MapFrom(S => S.EmployeeBasicDetail != null ? S.EmployeeBasicDetail.EmployeeleaveDetails : null))
                 .ForMember(H => H.LeaveTypeMaster, M => M.Ignore());
-            CreateMap<SalaryDetail, SalaryDetailFieldDto>();
+
+            // Mappings for simplified DTOs to avoid circular references in Swagger
+            CreateMap<EmployeeBasicDetail, EmployeeBasicDetailForSalaryReportDto>()
+                .ForMember(dest => dest.DesignationName, opt => opt.MapFrom(src => src.Designation != null ? src.Designation.DesignationName : null))
+                .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department != null ? src.Department.DepartmentName : null))
+                .ForMember(dest => dest.CompanyName, opt => opt.MapFrom(src => src.Company != null ? src.Company.CompanyName : null))
+                .ForMember(dest => dest.CompanyBranchName, opt => opt.MapFrom(src => src.CompanyBranch != null ? src.CompanyBranch.CompanyBranchName : null))
+                .ForMember(dest => dest.ManagerName, opt => opt.MapFrom(src => src.Manager != null ? $"{src.Manager.EmployeeFirstName} {src.Manager.EmployeeMiddleName ?? ""} {src.Manager.EmployeeLastName ?? ""}".Trim() : null));
+
+            CreateMap<EmployeeAttendance, EmployeeAttendanceSimpleDto>();
+
+            CreateMap<LeaveTypeMaster, LeaveTypeMasterSimpleDto>();
+
+            CreateMap<EmployeeleaveDetail, EmployeeleaveDetailSimpleDto>()
+                .ForMember(dest => dest.LeaveTypeName, opt => opt.MapFrom(src => src.LeaveTypeMaster != null ? src.LeaveTypeMaster.LeaveTypeName : null));
+
+            CreateMap<PayHead, PayHeadSimpleDto>()
+                .ForMember(dest => dest.PayHeadGroupName, opt => opt.MapFrom(src => src.PayHeadGroup != null ? src.PayHeadGroup.PayHeadGroupName : null));
+
+            CreateMap<EmployeeCtcDetail, EmployeeCtcDetailSimpleDto>();
+
+            CreateMap<EmployeeLoanRecovery, EmployeeLoanRecoverySimpleDto>();
+
+            CreateMap<SalaryDetail, SalaryDetailReportDto>();
+
+            CreateMap<SalaryLoanRecovery, SalaryLoanRecoveryReportDto>();
 
             CreateMap<SalaryFreezingDto, SalaryFreezing>();
             CreateMap<SalaryFreezing, SalaryFreezingFieldDto>();

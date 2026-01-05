@@ -27,6 +27,7 @@ namespace SD_Nemo_API.Data
         public Guid DesignationId { get; set; }
         [ForeignKey(nameof(DesignationId))]
         public Designation Designation { get; set; }
+        [MaxLength(200)]
         public string EmployeeFirstName { get; set; } = null!;
         public string? EmployeeMiddleName { get; set; }
         public string? EmployeeLastName { get; set; }

@@ -137,6 +137,24 @@ namespace SD.Nemo.BAL.Service
 
             await smtp.SendMailAsync(mail);
         }
+        public async Task SendGenericEmailAsync(string email, string subject, string body)
+        {
+            var smtpSection = _config.GetSection("Smtp");
+            using var smtp = new SmtpClient(smtpSection["Host"], int.Parse(smtpSection["Port"]))
+            {
+                Credentials = new NetworkCredential(smtpSection["Username"], smtpSection["Password"]),
+                EnableSsl = true
+            };
+
+            var mail = new MailMessage(smtpSection["FromEmail"], email)
+            {
+                Subject = subject,
+                Body = body,
+                IsBodyHtml = true
+            };
+
+            await smtp.SendMailAsync(mail);
+        }
     }
 
 

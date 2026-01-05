@@ -78,6 +78,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
         [HttpGet("SalaryReportList")]
+        [ProducesResponseType(typeof(List<SalaryReportFieldDto>), 200)]
         public async Task<IActionResult> SalaryReportList([FromQuery] Guid branchId, [FromQuery] string? month = null, [FromQuery] string? salaryYear = null, [FromQuery] Guid? departmentId = null, [FromQuery] Guid? designationId = null)
         {
             try
@@ -288,6 +289,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GetMenPowerReport")]
+        [ProducesResponseType(typeof(SimpleResponseDto), 200)]
         public async Task<IActionResult> GetMenPowerReport(
     [FromQuery] string? branchName,
     [FromQuery] string? departmentName,

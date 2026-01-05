@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -102,27 +103,166 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId)
         {
-            // Data is already sorted at database level for optimal performance
-            List<Salary> Salaryfromdb = await _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
-            List<SalaryReportFieldDto> salaryFieldResponseDtos = _mapper.Map<List<SalaryReportFieldDto>>(Salaryfromdb);
+            // ULTRA-OPTIMIZATION: Manual EF Core Projection
+            // This is the fastest way to retrieve data in EF Core.
+            // 1. Only selects the specific columns required by the DTO.
+            // 2. Bypasses AutoMapper reflection overhead.
+            // 3. Generates the most efficient SQL execution plan.
+            
+            var query = _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
 
-            // Map LeaveTypeMaster from EmployeeleaveDetails after mapping to avoid expression tree issues
-            foreach (var dto in salaryFieldResponseDtos)
-            {
-                if (dto.EmployeeleaveDetails != null && dto.EmployeeleaveDetails.Any())
+            var reportData = await query
+                .AsSplitQuery() // Resolves collections in separate targeted queries to prevent Cartesian Explosion
+                .Select(s => new SalaryReportFieldDto
                 {
-                    var leaveDetailWithType = dto.EmployeeleaveDetails.FirstOrDefault(eld => eld.LeaveTypeMaster != null);
-                    if (leaveDetailWithType != null)
+                    SalaryID = s.SalaryID,
+                    UtilityFinancialYearId = s.UtilityFinancialYearId ?? Guid.Empty,
+                    Month = s.Month,
+                    SalaryYear = s.SalaryYear,
+                    MonthlySalaryAmount = s.MonthlySalaryAmount,
+                    MonthlySalaryDeduction = s.MonthlySalaryDeduction,
+                    MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+                    EmployeeId = s.EmployeeId,
+                    BranchId = s.BranchId,
+                    EmployeeAttendanceId = s.EmployeeAttendanceId,
+                    EmployeeBankDetailId = s.EmployeeBankDetailId ?? Guid.Empty,
+
+                    // Project Employee Basic Detail
+                    EmployeeBasicDetail = s.EmployeeBasicDetail == null ? null : new EmployeeBasicDetailForSalaryReportDto
                     {
-                        dto.LeaveTypeMaster = leaveDetailWithType.LeaveTypeMaster;
-                    }
+                        EmployeeId = s.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = s.EmployeeBasicDetail.EmployeeCode,
+                        PayCode = s.EmployeeBasicDetail.PayCode,
+                        GroupLeader = s.EmployeeBasicDetail.GroupLeader,
+                        DesignationId = s.EmployeeBasicDetail.DesignationId,
+                        DesignationName = s.EmployeeBasicDetail.Designation != null ? s.EmployeeBasicDetail.Designation.DesignationName : null,
+                        DepartmentId = s.EmployeeBasicDetail.DepartmentId,
+                        DepartmentName = s.EmployeeBasicDetail.Department != null ? s.EmployeeBasicDetail.Department.DepartmentName : null,
+                        EmployeeFirstName = s.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = s.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeLastName = s.EmployeeBasicDetail.EmployeeLastName,
+                        DateOfJoining = s.EmployeeBasicDetail.DateOfJoining,
+                        DateOfExit = s.EmployeeBasicDetail.DateOfExit,
+                        PostedInCity = s.EmployeeBasicDetail.PostedInCity,
+                        CompanyId = s.EmployeeBasicDetail.CompanyId,
+                        CompanyName = s.EmployeeBasicDetail.Company != null ? s.EmployeeBasicDetail.Company.CompanyName : null,
+                        CompanyBranchId = s.EmployeeBasicDetail.CompanyBranchId,
+                        CompanyBranchName = s.EmployeeBasicDetail.CompanyBranch != null ? s.EmployeeBasicDetail.CompanyBranch.CompanyBranchName : null,
+                        ManagerId = s.EmployeeBasicDetail.ManagerId,
+                        ManagerName = s.EmployeeBasicDetail.Manager != null ? (s.EmployeeBasicDetail.Manager.EmployeeFirstName + " " + (s.EmployeeBasicDetail.Manager.EmployeeMiddleName ?? "") + " " + (s.EmployeeBasicDetail.Manager.EmployeeLastName ?? "")).Trim() : null,
+                        MinimumWagesCategoryId = s.EmployeeBasicDetail.MinimumWagesCategoryId,
+                        IsOnProbation = s.EmployeeBasicDetail.IsOnProbation,
+                        Status = s.EmployeeBasicDetail.Status
+                    },
+
+                    // Project Attendance
+                    EmployeeAttendance = s.EmployeeAttendance == null ? null : new EmployeeAttendanceSimpleDto
+                    {
+                        EmployeeAttendanceId = s.EmployeeAttendance.EmployeeAttendanceId,
+                        EmployeeId = s.EmployeeAttendance.EmployeeId,
+                        AttendanceMonth = s.EmployeeAttendance.AttendanceMonth,
+                        AttendanceYear = s.EmployeeAttendance.AttendanceYear,
+                        WorkingDays = s.EmployeeAttendance.WorkingDays,
+                        PresentDays = s.EmployeeAttendance.PresentDays,
+                        AbsentDays = s.EmployeeAttendance.AbsentDays,
+                        Holidays = s.EmployeeAttendance.Holidays,
+                        WeekOffDays = s.EmployeeAttendance.WeekOffDays,
+                        CompOffDays = s.EmployeeAttendance.CompOffDays,
+                        LeavesAvailed = s.EmployeeAttendance.LeavesAvailed,
+                        ArrearDays = s.EmployeeAttendance.ArrearDays,
+                        TotalDaysPayable = s.EmployeeAttendance.TotalDaysPayable,
+                        NormalDayOvertime = s.EmployeeAttendance.NormalDayOvertime,
+                        WeekOfDayOvetime = s.EmployeeAttendance.WeekOfDayOvetime,
+                        Status = s.EmployeeAttendance.Status,
+                        AttendanceSourceEntry = s.EmployeeAttendance.AttendanceSourceEntry
+                    },
+
+                    // Project Bank Detail
+                    EmployeeBankDetail = s.EmployeeBankDetail == null ? null : new EmployeeBankDetailSimpleDto
+                    {
+                        Id = s.EmployeeBankDetail.Id,
+                        EmployeeId = s.EmployeeBankDetail.EmployeeId,
+                        BankMasterId = s.EmployeeBankDetail.BankMasterId,
+                        BankName = s.EmployeeBankDetail.BankMaster != null ? s.EmployeeBankDetail.BankMaster.BankName : null,
+                        AccountNumber = s.EmployeeBankDetail.AccountNumber,
+                        Ifsccode = s.EmployeeBankDetail.Ifsccode,
+                        MicrCode = s.EmployeeBankDetail.MicrCode,
+                        AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
+                        BranchName = s.EmployeeBankDetail.BranchName,
+                        BranchAddress = s.EmployeeBankDetail.BranchAddress,
+                        Bank = s.EmployeeBankDetail.Bank,
+                        AccountType = s.EmployeeBankDetail.AccountType,
+                        IBANNumber = s.EmployeeBankDetail.IBANNumber,
+                        Status = s.EmployeeBankDetail.Status,
+                        PaymentType = s.EmployeeBankDetail.PaymentType,
+
+                    },
+
+                    // Project Salary Details (Collection)
+                    SalaryDetailFieldDtos = s.SalaryDetails.Select(sd => new SalaryDetailReportDto
+                    {
+                        SalaryDetailId = sd.SalaryDetailId,
+                        Amount = sd.Amount,
+                        SalaryID = sd.SalaryID,
+                        PayHeadId = sd.PayHeadId,
+                        PayHead = sd.PayHead == null ? null : new PayHeadSimpleDto
+                        {
+                            PayHeadId = sd.PayHead.PayHeadId,
+                            PayHeadName = sd.PayHead.PayHeadName,
+                            PayHeadDisplayName = sd.PayHead.PayHeadDisplayName,
+                            PayHeadFrequency = sd.PayHead.PayHeadFrequency,
+                            PayHeadType = sd.PayHead.PayHeadType,
+                            SerialNumber = sd.PayHead.SerialNumber,
+                            PayHeadGroupName = sd.PayHead.PayHeadGroup != null ? sd.PayHead.PayHeadGroup.PayHeadGroupName : null
+                        }
+                    }).ToList(),
+
+                    // Project Loan Recoveries (Collection)
+                    SalaryLoanRecoveryFieldDtos = s.SalaryLoanRecoveries.Select(slr => new SalaryLoanRecoveryReportDto
+                    {
+                        SalaryLoanRecoveryId = slr.SalaryLoanRecoveryId,
+                        SalaryID = slr.SalaryID,
+                        EmployeeLoanRecoveryId = slr.EmployeeLoanRecoveryId,
+                        EmployeeLoanRecovery = slr.EmployeeLoanRecovery == null ? null : new EmployeeLoanRecoverySimpleDto
+                        {
+                            EmployeeLoanRecoveryId = slr.EmployeeLoanRecovery.EmployeeLoanRecoveryId,
+                            AmountRecovered = slr.EmployeeLoanRecovery.AmountRecovered,
+                            DateOfReceipt = slr.EmployeeLoanRecovery.DateOfReceipt.ToString(),
+                            ModeOfPayment = slr.EmployeeLoanRecovery.ModeOfPayment,
+                            Remarks = slr.EmployeeLoanRecovery.Remarks
+                        }
+                    }).ToList(),
+
+                    // Project Leave Balances (Collection via EmployeeBasicDetail)
+                    EmployeeleaveDetails = s.EmployeeBasicDetail == null ? new List<EmployeeleaveDetailSimpleDto>() : 
+                        s.EmployeeBasicDetail.EmployeeleaveDetails.Select(el => new EmployeeleaveDetailSimpleDto
+                        {
+                            EmployeeleaveDetailID = el.EmployeeleaveDetailID,
+                            EmployeeId = el.EmployeeId,
+                            LeaveTypeMasterId = el.LeaveTypeMasterId,
+                            LeaveTypeName = el.LeaveTypeMaster != null ? el.LeaveTypeMaster.LeaveTypeName : null,
+                            TotalEntitlement = el.TotalEntitlement,
+                            TotalEcumulated = el.TotalEcumulated,
+                            Availed = el.Availed,
+                            TotalAvailable = el.TotalAvailable,
+                            TotalApplied = el.TotalApplied
+                        }).ToList()
+
+                }).ToListAsync();
+
+            // Perform in-memory sorting of nested collections (efficient on limited rows)
+            foreach (var dto in reportData)
+            {
+                if (dto.SalaryDetailFieldDtos != null && dto.SalaryDetailFieldDtos.Any())
+                {
+                    dto.SalaryDetailFieldDtos = dto.SalaryDetailFieldDtos
+                        .OrderBy(sd => sd.PayHead?.PayHeadGroupName ?? "")
+                        .ThenBy(sd => sd.PayHead?.SerialNumber ?? int.MaxValue)
+                        .ToList();
                 }
             }
 
-            // Note: SalaryDetails are already sorted by PayHeadGroup.SerialNumber and PayHead.SerialNumber in the database query
-            // No need for in-memory sorting, which improves performance
-
-            return salaryFieldResponseDtos;
+            return reportData;
         }
 
 
@@ -581,7 +721,7 @@ namespace SD.Nemo.BAL.Service
             var result = await _Report_DL.GetMenPowerReportAsync(branchName, departmentName, designationName, month, year, status);
 
             if (result == null || !result.Any())
-                return new { Message = "No Any Record under this Criteria" };
+                return new SimpleResponseDto { Message = "No Any Record under this Criteria", IsSuccess = false };
 
             return result;
         }

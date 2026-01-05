@@ -24,7 +24,9 @@ namespace SD.Nemo.DAL.Models
         public UtilityFinancialYear? UtilityFinancialYear { get; set; }
 
         [Required]
+        [MaxLength(50)]
         public string Month { get; set; }
+        [MaxLength(50)]
         public string? SalaryYear { get; set; }
         public decimal? MonthlySalaryAmount { get; set; }
         public decimal? MonthlySalaryDeduction { get; set; }

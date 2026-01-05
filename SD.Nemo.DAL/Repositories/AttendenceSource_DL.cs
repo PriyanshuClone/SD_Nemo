@@ -11,6 +11,7 @@ using Serilog;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -7233,7 +7234,36 @@ namespace SD.Nemo.DAL.Repositories
 
             if (board != null)
             {
-                board.Status = anyInProgress ? "InProgress" : "Completed";
+                var targetStatus = anyInProgress ? "InProgress" : "Completed";
+                board.Status = targetStatus;
+
+                // Proactively ensure HRReview record exists when onboarding is complete
+                if (board.Status == "Completed")
+                {
+                    var hrReview = await _context.HRReviews.FirstOrDefaultAsync(x => x.EId == employeeId);
+                    
+                    string hrStatus = "Pending";
+                    var lastBatch = batches.FirstOrDefault();
+                    if (lastBatch != null && lastBatch.Status == "Approved")
+                        hrStatus = "Completed";
+
+                    if (hrReview == null)
+                    {
+                        await _context.HRReviews.AddAsync(new HRReview
+                        {
+                            HrId = Guid.NewGuid(),
+                            EId = employeeId,
+                            Status = hrStatus,
+                            CreatedDate = DateTime.UtcNow
+                        });
+                    }
+                    else if (hrReview.Status.ToLower() == "onboarding") 
+                    {
+                        hrReview.Status = hrStatus;
+                        hrReview.UpdatedDate = DateTime.UtcNow;
+                    }
+                }
+
                 await _context.SaveChangesAsync();
             }
 
@@ -7301,10 +7331,22 @@ namespace SD.Nemo.DAL.Repositories
                 .FirstOrDefault(x => !string.IsNullOrEmpty(x.Email));
 
             string employeeEmail = batchWithEmail?.Email;
-            var board = await _context.OnBoardstatuses
-                .FirstOrDefaultAsync(x => x.Email.ToLower() == employeeEmail.ToLower());
 
-            string status = "Inprogress";
+            // Fallback: If email not found in batch JSON, try to get it from Employees table
+            if (string.IsNullOrEmpty(employeeEmail))
+            {
+                var employee = await _context.Employees.FindAsync(employeeId.ToString());
+                employeeEmail = employee?.Email;
+            }
+
+            OnBoardstatus? board = null;
+            if (!string.IsNullOrEmpty(employeeEmail))
+            {
+                board = await _context.OnBoardstatuses
+                    .FirstOrDefaultAsync(x => x.Email != null && employeeEmail != null && x.Email.ToLower() == employeeEmail.ToLower());
+            }
+
+            string status = "Onboarding";
 
             if (board != null && board.Status == "Completed")
                 status = "Pending";
@@ -7318,8 +7360,12 @@ namespace SD.Nemo.DAL.Repositories
 
             if (existing != null)
             {
-                existing.Status = status;
-                existing.UpdatedDate = DateTime.UtcNow;
+                // Protect HR-managed statuses from being automatically reverted
+                if (existing.Status != "Inprogress" && existing.Status != "Hold" && existing.Status != "Completed")
+                {
+                    existing.Status = status;
+                    existing.UpdatedDate = DateTime.UtcNow;
+                }
             }
             else
             {
@@ -7340,12 +7386,257 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
-        public async Task<List<HRReview>> GetHRReview(string status)
+        public async Task<List<SD.Nemo.DAL.Models.HRReviewListDto>> GetHRReview(string status)
         {
-            var records = await _context.HRReviews
-                                     .Where(x => x.Status.ToLower() == status.ToLower())
+            var hrReviews = await _context.HRReviews
+                .Where(x => x.Status.ToLower() == status.ToLower())
+                .ToListAsync();
+
+            if (!hrReviews.Any())
+                return new List<SD.Nemo.DAL.Models.HRReviewListDto>();
+
+            var result = new List<SD.Nemo.DAL.Models.HRReviewListDto>();
+
+            foreach (var review in hrReviews)
+            {
+                Guid reviewEmpId = review.EId;
+                string reviewEmpIdStr = reviewEmpId.ToString();
+
+                string firstName = "";
+                string lastName = "";
+                string email = "";
+
+                // ---------------------------------------------------------------------------
+                // Strategy 1: EF Core Lookup (Standard)
+                // ---------------------------------------------------------------------------
+                var employee = await _context.Employees.FirstOrDefaultAsync(x => x.Id == reviewEmpIdStr);
+                
+                if (employee == null) 
+                {
+                     var potentialMatch = await _context.Employees
+                        .Where(x => x.Id == reviewEmpIdStr)
+                        .FirstOrDefaultAsync();
+                     if (potentialMatch != null) employee = potentialMatch;
+                }
+
+                if (employee != null)
+                {
+                    firstName = employee.FirstName ?? "";
+                    lastName = employee.LastName ?? "";
+                    email = employee.Email ?? "";
+                }
+
+                // ---------------------------------------------------------------------------
+                // Strategy 2: EmployeeFormStatus Bridge (Corrected Logic)
+                // ---------------------------------------------------------------------------
+                // HRReviews.EId matches EmployeeFormStatuses.EmployeeId
+                // EmployeeFormStatuses.BoardId matches OnBoardstatuses.BoardId
+                // OnBoardstatuses.Email is what we need.
+                if (string.IsNullOrEmpty(email))
+                {
+                    Guid? boardId = null;
+
+                    // 2a. Find BoardId via EmployeeFormStatus
+                    var formStatus = await _context.EmployeeFormStatuses
+                        .FirstOrDefaultAsync(x => x.EmployeeId == reviewEmpId);
+                    
+                    if (formStatus == null)
+                    {
+                        try {
+                            // Raw SQL Fallback
+                            var rawFormStatuses = await _context.EmployeeFormStatuses
+                                .FromSqlRaw($"SELECT * FROM [dbo].[EmployeeFormStatuses] WHERE EmployeeId = '{reviewEmpIdStr}'")
+                                .AsNoTracking()
+                                .ToListAsync();
+                            formStatus = rawFormStatuses.FirstOrDefault();
+                        } catch {}
+                    }
+
+                    if (formStatus != null)
+                    {
+                        boardId = formStatus.BoardId;
+                    }
+
+                    // 2b. If BoardId found, get Email from OnBoardStatus
+                    if (boardId.HasValue)
+                    {
+                        var onBoard = await _context.OnBoardstatuses
+                            .FirstOrDefaultAsync(x => x.BoardId == boardId.Value);
+
+                        if (onBoard == null)
+                        {
+                            try {
+                                var rawOnBoards = await _context.OnBoardstatuses
+                                    .FromSqlRaw($"SELECT * FROM [dbo].[OnBoardstatuses] WHERE BoardId = '{boardId.Value}'")
+                                    .AsNoTracking()
+                                    .ToListAsync();
+                                onBoard = rawOnBoards.FirstOrDefault();
+                            } catch {}
+                        }
+
+                        if (onBoard != null && !string.IsNullOrEmpty(onBoard.Email))
+                        {
+                            email = onBoard.Email;
+                        }
+                    }
+                }
+
+                // ---------------------------------------------------------------------------
+                // Strategy 3: Raw SQL Lookup for Employee (Bypass EF Filters)
+                // ---------------------------------------------------------------------------
+                if (string.IsNullOrEmpty(email)) // Still try ID match just in case
+                {
+                    try
+                    {
+                        var rawEmployee = await _context.Employees
+                            .FromSqlRaw($"SELECT * FROM [dbo].[Employees] WHERE Id = '{reviewEmpIdStr}'")
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync();
+
+                        if (rawEmployee != null)
+                        {
+                            firstName = rawEmployee.FirstName ?? firstName;
+                            lastName = rawEmployee.LastName ?? lastName;
+                            email = rawEmployee.Email ?? "";
+                        }
+                    }
+                    catch { }
+                }
+
+                // ---------------------------------------------------------------------------
+                // Strategy 4: Onboarding Batches (JSON)
+                // ---------------------------------------------------------------------------
+                if (string.IsNullOrEmpty(email))
+                {
+                    EmployeeTempBatch? batch = null;
+
+                    // 4a. Try EF Core Batch
+                    batch = await _context.EmployeeTempBatches
+                        .Where(b => b.EmployeeId == reviewEmpId)
+                        .OrderByDescending(b => b.SubmittedDate)
+                        .FirstOrDefaultAsync();
+
+                    // 4b. Try Raw SQL Batch
+                    if (batch == null)
+                    {
+                        try
+                        {
+                             var rawBatches = await _context.EmployeeTempBatches
+                                .FromSqlRaw($"SELECT * FROM [dbo].[EmployeeTempBatches] WHERE EmployeeId = '{reviewEmpIdStr}' ORDER BY SubmittedDate DESC")
+                                .AsNoTracking()
+                                .ToListAsync();
+                             batch = rawBatches.FirstOrDefault();
+
+                             if (batch == null)
+                             {
+                                 // Expensive JSON scan - last resort
+                                 var allRawBatches = await _context.EmployeeTempBatches
+                                     .FromSqlRaw("SELECT * FROM [dbo].[EmployeeTempBatches]")
+                                     .AsNoTracking()
                                      .ToListAsync();
-            return records;
+                                 
+                                 batch = allRawBatches.FirstOrDefault(b => 
+                                     !string.IsNullOrEmpty(b.SubmittedDataJson) && 
+                                     b.SubmittedDataJson.Contains(reviewEmpIdStr, StringComparison.OrdinalIgnoreCase));
+                             }
+                        }
+                        catch { }
+                    }
+
+                    if (batch != null && !string.IsNullOrEmpty(batch.SubmittedDataJson))
+                    {
+                        try
+                        {
+                            var jObj = JObject.Parse(batch.SubmittedDataJson);
+
+                            // Extract Name
+                            if (string.IsNullOrEmpty(firstName))
+                            {
+                                firstName = (jObj["BasicDetail"]?["EmployeeFirstName"] 
+                                          ?? jObj["basicDetail"]?["employeeFirstName"]
+                                          ?? jObj["basicDetail"]?["EmployeeFirstName"])?.ToString() ?? "";
+
+                                lastName = (jObj["BasicDetail"]?["EmployeeLastName"] 
+                                         ?? jObj["basicDetail"]?["employeeLastName"]
+                                         ?? jObj["basicDetail"]?["EmployeeLastName"])?.ToString() ?? "";
+                            }
+
+                            // Extract Email
+                            if (string.IsNullOrEmpty(email))
+                            {
+                                email = (jObj["contactDetails"]?["Email"] 
+                                      ?? jObj["contactDetails"]?["email"]
+                                      ?? jObj["ContactDetails"]?["Email"]
+                                      ?? jObj["PersonalDetail"]?["Email"]
+                                      ?? jObj["personalDetail"]?["email"])?.ToString() ?? "";
+                            }
+                        }
+                        catch { }
+                    }
+                }
+
+                // ---------------------------------------------------------------------------
+                // Strategy 5: Lookup Employee by EMAIL (The "Linker" - Now uses email from OnBoard/Batch)
+                // ---------------------------------------------------------------------------
+                if (!string.IsNullOrEmpty(email))
+                {
+                    // 5a. Try Standard
+                    if (string.IsNullOrEmpty(firstName))
+                    {
+                        var empByEmail = await _context.Employees.FirstOrDefaultAsync(e => e.Email == email);
+                         if (empByEmail != null)
+                        {
+                            firstName = empByEmail.FirstName ?? "";
+                            lastName = empByEmail.LastName ?? "";
+                        }
+                    }
+
+                    // 5b. Try Raw SQL (Bypass filters) if still empty
+                    if (string.IsNullOrEmpty(firstName))
+                    {
+                        try
+                        {
+                            var emailParam = new SqlParameter("@Email", email);
+                            var employeeByEmail = await _context.Employees
+                                .FromSqlRaw("SELECT * FROM [dbo].[Employees] WHERE Email = @Email", emailParam)
+                                .AsNoTracking()
+                                .FirstOrDefaultAsync();
+
+                            if (employeeByEmail != null)
+                            {
+                                firstName = employeeByEmail.FirstName ?? "";
+                                lastName = employeeByEmail.LastName ?? "";
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                
+                // ---------------------------------------------------------------------------
+                // Strategy 6: Basic Details Fallback
+                // ---------------------------------------------------------------------------
+                 if (string.IsNullOrEmpty(firstName))
+                 {
+                    var basicDetail = await _context.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.EmployeeId == reviewEmpId);
+                    if (basicDetail != null)
+                    {
+                         firstName = basicDetail.EmployeeFirstName;
+                         lastName = basicDetail.EmployeeLastName ?? "";
+                    }
+                 }
+
+                result.Add(new SD.Nemo.DAL.Models.HRReviewListDto
+                {
+                    EmployeeId = reviewEmpId,
+                    EmployeeName = $"{firstName} {lastName}".Trim(),
+                    Email = email,
+                    Status = review.Status,
+                    Remark = review.Remark,
+                    UpdatedDate = review.UpdatedDate ?? review.CreatedDate
+                });
+            }
+
+            return result;
         }
 
 

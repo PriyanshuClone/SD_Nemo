@@ -552,5 +552,31 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
 
+        [HttpPost("RemindNotStarted")]
+        public async Task<IActionResult> RemindNotStarted()
+        {
+            var sentTo = await _accountService_BL.SendOnboardingRemindersAsync("NotStarted");
+            return Ok(new { Message = "Reminders sent.", RecipientCount = sentTo.Count, Recipients = sentTo });
+        }
+
+        [HttpPost("RemindIncomplete")]
+        public async Task<IActionResult> RemindIncomplete()
+        {
+            var sentTo = await _accountService_BL.SendOnboardingRemindersAsync("Incomplete");
+            return Ok(new { Message = "Reminders sent.", RecipientCount = sentTo.Count, Recipients = sentTo });
+        }
+
+        [HttpPost("SendHRRemark")]
+        public async Task<IActionResult> SendHRRemark([FromBody] HRRemarkRequestDto request)
+        {
+             if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Remark))
+                return BadRequest("Email and Remark are required.");
+
+             var sent = await _accountService_BL.SendHRRemarkAsync(request.Email, request.Remark);
+             if (sent)
+                 return Ok(new { Message = "Remark sent successfully." });
+             else
+                 return StatusCode(500, new { Message = "Failed to send email." });
+        }
     }
 }

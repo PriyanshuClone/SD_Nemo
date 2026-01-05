@@ -12,5 +12,6 @@ namespace SD.Nemo.BAL.IService
         bool VerifyOtp(string email, string otp);
         Task SendEmailLinkAsync(string email, string firstName, string link);
         Task SendPasswordResetEmailAsync(string email, string resetLink);
+        Task SendGenericEmailAsync(string email, string subject, string body);
     }
 }

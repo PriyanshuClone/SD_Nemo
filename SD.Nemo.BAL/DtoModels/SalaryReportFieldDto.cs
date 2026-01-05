@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 
 namespace SD.Nemo.BAL.DtoModels
 {
+    /// <summary>
+    /// Salary Report Field DTO - Uses simplified DTOs to prevent circular references in Swagger
+    /// </summary>
     public class SalaryReportFieldDto
     {
         public Guid SalaryID { get; set; }
@@ -20,21 +23,30 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? MonthlySalaryNetAmount { get; set; }
         public Guid? EmployeeId { get; set; }
 
-        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
-
+        // Changed from entity to DTO to avoid circular references
+        public EmployeeBasicDetailForSalaryReportDto EmployeeBasicDetail { get; set; }
 
         public Guid BranchId { get; set; }
-      //  public CompanyBranch CompanyBranch { get; set; }
+        //  public CompanyBranch CompanyBranch { get; set; }
 
         public Guid EmployeeAttendanceId { get; set; }
-        public EmployeeAttendance EmployeeAttendance { get; set; }
+        
+        // Changed from entity to DTO to avoid circular references
+        public EmployeeAttendanceSimpleDto EmployeeAttendance { get; set; }
+        
         public Guid EmployeeBankDetailId { get; set; }
-        public EmployeeBankDetail EmployeeBankDetail { get; set; }
-        public LeaveTypeMaster LeaveTypeMaster { get; set; }
-        public ICollection<EmployeeleaveDetail> EmployeeleaveDetails { get; set; }
+        
+        // Changed from entity to DTO to avoid circular references
+        public EmployeeBankDetailSimpleDto EmployeeBankDetail { get; set; }
+        
+        // Changed from entity to DTO to avoid circular references
+        public LeaveTypeMasterSimpleDto LeaveTypeMaster { get; set; }
+        
+        // Changed from entity collection to DTO collection to avoid circular references
+        public ICollection<EmployeeleaveDetailSimpleDto> EmployeeleaveDetails { get; set; }
 
-        public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }
-        public ICollection<SalaryLoanRecoveryFieldDto> SalaryLoanRecoveryFieldDtos { get; set; }
+        public ICollection<SalaryDetailReportDto> SalaryDetailFieldDtos { get; set; }
+        public ICollection<SalaryLoanRecoveryReportDto> SalaryLoanRecoveryFieldDtos { get; set; }
 
     }
 }

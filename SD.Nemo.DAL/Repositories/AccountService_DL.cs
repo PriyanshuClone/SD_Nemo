@@ -2356,5 +2356,17 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
+        public async Task<List<(string Email, bool HasStarted)>> GetPendingOnboardingProgressAsync()
+        {
+            var result = await (from obs in _SD_NemoDbContext.OnBoardstatuses
+                                where obs.Status == "Pending"
+                                join emp in _SD_NemoDbContext.Employees on obs.Email equals emp.Email into empGroup
+                                from emp in empGroup.DefaultIfEmpty()
+                                let hasBatch = _SD_NemoDbContext.EmployeeTempBatches.Any(b => b.EmployeeId.ToString() == emp.Id)
+                                select new { obs.Email, HasStarted = hasBatch })
+                                .ToListAsync();
+
+            return result.Select(x => (x.Email, x.HasStarted)).ToList();
+        }
     }
 }

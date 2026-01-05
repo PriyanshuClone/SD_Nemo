@@ -21,16 +21,22 @@ namespace SD.Nemo.BAL.DtoModels
         public decimal? MonthlySalaryNetAmount { get; set; }
         public Guid? EmployeeId { get; set; }
       
-        public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
+        // Changed to use simplified DTO
+        public EmployeeBasicDetailForSalaryReportDto EmployeeBasicDetail { get; set; }
 
 
         public Guid BranchId { get; set; }
-        public CompanyBranch CompanyBranch { get; set; }
+        // public CompanyBranch CompanyBranch { get; set; } // Removing to avoid cycle
 
         public Guid EmployeeAttendanceId { get; set; }
-        public EmployeeAttendance EmployeeAttendance { get; set; }
+        
+        // Changed to use simplified DTO
+        public EmployeeAttendanceSimpleDto EmployeeAttendance { get; set; }
+        
         public Guid EmployeeBankDetailId { get; set; }
-        public EmployeeBankDetail EmployeeBankDetail { get; set; }
+        
+        // Changed to use simplified DTO
+        public EmployeeBankDetailSimpleDto EmployeeBankDetail { get; set; }
 
 
         public ICollection<SalaryDetailFieldDto> SalaryDetailFieldDtos { get; set; }

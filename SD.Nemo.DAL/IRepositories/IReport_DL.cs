@@ -21,7 +21,10 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<IEnumerable<EmployeeReport>> EmployeeAllDataReport(List<Guid> employeeIds, List<Guid> departmentIds, List<Guid> designationIds);
 
-        Task<List<Salary>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId);
+        IQueryable<Salary> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId);
+        Task<List<SalaryDetail>> GetSalaryDetailsInBulk(List<Guid> salaryIds);
+        Task<List<SalaryLoanRecovery>> GetSalaryLoanRecoveriesInBulk(List<Guid> salaryIds);
+        Task<List<EmployeeleaveDetail>> GetEmployeeLeaveDetailsInBulk(List<Guid> employeeIds);
 
 
 

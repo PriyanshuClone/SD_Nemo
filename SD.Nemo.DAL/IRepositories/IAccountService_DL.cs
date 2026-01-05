@@ -70,6 +70,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema);
         Task<Company?> GetCompanyDetailsBySchemaAsync(string schema);
         Task<Employee?> GetEmployeeByEmailAsync(string email);
-
+        Task<List<(string Email, bool HasStarted)>> GetPendingOnboardingProgressAsync(); // New method
     }
 }

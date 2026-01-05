@@ -168,76 +168,54 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public async Task<List<Salary>> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
+        public IQueryable<Salary> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
-            // PERFORMANCE CRITICAL: Pre-filter employees to reduce join size
-            var employeeIdsQuery = _SD_NemoDbContext.EmployeeBasicDetails
-                .AsNoTracking()
-                .Where(e => e.CompanyBranchId == branchId);
-
-            if (departmentId.HasValue)
-                employeeIdsQuery = employeeIdsQuery.Where(e => e.DepartmentId == departmentId.Value);
-            
-            if (designationId.HasValue)
-                employeeIdsQuery = employeeIdsQuery.Where(e => e.DesignationId == designationId.Value);
-
-            var employeeIds = await employeeIdsQuery.Select(e => e.EmployeeId).ToListAsync();
-
-            if (!employeeIds.Any())
-                return new List<Salary>();
-
-            // Now query salaries with pre-filtered employee IDs - much faster
             var query = _SD_NemoDbContext.Salaries
                 .AsNoTracking()
-                .Where(s => s.EmployeeId.HasValue && employeeIds.Contains(s.EmployeeId.Value) &&
-                    (string.IsNullOrEmpty(month) || s.Month == month) &&
-                    (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear));
+                .Where(s => s.BranchId == branchId);
 
-            // Use AsSplitQuery to avoid cartesian explosion - splits into multiple efficient queries
-            // OPTIMIZED: Removed unnecessary includes (CompanyStatutoryIdentities, Currency, BranchAddressDetails, EmployeeStatutoryIdentityNo, EmployeeFamilyDetails)
-            // These are not used in SalaryReportFieldDto and were causing significant performance degradation
-            var salaries = await query
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.Designation)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.Department)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.Company)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.CompanyBranch)
-                .Include(s => s.EmployeeBasicDetail)
-                    .ThenInclude(e => e.EmployeeleaveDetails)
-                        .ThenInclude(el => el.LeaveTypeMaster)
-                .Include(s => s.EmployeeBankDetail)
-                .Include(s => s.EmployeeAttendance)
-                .Include(s => s.SalaryDetails)
-                    .ThenInclude(sd => sd.PayHead)
-                        .ThenInclude(ph => ph.PayHeadGroup)
-                .Include(s => s.SalaryDetails)
-                    .ThenInclude(sd => sd.EmployeeCtcDetail)
-                .Include(s => s.SalaryLoanRecoveries)
-                    .ThenInclude(lr => lr.EmployeeLoanRecovery)
-                        .ThenInclude(elr => elr.EmployeeLoanDue)
-                            .ThenInclude(eld => eld.EmployeeLoanPayment)
-                                .ThenInclude(elp => elp.Loan)
-                                    .ThenInclude(l => l.PayHead)
-                .OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName)
-                .AsSplitQuery() // CRITICAL: Prevents cartesian explosion by splitting into multiple queries
+            if (!string.IsNullOrEmpty(month))
+                query = query.Where(s => s.Month == month);
+            
+            if (!string.IsNullOrEmpty(salaryYear))
+                query = query.Where(s => s.SalaryYear == salaryYear);
+
+            if (departmentId.HasValue)
+                query = query.Where(s => s.EmployeeId.HasValue && s.EmployeeBasicDetail.DepartmentId == departmentId.Value);
+
+            if (designationId.HasValue)
+                query = query.Where(s => s.EmployeeId.HasValue && s.EmployeeBasicDetail.DesignationId == designationId.Value);
+
+            return query.OrderBy(s => s.EmployeeBasicDetail.EmployeeFirstName);
+        }
+
+        public async Task<List<SalaryDetail>> GetSalaryDetailsInBulk(List<Guid> salaryIds)
+        {
+            return await _SD_NemoDbContext.SalaryDetails
+                .AsNoTracking()
+                .Where(sd => salaryIds.Contains(sd.SalaryID))
+                .Include(sd => sd.PayHead)
+                    .ThenInclude(ph => ph.PayHeadGroup)
+                .Include(sd => sd.EmployeeCtcDetail)
                 .ToListAsync();
+        }
 
-            // Sort SalaryDetails in memory (minimal overhead after split query optimization)
-            foreach (var salary in salaries)
-            {
-                if (salary.SalaryDetails != null && salary.SalaryDetails.Any())
-                {
-                    salary.SalaryDetails = salary.SalaryDetails
-                        .OrderBy(sd => sd.PayHead?.PayHeadGroup?.SerialNumber ?? int.MaxValue)
-                        .ThenBy(sd => sd.PayHead?.SerialNumber ?? int.MaxValue)
-                        .ToList();
-                }
-            }
+        public async Task<List<SalaryLoanRecovery>> GetSalaryLoanRecoveriesInBulk(List<Guid> salaryIds)
+        {
+            return await _SD_NemoDbContext.SalaryLoanRecoveries
+                .AsNoTracking()
+                .Where(slr => salaryIds.Contains(slr.SalaryID))
+                .Include(slr => slr.EmployeeLoanRecovery)
+                .ToListAsync();
+        }
 
-            return salaries;
+        public async Task<List<EmployeeleaveDetail>> GetEmployeeLeaveDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeleaveDetails
+                .AsNoTracking()
+                .Where(eld => employeeIds.Contains(eld.EmployeeId))
+                .Include(eld => eld.LeaveTypeMaster)
+                .ToListAsync();
         }
 
 

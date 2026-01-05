@@ -231,7 +231,7 @@ namespace SD.Nemo.BAL.IService
         Task<HRReview> SaveHRReviewAsync(Guid employeeId, string status, string remark = null);
         Task<HRReview> GetHRReviewAsync(Guid employeeId);
 
-        Task<List<HRReview>> GetHRReview(string status);
+        Task<List<SD.Nemo.DAL.Models.HRReviewListDto>> GetHRReview(string status);
 
         Task<List<EmployeeOnBoardDto>> GetEmployeeOnBoardListAsync(Guid? byEmployeeId = null);
 

@@ -16,10 +16,18 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid SalaryID { get; set; }
 
         public Guid PayHeadId { get; set; }
-        public PayHead PayHead { get; set; }
-
+        
+        // Use simplified DTO instead of entity
+        public PayHeadSimpleDto PayHead { get; set; } = null!;
+        
         public Guid EmployeeCtcDetailId { get; set; }
       
-        public EmployeeCtcDetail EmployeeCtcDetail { get; set; }
+        // Use simplified DTO instead of entity
+        public EmployeeCtcDetailSimpleDto EmployeeCtcDetail { get; set; } = null!;
+
+        // Added flat properties for business logic/grouping to avoid navigating entities
+        public string? PayHeadName { get; set; }
+        public string? PayHeadGroupName { get; set; }
+        public int? SerialNumber { get; set; }
     }
 }
