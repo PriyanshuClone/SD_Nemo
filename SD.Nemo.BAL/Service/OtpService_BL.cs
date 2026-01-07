@@ -111,7 +111,8 @@ namespace SD.Nemo.BAL.Service
             var mail = new MailMessage(smtpSection["FromEmail"], email)
             {
                 Subject = "Account Verification",
-                Body = $"Hello {firstName},\n\nPlease click the link below to verify your account:\n{link}\n\nThis link will expire in 24 hours."
+                Body = $"Hello {firstName},<br/><br/>{link.Replace("\n", "<br/>")}<br/><br/><b>This link will expire in 24 hours.</b>",
+                IsBodyHtml = true
             };
 
             await smtp.SendMailAsync(mail);

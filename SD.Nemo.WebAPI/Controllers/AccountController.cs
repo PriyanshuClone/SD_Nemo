@@ -553,16 +553,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpPost("RemindNotStarted")]
-        public async Task<IActionResult> RemindNotStarted()
+        public async Task<IActionResult> RemindNotStarted([FromQuery] string? email = null)
         {
-            var sentTo = await _accountService_BL.SendOnboardingRemindersAsync("NotStarted");
+            var sentTo = await _accountService_BL.SendOnboardingRemindersAsync("NotStarted", email);
             return Ok(new { Message = "Reminders sent.", RecipientCount = sentTo.Count, Recipients = sentTo });
         }
 
         [HttpPost("RemindIncomplete")]
-        public async Task<IActionResult> RemindIncomplete()
+        public async Task<IActionResult> RemindIncomplete([FromQuery] string? email = null)
         {
-            var sentTo = await _accountService_BL.SendOnboardingRemindersAsync("Incomplete");
+            var sentTo = await _accountService_BL.SendOnboardingRemindersAsync("Incomplete", email);
             return Ok(new { Message = "Reminders sent.", RecipientCount = sentTo.Count, Recipients = sentTo });
         }
 

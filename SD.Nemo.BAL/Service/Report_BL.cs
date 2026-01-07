@@ -152,7 +152,11 @@ namespace SD.Nemo.BAL.Service
                         ManagerName = s.EmployeeBasicDetail.Manager != null ? (s.EmployeeBasicDetail.Manager.EmployeeFirstName + " " + (s.EmployeeBasicDetail.Manager.EmployeeMiddleName ?? "") + " " + (s.EmployeeBasicDetail.Manager.EmployeeLastName ?? "")).Trim() : null,
                         MinimumWagesCategoryId = s.EmployeeBasicDetail.MinimumWagesCategoryId,
                         IsOnProbation = s.EmployeeBasicDetail.IsOnProbation,
-                        Status = s.EmployeeBasicDetail.Status
+                        Status = s.EmployeeBasicDetail.Status,
+                        EmployeePfno = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeePfno : null,
+                        EmployeeEsino = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeeEsino : null,
+                        EmployeeUanno = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeeUanno : null,
+                        EmployeePanno = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeePanno : null
                     },
 
                     // Project Attendance

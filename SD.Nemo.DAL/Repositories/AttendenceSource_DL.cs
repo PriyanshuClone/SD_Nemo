@@ -1025,10 +1025,15 @@ namespace SD.Nemo.DAL.Repositories
                     .Include(sa => sa.Shift)
                     .Include(sa => sa.EmployeeBasicDetail)
                         .ThenInclude(e => e.Company)
-                    .Where(sa => sa.ShiftID.HasValue && 
-                                 sa.ShiftID.Value == shiftId && 
+                    .Where(sa => sa.ShiftID == shiftId && 
                                  sa.EffectiveDate <= date &&
-                                 sa.EmployeeId.HasValue)
+                                 sa.EmployeeId.HasValue &&
+                                 sa.Status == 1)
+                    // Ensure this is the LATEST allocation for this employee up to 'date'
+                    .Where(sa => !_context.ShiftAllocations.Any(later => 
+                        later.EmployeeId == sa.EmployeeId && 
+                        later.EffectiveDate > sa.EffectiveDate && 
+                        later.EffectiveDate <= date))
                     .ToListAsync();
 
                 if (!shiftAllocations.Any())
@@ -1042,6 +1047,7 @@ namespace SD.Nemo.DAL.Repositories
                                  sa.ShiftID.HasValue &&
                                  sa.Shift != null && 
                                  sa.EmployeeBasicDetail != null)
+                    .OrderByDescending(sa => sa.EffectiveDate) // Order by date to get latest first
                     .ToList();
 
                 if (!validAllocations.Any())
@@ -1083,512 +1089,236 @@ namespace SD.Nemo.DAL.Repositories
                     return new List<EmployeeAttendanceDailyDetail>();
                 }
 
+                // ---------------- OPTIMIZED: BATCH FETCH ALL DATA ----------------
+                var allEmployeeSourceIds = await _context.EmployeeAttendanceSources
+                    .Where(s => employeeIds.Contains(s.EmployeeId))
+                    .Select(s => new { s.EmployeeAttendanceSouceId, s.EmployeeId })
+                    .ToListAsync();
+
+                var sourceToEmployeeMap = allEmployeeSourceIds.ToDictionary(s => s.EmployeeAttendanceSouceId, s => s.EmployeeId);
+                var allSourceIds = sourceToEmployeeMap.Keys.ToList();
+
+                long baseStartUnix = new DateTimeOffset(date.Date).ToUnixTimeSeconds();
+                long baseEndUnix = new DateTimeOffset(date.Date.AddDays(1).AddTicks(-1)).ToUnixTimeSeconds();
+
+                var allMovements = await _context.EmployeeMovements
+                    .Where(m => allSourceIds.Contains(m.EmployeeAttendanceSouceId) &&
+                                m.MovementTimeUnix >= (baseStartUnix - 86400) && 
+                                m.MovementTimeUnix <= (baseEndUnix + 86400))
+                    .ToListAsync();
+
+                var movementsByEmployee = allMovements
+                    .GroupBy(m => sourceToEmployeeMap.TryGetValue(m.EmployeeAttendanceSouceId, out var id) ? id : Guid.Empty)
+                    .Where(g => g.Key != Guid.Empty)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
+                var allLeaves = await _context.LeaveApplys
+                    .Include(l => l.LeaveTypeMaster)
+                    .Where(l => employeeIds.Contains(l.EmployeeId) &&
+                                l.RequestStatus == "Approved" &&
+                                l.Startdate.Date <= date.Date &&
+                                l.Enddate.Date >= date.Date)
+                    .ToListAsync();
+                var leavesByEmployee = allLeaves.GroupBy(l => l.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+
+                var weeklyOffDays = await _context.ShiftWeeklyoffs
+                    .Where(w => w.ShiftID == shiftId)
+                    .Select(w => w.WeeklyOffDay)
+                    .ToListAsync();
+
+                var branchIds = groupedAllocations.Select(sa => sa.Shift?.CompanyBranchId ?? Guid.Empty).Where(id => id != Guid.Empty).Distinct().ToList();
+                var allHolidays = await _context.HolidayMasters
+                    .Where(h => branchIds.Contains(h.CompanyBranchId) &&
+                                h.Date >= (baseStartUnix - 86400) && 
+                                h.Date <= (baseEndUnix + 86400) &&
+                                h.status == 1)
+                    .ToListAsync();
+                var holidaysByBranch = allHolidays.GroupBy(h => h.CompanyBranchId).ToDictionary(g => g.Key, g => g.ToList());
+
+                var existingRecordsDict = await _context.employeeAttendanceDailyDetails
+                    .Where(a => employeeIds.Contains(a.EmployeeId) && a.AttendanceDate == date.Date && a.ShiftID == shiftId)
+                    .ToDictionaryAsync(a => a.EmployeeId, a => a);
+
+                var branchOtSettings = await _context.BranchOvertimeSettings
+                    .Where(b => branchIds.Contains(b.CompanyBranchId) && b.Status == 1)
+                    .ToDictionaryAsync(b => b.CompanyBranchId, b => b);
+
+                var overtimeAllowedMap = await _context.EmployeeAttendanceSetups
+                    .Where(e => employeeIds.Contains(e.EmployeeID))
+                    .ToDictionaryAsync(e => e.EmployeeID, e => e.OvertimeAllowed);
+
+                var existingOvertimeRecords = await _context.OvertimeDailyDetails
+                    .Where(ot => employeeIds.Contains(ot.EmployeeID) && ot.OverTimeDate == date.Date)
+                    .ToListAsync();
+                var existingOvertimeDict = existingOvertimeRecords.ToDictionary(ot => (ot.EmployeeID, ot.BranchOTSettingID, ot.CheckinMovementID), ot => ot);
+
                 // ---------------- PROCESS ATTENDANCE ----------------
                 var results = new List<EmployeeAttendanceDailyDetail>();
+                var recordsToAdd = new List<EmployeeAttendanceDailyDetail>();
+                var recordsToUpdate = new List<EmployeeAttendanceDailyDetail>();
+                var otToAdd = new List<OvertimeDailyDetail>();
+                var otToUpdate = new List<OvertimeDailyDetail>();
+                var timezoneCache = new Dictionary<string, TimeZoneInfo>();
 
                 foreach (var allocation in groupedAllocations)
                 {
-                    if (allocation == null)
-                        continue;
-
                     var emp = allocation.EmployeeBasicDetail;
                     var shift = allocation.Shift;
+                    var employeeId = allocation.EmployeeId.Value;
 
-                    // Skip if employee or shift is null, or if shift ID is null
-                    if (emp == null || shift == null || !allocation.ShiftID.HasValue)
+                    var tzKey = emp.Company?.Timezone ?? "UTC";
+                    if (!timezoneCache.TryGetValue(tzKey, out var companyTimeZone))
                     {
-                        continue;
+                        companyTimeZone = SD.Nemo.DAL.Utilities.TimezoneHelper.ResolveTimeZone(tzKey);
+                        timezoneCache[tzKey] = companyTimeZone;
                     }
 
-                    // Resolve timezone per employee/company using common utility
-                    var companyTimeZone = SD.Nemo.DAL.Utilities.TimezoneHelper.ResolveTimeZone(emp.Company?.Timezone);
-
-                    // Build day window in company local time
                     var localDayStart = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Unspecified);
                     var localDayEnd = localDayStart.AddDays(1).AddTicks(-1);
-
-                    // Use local day for attendance date storage / matching
-                    var attendanceDateLocal = localDayStart;
-
-                    // Convert local time to UTC - TimeZoneInfo.ConvertTimeToUtc treats Unspecified as being in the source timezone
                     var startOfDayUtc = TimeZoneInfo.ConvertTimeToUtc(localDayStart, companyTimeZone);
                     var endOfDayUtc = TimeZoneInfo.ConvertTimeToUtc(localDayEnd, companyTimeZone);
-
                     var startOfDay = new DateTimeOffset(startOfDayUtc, TimeSpan.Zero).ToUnixTimeSeconds();
                     var endOfDay = new DateTimeOffset(endOfDayUtc, TimeSpan.Zero).ToUnixTimeSeconds();
 
-                    // Movements for this employee in the computed window
-                    // First, get all source IDs for this employee
-                    var employeeId = emp.EmployeeId; // EmployeeId is non-nullable Guid in EmployeeBasicDetail
-                    var empSourceIds = await _context.EmployeeAttendanceSources
-                        .Where(s => s.EmployeeId == employeeId)
-                        .Select(s => s.EmployeeAttendanceSouceId)
-                        .ToListAsync();
-
-                    // Query 1: Movements with matching source IDs
-                    var movementsBySource = await _context.EmployeeMovements
-                    .Where(m => empSourceIds.Contains(m.EmployeeAttendanceSouceId) &&
-                                m.MovementTimeUnix >= startOfDay &&
-                                m.MovementTimeUnix <= endOfDay)
-                    .Select(m => new EmployeeMovement
+                    List<EmployeeMovement> empMovements;
+                    if (movementsByEmployee.TryGetValue(employeeId, out var moves))
                     {
-                        MovementID = m.MovementID,
-                        MovementType = m.MovementType,
-                        MovementTimeUnix = m.MovementTimeUnix,
-                        EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
-                        EmployeeAttendanceSource = m.EmployeeAttendanceSource
-                    })
-                    .ToListAsync();
-
-                    // Query 2: Movements via join on EmployeeId (fallback)
-                    var movementsByJoin = await (
-                    from m in _context.EmployeeMovements
-                    join s in _context.EmployeeAttendanceSources
-                        on m.EmployeeAttendanceSouceId equals s.EmployeeAttendanceSouceId
-                    where s.EmployeeId == employeeId &&
-                          m.MovementTimeUnix >= startOfDay &&
-                          m.MovementTimeUnix <= endOfDay
-                    select new EmployeeMovement
-                    {
-                        MovementID = m.MovementID,
-                        MovementType = m.MovementType,
-                        MovementTimeUnix = m.MovementTimeUnix,
-                        EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
-                        EmployeeAttendanceSource = m.EmployeeAttendanceSource
-                    }).ToListAsync();
-
-                    // Query 3: Movements via navigation property (final fallback)
-                    var movementsByNav = await _context.EmployeeMovements
-                    .Where(m => m.EmployeeAttendanceSource != null &&
-                                m.EmployeeAttendanceSource.EmployeeId == employeeId &&
-                                m.MovementTimeUnix >= startOfDay &&
-                                m.MovementTimeUnix <= endOfDay)
-                    .Select(m => new EmployeeMovement
-                    {
-                        MovementID = m.MovementID,
-                        MovementType = m.MovementType,
-                        MovementTimeUnix = m.MovementTimeUnix,
-                        EmployeeAttendanceSouceId = m.EmployeeAttendanceSouceId,
-                        EmployeeAttendanceSource = m.EmployeeAttendanceSource
-                    })
-                    .ToListAsync();
-
-                    // Combine all results and remove duplicates
-                    var empMovements = movementsBySource
-                        .Concat(movementsByJoin)
-                        .Concat(movementsByNav)
-                        .GroupBy(m => m.MovementID)
-                        .Select(g => g.First())
-                        .ToList();
-
-                    // Leaves for this employee on this date
-                    List<LeaveApply> leaves = new();
-                    try
-                    {
-                        leaves = await _context.LeaveApplys
-                            .Include(l => l.LeaveTypeMaster)
-                            .Where(l => l.EmployeeId == employeeId &&
-                                        l.RequestStatus == "Approved" &&
-                                        l.Startdate.Date <= date.Date &&
-                                        l.Enddate.Date >= date.Date)
-                            .ToListAsync();
+                        empMovements = moves.Where(m => m.MovementTimeUnix >= startOfDay && m.MovementTimeUnix <= endOfDay)
+                                            .GroupBy(m => m.MovementID).Select(g => g.First()).ToList();
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Leave query failed: {ex.Message}");
-                        leaves = new List<LeaveApply>();
-                    }
+                    else empMovements = new List<EmployeeMovement>();
 
-                    // Holiday / weekly off - Compare date portion, not exact timestamp
-                    // Convert the attendance date to Unix timestamp range for the full day
-                    // Use the local date to create start and end of day in the company timezone
-                    var holidayDateStartLocal = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Unspecified);
-                    var holidayDateEndLocal = holidayDateStartLocal.AddDays(1).AddTicks(-1);
-                    
-                    // Convert to UTC and then to Unix timestamp
-                    var holidayDateStartUtc = TimeZoneInfo.ConvertTimeToUtc(holidayDateStartLocal, companyTimeZone);
-                    var holidayDateEndUtc = TimeZoneInfo.ConvertTimeToUtc(holidayDateEndLocal, companyTimeZone);
-                    
-                    var holidayDateStartUnix = new DateTimeOffset(holidayDateStartUtc, TimeSpan.Zero).ToUnixTimeSeconds();
-                    var holidayDateEndUnix = new DateTimeOffset(holidayDateEndUtc, TimeSpan.Zero).ToUnixTimeSeconds();
-                    
-                    // Get employee's branch ID from shift (shift is already checked for null above)
+                    leavesByEmployee.TryGetValue(employeeId, out var leaves);
+                    leaves ??= new List<LeaveApply>();
+
                     var employeeBranchId = shift?.CompanyBranchId ?? Guid.Empty;
-                    
-                    var holidays = await _context.HolidayMasters
-                        .Where(h => h.CompanyBranchId == employeeBranchId &&
-                                    h.Date >= holidayDateStartUnix && 
-                                    h.Date <= holidayDateEndUnix &&
-                                    h.status == 1)
-                        .ToListAsync();
+                    List<HolidayMaster> holidays;
+                    holidaysByBranch.TryGetValue(employeeBranchId, out holidays);
+                    holidays ??= new List<HolidayMaster>();
 
-                    var weeklyOffDays = await _context.ShiftWeeklyoffs
-                        .Where(w => w.ShiftID == shiftId)
-                        .Select(w => w.WeeklyOffDay)
-                        .ToListAsync();
+                    var firstIn = empMovements.Where(m => m.MovementType.Equals("In", StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.MovementTimeUnix).FirstOrDefault();
+                    var lastOut = empMovements.Where(m => m.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase)).OrderByDescending(m => m.MovementTimeUnix).FirstOrDefault();
 
-                    // Find In and Out movements - ensure they're different
-                    var firstIn = empMovements
-                        .Where(m => m.MovementType.Equals("In", StringComparison.OrdinalIgnoreCase))
-                        .OrderBy(m => m.MovementTimeUnix)
-                        .FirstOrDefault();
-
-                    var lastOut = empMovements
-                        .Where(m => m.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
-                        .OrderByDescending(m => m.MovementTimeUnix)
-                        .FirstOrDefault();
-
-                    // Fallback: if no explicit In/Out, use earliest/latest but ensure they're different movements
                     if (firstIn == null && empMovements.Any())
                     {
-                        // Use earliest movement as In, but only if it's not already used as Out
-                        var earliest = empMovements.OrderBy(m => m.MovementTimeUnix).FirstOrDefault();
-                        if (earliest != null && (lastOut == null || earliest.MovementID != lastOut.MovementID))
-                        {
-                            firstIn = earliest;
-                        }
+                        firstIn = empMovements.OrderBy(m => m.MovementTimeUnix).First();
+                        if (lastOut != null && firstIn.MovementID == lastOut.MovementID) firstIn = null;
                     }
-
                     if (lastOut == null && empMovements.Any())
                     {
-                        // Get the latest movement that's different from firstIn
-                        var candidate = empMovements
-                            .Where(m => firstIn == null || m.MovementID != firstIn.MovementID)
-                            .OrderByDescending(m => m.MovementTimeUnix)
-                            .FirstOrDefault();
-                        
-                        // Only use it if it's different from firstIn and has a later timestamp
-                        if (candidate != null && (firstIn == null || candidate.MovementTimeUnix > firstIn.MovementTimeUnix))
-                        {
-                            lastOut = candidate;
-                        }
+                        lastOut = empMovements.Where(m => firstIn == null || m.MovementID != firstIn.MovementID).OrderByDescending(m => m.MovementTimeUnix).FirstOrDefault();
+                        if (lastOut != null && firstIn != null && lastOut.MovementTimeUnix <= firstIn.MovementTimeUnix) lastOut = null;
                     }
-
-                    // CRITICAL: Never use the same movement for both In and Out
-                    if (firstIn != null && lastOut != null && firstIn.MovementID == lastOut.MovementID)
-                    {
-                        // If they're the same, only use it for InTime, clear OutTime
-                        lastOut = null;
-                    }
+                    if (firstIn != null && lastOut != null && firstIn.MovementID == lastOut.MovementID) lastOut = null;
 
                     long inUnix = firstIn?.MovementTimeUnix ?? 0;
                     long outUnix = lastOut?.MovementTimeUnix ?? 0;
 
-
-                    // ---------------- EXISTING RECORD CHECK ----------------
-                    var existingRecord = await _context.employeeAttendanceDailyDetails
-                        .FirstOrDefaultAsync(a =>
-                            a.EmployeeId == employeeId &&
-                            a.AttendanceDate == attendanceDateLocal &&
-                            a.ShiftID == shiftId);
-
-                    var record = existingRecord ?? new EmployeeAttendanceDailyDetail
-                    {
-                        EmployeeAttendanceDailyDetailId = Guid.NewGuid(),
-                        EmployeeId = employeeId,
-                        ShiftID = shiftId, // Use the parameter directly since we filtered by it
-                        AttendanceDate = attendanceDateLocal
+                    existingRecordsDict.TryGetValue(employeeId, out var record);
+                    bool isNew = record == null;
+                    record ??= new EmployeeAttendanceDailyDetail 
+                    { 
+                        EmployeeAttendanceDailyDetailId = Guid.NewGuid(), 
+                        EmployeeId = employeeId, 
+                        ShiftID = shiftId, 
+                        Shift = shift,
+                        AttendanceDate = localDayStart,
+                        EmployeeBasicDetails = emp
                     };
+                    
+                    if (!isNew)
+                    {
+                        record.Shift = shift;
+                        record.EmployeeBasicDetails = emp;
+                    }
 
-
-                    // ---------------- POPULATE VALUES ----------------
-                    record.InTime = inUnix;
-                    record.OutTime = outUnix;
-
+                    record.InTime = inUnix; record.OutTime = outUnix;
                     var dayOfWeek = date.DayOfWeek.ToString();
 
                     if (holidays.Any())
                     {
-                        // Check if it's an Optional Holiday and employee has check-in/out
                         var optionalHoliday = holidays.FirstOrDefault(h => h.HolidayType == "Optional Holidays");
-                        bool hasEmployeeMovement = empMovements.Any() || inUnix > 0 || outUnix > 0;
-                        
-                        if (optionalHoliday != null && hasEmployeeMovement)
-                        {
-                            // Optional Holiday with employee attendance - treat as normal weekday
-                            record.DayType = "Weekday";
-                        }
-                        else
-                        {
-                            // Regular holiday or Optional Holiday without attendance
-                            record.DayType = "Holiday";
-                            record.DayStatus = "Holiday";
-                        }
+                        if (optionalHoliday != null && (empMovements.Any() || inUnix > 0)) record.DayType = "Weekday";
+                        else { record.DayType = "Holiday"; record.DayStatus = "Holiday"; }
                     }
-                    else if (weeklyOffDays.Contains(dayOfWeek))
-                    {
-                        record.DayType = "Weekend";
-                        record.DayStatus = "Weekend Off";
-                    }
-                    else
-                    {
-                        record.DayType = "Weekday";
-                    }
+                    else if (weeklyOffDays.Contains(dayOfWeek)) { record.DayType = "Weekend"; record.DayStatus = "Weekend Off"; }
+                    else record.DayType = "Weekday";
 
-
-                    // Convert Unix timestamps to local time in company timezone using common utility
                     var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(inUnix, companyTimeZone);
                     var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(outUnix, companyTimeZone);
 
-                    var leave = leaves.FirstOrDefault(l => l.EmployeeId == employeeId);
+                    if (inTimeLocal.HasValue && outTimeLocal.HasValue) record.TotalHours = (decimal)(outTimeLocal.Value - inTimeLocal.Value).TotalHours;
 
-                    if (inTimeLocal.HasValue && outTimeLocal.HasValue)
+                    if (record.DayType == "Weekday")
                     {
-                        // Calculate total hours in local time
-                        var totalDuration = (outTimeLocal.Value - inTimeLocal.Value).TotalHours;
-                        record.TotalHours = (decimal)totalDuration;
-                    }
-                    if (record.DayType == "Weekday") {
-                        if (leave != null)
-                        {
-                            record.DayStatus = "Leave";
-                        }
+                        var leave = leaves.FirstOrDefault();
+                        if (leave != null) record.DayStatus = "Leave";
                         else if (empMovements.Any())
                         {
-                            // Initialize as Present, will be updated based on LateIn/EarlyOut/HalfDays
                             record.DayStatus = "Present";
-                            
-                            // Initialize flags
-                            record.LateIn = 0;
-                            record.EarlyOut = 0;
-                            record.HalfDays = 0;
-
-                            // Calculate total hours first (if both in and out times are available)
-                            if (inTimeLocal.HasValue && outTimeLocal.HasValue && shift != null)
+                            record.LateIn = 0; record.EarlyOut = 0; record.HalfDays = 0;
+                            if (inTimeLocal.HasValue && outTimeLocal.HasValue)
                             {
-                                // Calculate total hours in local time
-                                var totalDuration = (outTimeLocal.Value - inTimeLocal.Value).TotalHours;
-                                record.TotalHours = (decimal)totalDuration;
-
-                                // Half day is determined ONLY by total hours worked
-                                // If total hours worked is less than half day duration (e.g., 4 hours), it's a half day
-                                if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
-                                {
-                                    record.HalfDays = 1;
-                                    record.DayStatus = "Half Day";
-                                    // Clear late in and early out flags when marked as half day
-                                    record.LateIn = 0;
-                                    record.EarlyOut = 0;
-                                }
+                                record.TotalHours = (decimal)(outTimeLocal.Value - inTimeLocal.Value).TotalHours;
+                                if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours) { record.HalfDays = 1; record.DayStatus = "Half Day"; }
                                 else
                                 {
-                                    // Check for late in and early out
-                                    // Shift start time in company local timezone for the attendance date
-                                    var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
-                                    var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
-
-                                    // Check late in
-                                    if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
-                                    {
-                                        record.LateIn = 1;
-                                        record.DayStatus = "latein";
-                                    }
-
-                                    // Check early out
-                                    if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
-                                    {
-                                        record.EarlyOut = 1;
-                                        // If already latein, keep it; otherwise set to lateout
-                                        if (record.LateIn != 1)
-                                        {
-                                            record.DayStatus = "lateout";
-                                        }
-                                    }
+                                    if (inTimeLocal.Value > (localDayStart.Date + shift.StartTime).Add(shift.StartTimeGracePeriod)) { record.LateIn = 1; record.DayStatus = "latein"; }
+                                    if (outTimeLocal.Value < (localDayStart.Date + shift.EndTime).Subtract(shift.EndTimeGracePeriod)) { record.EarlyOut = 1; if (record.LateIn != 1) record.DayStatus = "lateout"; }
                                 }
                             }
-                            else if (inTimeLocal.HasValue && !outTimeLocal.HasValue)
-                            {
-                                // Only check-in, no check-out - can only check for late in
-                                if (shift != null)
-                                {
-                                    var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
-                                    
-                                    if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
-                                    {
-                                        record.LateIn = 1;
-                                        record.DayStatus = "latein";
-                                    }
-                                }
-                            }
-                            else if (!inTimeLocal.HasValue && outTimeLocal.HasValue)
-                            {
-                                // Only check-out, no check-in - can only check for early out
-                                if (shift != null)
-                                {
-                                    var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
-                                    
-                                    if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
-                                    {
-                                        record.EarlyOut = 1;
-                                        record.DayStatus = "lateout";
-                                    }
-                                }
-                            }
-                            // If no in/out times, status remains "Present"
+                            else if (inTimeLocal.HasValue) { if (inTimeLocal.Value > (localDayStart.Date + shift.StartTime).Add(shift.StartTimeGracePeriod)) { record.LateIn = 1; record.DayStatus = "latein"; } }
+                            else if (outTimeLocal.HasValue) { if (outTimeLocal.Value < (localDayStart.Date + shift.EndTime).Subtract(shift.EndTimeGracePeriod)) { record.EarlyOut = 1; record.DayStatus = "lateout"; } }
                         }
-                        else
-                        {
-                            record.DayStatus = "Uninformed Leave";
-                            record.TotalHours = 0;
-                        }
+                        else { record.DayStatus = "Uninformed Leave"; record.TotalHours = 0; }
                     }
 
-                    // ---------------- SAVE ----------------
-                    if (existingRecord == null)
-                        _context.employeeAttendanceDailyDetails.Add(record);
-                    else
-                        _context.employeeAttendanceDailyDetails.Update(record);
-
+                    if (isNew) recordsToAdd.Add(record); else recordsToUpdate.Add(record);
+                    record.EmployeeBasicDetails = emp; record.Shift = shift;
                     results.Add(record);
 
-                    // ---------------- CALCULATE OVERTIME ----------------
-                    // Calculate overtime if employee has both in and out times
-                    // Overtime can occur on any day type (weekday, weekend, or holiday)
-                    if (firstIn != null && lastOut != null && 
-                        inTimeLocal.HasValue && outTimeLocal.HasValue && 
-                        shift != null)
+                    // Overtime
+                    if (firstIn != null && lastOut != null && inTimeLocal.HasValue && outTimeLocal.HasValue)
                     {
                         try
                         {
-                            // Check if overtime is allowed for this employee
-                            var isOvertimeAllowed = await IsOvertimeAllowedAsync(employeeId);
-                            
-                            if (isOvertimeAllowed)
+                            if (overtimeAllowedMap.TryGetValue(employeeId, out var allowed) && allowed && branchOtSettings.TryGetValue(employeeBranchId, out var otSetting))
                             {
-                                // Get employee's branch ID for overtime calculation
-                                var otEmployeeBranchId = shift?.CompanyBranchId ?? emp?.CompanyBranchId ?? Guid.Empty;
-                                
-                                if (otEmployeeBranchId != Guid.Empty)
+                                var workedDuration = outTimeLocal.Value - inTimeLocal.Value;
+                                string otType = record.DayType == "Holiday" ? "Holiday" : (record.DayType == "Weekend" ? "Weekend" : "Weekday");
+                                decimal otHours = 0;
+                                if (otType != "Weekday") otHours = (decimal)workedDuration.TotalHours;
+                                else
                                 {
-                                    // Get BranchOvertimeSetting for this branch
-                                    var branchOtSetting = await _context.BranchOvertimeSettings
-                                        .FirstOrDefaultAsync(b => b.CompanyBranchId == otEmployeeBranchId && b.Status == 1);
-                                    
-                                    if (branchOtSetting != null)
+                                    var shiftDur = shift.EndTime > shift.StartTime ? shift.EndTime - shift.StartTime : (new TimeSpan(24,0,0) - shift.StartTime) + shift.EndTime;
+                                    if (workedDuration > shiftDur) otHours = (decimal)(workedDuration - shiftDur).TotalHours;
+                                }
+
+                                if (otHours > 0)
+                                {
+                                    if (existingOvertimeDict.TryGetValue((employeeId, otSetting.BranchOvertimeSettingID, firstIn.MovementID), out var existingOt))
                                     {
-                                        // Calculate worked duration
-                                        var workedDuration = outTimeLocal.Value - inTimeLocal.Value;
-                                        
-                                        // Determine overtime type first
-                                        string overtimeType;
-                                        bool isWeekendOrHoliday = false;
-                                        
-                                        if (record.DayType == "Holiday")
-                                        {
-                                            overtimeType = "Holiday";
-                                            isWeekendOrHoliday = true;
-                                        }
-                                        // Check if it's a weekend (using record.DayType to handle configured weekly offs)
-                                        else if (record.DayType == "Weekend")
-                                        {
-                                            overtimeType = "Weekend";
-                                            isWeekendOrHoliday = true;
-                                        }
-                                        // Fallback to day of week check for cases where DayType might not be set correctly
-                                        else if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
-                                        {
-                                            overtimeType = "Weekend";
-                                            isWeekendOrHoliday = true;
-                                        }
-                                        else
-                                        {
-                                            overtimeType = "Weekday";
-                                        }
-                                        
-                                        // Calculate overtime hours
-                                        decimal overtimeHours;
-                                        
-                                        // For weekend off days and holidays: ALL hours worked are considered overtime
-                                        if (isWeekendOrHoliday)
-                                        {
-                                            overtimeHours = (decimal)workedDuration.TotalHours;
-                                        }
-                                        else
-                                        {
-                                            // For weekdays: only hours beyond shift duration are overtime
-                                            var shiftDuration = shift.EndTime > shift.StartTime
-                                                ? shift.EndTime - shift.StartTime
-                                                : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
-                                            
-                                            if (workedDuration > shiftDuration)
-                                            {
-                                                var overtime = workedDuration - shiftDuration;
-                                                overtimeHours = (decimal)overtime.TotalHours;
-                                            }
-                                            else
-                                            {
-                                                // No overtime for weekdays if worked duration <= shift duration
-                                                // Skip overtime calculation for this day - don't create/update OT record
-                                                overtimeHours = 0;
-                                            }
-                                        }
-                                        
-                                        // Only proceed if there are overtime hours to record
-                                        if (overtimeHours > 0)
-                                        {
-                                            
-                                            // Check for existing OT record
-                                            var existingOt = await _context.OvertimeDailyDetails
-                                                .FirstOrDefaultAsync(o => o.EmployeeID == employeeId
-                                                                          && o.BranchOTSettingID == branchOtSetting.BranchOvertimeSettingID
-                                                                          && o.OverTimeDate == date.Date
-                                                                          && o.CheckinMovementID == firstIn.MovementID);
-                                            
-                                            if (existingOt != null)
-                                            {
-                                                // Update existing OT record
-                                                existingOt.CalculatedOT = overtimeHours;
-                                                existingOt.OverTimeType = overtimeType;
-                                                existingOt.CheckOutMovementID = lastOut.MovementID;
-                                                existingOt.ModifiedDate = DateTime.UtcNow;
-                                                _context.OvertimeDailyDetails.Update(existingOt);
-                                            }
-                                            else
-                                            {
-                                                // Create new OT record
-                                                var newOt = new OvertimeDailyDetail
-                                                {
-                                                    OvertimeDailyDetailID = Guid.NewGuid(),
-                                                    EmployeeID = employeeId,
-                                                    BranchOTSettingID = branchOtSetting.BranchOvertimeSettingID,
-                                                    CheckinMovementID = firstIn.MovementID,
-                                                    CheckOutMovementID = lastOut.MovementID,
-                                                    CalculatedOT = overtimeHours,
-                                                    RequestStatus = "Pending",
-                                                    OverTimeDate = date.Date,
-                                                    OverTimeType = overtimeType,
-                                                    CreatedDate = DateTime.UtcNow,
-                                                    ModifiedDate = DateTime.UtcNow
-                                                };
-                                                await _context.OvertimeDailyDetails.AddAsync(newOt);
-                                            }
-                                        }
+                                        existingOt.CalculatedOT = otHours; existingOt.OverTimeType = otType; existingOt.CheckOutMovementID = lastOut.MovementID; existingOt.ModifiedDate = DateTime.UtcNow;
+                                        otToUpdate.Add(existingOt);
+                                    }
+                                    else
+                                    {
+                                        otToAdd.Add(new OvertimeDailyDetail { OvertimeDailyDetailID = Guid.NewGuid(), EmployeeID = employeeId, BranchOTSettingID = otSetting.BranchOvertimeSettingID, CheckinMovementID = firstIn.MovementID, CheckOutMovementID = lastOut.MovementID, CalculatedOT = otHours, RequestStatus = "Pending", OverTimeDate = date.Date, OverTimeType = otType, CreatedDate = DateTime.UtcNow, ModifiedDate = DateTime.UtcNow });
                                     }
                                 }
                             }
-                        }
-                        catch (Exception otEx)
-                        {
-                            // Log overtime calculation error but don't fail the attendance evaluation
-                            Serilog.Log.Warning(otEx, $"Error calculating overtime for EmployeeId: {employeeId}, Date: {date}");
-                        }
+                        } catch {}
                     }
                 }
 
+                if (recordsToAdd.Any()) await _context.employeeAttendanceDailyDetails.AddRangeAsync(recordsToAdd);
+                if (recordsToUpdate.Any()) _context.employeeAttendanceDailyDetails.UpdateRange(recordsToUpdate);
+                if (otToAdd.Any()) await _context.OvertimeDailyDetails.AddRangeAsync(otToAdd);
+                if (otToUpdate.Any()) _context.OvertimeDailyDetails.UpdateRange(otToUpdate);
 
                 await _context.SaveChangesAsync();
+                return results.OrderBy(r => r.AttendanceDate).ThenBy(r => r.EmployeeId).ToList();
 
-
-                // ---------------- RETURN STRUCTURED WITH NAVIGATION ----------------
-                return await _context.employeeAttendanceDailyDetails
-                    .Include(e => e.EmployeeBasicDetails)
-                        .ThenInclude(emp => emp.Company)
-                    .Include(e => e.Shift)
-                    .Where(e => employeeIds.Contains(e.EmployeeId) &&
-                                e.AttendanceDate == date.Date &&
-                                e.ShiftID == shiftId)
-                    .AsNoTracking()
-                    .ToListAsync();
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Nullable object must have a value"))
             {
@@ -1625,88 +1355,68 @@ namespace SD.Nemo.DAL.Repositories
                 if (policy == null)
                     throw new Exception("Attendance policy not configured!");
 
-                // Fetch all shift allocations for the date range once
-                var shiftAllocations = await _context.ShiftAllocations
+                // 1. Get all employees who were assigned to the requested shift at any point until toDate
+                var relevantEmployeeIds = await _context.ShiftAllocations
+                    .Where(sa => sa.ShiftID == shiftId && sa.EffectiveDate <= toDate && sa.EmployeeId.HasValue && sa.Status == 1)
+                    .Select(sa => sa.EmployeeId!.Value)
+                    .Distinct()
+                    .ToListAsync();
+
+                if (!relevantEmployeeIds.Any())
+                    return new List<EmployeeAttendanceDailyDetail>();
+
+                // 2. Fetch ALL allocations for these employees to track shift history
+                var allAllocations = await _context.ShiftAllocations
                     .Include(sa => sa.Shift)
                     .Include(sa => sa.EmployeeBasicDetail)
                         .ThenInclude(e => e.Company)
-                    .Where(sa => sa.ShiftID.HasValue && 
-                                 sa.ShiftID.Value == shiftId && 
-                                 sa.EffectiveDate <= toDate &&
-                                 sa.EmployeeId.HasValue)
+                    .Where(sa => relevantEmployeeIds.Contains(sa.EmployeeId!.Value) && sa.EffectiveDate <= toDate && sa.Status == 1)
+                    .OrderBy(sa => sa.EffectiveDate)
                     .ToListAsync();
 
-                if (!shiftAllocations.Any())
-                    return new List<EmployeeAttendanceDailyDetail>();
+                var allocationsByEmployee = allAllocations
+                    .GroupBy(sa => sa.EmployeeId!.Value)
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
-                // Group by EmployeeId and get the most recent allocation for each employee
-                var allocationDict = new Dictionary<Guid, ShiftAllocation>();
-                foreach (var sa in shiftAllocations)
-                {
-                    if (sa.EmployeeId.HasValue && sa.Shift != null && sa.EmployeeBasicDetail != null)
-                    {
-                        var empId = sa.EmployeeId.Value;
-                        if (!allocationDict.ContainsKey(empId) || 
-                            sa.EffectiveDate > allocationDict[empId].EffectiveDate)
-                        {
-                            allocationDict[empId] = sa;
-                        }
-                    }
-                }
-                
-                var groupedAllocations = allocationDict.Values
-                    .Where(sa => sa != null && sa.Shift != null && sa.EmployeeBasicDetail != null)
-                    .ToList();
+                // We'll need a list of employees and their basic details for the loop
+                var employeeBaseDetails = allAllocations
+                    .GroupBy(sa => sa.EmployeeId!.Value)
+                    .ToDictionary(g => g.Key, g => g.Last().EmployeeBasicDetail);
 
-                if (!groupedAllocations.Any())
-                    return new List<EmployeeAttendanceDailyDetail>();
-
-                var employeeIds = groupedAllocations
-                    .Where(sa => sa.EmployeeId.HasValue)
-                    .Select(sa => sa.EmployeeId.Value)
-                    .Distinct()
-                    .ToList();
+                var employeeIds = relevantEmployeeIds;
 
                 // ---------------- OPTIMIZED: BATCH FETCH ALL DATA FOR DATE RANGE ----------------
-                
-                // Fetch all employee attendance sources once
                 var allEmployeeSourceIds = await _context.EmployeeAttendanceSources
                     .Where(s => employeeIds.Contains(s.EmployeeId))
                     .Select(s => new { s.EmployeeAttendanceSouceId, s.EmployeeId })
                     .ToListAsync();
 
-                var employeeSourceMap = allEmployeeSourceIds
-                    .GroupBy(s => s.EmployeeId)
-                    .ToDictionary(g => g.Key, g => g.Select(x => x.EmployeeAttendanceSouceId).ToList());
+                // Match SourceId to EmployeeId in memory
+                var sourceToEmployeeMap = allEmployeeSourceIds.ToDictionary(s => s.EmployeeAttendanceSouceId, s => s.EmployeeId);
+                var allSourceIds = sourceToEmployeeMap.Keys.ToList();
 
-                // Calculate date range in Unix timestamps for all employees (using earliest timezone)
+                // Calculate date range in Unix timestamps
                 var minDate = fromDate.Date;
                 var maxDate = toDate.Date.AddDays(1).AddTicks(-1);
-                
-                // Use UTC for movement queries (will filter by employee later)
                 var startOfRangeUtc = new DateTimeOffset(minDate, TimeSpan.Zero).ToUnixTimeSeconds();
                 var endOfRangeUtc = new DateTimeOffset(maxDate, TimeSpan.Zero).ToUnixTimeSeconds();
 
-                // Batch fetch all movements for all employees in the date range
-                var allSourceIds = allEmployeeSourceIds.Select(s => s.EmployeeAttendanceSouceId).Distinct().ToList();
+                // Batch fetch movements WITHOUT Include
                 var allMovements = await _context.EmployeeMovements
-                    .Include(m => m.EmployeeAttendanceSource)
                     .Where(m => allSourceIds.Contains(m.EmployeeAttendanceSouceId) &&
                                 m.MovementTimeUnix >= startOfRangeUtc &&
                                 m.MovementTimeUnix <= endOfRangeUtc)
                     .ToListAsync();
 
-                // Group movements by employee and date
+                // Group movements by employee and date using efficient Tuple key
                 var movementsByEmployeeAndDate = allMovements
-                    .Where(m => m.EmployeeAttendanceSource != null)
-                    .GroupBy(m => new { 
-                        EmployeeId = m.EmployeeAttendanceSource.EmployeeId,
-                        Date = DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix).Date
+                    .GroupBy(m => {
+                        var empId = sourceToEmployeeMap.TryGetValue(m.EmployeeAttendanceSouceId, out var id) ? id : Guid.Empty;
+                        var date = DateTimeOffset.FromUnixTimeSeconds(m.MovementTimeUnix).Date;
+                        return (empId, date);
                     })
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.ToList()
-                    );
+                    .Where(g => g.Key.empId != Guid.Empty)
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
                 // Batch fetch all leaves for all employees in the date range
                 var allLeaves = await _context.LeaveApplys
@@ -1733,15 +1443,15 @@ namespace SD.Nemo.DAL.Repositories
                     }
                 }
 
-                // Batch fetch weekly offs once
+                // Batch fetch weekly offs for the requested shift
                 var weeklyOffDays = await _context.ShiftWeeklyoffs
                     .Where(w => w.ShiftID == shiftId)
                     .Select(w => w.WeeklyOffDay)
                     .ToListAsync();
 
-                // Batch fetch all holidays for all branches in the date range
-                var branchIds = groupedAllocations
-                    .Select(sa => sa.Shift?.CompanyBranchId ?? sa.EmployeeBasicDetail?.CompanyBranchId ?? Guid.Empty)
+                // Batch fetch holidays for relevant branches
+                var branchIds = employeeBaseDetails.Values
+                    .Select(emp => emp?.CompanyBranchId ?? Guid.Empty)
                     .Where(id => id != Guid.Empty)
                     .Distinct()
                     .ToList();
@@ -1757,16 +1467,10 @@ namespace SD.Nemo.DAL.Repositories
                                 h.status == 1)
                     .ToListAsync();
 
-                // Group holidays by branch and date
+                // Group holidays by branch and date using efficient Tuple key
                 var holidaysByBranchAndDate = allHolidays
-                    .GroupBy(h => new { 
-                        BranchId = h.CompanyBranchId,
-                        Date = DateTimeOffset.FromUnixTimeSeconds(h.Date).Date
-                    })
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.ToList()
-                    );
+                    .GroupBy(h => (h.CompanyBranchId, Date: DateTimeOffset.FromUnixTimeSeconds(h.Date).Date))
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
                 // Batch fetch overtime settings for all branches
                 var branchOtSettings = await _context.BranchOvertimeSettings
@@ -1785,8 +1489,10 @@ namespace SD.Nemo.DAL.Repositories
                 var overtimeRecordsToAdd = new List<OvertimeDailyDetail>();
                 var overtimeRecordsToUpdate = new List<OvertimeDailyDetail>();
 
-                // Get existing records for the date range to avoid duplicate queries
+                // Get existing records for the date range
                 var existingRecords = await _context.employeeAttendanceDailyDetails
+                    .Include(e => e.Shift)
+                    .Include(e => e.EmployeeBasicDetails)
                     .Where(e => employeeIds.Contains(e.EmployeeId) &&
                                 e.AttendanceDate >= fromDate.Date &&
                                 e.AttendanceDate <= toDate.Date &&
@@ -1794,8 +1500,7 @@ namespace SD.Nemo.DAL.Repositories
                     .ToListAsync();
 
                 var existingRecordsDict = existingRecords
-                    .GroupBy(e => new { e.EmployeeId, Date = e.AttendanceDate.Date })
-                    .ToDictionary(g => g.Key, g => g.First());
+                    .ToDictionary(e => (e.EmployeeId, Date: e.AttendanceDate.Date), e => e);
 
                 // Batch fetch existing overtime records for the date range
                 var existingOvertimeRecords = await _context.OvertimeDailyDetails
@@ -1806,383 +1511,200 @@ namespace SD.Nemo.DAL.Repositories
                     .ToListAsync();
 
                 var existingOvertimeDict = existingOvertimeRecords
-                    .GroupBy(ot => (ot.EmployeeID, Date: ot.OverTimeDate.Value.Date, ot.BranchOTSettingID, ot.CheckinMovementID))
-                    .ToDictionary(g => g.Key, g => g.First());
+                    .ToDictionary(ot => (ot.EmployeeID, Date: ot.OverTimeDate.Value.Date, ot.BranchOTSettingID, ot.CheckinMovementID), ot => ot);
+
+                // Caches for loop
+                var timezoneCache = new Dictionary<string, TimeZoneInfo>();
 
                 // Process each employee for each date
                 for (var date = fromDate.Date; date <= toDate.Date; date = date.AddDays(1))
                 {
-                    foreach (var allocation in groupedAllocations)
+                    foreach (var empId in employeeIds)
                     {
-                        if (allocation == null || !allocation.EmployeeId.HasValue)
-                            continue;
+                        // 3. Find the active allocation for this employee on this specific date
+                        if (!allocationsByEmployee.TryGetValue(empId, out var empAllocations)) continue;
+                        
+                        var activeAllocation = empAllocations
+                            .Where(a => a.EffectiveDate <= date)
+                            .OrderByDescending(a => a.EffectiveDate)
+                            .FirstOrDefault();
 
-                        var emp = allocation.EmployeeBasicDetail;
-                        var shift = allocation.Shift;
-                        var employeeId = allocation.EmployeeId.Value;
+                        // Skip if the employee was not in the requested shift on this date
+                        if (activeAllocation == null || activeAllocation.ShiftID != shiftId) continue;
 
-                        if (emp == null || shift == null)
-                            continue;
+                        var emp = activeAllocation.EmployeeBasicDetail;
+                        var shift = activeAllocation.Shift;
+                        var employeeId = empId;
 
-                        // Get company timezone
-                        var companyTimeZone = SD.Nemo.DAL.Utilities.TimezoneHelper.ResolveTimeZone(emp.Company?.Timezone);
+                        // Get company timezone (cached)
+                        var tzKey = emp.Company?.Timezone ?? "UTC";
+                        if (!timezoneCache.TryGetValue(tzKey, out var companyTimeZone))
+                        {
+                            companyTimeZone = SD.Nemo.DAL.Utilities.TimezoneHelper.ResolveTimeZone(tzKey);
+                            timezoneCache[tzKey] = companyTimeZone;
+                        }
 
-                        // Build day window in company local time
+                        // Build day window
                         var localDayStart = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Unspecified);
                         var localDayEnd = localDayStart.AddDays(1).AddTicks(-1);
-                        var attendanceDateLocal = localDayStart;
-
-                        // Convert to UTC for movement queries
                         var startOfDayUtc = TimeZoneInfo.ConvertTimeToUtc(localDayStart, companyTimeZone);
                         var endOfDayUtc = TimeZoneInfo.ConvertTimeToUtc(localDayEnd, companyTimeZone);
                         var startOfDay = new DateTimeOffset(startOfDayUtc, TimeSpan.Zero).ToUnixTimeSeconds();
                         var endOfDay = new DateTimeOffset(endOfDayUtc, TimeSpan.Zero).ToUnixTimeSeconds();
 
-                        // Get movements for this employee and date from pre-fetched data
-                        var empMovements = movementsByEmployeeAndDate
-                            .Where(kvp => kvp.Key.EmployeeId == employeeId && kvp.Key.Date == date.Date)
-                            .SelectMany(kvp => kvp.Value)
-                            .Where(m => m.MovementTimeUnix >= startOfDay && m.MovementTimeUnix <= endOfDay)
-                            .GroupBy(m => m.MovementID)
-                            .Select(g => g.First())
-                            .ToList();
+                        // Get movements (O(1) lookup)
+                        List<EmployeeMovement> empMovements;
+                        if (movementsByEmployeeAndDate.TryGetValue((employeeId, date.Date), out var movementsInRange))
+                        {
+                            empMovements = movementsInRange
+                                .Where(m => m.MovementTimeUnix >= startOfDay && m.MovementTimeUnix <= endOfDay)
+                                .GroupBy(m => m.MovementID).Select(g => g.First())
+                                .ToList();
+                        }
+                        else empMovements = new List<EmployeeMovement>();
 
-                        // Get leaves for this employee and date
-                        var leaves = leavesByEmployeeAndDate
-                            .Where(kvp => kvp.Key.EmployeeId == employeeId && kvp.Key.Date == date.Date)
-                            .SelectMany(kvp => kvp.Value)
-                            .ToList();
+                        // Get leaves (O(1) lookup)
+                        List<LeaveApply> leaves;
+                        leavesByEmployeeAndDate.TryGetValue((employeeId, date.Date), out leaves);
+                        leaves ??= new List<LeaveApply>();
 
-                        // Get holidays for this branch and date
+                        // Get holidays (O(1) lookup)
                         var employeeBranchId = shift?.CompanyBranchId ?? emp?.CompanyBranchId ?? Guid.Empty;
-                        var holidays = holidaysByBranchAndDate
-                            .Where(kvp => kvp.Key.BranchId == employeeBranchId && kvp.Key.Date == date.Date)
-                            .SelectMany(kvp => kvp.Value)
-                            .ToList();
+                        List<HolidayMaster> holidays;
+                        holidaysByBranchAndDate.TryGetValue((employeeBranchId, date.Date), out holidays);
+                        holidays ??= new List<HolidayMaster>();
 
                         // Find In and Out movements
-                        var firstIn = empMovements
-                            .Where(m => m.MovementType.Equals("In", StringComparison.OrdinalIgnoreCase))
-                            .OrderBy(m => m.MovementTimeUnix)
-                            .FirstOrDefault();
+                        var firstIn = empMovements.Where(m => m.MovementType.Equals("In", StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.MovementTimeUnix).FirstOrDefault();
+                        var lastOut = empMovements.Where(m => m.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase)).OrderByDescending(m => m.MovementTimeUnix).FirstOrDefault();
 
-                        var lastOut = empMovements
-                            .Where(m => m.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
-                            .OrderByDescending(m => m.MovementTimeUnix)
-                            .FirstOrDefault();
-
-                        // Fallback logic for In/Out
+                        // Fallback logic
                         if (firstIn == null && empMovements.Any())
                         {
-                            var earliest = empMovements.OrderBy(m => m.MovementTimeUnix).FirstOrDefault();
-                            if (earliest != null && (lastOut == null || earliest.MovementID != lastOut.MovementID))
-                                firstIn = earliest;
+                            firstIn = empMovements.OrderBy(m => m.MovementTimeUnix).First();
+                            if (lastOut != null && firstIn.MovementID == lastOut.MovementID) firstIn = null;
                         }
-
                         if (lastOut == null && empMovements.Any())
                         {
-                            var candidate = empMovements
-                                .Where(m => firstIn == null || m.MovementID != firstIn.MovementID)
-                                .OrderByDescending(m => m.MovementTimeUnix)
-                                .FirstOrDefault();
-                            
-                            if (candidate != null && (firstIn == null || candidate.MovementTimeUnix > firstIn.MovementTimeUnix))
-                                lastOut = candidate;
+                            lastOut = empMovements.Where(m => firstIn == null || m.MovementID != firstIn.MovementID).OrderByDescending(m => m.MovementTimeUnix).FirstOrDefault();
+                            if (lastOut != null && firstIn != null && lastOut.MovementTimeUnix <= firstIn.MovementTimeUnix) lastOut = null;
                         }
-
-                        if (firstIn != null && lastOut != null && firstIn.MovementID == lastOut.MovementID)
-                            lastOut = null;
+                        if (firstIn != null && lastOut != null && firstIn.MovementID == lastOut.MovementID) lastOut = null;
 
                         long inUnix = firstIn?.MovementTimeUnix ?? 0;
                         long outUnix = lastOut?.MovementTimeUnix ?? 0;
 
-                        // Check for existing record
-                        var existingKey = new { EmployeeId = employeeId, Date = attendanceDateLocal.Date };
-                        var existingRecord = existingRecordsDict.ContainsKey(existingKey) 
-                            ? existingRecordsDict[existingKey] 
-                            : null;
-
-                        var record = existingRecord ?? new EmployeeAttendanceDailyDetail
+                        // Check for existing record (O(1) lookup)
+                        existingRecordsDict.TryGetValue((employeeId, date.Date), out var record);
+                        bool isNew = record == null;
+                        
+                        record ??= new EmployeeAttendanceDailyDetail
                         {
                             EmployeeAttendanceDailyDetailId = Guid.NewGuid(),
                             EmployeeId = employeeId,
                             ShiftID = shiftId,
-                            AttendanceDate = attendanceDateLocal
+                            Shift = shift,
+                            AttendanceDate = localDayStart,
+                            EmployeeBasicDetails = emp
                         };
 
-                        // Populate values
+                        // Populate calculated fields
                         record.InTime = inUnix;
                         record.OutTime = outUnix;
-
                         var dayOfWeek = date.DayOfWeek.ToString();
 
                         if (holidays.Any())
                         {
-                            // Check if it's an Optional Holiday and employee has check-in/out
                             var optionalHoliday = holidays.FirstOrDefault(h => h.HolidayType == "Optional Holidays");
-                            bool hasEmployeeMovement = empMovements.Any() || inUnix > 0 || outUnix > 0;
-                            
-                            if (optionalHoliday != null && hasEmployeeMovement)
-                            {
-                                // Optional Holiday with employee attendance - treat as normal weekday
-                                record.DayType = "Weekday";
-                            }
-                            else
-                            {
-                                // Regular holiday or Optional Holiday without attendance
-                                record.DayType = "Holiday";
-                                record.DayStatus = "Holiday";
-                            }
+                            if (optionalHoliday != null && (empMovements.Any() || inUnix > 0)) record.DayType = "Weekday";
+                            else { record.DayType = "Holiday"; record.DayStatus = "Holiday"; }
                         }
-                        else if (weeklyOffDays.Contains(dayOfWeek))
-                        {
-                            record.DayType = "Weekend";
-                            record.DayStatus = "Weekend Off";
-                        }
-                        else
-                        {
-                            record.DayType = "Weekday";
-                        }
+                        else if (weeklyOffDays.Contains(dayOfWeek)) { record.DayType = "Weekend"; record.DayStatus = "Weekend Off"; }
+                        else record.DayType = "Weekday";
 
                         var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(inUnix, companyTimeZone);
                         var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(outUnix, companyTimeZone);
 
-                        var leave = leaves.FirstOrDefault(l => l.EmployeeId == employeeId);
-
-                        if (inTimeLocal.HasValue && outTimeLocal.HasValue)
-                        {
-                            var totalDuration = (outTimeLocal.Value - inTimeLocal.Value).TotalHours;
-                            record.TotalHours = (decimal)totalDuration;
-                        }
+                        if (inTimeLocal.HasValue && outTimeLocal.HasValue) record.TotalHours = (decimal)(outTimeLocal.Value - inTimeLocal.Value).TotalHours;
 
                         if (record.DayType == "Weekday")
                         {
-                            if (leave != null)
-                            {
-                                record.DayStatus = "Leave";
-                            }
+                            var leave = leaves.FirstOrDefault();
+                            if (leave != null) record.DayStatus = "Leave";
                             else if (empMovements.Any())
                             {
                                 record.DayStatus = "Present";
-                                record.LateIn = 0;
-                                record.EarlyOut = 0;
-                                record.HalfDays = 0;
+                                record.LateIn = 0; record.EarlyOut = 0; record.HalfDays = 0;
 
-                                if (inTimeLocal.HasValue && outTimeLocal.HasValue && shift != null)
+                                if (inTimeLocal.HasValue && outTimeLocal.HasValue)
                                 {
-                                    var totalDuration = (outTimeLocal.Value - inTimeLocal.Value).TotalHours;
-                                    record.TotalHours = (decimal)totalDuration;
-
-                                    if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours)
-                                    {
-                                        record.HalfDays = 1;
-                                        record.DayStatus = "Half Day";
-                                        record.LateIn = 0;
-                                        record.EarlyOut = 0;
-                                    }
+                                    record.TotalHours = (decimal)(outTimeLocal.Value - inTimeLocal.Value).TotalHours;
+                                    if (record.TotalHours < (decimal)shift.HalfDayDuration.TotalHours) { record.HalfDays = 1; record.DayStatus = "Half Day"; }
                                     else
                                     {
-                                        var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
-                                        var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
-
-                                        if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
-                                        {
-                                            record.LateIn = 1;
-                                            record.DayStatus = "latein";
-                                        }
-
-                                        if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
-                                        {
-                                            record.EarlyOut = 1;
-                                            // If already latein, keep it; otherwise set to lateout
-                                            if (record.LateIn != 1)
-                                            {
-                                                record.DayStatus = "lateout";
-                                            }
-                                        }
+                                        if (inTimeLocal.Value > (localDayStart.Date + shift.StartTime).Add(shift.StartTimeGracePeriod)) { record.LateIn = 1; record.DayStatus = "latein"; }
+                                        if (outTimeLocal.Value < (localDayStart.Date + shift.EndTime).Subtract(shift.EndTimeGracePeriod)) { record.EarlyOut = 1; if (record.LateIn != 1) record.DayStatus = "lateout"; }
                                     }
                                 }
-                                else if (inTimeLocal.HasValue && !outTimeLocal.HasValue)
-                                {
-                                    if (shift != null)
-                                    {
-                                        var shiftStartLocal = attendanceDateLocal.Date + shift.StartTime;
-                                        if (inTimeLocal.Value > shiftStartLocal.Add(shift.StartTimeGracePeriod))
-                                        {
-                                            record.LateIn = 1;
-                                            record.DayStatus = "Late In";
-                                        }
-                                    }
-                                }
-                                else if (!inTimeLocal.HasValue && outTimeLocal.HasValue)
-                                {
-                                    if (shift != null)
-                                    {
-                                        var shiftEndLocal = attendanceDateLocal.Date + shift.EndTime;
-                                        if (outTimeLocal.Value < shiftEndLocal.Subtract(shift.EndTimeGracePeriod))
-                                        {
-                                            record.EarlyOut = 1;
-                                            record.DayStatus = "Late Out";
-                                        }
-                                    }
-                                }
+                                else if (inTimeLocal.HasValue) { if (inTimeLocal.Value > (localDayStart.Date + shift.StartTime).Add(shift.StartTimeGracePeriod)) { record.LateIn = 1; record.DayStatus = "Late In"; } }
+                                else if (outTimeLocal.HasValue) { if (outTimeLocal.Value < (localDayStart.Date + shift.EndTime).Subtract(shift.EndTimeGracePeriod)) { record.EarlyOut = 1; record.DayStatus = "Late Out"; } }
                             }
-                            else
-                            {
-                                record.DayStatus = "Uninformed Leave";
-                                record.TotalHours = 0;
-                            }
+                            else { record.DayStatus = "Uninformed Leave"; record.TotalHours = 0; }
                         }
 
-                        // Save record
-                        if (existingRecord == null)
-                            recordsToAdd.Add(record);
-                        else
-                            recordsToUpdate.Add(record);
-
+                        if (isNew) recordsToAdd.Add(record); else recordsToUpdate.Add(record);
+                        
+                        // Populate navigation properties for return
+                        record.EmployeeBasicDetails = emp;
+                        record.Shift = shift;
                         allResults.Add(record);
 
-                        // Calculate overtime if applicable (collect for bulk operations)
-                        // Overtime is calculated for ALL day types (Weekday, Weekend Off, Holiday) when employee has movements
-                        if (firstIn != null && lastOut != null && 
-                            inTimeLocal.HasValue && outTimeLocal.HasValue && 
-                            shift != null)
+                        // Overtime calculation
+                        if (firstIn != null && lastOut != null && inTimeLocal.HasValue && outTimeLocal.HasValue)
                         {
                             try
                             {
-                                var isOvertimeAllowed = overtimeAllowedMap.ContainsKey(employeeId) && overtimeAllowedMap[employeeId];
-                                
-                                if (isOvertimeAllowed && employeeBranchId != Guid.Empty && branchOtSettings.ContainsKey(employeeBranchId))
+                                if (overtimeAllowedMap.TryGetValue(employeeId, out var allowed) && allowed && branchOtSettings.TryGetValue(employeeBranchId, out var otSetting))
                                 {
-                                    var branchOtSetting = branchOtSettings[employeeBranchId];
                                     var workedDuration = outTimeLocal.Value - inTimeLocal.Value;
-                                    
-                                    // Determine overtime type first
-                                    string overtimeType;
-                                    bool isWeekendOrHoliday = false;
-                                    
-                                    if (record.DayType == "Holiday")
-                                    {
-                                        overtimeType = "Holiday";
-                                        isWeekendOrHoliday = true;
-                                    }
-                                    else if (record.DayType == "Weekend")
-                                    {
-                                        overtimeType = "Weekend";
-                                        isWeekendOrHoliday = true;
-                                    }
-                                    // Fallback to day of week check for cases where DayType might not be set correctly
-                                    else if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
-                                    {
-                                        overtimeType = "Weekend";
-                                        isWeekendOrHoliday = true;
-                                    }
+                                    string otType = record.DayType == "Holiday" ? "Holiday" : (record.DayType == "Weekend" ? "Weekend" : "Weekday");
+                                    decimal otHours = 0;
+
+                                    if (otType != "Weekday") otHours = (decimal)workedDuration.TotalHours;
                                     else
                                     {
-                                        overtimeType = "Weekday";
+                                        var shiftDur = shift.EndTime > shift.StartTime ? shift.EndTime - shift.StartTime : (new TimeSpan(24,0,0) - shift.StartTime) + shift.EndTime;
+                                        if (workedDuration > shiftDur) otHours = (decimal)(workedDuration - shiftDur).TotalHours;
                                     }
-                                    
-                                    // Calculate overtime hours
-                                    decimal overtimeHours;
-                                    
-                                    // For weekend off days and holidays: ALL hours worked are considered overtime
-                                    if (isWeekendOrHoliday)
+
+                                    if (otHours > 0)
                                     {
-                                        overtimeHours = (decimal)workedDuration.TotalHours;
-                                    }
-                                    else
-                                    {
-                                        // For weekdays: only hours beyond shift duration are overtime
-                                        var shiftDuration = shift.EndTime > shift.StartTime
-                                            ? shift.EndTime - shift.StartTime
-                                            : (new TimeSpan(24, 0, 0) - shift.StartTime) + shift.EndTime;
-                                        
-                                        if (workedDuration > shiftDuration)
+                                        var otKey = (employeeId, Date: date.Date, otSetting.BranchOvertimeSettingID, firstIn.MovementID);
+                                        if (existingOvertimeDict.TryGetValue(otKey, out var existingOt))
                                         {
-                                            var overtime = workedDuration - shiftDuration;
-                                            overtimeHours = (decimal)overtime.TotalHours;
-                                        }
-                                        else
-                                        {
-                                            // No overtime for weekdays if worked duration <= shift duration
-                                            // Skip overtime calculation for this day - don't create/update OT record
-                                            overtimeHours = 0;
-                                        }
-                                    }
-                                    
-                                    // Only proceed if there are overtime hours to record
-                                    if (overtimeHours > 0)
-                                    {
-                                        
-                                        var overtimeKey = (employeeId, Date: date.Date, branchOtSetting.BranchOvertimeSettingID, firstIn.MovementID);
-                                        
-                                        var existingOt = existingOvertimeDict.ContainsKey(overtimeKey) 
-                                            ? existingOvertimeDict[overtimeKey] 
-                                            : null;
-                                        
-                                        if (existingOt != null)
-                                        {
-                                            existingOt.CalculatedOT = overtimeHours;
-                                            existingOt.OverTimeType = overtimeType;
-                                            existingOt.CheckOutMovementID = lastOut.MovementID;
-                                            existingOt.ModifiedDate = DateTime.UtcNow;
+                                            existingOt.CalculatedOT = otHours; existingOt.OverTimeType = otType; existingOt.CheckOutMovementID = lastOut.MovementID; existingOt.ModifiedDate = DateTime.UtcNow;
                                             overtimeRecordsToUpdate.Add(existingOt);
                                         }
                                         else
                                         {
-                                            var newOt = new OvertimeDailyDetail
-                                            {
-                                                OvertimeDailyDetailID = Guid.NewGuid(),
-                                                EmployeeID = employeeId,
-                                                BranchOTSettingID = branchOtSetting.BranchOvertimeSettingID,
-                                                CheckinMovementID = firstIn.MovementID,
-                                                CheckOutMovementID = lastOut.MovementID,
-                                                CalculatedOT = overtimeHours,
-                                                RequestStatus = "Pending",
-                                                OverTimeDate = date.Date,
-                                                OverTimeType = overtimeType,
-                                                CreatedDate = DateTime.UtcNow,
-                                                ModifiedDate = DateTime.UtcNow
-                                            };
-                                            overtimeRecordsToAdd.Add(newOt);
+                                            overtimeRecordsToAdd.Add(new OvertimeDailyDetail { OvertimeDailyDetailID = Guid.NewGuid(), EmployeeID = employeeId, BranchOTSettingID = otSetting.BranchOvertimeSettingID, CheckinMovementID = firstIn.MovementID, CheckOutMovementID = lastOut.MovementID, CalculatedOT = otHours, RequestStatus = "Pending", OverTimeDate = date.Date, OverTimeType = otType, CreatedDate = DateTime.UtcNow, ModifiedDate = DateTime.UtcNow });
                                         }
                                     }
                                 }
-                            }
-                            catch (Exception otEx)
-                            {
-                                Serilog.Log.Warning(otEx, $"Error calculating overtime for EmployeeId: {employeeId}, Date: {date}");
-                            }
+                            } catch {}
                         }
                     }
                 }
 
                 // Bulk save operations
-                if (recordsToAdd.Any())
-                    await _context.employeeAttendanceDailyDetails.AddRangeAsync(recordsToAdd);
-                
-                if (recordsToUpdate.Any())
-                    _context.employeeAttendanceDailyDetails.UpdateRange(recordsToUpdate);
-
-                if (overtimeRecordsToAdd.Any())
-                    await _context.OvertimeDailyDetails.AddRangeAsync(overtimeRecordsToAdd);
-
-                if (overtimeRecordsToUpdate.Any())
-                    _context.OvertimeDailyDetails.UpdateRange(overtimeRecordsToUpdate);
+                if (recordsToAdd.Any()) await _context.employeeAttendanceDailyDetails.AddRangeAsync(recordsToAdd);
+                if (recordsToUpdate.Any()) _context.employeeAttendanceDailyDetails.UpdateRange(recordsToUpdate);
+                if (overtimeRecordsToAdd.Any()) await _context.OvertimeDailyDetails.AddRangeAsync(overtimeRecordsToAdd);
+                if (overtimeRecordsToUpdate.Any()) _context.OvertimeDailyDetails.UpdateRange(overtimeRecordsToUpdate);
 
                 await _context.SaveChangesAsync();
 
-                // Return with navigation properties
-                return await _context.employeeAttendanceDailyDetails
-                    .Include(e => e.EmployeeBasicDetails)
-                        .ThenInclude(emp => emp.Company)
-                    .Include(e => e.Shift)
-                    .Where(e => employeeIds.Contains(e.EmployeeId) &&
-                                e.AttendanceDate >= fromDate.Date &&
-                                e.AttendanceDate <= toDate.Date &&
-                                e.ShiftID == shiftId)
-                    .AsNoTracking()
-                    .ToListAsync();
+                return allResults.OrderBy(r => r.AttendanceDate).ThenBy(r => r.EmployeeId).ToList();
             }
             catch (Exception ex)
             {
@@ -3484,32 +3006,25 @@ namespace SD.Nemo.DAL.Repositories
                 .ToHashSet();
 
 
-            // 📌 Get employee's shift allocation for the month/year
-            // Get the most recent shift allocation that is effective on or before the month
-            var shiftAllocation = await _context.ShiftAllocations
+            // 📌 Get employee's shift allocations for the month/year
+            var shiftAllocations = await _context.ShiftAllocations
                 .Include(sa => sa.Shift)
                 .Where(sa => sa.EmployeeId == employeeId && 
                             sa.EffectiveDate <= toDate &&
                             sa.Status == 1) // Active status
-                .OrderByDescending(sa => sa.EffectiveDate)
-                .FirstOrDefaultAsync();
+                .OrderBy(sa => sa.EffectiveDate)
+                .ToListAsync();
 
-            // Check if shift exists
-            bool hasShift = shiftAllocation != null && shiftAllocation.ShiftID.HasValue && shiftAllocation.Shift != null;
-            Guid? shiftId = hasShift ? shiftAllocation.ShiftID : null;
-            string shiftName = hasShift ? shiftAllocation.Shift.ShiftName : "N/A";
-
-            // 📌 Load Weekly Offs for employee's shift (if shift exists)
-            HashSet<string> weeklyOffDays = new HashSet<string>();
-            if (hasShift && shiftId.HasValue)
-            {
-                var weeklyOffs = await _context.ShiftWeeklyoffs
-                    .Where(w => w.ShiftID == shiftId.Value)
-                    .Select(w => w.WeeklyOffDay)
-                    .ToListAsync();
-                
-                weeklyOffDays = new HashSet<string>(weeklyOffs, StringComparer.OrdinalIgnoreCase);
-            }
+            // Fetch weekly offs for all involved shifts
+            var involvedShiftIds = shiftAllocations
+                .Where(sa => sa.ShiftID != null)
+                .Select(sa => sa.ShiftID.Value)
+                .Distinct()
+                .ToList();
+            
+            var allWeeklyOffs = await _context.ShiftWeeklyoffs
+                .Where(w => involvedShiftIds.Contains(w.ShiftID))
+                .ToListAsync();
 
             // Helper function to convert DayOfWeek to string format used in database
             string GetDayOfWeekString(DayOfWeek dayOfWeek)
@@ -3551,38 +3066,62 @@ namespace SD.Nemo.DAL.Repositories
 
             var result = new List<DailyAttendanceDto>();
 
-            // Optionally loop through every day in range and fill missing (absent) days:
+            // Loop through every day in range
             for (var date = fromDate; date <= toDate; date = date.AddDays(1))
             {
-                var rec = dailyRecords.FirstOrDefault(r => r.AttendanceDate.Date == date.Date);
+                // Find allocation for this date
+                var activeAllocation = shiftAllocations
+                    .Where(sa => sa.EffectiveDate <= date)
+                    .OrderByDescending(sa => sa.EffectiveDate)
+                    .FirstOrDefault();
+
+                bool hasShift = activeAllocation?.Shift != null;
+                Guid? currentShiftId = hasShift ? activeAllocation.ShiftID : null;
+                string currentShiftName = hasShift ? activeAllocation.Shift.ShiftName : "N/A";
+
+                var rec = dailyRecords.FirstOrDefault(r => r.AttendanceDate.Date == date.Date && (currentShiftId == null || r.ShiftID == currentShiftId)) 
+                          ?? dailyRecords.FirstOrDefault(r => r.AttendanceDate.Date == date.Date);
 
                 string status;
 
                 if (rec != null)
                 {
-                    status = rec.DayStatus;
+                    // If no active shift is found for this date, or the record belongs to a different shift,
+                    // ensure the status doesn't reflect shift-dependent calculations like 'latein' or 'Weekend Off'.
+                    if (!hasShift || rec.ShiftID != currentShiftId)
+                    {
+                        if (rec.InTime > 0) status = "Present";
+                        else if (rec.DayStatus == "Leave") status = "Leave";
+                        else if (holidayDates.Contains(date.Date)) status = "Holiday";
+                        else status = !hasShift ? "N/A" : "Absent";
+                    }
+                    else
+                    {
+                        status = rec.DayStatus;
+                    }
                 }
                 else
                 {
-                    // If no shift is assigned, show N/A
                     if (!hasShift)
                     {
                         status = "N/A";
                     }
                     else
                     {
-                        // Holiday Check
                         bool isHoliday = holidayDates.Contains(date.Date);
-
                         if (isHoliday)
                         {
                             status = "Holiday";
                         }
                         else
                         {
-                            // Weekly off check - use shift's weekly off days from database
-                            string dayOfWeekString = GetDayOfWeekString(date.DayOfWeek);
-                            bool isWeeklyOff = weeklyOffDays.Contains(dayOfWeekString);
+                            // Weekly off check for this specific shift
+                            bool isWeeklyOff = false;
+                            if (currentShiftId.HasValue)
+                            {
+                                string dayOfWeekString = GetDayOfWeekString(date.DayOfWeek);
+                                isWeeklyOff = allWeeklyOffs.Any(w => w.ShiftID == currentShiftId.Value && w.WeeklyOffDay.Equals(dayOfWeekString, StringComparison.OrdinalIgnoreCase));
+                            }
 
                             if (isWeeklyOff)
                             {
@@ -3590,7 +3129,6 @@ namespace SD.Nemo.DAL.Repositories
                             }
                             else
                             {
-                                // Leave check
                                 bool hasLeave = leaves.Any(l =>
                                     l.Startdate.Date <= date.Date &&
                                     l.Enddate.Date >= date.Date);
@@ -3600,8 +3138,6 @@ namespace SD.Nemo.DAL.Repositories
                         }
                     }
                 }
-
-
 
                 // Convert epoch to local timezone using common utility
                 var companyTimezone = employeeDetails?.Timezone;
@@ -3635,10 +3171,10 @@ namespace SD.Nemo.DAL.Repositories
                     EmployeeName = employeeDetails.EmployeeFirstName + " " + employeeDetails.EmployeeLastName,
                     EmployeeCode = employeeDetails.EmployeeCode,
                     ApprovedOvertimeHours = approvedOvertimeHours,
-                    ShiftName = rec?.Shift?.ShiftName ?? "Not Assigned",
-                    LateIn = rec?.LateIn ?? 0,
-                    EarlyOut = rec?.EarlyOut ?? 0,
-                    HalfDays = rec?.HalfDays ?? 0
+                    ShiftName = currentShiftName,
+                    LateIn = (hasShift && (rec?.ShiftID == currentShiftId)) ? (rec?.LateIn ?? 0) : 0,
+                    EarlyOut = (hasShift && (rec?.ShiftID == currentShiftId)) ? (rec?.EarlyOut ?? 0) : 0,
+                    HalfDays = (hasShift && (rec?.ShiftID == currentShiftId)) ? (rec?.HalfDays ?? 0) : 0
                 });
             }
             return result;
@@ -4177,7 +3713,38 @@ namespace SD.Nemo.DAL.Repositories
                 existingBatch.SubmittedDataJson, options
             ) ?? new EmployeeCombinedDetailDto();
 
-            existingData.BasicDetail = basicDetailDto;
+            if (existingData.BasicDetail == null)
+            {
+                existingData.BasicDetail = new EmployeeBasicdetaildto { EmployeeId = employeeId };
+            }
+
+            // Selective Update to preserve other fields (like Name) if payload has empty/nulls
+            if (!string.IsNullOrEmpty(basicDetailDto.EmployeeCode))
+                existingData.BasicDetail.EmployeeCode = basicDetailDto.EmployeeCode;
+
+            if (basicDetailDto.DepartmentId != Guid.Empty)
+                existingData.BasicDetail.DepartmentId = basicDetailDto.DepartmentId;
+
+            if (basicDetailDto.DesignationId != Guid.Empty)
+                existingData.BasicDetail.DesignationId = basicDetailDto.DesignationId;
+
+            if (basicDetailDto.CompanyId != Guid.Empty)
+                existingData.BasicDetail.CompanyId = basicDetailDto.CompanyId;
+
+            if (basicDetailDto.CompanyBranchId != Guid.Empty)
+                existingData.BasicDetail.CompanyBranchId = basicDetailDto.CompanyBranchId;
+
+            if (basicDetailDto.MinimumWagesCategoryId != null && basicDetailDto.MinimumWagesCategoryId != Guid.Empty)
+                existingData.BasicDetail.MinimumWagesCategoryId = basicDetailDto.MinimumWagesCategoryId;
+
+            if (basicDetailDto.DateOfJoining != null)
+                existingData.BasicDetail.DateOfJoining = basicDetailDto.DateOfJoining;
+
+            if (basicDetailDto.DateOfExit != null)
+                existingData.BasicDetail.DateOfExit = basicDetailDto.DateOfExit;
+
+            if (basicDetailDto.Status != 0)
+                existingData.BasicDetail.Status = basicDetailDto.Status;
 
             existingBatch.SubmittedDataJson = JsonSerializer.Serialize(existingData);
             existingBatch.Status = "Pending";
@@ -7281,10 +6848,32 @@ namespace SD.Nemo.DAL.Repositories
             if (latestBatch == null)
                 throw new Exception("No EmployeeTempBatch found for this employee");
 
-            if (latestBatch.Status == "Approved")
+            if (status == "Approved")
             {
-                status = "Completed";
-                remark ??= "Auto completed after batch approval";
+                // Parse the JSON to extract HR fields saved via UpdateBasicDetails
+                using var doc = JsonDocument.Parse(latestBatch.SubmittedDataJson);
+                if (doc.RootElement.TryGetProperty("BasicDetail", out var basicDetailJson))
+                {
+                    var basicDto = JsonSerializer.Deserialize<EmployeeBasicdetaildto>(basicDetailJson.GetRawText());
+                    
+                    if (basicDto != null)
+                    {
+                        var approvalDto = new ApproveEmployeeRequestDto
+                        {
+                            EmployeeId = employeeId,
+                            DesignationId = basicDto.DesignationId,
+                            DepartmentId = basicDto.DepartmentId,
+                            CompanyId = basicDto.CompanyId,
+                            CompanyBranchId = basicDto.CompanyBranchId,
+                            MinimumWagesCategoryId = basicDto.MinimumWagesCategoryId
+                        };
+
+                        // Trigger the main table update logic
+                        await ApproveEmployeeDataAsync(approvalDto, "hr@example.com");
+                    }
+                }
+                
+                status = "Completed"; 
             }
             else
             {

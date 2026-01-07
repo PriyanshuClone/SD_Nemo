@@ -715,7 +715,7 @@ namespace SD.Nemo.BAL.Service
                 {
 
                     var employee = _mapper.Map<Employee>(empDto);
-
+ 
                     var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
 
                     if (!result.Succeeded)
@@ -744,7 +744,7 @@ namespace SD.Nemo.BAL.Service
 
                     try
                     {
-                        await _accountService_DL.InsertOnboardingStatusAsync(registeredEmployee.Value.Email);
+                        await _accountService_DL.InsertOnboardingStatusAsync(registeredEmployee.Value.Email, empDto.InvitationDate ?? DateTime.UtcNow);
                     }
                     catch (Exception ex)
                     {
@@ -771,7 +771,7 @@ namespace SD.Nemo.BAL.Service
                     string loginLink = _configuration["AppLinks:LoginLink"];
 
                     string emailMessage =
-                        $"Welcome! To complete your registration, please use the following link to set your password and sign in for the first time:\n{verificationLink}\n\n" +
+                        $"Welcome! To complete your registration, please use the following link.:\n{verificationLink}\n\n" +
                         $"After your initial sign-in, you can log in anytime using this link:\n{loginLink}\n\n" +
                         $"If you have any questions or need assistance, feel free to contact our support team.";
 
@@ -1173,15 +1173,26 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<string>> SendOnboardingRemindersAsync(string type)
+        public async Task<List<string>> SendOnboardingRemindersAsync(string type, string? email = null)
         {
             var sentTo = new List<string>();
             var progressList = await _accountService_DL.GetPendingOnboardingProgressAsync();
 
-            string subject = "Action Required: Complete Your Onboarding";
-            string bodyNotStarted = "Dear Employee,<br/><br/>You have not yet started your onboarding process. Please log in and begin immediately.<br/><br/>Thank you,<br/>HR Team";
-            string bodyIncomplete = "Dear Employee,<br/><br/>You have started but not completed your onboarding process. Please log in and submit your forms.<br/><br/>Thank you,<br/>HR Team";
+            if (!string.IsNullOrEmpty(email))
+            {
+                // Handle multiple emails separated by comma, and remove potential single quotes
+                var distinctEmails = email.Split(',')
+                                          .Select(e => e.Trim().Trim('\'', '"'))
+                                          .Where(e => !string.IsNullOrEmpty(e))
+                                          .Distinct(StringComparer.OrdinalIgnoreCase) // Use a custom comparer or ToList/HashSet
+                                          .ToList();
 
+                progressList = progressList.Where(x => distinctEmails.Any(target => target.Equals(x.Email, StringComparison.OrdinalIgnoreCase))).ToList();
+            }
+
+            string subject = "Action Required: Complete Your Onboarding";
+            string loginLink = _configuration["AppLinks:LoginLink"] ?? "https://outsmarttechnology.com/"; // Fallback URL
+            
             foreach (var item in progressList)
             {
                 bool shouldSend = false;
@@ -1192,7 +1203,32 @@ namespace SD.Nemo.BAL.Service
                     if (!item.HasStarted)
                     {
                         shouldSend = true;
-                        body = bodyNotStarted;
+                        
+                        // Generate Verification/Onboarding Link similar to Bulk Registration
+                        string verificationLink = loginLink; // Default
+                        if (!string.IsNullOrEmpty(item.EmployeeId))
+                        {
+                            var emp = await _userManager.FindByIdAsync(item.EmployeeId);
+                            if (emp != null)
+                            {
+                                var token = await _userManager.GenerateEmailConfirmationTokenAsync(emp);
+                                var encodedToken = HttpUtility.UrlEncode(token);
+                                var encodedEmail = HttpUtility.UrlEncode(item.Email);
+                                var encodedSchema = HttpUtility.UrlEncode(item.TenantSchema);
+
+                                string linkTemplate = _configuration["AppLinks:VerificationLink"];
+                                if (!string.IsNullOrEmpty(linkTemplate))
+                                {
+                                    verificationLink = linkTemplate
+                                        .Replace("{encodedSchema}", encodedSchema)
+                                        .Replace("{encodedToken}", encodedToken)
+                                        .Replace("{encodedEmail}", encodedEmail);
+                                }
+                            }
+                        }
+
+                        string firstName = !string.IsNullOrEmpty(item.FirstName) ? item.FirstName : "Employee";
+                        body = $"Dear {firstName},<br/><br/>You have not yet started your onboarding process. Please click the link below to begin immediately:<br/><a href='{verificationLink}'>{verificationLink}</a><br/><b>This link will expire in 24 hours.</b><br/><br/>Thank you,<br/>HR Team";
                     }
                 }
                 else if (type.Equals("Incomplete", StringComparison.OrdinalIgnoreCase))
@@ -1200,7 +1236,8 @@ namespace SD.Nemo.BAL.Service
                     if (item.HasStarted)
                     {
                         shouldSend = true;
-                        body = bodyIncomplete;
+                        string firstName = !string.IsNullOrEmpty(item.FirstName) ? item.FirstName : "Employee";
+                        body = $"Dear {firstName},<br/><br/>You have started but not completed your onboarding process. Please log in and submit your forms:<br/><a href='{loginLink}'>{loginLink}</a><br/><br/>Thank you,<br/>HR Team";
                     }
                 }
 
@@ -1224,8 +1261,12 @@ namespace SD.Nemo.BAL.Service
         {
             try
             {
+                 var emp = await _accountService_DL.GetEmployeeByEmailAsync(email);
+                 string firstName = emp != null && !string.IsNullOrEmpty(emp.FirstName) ? emp.FirstName : "Employee";
+
                  string subject = "Update Required: Onboarding Application";
-                 string body = $"Dear Employee,<br/><br/>HR has reviewed your application and has the following remark:<br/><b>{remark}</b><br/><br/>Please log in to the portal and correct the information/documents.<br/><br/>Thank you,<br/>HR Team";
+                 string loginLink = _configuration["AppLinks:LoginLink"] ?? "https://outsmarttechnology.com/";
+                 string body = $"Dear {firstName},<br/><br/>HR has reviewed your application and has the following remark:<br/><b>{remark}</b><br/><br/>Please log in to the portal and correct the information/documents:<br/><a href='{loginLink}'>{loginLink}</a><br/><br/>Thank you,<br/>HR Team";
 
                  await _otpService.SendGenericEmailAsync(email, subject, body);
                  return true;

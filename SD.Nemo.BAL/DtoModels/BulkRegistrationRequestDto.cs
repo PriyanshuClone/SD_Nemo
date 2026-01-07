@@ -19,6 +19,8 @@ namespace SD.Nemo.BAL.DtoModels
         [Required(ErrorMessage = "Email is required.")]
         public string? Email { get; set; }
 
+        public DateTime? InvitationDate { get; set; }
+
       
 
     }

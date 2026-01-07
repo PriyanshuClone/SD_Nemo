@@ -49,7 +49,7 @@ namespace SD.Nemo.BAL.IService
         Task<(bool IsRemoved, string Message)> RemoveTenantSchemaAsync(string EmailId);
         Task<List<EmployeeGroupDto>> GetEmployeesByGroupTenantAsync(string? groupTenantName);
         Task<LoginResponseDto> LoginGroupTenant(LoginGroupTenantDto userForLogin);
-        Task<List<string>> SendOnboardingRemindersAsync(string type); // type: "NotStarted" or "Incomplete"
+        Task<List<string>> SendOnboardingRemindersAsync(string type, string? email = null); // type: "NotStarted" or "Incomplete"
         Task<bool> SendHRRemarkAsync(string email, string remark);
     }
 }

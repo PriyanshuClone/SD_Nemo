@@ -93,6 +93,10 @@ namespace SD.Nemo.BAL.DtoModels
         public string? ManagerName { get; set; }
         public Guid? MinimumWagesCategoryId { get; set; }
         public byte IsOnProbation { get; set; }
+        public string? EmployeePfno { get; set; }  
+        public string? EmployeeEsino { get; set; }  
+        public string? EmployeeUanno { get; set; }  
+        public string? EmployeePanno { get; set; } 
         public int Status { get; set; }
     }
 

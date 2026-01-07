@@ -685,7 +685,7 @@ namespace SD.Nemo.BAL.Service
                     AttendanceDate = record.AttendanceDate,
                     EmployeeName = employeeName,
                     EmployeeCode = employee?.EmployeeCode ?? string.Empty,
-                    ShiftName = shiftName ?? string.Empty,
+                    ShiftName = record.Shift?.ShiftName ?? shiftName ?? string.Empty,
                     NoOfEmployeesInShift = totalEmployeesInShift,
                     TotalEmployeesPresentInShift = totalEmployeesPresentInShift,
                     AbsentInShift = absentInShift
@@ -705,56 +705,49 @@ namespace SD.Nemo.BAL.Service
                 return result;
             
             // Get shift information for aggregations
-            string shiftName = null;
-            if (data.First().Shift != null)
+            var firstRecord = data.FirstOrDefault(d => d.Shift != null);
+            string shiftName = firstRecord?.Shift?.ShiftName ?? string.Empty;
+            
+            // ---------------- OPTIMIZED: Batch aggregations per date ----------------
+            var dataByDate = data.GroupBy(d => d.AttendanceDate.Date).ToDictionary(g => g.Key, g => g.ToList());
+            var uniqueDates = dataByDate.Keys.OrderBy(d => d).ToList();
+            
+            // Map common present statuses
+            var presentStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Present", "Late In", "Early Out", "Half Day" };
+            
+            // Pre-calculate counts and metadata for each date to avoid N+1 and redundant lookups
+            var dateStats = new Dictionary<DateTime, (int TotalInShift, int PresentCount, int AbsentCount)>();
+            
+            foreach (var date in uniqueDates)
             {
-                shiftName = data.First().Shift.ShiftName;
+                // Get actual count of employees allocated to the shift for this date (Batch call per date)
+                int noOfEmployeesInShift = await _attendence.GetEmployeesCountInShiftAsync(shiftId, date);
+                
+                var dateRecords = dataByDate[date];
+                int totalEmployeesPresentInShift = dateRecords.Count(r => r.DayStatus != null && presentStatuses.Contains(r.DayStatus));
+                
+                // Fallback for total employees in shift if count is 0
+                int totalEmployeesInShift = noOfEmployeesInShift > 0 ? noOfEmployeesInShift : dateRecords.Count;
+                int absentInShift = totalEmployeesInShift - totalEmployeesPresentInShift;
+                if (absentInShift < 0) absentInShift = 0;
+
+                dateStats[date] = (totalEmployeesInShift, totalEmployeesPresentInShift, absentInShift);
             }
             
-            // Group data by date for aggregations per date
-            var dataByDate = data.GroupBy(d => d.AttendanceDate.Date).ToList();
-            
+            // ---------------- MAP TO DTOs ----------------
             foreach (var record in data)
             {
-                // Get company timezone from employee
                 var employee = record.EmployeeBasicDetails;
                 var companyTimezone = employee?.Company?.Timezone;
                 
-                // Convert epoch to local timezone
-                var inTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone);
-                var outTimeLocal = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone);
+                var stats = dateStats.GetValueOrDefault(record.AttendanceDate.Date);
                 
-                // Build employee name
+                // Build employee name efficiently
                 var employeeName = string.Empty;
                 if (employee != null)
                 {
-                    var nameParts = new List<string>();
-                    if (!string.IsNullOrWhiteSpace(employee.EmployeeFirstName))
-                        nameParts.Add(employee.EmployeeFirstName);
-                    if (!string.IsNullOrWhiteSpace(employee.EmployeeMiddleName))
-                        nameParts.Add(employee.EmployeeMiddleName);
-                    if (!string.IsNullOrWhiteSpace(employee.EmployeeLastName))
-                        nameParts.Add(employee.EmployeeLastName);
-                    employeeName = string.Join(" ", nameParts).Trim();
+                    employeeName = $"{employee.EmployeeFirstName} {employee.EmployeeMiddleName} {employee.EmployeeLastName}".Replace("  ", " ").Trim();
                 }
-                
-                // Calculate aggregations for this specific date
-                var dateData = dataByDate.FirstOrDefault(g => g.Key == record.AttendanceDate.Date);
-                var dateRecords = dateData?.ToList() ?? new List<EmployeeAttendanceDailyDetail>();
-                
-                // Get actual count of employees allocated to the shift for this date
-                int noOfEmployeesInShift = await _attendence.GetEmployeesCountInShiftAsync(shiftId, record.AttendanceDate);
-                
-                // Calculate total employees in shift (use actual count from shift allocations)
-                int totalEmployeesInShift = noOfEmployeesInShift > 0 ? noOfEmployeesInShift : dateRecords.Count;
-                
-                // Calculate present employees (Present, Late In, Early Out, Half Day)
-                var presentStatuses = new[] { "Present", "Late In", "Early Out", "Half Day" };
-                int totalEmployeesPresentInShift = dateRecords.Count(r => 
-                    r.DayStatus != null && presentStatuses.Contains(r.DayStatus));
-                
-                // Calculate absent employees (total in shift minus present)
-                int absentInShift = totalEmployeesInShift - totalEmployeesPresentInShift;
                 
                 result.Add(new EmployeeAttendanceDailyDetailResponseDto
                 {
@@ -764,18 +757,18 @@ namespace SD.Nemo.BAL.Service
                     LateIn = record.LateIn,
                     EarlyOut = record.EarlyOut,
                     HalfDays = record.HalfDays,
-                    InTime = inTimeLocal,
-                    OutTime = outTimeLocal,
+                    InTime = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.InTime, companyTimezone),
+                    OutTime = SD.Nemo.DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(record.OutTime, companyTimezone),
                     TotalHours = record.TotalHours,
                     DayType = record.DayType,
                     DayStatus = record.DayStatus,
                     AttendanceDate = record.AttendanceDate,
                     EmployeeName = employeeName,
                     EmployeeCode = employee?.EmployeeCode ?? string.Empty,
-                    ShiftName = shiftName ?? string.Empty,
-                    NoOfEmployeesInShift = totalEmployeesInShift,
-                    TotalEmployeesPresentInShift = totalEmployeesPresentInShift,
-                    AbsentInShift = absentInShift
+                    ShiftName = record.Shift?.ShiftName ?? shiftName,
+                    NoOfEmployeesInShift = stats.TotalInShift,
+                    TotalEmployeesPresentInShift = stats.PresentCount,
+                    AbsentInShift = stats.AbsentCount
                 });
             }
             

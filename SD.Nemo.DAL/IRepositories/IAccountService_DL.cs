@@ -39,7 +39,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task CreateEmployeeContactAsync(EmployeeContactDetail employeeContactDetail);
         Task<EmployeeContactDetail> CreateEmployeeContact(EmployeeContactDetail employeeContactDetail);
 
-        Task InsertOnboardingStatusAsync(string email);
+        Task InsertOnboardingStatusAsync(string email, DateTime? invitationDate = null);
 
 
         Task<List<OnBoardstatus>> Getbustatus(string status);
@@ -70,6 +70,6 @@ namespace SD.Nemo.DAL.IRepositories
         Task<(string PayStatus, string? PayRunDate)> GetPayStatusBySchemaAsync(string schema);
         Task<Company?> GetCompanyDetailsBySchemaAsync(string schema);
         Task<Employee?> GetEmployeeByEmailAsync(string email);
-        Task<List<(string Email, bool HasStarted)>> GetPendingOnboardingProgressAsync(); // New method
+        Task<List<(string Email, bool HasStarted, string EmployeeId, string TenantSchema, string FirstName)>> GetPendingOnboardingProgressAsync(); // Updated return type
     }
 }

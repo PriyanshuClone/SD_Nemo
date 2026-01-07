@@ -16,6 +16,7 @@ namespace SD.Nemo.DAL.Models
         public Guid BoardId { get; set; }
         public string Email { get; set; }  
         public string Status { get; set; } = "Pending";
+        public DateTime? InvitationDate { get; set; }
 
     }
 
@@ -25,6 +26,7 @@ namespace SD.Nemo.DAL.Models
         public string Email { get; set; }
         public string Name { get; set; }   
         public string Status { get; set; }
+        public DateTime? InvitationDate { get; set; }
     }
 
 }

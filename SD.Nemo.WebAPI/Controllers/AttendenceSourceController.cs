@@ -1589,6 +1589,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         
+        /*
         [HttpPost("ApproveFamilyContacts")]
         public async Task<IActionResult> ApproveFamilyContacts([FromQuery] Guid employeeFamilyId, string? approvedBy = null)
         {
@@ -1605,9 +1606,11 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
             }
         }
+        */
 
 
         
+        /*
         [HttpPost("ApproveEmployeepersonalData")]
         public async Task<IActionResult> ApproveEmployeepersonalData([FromBody] ApproveEmployeeRequestDto request)
         {
@@ -1622,9 +1625,11 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
+        */
 
 
         
+        /*
         [HttpPost("ApproveEmployeebasicdetail")]
         public async Task<IActionResult> ApproveEmployee([FromBody] ApproveEmployeeRequestDto request)
         {
@@ -1639,6 +1644,7 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
+        */
 
 
 //

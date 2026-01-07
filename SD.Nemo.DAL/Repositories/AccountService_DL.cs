@@ -1740,12 +1740,13 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         
 
 
-        public async Task InsertOnboardingStatusAsync(string email)
+        public async Task InsertOnboardingStatusAsync(string email, DateTime? invitationDate = null)
         {
             var onboardingStatus = new OnBoardstatus
             {
                 Email = email,
                 Status = "Pending",
+                InvitationDate = invitationDate ?? DateTime.UtcNow
             };
 
             await _SD_NemoDbContext.OnBoardstatuses.AddAsync(onboardingStatus);
@@ -1800,7 +1801,8 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     BoardId = record.BoardId,
                     Email = record.Email,
                     Status = record.Status,
-                    Name = string.IsNullOrEmpty(fullName) ? "Not Found" : fullName
+                    Name = string.IsNullOrEmpty(fullName) ? "Not Found" : fullName,
+                    InvitationDate = record.InvitationDate
                 });
             }
 
@@ -1833,7 +1835,8 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     BoardId = record.BoardId,
                     Email = record.Email,
                     Status = record.Status,
-                    Name = fullName
+                    Name = fullName,
+                    InvitationDate = record.InvitationDate
                 });
             }
 
@@ -2356,17 +2359,23 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
         }
 
 
-        public async Task<List<(string Email, bool HasStarted)>> GetPendingOnboardingProgressAsync()
+        public async Task<List<(string Email, bool HasStarted, string EmployeeId, string TenantSchema, string FirstName)>> GetPendingOnboardingProgressAsync()
         {
             var result = await (from obs in _SD_NemoDbContext.OnBoardstatuses
                                 where obs.Status == "Pending"
                                 join emp in _SD_NemoDbContext.Employees on obs.Email equals emp.Email into empGroup
                                 from emp in empGroup.DefaultIfEmpty()
                                 let hasBatch = _SD_NemoDbContext.EmployeeTempBatches.Any(b => b.EmployeeId.ToString() == emp.Id)
-                                select new { obs.Email, HasStarted = hasBatch })
+                                select new {
+                                    obs.Email,
+                                    HasStarted = hasBatch,
+                                    EmployeeId = emp != null ? emp.Id : null,
+                                    TenantSchema = emp != null ? emp.TenantSchema : null,
+                                    FirstName = emp != null ? emp.FirstName : null
+                                })
                                 .ToListAsync();
 
-            return result.Select(x => (x.Email, x.HasStarted)).ToList();
+            return result.Select(x => (x.Email, x.HasStarted, x.EmployeeId, x.TenantSchema, x.FirstName)).ToList();
         }
     }
 }
