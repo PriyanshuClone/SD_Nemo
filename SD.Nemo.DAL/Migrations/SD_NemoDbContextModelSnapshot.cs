@@ -740,7 +740,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("EmployeeFirstName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("EmployeeLastName")
                         .HasColumnType("nvarchar(max)");
@@ -9686,6 +9687,9 @@ namespace SD.Nemo.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("InvitationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -10669,7 +10673,8 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.Property<string>("Month")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal?>("MonthlySalaryAmount")
                         .HasColumnType("decimal(18,2)");
@@ -10681,7 +10686,8 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("SalaryYear")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal?>("TotalSalary")
                         .HasColumnType("decimal(18,2)");
