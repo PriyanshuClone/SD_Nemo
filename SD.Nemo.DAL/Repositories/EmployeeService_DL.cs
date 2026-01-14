@@ -1039,51 +1039,7 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
-        public List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null)
-        {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeBasicDetails
-                .Include(d => d.Designation)
-                .Include(d => d.Department)
-                 .Include(e => e.CompanyBranch)
-                .Where(e => companyBranchId == null || companyBranchId == Guid.Empty || e.CompanyBranchId == companyBranchId)
-                .ToList();
-        }
 
-
-
-
-        public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
-        {
-
-            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).Include(Ds => Ds.Designation).Include(D => D.Department).Include(D => D.Manager)
-                .FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);           
-            return employee;
-
-        }
-        public async Task<EmployeeBasicDetail> EmployeeBasicDetailUpdate(EmployeeBasicDetail tblEmployeeBasicDetail)
-        {
-            _SD_NemoDbContext.Entry(tblEmployeeBasicDetail).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-          
-            return tblEmployeeBasicDetail;
-        }
-
-        public async Task<EmployeePersonalDetail> EmployeeBasicDetailUpdate(EmployeePersonalDetail tblEmployeeBasicDetail)
-        {
-            _SD_NemoDbContext.Entry(tblEmployeeBasicDetail).State = EntityState.Modified;
-            await _SD_NemoDbContext.SaveChangesAsync();
-
-            return tblEmployeeBasicDetail;
-        }
-
-        public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
-        {
-            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
-            var result = _SD_NemoDbContext.EmployeeBasicDetails.Remove(EmployeeToDelet);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
-        }
 
 
 
@@ -2001,6 +1957,50 @@ namespace SD.Nemo.DAL.Repositories
 
 
 
+        public async Task<List<EmployeeBasicDetail>> EmployeeBasicDetailList(Guid? companyBranchId = null)
+        {
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Include(d => d.Designation)
+                .Include(d => d.Department)
+                 .Include(e => e.CompanyBranch)
+                .Where(e => companyBranchId == null || companyBranchId == Guid.Empty || e.CompanyBranchId == companyBranchId)
+                .OrderBy(e => e.EmployeeFirstName)
+                .ToListAsync();
+        }
+
+        public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
+        {
+
+            var employee = await _SD_NemoDbContext.EmployeeBasicDetails.Include(C => C.Company).Include(Cb =>Cb.CompanyBranch).Include(Ds => Ds.Designation).Include(D => D.Department).Include(D => D.Manager)
+                .FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);           
+            return employee;
+
+        }
+        public async Task<EmployeeBasicDetail> EmployeeBasicDetailUpdate(EmployeeBasicDetail tblEmployeeBasicDetail)
+        {
+            _SD_NemoDbContext.Entry(tblEmployeeBasicDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return tblEmployeeBasicDetail;
+        }
+
+        public async Task<EmployeePersonalDetail> EmployeeBasicDetailUpdate(EmployeePersonalDetail tblEmployeePersonalDetail)
+        {
+            _SD_NemoDbContext.Entry(tblEmployeePersonalDetail).State = EntityState.Modified;
+            await _SD_NemoDbContext.SaveChangesAsync();
+
+            return tblEmployeePersonalDetail;
+        }
+
+        public async Task<bool> DeleteEmployeeBasicDetail(Guid GuidEmployeeId)
+        {
+            var EmployeeToDelet = await _SD_NemoDbContext.EmployeeBasicDetails.FirstOrDefaultAsync(x => x.EmployeeId == GuidEmployeeId);
+            var result = _SD_NemoDbContext.EmployeeBasicDetails.Remove(EmployeeToDelet);
+            await _SD_NemoDbContext.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<List<EmployeePfDetail>> BulkInsertPfdetails(List<EmployeePfDetail> pfDetails)
         {
             if (pfDetails == null || !pfDetails.Any())
@@ -2043,6 +2043,118 @@ namespace SD.Nemo.DAL.Repositories
                 .Include(c => c.EmployeeFamilyDetail)
                  .ThenInclude( c=> c.EmployeeBasicDetail)               
                 .ToListAsync();
+        }
+
+        public async Task<ActiveEmployeeIdsDto> GetActiveEmployeeIdsAsync(Guid employeeId)
+        {
+            var ctc = await _SD_NemoDbContext.EmployeeCtcs
+               .AsNoTracking()
+               .Where(x => x.EmployeeId == employeeId && x.Status == 1)
+               .OrderByDescending(x => x.EffectiveDate)
+               .FirstOrDefaultAsync();
+
+            List<Guid> detailIds = new List<Guid>();
+            if (ctc != null)
+            {
+                detailIds = await _SD_NemoDbContext.EmployeeCtcDetails
+                    .AsNoTracking()
+                    .Include(x => x.PayHead)
+                    .Where(x => x.EmployeeCtcId == ctc.EmployeeCtcId && x.Status == 1 && (x.PayHead.PayHeadName == "TDS" || x.PayHead.PayHeadName == "tds"))
+                    .Select(x => x.EmployeeCtcDetailId)
+                    .ToListAsync();
+            }
+
+            var statutory = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                .AsNoTracking()
+                .Where(x => x.EmployeeId == employeeId && x.Status == 1)
+                .FirstOrDefaultAsync();
+
+            return new ActiveEmployeeIdsDto
+            {
+                EmployeeId = employeeId,
+                EmployeeCtcId = ctc?.EmployeeCtcId,
+                EmployeeCtcDetailIds = detailIds,
+                EmployeeStatutoryIdentityNoId = statutory?.Id
+            };
+        }
+
+        public async Task<List<ActiveEmployeeIdsDto>> GetAllActiveEmployeeIdsAsync()
+        {
+            // 1. Get All Active Employees
+            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Where(x => x.Status == 1)
+                .Select(x => x.EmployeeId)
+                .ToListAsync();
+
+            // 2. Get All Active CTCs (EmployeeId, EmployeeCtcId, EffectiveDate)
+            var allActiveCtcs = await _SD_NemoDbContext.EmployeeCtcs
+                .AsNoTracking()
+                .Where(x => x.Status == 1)
+                .Select(x => new { x.EmployeeId, x.EmployeeCtcId, x.EffectiveDate })
+                .ToListAsync();
+
+            // Filter for latest CTC per employee in memory (efficient enough for CTCs)
+            var latestCtcMap = allActiveCtcs
+                .GroupBy(x => x.EmployeeId)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.EffectiveDate).First().EmployeeCtcId);
+
+            // Get the list of relevant CTC IDs to filter details query
+            var activeCtcIds = latestCtcMap.Values.ToList();
+
+            if (!activeCtcIds.Any())
+                return new List<ActiveEmployeeIdsDto>();
+
+            // 3. Get All Active CTC Details for TDS only, FILTERED BY ACTIVE CTC IDs
+            var allActiveDetails = await _SD_NemoDbContext.EmployeeCtcDetails
+                .AsNoTracking()
+                .Include(x => x.PayHead)
+                .Where(x => activeCtcIds.Contains(x.EmployeeCtcId) && 
+                            x.Status == 1 && 
+                            (x.PayHead.PayHeadName == "TDS" || x.PayHead.PayHeadName == "tds"))
+                .Select(x => new { x.EmployeeCtcId, x.EmployeeCtcDetailId })
+                .ToListAsync();
+
+            // Create lookup for details
+            var detailsLookup = allActiveDetails
+                .GroupBy(x => x.EmployeeCtcId)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.EmployeeCtcDetailId).ToList());
+
+            // 4. Get All Active Statutory IDs
+            var statutoryMap = await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                .AsNoTracking()
+                .Where(x => x.Status == 1)
+                .Select(x => new { x.EmployeeId, x.Id })
+                .ToDictionaryAsync(x => x.EmployeeId, x => x.Id);
+
+            // 5. Build Result
+            var result = new List<ActiveEmployeeIdsDto>();
+            foreach (var empId in employees)
+            {
+                Guid? ctcId = latestCtcMap.ContainsKey(empId) ? latestCtcMap[empId] : null;
+
+                // Optimization: Filter out employees with no CTC early
+                if (ctcId == null) continue;
+
+                List<Guid>? detailIds = detailsLookup.ContainsKey(ctcId.Value) 
+                    ? detailsLookup[ctcId.Value] 
+                    : null;
+
+                // Optimization: Filter out employees with no TDS details
+                if (detailIds == null || !detailIds.Any()) continue;
+
+                Guid? statId = statutoryMap.ContainsKey(empId) ? statutoryMap[empId] : null;
+
+                result.Add(new ActiveEmployeeIdsDto
+                {
+                    EmployeeId = empId,
+                    EmployeeCtcId = ctcId,
+                    EmployeeCtcDetailIds = detailIds,
+                    EmployeeStatutoryIdentityNoId = statId
+                });
+            }
+
+            return result;
         }
 
 

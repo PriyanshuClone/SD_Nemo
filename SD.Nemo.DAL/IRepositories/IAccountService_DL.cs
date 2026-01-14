@@ -50,7 +50,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<IdentityResult> ResetPasswordAsync(string email, string token, string newPassword);
 
-        Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email);
+        Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email, Guid? employeeId = null);
 
         //Group Tenant ................................x............................................x........................................x............................................x....................................x
         Task<GroupTenantMapping> CreateGroupTenant(GroupTenantMapping GroupTenantMapping);

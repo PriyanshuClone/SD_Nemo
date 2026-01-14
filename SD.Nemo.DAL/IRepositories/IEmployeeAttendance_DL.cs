@@ -49,7 +49,23 @@ namespace SD.Nemo.DAL.IRepositories
         Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId);
         Task<List<EmployeeAttendance>> GetOldEmployeeAttendencesAsync(DateTime cutoffDate);
         Task AddHistoryRecordsAsync(List<Hist_EmployeeAttendance> historyData);
-        void  RemoveOldAttendences(List<EmployeeAttendance> oldContacts);
+        void RemoveOldAttendences(List<EmployeeAttendance> oldContacts);
+
+        Task<List<EmployeeAttendance>> GetEmployeeAttendancesAsync(List<Guid> employeeIds, string month, string year);
+        Task<List<EmployeeCtc>> GetEmployeeCtcsByEmployeeIdsAsync(List<Guid> employeeIds);
+        Task<List<EmployeeCtcDetail>> GetEmployeeCtcDetailsByCtcIdsAsync(List<Guid> ctcIds);
+        Task<List<EmployeeleaveDetail>> GetEmployeeLeaveDetailsAsync(List<Guid> employeeIds, Guid leaveYearId);
+        Task<List<PayHead>> GetAllPayHeadsAsync();
+        
+        Task AddEmployeeAttendancesAsync(List<EmployeeAttendance> attendances);
+        void RemoveEmployeeAttendances(List<EmployeeAttendance> attendances);
+        Task AddOrUpdateEmployeeLeaveDetailsAsync(List<EmployeeleaveDetail> leaveDetails);
+        Task AddOrUpdateCtcDetailsAsync(List<EmployeeCtcDetail> ctcDetails);
+        
+        Task AddLeaveAppliesAsync(List<LeaveApply> leaveApplies);
+        Task RemoveLeaveAppliesAsync(List<LeaveApply> leaveApplies);
+        Task<List<LeaveApply>> GetLeaveAppliesByEmployeeIdsAndDatesAsync(List<Guid> employeeIds, int month, int year);
+        
         Task SaveChangesAsync();
         Task<List<Hist_EmployeeAttendance>> GetAllHist_EmployeeAttendence();
         Task<List<Hist_Employeemovement>> GetAllHist_EmployeeMovement();

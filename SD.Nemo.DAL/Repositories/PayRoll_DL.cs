@@ -1661,20 +1661,22 @@ namespace SD.Nemo.DAL.Repositories
         {
             var query = _SD_NemoDbContext.EmployeeCtcs
                 .AsNoTracking()
+                .AsSplitQuery() // ✅ CRITICAL: Prevents cartesian explosion by splitting into multiple queries
                 .Include(ctc => ctc.EmployeeBasicDetail)
                 .Include(ctc => ctc.PayHeadTemplate)
                 .Include(ctc => ctc.EmployeeCtcDetails)
                     .ThenInclude(detail => detail.PayHead)
                         .ThenInclude(ph => ph.PayHeadGroup)
+                .Where(ctc => ctc.Status == 1) // ✅ Only fetch active CTCs
                 .AsQueryable();
 
-            // ✅ Apply filter before projection
+            // ✅ Apply branch filter
             if (companyBranchId != null && companyBranchId != Guid.Empty)
             {
                 query = query.Where(ctc => ctc.EmployeeBasicDetail.CompanyBranchId == companyBranchId);
             }
 
-            // ✅ Select only required columns
+            // ✅ Optimized projection - only select necessary fields
             var result = await query.Select(ctc => new EmployeeCtc
             {
                 EmployeeCtcId = ctc.EmployeeCtcId,
@@ -1701,45 +1703,46 @@ namespace SD.Nemo.DAL.Repositories
                     Status = ctc.PayHeadTemplate.Status
                 },
 
-                // ✅ Don’t call ToList() inside projection, let EF handle it
-                EmployeeCtcDetails = ctc.EmployeeCtcDetails.Select(detail => new EmployeeCtcDetail
-                {
-                    EmployeeCtcDetailId = detail.EmployeeCtcDetailId,
-                    EmployeeCtcId = detail.EmployeeCtcId,
-                    Value = detail.Value,
-                    Status = detail.Status,
-
-                    PayHead = new PayHead
+                EmployeeCtcDetails = ctc.EmployeeCtcDetails
+                    .Where(detail => detail.Status == 1) // ✅ Only active details
+                    .Select(detail => new EmployeeCtcDetail
                     {
-                        PayHeadId = detail.PayHead.PayHeadId,
-                        SerialNumber = detail.PayHead.SerialNumber,
-                        PayHeadName = detail.PayHead.PayHeadName,
-                        PayHeadDisplayName = detail.PayHead.PayHeadDisplayName,
-                        PayHeadFrequency = detail.PayHead.PayHeadFrequency,
-                        PayHeadType = detail.PayHead.PayHeadType,
-                        EligibilityMaxSalaryLimit = detail.PayHead.EligibilityMaxSalaryLimit,
-                        EligibilityMinSalaryLimit = detail.PayHead.EligibilityMinSalaryLimit,
-                        MinSalaryAmt = detail.PayHead.MinSalaryAmt,
-                        MaxSalaryAmt = detail.PayHead.MaxSalaryAmt,
-                        PayHeadMaxAmount = detail.PayHead.PayHeadMaxAmount,
-                        IsIncludeInCTC = detail.PayHead.IsIncludeInCTC,
-                        IsOverrideAtCompanyLevel = detail.PayHead.IsOverrideAtCompanyLevel,
-                        PayHeadMaxSalaryAmountAsPerCompany = detail.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
-                        IsOverrideAtEmployeeLevel = detail.PayHead.IsOverrideAtEmployeeLevel,
-                        PayHeadMaxSalaryAmountEmployee = detail.PayHead.PayHeadMaxSalaryAmountEmployee,
-                        Status = detail.PayHead.Status,
+                        EmployeeCtcDetailId = detail.EmployeeCtcDetailId,
+                        EmployeeCtcId = detail.EmployeeCtcId,
+                        Value = detail.Value,
+                        Status = detail.Status,
 
-                        PayHeadGroup = new PayHeadGroup
+                        PayHead = new PayHead
                         {
-                            PayHeadGroupId = detail.PayHead.PayHeadGroup.PayHeadGroupId,
-                            SerialNumber = detail.PayHead.PayHeadGroup.SerialNumber,
-                            PayHeadGroupName = detail.PayHead.PayHeadGroup.PayHeadGroupName,
-                            RoundedOff = detail.PayHead.PayHeadGroup.RoundedOff,
-                            EffectiveDate = detail.PayHead.PayHeadGroup.EffectiveDate,
-                            Status = detail.PayHead.PayHeadGroup.Status
+                            PayHeadId = detail.PayHead.PayHeadId,
+                            SerialNumber = detail.PayHead.SerialNumber,
+                            PayHeadName = detail.PayHead.PayHeadName,
+                            PayHeadDisplayName = detail.PayHead.PayHeadDisplayName,
+                            PayHeadFrequency = detail.PayHead.PayHeadFrequency,
+                            PayHeadType = detail.PayHead.PayHeadType,
+                            EligibilityMaxSalaryLimit = detail.PayHead.EligibilityMaxSalaryLimit,
+                            EligibilityMinSalaryLimit = detail.PayHead.EligibilityMinSalaryLimit,
+                            MinSalaryAmt = detail.PayHead.MinSalaryAmt,
+                            MaxSalaryAmt = detail.PayHead.MaxSalaryAmt,
+                            PayHeadMaxAmount = detail.PayHead.PayHeadMaxAmount,
+                            IsIncludeInCTC = detail.PayHead.IsIncludeInCTC,
+                            IsOverrideAtCompanyLevel = detail.PayHead.IsOverrideAtCompanyLevel,
+                            PayHeadMaxSalaryAmountAsPerCompany = detail.PayHead.PayHeadMaxSalaryAmountAsPerCompany,
+                            IsOverrideAtEmployeeLevel = detail.PayHead.IsOverrideAtEmployeeLevel,
+                            PayHeadMaxSalaryAmountEmployee = detail.PayHead.PayHeadMaxSalaryAmountEmployee,
+                            Status = detail.PayHead.Status,
+
+                            PayHeadGroup = new PayHeadGroup
+                            {
+                                PayHeadGroupId = detail.PayHead.PayHeadGroup.PayHeadGroupId,
+                                SerialNumber = detail.PayHead.PayHeadGroup.SerialNumber,
+                                PayHeadGroupName = detail.PayHead.PayHeadGroup.PayHeadGroupName,
+                                RoundedOff = detail.PayHead.PayHeadGroup.RoundedOff,
+                                EffectiveDate = detail.PayHead.PayHeadGroup.EffectiveDate,
+                                Status = detail.PayHead.PayHeadGroup.Status
+                            }
                         }
-                    }
-                }).ToList()
+                    }).ToList()
             }).ToListAsync();
 
             return result;
@@ -1784,12 +1787,14 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<EmployeeCtc> EmployeeCtcCommanById(Guid EmployeeCtcById)
         {
 
-            var result = await _SD_NemoDbContext.EmployeeCtcs.Include(P => P.EmployeeBasicDetail)
-                .Include(D => D.EmployeeCtcDetails).ThenInclude(H => H.PayHead).ThenInclude(G => G.PayHeadGroup)
-                .Include(E => E.PayHeadTemplate)
-                .FirstOrDefaultAsync(x => x.EmployeeCtcId == EmployeeCtcById);
-
-
+            var result = await _SD_NemoDbContext.EmployeeCtcs
+            .AsNoTracking()
+            .Include(p => p.EmployeeBasicDetail)
+            .Include(d => d.EmployeeCtcDetails)
+                .ThenInclude(h => h.PayHead)
+                    .ThenInclude(g => g.PayHeadGroup)
+            .Include(e => e.PayHeadTemplate)
+            .FirstOrDefaultAsync(x => x.EmployeeCtcId == EmployeeCtcById);
 
             return result;
         }
@@ -1815,7 +1820,8 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(e =>
                   e.Status == 1 &&
                     (companyBranchId == null || companyBranchId == Guid.Empty || e.EmployeeBasicDetail.CompanyBranchId == companyBranchId) &&
-               e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0))
+               e.EmployeeCtcDetails.Any(d => d.PayHead.PayHeadName.Contains("TDS")) &&
+               e.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.Any(s => !string.IsNullOrEmpty(s.EmployeePanno)))
                 .Include(e => e.EmployeeBasicDetail) 
                     .ThenInclude(emp => emp.Designation) 
                 .Include(e => e.EmployeeBasicDetail) 
@@ -1855,7 +1861,7 @@ namespace SD.Nemo.DAL.Repositories
                     },
                
                     EmployeeCtcDetails = e.EmployeeCtcDetails
-                        .Where(d => d.PayHead.PayHeadName.Contains("TDS") && d.Value > 0)
+                        .Where(d => d.PayHead.PayHeadName.Contains("TDS"))
                         .Select(d => new EmployeeCtcDetail
                         {
                             EmployeeCtcDetailId = d.EmployeeCtcDetailId,

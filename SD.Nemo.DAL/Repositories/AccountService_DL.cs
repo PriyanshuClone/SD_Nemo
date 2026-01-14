@@ -1707,10 +1707,25 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
             }
         }
 
-        public async Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email)
+        public async Task<Guid?> GetEmployeeIdFromTempBatchByEmailAsync(string email, Guid? employeeId = null)
         {
+            // Optimization: If employeeId is known, try to find the batch by ID first (Indexed/Fast)
+            if (employeeId.HasValue && employeeId != Guid.Empty)
+            {
+                var tempBatchById = await _SD_NemoDbContext.EmployeeTempBatches
+                    .OrderByDescending(x => x.SubmittedDate)
+                    .FirstOrDefaultAsync(x => x.EmployeeId == employeeId);
+
+                if (tempBatchById != null)
+                {
+                    return employeeId; 
+                }
+            }
+
+            // Fallback: Search by Email inside JSON (Non-Indexed/Slow)
             var tempBatch = await _SD_NemoDbContext.EmployeeTempBatches
                 .OrderByDescending(x => x.SubmittedDate)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(x => EF.Functions.Like(x.SubmittedDataJson, $"%{email}%"));
 
             if (tempBatch == null)

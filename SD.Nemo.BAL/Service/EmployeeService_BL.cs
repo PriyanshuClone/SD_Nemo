@@ -45,9 +45,9 @@ namespace SD.Nemo.BAL.Service
             return employeeBasicDetailResponseDto;
         }
 
-        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null)
+        public async Task<List<EmployeeBasicDetailRequestDto>> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
-            List<EmployeeBasicDetail> Employeefromdb = _employeeService_DL.EmployeeBasicDetailList(companyBranchId);
+            List<EmployeeBasicDetail> Employeefromdb = await _employeeService_DL.EmployeeBasicDetailList(companyBranchId);
             List<EmployeeBasicDetailRequestDto> employeeBasicDetailRequestDto = _mapper.Map<List<EmployeeBasicDetailRequestDto>>(Employeefromdb);
             return employeeBasicDetailRequestDto;
         }
@@ -1052,6 +1052,16 @@ namespace SD.Nemo.BAL.Service
             }).ToList();
 
             return result;
+        }
+
+        public async Task<ActiveEmployeeIdsDto> GetActiveEmployeeIdsAsync(Guid employeeId)
+        {
+            return await _employeeService_DL.GetActiveEmployeeIdsAsync(employeeId);
+        }
+
+        public async Task<List<ActiveEmployeeIdsDto>> GetAllActiveEmployeeIdsAsync()
+        {
+            return await _employeeService_DL.GetAllActiveEmployeeIdsAsync();
         }
 
 

@@ -22,8 +22,6 @@ namespace SD.Nemo.BAL.Service
         private readonly IEmployeeService_DL _employeeService_DL;
         private readonly IBranchProbationSetting_DL _branchProbationSetting_DL;
 
-        private static readonly TimeZoneInfo IndianZone =
-       TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
         public AttendenceSource_BL(IAttendenceSource_DL attendence, IMapper mapper, IOtpService_BL otpService , IEmployeeService_DL employeeService_DL, IBranchProbationSetting_DL branchProbationSetting_DL)
         {
             _attendence = attendence;
@@ -258,13 +256,12 @@ namespace SD.Nemo.BAL.Service
 
                 // Get Company to retrieve timezone - query directly from context via employee
                 var company = employee.Company;
-                var companyTimezone = company != null && !string.IsNullOrWhiteSpace(company.Timezone)
-                    ? GetCompanyTimezone(company.Timezone)
-                    : IndianZone; // Fallback to IST
+                var timezoneName = company?.Timezone;
+                var timezone = DAL.Utilities.TimezoneHelper.ResolveTimeZone(timezoneName);
 
                 // 4️⃣ Convert local time (in company timezone) to UTC Unix timestamp
                 // The incoming MovementTime is in company timezone, convert to UTC for storage
-                long unixTime = ConvertToUnixTimestamp(dto.MovementTime, companyTimezone);
+                long unixTime = DAL.Utilities.TimezoneHelper.ConvertLocalTimeToEpoch(dto.MovementTime, timezone);
 
                 // 4️⃣ Prepare entity
                 var movementEntity = new EmployeeMovement
@@ -290,50 +287,12 @@ namespace SD.Nemo.BAL.Service
         }
 
         /// <summary>
-        /// Gets timezone from Company, with fallback to IST if not found or invalid
-        /// </summary>
-        private TimeZoneInfo GetCompanyTimezone(string timezoneName)
-        {
-            if (string.IsNullOrWhiteSpace(timezoneName))
-                return IndianZone; // Fallback to IST
-
-            try
-            {
-                return TimeZoneInfo.FindSystemTimeZoneById(timezoneName);
-            }
-            catch
-            {
-                // If timezone is invalid, fallback to IST
-                return IndianZone;
-            }
-        }
-
-        /// <summary>
-        /// Converts a DateTime in company timezone to Unix timestamp (UTC)
-        /// The incoming DateTime is treated as company timezone and converted to UTC for storage
-        /// </summary>
-        private long ConvertToUnixTimestamp(DateTime localTime, TimeZoneInfo timezone)
-        {
-            // Treat incoming time as local timezone (Unspecified kind)
-            DateTime localDateTime = DateTime.SpecifyKind(localTime, DateTimeKind.Unspecified);
-            
-            // Convert local timezone to UTC
-            DateTime utcDateTime = TimeZoneInfo.ConvertTimeToUtc(localDateTime, timezone);
-            
-            // Convert to Unix timestamp
-            return new DateTimeOffset(utcDateTime).ToUnixTimeSeconds();
-        }
-
-        /// <summary>
         /// Converts UTC DateTime to company timezone for display in API responses
         /// </summary>
-        private DateTime ConvertUtcToTimezone(DateTime utcTime, TimeZoneInfo timezone)
+        private DateTime ConvertUtcToTimezone(DateTime utcTime, string? timezoneName)
         {
-            // Ensure the time is treated as UTC
-            DateTime utcDateTime = DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
-            
-            // Convert UTC to company timezone
-            return TimeZoneInfo.ConvertTimeFromUtc(utcDateTime, timezone);
+            var timezone = DAL.Utilities.TimezoneHelper.ResolveTimeZone(timezoneName);
+            return DAL.Utilities.TimezoneHelper.ConvertEpochToLocalTime(new DateTimeOffset(utcTime).ToUnixTimeSeconds(), timezone) ?? utcTime;
         }
 
         private bool IsValidMovementType(string type)
@@ -354,36 +313,35 @@ namespace SD.Nemo.BAL.Service
         {
             try
             {
-                // Convert the incoming MovementTime to UTC before storing
-                // The incoming time might be in IST or UTC, so we need to handle both cases
-                DateTime utcMovementTime;
-                
-                if (movementDto.MovementTime.Kind == DateTimeKind.Utc)
+                // 1. Get EmployeeAttendanceSource with Employee and Company info
+                var attendanceSource = await _attendence.GetEmployeeAttendanceSourceByIdAsync(movementDto.EmployeeAttendanceSouceId);
+                if (attendanceSource == null)
                 {
-                    // Already UTC, use as-is
-                    utcMovementTime = movementDto.MovementTime;
+                    throw new Exception($"EmployeeAttendanceSource not found for ID: {movementDto.EmployeeAttendanceSouceId}");
                 }
-                else if (movementDto.MovementTime.Kind == DateTimeKind.Local)
+
+                var employee = attendanceSource.EmployeeBasicDetail;
+                if (employee == null)
                 {
-                    // Convert from local time to UTC
-                    utcMovementTime = movementDto.MovementTime.ToUniversalTime();
+                    throw new Exception($"Employee not found for AttendanceSource ID: {movementDto.EmployeeAttendanceSouceId}");
                 }
-                else
-                {
-                    // DateTimeKind.Unspecified - assume it's in IST and convert to UTC
-                    TimeZoneInfo indianZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
-                    // Create a DateTimeOffset from IST timezone and convert to UTC
-                    DateTimeOffset istOffset = new DateTimeOffset(movementDto.MovementTime, indianZone.GetUtcOffset(movementDto.MovementTime));
-                    utcMovementTime = istOffset.UtcDateTime;
-                }
-                
-                // Set the UTC time in the DTO
-                movementDto.MovementTime = DateTime.SpecifyKind(utcMovementTime, DateTimeKind.Utc);
-                
+
+                // 2. Resolve company timezone
+                var company = employee.Company;
+                var timezoneName = company?.Timezone;
+                var timezone = DAL.Utilities.TimezoneHelper.ResolveTimeZone(timezoneName);
+
+                // 3. Convert incoming MovementTime (assumed local to company) to UTC Unix timestamp
+                long unixTime = DAL.Utilities.TimezoneHelper.ConvertLocalTimeToEpoch(movementDto.MovementTime, timezone);
+                DateTime utcMovementTime = DateTimeOffset.FromUnixTimeSeconds(unixTime).UtcDateTime;
+
                 var movement = _mapper.Map<EmployeeMovement>(movementDto);
+                // Explicitly set the calculated Unix time
+                movement.MovementTimeUnix = unixTime;
+                
                 await _attendence.CreateMovementAsync(movement);
 
-                Console.WriteLine($"Movement created successfully at: {movement.MovementTime}");
+                Console.WriteLine($"Movement created successfully at (UTC): {utcMovementTime}");
 
                 if (movementDto.MovementType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
@@ -395,7 +353,7 @@ namespace SD.Nemo.BAL.Service
                             movementDto.EmployeeAttendanceSouceId,
                             movementDto.ShiftID,
                             movementDto.branchOtSettingId,
-                            movementDto.MovementTime
+                            utcMovementTime
                         );
                     }
                     else
@@ -406,7 +364,6 @@ namespace SD.Nemo.BAL.Service
             }
             catch (Exception ex)
             {
-
                 Console.WriteLine($"Error occurred: {ex.Message}");
                 throw;
             }
@@ -477,9 +434,7 @@ namespace SD.Nemo.BAL.Service
                 {
                     var firstMovement = g.First();
                     var company = firstMovement.EmployeeAttendanceSource?.EmployeeBasicDetail?.Company;
-                    var companyTimezone = company != null && !string.IsNullOrWhiteSpace(company.Timezone)
-                        ? GetCompanyTimezone(company.Timezone)
-                        : IndianZone; // Fallback to IST
+                    var timezoneName = company?.Timezone;
 
                     return new EmployeeMovemenetRegisterDto
                     {
@@ -489,7 +444,7 @@ namespace SD.Nemo.BAL.Service
                         Movements = g.Select(m => new MovementDto
                         {
                             MovementID = m.MovementID,
-                            Time = ConvertUtcToTimezone(m.MovementTime, companyTimezone), // Convert UTC to company timezone
+                            Time = ConvertUtcToTimezone(m.MovementTime, timezoneName), // Convert UTC to company timezone
                             Type = m.MovementType,
                         }).OrderBy(mv => mv.Time).ToList()
                     };
@@ -517,10 +472,6 @@ namespace SD.Nemo.BAL.Service
             var group = movementData.GroupBy(m => m.EmployeeAttendanceSource.EmployeeId).First();
 
             var firstMovement = group.First();
-            var company = firstMovement.EmployeeAttendanceSource?.EmployeeBasicDetail?.Company;
-            var companyTimezone = company != null && !string.IsNullOrWhiteSpace(company.Timezone)
-                ? GetCompanyTimezone(company.Timezone)
-                : IndianZone; // Fallback to IST
 
             var result = new EmployeeMovemenetRegisterDto
             {
@@ -531,7 +482,7 @@ namespace SD.Nemo.BAL.Service
                 Movements = group.Select(m => new MovementDto
                 {
                     MovementID = m.MovementID,
-                    Time = ConvertUtcToTimezone(m.MovementTime, companyTimezone), // Convert UTC to company timezone
+                    Time = ConvertUtcToTimezone(m.MovementTime, firstMovement.EmployeeAttendanceSource?.EmployeeBasicDetail?.Company?.Timezone), // Convert UTC to company timezone
                     Type = m.MovementType,
                     SourceID = m.EmployeeAttendanceSource?.AttendenceSource?.SourceID ?? Guid.Empty,
                     SourceName = m.EmployeeAttendanceSource?.AttendenceSource?.Name ?? "Not Available"

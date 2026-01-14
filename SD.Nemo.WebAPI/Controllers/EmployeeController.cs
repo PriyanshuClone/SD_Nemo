@@ -44,9 +44,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("EmployeeBasicDetailList")]
-        public List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null)
+        public async Task<List<EmployeeBasicDetailRequestDto>> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
-            return _employeeService_BL.EmployeeBasicDetailList(companyBranchId);
+            return await _employeeService_BL.EmployeeBasicDetailList(companyBranchId);
         }
 
         [HttpGet("Emails")]
@@ -925,6 +925,20 @@ namespace SD.Nemo.WebAPI.Controllers
                 RetentionYears = setting.RetentionYears,
                 UpdatedOn = setting.UpdatedOn
             });
+        }
+
+        [HttpGet("GetActiveIds")]
+        public async Task<IActionResult> GetActiveIds(Guid employeeId)
+        {
+            var result = await _employeeService_BL.GetActiveEmployeeIdsAsync(employeeId);
+            return Ok(result);
+        }
+
+        [HttpGet("GetAllActiveIds")]
+        public async Task<IActionResult> GetAllActiveIds()
+        {
+            var result = await _employeeService_BL.GetAllActiveEmployeeIdsAsync();
+            return Ok(result);
         }
 
 

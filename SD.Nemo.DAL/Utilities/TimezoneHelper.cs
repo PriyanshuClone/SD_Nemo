@@ -109,6 +109,41 @@ namespace SD.Nemo.DAL.Utilities
             var timezone = ResolveTimeZone(companyTimezone);
             return ConvertEpochToLocalTime(epochSeconds, timezone);
         }
+        /// <summary>
+        /// Converts a local DateTime in the specified timezone to Unix timestamp (seconds)
+        /// </summary>
+        /// <param name="localTime">The local time</param>
+        /// <param name="timezone">The timezone of the local time</param>
+        /// <returns>Unix timestamp in seconds</returns>
+        public static long ConvertLocalTimeToEpoch(DateTime localTime, TimeZoneInfo timezone)
+        {
+            // If it's already UTC, we just convert to Unix timestamp directly
+            if (localTime.Kind == DateTimeKind.Utc)
+            {
+                return new DateTimeOffset(localTime).ToUnixTimeSeconds();
+            }
+
+            // Treat incoming time as Unspecified kind if it's Local (to avoid double conversion)
+            DateTime localDateTime = DateTime.SpecifyKind(localTime, DateTimeKind.Unspecified);
+            
+            // Convert local timezone to UTC
+            DateTime utcDateTime = TimeZoneInfo.ConvertTimeToUtc(localDateTime, timezone);
+            
+            // Convert to Unix timestamp
+            return new DateTimeOffset(utcDateTime).ToUnixTimeSeconds();
+        }
+
+        /// <summary>
+        /// Converts a local DateTime to Unix timestamp (seconds) using timezone from company
+        /// </summary>
+        /// <param name="localTime">The local time</param>
+        /// <param name="companyTimezone">Company timezone string</param>
+        /// <returns>Unix timestamp in seconds</returns>
+        public static long ConvertLocalTimeToEpoch(DateTime localTime, string? companyTimezone)
+        {
+            var timezone = ResolveTimeZone(companyTimezone);
+            return ConvertLocalTimeToEpoch(localTime, timezone);
+        }
     }
 }
 

@@ -12,6 +12,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.Data.SqlClient;
+using SD.Nemo.DAL.Utilities;
 
 namespace SD.Nemo.DAL.Repositories
 {
@@ -182,6 +183,14 @@ namespace SD.Nemo.DAL.Repositories
         {
             return await _context.EmployeeAttendanceSources
                 .FirstOrDefaultAsync(e => e.EmployeeId == employeeId && e.SourceID == sourceId);
+        }
+
+        public async Task<EmployeeAttendanceSource?> GetEmployeeAttendanceSourceByIdAsync(Guid id)
+        {
+            return await _context.EmployeeAttendanceSources
+                .Include(e => e.EmployeeBasicDetail)
+                    .ThenInclude(ebd => ebd.Company)
+                .FirstOrDefaultAsync(x => x.EmployeeAttendanceSouceId == id);
         }
 
         public async Task<EmployeeAttendanceSource> CreateOrUpdateEmployeeAttendanceSourceAsync(EmployeeAttendanceSource employeeAttendanceSource)
@@ -2556,6 +2565,13 @@ namespace SD.Nemo.DAL.Repositories
         }
         public async Task UpdateEmployeeAttendanceFromRegularizationAsync(AttendanceRegularizationRequest request)
         {
+            var employee = await _context.EmployeeBasicDetails
+                .Include(e => e.Company)
+                .FirstOrDefaultAsync(e => e.EmployeeId == request.EmployeeId);
+
+            var timezoneName = employee?.Company?.Timezone;
+            var timezone = Utilities.TimezoneHelper.ResolveTimeZone(timezoneName);
+
             var attendanceRecords = await _context.employeeAttendanceDailyDetails
                 .Where(a => a.EmployeeId == request.EmployeeId &&
                             a.AttendanceDate >= request.StartDate &&
@@ -2566,11 +2582,11 @@ namespace SD.Nemo.DAL.Repositories
             {
                 if (request.CheckType.Equals("In", StringComparison.OrdinalIgnoreCase))
                 {
-                    record.InTime = new DateTimeOffset(request.Time).ToUnixTimeSeconds();
+                    record.InTime = Utilities.TimezoneHelper.ConvertLocalTimeToEpoch(request.Time, timezone);
                 }
                 else if (request.CheckType.Equals("Out", StringComparison.OrdinalIgnoreCase))
                 {
-                    record.OutTime = new DateTimeOffset(request.Time).ToUnixTimeSeconds();
+                    record.OutTime = Utilities.TimezoneHelper.ConvertLocalTimeToEpoch(request.Time, timezone);
                 }
 
                 // Optional: update total working hours if both In and Out are valid
@@ -3966,7 +3982,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeBasicdetaildto>> GetEmployeeBasicDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && (t.SubmittedDataJson.Contains("\"BasicDetail\"") || t.SubmittedDataJson.Contains("\"EmployeeCode\"")))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4050,8 +4067,15 @@ namespace SD.Nemo.DAL.Repositories
             //    .ToListAsync();
 
             var batches = await _context.EmployeeTempBatches
-           .Where(x => x.EmployeeId == employeeId && !string.IsNullOrWhiteSpace(x.SubmittedDataJson))
-           .ToListAsync();
+                .AsNoTracking()
+                .Where(x => x.EmployeeId == employeeId && !string.IsNullOrWhiteSpace(x.SubmittedDataJson) 
+                    && (x.SubmittedDataJson.Contains("\"BasicDetail\"") 
+                        || x.SubmittedDataJson.Contains("\"PersonalDetail\"") 
+                        || x.SubmittedDataJson.Contains("\"addressDetailRequests\"") 
+                        || x.SubmittedDataJson.Contains("\"contactDetails\"") 
+                        || x.SubmittedDataJson.Contains("\"contactfamilydto\"") 
+                        || x.SubmittedDataJson.Contains("\"IdentificationProofs\"")))
+                .ToListAsync();
 
 
             foreach (var batch in batches)
@@ -4151,7 +4175,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeEducationDetailsDto>> GetEmployeeEducationDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Educationdetail\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4297,7 +4322,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeBankDetaelDto>> GetEmployeebankDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Bankdetail\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4435,7 +4461,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeStatutoriesIdentityNoDto>> GetEmployeeStatutoriesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"Statutorydetail\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4567,7 +4594,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeFamilyDetailsDto>> GetEmployeeFamilyDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"familydetail\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4659,7 +4687,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeNomineesDto>> GetEmployeeNomineesByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"nomineedetail\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4796,7 +4825,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<PfPreviousEmployeeDetailsDto>> GetPfPreviousEmployeeDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"PreviousEmployeeDetails\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -4933,7 +4963,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<EmployeeMedicalDetailDto>> GetEmployeeMedicalDetailsByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"EmployeeMedicalDetails\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 
@@ -5078,7 +5109,8 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<List<DeclarationAndAgreementDto>> GetDeclarationAndAgreementByIdAsync(Guid employeeId)
         {
             var tempBatches = await _context.EmployeeTempBatches
-                .Where(t => t.EmployeeId == employeeId)
+                .AsNoTracking()
+                .Where(t => t.EmployeeId == employeeId && t.SubmittedDataJson.Contains("\"EmployeAggrementDetails\""))
                 .OrderByDescending(t => t.SubmittedDate)
                 .ToListAsync();
 

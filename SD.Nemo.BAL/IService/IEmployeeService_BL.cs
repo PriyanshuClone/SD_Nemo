@@ -13,7 +13,7 @@ namespace SD.Nemo.BAL.IService
     {
         Task<EmployeeBasicDetailResponseDto> CreateEmployeeBasicDetail(EmployeeBasicDetailRequestDto UserForEmployeeBasicDetail);
 
-        List<EmployeeBasicDetailRequestDto> EmployeeBasicDetailList(Guid? companyBranchId = null);
+        Task<List<EmployeeBasicDetailRequestDto>> EmployeeBasicDetailList(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetailFieldResponseDto> EmployeeBasicDetailById(Guid GuidEmployeeId);
 
@@ -196,5 +196,7 @@ namespace SD.Nemo.BAL.IService
         Task<List<EmployeeFamilyDetail>> BulkInsertFamilyDetails(List<EmployeeFamilyBulkDto> employeeFamilies);
 
         Task<List<NomineeWithContactDto>> GetNomineesWithContactsAsync(Guid employeeId);
+        Task<ActiveEmployeeIdsDto> GetActiveEmployeeIdsAsync(Guid employeeId);
+        Task<List<ActiveEmployeeIdsDto>> GetAllActiveEmployeeIdsAsync();
     }
 }

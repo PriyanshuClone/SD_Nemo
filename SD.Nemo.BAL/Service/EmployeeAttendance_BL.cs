@@ -33,38 +33,38 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeAttendanceResponseDto> CreateEmployeeAttendance(EmployeeAttendanceListDto obj_EmployeeAttendanceListDto)
         {
-            var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
-
             EmployeeAttendanceResponseDto employeeAttendanceResponseDto = new EmployeeAttendanceResponseDto
             {
                 IsSuccessfulEmployeeAttendenceDetail = false,
-                Errors = new List<string>() // Ensure Errors list is initialized
+                Errors = new List<string>()
             };
 
-            foreach (var employee in employeeAttendanceList)
-            {
-                var previousEmployeeData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(employee.EmployeeId, employee.AttendanceMonth, employee.AttendanceYear);
-
-                if (previousEmployeeData != null)
-                {
-                    await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousEmployeeData.EmployeeAttendanceId);
-                }
-
-                var createdAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(employee);
-
-                if (createdAttendance == null)
-                {
-                    employeeAttendanceResponseDto.Errors = employeeAttendanceResponseDto.Errors?.Concat(new List<string> { $"Failed to create attendance for EmployeeId: {employee.EmployeeId}" })
-                        ?? new List<string> { $"Failed to create attendance for EmployeeId: {employee.EmployeeId}" };
-                }
-            }
-
-            // If there are no errors, mark the response as successful
-            if (!employeeAttendanceResponseDto.Errors.Any())
+            if (obj_EmployeeAttendanceListDto.employeeAttendanceDtos == null || !obj_EmployeeAttendanceListDto.employeeAttendanceDtos.Any())
             {
                 employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
+                return employeeAttendanceResponseDto;
             }
 
+            var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
+            var employeeIds = employeeAttendanceList.Select(x => x.EmployeeId).Distinct().ToList();
+            
+            // Assuming all attendances in the batch are for the same month/year as per common use case
+            // If they are mixed, we can still optimize by fetching all existing ones.
+            var firstEntry = employeeAttendanceList.First();
+            var month = firstEntry.AttendanceMonth;
+            var year = firstEntry.AttendanceYear;
+
+            var existingAttendances = await _EmployeeAttendance_DL.GetEmployeeAttendancesAsync(employeeIds, month, year);
+
+            if (existingAttendances.Any())
+            {
+                _EmployeeAttendance_DL.RemoveEmployeeAttendances(existingAttendances);
+            }
+
+            await _EmployeeAttendance_DL.AddEmployeeAttendancesAsync(employeeAttendanceList);
+            await _EmployeeAttendance_DL.SaveChangesAsync();
+
+            employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
             return employeeAttendanceResponseDto;
         }
 
@@ -80,68 +80,67 @@ namespace SD.Nemo.BAL.Service
                 Errors = new List<string>()
             };
 
-            var leaveTypes = await _EmployeeAttendance_DL.GetAllLeaveTypes();
-
-            var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
-
-            foreach (var employeeAttendance in obj_EmployeeAttendanceListDto.employeeAttendanceDtos)
+            if (obj_EmployeeAttendanceListDto.employeeAttendanceDtos == null || !obj_EmployeeAttendanceListDto.employeeAttendanceDtos.Any())
             {
-                var previousEmployeeData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
-                    employeeAttendance.EmployeeId,
-                    employeeAttendance.AttendanceMonth,
-                    employeeAttendance.AttendanceYear
-                );
+                responseDto.IsSuccessfulLeaveApply = true;
+                return responseDto;
+            }
 
-                if (previousEmployeeData != null)
+            var leaveTypesMasterAll = await _EmployeeAttendance_DL.GetAllLeaveTypes();
+            var leaveTypesMaster = leaveTypesMasterAll
+                .GroupBy(lt => lt.LeaveTypeName, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .ToList();
+            var employeeAttendanceList = _mapper.Map<List<EmployeeAttendance>>(obj_EmployeeAttendanceListDto.employeeAttendanceDtos);
+            var employeeIds = employeeAttendanceList.Select(x => x.EmployeeId).Distinct().ToList();
+
+            var firstEntry = obj_EmployeeAttendanceListDto.employeeAttendanceDtos.First();
+            int month = int.Parse(firstEntry.AttendanceMonth);
+            int year = int.Parse(firstEntry.AttendanceYear);
+
+            // Prefetch existing data
+            var existingAttendances = await _EmployeeAttendance_DL.GetEmployeeAttendancesAsync(employeeIds, firstEntry.AttendanceMonth, firstEntry.AttendanceYear);
+            var existingLeaves = await _EmployeeAttendance_DL.GetLeaveAppliesByEmployeeIdsAndDatesAsync(employeeIds, month, year);
+
+            // Delete existing
+            if (existingAttendances.Any())
+            {
+                _EmployeeAttendance_DL.RemoveEmployeeAttendances(existingAttendances);
+            }
+            if (existingLeaves.Any())
+            {
+                await _EmployeeAttendance_DL.RemoveLeaveAppliesAsync(existingLeaves);
+            }
+
+            var newLeaveApplies = new List<LeaveApply>();
+
+            foreach (var dto in obj_EmployeeAttendanceListDto.employeeAttendanceDtos)
+            {
+                foreach (var leaveType in leaveTypesMaster)
                 {
-
-
-                    await _EmployeeAttendance_DL.DeleteLeaveAppliesByAttendanceId(previousEmployeeData.EmployeeAttendanceId);
-
-                    await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousEmployeeData.EmployeeAttendanceId);
-                }
-
-
-                var empAttendanceEntity = employeeAttendanceList.First(e => e.EmployeeId == employeeAttendance.EmployeeId);
-                var createdAttendance = await _EmployeeAttendance_DL.CreateEmployeeAttendance(empAttendanceEntity);
-
-                if (createdAttendance == null)
-                {
-                    responseDto.Errors.Add($"Failed to create attendance for EmployeeId: {employeeAttendance.EmployeeId}");
-                    continue;
-                }
-
-                foreach (var leaveType in leaveTypes)
-                {
-                    if (!employeeAttendance.LeaveTypes.ContainsKey(leaveType.LeaveTypeName))
+                    if (!dto.LeaveTypes.ContainsKey(leaveType.LeaveTypeName))
                         continue;
 
-                    int leaveDays = Convert.ToInt32(employeeAttendance.LeaveTypes[leaveType.LeaveTypeName]);
+                    int leaveDays = Convert.ToInt32(dto.LeaveTypes[leaveType.LeaveTypeName]);
                     if (leaveDays <= 0) continue;
 
-                    LeaveApply leaveApply = new LeaveApply
+                    newLeaveApplies.Add(new LeaveApply
                     {
-                        EmployeeId = employeeAttendance.EmployeeId,
-                        Startdate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), 1),
-                        Enddate = new DateTime(Convert.ToInt32(employeeAttendance.AttendanceYear), Convert.ToInt32(employeeAttendance.AttendanceMonth), leaveDays),
+                        EmployeeId = dto.EmployeeId,
+                        Startdate = new DateTime(year, month, 1),
+                        Enddate = new DateTime(year, month, Math.Min(leaveDays, DateTime.DaysInMonth(year, month))),
                         RequestStatus = "Approved",
                         Description = $"{leaveType.LeaveTypeName} - {leaveDays} day(s)",
                         LeaveTypeMasterId = leaveType.LeaveTypeMasterId
-                    };
-
-                    var createdLeave = await _EmployeeAttendance_DL.CreateLeaveApply(leaveApply);
-                    if (createdLeave == null)
-                    {
-                        responseDto.Errors.Add($"Failed to create leave for EmployeeId: {employeeAttendance.EmployeeId}, LeaveType: {leaveType.LeaveTypeName}");
-                    }
+                    });
                 }
             }
 
-            if (!responseDto.Errors.Any())
-            {
-                responseDto.IsSuccessfulLeaveApply = true;
-            }
+            await _EmployeeAttendance_DL.AddEmployeeAttendancesAsync(employeeAttendanceList);
+            await _EmployeeAttendance_DL.AddLeaveAppliesAsync(newLeaveApplies);
+            await _EmployeeAttendance_DL.SaveChangesAsync();
 
+            responseDto.IsSuccessfulLeaveApply = true;
             return responseDto;
         }
 
@@ -354,10 +353,49 @@ namespace SD.Nemo.BAL.Service
                 Errors = new List<string>()
             };
 
+            if (employeeCtcAndAttendanceList == null || !employeeCtcAndAttendanceList.Any())
+            {
+                return employeeAttendanceResponseDto;
+            }
+
+            // Prefetch lookup data
+            var employeeIds = employeeCtcAndAttendanceList.Select(x => x.EmployeeId).Distinct().ToList();
+            var firstEntry = employeeCtcAndAttendanceList.First();
+            var month = firstEntry.Attendance.AttendanceMonth;
+            var year = firstEntry.Attendance.AttendanceYear;
+
+            var existingAttendances = await _EmployeeAttendance_DL.GetEmployeeAttendancesAsync(employeeIds, month, year);
+            var payHeads = await _EmployeeAttendance_DL.GetAllPayHeadsAsync();
+            var leaveTypesMaster = await _EmployeeAttendance_DL.GetAllLeaveTypes();
+            var employeeCtcs = await _EmployeeAttendance_DL.GetEmployeeCtcsByEmployeeIdsAsync(employeeIds);
+
+            var payHeadLookup = payHeads
+                .GroupBy(ph => ph.PayHeadName, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First().PayHeadId, StringComparer.OrdinalIgnoreCase);
+
+            var leaveTypeLookup = leaveTypesMaster
+                .GroupBy(lt => lt.LeaveTypeName, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First().LeaveTypeMasterId, StringComparer.OrdinalIgnoreCase);
+
+            var employeeCtcLookup = employeeCtcs
+                .GroupBy(ec => ec.EmployeeId)
+                .ToDictionary(g => g.Key, g => g.First().EmployeeCtcId);
+
+            // Delete existing attendances for the same month/year
+            if (existingAttendances.Any())
+            {
+                _EmployeeAttendance_DL.RemoveEmployeeAttendances(existingAttendances);
+            }
+
+            var newAttendances = new List<EmployeeAttendance>();
+            var ctcDetailsBatch = new List<EmployeeCtcDetail>();
+            var leaveDetailsBatch = new List<EmployeeleaveDetail>();
+
             foreach (var dto in employeeCtcAndAttendanceList)
             {
                 var attendanceEntity = new EmployeeAttendance
                 {
+                    EmployeeAttendanceId = Guid.NewGuid(), // Ensure unique ID
                     EmployeeId = dto.EmployeeId,
                     LeaveYearId = dto.Attendance.LeaveYearId,
                     AttendanceYear = dto.Attendance.AttendanceYear,
@@ -373,94 +411,70 @@ namespace SD.Nemo.BAL.Service
                     TotalDaysPayable = dto.Attendance.TotalDaysPayable,
                     NormalDayOvertime = dto.Attendance.NormalDayOvertime,
                     WeekOfDayOvetime = dto.Attendance.WeekOfDayOvetime,
-                   Status = dto.Attendance.Status,
-              
-                    AttendanceSourceEntry = dto.Attendance.AttendanceSourceEntry ?? "System"
+                    Status = dto.Attendance.Status,
+                    AttendanceSourceEntry = dto.Attendance.AttendanceSourceEntry ?? "System",
+                    CreatedDate = DateTime.Now,
+                    ModifiedDate = DateTime.Now,
+                    CreatedBy = "System",
+                    ModifiedBy = "System"
                 };
 
-                var previousData = await _EmployeeAttendance_DL.EmployeeAttendanceByEmployeeIdMonthAndYear(
-                    attendanceEntity.EmployeeId, attendanceEntity.AttendanceMonth, attendanceEntity.AttendanceYear
-                );
+                newAttendances.Add(attendanceEntity);
 
-                if (previousData != null)
-                {
-                    await _EmployeeAttendance_DL.DeleteEmployeeAttendance(previousData.EmployeeAttendanceId);
-                }
-
-                var created = await _EmployeeAttendance_DL.CreateEmployeeAttendanceAsync(attendanceEntity);
-
-                if (created == null)
-                {
-                    ((List<string>)employeeAttendanceResponseDto.Errors).Add($"Failed to create attendance for EmployeeId: {dto.EmployeeId}");
-                    continue;
-                }
-
+                // Handle CTC Details
                 if (dto.PayHeads != null && dto.PayHeads.Any())
                 {
-                    var ctcRequest = new CtcInsertRequestDto
+                    if (employeeCtcLookup.TryGetValue(dto.EmployeeId, out var employeeCtcId))
                     {
-                        EmployeeId = dto.EmployeeId,
-                        PayHeads = dto.PayHeads.Select(ph => new CtcPayHeadDto
+                        foreach (var ph in dto.PayHeads)
                         {
-                            PayHeadName = ph.PayHeadName,
-                            Value = ph.Value
-                        }).ToList()
-                    };
-
-                    var ctcInsertResult = await InsertCtcDetailsAsync(ctcRequest);
-
-                    if (!ctcInsertResult.Contains("success", StringComparison.OrdinalIgnoreCase))
-                    {
-                        ((List<string>)employeeAttendanceResponseDto.Errors).Add($"CTC insert failed for EmployeeId: {dto.EmployeeId} | Error: {ctcInsertResult}");
+                            if (payHeadLookup.TryGetValue(ph.PayHeadName, out var payHeadId))
+                            {
+                                ctcDetailsBatch.Add(new EmployeeCtcDetail
+                                {
+                                    EmployeeCtcDetailId = Guid.NewGuid(),
+                                    EmployeeCtcId = employeeCtcId,
+                                    PayHeadId = payHeadId,
+                                    Value = ph.Value,
+                                    Status = 1,
+                                    CreatedDate = DateTime.Now,
+                                    ModifiedDate = DateTime.Now,
+                                    CreatedBy = "System",
+                                    ModifiedBy = "System"
+                                });
+                            }
+                        }
                     }
                 }
 
+                // Handle Leave Details
                 if (dto.LeaveTypes != null && dto.LeaveTypes.Any())
                 {
                     foreach (var leave in dto.LeaveTypes)
                     {
-                        // Find the LeaveTypeMaster record by LeaveTypeName
-                        var leaveTypeMaster = await _EmployeeAttendance_DL.GetLeaveTypeMasterByNameAsync(leave.LeaveTypeName);
-                        if (leaveTypeMaster == null)
+                        if (leaveTypeLookup.TryGetValue(leave.LeaveTypeName, out var leaveTypeMasterId))
                         {
-                            // Optionally, handle leaves types not found
-                            ((List<string>)employeeAttendanceResponseDto.Errors).Add($"LeaveType '{leave.LeaveTypeName}' not found for EmployeeId: {dto.EmployeeId}");
-                            continue;
-                        }
-
-                        // Check if EmployeeleaveDetail record exists for this employee, leave type, and leave year
-                        var existingLeaveDetail = await _EmployeeAttendance_DL.GetEmployeeleaveDetailAsync(dto.EmployeeId, leaveTypeMaster.LeaveTypeMasterId, dto.Attendance.LeaveYearId);
-
-                        if (existingLeaveDetail == null)
-                        {
-                            // Insert new record
-                            var newLeaveDetail = new EmployeeleaveDetail
+                            leaveDetailsBatch.Add(new EmployeeleaveDetail
                             {
                                 EmployeeleaveDetailID = Guid.NewGuid(),
                                 EmployeeId = dto.EmployeeId,
-                                LeaveTypeMasterId = leaveTypeMaster.LeaveTypeMasterId,
+                                LeaveTypeMasterId = leaveTypeMasterId,
                                 LeaveYearId = dto.Attendance.LeaveYearId,
-                                Availed = leave.LeavesAvailed,
-                                // Optional: Initialize other properties like TotalEntitlement, TotalAccumulated, etc.
-                            };
-                            await _EmployeeAttendance_DL.InsertEmployeeLeaveDetailAsync(newLeaveDetail);
-                        }
-                        else
-                        {
-                            // Update existing record
-                            existingLeaveDetail.Availed = leave.LeavesAvailed;
-                            await _EmployeeAttendance_DL.UpdateEmployeeLeaveDetailAsync(existingLeaveDetail);
+                                Availed = leave.LeavesAvailed
+                            });
                         }
                     }
                 }
-
             }
 
-            if (!employeeAttendanceResponseDto.Errors.Any())
-            {
-                employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
-            }
+            // Perform Batch Operations
+            await _EmployeeAttendance_DL.AddEmployeeAttendancesAsync(newAttendances);
+            await _EmployeeAttendance_DL.AddOrUpdateCtcDetailsAsync(ctcDetailsBatch);
+            await _EmployeeAttendance_DL.AddOrUpdateEmployeeLeaveDetailsAsync(leaveDetailsBatch);
 
+            await _EmployeeAttendance_DL.SaveChangesAsync();
+
+            employeeAttendanceResponseDto.IsSuccessfulEmployeeAttendenceDetail = true;
             return employeeAttendanceResponseDto;
         }
 

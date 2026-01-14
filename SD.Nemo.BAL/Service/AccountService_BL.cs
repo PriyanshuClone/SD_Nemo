@@ -342,7 +342,8 @@ namespace SD.Nemo.BAL.Service
                 // Try getting employeeId from TempBatch if missing/empty
                 if (employeeId == null || employeeId == Guid.Empty)
                 {
-                    var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
+                    Guid? identityUserId = Guid.TryParse(employee.Id, out var parsedId) ? parsedId : null;
+                    var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email, identityUserId);
                     if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
                     {
                         employeeId = tempBatchEmployeeIds;
@@ -358,7 +359,8 @@ namespace SD.Nemo.BAL.Service
                 var companyBranchData = await _accountService_DL.getCompanyBranchData(companyId);
                 branchId = companyBranchData?.Id;
                 branchName = companyBranchData?.CompanyBranchName;
-                var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email);
+                Guid? identityUserId = Guid.TryParse(employee.Id, out var parsedId) ? parsedId : null;
+                var tempBatchEmployeeIds = await _accountService_DL.GetEmployeeIdFromTempBatchByEmailAsync(employee.Email, identityUserId);
                 if (tempBatchEmployeeIds != null && tempBatchEmployeeIds != Guid.Empty)
                 {
                     employeeId = tempBatchEmployeeIds;

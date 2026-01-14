@@ -25,6 +25,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeAttendanceSource>> GetAllEmployeeAttendanceSourcesAsync();
         Task<List<EmployeeAttendanceSource>> GetEmployeeAttendanceSourcesByEmployeeIdAsync(Guid employeeId);
         Task<EmployeeAttendanceSource> GetEmployeeAttendanceSourceByEmployeeIdAndSourceIdAsync(Guid employeeId, Guid sourceId);
+        Task<EmployeeAttendanceSource?> GetEmployeeAttendanceSourceByIdAsync(Guid id);
         Task<EmployeeAttendanceSource> CreateOrUpdateEmployeeAttendanceSourceAsync(EmployeeAttendanceSource employeeAttendanceSource);
 
         //EmployeeMovement DAl interface---

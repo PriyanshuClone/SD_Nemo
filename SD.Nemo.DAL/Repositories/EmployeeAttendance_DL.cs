@@ -270,13 +270,6 @@ namespace SD.Nemo.DAL.Repositories
             return await _SD_NemoDbContext.LeaveTypeMasters.ToListAsync();
         }
 
-        public async Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId)
-        {
-            var leaves = _SD_NemoDbContext.LeaveApplys;
-
-            _SD_NemoDbContext.LeaveApplys.RemoveRange(leaves);
-            await _SD_NemoDbContext.SaveChangesAsync();
-        }
 
 
 
@@ -298,6 +291,147 @@ namespace SD.Nemo.DAL.Repositories
         public void RemoveOldAttendences(List<EmployeeAttendance> oldContacts)
         {
             _SD_NemoDbContext.EmployeeAttendances.RemoveRange(oldContacts);
+        }
+
+        public async Task<List<EmployeeAttendance>> GetEmployeeAttendancesAsync(List<Guid> employeeIds, string month, string year)
+        {
+            return await _SD_NemoDbContext.EmployeeAttendances
+                .Where(ea => employeeIds.Contains(ea.EmployeeId) && ea.AttendanceMonth == month && ea.AttendanceYear == year)
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeCtc>> GetEmployeeCtcsByEmployeeIdsAsync(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcs
+                .Where(ec => employeeIds.Contains(ec.EmployeeId) && ec.Status == 1)
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeCtcDetail>> GetEmployeeCtcDetailsByCtcIdsAsync(List<Guid> ctcIds)
+        {
+            return await _SD_NemoDbContext.EmployeeCtcDetails
+                .Where(ecd => ctcIds.Contains(ecd.EmployeeCtcId))
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeleaveDetail>> GetEmployeeLeaveDetailsAsync(List<Guid> employeeIds, Guid leaveYearId)
+        {
+            return await _SD_NemoDbContext.EmployeeleaveDetails
+                .Where(eld => employeeIds.Contains(eld.EmployeeId) && eld.LeaveYearId == leaveYearId)
+                .ToListAsync();
+        }
+
+        public async Task<List<PayHead>> GetAllPayHeadsAsync()
+        {
+            return await _SD_NemoDbContext.PayHeads.ToListAsync();
+        }
+
+        public async Task AddEmployeeAttendancesAsync(List<EmployeeAttendance> attendances)
+        {
+            await _SD_NemoDbContext.EmployeeAttendances.AddRangeAsync(attendances);
+        }
+
+        public void RemoveEmployeeAttendances(List<EmployeeAttendance> attendances)
+        {
+            _SD_NemoDbContext.EmployeeAttendances.RemoveRange(attendances);
+        }
+
+        public async Task AddOrUpdateEmployeeLeaveDetailsAsync(List<EmployeeleaveDetail> leaveDetails)
+        {
+            if (!leaveDetails.Any()) return;
+
+            var employeeIds = leaveDetails.Select(x => x.EmployeeId).Distinct().ToList();
+            var leaveYearIds = leaveDetails.Select(x => x.LeaveYearId).Distinct().ToList();
+
+            var existingDetails = await _SD_NemoDbContext.EmployeeleaveDetails
+                .Where(eld => employeeIds.Contains(eld.EmployeeId) && leaveYearIds.Contains(eld.LeaveYearId))
+                .ToListAsync();
+
+            foreach (var detail in leaveDetails)
+            {
+                var existing = existingDetails.FirstOrDefault(eld => 
+                    eld.EmployeeId == detail.EmployeeId && 
+                    eld.LeaveTypeMasterId == detail.LeaveTypeMasterId && 
+                    eld.LeaveYearId == detail.LeaveYearId);
+                
+                if (existing != null)
+                {
+                    existing.Availed = detail.Availed;
+                    _SD_NemoDbContext.EmployeeleaveDetails.Update(existing);
+                }
+                else
+                {
+                    await _SD_NemoDbContext.EmployeeleaveDetails.AddAsync(detail);
+                }
+            }
+        }
+
+        public async Task AddOrUpdateCtcDetailsAsync(List<EmployeeCtcDetail> ctcDetails)
+        {
+            if (!ctcDetails.Any()) return;
+
+            var ctcIds = ctcDetails.Select(x => x.EmployeeCtcId).Distinct().ToList();
+
+            var existingDetails = await _SD_NemoDbContext.EmployeeCtcDetails
+                .Where(x => ctcIds.Contains(x.EmployeeCtcId))
+                .ToListAsync();
+
+            foreach (var detail in ctcDetails)
+            {
+                var existing = existingDetails.FirstOrDefault(x => 
+                    x.EmployeeCtcId == detail.EmployeeCtcId && x.PayHeadId == detail.PayHeadId);
+                
+                if (existing != null)
+                {
+                    existing.Value = detail.Value;
+                    existing.ModifiedDate = DateTime.Now;
+                    existing.ModifiedBy = detail.ModifiedBy;
+                    _SD_NemoDbContext.EmployeeCtcDetails.Update(existing);
+                }
+                else
+                {
+                    await _SD_NemoDbContext.EmployeeCtcDetails.AddAsync(detail);
+                }
+            }
+        }
+
+        public async Task AddLeaveAppliesAsync(List<LeaveApply> leaveApplies)
+        {
+            await _SD_NemoDbContext.LeaveApplys.AddRangeAsync(leaveApplies);
+        }
+
+        public async Task RemoveLeaveAppliesAsync(List<LeaveApply> leaveApplies)
+        {
+            _SD_NemoDbContext.LeaveApplys.RemoveRange(leaveApplies);
+            await Task.CompletedTask;
+        }
+
+        public async Task<List<LeaveApply>> GetLeaveAppliesByEmployeeIdsAndDatesAsync(List<Guid> employeeIds, int month, int year)
+        {
+            var startDate = new DateTime(year, month, 1);
+            var endDate = startDate.AddMonths(1).AddDays(-1);
+
+            return await _SD_NemoDbContext.LeaveApplys
+                .Where(l => employeeIds.Contains(l.EmployeeId) && 
+                           ((l.Startdate >= startDate && l.Startdate <= endDate) || 
+                            (l.Enddate >= startDate && l.Enddate <= endDate)))
+                .ToListAsync();
+        }
+
+        public async Task DeleteLeaveAppliesByAttendanceId(Guid employeeAttendanceId)
+        {
+            // Fix: This was previously deleting ALL leave records. 
+            // However, LeaveApply model doesn't have EmployeeAttendanceId.
+            // Assuming we should delete by EmployeeId for the month/year of that attendance.
+            var attendance = await _SD_NemoDbContext.EmployeeAttendances.FindAsync(employeeAttendanceId);
+            if (attendance != null)
+            {
+                int month = int.Parse(attendance.AttendanceMonth);
+                int year = int.Parse(attendance.AttendanceYear);
+                var leavesToDelete = await GetLeaveAppliesByEmployeeIdsAndDatesAsync(new List<Guid> { attendance.EmployeeId }, month, year);
+                _SD_NemoDbContext.LeaveApplys.RemoveRange(leavesToDelete);
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
         }
 
         public async Task SaveChangesAsync()

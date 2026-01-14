@@ -47,7 +47,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeBasicDetail> CreateEmployeeBasicDetail(EmployeeBasicDetail tblEmployeeBasicDetail);
 
         Task<List<EmployeeBasicDetail>> BulkInsertBasicDetails(List<EmployeeBasicDetail> basics);
-        List<EmployeeBasicDetail> EmployeeBasicDetailList(Guid? companyBranchId = null);
+        Task<List<EmployeeBasicDetail>> EmployeeBasicDetailList(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId);
 
@@ -264,5 +264,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeedataDto>> GetAllEmployeeReportsAsync(Guid? companyBranchId = null);
         Task<List<EmployeeNomineeType>> GetAllNomineeTypesAsync();
         Task<List<EmployeeContactDetailsFamily>> GetAllContactDetailsAsync();
+        Task<ActiveEmployeeIdsDto> GetActiveEmployeeIdsAsync(Guid employeeId);
+        Task<List<ActiveEmployeeIdsDto>> GetAllActiveEmployeeIdsAsync();
     }
 }
