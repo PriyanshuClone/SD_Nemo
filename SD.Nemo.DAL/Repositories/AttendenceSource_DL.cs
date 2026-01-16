@@ -243,6 +243,41 @@ namespace SD.Nemo.DAL.Repositories
             await _context.EmployeeMovements.AddAsync(movement);
         }
 
+        // Optimized bulk upload methods
+        public async Task<List<EmployeeAttendanceSource>> GetAttendanceSourcesByEmployeeAndSourceIdsAsync(List<(Guid EmployeeId, Guid SourceID)> employeeSourcePairs)
+        {
+            // Extract all unique employee and source IDs
+            var employeeIds = employeeSourcePairs.Select(p => p.EmployeeId).Distinct().ToList();
+            var sourceIds = employeeSourcePairs.Select(p => p.SourceID).Distinct().ToList();
+
+            // Batch load all matching attendance sources in a single query
+            return await _context.EmployeeAttendanceSources
+                .AsNoTracking()
+                .Where(eas => employeeIds.Contains(eas.EmployeeId) && sourceIds.Contains(eas.SourceID))
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeBasicDetail>> GetEmployeesByIdsAsync(List<Guid> employeeIds)
+        {
+            // Batch load all employees with their company info in a single query
+            return await _context.EmployeeBasicDetails
+                .AsNoTracking()
+                .Include(e => e.Company)
+                .Where(e => employeeIds.Contains(e.EmployeeId))
+                .ToListAsync();
+        }
+
+        public async Task BulkInsertMovementsAsync(List<EmployeeMovement> movements)
+        {
+            // Use EFCore.BulkExtensions for maximum performance
+            // This is much faster than AddRange + SaveChanges for large datasets
+            await _context.BulkInsertAsync(movements, options =>
+            {
+                options.BatchSize = 10000; // Process in batches of 10,000
+                options.BulkCopyTimeout = 300; // 5 minute timeout
+            });
+        }
+
         
 
 

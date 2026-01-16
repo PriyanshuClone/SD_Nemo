@@ -235,54 +235,83 @@ namespace SD.Nemo.BAL.Service
             if (movementDtos == null || movementDtos.Count == 0)
                 throw new ArgumentException("Movement list cannot be empty.");
 
+            Log.Information("Starting optimized bulk upload for {Count} movement records", movementDtos.Count);
+            var startTime = DateTime.UtcNow;
+
+            // 1️⃣ Extract unique EmployeeIds and SourceIDs for batch loading
+            var uniqueEmployeeIds = movementDtos.Select(d => d.EmployeeId).Distinct().ToList();
+            var uniqueSourceIds = movementDtos.Select(d => d.SourceID).Distinct().ToList();
+            var employeeSourcePairs = movementDtos.Select(d => (d.EmployeeId, d.SourceID)).Distinct().ToList();
+
+            Log.Information("Batch loading data for {EmployeeCount} employees and {SourceCount} sources", 
+                uniqueEmployeeIds.Count, uniqueSourceIds.Count);
+
+            // 2️⃣ Batch load all required data sequentially (DbContext is not thread-safe)
+            var attendanceSources = await _attendence.GetAttendanceSourcesByEmployeeAndSourceIdsAsync(employeeSourcePairs);
+            var employees = await _attendence.GetEmployeesByIdsAsync(uniqueEmployeeIds);
+
+            // 3️⃣ Create lookup dictionaries for O(1) access
+            var attendanceSourceLookup = attendanceSources
+                .ToDictionary(a => (a.EmployeeId, a.SourceID), a => a.EmployeeAttendanceSouceId);
+
+            var employeeLookup = employees
+                .ToDictionary(e => e.EmployeeId, e => e);
+
+            Log.Information("Data loaded. Processing {Count} movements", movementDtos.Count);
+
+            // 4️⃣ Prepare all movement entities in memory
+            var movementEntities = new List<EmployeeMovement>(movementDtos.Count);
+            var now = DateTime.UtcNow;
+
             foreach (var dto in movementDtos)
             {
-                // 1️⃣ Validate movement type
+                // Validate movement type
                 if (!IsValidMovementType(dto.MovementType))
                     throw new Exception($"Invalid MovementType '{dto.MovementType}'. Allowed values: IN / OUT");
 
-                // 2️⃣ Get mapping record using EmployeeId + SourceId
-                var attendanceSource =
-                    await _attendence.GetAttendanceSourceAsync(dto.EmployeeId, dto.SourceID);
-
-                if (attendanceSource == null)
+                // Get attendance source ID from lookup
+                if (!attendanceSourceLookup.TryGetValue((dto.EmployeeId, dto.SourceID), out var attendanceSouceId))
+                {
                     throw new Exception(
                         $"EmployeeAttendanceSource not found for EmployeeId: {dto.EmployeeId} and SourceID: {dto.SourceID}");
+                }
 
-                // 3️⃣ Get Company timezone for this employee
-                var employee = await _attendence.GetEmployeeByIdAsync(dto.EmployeeId);
-                if (employee == null)
+                // Get employee from lookup
+                if (!employeeLookup.TryGetValue(dto.EmployeeId, out var employee))
+                {
                     throw new Exception($"Employee not found for EmployeeId: {dto.EmployeeId}");
+                }
 
-                // Get Company to retrieve timezone - query directly from context via employee
-                var company = employee.Company;
-                var timezoneName = company?.Timezone;
+                // Get timezone and convert to Unix timestamp
+                var timezoneName = employee.Company?.Timezone;
                 var timezone = DAL.Utilities.TimezoneHelper.ResolveTimeZone(timezoneName);
-
-                // 4️⃣ Convert local time (in company timezone) to UTC Unix timestamp
-                // The incoming MovementTime is in company timezone, convert to UTC for storage
                 long unixTime = DAL.Utilities.TimezoneHelper.ConvertLocalTimeToEpoch(dto.MovementTime, timezone);
 
-                // 4️⃣ Prepare entity
+                // Create movement entity
                 var movementEntity = new EmployeeMovement
                 {
                     MovementID = dto.MovementID == Guid.Empty ? Guid.NewGuid() : dto.MovementID,
                     MovementType = dto.MovementType,
-                    MovementTimeUnix = unixTime, // Store directly as Unix timestamp
-                    EmployeeAttendanceSouceId = attendanceSource.EmployeeAttendanceSouceId,
+                    MovementTimeUnix = unixTime,
+                    EmployeeAttendanceSouceId = attendanceSouceId,
                     CreatedBy = "System",
                     ModifiedBy = "System",
-                    CreatedDate = DateTime.UtcNow,
-                    ModifiedDate = DateTime.UtcNow,
-                  
+                    CreatedDate = now,
+                    ModifiedDate = now,
                 };
 
-                // 5️⃣ Insert
-                await _attendence.InsertMovementAsync(movementEntity);
+                movementEntities.Add(movementEntity);
             }
 
-            // 6️⃣ Final save
-            await _attendence.SaveChangesAsync();
+            Log.Information("All {Count} movements prepared. Starting bulk insert", movementEntities.Count);
+
+            // 5️⃣ Bulk insert using EFCore.BulkExtensions for maximum performance
+            await _attendence.BulkInsertMovementsAsync(movementEntities);
+
+            var elapsed = (DateTime.UtcNow - startTime).TotalSeconds;
+            Log.Information("Bulk upload completed successfully. {Count} records inserted in {Elapsed:F2} seconds", 
+                movementEntities.Count, elapsed);
+
             return true;
         }
 

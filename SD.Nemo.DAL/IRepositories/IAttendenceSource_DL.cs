@@ -56,6 +56,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeAttendanceSource?> GetAttendanceSourceAsync(Guid employeeId, Guid sourceId);
         Task InsertMovementAsync(EmployeeMovement movement);
 
+        // Optimized bulk upload methods
+        Task<List<EmployeeAttendanceSource>> GetAttendanceSourcesByEmployeeAndSourceIdsAsync(List<(Guid EmployeeId, Guid SourceID)> employeeSourcePairs);
+        Task<List<EmployeeBasicDetail>> GetEmployeesByIdsAsync(List<Guid> employeeIds);
+        Task BulkInsertMovementsAsync(List<EmployeeMovement> movements);
+
 
         Task<OvertimeDailyDetail?> UpsertOvertimeAfterCheckoutAsync(Guid employeeId, Guid shiftId, Guid branchOtSettingId, DateTime checkoutTime);
         Task<List<EmployeeMovement>> GetMovementsByEmployeeIdAsync(Guid employeeId);
