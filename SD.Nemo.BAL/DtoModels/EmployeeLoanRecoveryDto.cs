@@ -22,7 +22,8 @@ namespace SD.Nemo.BAL.DtoModels
         public string? TransactionSource { get; set; }
 
         public string? Remarks { get; set; }
-        public Guid EmployeeLoanDueId { get; set; }
+        public Guid? EmployeeLoanDueId { get; set; }
+        public Guid? EmployeeLoanPaymentId { get; set; }
 
        
     }

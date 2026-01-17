@@ -335,35 +335,143 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<EmployeeLoanRecoveryResponse> CreateEmployeeLoanRecovery(EmployeeLoanRecoveryDto obj_EmployeeLoanRecoveryDto)
         {
-
-            var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(obj_EmployeeLoanRecoveryDto);
             EmployeeLoanRecoveryResponse employeeLoanRecoveryResponse = new EmployeeLoanRecoveryResponse();
 
-            var loanDetails = await _Loan_DL.EmployeeLoandueByID(employeeLoanRecovery.EmployeeLoanDueId);
-
-
-            var newBalance = loanDetails.Balance - employeeLoanRecovery.AmountRecovered;
-            await _Salary_DL.UpdateColumnLoanPayment(loanDetails.EmployeeLoanPaymentId, newBalance);
-            await _Salary_DL.UpdateModeLoanDue(employeeLoanRecovery.EmployeeLoanDueId, employeeLoanRecovery.ModeOfPayment);
-            if (newBalance == 0)
+            try
             {
-                var LoanStatus = "Closed";
-                await _Salary_DL.UpdateColumnLoanPaymentStatus(loanDetails.EmployeeLoanPaymentId, LoanStatus);
+                EmployeeLoanPayment payment = null;
+                Guid? targetDueId = obj_EmployeeLoanRecoveryDto.EmployeeLoanDueId;
 
+                // 1. Identify which payment record we are working with
+                if (targetDueId.HasValue)
+                {
+                    var dueWithPayment = await _Loan_DL.EmployeeLoandueByID(targetDueId.Value);
+                    if (dueWithPayment == null)
+                    {
+                        employeeLoanRecoveryResponse.Errors = new List<string> { "Invalid EmployeeLoanDueId." };
+                        return employeeLoanRecoveryResponse;
+                    }
+                    payment = await _Loan_DL.EmployeeLoanPaymentByID(dueWithPayment.EmployeeLoanPaymentId);
+                }
+                else if (obj_EmployeeLoanRecoveryDto.EmployeeLoanPaymentId.HasValue)
+                {
+                    payment = await _Loan_DL.EmployeeLoanPaymentByID(obj_EmployeeLoanRecoveryDto.EmployeeLoanPaymentId.Value);
+                }
+
+                if (payment == null)
+                {
+                    employeeLoanRecoveryResponse.Errors = new List<string> { "Loan payment record not found. Please provide a valid EmployeeLoanDueId or EmployeeLoanPaymentId." };
+                    return employeeLoanRecoveryResponse;
+                }
+
+                decimal recoveredAmount = obj_EmployeeLoanRecoveryDto.AmountRecovered;
+                decimal oldBalance = payment.Balance ?? 0;
+                decimal newBalance = Math.Max(0, oldBalance - recoveredAmount);
+
+                // 2. Map and Create Recovery Record
+                var employeeLoanRecovery = _mapper.Map<EmployeeLoanRecovery>(obj_EmployeeLoanRecoveryDto);
+                
+                // If no DueId provided, link it to the first unpaid due found (as 'extra' payment)
+                if (!targetDueId.HasValue)
+                {
+                    var nextUnpaidDue = payment.EmployeeLoanDues
+                        .OrderBy(d => d.DueDate)
+                        .FirstOrDefault(d => string.IsNullOrEmpty(d.ModeOfPayment) && (d.Remarks == null || d.Remarks == "Unpaid"));
+                    
+                    if (nextUnpaidDue != null)
+                    {
+                        employeeLoanRecovery.EmployeeLoanDueId = nextUnpaidDue.EmployeeLoanDueId;
+                    }
+                    else
+                    {
+                        // Fallback to latest due if all are marked paid but balance exists
+                        var latestDue = payment.EmployeeLoanDues.OrderByDescending(d => d.DueDate).FirstOrDefault();
+                        if (latestDue != null)
+                        {
+                            employeeLoanRecovery.EmployeeLoanDueId = latestDue.EmployeeLoanDueId;
+                        }
+                        else
+                        {
+                            employeeLoanRecoveryResponse.Errors = new List<string> { "No installment schedule found for this loan." };
+                            return employeeLoanRecoveryResponse;
+                        }
+                    }
+                }
+
+                // 3. Update the specific due if one was targeted
+                if (targetDueId.HasValue)
+                {
+                    var activeDue = payment.EmployeeLoanDues.FirstOrDefault(d => d.EmployeeLoanDueId == targetDueId.Value);
+                    if (activeDue != null)
+                    {
+                        activeDue.ModeOfPayment = obj_EmployeeLoanRecoveryDto.ModeOfPayment;
+                        activeDue.Remarks = obj_EmployeeLoanRecoveryDto.Remarks ?? "Paid";
+                        activeDue.InstallmentAmountDue = recoveredAmount; // "modify the amount for that particular month"
+                        await _Loan_DL.LoanUpdateComman(activeDue);
+                    }
+                }
+
+                // 4. Update the Master Loan Balance
+                payment.Balance = newBalance;
+                if (newBalance == 0)
+                {
+                    payment.LoanStatus = "Closed";
+                }
+
+                // 5. Recalculate future EMIs based on new balance
+                // Find all "Unpaid" dues after the recovery we just made
+                var futureDues = payment.EmployeeLoanDues
+                    .Where(d => d.EmployeeLoanDueId != employeeLoanRecovery.EmployeeLoanDueId 
+                             && string.IsNullOrEmpty(d.ModeOfPayment) 
+                             && (d.Remarks == null || d.Remarks == "Unpaid"))
+                    .OrderBy(d => d.DueDate)
+                    .ToList();
+
+                if (newBalance == 0)
+                {
+                    // Delete extra dues as the loan is closed
+                    foreach (var due in futureDues)
+                    {
+                        await _Loan_DL.LoanDeleteComman(due.EmployeeLoanDueId);
+                    }
+                }
+                else
+                {
+                    decimal standardInstallment = payment.InstallmentAmount;
+                    decimal remainingToDistribute = newBalance;
+                    
+                    int i = 0;
+                    for (; i < futureDues.Count && remainingToDistribute > 0; i++)
+                    {
+                        var due = futureDues[i];
+                        decimal amountForThisDue = Math.Min(remainingToDistribute, standardInstallment);
+                        
+                        due.InstallmentAmountDue = amountForThisDue;
+                        remainingToDistribute -= amountForThisDue;
+                        await _Loan_DL.LoanUpdateComman(due);
+                    }
+
+                    // Delete extra dues if we redistributed everything and still have empty slots
+                    for (; i < futureDues.Count; i++)
+                    {
+                        await _Loan_DL.LoanDeleteComman(futureDues[i].EmployeeLoanDueId);
+                    }
+                }
+
+                await _Loan_DL.LoanUpdateComman(payment);
+                var result = await _Loan_DL.CreateEmployeeLoanRecovery(employeeLoanRecovery);
+
+                if (result != null)
+                {
+                    employeeLoanRecoveryResponse.IsSuccessfulEmployeeLoanRecoveryResponse = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                employeeLoanRecoveryResponse.Errors = new List<string> { ex.Message };
             }
 
-            await _Salary_DL.UpdateColumnLoanDue(employeeLoanRecovery.EmployeeLoanDueId, employeeLoanRecovery.Remarks);
-            var result = await _Loan_DL.CreateEmployeeLoanRecovery(employeeLoanRecovery);
-            if (result != null)
-            {
-                employeeLoanRecoveryResponse.IsSuccessfulEmployeeLoanRecoveryResponse = true;
-            }
-            else
-            {
-                employeeLoanRecoveryResponse.Errors = new List<string>();
-            }
             return employeeLoanRecoveryResponse;
-
         }
 
 
