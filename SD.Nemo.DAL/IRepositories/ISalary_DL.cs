@@ -69,7 +69,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<SalaryLoanRecovery> CreateBulkSalaryLoanRecovery(SalaryLoanRecovery salaryLoanRecoveries);
         Task<EmployeeLoanRecovery> CreateBulkEmployeeLoanRecovery(EmployeeLoanRecovery employeeLoanRecoveries);
 
-        Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId, Guid EmployeeLoanDueId);
+        Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeId, Guid? EmployeeLoanDueId);
         Task<EmployeeLoanPayment> LoanPaymentAndDueListforDelete(Guid EmployeeLoanDueId, Guid? EmployeeId, string Month, string Year);
 
         Task<bool> UpdateColumnLoanPayment(Guid id, decimal? newValue);

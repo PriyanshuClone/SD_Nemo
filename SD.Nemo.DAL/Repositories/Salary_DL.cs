@@ -1276,7 +1276,7 @@ namespace SD.Nemo.DAL.Repositories
             return employeeLoanRecoveries;
         }
 
-        public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid EmployeeLoanDueId)
+        public async Task<EmployeeLoanPayment> LoanPaymentAndDueList(Guid? EmployeeID, Guid? EmployeeLoanDueId)
         {
             Log.Information("Entering LoanPaymentAndDueList in DAL to fetch data from the database.");
 
