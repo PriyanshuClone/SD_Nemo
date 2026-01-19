@@ -18,6 +18,9 @@ namespace SD.Nemo.DAL.IRepositories
         Task<EmployeeLoanDue> LoanUpdateComman(EmployeeLoanDue employeeLoanDue);
 
         Task<EmployeeLoanDue> LoanDeleteComman(Guid EmployeeLoanDueId);
+        Task DeleteEmployeeLoanDuesAsync(List<Guid> ids);
+        Task<int> ExecuteRawSql(string sql, params Microsoft.Data.SqlClient.SqlParameter[] parameters);
+        Task<int> ExecuteScalarSql(string sql, params Microsoft.Data.SqlClient.SqlParameter[] parameters);
 
         Task<Loan> CreateLoan(Loan loan);
         List<Loan> LoanList();

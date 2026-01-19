@@ -68,9 +68,26 @@ namespace SD.Nemo.DAL.Repositories
         {
             var dbContext = _SD_NemoDbContext;
 
-            // Attach and mark as modified for disconnected scenario
-            dbContext.Attach(employeeLoanPayment);
-            dbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
+            var existingEntry = dbContext.ChangeTracker.Entries<EmployeeLoanPayment>()
+                .FirstOrDefault(e => e.Entity.EmployeeLoanPaymentId == employeeLoanPayment.EmployeeLoanPaymentId);
+
+            if (existingEntry != null)
+            {
+                // Already tracked, update properties if needed, or just set strictly to modified if we want to force full update
+                // Since we passed in the object that is likely the tracked one (or a reference to it), 
+                // we can just ensure it's marked as modified.
+                if (existingEntry.Entity != employeeLoanPayment)
+                {
+                    // If passing a different instance for same ID, copy values (simple mapping) or just error. 
+                    // In our BL logic, we seem to be passing the tracked instance.
+                    dbContext.Entry(existingEntry.Entity).CurrentValues.SetValues(employeeLoanPayment);
+                }
+            }
+            else
+            {
+                dbContext.Attach(employeeLoanPayment);
+                dbContext.Entry(employeeLoanPayment).State = EntityState.Modified;
+            }
 
             await dbContext.SaveChangesAsync();
             return employeeLoanPayment;
@@ -80,9 +97,24 @@ namespace SD.Nemo.DAL.Repositories
         {
             var dbContext = _SD_NemoDbContext;
 
-            // Attach and mark as modified for disconnected scenario
-            dbContext.Attach(employeeLoanDue);
-            dbContext.Entry(employeeLoanDue).State = EntityState.Modified;
+            var existingEntry = dbContext.ChangeTracker.Entries<EmployeeLoanDue>()
+                .FirstOrDefault(e => e.Entity.EmployeeLoanDueId == employeeLoanDue.EmployeeLoanDueId);
+
+            if (existingEntry != null)
+            {
+                if (existingEntry.Entity != employeeLoanDue)
+                {
+                    dbContext.Entry(existingEntry.Entity).CurrentValues.SetValues(employeeLoanDue);
+                }
+                // Ensure EF knows it's modified (if we just changed props on tracked entity, this is auto, but to be safe)
+                // However, doing State = Modified on tracked entity forces all cols update.
+                dbContext.Entry(existingEntry.Entity).State = EntityState.Modified; 
+            }
+            else
+            {
+                dbContext.Attach(employeeLoanDue);
+                dbContext.Entry(employeeLoanDue).State = EntityState.Modified;
+            }
 
             await dbContext.SaveChangesAsync();
             return employeeLoanDue;
@@ -104,6 +136,55 @@ namespace SD.Nemo.DAL.Repositories
 
             return employeeLoanDue;
 
+        }
+
+        public async Task DeleteEmployeeLoanDuesAsync(List<Guid> ids)
+        {
+            if (ids == null || !ids.Any()) return;
+
+            // Use raw SQL to bypass EF tracking completely
+            // Build parameterized query to avoid SQL injection
+            var parameters = new List<Microsoft.Data.SqlClient.SqlParameter>();
+            var paramNames = new List<string>();
+            
+            for (int i = 0; i < ids.Count; i++)
+            {
+                var paramName = $"@p{i}";
+                paramNames.Add(paramName);
+                parameters.Add(new Microsoft.Data.SqlClient.SqlParameter(paramName, ids[i]));
+            }
+            
+            var sql = $"DELETE FROM EmployeeLoanDues WHERE EmployeeLoanDueId IN ({string.Join(",", paramNames)})";
+            
+            // Log the SQL and first few IDs for debugging
+            Log.Information($"Executing SQL: {sql}");
+            Log.Information($"Deleting IDs: {string.Join(", ", ids.Take(3))}... (total: {ids.Count})");
+            
+            var rowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql, parameters.ToArray());
+            
+            Log.Information($"Rows affected by DELETE: {rowsAffected}");
+            
+            // Force save to ensure deletion is committed
+            await _SD_NemoDbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> ExecuteRawSql(string sql, params Microsoft.Data.SqlClient.SqlParameter[] parameters)
+        {
+            var rowsAffected = await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql, parameters);
+            return rowsAffected;
+        }
+
+        public async Task<int> ExecuteScalarSql(string sql, params Microsoft.Data.SqlClient.SqlParameter[] parameters)
+        {
+            using var command = _SD_NemoDbContext.Database.GetDbConnection().CreateCommand();
+            command.CommandText = sql;
+            command.Parameters.AddRange(parameters);
+            
+            await _SD_NemoDbContext.Database.OpenConnectionAsync();
+            var result = await command.ExecuteScalarAsync();
+            await _SD_NemoDbContext.Database.CloseConnectionAsync();
+            
+            return Convert.ToInt32(result);
         }
 
         //Loan.........................................................x..............................................................x............................................................x

@@ -364,6 +364,10 @@ namespace SD.Nemo.BAL.Service
                     return employeeLoanRecoveryResponse;
                 }
 
+                // Store the PaymentId to use consistently throughout
+                var paymentId = payment.EmployeeLoanPaymentId;
+                _logger.LogInformation($"Processing loan recovery for PaymentId={paymentId}");
+
                 decimal recoveredAmount = obj_EmployeeLoanRecoveryDto.AmountRecovered;
                 decimal oldBalance = payment.Balance ?? 0;
                 decimal newBalance = Math.Max(0, oldBalance - recoveredAmount);
@@ -381,6 +385,7 @@ namespace SD.Nemo.BAL.Service
                     if (nextUnpaidDue != null)
                     {
                         employeeLoanRecovery.EmployeeLoanDueId = nextUnpaidDue.EmployeeLoanDueId;
+                        targetDueId = nextUnpaidDue.EmployeeLoanDueId;
                     }
                     else
                     {
@@ -389,6 +394,7 @@ namespace SD.Nemo.BAL.Service
                         if (latestDue != null)
                         {
                             employeeLoanRecovery.EmployeeLoanDueId = latestDue.EmployeeLoanDueId;
+                            targetDueId = latestDue.EmployeeLoanDueId;
                         }
                         else
                         {
@@ -398,15 +404,45 @@ namespace SD.Nemo.BAL.Service
                     }
                 }
 
-                // 3. Update the specific due if one was targeted
-                if (targetDueId.HasValue)
+                // 3. Update/Create Due Logic
+                bool isPrepayment = string.Equals(obj_EmployeeLoanRecoveryDto.Remarks, "Prepayment", StringComparison.OrdinalIgnoreCase);
+
+                if (isPrepayment)
                 {
+                    // Create a separate Ad-Hoc Due for Prepayment
+                    // This ensures we don't consume a future scheduled slot (like April) for a payment made today (Jan)
+                    var adHocDue = new EmployeeLoanDue
+                    {
+                        EmployeeLoanDueId = Guid.NewGuid(),
+                        EmployeeLoanPayementId = payment.EmployeeLoanPaymentId,
+                        InstallmentAmountDue = recoveredAmount,
+                        DueDate = DateTime.TryParse(obj_EmployeeLoanRecoveryDto.DateOfReceipt, out DateTime pDate) ? pDate : DateTime.Now,
+                        Remarks = obj_EmployeeLoanRecoveryDto.Remarks ?? "Prepayment",
+                        ModeOfPayment = obj_EmployeeLoanRecoveryDto.ModeOfPayment,
+                        InterestAmountDue = 0
+                    };
+                    
+                    await _Loan_DL.CreateLoanComman(adHocDue);
+                    
+                    // Link recovery to this new due
+                    employeeLoanRecovery.EmployeeLoanDueId = adHocDue.EmployeeLoanDueId;
+                }
+                else if (targetDueId.HasValue)
+                {
+                    // Regular EMI: Consumes the target slot
                     var activeDue = payment.EmployeeLoanDues.FirstOrDefault(d => d.EmployeeLoanDueId == targetDueId.Value);
                     if (activeDue != null)
                     {
                         activeDue.ModeOfPayment = obj_EmployeeLoanRecoveryDto.ModeOfPayment;
                         activeDue.Remarks = obj_EmployeeLoanRecoveryDto.Remarks ?? "Paid";
                         activeDue.InstallmentAmountDue = recoveredAmount; // "modify the amount for that particular month"
+                        
+                        // Update DueDate to Payment Date as requested
+                        if (DateTime.TryParse(obj_EmployeeLoanRecoveryDto.DateOfReceipt, out DateTime paymentDate))
+                        {
+                            activeDue.DueDate = paymentDate;
+                        }
+
                         await _Loan_DL.LoanUpdateComman(activeDue);
                     }
                 }
@@ -419,46 +455,155 @@ namespace SD.Nemo.BAL.Service
                 }
 
                 // 5. Recalculate future EMIs based on new balance
+                // Get a fresh untracked copy to identify what needs to be deleted
+                var paymentForDeletion = await _Loan_DL.EmployeeLoanPaymentByID(payment.EmployeeLoanPaymentId);
+                
                 // Find all "Unpaid" dues after the recovery we just made
-                var futureDues = payment.EmployeeLoanDues
+                // Filter by Remarks since ModeOfPayment might be set even for unpaid dues
+                var futureDues = paymentForDeletion.EmployeeLoanDues
                     .Where(d => d.EmployeeLoanDueId != employeeLoanRecovery.EmployeeLoanDueId 
-                             && string.IsNullOrEmpty(d.ModeOfPayment) 
-                             && (d.Remarks == null || d.Remarks == "Unpaid"))
+                             && (string.IsNullOrWhiteSpace(d.Remarks) 
+                                 || d.Remarks.Trim().Equals("Unpaid", StringComparison.OrdinalIgnoreCase)))
                     .OrderBy(d => d.DueDate)
+                    .ThenBy(d => d.EmployeeLoanDueId)
                     .ToList();
 
+                _logger.LogInformation($"Found {futureDues.Count} future dues to recalculate");
+
+                // Capture future schedule details BEFORE deleting anything
+                var futureSchedule = futureDues
+                                    .Where(d => d.DueDate.HasValue)
+                                    .Select(d => new 
+                                    { 
+                                        Date = d.DueDate.Value, 
+                                        Interest = d.InterestAmountDue ?? 0 
+                                    })
+                                    .OrderBy(x => x.Date)
+                                    .ToList();
+
+                _logger.LogInformation($"Captured {futureSchedule.Count} schedule slots with interest values: {string.Join(", ", futureSchedule.Select(s => s.Interest))}");
+                
+                // Delete ALL existing future dues using criteria-based SQL
+                // Simply delete all Unpaid dues for this payment - the prepayment due has Remarks='Prepayment' so won't be deleted
+                
+                _logger.LogInformation($"Checking Remarks values for PaymentId={paymentId}");
+                
+                // Check what exists with exact match
+                var countSql = @"
+                    SELECT COUNT(*) 
+                    FROM EmployeeLoanDues 
+                    WHERE EmployeeLoanPayementId = @paymentId 
+                    AND Remarks = 'Unpaid'";
+                
+                var countParams = new[]
+                {
+                    new Microsoft.Data.SqlClient.SqlParameter("@paymentId", paymentId)
+                };
+                
+                var countResult = await _Loan_DL.ExecuteScalarSql(countSql, countParams);
+                _logger.LogInformation($"Found {countResult} records with Remarks='Unpaid' (exact match)");
+                
+                // Try case-insensitive and trimmed match
+                var countSql2 = @"
+                    SELECT COUNT(*) 
+                    FROM EmployeeLoanDues 
+                    WHERE EmployeeLoanPayementId = @paymentId 
+                    AND LTRIM(RTRIM(LOWER(Remarks))) = 'unpaid'";
+                
+                var countParams2 = new[]
+                {
+                    new Microsoft.Data.SqlClient.SqlParameter("@paymentId", paymentId)
+                };
+                
+                var countResult2 = await _Loan_DL.ExecuteScalarSql(countSql2, countParams2);
+                _logger.LogInformation($"Found {countResult2} records with Remarks (case-insensitive, trimmed) matching 'unpaid'");
+                
+                var deleteSql = @"
+                    DELETE FROM EmployeeLoanDues 
+                    WHERE EmployeeLoanPayementId = @paymentId 
+                    AND LTRIM(RTRIM(LOWER(Remarks))) = 'unpaid'";
+                
+                var deleteParams = new[]
+                {
+                    new Microsoft.Data.SqlClient.SqlParameter("@paymentId", paymentId)
+                };
+                
+                var rowsDeleted = await _Loan_DL.ExecuteRawSql(deleteSql, deleteParams);
+                _logger.LogInformation($"Deleted {rowsDeleted} future dues using criteria-based delete");
+
+                // Update the Master Loan Balance
+                payment.Balance = newBalance;
                 if (newBalance == 0)
                 {
-                    // Delete extra dues as the loan is closed
-                    foreach (var due in futureDues)
-                    {
-                        await _Loan_DL.LoanDeleteComman(due.EmployeeLoanDueId);
-                    }
+                    payment.LoanStatus = "Closed";
                 }
-                else
+                
+                await _Loan_DL.LoanUpdateComman(payment);
+
+                // Generate New Schedule
+                if (newBalance > 0)
                 {
                     decimal standardInstallment = payment.InstallmentAmount;
                     decimal remainingToDistribute = newBalance;
+                    int scheduleIndex = 0;
+                    int createdCount = 0;
                     
-                    int i = 0;
-                    for (; i < futureDues.Count && remainingToDistribute > 0; i++)
+                    DateTime lastDate = futureSchedule.Any() ? futureSchedule.Last().Date : DateTime.Now;
+
+                    // Fallback date logic
+                    if (!futureSchedule.Any() && targetDueId.HasValue)
                     {
-                        var due = futureDues[i];
+                         var activeDue = payment.EmployeeLoanDues.FirstOrDefault(d => d.EmployeeLoanDueId == targetDueId.Value);
+                         if (activeDue != null && activeDue.DueDate.HasValue) 
+                         {
+                             lastDate = activeDue.DueDate.Value;
+                         }
+                    }
+
+                    while (remainingToDistribute > 0)
+                    {
                         decimal amountForThisDue = Math.Min(remainingToDistribute, standardInstallment);
                         
-                        due.InstallmentAmountDue = amountForThisDue;
-                        remainingToDistribute -= amountForThisDue;
-                        await _Loan_DL.LoanUpdateComman(due);
-                    }
+                        // Determine Date & Interest
+                        DateTime dueDate;
+                        decimal interestForThisDue = 0;
 
-                    // Delete extra dues if we redistributed everything and still have empty slots
-                    for (; i < futureDues.Count; i++)
-                    {
-                        await _Loan_DL.LoanDeleteComman(futureDues[i].EmployeeLoanDueId);
+                        if (scheduleIndex < futureSchedule.Count)
+                        {
+                            // Map to existing slot
+                            var slot = futureSchedule[scheduleIndex];
+                            dueDate = slot.Date;
+                            interestForThisDue = slot.Interest;
+                        }
+                        else
+                        {
+                            // Extend schedule
+                            dueDate = lastDate.AddMonths(1);
+                            lastDate = dueDate; 
+                            interestForThisDue = 0; 
+                        }
+
+                        var newDue = new EmployeeLoanDue
+                        {
+                            EmployeeLoanDueId = Guid.NewGuid(),
+                            EmployeeLoanPayementId = payment.EmployeeLoanPaymentId,
+                            InstallmentAmountDue = amountForThisDue,
+                            DueDate = dueDate,
+                            InterestAmountDue = interestForThisDue,
+                            Remarks = "Unpaid",
+                            ModeOfPayment = null
+                        };
+
+                        await _Loan_DL.CreateLoanComman(newDue);
+                        createdCount++;
+
+                        remainingToDistribute -= amountForThisDue;
+                        scheduleIndex++;
                     }
+                    
+                    _logger.LogInformation($"Created {createdCount} new dues");
                 }
 
-                await _Loan_DL.LoanUpdateComman(payment);
                 var result = await _Loan_DL.CreateEmployeeLoanRecovery(employeeLoanRecovery);
 
                 if (result != null)
