@@ -121,6 +121,25 @@ namespace SD.Nemo.DAL.Repositories
         }
 
 
+        public async Task DeleteDuesByRemarksAsync(Guid paymentId, Guid keepDueId)
+        {
+
+            var dues = await _SD_NemoDbContext.EmployeeLoanDues
+       .Where(d =>
+           d.EmployeeLoanPayementId == paymentId &&
+           d.EmployeeLoanDueId != keepDueId &&
+           d.Remarks == "Unpaid"
+       )
+       .ToListAsync(); // ✅ Correct placement of parentheses
+
+            if (dues.Any())
+            {
+                _SD_NemoDbContext.EmployeeLoanDues.RemoveRange(dues);
+                await _SD_NemoDbContext.SaveChangesAsync();
+            }
+        }
+
+
         public async Task<EmployeeLoanDue> LoanDeleteComman(Guid EmployeeLoanDueId)
         {
             //using var _SD_NemoDbContext = GetDbContext();

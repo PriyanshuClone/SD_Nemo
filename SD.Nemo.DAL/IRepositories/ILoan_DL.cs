@@ -16,6 +16,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<EmployeeLoanPayment> LoanUpdateComman(EmployeeLoanPayment employeeLoanPayment);
         Task<EmployeeLoanDue> LoanUpdateComman(EmployeeLoanDue employeeLoanDue);
+        Task DeleteDuesByRemarksAsync(Guid paymentId, Guid keepDueId);
 
         Task<EmployeeLoanDue> LoanDeleteComman(Guid EmployeeLoanDueId);
         Task DeleteEmployeeLoanDuesAsync(List<Guid> ids);
