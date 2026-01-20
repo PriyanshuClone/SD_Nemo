@@ -75,6 +75,7 @@ namespace SD.Nemo.BAL.IService
 
         // Task<List<EmployeeExtensionReport>> GetMenPowerReport();
         Task<object> GetMenPowerReport(
+    string? companyName = null,
     string? branchName = null,
     string? departmentName = null,
     string? designationName = null,

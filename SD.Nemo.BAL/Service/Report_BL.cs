@@ -714,6 +714,7 @@ namespace SD.Nemo.BAL.Service
         //}
 
         public async Task<object> GetMenPowerReport(
+    string? companyName = null,
     string? branchName = null,
     string? departmentName = null,
     string? designationName = null,
@@ -722,7 +723,7 @@ namespace SD.Nemo.BAL.Service
     string? status = null)
 
         {
-            var result = await _Report_DL.GetMenPowerReportAsync(branchName, departmentName, designationName, month, year, status);
+            var result = await _Report_DL.GetMenPowerReportAsync(companyName, branchName, departmentName, designationName, month, year, status);
 
             if (result == null || !result.Any())
                 return new SimpleResponseDto { Message = "No Any Record under this Criteria", IsSuccess = false };
