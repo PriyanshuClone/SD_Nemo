@@ -291,7 +291,6 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpGet("GetMenPowerReport")]
         [ProducesResponseType(typeof(SimpleResponseDto), 200)]
         public async Task<IActionResult> GetMenPowerReport(
-    [FromQuery] string? companyName,
     [FromQuery] string? branchName,
     [FromQuery] string? departmentName,
     [FromQuery] string? designationName,
@@ -299,7 +298,7 @@ namespace SD.Nemo.WebAPI.Controllers
     [FromQuery] int? year,
     [FromQuery] string? status)
         {
-            var result = await _Report_BL.GetMenPowerReport(companyName, branchName, departmentName, designationName, month, year, status);
+            var result = await _Report_BL.GetMenPowerReport(branchName, departmentName, designationName, month, year, status);
 
             return Ok(result);
         }

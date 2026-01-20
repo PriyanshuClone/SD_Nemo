@@ -84,7 +84,6 @@ namespace SD.Nemo.DAL.IRepositories
 
         //Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync();
         Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
-      string? companyName = null,
       string? branchName = null,
       string? departmentName = null,
       string? designationName = null,

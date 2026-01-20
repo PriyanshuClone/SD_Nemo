@@ -719,7 +719,6 @@ int? status = null, string? orderBy = null,
         //}
 
         public async Task<List<EmployeeExtensionReport>> GetMenPowerReportAsync(
-      string? companyName = null,
       string? branchName = null,
       string? departmentName = null,
       string? designationName = null,
@@ -729,9 +728,6 @@ int? status = null, string? orderBy = null,
 
         {
             var query = _SD_NemoDbContext.EmployeeExtensionReport.AsQueryable();
-
-            if (!string.IsNullOrEmpty(companyName))
-                query = query.Where(e => e.CompanyName == companyName);
 
             if (!string.IsNullOrEmpty(branchName))
                 query = query.Where(e => e.CompanyBranchName == branchName);
@@ -838,9 +834,7 @@ int? status = null, string? orderBy = null,
                 EmployeeId = e.EmployeeId,
                 EmployeeName = e.EmployeeName,
                 EmployeeCode = e.EmployeeCode,
-                CompanyId = e.CompanyId,
                 CompanyName = e.CompanyName,
-                CompanyBranchId = e.CompanyBranchId,
                 CompanyBranchName = e.CompanyBranchName,
                 DepartmentName = e.DepartmentName,
                 DesignationName = e.DesignationName,
