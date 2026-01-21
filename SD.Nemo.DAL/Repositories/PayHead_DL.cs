@@ -41,6 +41,7 @@ namespace SD.Nemo.DAL.Repositories
             var result = _SD_NemoDbContext.PayHeads.Where(x => x.PayHeadId == guidPayHeadId)
                  .AsNoTracking()
                 .Include(G => G.PayHeadGroup)
+                .Include(B => B.CompanyBranch)
                  .Include(ph => ph.PayHeadDetails).ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
                 .Include(D => D.PayHeadDetails).ThenInclude(P => P.PayHeadCalculations).ThenInclude(G => G.PayHead).ThenInclude(Ph => Ph.PayHeadGroup).ToList();
             return result;

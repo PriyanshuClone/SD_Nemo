@@ -324,7 +324,8 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<PayHead, PayHeadFieldResponseList>()
-            .ForMember(dest => dest.payHeadDetailFieldDtos, opt => opt.MapFrom(src => src.PayHeadDetails));
+            .ForMember(dest => dest.payHeadDetailFieldDtos, opt => opt.MapFrom(src => src.PayHeadDetails))
+            .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.CompanyBranch != null ? src.CompanyBranch.CompanyBranchName : null));
 
             // Mapping PayHeadDetail to PayHeadDetailFieldDto
             CreateMap<PayHeadDetail, PayHeadDetailFieldDto>()

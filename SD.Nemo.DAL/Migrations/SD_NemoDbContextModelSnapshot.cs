@@ -10697,8 +10697,6 @@ namespace SD.Nemo.DAL.Migrations
 
                     b.HasKey("SalaryID");
 
-                    b.HasIndex("BranchId");
-
                     b.HasIndex("EmployeeAttendanceId");
 
                     b.HasIndex("EmployeeBankDetailId");
@@ -10708,6 +10706,8 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasIndex("MinimumWagesCategoryId");
 
                     b.HasIndex("UtilityFinancialYearId");
+
+                    b.HasIndex("BranchId", "Month", "SalaryYear");
 
                     b.ToTable("Salaries", "dbo");
                 });

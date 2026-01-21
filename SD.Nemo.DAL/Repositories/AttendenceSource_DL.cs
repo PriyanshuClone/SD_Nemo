@@ -3443,12 +3443,16 @@ namespace SD.Nemo.DAL.Repositories
             // Query to get distinct month and year combinations from EmployeeAttendances table
             // Using GroupBy for better EF Core translation to SQL
             var distinctMonthYear = await (from e in _context.EmployeeAttendances
+                                           join emp in _context.EmployeeBasicDetails on e.EmployeeId equals emp.EmployeeId
+                                           join b in _context.CompanyBranches on emp.CompanyBranchId equals b.Id
                                            where e.AttendanceMonth != null && e.AttendanceYear != null
-                                           group e by new { e.AttendanceMonth, e.AttendanceYear } into g
+                                           group new { e, emp, b } by new { e.AttendanceMonth, e.AttendanceYear, emp.CompanyBranchId, b.CompanyBranchName } into g
                                            select new MonthYearDTO
                                            {
                                                Month = g.Key.AttendanceMonth,
-                                               SalaryYear = g.Key.AttendanceYear
+                                               SalaryYear = g.Key.AttendanceYear,
+                                               BranchId = g.Key.CompanyBranchId,
+                                               BranchName = g.Key.CompanyBranchName
                                            })
                                           .OrderBy(x => x.SalaryYear)
                                           .ThenBy(x => x.Month)

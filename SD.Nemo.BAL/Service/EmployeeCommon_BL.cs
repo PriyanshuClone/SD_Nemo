@@ -89,16 +89,19 @@ namespace SD.Nemo.BAL.Service
             // - 40-60% less memory usage
             // - Reduced database query complexity
 
-            // Step 1: Get employee IDs first (lightweight query)
-            var employeeIds = await _dbContext.EmployeeBasicDetails
+            // Step 1: Define the base query for active employee IDs (as IQueryable for subqueries)
+            var activeEmployeeIdsQuery = _dbContext.EmployeeBasicDetails
+                .AsNoTracking()
                 .Where(EB => EB.Status == 1)
-                .Select(EB => EB.EmployeeId)
-                .ToListAsync();
+                .Select(EB => EB.EmployeeId);
+
+            // Fetch IDs to memory for combination step later
+            var employeeIds = await activeEmployeeIdsQuery.ToListAsync();
 
             if (!employeeIds.Any())
                 return new List<EmployeePersonalDetailFieldDto>();
 
-            // Step 2: Load personal details with basic info
+            // Step 2: Load personal details with basic info using subquery
             var personalDetails = await _dbContext.EmployeePersonalDetails
                 .Include(EP => EP.EmployeeBasicDetail)
                     .ThenInclude(EB => EB.Designation)
@@ -108,7 +111,7 @@ namespace SD.Nemo.BAL.Service
                     .ThenInclude(EB => EB.Company)
                 .Include(EP => EP.EmployeeBasicDetail)
                     .ThenInclude(EB => EB.CompanyBranch)
-                .Where(EP => employeeIds.Contains(EP.EmployeeId))
+                .Where(EP => activeEmployeeIdsQuery.Contains(EP.EmployeeId))
                 .Select(EP => new EmployeePersonalDetailFieldDto
                 {
                     EmployeePersonalDetailsId = EP.EmployeePersonalDetailsId,
@@ -147,11 +150,10 @@ namespace SD.Nemo.BAL.Service
                 .AsNoTracking()
                 .ToListAsync();
 
-            // Step 3: Load all collections sequentially (DbContext is not thread-safe for concurrent operations)
-            // Still optimized with direct projection to DTOs
+            // Step 3: Load all collections sequentially using subqueries to avoid huge IN clauses
             var bankDetails = (await _dbContext.EmployeeBankDetails
                 .Include(BD => BD.BankMaster)
-                .Where(BD => employeeIds.Contains(BD.EmployeeId))
+                .Where(BD => activeEmployeeIdsQuery.Contains(BD.EmployeeId))
                 .Select(BD => new EmployeeBankDetailSimpleDto
                 {
                     Id = BD.Id,
@@ -178,7 +180,7 @@ namespace SD.Nemo.BAL.Service
                 .Include(AD => AD.Country)
                 .Include(AD => AD.State)
                 .Include(AD => AD.City)
-                .Where(AD => employeeIds.Contains(AD.EmployeeId))
+                .Where(AD => activeEmployeeIdsQuery.Contains(AD.EmployeeId))
                 .Select(AD => new AddressDetailSimpleDto
                 {
                     Id = AD.Id,
@@ -198,7 +200,7 @@ namespace SD.Nemo.BAL.Service
                 .ToListAsync()).GroupBy(a => a.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
 
             var contactDetails = (await _dbContext.EmployeeContactDetails
-                .Where(CD => employeeIds.Contains(CD.EmployeeId))
+                .Where(CD => activeEmployeeIdsQuery.Contains(CD.EmployeeId))
                 .Select(CD => new EmployeeContactDetailSimpleDto
                 {
                     EmployeeContactDetailsId = CD.EmployeeContactDetailsId,
@@ -218,7 +220,7 @@ namespace SD.Nemo.BAL.Service
                 .ToListAsync()).GroupBy(c => c.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
 
             var statutoryDetails = (await _dbContext.EmployeeStatutoryIdentityNos
-                .Where(SD => employeeIds.Contains(SD.EmployeeId))
+                .Where(SD => activeEmployeeIdsQuery.Contains(SD.EmployeeId))
                 .Select(SD => new EmployeeStatutoryIdentityNoSimpleDto
                 {
                     Id = SD.Id,

@@ -25,6 +25,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<SalaryDetail>> GetSalaryDetailsInBulk(List<Guid> salaryIds);
         Task<List<SalaryLoanRecovery>> GetSalaryLoanRecoveriesInBulk(List<Guid> salaryIds);
         Task<List<EmployeeleaveDetail>> GetEmployeeLeaveDetailsInBulk(List<Guid> employeeIds);
+        Task<List<EmployeeStatutoryIdentityNo>> GetEmployeeStatutoryDetailsInBulk(List<Guid> employeeIds);
 
 
 

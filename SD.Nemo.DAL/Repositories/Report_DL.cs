@@ -170,6 +170,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public IQueryable<Salary> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
+            _SD_NemoDbContext.Database.SetCommandTimeout(300);
             var query = _SD_NemoDbContext.Salaries
                 .AsNoTracking()
                 .Where(s => s.BranchId == branchId);
@@ -215,6 +216,14 @@ namespace SD.Nemo.DAL.Repositories
                 .AsNoTracking()
                 .Where(eld => employeeIds.Contains(eld.EmployeeId))
                 .Include(eld => eld.LeaveTypeMaster)
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeStatutoryIdentityNo>> GetEmployeeStatutoryDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                .AsNoTracking()
+                .Where(esi => employeeIds.Contains(esi.EmployeeId))
                 .ToListAsync();
         }
 

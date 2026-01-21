@@ -48,6 +48,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<List<EmployeeBasicDetail>> BulkInsertBasicDetails(List<EmployeeBasicDetail> basics);
         Task<List<EmployeeBasicDetail>> EmployeeBasicDetailList(Guid? companyBranchId = null);
+        Task<List<EmployeeBasicDetailRequestDto>> GetProjectedEmployeeBasicDetailListAsync(Guid? companyBranchId = null);
 
         Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId);
 

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.Models;
+using SD_Nemo_API.Data;
 
 namespace SD.Nemo.WebAPI.Controllers
 {

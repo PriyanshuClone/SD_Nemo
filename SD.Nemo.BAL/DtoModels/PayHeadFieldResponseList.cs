@@ -43,6 +43,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string? StartMonthOfDisbursement { get; set; }
 
         public Guid? CompanyBranchId { get; set; }
+        public string? BranchName { get; set; }
 
         public Guid PayHeadGroupId { get; set; }
 

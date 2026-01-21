@@ -112,6 +112,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string PayHeadFrequency { get; set; }
         public string PayHeadType { get; set; }
         public string? PayHeadGroupName { get; set; }
+        public string? IncludeInSalarySlip { get; set; }
     }
 
     /// <summary>
