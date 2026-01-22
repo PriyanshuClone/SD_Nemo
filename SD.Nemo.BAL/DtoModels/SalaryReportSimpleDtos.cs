@@ -98,6 +98,12 @@ namespace SD.Nemo.BAL.DtoModels
         public string? EmployeeUanno { get; set; }  
         public string? EmployeePanno { get; set; } 
         public int Status { get; set; }
+        
+        // Family Details for Father and Husband
+        public string? FatherName { get; set; }
+        public DateTime? FatherDateOfBirth { get; set; }
+        public string? HusbandName { get; set; }
+        public DateTime? HusbandDateOfBirth { get; set; }
     }
 
     /// <summary>

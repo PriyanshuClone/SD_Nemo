@@ -227,6 +227,15 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<EmployeeFamilyDetail>> GetEmployeeFamilyDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeFamilyDetails
+                .AsNoTracking()
+                .Where(efd => employeeIds.Contains(efd.EmployeeId) && efd.Status == 1) // Only active family details
+                .Where(efd => efd.MemberRelation == "Father" || efd.MemberRelation == "Husband") // Only father and husband
+                .ToListAsync();
+        }
+
 
 
         //public async Task<List<SalarybranchDto>> GetSalaryDetail()

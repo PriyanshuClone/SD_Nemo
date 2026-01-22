@@ -223,11 +223,13 @@ namespace SD.Nemo.BAL.Service
             var recoveries = await _Report_DL.GetSalaryLoanRecoveriesInBulk(salaryIds);
             var leaves = await _Report_DL.GetEmployeeLeaveDetailsInBulk(employeeIds);
             var statutory = await _Report_DL.GetEmployeeStatutoryDetailsInBulk(employeeIds);
+            var familyDetails = await _Report_DL.GetEmployeeFamilyDetailsInBulk(employeeIds);
 
             var salaryDetailsMap = salaryDetails.ToLookup(x => x.SalaryID);
             var recoveriesMap = recoveries.ToLookup(x => x.SalaryID);
             var leavesMap = leaves.ToLookup(x => x.EmployeeId);
             var statutoryMap = statutory.ToLookup(x => x.EmployeeId);
+            var familyDetailsMap = familyDetails.ToLookup(x => x.EmployeeId);
 
             // 3. Stitch Data
             foreach (var dto in reportData)
@@ -305,6 +307,26 @@ namespace SD.Nemo.BAL.Service
                         dto.EmployeeBasicDetail.EmployeeEsino = stat.EmployeeEsino;
                         dto.EmployeeBasicDetail.EmployeeUanno = stat.EmployeeUanno;
                         dto.EmployeeBasicDetail.EmployeePanno = stat.EmployeePanno;
+                    }
+
+                    // Family Details (Father and Husband)
+                    if (familyDetailsMap.Contains(empId))
+                    {
+                        var empFamilyDetails = familyDetailsMap[empId].ToList();
+                        
+                        var father = empFamilyDetails.FirstOrDefault(fd => fd.MemberRelation == "Father");
+                        if (father != null)
+                        {
+                            dto.EmployeeBasicDetail.FatherName = father.MemberName;
+                            dto.EmployeeBasicDetail.FatherDateOfBirth = father.MemberDob;
+                        }
+                        
+                        var husband = empFamilyDetails.FirstOrDefault(fd => fd.MemberRelation == "Husband");
+                        if (husband != null)
+                        {
+                            dto.EmployeeBasicDetail.HusbandName = husband.MemberName;
+                            dto.EmployeeBasicDetail.HusbandDateOfBirth = husband.MemberDob;
+                        }
                     }
                 }
             }
