@@ -331,19 +331,33 @@ namespace SD.Nemo.WebAPI.Controllers
             return Ok(new ForgotPasswordResponseDto 
             { 
                 IsSuccessful = true, 
-                Message = "Password reset link sent to your email." 
+                Message = "A new unique password has been generated and sent to your email." 
             });
         }
 
         [AllowAnonymous]
         [HttpPost("ResetPassword")]
-        public async Task<IActionResult> ResetPassword(string email, string token, string newPassword)
+        public async Task<IActionResult> ResetPassword(string email)
         {
-            var result = await _accountService_BL.ResetPasswordAsync(email, token, newPassword);
-            if (!result.Succeeded)
-                return BadRequest(result.Errors);
+            // Update: Since the requirement is to generate passwords, we ignore token and newPassword from user
+            // and instead use the ForgotPassword logic to generate and email a new one.
+            var result = await _accountService_BL.ForgotPasswordAsync(email);
+            if (!result)
+                return BadRequest("User not found.");
 
-            return Ok("Password has been reset successfully.");
+            return Ok("A new unique password has been generated and sent to your email.");
+        }
+
+        [AllowAnonymous]
+        [HttpPost("CreatePassword")]
+        public async Task<IActionResult> CreatePassword(string email)
+        {
+            // CreatePassword now follows the same logic: generate and email.
+            var result = await _accountService_BL.ForgotPasswordAsync(email);
+            if (!result)
+                return BadRequest("User not found.");
+
+            return Ok("A unique password has been created and sent to your email.");
         }
 
 
@@ -577,6 +591,16 @@ namespace SD.Nemo.WebAPI.Controllers
                  return Ok(new { Message = "Remark sent successfully." });
              else
                  return StatusCode(500, new { Message = "Failed to send email." });
+        }
+
+        [HttpPost("BulkResetPassword")]
+        public async Task<IActionResult> BulkResetPassword([FromBody] List<string> emails)
+        {
+            if (emails == null || !emails.Any())
+                return BadRequest("No emails provided.");
+
+            var result = await _accountService_BL.BulkResetPasswordAsync(emails);
+            return Ok(result);
         }
     }
 }

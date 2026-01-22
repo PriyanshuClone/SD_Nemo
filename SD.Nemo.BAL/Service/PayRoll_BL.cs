@@ -520,10 +520,28 @@ namespace SD.Nemo.BAL.Service
                 .ThenBy(group => group.Key.SerialNumber)
                 .Select(group =>
                 {
-                    var dto = _mapper.Map<PayHeadFieldResponseList>(group.First());              
+                    var firstPayHead = group.First();
+                    var dto = _mapper.Map<PayHeadFieldResponseList>(firstPayHead);              
                     dto.PayHeadGroupName = group.Key.PayHeadGroupName;
                     dto.SerialNumber = group.Key.SerialNumber;
                     dto.PayHeadName = group.Key.PayHeadName;
+
+                    if (firstPayHead.PayHeadGroup != null && firstPayHead.PayHeadGroup.PayHeadGroupMappings != null)
+                    {
+                        var mapping = companyBranchId.HasValue
+                           ? firstPayHead.PayHeadGroup.PayHeadGroupMappings.FirstOrDefault(m => m.CompanyBranchId == companyBranchId.Value)
+                           : firstPayHead.PayHeadGroup.PayHeadGroupMappings.FirstOrDefault();
+
+                        if (mapping != null)
+                        {
+                            dto.CompanyBranchId = mapping.CompanyBranchId;
+                            if (mapping.companyBranch != null)
+                            {
+                                dto.BranchName = mapping.companyBranch.CompanyBranchName;
+                            }
+                        }
+                    }
+
                     dto.payHeadDetailFieldDtos = group
                         .SelectMany(ph => ph.PayHeadDetails)
                         .Select(pd => _mapper.Map<PayHeadDetailFieldDto>(pd))
@@ -1053,8 +1071,26 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<PayHeadTemplateCommanResponseDto> PayHeadTemplateCommanById(Guid PayHeadTemplateId)
         {
-            var  payheadTemplaterequest = await _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
+            var payheadTemplaterequest = await _PayRoll_DL.PayHeadTemplateCommanById(PayHeadTemplateId);
             PayHeadTemplateCommanResponseDto headTemplateCommanResponseByIdDto = _mapper.Map<PayHeadTemplateCommanResponseDto>(payheadTemplaterequest);
+
+            if (payheadTemplaterequest != null && payheadTemplaterequest.PayHeadTemplateMappings != null)
+            {
+                var mapping = payheadTemplaterequest.PayHeadTemplateMappings
+                    .Where(m => m.PayHead != null && m.PayHead.PayHeadGroup != null && m.PayHead.PayHeadGroup.PayHeadGroupMappings != null)
+                    .SelectMany(m => m.PayHead.PayHeadGroup.PayHeadGroupMappings)
+                    .FirstOrDefault();
+
+                if (mapping != null)
+                {
+                    headTemplateCommanResponseByIdDto.CompanyBranchId = mapping.CompanyBranchId;
+                    if (mapping.companyBranch != null)
+                    {
+                        headTemplateCommanResponseByIdDto.BranchName = mapping.companyBranch.CompanyBranchName;
+                    }
+                }
+            }
+
             return headTemplateCommanResponseByIdDto;
         }
 
