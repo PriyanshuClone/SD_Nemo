@@ -11,6 +11,7 @@ namespace SD.Nemo.DAL.Models
         public Guid EmployeeId { get; set; }
         public string? EmployeeCode { get; set; }
         public string EmployeeName { get; set; } = string.Empty;
+        public string? Email { get; set; }
         public string? DepartmentName { get; set; }
         public string? DesignationName { get; set; }
         public string? BranchName { get; set; }
