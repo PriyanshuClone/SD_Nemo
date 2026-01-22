@@ -238,49 +238,48 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles()
         {
-            // Optimized approach: Fetch data separately and join in memory
-            // This avoids EF Core translation issues with complex joins
+            // Optimized approach: 2 queries for better performance
+            // Avoids complex joins that cause EF Core translation issues
             
-            // Get active employees with their basic info
-            var employees = await _SD_NemoDbContext.EmployeeBasicDetails
-                .AsNoTracking()
-                .Where(e => e.Status == 1)
-                .Select(e => new
-                {
-                    e.EmployeeId,
-                    e.EmployeeCode,
-                    EmployeeName = e.EmployeeFirstName + " " + 
-                                 (string.IsNullOrEmpty(e.EmployeeMiddleName) ? "" : e.EmployeeMiddleName + " ") + 
-                                 e.EmployeeLastName,
-                    DepartmentName = e.Department != null ? e.Department.DepartmentName : null,
-                    DesignationName = e.Designation != null ? e.Designation.DesignationName : null,
-                    BranchName = e.CompanyBranch != null ? e.CompanyBranch.CompanyBranchName : null
-                })
-                .ToListAsync();
+            // Query 1: Get employees with their emails in one go
+            var employeesWithEmails = await (from e in _SD_NemoDbContext.EmployeeBasicDetails
+                                      join ecd in _SD_NemoDbContext.EmployeeContactDetails on e.EmployeeId equals ecd.EmployeeId into ecdGroup
+                                      from ecd in ecdGroup.DefaultIfEmpty()
+                                      where e.Status == 1 && (ecd == null || ecd.Status == 1)
+                                      select new
+                                      {
+                                          e.EmployeeId,
+                                          e.EmployeeCode,
+                                          Email = ecd != null ? ecd.Email : null,
+                                          EmployeeName = e.EmployeeFirstName + " " + 
+                                                       (string.IsNullOrEmpty(e.EmployeeMiddleName) ? "" : e.EmployeeMiddleName + " ") + 
+                                                       e.EmployeeLastName,
+                                          DepartmentName = e.Department != null ? e.Department.DepartmentName : null,
+                                          DesignationName = e.Designation != null ? e.Designation.DesignationName : null,
+                                          BranchName = e.CompanyBranch != null ? e.CompanyBranch.CompanyBranchName : null
+                                      }).AsNoTracking().ToListAsync();
 
-            // Get all active roles
+            // Query 2: Get all active roles
             var allRoles = await _SD_NemoDbContext.EmployeeRoles
                 .AsNoTracking()
                 .Where(er => er.Role.Status == 1)
                 .Select(er => new { er.Email, er.Role.RoleName })
                 .ToListAsync();
 
-            // Combine data in memory - match roles by email
-            var result = employees.Select(e => new EmployeeWithRolesDto
+            // Combine in memory - much faster than 3 separate queries
+            return employeesWithEmails.Select(e => new EmployeeWithRolesDto
             {
                 EmployeeId = e.EmployeeId,
                 EmployeeCode = e.EmployeeCode,
-                Email = allRoles.FirstOrDefault(r => r.Email == e.EmployeeId.ToString())?.Email,
+                Email = e.Email,
                 EmployeeName = e.EmployeeName?.Trim() ?? string.Empty,
                 DepartmentName = e.DepartmentName,
                 DesignationName = e.DesignationName,
                 BranchName = e.BranchName,
-                Roles = allRoles.Where(r => r.Email == e.EmployeeId.ToString())
+                Roles = allRoles.Where(r => r.Email == e.Email)
                                    .Select(r => r.RoleName)
                                    .ToList()
             }).ToList();
-
-            return result;
         }
 
 
