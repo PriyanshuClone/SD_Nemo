@@ -240,25 +240,25 @@ namespace SD.Nemo.DAL.Repositories
         {
             // Optimized EF Core query with projection
             // This approach avoids N+1 query problems and minimizes database round trips
-            var query = _SD_NemoDbContext.EmployeeBasicDetails
-                .AsNoTracking()
-                .Where(e => e.Status == 1)
-                .Select(e => new
-                {
-                    e.EmployeeId,
-                    e.EmployeeCode,
-                    EmployeeName = e.EmployeeFirstName + " " + 
-                                 (string.IsNullOrEmpty(e.EmployeeMiddleName) ? "" : e.EmployeeMiddleName + " ") + 
-                                 e.EmployeeLastName,
-                    DepartmentName = e.Department != null ? e.Department.DepartmentName : null,
-                    DesignationName = e.Designation != null ? e.Designation.DesignationName : null,
-                    BranchName = e.CompanyBranch != null ? e.CompanyBranch.CompanyBranchName : null,
-                    Roles = e.EmployeeRoles
-                        .Where(er => er.Role != null && er.Role.Status == 1)
-                        .Select(er => er.Role.RoleName)
-                        .ToList()
-                })
-                .OrderBy(e => e.EmployeeCode);
+            var query = from e in _SD_NemoDbContext.EmployeeBasicDetails
+                        join emp in _SD_NemoDbContext.Employees on e.EmployeeId.ToString() equals emp.Id.ToString() into empGroup
+                        from emp in empGroup.DefaultIfEmpty()
+                        where e.Status == 1
+                        select new
+                        {
+                            e.EmployeeId,
+                            e.EmployeeCode,
+                            EmployeeName = e.EmployeeFirstName + " " + 
+                                         (string.IsNullOrEmpty(e.EmployeeMiddleName) ? "" : e.EmployeeMiddleName + " ") + 
+                                         e.EmployeeLastName,
+                            DepartmentName = e.Department != null ? e.Department.DepartmentName : null,
+                            DesignationName = e.Designation != null ? e.Designation.DesignationName : null,
+                            BranchName = e.CompanyBranch != null ? e.CompanyBranch.CompanyBranchName : null,
+                            Roles = _SD_NemoDbContext.EmployeeRoles
+                                .Where(er => er.Role.Status == 1 && emp != null && er.Email == emp.Email)
+                                .Select(er => er.Role.RoleName)
+                                .ToList()
+                        };
 
             var result = await query.ToListAsync();
             
