@@ -236,6 +236,44 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles()
+        {
+            // Optimized EF Core query with projection
+            // This approach avoids N+1 query problems and minimizes database round trips
+            var query = _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Where(e => e.Status == 1)
+                .Select(e => new
+                {
+                    e.EmployeeId,
+                    e.EmployeeCode,
+                    EmployeeName = e.EmployeeFirstName + " " + 
+                                 (string.IsNullOrEmpty(e.EmployeeMiddleName) ? "" : e.EmployeeMiddleName + " ") + 
+                                 e.EmployeeLastName,
+                    DepartmentName = e.Department != null ? e.Department.DepartmentName : null,
+                    DesignationName = e.Designation != null ? e.Designation.DesignationName : null,
+                    BranchName = e.CompanyBranch != null ? e.CompanyBranch.CompanyBranchName : null,
+                    Roles = e.EmployeeRoles
+                        .Where(er => er.Role != null && er.Role.Status == 1)
+                        .Select(er => er.Role.RoleName)
+                        .ToList()
+                })
+                .OrderBy(e => e.EmployeeCode);
+
+            var result = await query.ToListAsync();
+            
+            return result.Select(x => new EmployeeWithRolesDto
+            {
+                EmployeeId = x.EmployeeId,
+                EmployeeCode = x.EmployeeCode,
+                EmployeeName = x.EmployeeName?.Trim() ?? string.Empty,
+                DepartmentName = x.DepartmentName,
+                DesignationName = x.DesignationName,
+                BranchName = x.BranchName,
+                Roles = x.Roles ?? new List<string>()
+            }).ToList();
+        }
+
 
 
         //public async Task<List<SalarybranchDto>> GetSalaryDetail()

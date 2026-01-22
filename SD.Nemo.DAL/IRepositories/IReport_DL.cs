@@ -27,6 +27,7 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeleaveDetail>> GetEmployeeLeaveDetailsInBulk(List<Guid> employeeIds);
         Task<List<EmployeeStatutoryIdentityNo>> GetEmployeeStatutoryDetailsInBulk(List<Guid> employeeIds);
         Task<List<EmployeeFamilyDetail>> GetEmployeeFamilyDetailsInBulk(List<Guid> employeeIds);
+        Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles();
 
 
 

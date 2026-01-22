@@ -91,6 +91,21 @@ namespace SD.Nemo.WebAPI.Controllers
                 return StatusCode(500, $"Internal server error: {ex.Message}");
             }
         }
+
+        [HttpGet("GetEmployeesWithRoles")]
+        [ProducesResponseType(typeof(List<EmployeeWithRolesDto>), 200)]
+        public async Task<IActionResult> GetEmployeesWithRoles()
+        {
+            try
+            {
+                var result = await _Report_BL.GetEmployeesWithRoles();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
   
 
 

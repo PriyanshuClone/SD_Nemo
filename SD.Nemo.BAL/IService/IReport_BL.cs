@@ -28,6 +28,7 @@ namespace SD.Nemo.BAL.IService
 
 
         Task<List<SalaryReportFieldDto>> SalaryReportList(Guid branchId, string? month, string? salaryYear, Guid? departmentId, Guid? designationId);
+        Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles();
 
         //List<SalaryReportFieldDto> SalaryReportList();
         //List<EmployeeContactDetailReportDto> EmployeeContactdetailReport();

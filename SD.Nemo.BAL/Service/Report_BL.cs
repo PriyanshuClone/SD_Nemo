@@ -334,6 +334,10 @@ namespace SD.Nemo.BAL.Service
             return reportData;
         }
 
+        public async Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles()
+        {
+            return await _Report_DL.GetEmployeesWithRoles();
+        }
 
 
         public async Task<List<EmployeeContactDetailReportsDto>> EmployeeContactDetailReportAsync(
