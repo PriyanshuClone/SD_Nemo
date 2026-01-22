@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
@@ -24,14 +25,16 @@ namespace SD.Nemo.BAL.Service
         private readonly IMapper _mapper;
         private readonly ILogger<PayRoll_BL> _logger;
         private readonly IEmployeeService_DL _employeeService_DL;
+        private readonly SD_NemoDbContext _SD_NemoDbContext;
 
 
-        public PayRoll_BL(IPayRoll_DL PayRoll_DL, IMapper mapper, ILogger<PayRoll_BL> logger, IEmployeeService_DL employeeService_DL)
+        public PayRoll_BL(IPayRoll_DL PayRoll_DL, IMapper mapper, ILogger<PayRoll_BL> logger, IEmployeeService_DL employeeService_DL, SD_NemoDbContext dbContext)
         {
             _PayRoll_DL = PayRoll_DL;
             _mapper = mapper;
             _logger = logger;
             _employeeService_DL = employeeService_DL;
+            _SD_NemoDbContext = dbContext;
         }
 
         public async Task<PayHeadResponseDto> CreatePayHead(PayHeadDto obj_payHeadDto)
@@ -85,22 +88,295 @@ namespace SD.Nemo.BAL.Service
         {
             _logger.LogInformation("PayHeadUpdate in BAl start here. with with Request{payHeadDto}.", payHeadDto);
 
-            PayHead payHead = _mapper.Map<PayHead>(payHeadDto);
+            // Load the existing PayHead entity with tracking
+            var existingPayHead = await _SD_NemoDbContext.PayHeads
+                .FirstOrDefaultAsync(p => p.PayHeadId == payHeadDto.PayHeadId);
 
-            var result = await _PayRoll_DL.PayHeadUpdate(payHead);
-            PayHeadResponseDto payHeadResponse = new PayHeadResponseDto();
-            if (result != null)
+            if (existingPayHead == null)
             {
-                payHeadResponse.IsSuccessfulPayHead = true;
+                _logger.LogError("PayHead not found with ID: {PayHeadId}", payHeadDto.PayHeadId);
+                return new PayHeadResponseDto
+                {
+                    IsSuccessfulPayHead = false,
+                    Errors = new List<string> { "PayHead not found" }
+                };
             }
-            else
+
+            // Update PayHead properties
+            _logger.LogInformation("Updating PayHead: {PayHeadId}", payHeadDto.PayHeadId);
+            existingPayHead.PayHeadName = payHeadDto.PayHeadName;
+            existingPayHead.PayHeadType = payHeadDto.PayHeadType;
+            existingPayHead.Status = payHeadDto.Status;
+            existingPayHead.PayHeadDisplayName = payHeadDto.PayHeadDisplayName;
+            existingPayHead.IncludeInSalarySlip = payHeadDto.IncludeInSalarySlip;
+            existingPayHead.IsIncludeInCTC = payHeadDto.IsIncludeInCTC;
+            existingPayHead.PayHeadFrequency = payHeadDto.PayHeadFrequency;
+            existingPayHead.PayHeadGroupId = payHeadDto.PayHeadGroupId;
+
+            existingPayHead.SerialNumber = payHeadDto.SerialNumber;
+            existingPayHead.EligibilityMaxSalaryLimit = payHeadDto.EligibilityMaxSalaryLimit;
+            existingPayHead.EligibilityMinSalaryLimit = payHeadDto.EligibilityMinSalaryLimit;
+            existingPayHead.MinSalaryAmt = payHeadDto.MinSalaryAmt;
+            existingPayHead.MaxSalaryAmt = payHeadDto.MaxSalaryAmt;
+            existingPayHead.PayHeadMaxAmount = payHeadDto.PayHeadMaxAmount;
+            existingPayHead.IsOverrideAtCompanyLevel = payHeadDto.IsOverrideAtCompanyLevel;
+            existingPayHead.PayHeadMaxSalaryAmountAsPerCompany = payHeadDto.PayHeadMaxSalaryAmountAsPerCompany;
+            existingPayHead.IsOverrideAtEmployeeLevel = payHeadDto.IsOverrideAtEmployeeLevel;
+            existingPayHead.PayHeadMaxSalaryAmountEmployee = payHeadDto.PayHeadMaxSalaryAmountEmployee;
+            existingPayHead.DisbursementFrequency = payHeadDto.DisbursementFrequency;
+            existingPayHead.MonthsToSpread = payHeadDto.MonthsToSpread;
+            existingPayHead.StartMonthOfDisbursement = payHeadDto.StartMonthOfDisbursement;
+            
+            // Mark as modified explicitly
+            _SD_NemoDbContext.Entry(existingPayHead).State = EntityState.Modified;
+            
+            // Handle nested PayHeadDetail updates if provided
+            if (payHeadDto.PayHeadDetailDto != null && payHeadDto.PayHeadDetailDto.Any())
             {
-                _logger.LogError("failed to update data {payHeadResponse.Errors}", payHeadResponse.Errors);
-                payHeadResponse.Errors = new List<string>();
+                _logger.LogInformation("Managing nested PayHeadDetails for PayHeadId: {PayHeadId}", payHeadDto.PayHeadId);
+                
+                // Get existing PayHeadDetails from database with their nested collections (with tracking)
+                var existingDetails = await _SD_NemoDbContext.PayHeadDetails
+                    .Include(d => d.PayHeadCalculations)
+                    .Include(d => d.PayHeadSlabs)
+                    .Where(d => d.PayHeadId == payHeadDto.PayHeadId)
+                    .ToListAsync();
+                
+                var existingDetailIds = existingDetails.Select(d => d.PayHeadDetailId).ToHashSet();
+                var incomingDetailIds = payHeadDto.PayHeadDetailDto
+                    .Where(d => d.PayHeadDetailId != Guid.Empty)
+                    .Select(d => d.PayHeadDetailId)
+                    .ToHashSet();
+                
+                // Process incoming details (Add or Update)
+                foreach (var detailDto in payHeadDto.PayHeadDetailDto)
+                {
+                    // Ensure the PayHeadId is set correctly
+                    detailDto.PayHeadId = payHeadDto.PayHeadId;
+                    
+                    if (detailDto.PayHeadDetailId != Guid.Empty && existingDetailIds.Contains(detailDto.PayHeadDetailId))
+                    {
+                        // Update existing PayHeadDetail
+                        var existingDetail = existingDetails.First(d => d.PayHeadDetailId == detailDto.PayHeadDetailId);
+                        
+                        _logger.LogInformation("Updating PayHeadDetail: {PayHeadDetailId} with PayHeadValue: {PayHeadValue}", 
+                            detailDto.PayHeadDetailId, detailDto.PayHeadValue);
+                        
+                        // Update PayHeadDetail properties
+                        existingDetail.CalculationType = detailDto.CalculationType;
+                        existingDetail.PayHeadValue = detailDto.PayHeadValue;
+                        
+                        // Handle nested PayHeadCalculations
+                        ManagePayHeadCalculations(detailDto, existingDetail);
+                        
+                        // Handle nested PayHeadSlabs
+                        ManagePayHeadSlabs(detailDto, existingDetail);
+                    }
+                    else
+                    {
+                        // Create new PayHeadDetail
+                        _logger.LogInformation("Creating new PayHeadDetail with PayHeadValue: {PayHeadValue}", detailDto.PayHeadValue);
+                        var payHeadDetail = _mapper.Map<PayHeadDetail>(detailDto);
+                        await _SD_NemoDbContext.PayHeadDetails.AddAsync(payHeadDetail);
+                    }
+                }
+                
+                // Delete PayHeadDetails that are no longer in the payload
+                var detailsToDelete = existingDetails
+                    .Where(d => !incomingDetailIds.Contains(d.PayHeadDetailId))
+                    .ToList();
+                    
+                foreach (var detailToDelete in detailsToDelete)
+                {
+                    _logger.LogInformation("Deleting PayHeadDetail: {PayHeadDetailId} as it's no longer in the payload", detailToDelete.PayHeadDetailId);
+                    _SD_NemoDbContext.PayHeadDetails.Remove(detailToDelete);
+                }
+                
+                if (detailsToDelete.Any())
+                {
+                    _logger.LogInformation("Deleted {Count} PayHeadDetail(s) that were removed from the payload", detailsToDelete.Count);
+                }
             }
+            
+            // Save all changes in a single transaction
+            try
+            {
+                // Log all pending changes for debugging
+                var changedEntries = _SD_NemoDbContext.ChangeTracker.Entries()
+                    .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified || e.State == EntityState.Deleted)
+                    .ToList();
+                    
+                _logger.LogInformation("Preparing to save {Count} changes", changedEntries.Count);
+                foreach (var entry in changedEntries)
+                {
+                    _logger.LogInformation("Entity: {EntityType}, State: {State}, Key: {Key}", 
+                        entry.Entity.GetType().Name, 
+                        entry.State,
+                        entry.Metadata.FindPrimaryKey()?.Properties.Select(p => entry.Property(p.Name).CurrentValue).FirstOrDefault());
+                }
+                
+                await _SD_NemoDbContext.SaveChangesAsync();
+                _logger.LogInformation("Successfully updated PayHead and nested collections for PayHeadId: {PayHeadId}", payHeadDto.PayHeadId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error saving PayHead updates for PayHeadId: {PayHeadId}", payHeadDto.PayHeadId);
+                return new PayHeadResponseDto
+                {
+                    IsSuccessfulPayHead = false,
+                    Errors = new List<string> { ex.Message }
+                };
+            }
+            
+            PayHeadResponseDto payHeadResponse = new PayHeadResponseDto
+            {
+                IsSuccessfulPayHead = true
+            };
 
             _logger.LogInformation("PayHeadUpdate in BAl end here. with with Response{payHeadResponse}.", payHeadResponse);
             return payHeadResponse;
+        }
+
+        private void ManagePayHeadCalculations(PayHeadDetailDto detailDto, PayHeadDetail existingDetail)
+        {
+            // Initialize collection if null
+            if (existingDetail.PayHeadCalculations == null)
+            {
+                existingDetail.PayHeadCalculations = new List<PayHeadCalculation>();
+                _logger.LogInformation("Initialized empty PayHeadCalculations collection for PayHeadDetail: {PayHeadDetailId}", existingDetail.PayHeadDetailId);
+            }
+
+            var existingCalculations = existingDetail.PayHeadCalculations.ToList();
+            var existingCalcIds = existingCalculations.Select(c => c.PayHeadCalculationId).ToHashSet();
+            
+            _logger.LogInformation("Found {Count} existing calculations for PayHeadDetail: {PayHeadDetailId}", 
+                existingCalculations.Count, existingDetail.PayHeadDetailId);
+            
+            var incomingCalcIds = detailDto.payHeadCalculationDtos?
+                .Where(c => c.PayHeadCalculationId != Guid.Empty)
+                .Select(c => c.PayHeadCalculationId)
+                .ToHashSet() ?? new HashSet<Guid>();
+
+            _logger.LogInformation("Received {Count} calculations in payload for PayHeadDetail: {PayHeadDetailId}", 
+                detailDto.payHeadCalculationDtos?.Count() ?? 0, existingDetail.PayHeadDetailId);
+
+            // Process incoming calculations (Add or Update)
+            if (detailDto.payHeadCalculationDtos != null)
+            {
+                foreach (var calcDto in detailDto.payHeadCalculationDtos)
+                {
+                    calcDto.PayHeadDetailId = detailDto.PayHeadDetailId;
+
+                    if (calcDto.PayHeadCalculationId != Guid.Empty && existingCalcIds.Contains(calcDto.PayHeadCalculationId))
+                    {
+                        // Update existing
+                        var existingCalc = existingCalculations.First(c => c.PayHeadCalculationId == calcDto.PayHeadCalculationId);
+                        _logger.LogInformation("Updating PayHeadCalculation: {PayHeadCalculationId} to PayHeadId: {PayHeadId}", 
+                            calcDto.PayHeadCalculationId, calcDto.PayHeadId);
+                        
+                        existingCalc.PayHeadId = calcDto.PayHeadId;
+                        existingCalc.Status = calcDto.Status;
+                    }
+                    else
+                    {
+                        // Create new
+                        _logger.LogInformation("Creating new PayHeadCalculation: {PayHeadCalculationId} for PayHeadId: {PayHeadId}", 
+                            calcDto.PayHeadCalculationId, calcDto.PayHeadId);
+                        var calculation = _mapper.Map<PayHeadCalculation>(calcDto);
+                        
+                        // Generate new GUID to ensure EF treats this as a new entity
+                        calculation.PayHeadCalculationId = Guid.NewGuid();
+                        calculation.PayHeadDetailId = detailDto.PayHeadDetailId;
+                        
+                        existingDetail.PayHeadCalculations.Add(calculation);
+                        _SD_NemoDbContext.Entry(calculation).State = EntityState.Added;
+                    }
+                }
+            }
+
+            // Delete calculations not in payload
+            var calcsToDelete = existingCalculations
+                .Where(c => !incomingCalcIds.Contains(c.PayHeadCalculationId))
+                .ToList();
+                
+            _logger.LogInformation("Identified {Count} calculations to delete for PayHeadDetail: {PayHeadDetailId}", 
+                calcsToDelete.Count, existingDetail.PayHeadDetailId);
+                
+            foreach (var calcToDelete in calcsToDelete)
+            {
+                _logger.LogInformation("Deleting PayHeadCalculation: {PayHeadCalculationId} (PayHeadId: {PayHeadId})", 
+                    calcToDelete.PayHeadCalculationId, calcToDelete.PayHeadId);
+                existingDetail.PayHeadCalculations.Remove(calcToDelete);
+            }
+
+            if (calcsToDelete.Any())
+            {
+                _logger.LogInformation("Deleted {Count} PayHeadCalculation(s) for PayHeadDetail: {PayHeadDetailId}", 
+                    calcsToDelete.Count, detailDto.PayHeadDetailId);
+            }
+            
+            _logger.LogInformation("Final calculation count for PayHeadDetail {PayHeadDetailId}: {Count}", 
+                existingDetail.PayHeadDetailId, existingDetail.PayHeadCalculations.Count);
+        }
+
+        private void ManagePayHeadSlabs(PayHeadDetailDto detailDto, PayHeadDetail existingDetail)
+        {
+            var existingSlabs = existingDetail.PayHeadSlabs?.ToList() ?? new List<PayHeadSlab>();
+            var existingSlabIds = existingSlabs.Select(s => s.PayHeadSlabId).ToHashSet();
+            
+            var incomingSlabIds = detailDto.payHeadSlabDtos?
+                .Where(s => s.PayHeadSlabId != Guid.Empty)
+                .Select(s => s.PayHeadSlabId)
+                .ToHashSet() ?? new HashSet<Guid>();
+
+            // Process incoming slabs (Add or Update)
+            if (detailDto.payHeadSlabDtos != null)
+            {
+                foreach (var slabDto in detailDto.payHeadSlabDtos)
+                {
+                    slabDto.PayHeadDetailId = detailDto.PayHeadDetailId;
+
+                    if (slabDto.PayHeadSlabId != Guid.Empty && existingSlabIds.Contains(slabDto.PayHeadSlabId))
+                    {
+                        // Update existing
+                        var existingSlab = existingSlabs.First(s => s.PayHeadSlabId == slabDto.PayHeadSlabId);
+                        _logger.LogInformation("Updating PayHeadSlab: {PayHeadSlabId}", slabDto.PayHeadSlabId);
+                        
+                        // Update slab properties
+                        _mapper.Map(slabDto, existingSlab);
+                    }
+                    else
+                    {
+                        // Create new
+                        _logger.LogInformation("Creating new PayHeadSlab: {PayHeadSlabName}", slabDto.PayHeadSlabName);
+                        var slab = _mapper.Map<PayHeadSlab>(slabDto);
+                        
+                        // Generate new GUID to ensure EF treats this as a new entity
+                        slab.PayHeadSlabId = Guid.NewGuid();
+                        slab.PayHeadDetailId = detailDto.PayHeadDetailId;
+                        
+                        existingDetail.PayHeadSlabs.Add(slab);
+                        _SD_NemoDbContext.Entry(slab).State = EntityState.Added;
+                    }
+                }
+            }
+
+            // Delete slabs not in payload
+            var slabsToDelete = existingSlabs
+                .Where(s => !incomingSlabIds.Contains(s.PayHeadSlabId))
+                .ToList();
+                
+            foreach (var slabToDelete in slabsToDelete)
+            {
+                _logger.LogInformation("Deleting PayHeadSlab: {PayHeadSlabId}", slabToDelete.PayHeadSlabId);
+                existingDetail.PayHeadSlabs.Remove(slabToDelete);
+            }
+
+            if (slabsToDelete.Any())
+            {
+                _logger.LogInformation("Deleted {Count} PayHeadSlab(s) for PayHeadDetail: {PayHeadDetailId}", 
+                    slabsToDelete.Count, detailDto.PayHeadDetailId);
+            }
         }
 
         public async Task<bool> DeletePayHead(Guid guidPayHeadId)

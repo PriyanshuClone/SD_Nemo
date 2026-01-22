@@ -40,5 +40,7 @@ namespace SD.Nemo.BAL.DtoModels
 
         public int Status { get; set; }
 
+        public IEnumerable<PayHeadDetailDto>? PayHeadDetailDto { get; set; }
+
     }
 }

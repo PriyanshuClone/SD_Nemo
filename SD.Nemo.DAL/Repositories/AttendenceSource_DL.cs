@@ -2931,26 +2931,88 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeleaveDetail>> GetAllLeavedetails()
         {
+            // Optimized query with projection to load only necessary fields
             var data = await _context.EmployeeleaveDetails
                 .AsNoTracking()
                 .AsSplitQuery()
-                .Include(x => x.EmployeeBasicDetail)
-                .Include(x => x.LeaveYear)
-                .Include(x => x.LeaveTypeMaster)
+                .Select(x => new EmployeeleaveDetail
+                {
+                    EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    LeaveTypeMasterId = x.LeaveTypeMasterId,
+                    TotalEntitlement = x.TotalEntitlement,
+                    TotalEcumulated = x.TotalEcumulated,
+                    Availed = x.Availed,
+                    TotalAvailable = x.TotalAvailable,
+                    TotalApplied = x.TotalApplied,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    // Load only required fields from related entities
+                    EmployeeBasicDetail = x.EmployeeBasicDetail != null ? new EmployeeBasicDetail
+                    {
+                        EmployeeId = x.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = x.EmployeeBasicDetail.EmployeeCode,
+                        EmployeeFirstName = x.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = x.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeLastName = x.EmployeeBasicDetail.EmployeeLastName
+                    } : null,
+                    LeaveTypeMaster = x.LeaveTypeMaster != null ? new LeaveTypeMaster
+                    {
+                        LeaveTypeMasterId = x.LeaveTypeMaster.LeaveTypeMasterId,
+                        LeaveTypeName = x.LeaveTypeMaster.LeaveTypeName
+                    } : null,
+                    LeaveYear = x.LeaveYear != null ? new LeaveYear
+                    {
+                        LeaveYearId = x.LeaveYear.LeaveYearId,
+                        LeaveYearName = x.LeaveYear.LeaveYearName
+                    } : null
+                })
                 .OrderByDescending(x => x.CreatedDate)
                 .ToListAsync();
+            
             return data;
         }
 
         public async Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid)
         {
+            // Optimized query with projection to load only necessary fields
             var data = await _context.EmployeeleaveDetails
                 .AsNoTracking()
                 .AsSplitQuery()
-                .Include(x => x.EmployeeBasicDetail)
-                .Include(x => x.LeaveYear)
-                .Include(x => x.LeaveTypeMaster)
                 .Where(x => x.EmployeeId == Employeeid)
+                .Select(x => new EmployeeleaveDetail
+                {
+                    EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    LeaveTypeMasterId = x.LeaveTypeMasterId,
+                    TotalEntitlement = x.TotalEntitlement,
+                    TotalEcumulated = x.TotalEcumulated,
+                    Availed = x.Availed,
+                    TotalAvailable = x.TotalAvailable,
+                    TotalApplied = x.TotalApplied,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    EmployeeBasicDetail = x.EmployeeBasicDetail != null ? new EmployeeBasicDetail
+                    {
+                        EmployeeId = x.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = x.EmployeeBasicDetail.EmployeeCode,
+                        EmployeeFirstName = x.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = x.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeLastName = x.EmployeeBasicDetail.EmployeeLastName
+                    } : null,
+                    LeaveTypeMaster = x.LeaveTypeMaster != null ? new LeaveTypeMaster
+                    {
+                        LeaveTypeMasterId = x.LeaveTypeMaster.LeaveTypeMasterId,
+                        LeaveTypeName = x.LeaveTypeMaster.LeaveTypeName
+                    } : null,
+                    LeaveYear = x.LeaveYear != null ? new LeaveYear
+                    {
+                        LeaveYearId = x.LeaveYear.LeaveYearId,
+                        LeaveYearName = x.LeaveYear.LeaveYearName
+                    } : null
+                })
                 .OrderByDescending(x => x.CreatedDate)
                 .ToListAsync();
             return data;
@@ -2958,11 +3020,43 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid employeeleaveDetailID)
         {
+            // Optimized query with projection to load only necessary fields
             var data = await _context.EmployeeleaveDetails
-                .Include(x => x.EmployeeBasicDetail)
-                .Include(x => x.LeaveYear)
-                .Include(x => x.LeaveTypeMaster)
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Where(x => x.EmployeeleaveDetailID == employeeleaveDetailID)
+                .Select(x => new EmployeeleaveDetail
+                {
+                    EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    LeaveTypeMasterId = x.LeaveTypeMasterId,
+                    TotalEntitlement = x.TotalEntitlement,
+                    TotalEcumulated = x.TotalEcumulated,
+                    Availed = x.Availed,
+                    TotalAvailable = x.TotalAvailable,
+                    TotalApplied = x.TotalApplied,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    EmployeeBasicDetail = x.EmployeeBasicDetail != null ? new EmployeeBasicDetail
+                    {
+                        EmployeeId = x.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = x.EmployeeBasicDetail.EmployeeCode,
+                        EmployeeFirstName = x.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = x.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeLastName = x.EmployeeBasicDetail.EmployeeLastName
+                    } : null,
+                    LeaveTypeMaster = x.LeaveTypeMaster != null ? new LeaveTypeMaster
+                    {
+                        LeaveTypeMasterId = x.LeaveTypeMaster.LeaveTypeMasterId,
+                        LeaveTypeName = x.LeaveTypeMaster.LeaveTypeName
+                    } : null,
+                    LeaveYear = x.LeaveYear != null ? new LeaveYear
+                    {
+                        LeaveYearId = x.LeaveYear.LeaveYearId,
+                        LeaveYearName = x.LeaveYear.LeaveYearName
+                    } : null
+                })
                 .ToListAsync();
 
             return data;

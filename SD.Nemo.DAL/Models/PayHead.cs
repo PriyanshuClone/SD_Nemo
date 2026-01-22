@@ -40,9 +40,7 @@ namespace SD_Nemo_API.Data
         public int? MonthsToSpread { get; set; }
         public string? StartMonthOfDisbursement { get; set; }
 
-        public Guid? CompanyBranchId { get; set; }
-        [ForeignKey("CompanyBranchId")]
-        public virtual CompanyBranch CompanyBranch { get; set; }
+
 
         public Guid PayHeadGroupId { get; set; }
 
