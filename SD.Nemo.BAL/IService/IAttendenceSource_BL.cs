@@ -107,7 +107,7 @@ namespace SD.Nemo.BAL.IService
 
         Task AddLeaveDetailAsync(EmployeeleavedetailDto dto);
         Task<List<EmployeeleavedetailDto>> AddLeaveDetailsBulkAsync(List<EmployeeleavedetailDto> dtos);
-        Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails();
+        Task<PagedResponseDto<EmployeeleavedetailResponseDto>> GetAllLeaveDetails(int pageNumber = 1, int pageSize = 100);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
         Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeLeaveDetailId(Guid EmployeeleaveDetailID);
         Task<bool> UpdateLeaveDetailAsync(EmployeeleavedetailDto dto);

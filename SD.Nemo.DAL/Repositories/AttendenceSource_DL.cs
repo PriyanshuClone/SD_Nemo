@@ -2929,6 +2929,55 @@ namespace SD.Nemo.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<(List<EmployeeleaveDetail> Data, int TotalCount)> GetAllLeavedetailsPaged(int pageNumber, int pageSize)
+        {
+            // Get total count efficiently
+            var totalCount = await _context.EmployeeleaveDetails.CountAsync();
+            
+            // Optimized EF Core query with pagination
+            var data = await _context.EmployeeleaveDetails
+                .AsNoTracking()
+                .OrderByDescending(x => x.CreatedDate)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new EmployeeleaveDetail
+                {
+                    EmployeeleaveDetailID = x.EmployeeleaveDetailID,
+                    EmployeeId = x.EmployeeId,
+                    LeaveYearId = x.LeaveYearId,
+                    LeaveTypeMasterId = x.LeaveTypeMasterId,
+                    TotalEntitlement = x.TotalEntitlement,
+                    TotalEcumulated = x.TotalEcumulated,
+                    Availed = x.Availed,
+                    TotalAvailable = x.TotalAvailable,
+                    TotalApplied = x.TotalApplied,
+                    CreatedDate = x.CreatedDate,
+                    ModifiedDate = x.ModifiedDate,
+                    // Load only required fields from related entities
+                    EmployeeBasicDetail = x.EmployeeBasicDetail != null ? new EmployeeBasicDetail
+                    {
+                        EmployeeId = x.EmployeeBasicDetail.EmployeeId,
+                        EmployeeCode = x.EmployeeBasicDetail.EmployeeCode,
+                        EmployeeFirstName = x.EmployeeBasicDetail.EmployeeFirstName,
+                        EmployeeMiddleName = x.EmployeeBasicDetail.EmployeeMiddleName,
+                        EmployeeLastName = x.EmployeeBasicDetail.EmployeeLastName
+                    } : null,
+                    LeaveTypeMaster = x.LeaveTypeMaster != null ? new LeaveTypeMaster
+                    {
+                        LeaveTypeMasterId = x.LeaveTypeMaster.LeaveTypeMasterId,
+                        LeaveTypeName = x.LeaveTypeMaster.LeaveTypeName
+                    } : null,
+                    LeaveYear = x.LeaveYear != null ? new LeaveYear
+                    {
+                        LeaveYearId = x.LeaveYear.LeaveYearId,
+                        LeaveYearName = x.LeaveYear.LeaveYearName
+                    } : null
+                })
+                .ToListAsync();
+            
+            return (data, totalCount);
+        }
+
         public async Task<List<EmployeeleaveDetail>> GetAllLeavedetails()
         {
             // Optimized query with projection to load only necessary fields

@@ -1385,11 +1385,11 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeaveDetails()
+        public async Task<PagedResponseDto<EmployeeleavedetailResponseDto>> GetAllLeaveDetails(int pageNumber = 1, int pageSize = 100)
         {
-            var data = await _attendence.GetAllLeavedetails();
+            var (data, totalCount) = await _attendence.GetAllLeavedetailsPaged(pageNumber, pageSize);
 
-            return data.Select(x => new EmployeeleavedetailResponseDto
+            var responseData = data.Select(x => new EmployeeleavedetailResponseDto
             {
                 EmployeeleaveDetailID = x.EmployeeleaveDetailID,
                 EmployeeId = x.EmployeeId,
@@ -1406,6 +1406,14 @@ namespace SD.Nemo.BAL.Service
                 TotalAvailable = x.TotalAvailable,
                 TotalApplied = x.TotalApplied,
             }).ToList();
+
+            return new PagedResponseDto<EmployeeleavedetailResponseDto>
+            {
+                Data = responseData,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                TotalCount = totalCount
+            };
         }
 
         public async Task<List<EmployeeleavedetailResponseDto>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid)

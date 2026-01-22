@@ -163,6 +163,7 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task Addleavedetails(EmployeeleaveDetail leavedetail);
 
+        Task<(List<EmployeeleaveDetail> Data, int TotalCount)> GetAllLeavedetailsPaged(int pageNumber, int pageSize);
         Task<List<EmployeeleaveDetail>> GetAllLeavedetails();
 
         Task<List<EmployeeleaveDetail>> GetAllLeavedetailsbyEmployeeid(Guid Employeeid);
