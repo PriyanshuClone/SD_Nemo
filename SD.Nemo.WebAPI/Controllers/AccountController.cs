@@ -78,8 +78,12 @@ namespace SD.Nemo.WebAPI.Controllers
                 // Check if login was successful
                 if (!string.IsNullOrEmpty(response.Errors))
                 {
-                    _logger.LogWarning("Login failed for email: {Email}", userForLogin.Email);
-                    return Unauthorized(new LoginResponseDto { Errors = response.Errors });
+                    _logger.LogWarning("Login failed for email: {Email}. Reason: {Errors}", userForLogin.Email, response.Errors);
+                    if (response.IsLockedOut)
+                    {
+                        return StatusCode(StatusCodes.Status403Forbidden, response);
+                    }
+                    return Unauthorized(response);
                 }
 
                 _logger.LogInformation("Login successful for email: {Email}", userForLogin.Email);
@@ -126,61 +130,7 @@ namespace SD.Nemo.WebAPI.Controllers
         }
 
 
-
-
-        [HttpPost("google-login")]
-        public async Task<IActionResult> GoogleLogin([FromBody] Google_login model)
-        {
-            _logger.LogInformation("GoogleLogin start from here{Google_login}", model);
-            var idToken = model.IdToken;
-
-            var settings = new GoogleJsonWebSignature.ValidationSettings
-            {
-                Audience = new string[] { "695734652355-667b47jgnrh0tj08lqns6m7l023vj280.apps.googleusercontent.com" }
-            };
-
-            try
-            {
-                var result = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);
-
-                if (result is null)
-                {
-                    return BadRequest(new { message = "Invalid Google token." });
-                }
-
-                var nameParts = result.Name?.Split(' ', 2);
-                var firstName = nameParts?[0];
-                var lastName = nameParts?.Length > 1 ? nameParts[1] : null;
-
-                var user = await _accountService_BL.GetOrAddUserAsync(firstName, lastName, result.Email);
-
-
-                var token = GenerateToken(new Employee
-                {
-                    Email = result.Email,
-                    Id = result.Subject,
-                    UserName = result.Name
-                });
-
-                _logger.LogInformation("GoogleLogin end here");
-
-                return Ok(new
-                {
-                    token = token,
-                    name = user.FirstName + " " + user.LastName,
-                    email = user.Email,
-                });
-
-            }
-            catch (Exception ex)
-            {
-
-                return BadRequest(new { message = "Google login validation failed.", error = ex.Message });
-            }
-        }
-
-
-        private string GenerateToken(Employee employee)
+        private async Task<string> GenerateToken(Employee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
@@ -188,8 +138,17 @@ namespace SD.Nemo.WebAPI.Controllers
             {
                 new Claim(JwtRegisteredClaimNames.Email , employee.Email),
                 new Claim(JwtRegisteredClaimNames.Sub , employee.Id),
-                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName)
+                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName),
+                new Claim(ClaimTypes.Email, employee.Email),
+                new Claim(ClaimTypes.NameIdentifier, employee.Id)
             };
+
+            // Add user roles to claims
+            var userRoles = await _accountService_BL.GetUserRolesAsync(employee.Email);
+            foreach (var role in userRoles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -600,7 +559,68 @@ namespace SD.Nemo.WebAPI.Controllers
                 return BadRequest("No emails provided.");
 
             var result = await _accountService_BL.BulkResetPasswordAsync(emails);
-            return Ok(result);
+            return Ok(new { Message = result });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("VerifyTwoFactor")]
+        public async Task<IActionResult> VerifyTwoFactor([FromBody] VerifyTwoFactorDto verifyDto)
+        {
+            var response = await _accountService_BL.VerifyTwoFactorAsync(verifyDto);
+            if (!string.IsNullOrEmpty(response.Errors))
+                return BadRequest(response);
+
+            return Ok(response);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("UnblockUser")]
+        public async Task<IActionResult> UnblockUser([FromBody] string email)
+        {
+            var result = await _accountService_BL.UnblockUserAsync(email);
+            if (result)
+                return Ok(new { Message = "User unblocked successfully." });
+
+            return BadRequest(new { Message = "Failed to unblock user." });
+        }
+
+        [Authorize]
+        [HttpGet("GetMyClaims")]
+        public IActionResult GetMyClaims()
+        {
+            var claims = User.Claims.Select(c => new 
+            { 
+                Type = c.Type, 
+                Value = c.Value 
+            }).ToList();
+
+            var roles = User.Claims
+                .Where(c => c.Type == ClaimTypes.Role || c.Type == "role")
+                .Select(c => c.Value)
+                .ToList();
+
+            return Ok(new 
+            { 
+                Claims = claims,
+                Roles = roles,
+                IsInAdminRole = User.IsInRole("Admin"),
+                Email = User.FindFirst(ClaimTypes.Email)?.Value ?? User.FindFirst("email")?.Value
+            });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("SetTwoFactorEnabled")]
+        public async Task<IActionResult> SetTwoFactorEnabled([FromBody] SetTwoFactorDto dto)
+        {
+            if (string.IsNullOrEmpty(dto.Email))
+                return BadRequest(new { Message = "Email is required." });
+
+            var result = await _accountService_BL.SetTwoFactorEnabledAsync(dto.Email, dto.Enabled);
+            
+            if (result)
+                return Ok(new { Message = $"2FA {(dto.Enabled ? "enabled" : "disabled")} successfully for {dto.Email}." });
+
+            return BadRequest(new { Message = $"Failed to {(dto.Enabled ? "enable" : "disable")} 2FA for {dto.Email}." });
         }
     }
 }

@@ -54,9 +54,15 @@ namespace SD.Nemo.WebAPI
 
             builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSetting:JwtOptions"));
 
-            builder.Services.AddIdentity<Employee, IdentityRole>()
+            builder.Services.AddIdentity<Employee, IdentityRole>(options =>
+            {
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(30);
+                options.Lockout.MaxFailedAccessAttempts = 3;
+                options.Lockout.AllowedForNewUsers = true;
+            })
             .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<SD_NemoDbContext>().AddDefaultTokenProviders();
+            .AddEntityFrameworkStores<SD_NemoDbContext>()
+            .AddDefaultTokenProviders();
 
             // Adding Authentication
             builder.Services.AddAuthentication(options =>
@@ -76,7 +82,6 @@ namespace SD.Nemo.WebAPI
                     ValidAudience = builder.Configuration.GetSection("ApiSetting:JwtOptions:Audience").Value,
                     ValidIssuer = builder.Configuration.GetSection("ApiSetting:JwtOptions:Issuer").Value,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(builder.Configuration.GetSection("ApiSetting:JwtOptions:Secret").Value))
-
                 };
             });
 

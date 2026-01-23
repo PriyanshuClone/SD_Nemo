@@ -221,16 +221,42 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
         {
-            var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
+            var employee = await _userManager.FindByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto { Errors = "Invalid email" };
+                return new LoginResponseDto { Errors = "Invalid email or password" };
             }
 
-            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+            if (await _userManager.IsLockedOutAsync(employee))
+            {
+                return new LoginResponseDto { IsLockedOut = true, Errors = "Account is blocked. Please reset password or ask admin to unblock." };
+            }
+
+            var isValid = await _userManager.CheckPasswordAsync(employee, userForLogin.Password);
             if (!isValid)
             {
-                return new LoginResponseDto { Errors = "Wrong password" };
+                await _userManager.AccessFailedAsync(employee);
+                if (await _userManager.IsLockedOutAsync(employee))
+                {
+                    return new LoginResponseDto { IsLockedOut = true, Errors = "Too many failed attempts. Your account is now blocked." };
+                }
+                return new LoginResponseDto { Errors = "Invalid email or password" };
+            }
+
+            await _userManager.ResetAccessFailedCountAsync(employee);
+
+            if (employee.TwoFactorEnabled)
+            {
+                var code = await _userManager.GenerateTwoFactorTokenAsync(employee, TokenOptions.DefaultEmailProvider);
+                await _otpService.SendGenericEmailAsync(employee.Email, "Your 2FA Verification Code", $@"
+                    <html>
+                    <body>
+                        <h3>Security Verification</h3>
+                        <p>Your 2FA verification code is: <strong>{code}</strong></p>
+                        <p>This code will expire in 10 minutes.</p>
+                    </body>
+                    </html>");
+                return new LoginResponseDto { RequiresTwoFactor = true };
             }
 
             // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
@@ -270,7 +296,7 @@ namespace SD.Nemo.BAL.Service
             //    //branchId = companyGroupData?.CompanyBranch?.Id;
             //}
 
-            var token = GenerateToken(employee);
+            var token = await GenerateToken(employee);
 
             EmployeeDto employeeDto = new EmployeeDto
             {
@@ -468,7 +494,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        private string GenerateToken(Employee employee)
+        private async Task<string> GenerateToken(Employee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
@@ -476,8 +502,17 @@ namespace SD.Nemo.BAL.Service
             {
                 new Claim(JwtRegisteredClaimNames.Email , employee.Email),
                 new Claim(JwtRegisteredClaimNames.Sub , employee.Id),
-                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName)
+                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName),
+                new Claim(ClaimTypes.Email, employee.Email),
+                new Claim(ClaimTypes.NameIdentifier, employee.Id)
             };
+
+            // Add user roles to claims
+            var userRoles = await GetUserRolesAsync(employee.Email);
+            foreach (var role in userRoles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -1248,7 +1283,7 @@ namespace SD.Nemo.BAL.Service
             }
             
             // Step 4: Generate token
-            var token = GenerateToken(employee);
+            var token = await GenerateToken(employee);
 
             // Step 5: Prepare response DTO
             var employeeDto = new EmployeeDto
@@ -1457,6 +1492,221 @@ namespace SD.Nemo.BAL.Service
             });
 
             return $"Bulk password reset process has been initiated for {count} employees. Emails will be delivered in the background.";
+        }
+
+        public async Task<LoginResponseDto> VerifyTwoFactorAsync(VerifyTwoFactorDto verifyDto)
+        {
+            var user = await _userManager.FindByEmailAsync(verifyDto.Email);
+            if (user == null) return new LoginResponseDto { Errors = "User not found" };
+
+            var isValid = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider, verifyDto.Code);
+            if (!isValid) return new LoginResponseDto { Errors = "Invalid verification code" };
+
+            return new LoginResponseDto
+            {
+                Token = await GenerateToken(user),
+                Employee = new EmployeeDto { Email = user.Email, TenantSchema = user.TenantSchema }
+            };
+        }
+
+        public async Task<bool> UnblockUserAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null) return false;
+
+            var result = await _userManager.SetLockoutEndDateAsync(user, null);
+            if (result.Succeeded)
+            {
+                await _userManager.ResetAccessFailedCountAsync(user);
+
+                // FORCE UPDATE [dbo].[Employees] as well
+                try 
+                {
+                    var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                    var wasOpen = connection.State == System.Data.ConnectionState.Open;
+                    if (!wasOpen) await connection.OpenAsync();
+
+                    try
+                    {
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.CommandText = @"
+                                UPDATE [dbo].[Employees] 
+                                SET LockoutEnd = NULL, AccessFailedCount = 0 
+                                WHERE Email = @email";
+                            
+                            var parameter = command.CreateParameter();
+                            parameter.ParameterName = "@email";
+                            parameter.Value = email;
+                            command.Parameters.Add(parameter);
+
+                            await command.ExecuteNonQueryAsync();
+                            Serilog.Log.Information("UnblockUserAsync: Explicitly unlocked user {Email} in [dbo].[Employees]", email);
+                        }
+                    }
+                    finally
+                    {
+                        if (!wasOpen) await connection.CloseAsync();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Serilog.Log.Error(ex, "UnblockUserAsync: Failed to update [dbo].[Employees] for {Email}", email);
+                }
+
+                return true;
+            }
+            return false;
+        }
+
+        public async Task<List<string>> GetUserRolesAsync(string email)
+        {
+            try
+            {
+                // Get the user to find their tenant schema
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    Serilog.Log.Warning("GetUserRolesAsync: User not found for email {Email}", email);
+                    return new List<string>();
+                }
+
+                // If no tenant schema, try dbo schema as fallback
+                var tenantSchema = user.TenantSchema;
+                if (string.IsNullOrEmpty(tenantSchema))
+                {
+                    Serilog.Log.Warning("GetUserRolesAsync: No TenantSchema for user {Email}, using dbo", email);
+                    tenantSchema = "dbo";
+                }
+
+                // Query roles from the user's tenant schema using raw SQL
+                var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                var roles = new List<string>();
+                
+                var wasOpen = connection.State == System.Data.ConnectionState.Open;
+                if (!wasOpen)
+                {
+                    await connection.OpenAsync();
+                }
+
+                try
+                {
+                    using (var command = connection.CreateCommand())
+                    {
+                        // Use parameterized query with dynamic schema
+                        command.CommandText = $@"
+                            SELECT r.RoleName
+                            FROM [{tenantSchema}].EmployeeRoles er
+                            JOIN [{tenantSchema}].Role r ON er.RoleID = r.RoleID
+                            WHERE er.Email = @email";
+                        
+                        var parameter = command.CreateParameter();
+                        parameter.ParameterName = "@email";
+                        parameter.Value = email;
+                        command.Parameters.Add(parameter);
+                        
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                roles.Add(reader.GetString(0));
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    if (!wasOpen && connection.State == System.Data.ConnectionState.Open)
+                    {
+                        await connection.CloseAsync();
+                    }
+                }
+
+                Serilog.Log.Information("GetUserRolesAsync: Found {Count} roles for {Email} in schema {Schema}", 
+                    roles.Count, email, tenantSchema);
+                
+                return roles;
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error(ex, "Error fetching roles for user {Email}", email);
+                return new List<string>();
+            }
+        }
+
+        public async Task<bool> SetTwoFactorEnabledAsync(string email, bool enabled)
+        {
+            try
+            {
+                Serilog.Log.Information("SetTwoFactorEnabledAsync: Setting 2FA to {Enabled} for {Email}", enabled, email);
+
+                // Find the user
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    Serilog.Log.Warning("SetTwoFactorEnabledAsync: User not found for email {Email}", email);
+                    return false;
+                }
+
+                // Update via UserManager (updates tenant schema)
+                var result = await _userManager.SetTwoFactorEnabledAsync(user, enabled);
+                if (!result.Succeeded)
+                {
+                    Serilog.Log.Error("SetTwoFactorEnabledAsync: Failed to update 2FA for {Email}. Errors: {Errors}",
+                        email, string.Join(", ", result.Errors.Select(e => e.Description)));
+                    return false;
+                }
+
+                // FORCE UPDATE [dbo].[Employees] as well
+                try
+                {
+                    var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                    var wasOpen = connection.State == System.Data.ConnectionState.Open;
+                    if (!wasOpen) await connection.OpenAsync();
+
+                    try
+                    {
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.CommandText = @"
+                                UPDATE [dbo].[Employees] 
+                                SET TwoFactorEnabled = @enabled 
+                                WHERE Email = @email";
+
+                            var enabledParam = command.CreateParameter();
+                            enabledParam.ParameterName = "@enabled";
+                            enabledParam.Value = enabled;
+                            command.Parameters.Add(enabledParam);
+
+                            var emailParam = command.CreateParameter();
+                            emailParam.ParameterName = "@email";
+                            emailParam.Value = email;
+                            command.Parameters.Add(emailParam);
+
+                            await command.ExecuteNonQueryAsync();
+                            Serilog.Log.Information("SetTwoFactorEnabledAsync: Updated 2FA to {Enabled} for {Email} in [dbo].[Employees]",
+                                enabled, email);
+                        }
+                    }
+                    finally
+                    {
+                        if (!wasOpen) await connection.CloseAsync();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Serilog.Log.Error(ex, "SetTwoFactorEnabledAsync: Failed to update [dbo].[Employees] for {Email}", email);
+                    // Don't return false here - tenant schema was updated successfully
+                }
+
+                Serilog.Log.Information("SetTwoFactorEnabledAsync: Successfully set 2FA to {Enabled} for {Email}", enabled, email);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error(ex, "SetTwoFactorEnabledAsync: Error setting 2FA for {Email}", email);
+                return false;
+            }
         }
     }
 }
