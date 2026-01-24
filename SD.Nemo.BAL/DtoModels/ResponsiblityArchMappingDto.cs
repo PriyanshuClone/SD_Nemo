@@ -9,7 +9,7 @@ namespace SD.Nemo.BAL.DtoModels
     public class ResponsiblityArchMappingDto
     {
         public Guid? ResponsibilityArchMappingID { get; set; }
-        public Guid ResponsiblityArchMappingID { get; set; }
+        public Guid? ResponsiblityMasterID { get; set; }
         public List<string> BranchNames { get; set; } = new();
         public List<string> DepartmentNames { get; set; } = new();
         public List<string> DesignationNames { get; set; } = new();
