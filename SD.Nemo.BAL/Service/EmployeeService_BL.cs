@@ -47,9 +47,7 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<EmployeeBasicDetailRequestDto>> EmployeeBasicDetailList(Guid? companyBranchId = null)
         {
-            List<EmployeeBasicDetail> Employeefromdb = await _employeeService_DL.EmployeeBasicDetailList(companyBranchId);
-            List<EmployeeBasicDetailRequestDto> employeeBasicDetailRequestDto = _mapper.Map<List<EmployeeBasicDetailRequestDto>>(Employeefromdb);
-            return employeeBasicDetailRequestDto;
+            return await _employeeService_DL.GetProjectedEmployeeBasicDetailListAsync(companyBranchId);
         }
 
         public async Task<EmployeeBasicDetailFieldResponseDto> EmployeeBasicDetailById(Guid GuidEmployeeId)

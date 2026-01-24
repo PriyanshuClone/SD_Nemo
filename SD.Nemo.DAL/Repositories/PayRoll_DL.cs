@@ -173,6 +173,7 @@ namespace SD.Nemo.DAL.Repositories
                 .AsSplitQuery()
                 .Include(ph => ph.PayHeadGroup)
                     .ThenInclude(pg => pg.PayHeadGroupMappings)
+                        .ThenInclude(m => m.companyBranch)
                 .Include(ph => ph.PayHeadDetails)
                     .ThenInclude(s => s.PayHeadSlabs)
                         .ThenInclude(m => m.PayHeadSlabMappings)
@@ -278,7 +279,11 @@ namespace SD.Nemo.DAL.Repositories
         {
             var result = await _SD_NemoDbContext.PayHeadTemplates
                 .AsNoTracking()
-               .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(D => D.PayHeadGroup)
+               .Include(T => T.PayHeadTemplateMappings)
+                    .ThenInclude(Pm => Pm.PayHead)
+                        .ThenInclude(D => D.PayHeadGroup)
+                            .ThenInclude(pg => pg.PayHeadGroupMappings)
+                                .ThenInclude(m => m.companyBranch)
                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)
                .ThenInclude(S => S.PayHeadSlabs).ThenInclude(M => M.PayHeadSlabMappings).ThenInclude(H => H.PayHead)
                .Include(T => T.PayHeadTemplateMappings).ThenInclude(Pm => Pm.PayHead).ThenInclude(Pd => Pd.PayHeadDetails)

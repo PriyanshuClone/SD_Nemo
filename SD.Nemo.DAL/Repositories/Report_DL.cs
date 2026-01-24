@@ -170,6 +170,7 @@ namespace SD.Nemo.DAL.Repositories
 
         public IQueryable<Salary> SalaryReportList(Guid branchId, string? month = null, string? salaryYear = null, Guid? departmentId = null, Guid? designationId = null)
         {
+            _SD_NemoDbContext.Database.SetCommandTimeout(300);
             var query = _SD_NemoDbContext.Salaries
                 .AsNoTracking()
                 .Where(s => s.BranchId == branchId);
@@ -216,6 +217,69 @@ namespace SD.Nemo.DAL.Repositories
                 .Where(eld => employeeIds.Contains(eld.EmployeeId))
                 .Include(eld => eld.LeaveTypeMaster)
                 .ToListAsync();
+        }
+
+        public async Task<List<EmployeeStatutoryIdentityNo>> GetEmployeeStatutoryDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeStatutoryIdentityNos
+                .AsNoTracking()
+                .Where(esi => employeeIds.Contains(esi.EmployeeId))
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeFamilyDetail>> GetEmployeeFamilyDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeFamilyDetails
+                .AsNoTracking()
+                .Where(efd => employeeIds.Contains(efd.EmployeeId) && efd.Status == 1) // Only active family details
+                .Where(efd => efd.MemberRelation == "Father" || efd.MemberRelation == "Husband") // Only father and husband
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles()
+        {
+            // Optimized approach: 2 queries for better performance
+            // Avoids complex joins that cause EF Core translation issues
+            
+            // Query 1: Get employees with their emails in one go
+            var employeesWithEmails = await (from e in _SD_NemoDbContext.EmployeeBasicDetails
+                                      join ecd in _SD_NemoDbContext.EmployeeContactDetails on e.EmployeeId equals ecd.EmployeeId into ecdGroup
+                                      from ecd in ecdGroup.DefaultIfEmpty()
+                                      where e.Status == 1 && (ecd == null || ecd.Status == 1)
+                                      select new
+                                      {
+                                          e.EmployeeId,
+                                          e.EmployeeCode,
+                                          Email = ecd != null ? ecd.Email : null,
+                                          EmployeeName = e.EmployeeFirstName + " " + 
+                                                       (string.IsNullOrEmpty(e.EmployeeMiddleName) ? "" : e.EmployeeMiddleName + " ") + 
+                                                       e.EmployeeLastName,
+                                          DepartmentName = e.Department != null ? e.Department.DepartmentName : null,
+                                          DesignationName = e.Designation != null ? e.Designation.DesignationName : null,
+                                          BranchName = e.CompanyBranch != null ? e.CompanyBranch.CompanyBranchName : null
+                                      }).AsNoTracking().ToListAsync();
+
+            // Query 2: Get all active roles
+            var allRoles = await _SD_NemoDbContext.EmployeeRoles
+                .AsNoTracking()
+                .Where(er => er.Role.Status == 1)
+                .Select(er => new { er.Email, er.Role.RoleName })
+                .ToListAsync();
+
+            // Combine in memory - much faster than 3 separate queries
+            return employeesWithEmails.Select(e => new EmployeeWithRolesDto
+            {
+                EmployeeId = e.EmployeeId,
+                EmployeeCode = e.EmployeeCode,
+                Email = e.Email,
+                EmployeeName = e.EmployeeName?.Trim() ?? string.Empty,
+                DepartmentName = e.DepartmentName,
+                DesignationName = e.DesignationName,
+                BranchName = e.BranchName,
+                Roles = allRoles.Where(r => r.Email == e.Email)
+                                   .Select(r => r.RoleName)
+                                   .ToList()
+            }).ToList();
         }
 
 
@@ -852,6 +916,13 @@ int? status = null, string? orderBy = null,
                 ExperinceWithCurrentCompany = e.ExperinceWithCurrentCompany,
                 TotalExperience = e.TotalExperience,
                 Status = e.Status,
+                Email = e.Email,
+                PersonalEmailId = e.PersonalEmailId,
+                PrimaryMobileNo = e.PrimaryMobileNo,
+                SecondaryMobileNo = e.SecondaryMobileNo,
+                WorkPhoneNo = e.WorkPhoneNo,
+                ExtensionNo = e.ExtensionNo,
+                EmergencyContactNumber = e.EmergencyContactNumber
 
             }).ToListAsync();
         }

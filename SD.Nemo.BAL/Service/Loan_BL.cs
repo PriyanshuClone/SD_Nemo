@@ -410,6 +410,10 @@ namespace SD.Nemo.BAL.Service
 
                 if (isPrepayment)
                 {
+                    // Update remarks to "Paid" as requested, while still treating it as a prepayment for logic below
+                    obj_EmployeeLoanRecoveryDto.Remarks = "Paid";
+                    employeeLoanRecovery.Remarks = "Paid";
+
                     // Create a separate Ad-Hoc Due for Prepayment
                     // This ensures we don't consume a future scheduled slot (like April) for a payment made today (Jan)
                     var adHocDue = new EmployeeLoanDue
@@ -477,15 +481,20 @@ namespace SD.Nemo.BAL.Service
                                     .Select(d => new
                                     {
                                         Date = d.DueDate.Value,
-                                        Interest = d.InterestAmountDue ?? 0
+                                        Interest = d.InterestAmountDue ?? 0,
+                                        ModeOfPayment = d.ModeOfPayment // Capture ModeOfPayment
                                     })
                                     .OrderBy(x => x.Date)
                                     .ToList();
 
+                // Capture fallback ModeOfPayment from existing dues (e.g. "Salary") if schedule is extended or empty
+                string fallbackModeOfPayment = futureDues.FirstOrDefault(d => !string.IsNullOrEmpty(d.ModeOfPayment))?.ModeOfPayment 
+                                               ?? payment.EmployeeLoanDues.OrderByDescending(d => d.DueDate).FirstOrDefault(d => !string.IsNullOrEmpty(d.ModeOfPayment))?.ModeOfPayment;
+
                 _logger.LogInformation($"Captured {futureSchedule.Count} schedule slots with interest values: {string.Join(", ", futureSchedule.Select(s => s.Interest))}");
 
                 // Delete ALL existing future dues using criteria-based SQL
-                // Simply delete all Unpaid dues for this payment - the prepayment due has Remarks='Prepayment' so won't be deleted
+                // Simply delete all Unpaid dues for this payment - the prepayment due now has Remarks='Paid' so won't be deleted
 
                 _logger.LogInformation($"Checking Remarks values for PaymentId={paymentId}");
 
@@ -528,9 +537,10 @@ namespace SD.Nemo.BAL.Service
                     {
                         decimal amountForThisDue = Math.Min(remainingToDistribute, standardInstallment);
 
-                        // Determine Date & Interest
+                        // Determine Date, Interest & ModeOfPayment
                         DateTime dueDate;
                         decimal interestForThisDue = 0;
+                        string modeOfPaymentForThisDue = fallbackModeOfPayment;
 
                         if (scheduleIndex < futureSchedule.Count)
                         {
@@ -538,6 +548,7 @@ namespace SD.Nemo.BAL.Service
                             var slot = futureSchedule[scheduleIndex];
                             dueDate = slot.Date;
                             interestForThisDue = slot.Interest;
+                            modeOfPaymentForThisDue = slot.ModeOfPayment;
                         }
                         else
                         {
@@ -545,6 +556,7 @@ namespace SD.Nemo.BAL.Service
                             dueDate = lastDate.AddMonths(1);
                             lastDate = dueDate;
                             interestForThisDue = 0;
+                            // Keep using fallbackModeOfPayment
                         }
 
                         var newDue = new EmployeeLoanDue
@@ -555,7 +567,7 @@ namespace SD.Nemo.BAL.Service
                             DueDate = dueDate,
                             InterestAmountDue = interestForThisDue,
                             Remarks = "Unpaid",
-                            ModeOfPayment = null
+                            ModeOfPayment = modeOfPaymentForThisDue
                         };
 
                         await _Loan_DL.CreateLoanComman(newDue);

@@ -439,6 +439,8 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<CustomFormula>().ToTable("CustomFormulas", __currentSchema);
             builder.Entity<PayHeadCalculation>().ToTable("PayHeadCalculations", __currentSchema);
             builder.Entity<Salary>().ToTable("Salaries", __currentSchema);
+            builder.Entity<Salary>()
+                .HasIndex(s => new { s.BranchId, s.Month, s.SalaryYear });
             builder.Entity<PayHeadTemplateMapping>().ToTable("PayHeadTemplateMappings", __currentSchema);
             builder.Entity<SalaryDetail>().ToTable("SalaryDetails", __currentSchema);
             builder.Entity<SalaryLoanRecovery>().ToTable("SalaryLoanRecoveries", __currentSchema);

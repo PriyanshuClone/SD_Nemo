@@ -131,10 +131,10 @@ namespace SD.Nemo.BAL.Service
             return roleMasterResponseDto;
         }
 
-        public async Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById)
+        public async Task<bool> DeleteEmployeeRole(string email, Guid roleId)
         {
-            var RoleToDelete = await _roles_DL.DeleteEmployeeRole(EmployeeRoleById);
-            return RoleToDelete != null;
+            var result = await _roles_DL.DeleteEmployeeRole(email, roleId);
+            return result;
         }
 
 

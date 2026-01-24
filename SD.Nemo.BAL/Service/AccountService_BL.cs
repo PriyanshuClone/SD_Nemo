@@ -12,10 +12,12 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
+using Microsoft.Extensions.DependencyInjection;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Security.Claims;
 using System.Text;
+using System.Threading;
 using System.Web;
 
 namespace SD.Nemo.BAL.Service
@@ -29,8 +31,10 @@ namespace SD.Nemo.BAL.Service
         private readonly SD_NemoDbContext _SD_NemoDbContext;
         private readonly IOtpService_BL _otpService;
         private readonly IConfiguration _configuration;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
         public AccountService_BL(IAccountService_DL accountService_DL, IMapper mapper, IConfiguration configuration,
-            UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService, SD_NemoDbContext sD_NemoDbContext)
+            UserManager<Employee> userManager, IOptions<JwtOptions> jwtOptions, IOtpService_BL otpService, 
+            SD_NemoDbContext sD_NemoDbContext, IServiceScopeFactory serviceScopeFactory)
         {
             _accountService_DL = accountService_DL;
             _mapper = mapper;
@@ -39,6 +43,7 @@ namespace SD.Nemo.BAL.Service
             _jwtOptions = jwtOptions.Value;
             _otpService = otpService;
             _SD_NemoDbContext = sD_NemoDbContext;
+            _serviceScopeFactory = serviceScopeFactory;
         }
         public async Task<RegistrationResponseDto> Register(RegistrationRequestDto userForRegistration)
         {
@@ -216,16 +221,42 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<LoginResponseDto> Login(LoginRequestDto userForLogin)
         {
-            var employee = await _accountService_DL.getEmployeeByEmailAsync(userForLogin.Email);
+            var employee = await _userManager.FindByEmailAsync(userForLogin.Email);
             if (employee == null)
             {
-                return new LoginResponseDto { Errors = "Invalid email" };
+                return new LoginResponseDto { Errors = "Invalid email or password" };
             }
 
-            var isValid = await _accountService_DL.CheckEmployeePasswordAsync(employee, userForLogin.Password);
+            if (await _userManager.IsLockedOutAsync(employee))
+            {
+                return new LoginResponseDto { IsLockedOut = true, Errors = "Account is blocked. Please reset password or ask admin to unblock." };
+            }
+
+            var isValid = await _userManager.CheckPasswordAsync(employee, userForLogin.Password);
             if (!isValid)
             {
-                return new LoginResponseDto { Errors = "Wrong password" };
+                await _userManager.AccessFailedAsync(employee);
+                if (await _userManager.IsLockedOutAsync(employee))
+                {
+                    return new LoginResponseDto { IsLockedOut = true, Errors = "Too many failed attempts. Your account is now blocked." };
+                }
+                return new LoginResponseDto { Errors = "Invalid email or password" };
+            }
+
+            await _userManager.ResetAccessFailedCountAsync(employee);
+
+            if (employee.TwoFactorEnabled)
+            {
+                var code = await _userManager.GenerateTwoFactorTokenAsync(employee, TokenOptions.DefaultEmailProvider);
+                await _otpService.SendGenericEmailAsync(employee.Email, "Your 2FA Verification Code", $@"
+                    <html>
+                    <body>
+                        <h3>Security Verification</h3>
+                        <p>Your 2FA verification code is: <strong>{code}</strong></p>
+                        <p>This code will expire in 10 minutes.</p>
+                    </body>
+                    </html>");
+                return new LoginResponseDto { RequiresTwoFactor = true };
             }
 
             // var employeeRoleData = await _accountService_DL.getEmployeeRoleandMenuData(employee.Email);
@@ -265,7 +296,7 @@ namespace SD.Nemo.BAL.Service
             //    //branchId = companyGroupData?.CompanyBranch?.Id;
             //}
 
-            var token = GenerateToken(employee);
+            var token = await GenerateToken(employee);
 
             EmployeeDto employeeDto = new EmployeeDto
             {
@@ -463,7 +494,7 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        private string GenerateToken(Employee employee)
+        private async Task<string> GenerateToken(Employee employee)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(_jwtOptions.Secret);
@@ -471,8 +502,17 @@ namespace SD.Nemo.BAL.Service
             {
                 new Claim(JwtRegisteredClaimNames.Email , employee.Email),
                 new Claim(JwtRegisteredClaimNames.Sub , employee.Id),
-                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName)
+                new Claim(JwtRegisteredClaimNames.GivenName , employee.UserName),
+                new Claim(ClaimTypes.Email, employee.Email),
+                new Claim(ClaimTypes.NameIdentifier, employee.Id)
             };
+
+            // Add user roles to claims
+            var userRoles = await GetUserRolesAsync(employee.Email);
+            foreach (var role in userRoles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -499,9 +539,77 @@ namespace SD.Nemo.BAL.Service
             var employeeContactDetail = _mapper.Map<EmployeeContactDetail>(userForEmployeeRegistrationWithContactRequestDto);
             employeeContactDetail.Email = employee.Email;
 
-            var result = await EmployeerRegister(employee, userForEmployeeRegistrationWithContactRequestDto.Password, employeeContactDetail);
+            // Generate password if not provided
+            string passwordToUse = userForEmployeeRegistrationWithContactRequestDto.Password;
+            bool isAutoGeneratedPassword = false;
+
+            if (string.IsNullOrWhiteSpace(passwordToUse))
+            {
+                passwordToUse = GenerateRandomPassword();
+                isAutoGeneratedPassword = true;
+            }
+
+            var result = await EmployeerRegister(employee, passwordToUse, employeeContactDetail);
+
+            if (result.Succeeded)
+            {
+                try
+                {
+                    string loginLink = _configuration["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
+                    string emailSubject = "Welcome to Fovestta!";
+                    string emailBody = $@"
+                        <html>
+                        <body>
+                            <h2>Welcome, {employee.FirstName}!</h2>
+                            <p>Your account has been created successfully.</p>
+                            <p>Here are your login credentials:</p>
+                            <p><strong>URL:</strong> <a href='{loginLink}'>{loginLink}</a></p>
+                            <p><strong>Email:</strong> {employee.Email}</p>
+                            <p><strong>Password:</strong> {passwordToUse}</p>
+                            <br/>
+                            <p>Please log in and update your password.</p>
+                            <br/>
+                            <p>Best regards,<br/>The Team</p>
+                        </body>
+                        </html>";
+
+                    await _otpService.SendGenericEmailAsync(employee.Email, emailSubject, emailBody);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[WARNING] Failed to send credential email to '{employee.Email}': {ex.Message}");
+                }
+            }
 
             return new RegistrationResponseDto { IsSuccessfulRegistration = result.Succeeded, Errors = result.Errors.Select(e => e.Description) };
+        }
+
+        // Helper method to generate a random password that meets complexity requirements
+        private static string GenerateRandomPassword(int length = 12)
+        {
+            const string lowerChars = "abcdefghijklmnopqrstuvwxyz";
+            const string upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string digitChars = "0123456789";
+            const string specialChars = "!@#$%^&*()_+";
+            const string allChars = lowerChars + upperChars + digitChars + specialChars;
+
+            var random = new Random();
+            var password = new char[length];
+
+            // Ensure at least one of each required category
+            password[0] = lowerChars[random.Next(lowerChars.Length)];
+            password[1] = upperChars[random.Next(upperChars.Length)];
+            password[2] = digitChars[random.Next(digitChars.Length)];
+            password[3] = specialChars[random.Next(specialChars.Length)];
+
+            // Fill the rest of the password
+            for (int i = 4; i < length; i++)
+            {
+                password[i] = allChars[random.Next(allChars.Length)];
+            }
+
+            // Shuffle the password
+            return new string(password.OrderBy(c => random.Next()).ToArray());
         }
 
         public async Task<IdentityResult> EmployeerRegister(Employee employee, string password, EmployeeContactDetail employeeContactDetail)
@@ -709,16 +817,15 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<RegistrationResponseDto>> BulkRegister(List<BulkRegistrationRequestDto> employees)
         {
             var responseList = new List<RegistrationResponseDto>();
-            const string defaultPassword = "Nemo@123";
 
             foreach (var empDto in employees)
             {
                 try
                 {
-
                     var employee = _mapper.Map<Employee>(empDto);
- 
-                    var result = await _accountService_DL.EmployeerRegister(employee, defaultPassword);
+                    string generatedPassword = GenerateRandomPassword();
+
+                    var result = await _accountService_DL.EmployeerRegister(employee, generatedPassword);
 
                     if (!result.Succeeded)
                     {
@@ -759,28 +866,29 @@ namespace SD.Nemo.BAL.Service
                         continue;
                     }
 
+                    string loginLink = _configuration["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
+                    string emailSubject = "Welcome to Fovestta!";
+                    string emailBody = $@"
+                        <html>
+                        <body>
+                            <h2>Welcome, {registeredEmployee.Value.FirstName}!</h2>
+                            <p>Your account has been created successfully.</p>
+                            <p>Here are your login credentials:</p>
+                            <p><strong>URL:</strong> <a href='{loginLink}'>{loginLink}</a></p>
+                            <p><strong>Email:</strong> {registeredEmployee.Value.Email}</p>
+                            <p><strong>Password:</strong> {generatedPassword}</p>
+                            <br/>
+                            <p>Please log in and update your password.</p>
+                            <br/>
+                            <p>Best regards,<br/>The Team</p>
+                        </body>
+                        </html>";
 
-                    var token = await _userManager.GenerateEmailConfirmationTokenAsync(employee);
-                    var encodedToken = HttpUtility.UrlEncode(token);
-                    var encodedEmail = HttpUtility.UrlEncode(registeredEmployee.Value.Email);
-                    var encodedSchema = HttpUtility.UrlEncode(registeredEmployee.Value.TenantSchema);
 
-                    string verificationLink = _configuration["AppLinks:VerificationLink"]
-                    .Replace("{encodedSchema}", encodedSchema)
-                    .Replace("{encodedToken}", encodedToken)
-                    .Replace("{encodedEmail}", encodedEmail);
-
-                    string loginLink = _configuration["AppLinks:LoginLink"];
-
-                    string emailMessage =
-                        $"Welcome! To complete your registration, please use the following link.:\n{verificationLink}\n\n" +
-                        $"After your initial sign-in, you can log in anytime using this link:\n{loginLink}\n\n" +
-                        $"If you have any questions or need assistance, feel free to contact our support team.";
-
-                    await _otpService.SendEmailLinkAsync(
+                    await _otpService.SendGenericEmailAsync(
                         registeredEmployee.Value.Email,
-                        registeredEmployee.Value.FirstName,
-                        emailMessage
+                        emailSubject,
+                        emailBody
                     );
 
 
@@ -836,15 +944,35 @@ namespace SD.Nemo.BAL.Service
 
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            string generatedPassword = GenerateRandomPassword();
+            
+            var result = await _userManager.ResetPasswordAsync(user, token, generatedPassword);
 
-
-            var resetLink = _configuration["AppLinks:ResetLink"]
-            .Replace("{email}", email)
-            .Replace("{Uri.EscapeDataString(token)}", Uri.EscapeDataString(token));
-
-            await _otpService.SendPasswordResetEmailAsync(email, resetLink);
-
-            return true;
+            if (result.Succeeded)
+            {
+                string loginLink = _configuration["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
+                string emailSubject = "Password Reset - New Credentials";
+                string emailBody = $@"
+                    <html>
+                    <body>
+                        <h2>Password Reset Successful</h2>
+                        <p>Your password has been reset successfully.</p>
+                        <p>Here are your new login credentials:</p>
+                        <p><strong>URL:</strong> <a href='{loginLink}'>{loginLink}</a></p>
+                        <p><strong>Email:</strong> {email}</p>
+                        <p><strong>New Password:</strong> {generatedPassword}</p>
+                        <br/>
+                        <p>Please log in and update your password immediately.</p>
+                        <br/>
+                        <p>Best regards,<br/>The Team</p>
+                    </body>
+                    </html>";
+                
+                await _otpService.SendGenericEmailAsync(email, emailSubject, emailBody);
+                return true;
+            }
+            
+            return false;
         }
 
 
@@ -1155,7 +1283,7 @@ namespace SD.Nemo.BAL.Service
             }
             
             // Step 4: Generate token
-            var token = GenerateToken(employee);
+            var token = await GenerateToken(employee);
 
             // Step 5: Prepare response DTO
             var employeeDto = new EmployeeDto
@@ -1278,9 +1406,309 @@ namespace SD.Nemo.BAL.Service
                 return false;
             }
         }
+
+        public async Task<string> BulkResetPasswordAsync(List<string> emails)
+        {
+            var distinctEmails = emails.Distinct().ToList();
+            int count = distinctEmails.Count;
+
+            // Fire and forget background process
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    Serilog.Log.Information("Background BulkResetPassword started for {Count} emails.", count);
+                    
+                    // Limit concurrency to avoid overloading SMTP or DB connections
+                    using var semaphore = new SemaphoreSlim(10); // Slightly lower concurrency for background safety
+                    
+                    var tasks = distinctEmails.Select(async email =>
+                    {
+                        await semaphore.WaitAsync();
+                        try
+                        {
+                            using var scope = _serviceScopeFactory.CreateScope();
+                            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<Employee>>();
+                            var otpService = scope.ServiceProvider.GetRequiredService<IOtpService_BL>();
+                            var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+                            var user = await userManager.FindByEmailAsync(email);
+                            if (user == null)
+                            {
+                                Serilog.Log.Warning("Background BulkResetPassword: User not found for {Email}", email);
+                                return;
+                            }
+
+                            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+                            string generatedPassword = GenerateRandomPassword();
+                            var result = await userManager.ResetPasswordAsync(user, token, generatedPassword);
+
+                            if (result.Succeeded)
+                            {
+                                string loginLink = config["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
+                                string emailSubject = "Account Credentials Update - Fovestta!";
+                                string emailBody = $@"
+                                    <html>
+                                    <body>
+                                        <h2>Your Account Credentials</h2>
+                                        <p>Hello {user.FirstName},</p>
+                                        <p>Your account password has been reset. Please find your updated login credentials below:</p>
+                                        <p><strong>URL:</strong> <a href='{loginLink}'>{loginLink}</a></p>
+                                        <p><strong>Email:</strong> {email}</p>
+                                        <p><strong>Temporary Password:</strong> {generatedPassword}</p>
+                                        <br/>
+                                        <p>Please log in and update your password immediately for security purposes.</p>
+                                        <br/>
+                                        <p>Best regards,<br/>The Team</p>
+                                    </body>
+                                    </html>";
+
+                                await otpService.SendGenericEmailAsync(email, emailSubject, emailBody);
+                                Serilog.Log.Information("Background BulkResetPassword: Password reset and email sent for {Email}", email);
+                            }
+                            else
+                            {
+                                Serilog.Log.Error("Background BulkResetPassword: Failed for {Email}. Errors: {Errors}", 
+                                    email, string.Join(", ", result.Errors.Select(e => e.Description)));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Serilog.Log.Error(ex, "Background BulkResetPassword: Exception for {Email}", email);
+                        }
+                        finally
+                        {
+                            semaphore.Release();
+                        }
+                    });
+
+                    await Task.WhenAll(tasks);
+                    Serilog.Log.Information("Background BulkResetPassword completed for {Count} emails.", count);
+                }
+                catch (Exception ex)
+                {
+                    Serilog.Log.Error(ex, "Background BulkResetPassword: Fatal error in background task.");
+                }
+            });
+
+            return $"Bulk password reset process has been initiated for {count} employees. Emails will be delivered in the background.";
+        }
+
+        public async Task<LoginResponseDto> VerifyTwoFactorAsync(VerifyTwoFactorDto verifyDto)
+        {
+            var user = await _userManager.FindByEmailAsync(verifyDto.Email);
+            if (user == null) return new LoginResponseDto { Errors = "User not found" };
+
+            var isValid = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider, verifyDto.Code);
+            if (!isValid) return new LoginResponseDto { Errors = "Invalid verification code" };
+
+            return new LoginResponseDto
+            {
+                Token = await GenerateToken(user),
+                Employee = new EmployeeDto { Email = user.Email, TenantSchema = user.TenantSchema }
+            };
+        }
+
+        public async Task<bool> UnblockUserAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null) return false;
+
+            var result = await _userManager.SetLockoutEndDateAsync(user, null);
+            if (result.Succeeded)
+            {
+                await _userManager.ResetAccessFailedCountAsync(user);
+
+                // FORCE UPDATE [dbo].[Employees] as well
+                try 
+                {
+                    var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                    var wasOpen = connection.State == System.Data.ConnectionState.Open;
+                    if (!wasOpen) await connection.OpenAsync();
+
+                    try
+                    {
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.CommandText = @"
+                                UPDATE [dbo].[Employees] 
+                                SET LockoutEnd = NULL, AccessFailedCount = 0 
+                                WHERE Email = @email";
+                            
+                            var parameter = command.CreateParameter();
+                            parameter.ParameterName = "@email";
+                            parameter.Value = email;
+                            command.Parameters.Add(parameter);
+
+                            await command.ExecuteNonQueryAsync();
+                            Serilog.Log.Information("UnblockUserAsync: Explicitly unlocked user {Email} in [dbo].[Employees]", email);
+                        }
+                    }
+                    finally
+                    {
+                        if (!wasOpen) await connection.CloseAsync();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Serilog.Log.Error(ex, "UnblockUserAsync: Failed to update [dbo].[Employees] for {Email}", email);
+                }
+
+                return true;
+            }
+            return false;
+        }
+
+        public async Task<List<string>> GetUserRolesAsync(string email)
+        {
+            try
+            {
+                // Get the user to find their tenant schema
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    Serilog.Log.Warning("GetUserRolesAsync: User not found for email {Email}", email);
+                    return new List<string>();
+                }
+
+                // If no tenant schema, try dbo schema as fallback
+                var tenantSchema = user.TenantSchema;
+                if (string.IsNullOrEmpty(tenantSchema))
+                {
+                    Serilog.Log.Warning("GetUserRolesAsync: No TenantSchema for user {Email}, using dbo", email);
+                    tenantSchema = "dbo";
+                }
+
+                // Query roles from the user's tenant schema using raw SQL
+                var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                var roles = new List<string>();
+                
+                var wasOpen = connection.State == System.Data.ConnectionState.Open;
+                if (!wasOpen)
+                {
+                    await connection.OpenAsync();
+                }
+
+                try
+                {
+                    using (var command = connection.CreateCommand())
+                    {
+                        // Use parameterized query with dynamic schema
+                        command.CommandText = $@"
+                            SELECT r.RoleName
+                            FROM [{tenantSchema}].EmployeeRoles er
+                            JOIN [{tenantSchema}].Role r ON er.RoleID = r.RoleID
+                            WHERE er.Email = @email";
+                        
+                        var parameter = command.CreateParameter();
+                        parameter.ParameterName = "@email";
+                        parameter.Value = email;
+                        command.Parameters.Add(parameter);
+                        
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                roles.Add(reader.GetString(0));
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    if (!wasOpen && connection.State == System.Data.ConnectionState.Open)
+                    {
+                        await connection.CloseAsync();
+                    }
+                }
+
+                Serilog.Log.Information("GetUserRolesAsync: Found {Count} roles for {Email} in schema {Schema}", 
+                    roles.Count, email, tenantSchema);
+                
+                return roles;
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error(ex, "Error fetching roles for user {Email}", email);
+                return new List<string>();
+            }
+        }
+
+        public async Task<bool> SetTwoFactorEnabledAsync(string email, bool enabled)
+        {
+            try
+            {
+                Serilog.Log.Information("SetTwoFactorEnabledAsync: Setting 2FA to {Enabled} for {Email}", enabled, email);
+
+                // Find the user
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null)
+                {
+                    Serilog.Log.Warning("SetTwoFactorEnabledAsync: User not found for email {Email}", email);
+                    return false;
+                }
+
+                // Update via UserManager (updates tenant schema)
+                var result = await _userManager.SetTwoFactorEnabledAsync(user, enabled);
+                if (!result.Succeeded)
+                {
+                    Serilog.Log.Error("SetTwoFactorEnabledAsync: Failed to update 2FA for {Email}. Errors: {Errors}",
+                        email, string.Join(", ", result.Errors.Select(e => e.Description)));
+                    return false;
+                }
+
+                // FORCE UPDATE [dbo].[Employees] as well
+                try
+                {
+                    var connection = _SD_NemoDbContext.Database.GetDbConnection();
+                    var wasOpen = connection.State == System.Data.ConnectionState.Open;
+                    if (!wasOpen) await connection.OpenAsync();
+
+                    try
+                    {
+                        using (var command = connection.CreateCommand())
+                        {
+                            command.CommandText = @"
+                                UPDATE [dbo].[Employees] 
+                                SET TwoFactorEnabled = @enabled 
+                                WHERE Email = @email";
+
+                            var enabledParam = command.CreateParameter();
+                            enabledParam.ParameterName = "@enabled";
+                            enabledParam.Value = enabled;
+                            command.Parameters.Add(enabledParam);
+
+                            var emailParam = command.CreateParameter();
+                            emailParam.ParameterName = "@email";
+                            emailParam.Value = email;
+                            command.Parameters.Add(emailParam);
+
+                            await command.ExecuteNonQueryAsync();
+                            Serilog.Log.Information("SetTwoFactorEnabledAsync: Updated 2FA to {Enabled} for {Email} in [dbo].[Employees]",
+                                enabled, email);
+                        }
+                    }
+                    finally
+                    {
+                        if (!wasOpen) await connection.CloseAsync();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Serilog.Log.Error(ex, "SetTwoFactorEnabledAsync: Failed to update [dbo].[Employees] for {Email}", email);
+                    // Don't return false here - tenant schema was updated successfully
+                }
+
+                Serilog.Log.Information("SetTwoFactorEnabledAsync: Successfully set 2FA to {Enabled} for {Email}", enabled, email);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error(ex, "SetTwoFactorEnabledAsync: Error setting 2FA for {Email}", email);
+                return false;
+            }
+        }
     }
-
-
 }
 
 

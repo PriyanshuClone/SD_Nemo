@@ -324,7 +324,9 @@ namespace SD.Nemo.BAL.Mapper
 
 
             CreateMap<PayHead, PayHeadFieldResponseList>()
-            .ForMember(dest => dest.payHeadDetailFieldDtos, opt => opt.MapFrom(src => src.PayHeadDetails));
+            .ForMember(dest => dest.payHeadDetailFieldDtos, opt => opt.MapFrom(src => src.PayHeadDetails))
+            .ForMember(dest => dest.CompanyBranchId, opt => opt.MapFrom(src => src.PayHeadGroup != null && src.PayHeadGroup.PayHeadGroupMappings.Any() ? (Guid?)src.PayHeadGroup.PayHeadGroupMappings.FirstOrDefault().CompanyBranchId : null))
+            .ForMember(dest => dest.BranchName, opt => opt.MapFrom(src => src.PayHeadGroup != null && src.PayHeadGroup.PayHeadGroupMappings.Any() && src.PayHeadGroup.PayHeadGroupMappings.FirstOrDefault().companyBranch != null ? src.PayHeadGroup.PayHeadGroupMappings.FirstOrDefault().companyBranch.CompanyBranchName : null));
 
             // Mapping PayHeadDetail to PayHeadDetailFieldDto
             CreateMap<PayHeadDetail, PayHeadDetailFieldDto>()
@@ -345,8 +347,10 @@ namespace SD.Nemo.BAL.Mapper
 
             //-------------------------
 
-            CreateMap<PayHeadDto, PayHead>();
-            CreateMap<PayHead, PayHeadDto>();
+            CreateMap<PayHeadDto, PayHead>()
+                .ForMember(dest => dest.PayHeadDetails, opt => opt.Ignore()); // Ignore to prevent EF tracking issues
+            CreateMap<PayHead, PayHeadDto>()
+                .ForMember(dest => dest.PayHeadDetailDto, opt => opt.MapFrom(src => src.PayHeadDetails));
             CreateMap<PayHeadDetailDto, PayHeadDetail>();
             CreateMap<PayHeadDetail, PayHeadDetailDto>();
             CreateMap<PayHeadDetail, PayHeadFieldResponseList>();

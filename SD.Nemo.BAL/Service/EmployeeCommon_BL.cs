@@ -12,6 +12,7 @@ using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
 using SD_Nemo_API.Data;
 using System.Threading;
+using Microsoft.Extensions.Configuration;
 
 
 namespace SD.Nemo.BAL.Service
@@ -89,16 +90,19 @@ namespace SD.Nemo.BAL.Service
             // - 40-60% less memory usage
             // - Reduced database query complexity
 
-            // Step 1: Get employee IDs first (lightweight query)
-            var employeeIds = await _dbContext.EmployeeBasicDetails
+            // Step 1: Define the base query for active employee IDs (as IQueryable for subqueries)
+            var activeEmployeeIdsQuery = _dbContext.EmployeeBasicDetails
+                .AsNoTracking()
                 .Where(EB => EB.Status == 1)
-                .Select(EB => EB.EmployeeId)
-                .ToListAsync();
+                .Select(EB => EB.EmployeeId);
+
+            // Fetch IDs to memory for combination step later
+            var employeeIds = await activeEmployeeIdsQuery.ToListAsync();
 
             if (!employeeIds.Any())
                 return new List<EmployeePersonalDetailFieldDto>();
 
-            // Step 2: Load personal details with basic info
+            // Step 2: Load personal details with basic info using subquery
             var personalDetails = await _dbContext.EmployeePersonalDetails
                 .Include(EP => EP.EmployeeBasicDetail)
                     .ThenInclude(EB => EB.Designation)
@@ -108,7 +112,7 @@ namespace SD.Nemo.BAL.Service
                     .ThenInclude(EB => EB.Company)
                 .Include(EP => EP.EmployeeBasicDetail)
                     .ThenInclude(EB => EB.CompanyBranch)
-                .Where(EP => employeeIds.Contains(EP.EmployeeId))
+                .Where(EP => activeEmployeeIdsQuery.Contains(EP.EmployeeId))
                 .Select(EP => new EmployeePersonalDetailFieldDto
                 {
                     EmployeePersonalDetailsId = EP.EmployeePersonalDetailsId,
@@ -147,11 +151,10 @@ namespace SD.Nemo.BAL.Service
                 .AsNoTracking()
                 .ToListAsync();
 
-            // Step 3: Load all collections sequentially (DbContext is not thread-safe for concurrent operations)
-            // Still optimized with direct projection to DTOs
+            // Step 3: Load all collections sequentially using subqueries to avoid huge IN clauses
             var bankDetails = (await _dbContext.EmployeeBankDetails
                 .Include(BD => BD.BankMaster)
-                .Where(BD => employeeIds.Contains(BD.EmployeeId))
+                .Where(BD => activeEmployeeIdsQuery.Contains(BD.EmployeeId))
                 .Select(BD => new EmployeeBankDetailSimpleDto
                 {
                     Id = BD.Id,
@@ -178,7 +181,7 @@ namespace SD.Nemo.BAL.Service
                 .Include(AD => AD.Country)
                 .Include(AD => AD.State)
                 .Include(AD => AD.City)
-                .Where(AD => employeeIds.Contains(AD.EmployeeId))
+                .Where(AD => activeEmployeeIdsQuery.Contains(AD.EmployeeId))
                 .Select(AD => new AddressDetailSimpleDto
                 {
                     Id = AD.Id,
@@ -198,7 +201,7 @@ namespace SD.Nemo.BAL.Service
                 .ToListAsync()).GroupBy(a => a.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
 
             var contactDetails = (await _dbContext.EmployeeContactDetails
-                .Where(CD => employeeIds.Contains(CD.EmployeeId))
+                .Where(CD => activeEmployeeIdsQuery.Contains(CD.EmployeeId))
                 .Select(CD => new EmployeeContactDetailSimpleDto
                 {
                     EmployeeContactDetailsId = CD.EmployeeContactDetailsId,
@@ -218,7 +221,7 @@ namespace SD.Nemo.BAL.Service
                 .ToListAsync()).GroupBy(c => c.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
 
             var statutoryDetails = (await _dbContext.EmployeeStatutoryIdentityNos
-                .Where(SD => employeeIds.Contains(SD.EmployeeId))
+                .Where(SD => activeEmployeeIdsQuery.Contains(SD.EmployeeId))
                 .Select(SD => new EmployeeStatutoryIdentityNoSimpleDto
                 {
                     Id = SD.Id,
@@ -2179,12 +2182,17 @@ namespace SD.Nemo.BAL.Service
                                 var scopedAccountService_BL = scope.ServiceProvider.GetRequiredService<IAccountService_BL>();
                                 var scopedDbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
                                 
+                                var scopedOtpService = scope.ServiceProvider.GetRequiredService<IOtpService_BL>();
+                                var scopedConfiguration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+                                
                                 await ProcessIdentityRegistrationAsyncWithScope(
                                     capturedRegistrationData, 
                                     capturedTenantSchema, 
                                     scopedUserManager,
                                     scopedAccountService_BL,
-                                    scopedDbContext
+                                    scopedDbContext,
+                                    scopedOtpService,
+                                    scopedConfiguration
                                 ).ConfigureAwait(false);
                                 
                                 Console.WriteLine($"[INFO] ProcessIdentityRegistrationAsync completed successfully.");
@@ -2300,7 +2308,9 @@ namespace SD.Nemo.BAL.Service
             string tenantSchema,
             UserManager<Employee> userManager,
             IAccountService_BL accountService_BL,
-            SD_NemoDbContext scopedDbContext)
+            SD_NemoDbContext scopedDbContext,
+            IOtpService_BL otpService,
+            IConfiguration configuration)
         {
             Console.WriteLine($"[INFO] ProcessIdentityRegistrationAsync called with {registrationData.Count} employees");
             
@@ -2376,6 +2386,9 @@ namespace SD.Nemo.BAL.Service
                                 continue;
                             }
                             
+                            // Generate a random password
+                            string generatedPassword = GenerateRandomPassword();
+
                             // Prepare registration request
                             var registrationRequest = new EmployeeRegistrationWithContactRequestDto
                             {
@@ -2383,8 +2396,8 @@ namespace SD.Nemo.BAL.Service
                                 LastName = empDto.EmployeeLastName,
                                 TenantSchema = tenantSchema,
                                 Email = workEmail,
-                                Password = "Nemo@123", // Default password
-                                ConfirmPassword = "Nemo@123",
+                                Password = generatedPassword, // Use generated password
+                                ConfirmPassword = generatedPassword,
                                 EmployeeContactDetailsId = contactDetailsId ?? Guid.Empty,
                                 EmployeeId = employeeId,
                                 PersonalEmailId = workContact.PersonalEmailId,
@@ -2435,6 +2448,36 @@ namespace SD.Nemo.BAL.Service
                                     Console.WriteLine($"[WARNING] Error checking/updating partial user '{workEmail}': {ex.Message}");
                                 }
                                 
+                                // Send email with credentials
+                                try
+                                {
+                                    string loginLink = configuration["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
+                                    
+                                    string emailSubject = "Welcome to Fovestta!";
+                                    string emailBody = $@"
+                                        <html>
+                                        <body>
+                                            <h2>Welcome, {empDto.EmployeeFirstName}!</h2>
+                                            <p>Your account has been created successfully.</p>
+                                            <p>Here are your login credentials:</p>
+                                            <p><strong>URL:</strong> <a href='{loginLink}'>{loginLink}</a></p>
+                                            <p><strong>Email:</strong> {workEmail}</p>
+                                            <p><strong>Password:</strong> {generatedPassword}</p>
+                                            <br/>
+                                            <p>Please log in and update your password.</p>
+                                            <br/>
+                                            <p>Best regards,<br/>The Team</p>
+                                        </body>
+                                        </html>";
+
+                                    await otpService.SendGenericEmailAsync(workEmail, emailSubject, emailBody);
+                                    Console.WriteLine($"[SUCCESS] Sent credential email to '{workEmail}'");
+                                }
+                                catch (Exception ex)
+                                { 
+                                     Console.WriteLine($"[WARNING] Failed to send credential email to '{workEmail}': {ex.Message}");
+                                }
+
                                 continue; // Skip role assignment if registration failed
                             }
 
@@ -3490,6 +3533,19 @@ namespace SD.Nemo.BAL.Service
             }
         }
 
+        // Helper method to generate a random password
+        private static string GenerateRandomPassword(int length = 12)
+        {
+            const string validChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*()_+";
+            var random = new Random();
+            var password = new char[length];
+            for (int i = 0; i < length; i++)
+            {
+                password[i] = validChars[random.Next(validChars.Length)];
+            }
+            return new string(password);
+        }
+
         // Helper method to update employee in both dbo and tenant schema tables
         private async Task UpdateEmployeeInBothSchemasAsync(SD_NemoDbContext dbContext, string employeeId, string firstName, string lastName, string tenantSchema)
         {
@@ -3522,6 +3578,5 @@ namespace SD.Nemo.BAL.Service
                 new Microsoft.Data.SqlClient.SqlParameter("@EmployeeId", employeeId)
             );
         }
-
     }
 }

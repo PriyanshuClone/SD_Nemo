@@ -130,12 +130,16 @@ namespace SD.Nemo.DAL.Repositories
             return roleMaster;
         }
 
-        public async Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById)
+        public async Task<bool> DeleteEmployeeRole(string email, Guid roleId)
         {
-            var RoleToDelet = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.RoleID == EmployeeRoleById);
-            var result = _SD_NemoDbContext.EmployeeRoles.Remove(RoleToDelet);
-            await _SD_NemoDbContext.SaveChangesAsync();
-            return true;
+            var roleToDelete = await _SD_NemoDbContext.EmployeeRoles.FirstOrDefaultAsync(x => x.Email == email && x.RoleID == roleId);
+            if (roleToDelete != null)
+            {
+                _SD_NemoDbContext.EmployeeRoles.Remove(roleToDelete);
+                await _SD_NemoDbContext.SaveChangesAsync();
+                return true;
+            }
+            return false;
         }
 
 

@@ -43,11 +43,11 @@ namespace SD.Nemo.BAL.DtoModels
         public string? StartMonthOfDisbursement { get; set; }
 
         public Guid? CompanyBranchId { get; set; }
+        public string? BranchName { get; set; }
 
         public Guid PayHeadGroupId { get; set; }
 
-        [ForeignKey(nameof(PayHeadGroupId))]
-        public PayHeadGroup PayHeadGroup { get; set; }
+
         public int Status { get; set; }
 
         public ICollection<PayHeadDetailFieldDto> payHeadDetailFieldDtos { get; set; }

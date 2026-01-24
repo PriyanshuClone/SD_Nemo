@@ -805,9 +805,16 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpGet("GetAllLeavesDetails")]
-        public async Task<IActionResult> GetAllLeavesDetails()
+        public async Task<IActionResult> GetAllLeavesDetails(int pageNumber = 1, int pageSize = 100)
         {
-            var result = await _attendenceSource_BL.GetAllLeaveDetails();
+            var result = await _attendenceSource_BL.GetAllLeaveDetails(pageNumber, pageSize);
+            return Ok(result);
+        }
+
+        [HttpGet("GetAllLeavesDetailsAll")]
+        public async Task<IActionResult> GetAllLeavesDetailsAll()
+        {
+            var result = await _attendenceSource_BL.GetAllLeaveDetails(1, int.MaxValue);
             return Ok(result);
         }
 

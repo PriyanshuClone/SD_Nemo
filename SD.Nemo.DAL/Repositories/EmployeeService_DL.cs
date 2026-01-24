@@ -1969,6 +1969,45 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<EmployeeBasicDetailRequestDto>> GetProjectedEmployeeBasicDetailListAsync(Guid? companyBranchId = null)
+        {
+            return await _SD_NemoDbContext.EmployeeBasicDetails
+                .AsNoTracking()
+                .Where(e => companyBranchId == null || companyBranchId == Guid.Empty || e.CompanyBranchId == companyBranchId)
+                .OrderBy(e => e.EmployeeFirstName)
+                .Select(e => new EmployeeBasicDetailRequestDto
+                {
+                    EmployeeId = e.EmployeeId,
+                    EmployeeCode = e.EmployeeCode,
+                    EmployeeFirstName = e.EmployeeFirstName,
+                    EmployeeMiddleName = e.EmployeeMiddleName,
+                    EmployeeLastName = e.EmployeeLastName,
+                    DateOfJoining = e.DateOfJoining,
+                    DateOfExit = e.DateOfExit,
+                    Status = e.Status,
+                    CompanyId = e.CompanyId,
+                    CompanyBranchId = e.CompanyBranchId,
+                    DesignationId = e.DesignationId,
+                    DepartmentId = e.DepartmentId,
+                    Designation = e.Designation != null ? new Designation
+                    {
+                        Id = e.Designation.Id,
+                        DesignationName = e.Designation.DesignationName,
+                        Status = e.Designation.Status
+                    } : null,
+                    Department = e.Department != null ? new Department
+                    {
+                        DepartmentId = e.Department.DepartmentId,
+                        DepartmentName = e.Department.DepartmentName,
+                        DepartmentCode = e.Department.DepartmentCode,
+                        Status = e.Department.Status
+                    } : null,
+                    MinimumWagesCategoryId = e.MinimumWagesCategoryId,
+                    IsOnProbation = e.IsOnProbation
+                })
+                .ToListAsync();
+        }
+
         public async Task<EmployeeBasicDetail> EmployeeBasicDetailById(Guid GuidEmployeeId)
         {
 

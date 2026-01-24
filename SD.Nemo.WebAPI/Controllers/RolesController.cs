@@ -229,9 +229,9 @@ namespace SD.Nemo.WebAPI.Controllers
 
 
         [HttpDelete("DeleteEmployeeRole")]
-        public async Task<bool> DeleteEmployeeRole(Guid EmployeeRoleById)
+        public async Task<bool> DeleteEmployeeRole(string email, Guid roleId)
         {
-            var RoleToDelete = await _roles_BL.DeleteEmployeeRole(EmployeeRoleById);
+            var RoleToDelete = await _roles_BL.DeleteEmployeeRole(email, roleId);
 
             return RoleToDelete;
 

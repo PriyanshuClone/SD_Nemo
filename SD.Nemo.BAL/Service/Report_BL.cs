@@ -111,8 +111,11 @@ namespace SD.Nemo.BAL.Service
             
             var query = _Report_DL.SalaryReportList(branchId, month, salaryYear, departmentId, designationId);
 
+            // OPTIMIZED IMPLEMENTATION: Split Query + In-Memory Stitching
+            // This bypasses EF Core's N+1 subquery issues with deep projections
+            
+            // 1. Fetch Main Data (Basic Joins only)
             var reportData = await query
-                .AsSplitQuery() // Resolves collections in separate targeted queries to prevent Cartesian Explosion
                 .Select(s => new SalaryReportFieldDto
                 {
                     SalaryID = s.SalaryID,
@@ -127,7 +130,7 @@ namespace SD.Nemo.BAL.Service
                     EmployeeAttendanceId = s.EmployeeAttendanceId,
                     EmployeeBankDetailId = s.EmployeeBankDetailId ?? Guid.Empty,
 
-                    // Project Employee Basic Detail
+                    // Basic Details (Excluding Statutory Collections)
                     EmployeeBasicDetail = s.EmployeeBasicDetail == null ? null : new EmployeeBasicDetailForSalaryReportDto
                     {
                         EmployeeId = s.EmployeeBasicDetail.EmployeeId,
@@ -153,13 +156,14 @@ namespace SD.Nemo.BAL.Service
                         MinimumWagesCategoryId = s.EmployeeBasicDetail.MinimumWagesCategoryId,
                         IsOnProbation = s.EmployeeBasicDetail.IsOnProbation,
                         Status = s.EmployeeBasicDetail.Status,
-                        EmployeePfno = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeePfno : null,
-                        EmployeeEsino = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeeEsino : null,
-                        EmployeeUanno = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeeUanno : null,
-                        EmployeePanno = s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault() != null ? s.EmployeeBasicDetail.EmployeeStatutoryIdentityNo.FirstOrDefault().EmployeePanno : null
+                        // Statutory fields populated in memory below
+                        EmployeePfno = null,
+                        EmployeeEsino = null,
+                        EmployeeUanno = null,
+                        EmployeePanno = null
                     },
 
-                    // Project Attendance
+                    // Attendance (1:1 Join)
                     EmployeeAttendance = s.EmployeeAttendance == null ? null : new EmployeeAttendanceSimpleDto
                     {
                         EmployeeAttendanceId = s.EmployeeAttendance.EmployeeAttendanceId,
@@ -181,7 +185,7 @@ namespace SD.Nemo.BAL.Service
                         AttendanceSourceEntry = s.EmployeeAttendance.AttendanceSourceEntry
                     },
 
-                    // Project Bank Detail
+                    // Bank Detail (1:1 Join)
                     EmployeeBankDetail = s.EmployeeBankDetail == null ? null : new EmployeeBankDetailSimpleDto
                     {
                         Id = s.EmployeeBankDetail.Id,
@@ -199,11 +203,41 @@ namespace SD.Nemo.BAL.Service
                         IBANNumber = s.EmployeeBankDetail.IBANNumber,
                         Status = s.EmployeeBankDetail.Status,
                         PaymentType = s.EmployeeBankDetail.PaymentType,
-
                     },
+                    
+                    // Collections initialized empty
+                    SalaryDetailFieldDtos = new List<SalaryDetailReportDto>(),
+                    SalaryLoanRecoveryFieldDtos = new List<SalaryLoanRecoveryReportDto>(),
+                    EmployeeleaveDetails = new List<EmployeeleaveDetailSimpleDto>()
+                    
+                }).ToListAsync();
 
-                    // Project Salary Details (Collection)
-                    SalaryDetailFieldDtos = s.SalaryDetails.Select(sd => new SalaryDetailReportDto
+            if (!reportData.Any()) return reportData;
+
+            // 2. Fetch Bulk Data
+            var salaryIds = reportData.Select(x => x.SalaryID).Distinct().ToList();
+            var employeeIds = reportData.Select(x => x.EmployeeId.GetValueOrDefault()).Where(id => id != Guid.Empty).Distinct().ToList();
+
+            // Execute sequentially to avoid DbContext threading issues (A second operation started...)
+            var salaryDetails = await _Report_DL.GetSalaryDetailsInBulk(salaryIds);
+            var recoveries = await _Report_DL.GetSalaryLoanRecoveriesInBulk(salaryIds);
+            var leaves = await _Report_DL.GetEmployeeLeaveDetailsInBulk(employeeIds);
+            var statutory = await _Report_DL.GetEmployeeStatutoryDetailsInBulk(employeeIds);
+            var familyDetails = await _Report_DL.GetEmployeeFamilyDetailsInBulk(employeeIds);
+
+            var salaryDetailsMap = salaryDetails.ToLookup(x => x.SalaryID);
+            var recoveriesMap = recoveries.ToLookup(x => x.SalaryID);
+            var leavesMap = leaves.ToLookup(x => x.EmployeeId);
+            var statutoryMap = statutory.ToLookup(x => x.EmployeeId);
+            var familyDetailsMap = familyDetails.ToLookup(x => x.EmployeeId);
+
+            // 3. Stitch Data
+            foreach (var dto in reportData)
+            {
+                // Salary Details
+                if (salaryDetailsMap.Contains(dto.SalaryID))
+                {
+                    dto.SalaryDetailFieldDtos = salaryDetailsMap[dto.SalaryID].Select(sd => new SalaryDetailReportDto
                     {
                         SalaryDetailId = sd.SalaryDetailId,
                         Amount = sd.Amount,
@@ -219,10 +253,16 @@ namespace SD.Nemo.BAL.Service
                             SerialNumber = sd.PayHead.SerialNumber,
                             PayHeadGroupName = sd.PayHead.PayHeadGroup != null ? sd.PayHead.PayHeadGroup.PayHeadGroupName : null
                         }
-                    }).ToList(),
+                    })
+                    .OrderBy(sd => sd.PayHead?.PayHeadGroupName ?? "")
+                    .ThenBy(sd => sd.PayHead?.SerialNumber ?? int.MaxValue)
+                    .ToList();
+                }
 
-                    // Project Loan Recoveries (Collection)
-                    SalaryLoanRecoveryFieldDtos = s.SalaryLoanRecoveries.Select(slr => new SalaryLoanRecoveryReportDto
+                // Recoveries
+                if (recoveriesMap.Contains(dto.SalaryID))
+                {
+                    dto.SalaryLoanRecoveryFieldDtos = recoveriesMap[dto.SalaryID].Select(slr => new SalaryLoanRecoveryReportDto
                     {
                         SalaryLoanRecoveryId = slr.SalaryLoanRecoveryId,
                         SalaryID = slr.SalaryID,
@@ -235,11 +275,17 @@ namespace SD.Nemo.BAL.Service
                             ModeOfPayment = slr.EmployeeLoanRecovery.ModeOfPayment,
                             Remarks = slr.EmployeeLoanRecovery.Remarks
                         }
-                    }).ToList(),
+                    }).ToList();
+                }
 
-                    // Project Leave Balances (Collection via EmployeeBasicDetail)
-                    EmployeeleaveDetails = s.EmployeeBasicDetail == null ? new List<EmployeeleaveDetailSimpleDto>() : 
-                        s.EmployeeBasicDetail.EmployeeleaveDetails.Select(el => new EmployeeleaveDetailSimpleDto
+                if (dto.EmployeeBasicDetail != null)
+                {
+                    var empId = dto.EmployeeBasicDetail.EmployeeId;
+
+                    // Leaves
+                    if (leavesMap.Contains(empId))
+                    {
+                        dto.EmployeeleaveDetails = leavesMap[empId].Select(el => new EmployeeleaveDetailSimpleDto
                         {
                             EmployeeleaveDetailID = el.EmployeeleaveDetailID,
                             EmployeeId = el.EmployeeId,
@@ -250,25 +296,48 @@ namespace SD.Nemo.BAL.Service
                             Availed = el.Availed,
                             TotalAvailable = el.TotalAvailable,
                             TotalApplied = el.TotalApplied
-                        }).ToList()
+                        }).ToList();
+                    }
 
-                }).ToListAsync();
+                    // Statutory
+                    var stat = statutoryMap[empId].FirstOrDefault();
+                    if (stat != null)
+                    {
+                        dto.EmployeeBasicDetail.EmployeePfno = stat.EmployeePfno;
+                        dto.EmployeeBasicDetail.EmployeeEsino = stat.EmployeeEsino;
+                        dto.EmployeeBasicDetail.EmployeeUanno = stat.EmployeeUanno;
+                        dto.EmployeeBasicDetail.EmployeePanno = stat.EmployeePanno;
+                    }
 
-            // Perform in-memory sorting of nested collections (efficient on limited rows)
-            foreach (var dto in reportData)
-            {
-                if (dto.SalaryDetailFieldDtos != null && dto.SalaryDetailFieldDtos.Any())
-                {
-                    dto.SalaryDetailFieldDtos = dto.SalaryDetailFieldDtos
-                        .OrderBy(sd => sd.PayHead?.PayHeadGroupName ?? "")
-                        .ThenBy(sd => sd.PayHead?.SerialNumber ?? int.MaxValue)
-                        .ToList();
+                    // Family Details (Father and Husband)
+                    if (familyDetailsMap.Contains(empId))
+                    {
+                        var empFamilyDetails = familyDetailsMap[empId].ToList();
+                        
+                        var father = empFamilyDetails.FirstOrDefault(fd => fd.MemberRelation == "Father");
+                        if (father != null)
+                        {
+                            dto.EmployeeBasicDetail.FatherName = father.MemberName;
+                            dto.EmployeeBasicDetail.FatherDateOfBirth = father.MemberDob;
+                        }
+                        
+                        var husband = empFamilyDetails.FirstOrDefault(fd => fd.MemberRelation == "Husband");
+                        if (husband != null)
+                        {
+                            dto.EmployeeBasicDetail.HusbandName = husband.MemberName;
+                            dto.EmployeeBasicDetail.HusbandDateOfBirth = husband.MemberDob;
+                        }
+                    }
                 }
             }
 
             return reportData;
         }
 
+        public async Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles()
+        {
+            return await _Report_DL.GetEmployeesWithRoles();
+        }
 
 
         public async Task<List<EmployeeContactDetailReportsDto>> EmployeeContactDetailReportAsync(

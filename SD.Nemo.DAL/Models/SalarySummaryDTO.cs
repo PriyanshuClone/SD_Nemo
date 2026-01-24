@@ -20,6 +20,8 @@ namespace SD.Nemo.DAL.Models
     {
         public string Month { get; set; }
         public string SalaryYear { get; set; }
+        public Guid? BranchId { get; set; }
+        public string? BranchName { get; set; }
     }
 
 }
