@@ -64,9 +64,15 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<ResponsiblityArchMapping> ResponsiblityArchMappingList()
         {
-            var result = _SD_NemoDbContext;
-            return result.ResponsiblityArchMappings
-                .ToList();
+            var result = _SD_NemoDbContext.ResponsiblityArchMappings.Include(x => x.ResponsiblityMasters).ToList();
+            foreach (var item in result)
+            {
+                if (item.ResponsiblityMasters != null)
+                {
+                    item.ResponsibilityName = item.ResponsiblityMasters.ResponsiblityName;
+                }
+            }
+            return result;
         }
 
         public async Task<ResponsiblityArchMapping> ResponsiblityArchMappingById(Guid ResponsiblityArchMappingID)
@@ -103,9 +109,41 @@ namespace SD.Nemo.DAL.Repositories
 
         public List<EmployeeResponsblityMapping> EmployeeResponsblityMappingList()
         {
-            var result = _SD_NemoDbContext;
-            return result.EmployeeResponsblityMappings
-                .ToList();
+            var query = from erm in _SD_NemoDbContext.EmployeeResponsblityMappings
+                        join ram in _SD_NemoDbContext.ResponsiblityArchMappings on erm.ResponsiblityArchMappingId equals ram.ResponsiblityArchMappingID
+                        join rm in _SD_NemoDbContext.ResponsiblityMasters on ram.ResponsiblityMasterID equals rm.ResponsiblityMasterID into rmGroup
+                        from rm in rmGroup.DefaultIfEmpty()
+                        join ecd in _SD_NemoDbContext.EmployeeContactDetails on erm.Email equals ecd.Email
+                        join emp in _SD_NemoDbContext.EmployeeBasicDetails on ecd.EmployeeId equals emp.EmployeeId
+                        join dept in _SD_NemoDbContext.Departments on emp.DepartmentId equals dept.DepartmentId into deptGroup
+                        from dept in deptGroup.DefaultIfEmpty()
+                        join desig in _SD_NemoDbContext.Designations on emp.DesignationId equals desig.Id into desigGroup
+                        from desig in desigGroup.DefaultIfEmpty()
+                        join br in _SD_NemoDbContext.CompanyBranches on emp.CompanyBranchId equals br.Id into brGroup
+                        from br in brGroup.DefaultIfEmpty()
+                        select new
+                        {
+                            Erm = erm,
+                            RmName = rm != null ? rm.ResponsiblityName : null,
+                            EmpName = emp.EmployeeFirstName + " " + (emp.EmployeeLastName ?? ""),
+                            DeptName = dept != null ? dept.DepartmentName : null,
+                            DesigName = desig != null ? desig.DesignationName : null,
+                            BranchName = br != null ? br.CompanyBranchName : null
+                        };
+
+            var list = query.ToList();
+            var result = new List<EmployeeResponsblityMapping>();
+            foreach (var item in list)
+            {
+                var mapping = item.Erm;
+                mapping.ResponsibilityName = item.RmName;
+                mapping.EmployeeName = item.EmpName;
+                mapping.DepartmentName = item.DeptName;
+                mapping.DesignationName = item.DesigName;
+                mapping.BranchName = item.BranchName;
+                result.Add(mapping);
+            }
+            return result;
         }
 
         public async Task<EmployeeResponsblityMapping> EmployeeResponsblityMappingById(Guid EmployeeResponsblityMappingID)

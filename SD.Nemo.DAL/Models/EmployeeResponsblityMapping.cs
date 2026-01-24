@@ -23,5 +23,16 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(Email))]
         public Employee Employee { get; set; }
 
+        [NotMapped]
+        public string? EmployeeName { get; set; }
+        [NotMapped]
+        public string? DepartmentName { get; set; }
+        [NotMapped]
+        public string? DesignationName { get; set; }
+        [NotMapped]
+        public string? BranchName { get; set; }
+        [NotMapped]
+        public string? ResponsibilityName { get; set; }
+
     }
 }

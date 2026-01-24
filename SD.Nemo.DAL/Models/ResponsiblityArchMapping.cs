@@ -60,5 +60,10 @@ namespace SD.Nemo.DAL.Models
         public ResponsiblityMaster ResponsiblityMasters { get; set; }
 
         public int Status { get; set; }
+
+        [NotMapped]
+        public string? ResponsibilityName { get; set; }
+        [NotMapped]
+        public string? EmployeeName { get; set; }
     }
 }

@@ -393,7 +393,7 @@ namespace SD.Nemo.DAL.Repositories
         public async Task<Salary> SalaryByEmployeeIdandMonth(Guid? guidEmployeeId, string? month, string Year)
         {
             Log.Information("Entering SalaryByEmployeeIdandMonth  in DAl from the database.");
-            return await _SD_NemoDbContext.Salaries
+            var salary = await _SD_NemoDbContext.Salaries
             .AsNoTracking()
             .Include(s => s.SalaryLoanRecoveries)
                 .ThenInclude(sl => sl.EmployeeLoanRecovery)
@@ -401,6 +401,7 @@ namespace SD.Nemo.DAL.Repositories
             .FirstOrDefaultAsync();
             Log.Information("Successfully retrieved salary data for EmployeeId: {EmployeeId} and Month: {Month}.", guidEmployeeId, month);
             Log.Information("Exiting SalaryByEmployeeIdandMonth in DAL");
+            return salary;
         }
 
         public async Task<Salary> SalaryUpdate(Salary salary)
@@ -468,9 +469,10 @@ namespace SD.Nemo.DAL.Repositories
         {
             var salaries = await _SD_NemoDbContext.Salaries
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Where(s => s.EmployeeId == employeeId
-                 && s.Month == month
-                 && s.SalaryYear == salaryYear)
+                 && (string.IsNullOrEmpty(month) || s.Month == month)
+                 && (string.IsNullOrEmpty(salaryYear) || s.SalaryYear == salaryYear))
 
                 .Select(s => new Salary
                 {

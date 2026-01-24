@@ -16,5 +16,11 @@ namespace SD.Nemo.BAL.DtoModels
 
         public string? Email { get; set; }
 
+        public string? EmployeeName { get; set; }
+        public string? DepartmentName { get; set; }
+        public string? DesignationName { get; set; }
+        public string? BranchName { get; set; }
+        public string? ResponsibilityName { get; set; }
+
     }
 }
