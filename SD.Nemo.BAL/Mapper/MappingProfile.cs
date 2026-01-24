@@ -244,15 +244,15 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.PayHeadType, opt => opt.MapFrom(src => src.PayHead != null ? src.PayHead.PayHeadType : null));
 
             CreateMap<EmployeeBasicDetail, EmployeeCtcAttendanceResponseDto>()
-                .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => 
+                .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src =>
                     $"{src.EmployeeFirstName} {src.EmployeeMiddleName ?? ""} {src.EmployeeLastName ?? ""}".Trim()))
-                .ForMember(dest => dest.AttendanceMonth, opt => opt.MapFrom(src => 
-                    src.EmployeeAttendances != null && src.EmployeeAttendances.Any() 
-                        ? src.EmployeeAttendances.First().AttendanceMonth 
+                .ForMember(dest => dest.AttendanceMonth, opt => opt.MapFrom(src =>
+                    src.EmployeeAttendances != null && src.EmployeeAttendances.Any()
+                        ? src.EmployeeAttendances.First().AttendanceMonth
                         : null))
-                .ForMember(dest => dest.AttendanceYear, opt => opt.MapFrom(src => 
-                    src.EmployeeAttendances != null && src.EmployeeAttendances.Any() 
-                        ? src.EmployeeAttendances.First().AttendanceYear 
+                .ForMember(dest => dest.AttendanceYear, opt => opt.MapFrom(src =>
+                    src.EmployeeAttendances != null && src.EmployeeAttendances.Any()
+                        ? src.EmployeeAttendances.First().AttendanceYear
                         : null))
                 .ForMember(dest => dest.EmployeeAttendances, opt => opt.MapFrom(src => src.EmployeeAttendances))
                 .ForMember(dest => dest.EmployeeCtcs, opt => opt.MapFrom(src => src.EmployeeCtcs));
@@ -412,14 +412,14 @@ namespace SD.Nemo.BAL.Mapper
                                               CustomFormulaId = detail.CustomFormulaId,
                                               Status = detail.Status
                                           }).ToList(),
-                                      PayHeadDetailFieldDtos = mapping.PayHead != null && mapping.PayHead.PayHeadDetails != null 
+                                      PayHeadDetailFieldDtos = mapping.PayHead != null && mapping.PayHead.PayHeadDetails != null
                                           ? mapping.PayHead.PayHeadDetails.Select(pd => new PayHeadDetailFieldDto
                                           {
                                               PayHeadDetailId = pd.PayHeadDetailId,
                                               CalculationType = pd.CalculationType,
                                               PayHeadValue = pd.PayHeadValue,
                                               PayHeadId = pd.PayHeadId,
-                                              PayHeadSlabFieldDtos = pd.PayHeadSlabs != null 
+                                              PayHeadSlabFieldDtos = pd.PayHeadSlabs != null
                                                   ? pd.PayHeadSlabs.Select(s => new PayHeadSlabFieldDto
                                                   {
                                                       PayHeadSlabId = s.PayHeadSlabId,
@@ -807,7 +807,7 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<LeaveApply, LeaveapplyResponseDto>()
                 .ForMember(dest => dest.LeaveTypeName, opt => opt.MapFrom(src => src.LeaveTypeMaster != null ? src.LeaveTypeMaster.LeaveTypeName : null))
                 .ForMember(dest => dest.EmployeeCode, opt => opt.MapFrom(src => src.EmployeeBasicDetails != null ? src.EmployeeBasicDetails.EmployeeCode : null))
-                .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.EmployeeBasicDetails != null 
+                .ForMember(dest => dest.EmployeeName, opt => opt.MapFrom(src => src.EmployeeBasicDetails != null
                     ? $"{src.EmployeeBasicDetails.EmployeeFirstName} {src.EmployeeBasicDetails.EmployeeMiddleName ?? ""} {src.EmployeeBasicDetails.EmployeeLastName ?? ""}".Trim()
                     : null));
             CreateMap<LeaveapplyResponseDto, LeaveApply>();
@@ -947,7 +947,7 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => src.WorkDuration.ToString(@"hh\:mm")))
                 .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => src.HalfDayDuration.ToString(@"hh\:mm")))
                 .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => src.MaximumBreakDuration.ToString(@"hh\:mm")))
-               
+
                 .ForMember(dest => dest.RemainingEmployeesInShift, opt => opt.MapFrom(src =>
                     Math.Max(0, src.NoOFEmployeesInShift - (src.ShiftAllocations != null ? src.ShiftAllocations.Count : 0))));
 
@@ -959,7 +959,7 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.EndTimeGracePeriod, opt => opt.MapFrom(src => TimeSpan.Parse(src.EndTimeGracePeriod)))
                 .ForMember(dest => dest.HalfDayDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.HalfDayDuration)))
                 .ForMember(dest => dest.MaximumBreakDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.MaximumBreakDuration)))
-               
+
                 .ForMember(dest => dest.WorkDuration, opt => opt.MapFrom(src => TimeSpan.Parse(src.WorkDuration)));
 
             // .ForMember(dest => dest.WorkDuration, opt => opt.Ignore()); // auto-calc in service
@@ -1024,6 +1024,17 @@ namespace SD.Nemo.BAL.Mapper
             CreateMap<TDSSlabsSettingDto, TDSSlabsSetting>().ReverseMap();
 
             CreateMap<ESICalculationMonthLimit, ESICalculationMonthLimitDto>().ReverseMap();
+
+
+
+            CreateMap<ResponsiblityMasterDto, ResponsiblityMaster>();
+            CreateMap<ResponsiblityMaster, ResponsiblityMasterDto>();
+
+            CreateMap<ResponsiblityArchMappingDto, ResponsiblityArchMapping>();
+            CreateMap<ResponsiblityArchMapping, ResponsiblityArchMappingDto>();
+
+            CreateMap<EmployeeResponsblityMappingDto, EmployeeResponsblityMapping>();
+            CreateMap<EmployeeResponsblityMapping, EmployeeResponsblityMappingDto>();
 
         }
     }
