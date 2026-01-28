@@ -18,6 +18,7 @@ namespace SD_Nemo_API.Data
         public EmployeeBasicDetail EmployeeBasicDetail { get; set; }
         public string EmployeeEsiEffectiveDate { get; set; }
         public bool IncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
+        public bool Applicable { get; set; }
 
         //public virtual EmployeeBasicDetail GuidEmployee { get; set; } = null!;
         //public virtual PayHeadDeduction GuidPayHeadDeduction { get; set; } = null!;

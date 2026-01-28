@@ -62,6 +62,13 @@ namespace SD.Nemo.DAL.Models
         public int Status { get; set; }
 
         [NotMapped]
+        public string? BranchNamesStr { get; set; }
+        [NotMapped]
+        public string? DepartmentNamesStr { get; set; }
+        [NotMapped]
+        public string? DesignationNamesStr { get; set; }
+
+        [NotMapped]
         public string? ResponsibilityName { get; set; }
         [NotMapped]
         public string? EmployeeName { get; set; }

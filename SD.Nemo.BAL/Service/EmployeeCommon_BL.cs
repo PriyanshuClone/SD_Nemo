@@ -84,35 +84,15 @@ namespace SD.Nemo.BAL.Service
 
         public async Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListAsync()
         {
-            // Optimized: Direct projection to DTOs with parallel queries
-            // This avoids entity materialization and AutoMapper overhead, resulting in:
-            // - 50-70% faster execution
-            // - 40-60% less memory usage
-            // - Reduced database query complexity
-
-            // Step 1: Define the base query for active employee IDs (as IQueryable for subqueries)
-            var activeEmployeeIdsQuery = _dbContext.EmployeeBasicDetails
+            // PRO-VERSION: Sequential Fetching Strategy
+            // 1. Fetch main list (Basic + Personal)
+            // 2. Fetch all related collections in independent queries (prevents Cartesian Explosion)
+            // 3. Stitch in-memory (O(n) complexity, extremely fast)
+            
+            // Step 1: Main Data
+            var personalList = await _dbContext.EmployeePersonalDetails
                 .AsNoTracking()
-                .Where(EB => EB.Status == 1)
-                .Select(EB => EB.EmployeeId);
-
-            // Fetch IDs to memory for combination step later
-            var employeeIds = await activeEmployeeIdsQuery.ToListAsync();
-
-            if (!employeeIds.Any())
-                return new List<EmployeePersonalDetailFieldDto>();
-
-            // Step 2: Load personal details with basic info using subquery
-            var personalDetails = await _dbContext.EmployeePersonalDetails
-                .Include(EP => EP.EmployeeBasicDetail)
-                    .ThenInclude(EB => EB.Designation)
-                .Include(EP => EP.EmployeeBasicDetail)
-                    .ThenInclude(EB => EB.Department)
-                .Include(EP => EP.EmployeeBasicDetail)
-                    .ThenInclude(EB => EB.Company)
-                .Include(EP => EP.EmployeeBasicDetail)
-                    .ThenInclude(EB => EB.CompanyBranch)
-                .Where(EP => activeEmployeeIdsQuery.Contains(EP.EmployeeId))
+                .Where(EP => EP.EmployeeBasicDetail.Status == 1)
                 .Select(EP => new EmployeePersonalDetailFieldDto
                 {
                     EmployeePersonalDetailsId = EP.EmployeePersonalDetailsId,
@@ -122,9 +102,8 @@ namespace SD.Nemo.BAL.Service
                     Status = EP.Status,
                     EmployeeNationality = EP.EmployeeNationality,
                     EmployeeBloodGroup = EP.EmployeeBloodGroup,
-                    EmployeePhoto = EP.EmployeePhoto,
                     EmployeeId = EP.EmployeeId,
-                    EmployeeBasicDetail = EP.EmployeeBasicDetail != null ? new EmployeeBasicDetailSimpleDto
+                    EmployeeBasicDetail = new EmployeeBasicDetailSimpleDto
                     {
                         EmployeeId = EP.EmployeeBasicDetail.EmployeeId,
                         GroupLeader = EP.EmployeeBasicDetail.GroupLeader,
@@ -143,112 +122,120 @@ namespace SD.Nemo.BAL.Service
                         Status = EP.EmployeeBasicDetail.Status,
                         MinimumWagesCategoryId = EP.EmployeeBasicDetail.MinimumWagesCategoryId,
                         ManagerId = EP.EmployeeBasicDetail.ManagerId,
+                        ManagerName = EP.EmployeeBasicDetail.Manager != null ? (EP.EmployeeBasicDetail.Manager.EmployeeFirstName + " " + EP.EmployeeBasicDetail.Manager.EmployeeLastName) : null,
                         CompanyId = EP.EmployeeBasicDetail.CompanyId,
                         CompanyBranchName = EP.EmployeeBasicDetail.CompanyBranch != null ? EP.EmployeeBasicDetail.CompanyBranch.CompanyBranchName : null,
                         CompanyBranchId = EP.EmployeeBasicDetail.CompanyBranchId
-                    } : null
-                })
-                .AsNoTracking()
-                .ToListAsync();
+                    }
+                }).ToListAsync();
 
-            // Step 3: Load all collections sequentially using subqueries to avoid huge IN clauses
-            var bankDetails = (await _dbContext.EmployeeBankDetails
-                .Include(BD => BD.BankMaster)
-                .Where(BD => activeEmployeeIdsQuery.Contains(BD.EmployeeId))
-                .Select(BD => new EmployeeBankDetailSimpleDto
+            if (!personalList.Any()) return personalList;
+            
+            var employeeIds = personalList.Select(p => p.EmployeeId).ToList();
+
+            // Step 2: Fetch Collections Sequentially (One by One)
+            
+            // Bank Details
+            var banks = await _dbContext.EmployeeBankDetails
+                .AsNoTracking()
+                .Where(b => employeeIds.Contains(b.EmployeeId) && b.Status == "1")
+                .Select(b => new EmployeeBankDetailSimpleDto
                 {
-                    Id = BD.Id,
-                    EmployeeId = BD.EmployeeId,
-                    BankMasterId = BD.BankMasterId,
-                    BankName = BD.BankMaster != null ? BD.BankMaster.BankName : null,
-                    AccountNumber = BD.AccountNumber,
-                    Ifsccode = BD.Ifsccode,
-                    MicrCode = BD.MicrCode,
-                    AccountHolderName = BD.AccountHolderName,
-                    BranchName = BD.BranchName,
-                    BranchAddress = BD.BranchAddress,
-                    Bank = BD.Bank,
-                    AccountType = BD.AccountType,
-                    IBANNumber = BD.IBANNumber,
-                    Status = BD.Status,
-                    PaymentType = BD.PaymentType,
-                    CancelledCheque = BD.CancelledCheque
-                })
-                .AsNoTracking()
-                .ToListAsync()).GroupBy(b => b.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+                    Id = b.Id,
+                    EmployeeId = b.EmployeeId,
+                    BankMasterId = b.BankMasterId,
+                    BankName = b.BankMaster != null ? b.BankMaster.BankName : null,
+                    AccountNumber = b.AccountNumber,
+                    Ifsccode = b.Ifsccode,
+                    MicrCode = b.MicrCode,
+                    AccountHolderName = b.AccountHolderName,
+                    BranchName = b.BranchName,
+                    BranchAddress = b.BranchAddress,
+                    Bank = b.Bank,
+                    AccountType = b.AccountType,
+                    IBANNumber = b.IBANNumber,
+                    Status = b.Status,
+                    PaymentType = b.PaymentType
+                    // CancelledCheque EXCLUDED (Likely binary data)
+                }).ToListAsync();
 
-            var addressDetails = (await _dbContext.AddressDetails
-                .Include(AD => AD.Country)
-                .Include(AD => AD.State)
-                .Include(AD => AD.City)
-                .Where(AD => activeEmployeeIdsQuery.Contains(AD.EmployeeId))
-                .Select(AD => new AddressDetailSimpleDto
+            // Address Details
+            var addresses = await _dbContext.AddressDetails
+                .AsNoTracking()
+                .Where(a => employeeIds.Contains(a.EmployeeId) && a.Status == 1)
+                .Select(a => new AddressDetailSimpleDto
                 {
-                    Id = AD.Id,
-                    EmployeeId = AD.EmployeeId,
-                    AddressType = AD.AddressType,
-                    AddressLine = AD.AddressLine,
-                    PinCode = AD.PinCode,
-                    CountryId = AD.CountryId,
-                    CountryName = AD.Country != null ? AD.Country.LocationName : null,
-                    StateId = AD.StateId,
-                    StateName = AD.State != null ? AD.State.LocationName : null,
-                    CityId = AD.CityId,
-                    CityName = AD.City != null ? AD.City.LocationName : null,
-                    Status = AD.Status
-                })
-                .AsNoTracking()
-                .ToListAsync()).GroupBy(a => a.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+                    Id = a.Id,
+                    EmployeeId = a.EmployeeId,
+                    AddressType = a.AddressType,
+                    AddressLine = a.AddressLine,
+                    PinCode = a.PinCode,
+                    CountryId = a.CountryId,
+                    CountryName = a.Country != null ? a.Country.LocationName : null,
+                    StateId = a.StateId,
+                    StateName = a.State != null ? a.State.LocationName : null,
+                    CityId = a.CityId,
+                    CityName = a.City != null ? a.City.LocationName : null,
+                    Status = a.Status
+                }).ToListAsync();
 
-            var contactDetails = (await _dbContext.EmployeeContactDetails
-                .Where(CD => activeEmployeeIdsQuery.Contains(CD.EmployeeId))
-                .Select(CD => new EmployeeContactDetailSimpleDto
+            // Contact Details
+            var contacts = await _dbContext.EmployeeContactDetails
+                .AsNoTracking()
+                .Where(c => employeeIds.Contains(c.EmployeeId) && c.Status == 1)
+                .Select(c => new EmployeeContactDetailSimpleDto
                 {
-                    EmployeeContactDetailsId = CD.EmployeeContactDetailsId,
-                    EmployeeId = CD.EmployeeId,
-                    Email = CD.Email,
-                    PersonalEmailId = CD.PersonalEmailId,
-                    PrimaryMobileNo = CD.PrimaryMobileNo,
-                    SecondaryMobileNo = CD.SecondaryMobileNo,
-                    WorkPhoneNo = CD.WorkPhoneNo,
-                    FloorNumber = CD.FloorNumber,
-                    SeatingType = CD.SeatingType,
-                    ExtensionNo = CD.ExtensionNo,
-                    Remark = CD.Remark,
-                    Status = CD.Status
-                })
-                .AsNoTracking()
-                .ToListAsync()).GroupBy(c => c.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+                    EmployeeContactDetailsId = c.EmployeeContactDetailsId,
+                    EmployeeId = c.EmployeeId,
+                    Email = c.Email,
+                    PersonalEmailId = c.PersonalEmailId,
+                    PrimaryMobileNo = c.PrimaryMobileNo,
+                    SecondaryMobileNo = c.SecondaryMobileNo,
+                    WorkPhoneNo = c.WorkPhoneNo,
+                    FloorNumber = c.FloorNumber,
+                    SeatingType = c.SeatingType,
+                    ExtensionNo = c.ExtensionNo,
+                    Remark = c.Remark,
+                    Status = c.Status
+                }).ToListAsync();
 
-            var statutoryDetails = (await _dbContext.EmployeeStatutoryIdentityNos
-                .Where(SD => activeEmployeeIdsQuery.Contains(SD.EmployeeId))
-                .Select(SD => new EmployeeStatutoryIdentityNoSimpleDto
+            // Statutory Details
+            var stats = await _dbContext.EmployeeStatutoryIdentityNos
+                .AsNoTracking()
+                .Where(s => employeeIds.Contains(s.EmployeeId) && s.Status == 1)
+                .Select(s => new EmployeeStatutoryIdentityNoSimpleDto
                 {
-                    Id = SD.Id,
-                    EmployeeId = SD.EmployeeId,
-                    EmployeePanno = SD.EmployeePanno,
-                    TDSRegime = SD.TDSRegime,
-                    EmployeePfno = SD.EmployeePfno,
-                    EmployeeUanno = SD.EmployeeUanno,
-                    EmployeeEsino = SD.EmployeeEsino,
-                    Status = SD.Status
-                })
-                .AsNoTracking()
-                .ToListAsync()).GroupBy(s => s.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+                    Id = s.Id,
+                    EmployeeId = s.EmployeeId,
+                    EmployeePanno = s.EmployeePanno,
+                    TDSRegime = s.TDSRegime,
+                    EmployeePfno = s.EmployeePfno,
+                    EmployeeUanno = s.EmployeeUanno,
+                    EmployeeEsino = s.EmployeeEsino,
+                    Status = s.Status
+                }).ToListAsync();
 
-            // Step 5: Combine all data (in-memory operation, very fast)
-            foreach (var personal in personalDetails)
+            // Step 3: Combine in-memory (O(N) mapping)
+            var bankDict = banks.GroupBy(b => b.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+            var addrDict = addresses.GroupBy(a => a.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+            var contDict = contacts.GroupBy(c => c.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+            var statDict = stats.GroupBy(s => s.EmployeeId).ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var item in personalList)
             {
-                if (personal.EmployeeBasicDetail != null)
+                if (item.EmployeeBasicDetail != null)
                 {
-                    personal.EmployeeBasicDetail.EmployeeBankDetails = bankDetails.GetValueOrDefault(personal.EmployeeId);
-                    personal.EmployeeBasicDetail.AddressDetails = addressDetails.GetValueOrDefault(personal.EmployeeId);
-                    personal.EmployeeBasicDetail.EmployeeContactDetails = contactDetails.GetValueOrDefault(personal.EmployeeId);
-                    personal.EmployeeBasicDetail.EmployeeStatutoryIdentityNos = statutoryDetails.GetValueOrDefault(personal.EmployeeId);
+                    item.EmployeeBasicDetail.EmployeeBankDetails = bankDict.GetValueOrDefault(item.EmployeeId);
+                    item.EmployeeBasicDetail.AddressDetails = addrDict.GetValueOrDefault(item.EmployeeId);
+                    item.EmployeeBasicDetail.EmployeeContactDetails = contDict.GetValueOrDefault(item.EmployeeId);
+                    item.EmployeeBasicDetail.EmployeeStatutoryIdentityNos = statDict.GetValueOrDefault(item.EmployeeId);
+                    
+                    // Populate PanNo from the first statutory entry
+                    item.EmployeeBasicDetail.PanNo = item.EmployeeBasicDetail.EmployeeStatutoryIdentityNos?.FirstOrDefault()?.EmployeePanno;
                 }
             }
 
-            return personalDetails;
+            return personalList;
         }
 
 

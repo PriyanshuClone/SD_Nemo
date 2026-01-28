@@ -287,6 +287,9 @@ namespace SD.Nemo.BAL.Service
             foreach (var salaryDto in salaryFieldResponseDtos)
             {
                 var groupedSalaryDetails = salaryDto.SalaryDetailFieldDtos
+                    .Where(detail => detail.PayHead != null && 
+                                     !string.Equals(detail.PayHead.IncludeInSalarySlip, "false", StringComparison.OrdinalIgnoreCase) && 
+                                     !string.Equals(detail.PayHead.IncludeInSalarySlip, "no", StringComparison.OrdinalIgnoreCase))
                     .GroupBy(detail => new
                     {
                         detail.PayHeadGroupName,

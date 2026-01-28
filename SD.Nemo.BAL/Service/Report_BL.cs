@@ -237,7 +237,11 @@ namespace SD.Nemo.BAL.Service
                 // Salary Details
                 if (salaryDetailsMap.Contains(dto.SalaryID))
                 {
-                    dto.SalaryDetailFieldDtos = salaryDetailsMap[dto.SalaryID].Select(sd => new SalaryDetailReportDto
+                    dto.SalaryDetailFieldDtos = salaryDetailsMap[dto.SalaryID]
+                    .Where(sd => sd.PayHead != null && 
+                                !(string.Equals(sd.PayHead.IsIncludeInCTC, "false", StringComparison.OrdinalIgnoreCase) || 
+                                  string.Equals(sd.PayHead.IsIncludeInCTC, "no", StringComparison.OrdinalIgnoreCase)))
+                    .Select(sd => new SalaryDetailReportDto
                     {
                         SalaryDetailId = sd.SalaryDetailId,
                         Amount = sd.Amount,

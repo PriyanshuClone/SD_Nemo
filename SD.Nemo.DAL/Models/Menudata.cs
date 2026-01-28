@@ -151,7 +151,7 @@ namespace SD.Nemo.DAL.Models
            CreateMenu(Guid.Parse("a83b4bd6-14a4-4e72-9781-a465aabb3576"),84, "Leave Approval", "Leave Approval", "/attendance/leave-approval", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a86b9bd6-14a4-4e72-9781-a465aabb3576"),85, "SalaryAdvance", "Loan Apply", "/employeeSelfService/salaryAdvance", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a83b5bd6-14a4-4e72-9781-a465aabb3576"),86, "Loan Approval", "Loan Approval", "/loan/loanSupervisor", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
-           CreateMenu(Guid.Parse("df65a9d2-1413-4e71-bc21-43cd4cc73e78"),100, "Request", "Reimbursement Request", "/reimbursement/reimbursement-request", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
+           CreateMenu(Guid.Parse("df65a9d2-1413-4e71-bc21-43cd4cc73e78"),100, "Reimbursement Claim", "Reimbursement Claim", "/reimbursement/reimbursement-request", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("94fe850f-d059-48f2-8c2d-6833d256962b"),106, "Approval", "Reimbursement Approval", "/reimbursement/ApproveReimbusementRequest", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a89b9bd6-14a4-4e72-9781-a465aabb3576"),107, "Documents", "Documents", "/employeeSelfService/documents", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),
            CreateMenu(Guid.Parse("a91b9bd6-14a4-4e72-9781-a465aabb3576"),110, "Help", "Help", "/employeeSelfService/help", "Testing", 1, Guid.Parse("a88b9bd6-14a4-4e72-9781-a465aabb3576")),

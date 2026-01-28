@@ -85,8 +85,8 @@ namespace SD.Nemo.DAL.Data
         public DbSet<ItPreviousEmployment> ItPreviousEmployments { get; set; }
         public DbSet<EmployeeNominee> EmployeeNominees { get; set; }
         public DbSet<EmployeeNomineeType> EmployeeNomineeTypes { get; set; }
-        public DbSet<Esirule> Esirules { get; set; }
-        public DbSet<Pfrule> Pfrules { get; set; }
+        // public DbSet<Esirule> Esirules { get; set; } // Application Removed
+        // public DbSet<Pfrule> Pfrules { get; set; } // Application Removed
         public DbSet<Department> Departments { get; set; }
         public DbSet<Loan> Loans { get; set; }
         public DbSet<EmployeeLoanPayment> EmployeeLoanPayments { get; set; }
@@ -359,8 +359,7 @@ namespace SD.Nemo.DAL.Data
             builder.Entity<ItPreviousEmployment>().ToTable("ItPreviousEmployments", __currentSchema);
             builder.Entity<EmployeeNominee>().ToTable("EmployeeNominees", __currentSchema);
             builder.Entity<EmployeeNomineeType>().ToTable("EmployeeNomineeTypes", __currentSchema);
-            builder.Entity<Esirule>().ToTable("Esirules", __currentSchema);
-            builder.Entity<Pfrule>().ToTable("Pfrules", __currentSchema);
+            // Removed Esirules and Pfrules
             builder.Entity<Department>().ToTable("Departments", __currentSchema);
             builder.Entity<Loan>().ToTable("Loans", __currentSchema);
             builder.Entity<EmployeeLoanPayment>().ToTable("EmployeeLoanPayments", __currentSchema);

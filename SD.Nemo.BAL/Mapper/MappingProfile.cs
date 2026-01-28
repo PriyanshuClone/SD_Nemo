@@ -497,13 +497,7 @@ namespace SD.Nemo.BAL.Mapper
 
             //EsiRule Module  mapping ...............x.................................x..................x....................x......................................x
 
-            CreateMap<EsiruleDto, Esirule>();
-            CreateMap<Esirule, EsiruleDto>();
-            CreateMap<Esirule, EsiruleFildeResponseDto>();
-
-            CreateMap<PfruleDto, Pfrule>();
-            CreateMap<Pfrule, PfruleDto>();
-            CreateMap<Pfrule, PfruleFieldResponseDto>();
+            //EsiRule Module  mapping ...............x.................................x..................x....................x......................................x
 
 
             CreateMap<ItInvestmentSectionDto, ItInvestmentSection>();

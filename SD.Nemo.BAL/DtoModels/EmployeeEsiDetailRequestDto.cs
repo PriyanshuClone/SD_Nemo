@@ -12,6 +12,7 @@ namespace SD.Nemo.BAL.DtoModels
         public Guid EmployeeId { get; set; }
         public string EmployeeEsiEffectiveDate { get; set; }
         public bool IncludeEsiEmployerContributionInCtcOverruleCompanyValue { get; set; }
+        public bool Applicable { get; set; }
     }
 
 

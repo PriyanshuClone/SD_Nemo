@@ -99,6 +99,13 @@ namespace SD.Nemo.BAL.Service
         {
             List<ResponsiblityArchMapping> ResponsiblityMasterfromdb = _Responsblity_DL.ResponsiblityArchMappingList();
             List<ResponsiblityArchMappingDto> responsiblityMasterDtos = _mapper.Map<List<ResponsiblityArchMappingDto>>(ResponsiblityMasterfromdb);
+            
+            for(int i=0; i<responsiblityMasterDtos.Count; i++)
+            {
+                responsiblityMasterDtos[i].BranchName = ResponsiblityMasterfromdb[i].BranchNamesStr;
+                responsiblityMasterDtos[i].DepartmentName = ResponsiblityMasterfromdb[i].DepartmentNamesStr;
+                responsiblityMasterDtos[i].DesignationName = ResponsiblityMasterfromdb[i].DesignationNamesStr;
+            }
             return responsiblityMasterDtos;
         }
 

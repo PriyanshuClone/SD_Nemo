@@ -1460,6 +1460,253 @@ namespace SD.Nemo.BAL.Service
             var employeeCtc = _mapper.Map<EmployeeCtc>(obj_EmployeeCtcCommanDto.employeeCtcRequestDto);
             var employeeCtcDetailList = _mapper.Map<List<EmployeeCtcDetail>>(obj_EmployeeCtcCommanDto.employeeCtcDetailRequestDtos);
 
+            // Ensure Statutory Employer Contributions are calculated if Employee Contribution exists
+            try 
+            {
+                var allPayHeads = _PayRoll_DL.PayHeadList();
+                // Fetch Employee Specific Statutory Settings
+                var pfSettings = await _PayRoll_DL.GetEmployeePfDetailByEmployeeId(employeeCtc.EmployeeId);
+                var esiSettingsList = _PayRoll_DL.EmployeeEsiDetailsById(employeeCtc.EmployeeId);
+                var esiSettings = esiSettingsList != null ? esiSettingsList.FirstOrDefault(x => x.Applicable) ?? esiSettingsList.FirstOrDefault() : null;
+
+                if (allPayHeads != null && allPayHeads.Any())
+                {
+                    // --- PF SECTION ---
+                    var pfEeHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("PF_EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF-EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF - Employee", StringComparison.OrdinalIgnoreCase));
+                    var pfEeDetail = employeeCtcDetailList.FirstOrDefault(d => pfEeHead != null && d.PayHeadId == pfEeHead.PayHeadId);
+                    
+                    // Logic: If PF EE is present/positive OR PF is marked applicable for employee
+                    if (pfEeDetail != null && pfEeDetail.Value > 0)
+                    {
+                        var basicHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Equals("Basic", StringComparison.OrdinalIgnoreCase));
+                        var pfErHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Equals("PF_ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF-ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF - Employer", StringComparison.OrdinalIgnoreCase));
+                        var epsHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("EPS", StringComparison.OrdinalIgnoreCase));
+                        var adminHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("Admin Charges", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF Admin", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF-Admin", StringComparison.OrdinalIgnoreCase));
+                        var edliHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("EDLI", StringComparison.OrdinalIgnoreCase));
+
+                        decimal basicValue = 0;
+                        var basicDetail = employeeCtcDetailList.FirstOrDefault(d => basicHead != null && d.PayHeadId == basicHead.PayHeadId);
+                        
+                        if (basicDetail != null) basicValue = basicDetail.Value;
+                        else basicValue = pfEeDetail.Value / 0.12m; // Fallback derivation
+
+                        // 1. EPS 
+                        decimal epsValue = 0;
+                        if (epsHead != null)
+                        {
+                            // EPS Wage Ceiling using MaxSalaryAmt (15000)
+                            decimal epsWageLimit = 0;
+                            if (decimal.TryParse(epsHead.MaxSalaryAmt, out decimal wLimit) && wLimit > 0) epsWageLimit = wLimit;
+                            
+                            // EPS Rate from PayHeadDetail
+                            decimal epsRate = 0;
+                            if (epsHead.PayHeadDetails != null && epsHead.PayHeadDetails.Any())
+                            {
+                                 var detail = epsHead.PayHeadDetails.FirstOrDefault();
+                                 if(detail != null && decimal.TryParse(detail.PayHeadValue, out decimal rate) && rate > 0) 
+                                    epsRate = rate;
+                            }
+
+                            // EPS Cap Amount using PayHeadMaxAmount
+                            decimal epsMaxAmount = 0;
+                            if (decimal.TryParse(epsHead.PayHeadMaxAmount, out decimal maxAmt) && maxAmt > 0) epsMaxAmount = maxAmt;
+
+                            decimal statutoryWageEps = (epsWageLimit > 0 && basicValue > epsWageLimit) ? epsWageLimit : basicValue;
+                            epsValue = Math.Round(statutoryWageEps * (epsRate/100m));
+                            if (epsMaxAmount > 0 && epsValue > epsMaxAmount) epsValue = epsMaxAmount;
+
+                            var existingEps = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == epsHead.PayHeadId);
+                            if (existingEps != null)
+                            {
+                                if (existingEps.Value == 0) existingEps.Value = epsValue;
+                                else epsValue = existingEps.Value; // Use whatever non-zero value they provided
+                            }
+                            else
+                            {
+                                employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                { 
+                                    EmployeeCtcDetailId = Guid.NewGuid(), 
+                                    EmployeeCtcId = employeeCtc.EmployeeCtcId,
+                                    PayHeadId = epsHead.PayHeadId, 
+                                    Value = epsValue,
+                                    Status = 1 
+                                });
+                            }
+                        }
+                        
+                        // 2. PF_ER
+                        if (pfErHead != null)
+                        {
+                            var existingPfEr = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == pfErHead.PayHeadId);
+                            if (existingPfEr == null || existingPfEr.Value == 0)
+                            {
+                                // PF Rate from PayHeadDetail
+                                decimal pfRate = 0;
+                                if (pfErHead.PayHeadDetails != null && pfErHead.PayHeadDetails.Any())
+                                {
+                                    var detail = pfErHead.PayHeadDetails.FirstOrDefault();
+                                    if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal erRate) && erRate > 0) pfRate = erRate;
+                                }
+
+                                // PF Wage Ceiling (Check both fields as UI properties vary)
+                                decimal pfLimit = 0; 
+                                if (decimal.TryParse(pfErHead.MaxSalaryAmt, out decimal mLimit) && mLimit > 0) pfLimit = mLimit;
+                                else if (decimal.TryParse(pfErHead.EligibilityMaxSalaryLimit, out decimal pflimitVal) && pflimitVal > 0) pfLimit = pflimitVal;
+                                
+                                decimal pfWage = basicValue;
+                                bool isFullPf = false;
+                                if (pfSettings != null && !string.IsNullOrEmpty(pfSettings.EmployerContributionCalculate))
+                                {
+                                     if (pfSettings.EmployerContributionCalculate.Contains("Full", StringComparison.OrdinalIgnoreCase)) isFullPf = true;
+                                }
+
+                                if (!isFullPf && pfLimit > 0 && basicValue > pfLimit) pfWage = pfLimit;
+
+                                decimal totalPf = Math.Round(pfWage * (pfRate/100m));
+                                decimal pfErValue = totalPf - epsValue;
+                                 if (pfErValue < 0) pfErValue = 0;
+
+                                 if (existingPfEr != null) existingPfEr.Value = pfErValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(),
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = pfErHead.PayHeadId, 
+                                         Value = pfErValue,
+                                         Status = 1 
+                                     });
+                                 }
+                            }
+                        }
+
+                        // 3. Admin Charges
+                        if (adminHead != null)
+                        {
+                            var existingAdmin = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == adminHead.PayHeadId);
+                            if (existingAdmin == null || existingAdmin.Value == 0)
+                            {
+                                decimal adminRate = 0;
+                                if (adminHead.PayHeadDetails != null && adminHead.PayHeadDetails.Any())
+                                {
+                                    var detail = adminHead.PayHeadDetails.FirstOrDefault();
+                                    if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal adRate) && adRate > 0) adminRate = adRate;
+                                }
+                                
+                                // Admin usually follows EPS wage limit
+                                decimal epsWageLimitVal = 0;
+                                if (epsHead != null && decimal.TryParse(epsHead.MaxSalaryAmt, out decimal wLimit) && wLimit > 0) epsWageLimitVal = wLimit;
+                                decimal statutoryWageAdmin = (epsWageLimitVal > 0 && basicValue > epsWageLimitVal) ? epsWageLimitVal : basicValue;
+
+                                decimal adminValue = Math.Round(statutoryWageAdmin * (adminRate/100m)); 
+                                 if (existingAdmin != null) existingAdmin.Value = adminValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(), 
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = adminHead.PayHeadId, 
+                                         Value = adminValue,
+                                         Status = 1 
+                                     });
+                                 }
+                            }
+                        }
+
+                        // 4. EDLI
+                        if (edliHead != null)
+                        {
+                            var existingEdli = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == edliHead.PayHeadId);
+                            if (existingEdli == null || existingEdli.Value == 0)
+                            {
+                                decimal edliRate = 0;
+                                if (edliHead.PayHeadDetails != null && edliHead.PayHeadDetails.Any())
+                                {
+                                    var detail = edliHead.PayHeadDetails.FirstOrDefault();
+                                    if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal edRate) && edRate > 0) edliRate = edRate;
+                                }
+
+                                // EDLI usually follows EPS wage limit
+                                decimal epsWageLimitVal = 0;
+                                if (epsHead != null && decimal.TryParse(epsHead.MaxSalaryAmt, out decimal wLimit) && wLimit > 0) epsWageLimitVal = wLimit;
+                                decimal statutoryWageEdli = (epsWageLimitVal > 0 && basicValue > epsWageLimitVal) ? epsWageLimitVal : basicValue;
+
+                                decimal edliValue = Math.Round(statutoryWageEdli * (edliRate/100m));
+                                 if (existingEdli != null) existingEdli.Value = edliValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(), 
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = edliHead.PayHeadId, 
+                                         Value = edliValue,
+                                         Status = 1 
+                                     });
+                                 }
+                            }
+                        }
+                    }
+
+                    // --- ESI SECTION ---
+                    var esiEeHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("ESI_EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI-EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI - Employee", StringComparison.OrdinalIgnoreCase));
+                    var esiEeDetail = employeeCtcDetailList.FirstOrDefault(d => esiEeHead != null && d.PayHeadId == esiEeHead.PayHeadId);
+
+                    if (esiEeDetail != null && esiEeDetail.Value > 0)
+                    {
+                         var esiErHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Equals("ESI_ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI-ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI - Employer", StringComparison.OrdinalIgnoreCase));
+                         if (esiErHead != null)
+                         {
+                             var existingEsiEr = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == esiErHead.PayHeadId);
+                             if (existingEsiEr == null || existingEsiEr.Value == 0)
+                             {
+                                 decimal esiErRate = 0;
+                                 if (esiErHead.PayHeadDetails != null && esiErHead.PayHeadDetails.Any())
+                                 {
+                                     var detail = esiErHead.PayHeadDetails.FirstOrDefault();
+                                     if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal erRate) && erRate > 0) esiErRate = erRate;
+                                 }
+
+                                 decimal grossSalaryVal = 0;
+                                 foreach(var detail in employeeCtcDetailList)
+                                 {
+                                     var head = allPayHeads.FirstOrDefault(h => h.PayHeadId == detail.PayHeadId);
+                                     if (head != null && (string.Equals(head.PayHeadType, "Earnings", StringComparison.OrdinalIgnoreCase) || string.Equals(head.PayHeadType, "Earning", StringComparison.OrdinalIgnoreCase)))
+                                     {
+                                         grossSalaryVal += detail.Value;
+                                     }
+                                 }
+                                  // ESI Ceiling logic - if MaxSalaryAmt is configured
+                                  if (decimal.TryParse(esiErHead.MaxSalaryAmt, out decimal esiLimit) && esiLimit > 0)
+                                  {
+                                      if (grossSalaryVal > esiLimit) grossSalaryVal = esiLimit;
+                                  }
+
+                                  decimal esiErValue = Math.Round(grossSalaryVal * (esiErRate/100m));
+                                 if (existingEsiEr != null) existingEsiEr.Value = esiErValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(), 
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = esiErHead.PayHeadId, 
+                                         Value = esiErValue,
+                                         Status = 1 
+                                     });
+                                 }
+                             }
+                         }
+                    }
+                }
+            } 
+            catch (Exception ex)
+            {
+               _logger.LogError(ex, "Error calculating Statutory components in CreateEmployeeCtcComman");
+            }
+
             _logger.LogInformation("Entering _PayRoll_DL.CreateEmployeeCtcComman:{employeeCtc}",employeeCtc);
             var resultsEmployeeCtc = await _PayRoll_DL.CreateEmployeeCtcComman(employeeCtc);
 
@@ -1824,6 +2071,254 @@ namespace SD.Nemo.BAL.Service
             var employeeCtc = _mapper.Map<EmployeeCtc>(employeeCtcCommanDto.employeeCtcRequestDto);
             var employeeCtcDetailList = _mapper.Map<List<EmployeeCtcDetail>>(employeeCtcCommanDto.employeeCtcDetailRequestDtos);
 
+            // Ensure Statutory Employer Contributions are calculated if Employee Contribution exists
+            try 
+            {
+                var allPayHeads = _PayRoll_DL.PayHeadList();
+                // Fetch Employee Specific Statutory Settings
+                var pfSettings = await _PayRoll_DL.GetEmployeePfDetailByEmployeeId(employeeCtc.EmployeeId);
+                var esiSettingsList = _PayRoll_DL.EmployeeEsiDetailsById(employeeCtc.EmployeeId);
+                var esiSettings = esiSettingsList != null ? esiSettingsList.FirstOrDefault(x => x.Applicable) ?? esiSettingsList.FirstOrDefault() : null;
+
+                if (allPayHeads != null && allPayHeads.Any())
+                {
+                    // --- PF SECTION ---
+                    var pfEeHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("PF_EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF-EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF - Employee", StringComparison.OrdinalIgnoreCase));
+                    var pfEeDetail = employeeCtcDetailList.FirstOrDefault(d => pfEeHead != null && d.PayHeadId == pfEeHead.PayHeadId);
+
+                    // Logic: If PF EE is present/positive
+                    if (pfEeDetail != null && pfEeDetail.Value > 0)
+                    {
+                        var basicHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Equals("Basic", StringComparison.OrdinalIgnoreCase));
+                        var pfErHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Equals("PF_ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF-ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF - Employer", StringComparison.OrdinalIgnoreCase));
+                        var epsHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("EPS", StringComparison.OrdinalIgnoreCase));
+                        var adminHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("Admin Charges", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF Admin", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("PF-Admin", StringComparison.OrdinalIgnoreCase));
+                        var edliHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("EDLI", StringComparison.OrdinalIgnoreCase));
+
+                        decimal basicValue = 0;
+                        var basicDetail = employeeCtcDetailList.FirstOrDefault(d => basicHead != null && d.PayHeadId == basicHead.PayHeadId);
+                        
+                        if (basicDetail != null) basicValue = basicDetail.Value;
+                        else basicValue = pfEeDetail.Value / 0.12m;
+
+                        
+                        // 1. EPS 
+                        decimal epsValue = 0;
+                        if (epsHead != null)
+                        {
+                            // EPS Wage Ceiling
+                            decimal epsWageLimit = 0;
+                            if (decimal.TryParse(epsHead.MaxSalaryAmt, out decimal wLimit) && wLimit > 0) epsWageLimit = wLimit;
+                            
+                            // EPS Rate
+                            decimal epsRate = 0;
+                            if (epsHead.PayHeadDetails != null && epsHead.PayHeadDetails.Any())
+                            {
+                                 var detail = epsHead.PayHeadDetails.FirstOrDefault();
+                                 if(detail != null && decimal.TryParse(detail.PayHeadValue, out decimal rate) && rate > 0) 
+                                    epsRate = rate;
+                            }
+
+                            // EPS Cap Amount
+                            decimal epsMaxAmount = 0;
+                            if (decimal.TryParse(epsHead.PayHeadMaxAmount, out decimal maxAmt) && maxAmt > 0) epsMaxAmount = maxAmt;
+
+                            decimal statutoryWageEps = (epsWageLimit > 0 && basicValue > epsWageLimit) ? epsWageLimit : basicValue;
+                            epsValue = Math.Round(statutoryWageEps * (epsRate/100m));
+                            if (epsMaxAmount > 0 && epsValue > epsMaxAmount) epsValue = epsMaxAmount;
+
+                            var existingEps = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == epsHead.PayHeadId);
+                            if (existingEps != null)
+                            {
+                                if (existingEps.Value == 0) existingEps.Value = epsValue;
+                                else epsValue = existingEps.Value;
+                            }
+                            else
+                            {
+                                employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                { 
+                                    EmployeeCtcDetailId = Guid.NewGuid(), 
+                                    EmployeeCtcId = employeeCtc.EmployeeCtcId,
+                                    PayHeadId = epsHead.PayHeadId, 
+                                    Value = epsValue,
+                                    Status = 1 
+                                });
+                            }
+                        }
+                        
+                        // 2. PF_ER
+                        if (pfErHead != null)
+                        {
+                            var existingPfEr = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == pfErHead.PayHeadId);
+                            if (existingPfEr == null || existingPfEr.Value == 0)
+                            {
+                                // PF Rate from PayHeadDetail
+                                decimal pfRate = 0;
+                                if (pfErHead.PayHeadDetails != null && pfErHead.PayHeadDetails.Any())
+                                {
+                                    var detail = pfErHead.PayHeadDetails.FirstOrDefault();
+                                    if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal erRate) && erRate > 0) pfRate = erRate;
+                                }
+
+                                // PF Wage Ceiling (Check both fields as UI properties vary)
+                                decimal pfLimit = 0; 
+                                if (decimal.TryParse(pfErHead.MaxSalaryAmt, out decimal mLimit) && mLimit > 0) pfLimit = mLimit;
+                                else if (decimal.TryParse(pfErHead.EligibilityMaxSalaryLimit, out decimal pflimitVal) && pflimitVal > 0) pfLimit = pflimitVal;
+                                
+                                decimal pfWage = basicValue;
+                                bool isFullPf = false;
+                                if (pfSettings != null && !string.IsNullOrEmpty(pfSettings.EmployerContributionCalculate))
+                                {
+                                     if (pfSettings.EmployerContributionCalculate.Contains("Full", StringComparison.OrdinalIgnoreCase)) isFullPf = true;
+                                }
+
+                                if (!isFullPf && pfLimit > 0 && basicValue > pfLimit) pfWage = pfLimit;
+
+                                decimal totalPf = Math.Round(pfWage * (pfRate/100m));
+                                decimal pfErValue = totalPf - epsValue;
+                                 if (pfErValue < 0) pfErValue = 0;
+
+                                 if (existingPfEr != null) existingPfEr.Value = pfErValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(),
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = pfErHead.PayHeadId, 
+                                         Value = pfErValue,
+                                         Status = 1 
+                                     });
+                                 }
+                            }
+                        }
+
+                        // 3. Admin Charges
+                        if (adminHead != null)
+                        {
+                            var existingAdmin = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == adminHead.PayHeadId);
+                            if (existingAdmin == null || existingAdmin.Value == 0)
+                            {
+                                decimal adminRate = 0;
+                                if (adminHead.PayHeadDetails != null && adminHead.PayHeadDetails.Any())
+                                {
+                                    var detail = adminHead.PayHeadDetails.FirstOrDefault();
+                                    if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal adRate) && adRate > 0) adminRate = adRate;
+                                }
+                                
+                                // Admin usually follows EPS wage limit
+                                decimal epsWageLimitVal = 0;
+                                if (epsHead != null && decimal.TryParse(epsHead.MaxSalaryAmt, out decimal wLimit) && wLimit > 0) epsWageLimitVal = wLimit;
+                                decimal statutoryWageAdmin = (epsWageLimitVal > 0 && basicValue > epsWageLimitVal) ? epsWageLimitVal : basicValue;
+
+                                decimal adminValue = Math.Round(statutoryWageAdmin * (adminRate/100m)); 
+                                 if (existingAdmin != null) existingAdmin.Value = adminValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(), 
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = adminHead.PayHeadId, 
+                                         Value = adminValue,
+                                         Status = 1 
+                                     });
+                                 }
+                            }
+                        }
+
+                        // 4. EDLI
+                        if (edliHead != null)
+                        {
+                            var existingEdli = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == edliHead.PayHeadId);
+                            if (existingEdli == null || existingEdli.Value == 0)
+                            {
+                                decimal edliRate = 0;
+                                if (edliHead.PayHeadDetails != null && edliHead.PayHeadDetails.Any())
+                                {
+                                    var detail = edliHead.PayHeadDetails.FirstOrDefault();
+                                    if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal edRate) && edRate > 0) edliRate = edRate;
+                                }
+
+                                // EDLI usually follows EPS wage limit
+                                decimal epsWageLimitVal = 0;
+                                if (epsHead != null && decimal.TryParse(epsHead.MaxSalaryAmt, out decimal wLimit) && wLimit > 0) epsWageLimitVal = wLimit;
+                                decimal statutoryWageEdli = (epsWageLimitVal > 0 && basicValue > epsWageLimitVal) ? epsWageLimitVal : basicValue;
+
+                                decimal edliValue = Math.Round(statutoryWageEdli * (edliRate/100m));
+                                 if (existingEdli != null) existingEdli.Value = edliValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(), 
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = edliHead.PayHeadId, 
+                                         Value = edliValue,
+                                         Status = 1 
+                                     });
+                                 }
+                            }
+                        }
+                    }
+
+                    // --- ESI SECTION ---
+                    var esiEeHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Contains("ESI_EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI-EE", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI - Employee", StringComparison.OrdinalIgnoreCase));
+                    var esiEeDetail = employeeCtcDetailList.FirstOrDefault(d => esiEeHead != null && d.PayHeadId == esiEeHead.PayHeadId);
+
+                    if (esiEeDetail != null && esiEeDetail.Value > 0)
+                    {
+                         var esiErHead = allPayHeads.FirstOrDefault(x => x.PayHeadName.Equals("ESI_ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI-ER", StringComparison.OrdinalIgnoreCase) || x.PayHeadName.Contains("ESI - Employer", StringComparison.OrdinalIgnoreCase));
+                         if (esiErHead != null)
+                         {
+                             var existingEsiEr = employeeCtcDetailList.FirstOrDefault(d => d.PayHeadId == esiErHead.PayHeadId);
+                             if (existingEsiEr == null || existingEsiEr.Value == 0)
+                             {
+                                 decimal esiErRate = 0;
+                                 if (esiErHead.PayHeadDetails != null && esiErHead.PayHeadDetails.Any())
+                                 {
+                                     var detail = esiErHead.PayHeadDetails.FirstOrDefault();
+                                     if (detail != null && decimal.TryParse(detail.PayHeadValue, out decimal erRate) && erRate > 0) esiErRate = erRate;
+                                 }
+
+                                 decimal grossSalaryVal = 0;
+                                 foreach(var detail in employeeCtcDetailList)
+                                 {
+                                     var head = allPayHeads.FirstOrDefault(h => h.PayHeadId == detail.PayHeadId);
+                                     if (head != null && (string.Equals(head.PayHeadType, "Earnings", StringComparison.OrdinalIgnoreCase) || string.Equals(head.PayHeadType, "Earning", StringComparison.OrdinalIgnoreCase)))
+                                     {
+                                         grossSalaryVal += detail.Value;
+                                     }
+                                 }
+                                 // ESI Ceiling logic
+                                 if (decimal.TryParse(esiErHead.MaxSalaryAmt, out decimal esiLimit) && esiLimit > 0)
+                                 {
+                                     if (grossSalaryVal > esiLimit) grossSalaryVal = esiLimit;
+                                 }
+
+                                 decimal esiErValue = Math.Round(grossSalaryVal * (esiErRate/100m));
+                                 if (existingEsiEr != null) existingEsiEr.Value = esiErValue;
+                                 else
+                                 {
+                                     employeeCtcDetailList.Add(new EmployeeCtcDetail 
+                                     { 
+                                         EmployeeCtcDetailId = Guid.NewGuid(), 
+                                         EmployeeCtcId = employeeCtc.EmployeeCtcId, 
+                                         PayHeadId = esiErHead.PayHeadId, 
+                                         Value = esiErValue,
+                                         Status = 1 
+                                     });
+                                 }
+                             }
+                         }
+                    }
+                }
+            } 
+            catch (Exception ex)
+            {
+               _logger.LogError(ex, "Error calculating Statutory components in EmployeeCtcUpdateComman");
+            }
+
             var resultsemployeeCtc = await _PayRoll_DL.EmployeeCtcUpdateComman(employeeCtc);
             foreach (var data in employeeCtcDetailList)
             {
@@ -1894,6 +2389,18 @@ namespace SD.Nemo.BAL.Service
         {
             List<EmployeeCtc> Employeefromdb = await _PayRoll_DL.EmployeeCtcCommanList(companyBranchId);
             List<EmployeeCtcFieldResponse> employeeCtcFieldResponses = _mapper.Map<List<EmployeeCtcFieldResponse>>(Employeefromdb);
+
+            foreach (var ctc in employeeCtcFieldResponses)
+            {
+                if (ctc.EmployeeCtcDetailFeildResponseDtos != null)
+                {
+                    ctc.EmployeeCtcDetailFeildResponseDtos = ctc.EmployeeCtcDetailFeildResponseDtos
+                        .Where(d => d.PayHead != null &&
+                                    !(string.Equals(d.PayHead.IsIncludeInCTC, "false", StringComparison.OrdinalIgnoreCase) ||
+                                      string.Equals(d.PayHead.IsIncludeInCTC, "no", StringComparison.OrdinalIgnoreCase)))
+                        .ToList();
+                }
+            }
 
             return employeeCtcFieldResponses;
         }

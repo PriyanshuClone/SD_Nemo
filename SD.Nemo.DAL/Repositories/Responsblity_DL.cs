@@ -65,11 +65,67 @@ namespace SD.Nemo.DAL.Repositories
         public List<ResponsiblityArchMapping> ResponsiblityArchMappingList()
         {
             var result = _SD_NemoDbContext.ResponsiblityArchMappings.Include(x => x.ResponsiblityMasters).ToList();
+
+            var branches = _SD_NemoDbContext.CompanyBranches.Select(b => new { b.Id, b.CompanyBranchName }).ToList().ToDictionary(k => k.Id, v => v.CompanyBranchName);
+            var departments = _SD_NemoDbContext.Departments.Select(d => new { d.DepartmentId, d.DepartmentName }).ToList().ToDictionary(k => k.DepartmentId, v => v.DepartmentName);
+            var designations = _SD_NemoDbContext.Designations.Select(d => new { d.Id, d.DesignationName }).ToList().ToDictionary(k => k.Id, v => v.DesignationName);
+
             foreach (var item in result)
             {
                 if (item.ResponsiblityMasters != null)
                 {
                     item.ResponsibilityName = item.ResponsiblityMasters.ResponsiblityName;
+                }
+
+                if (item.BranchNames != null && item.BranchNames.Any())
+                {
+                    var names = new List<string>();
+                    foreach (var idStr in item.BranchNames)
+                    {
+                        if (Guid.TryParse(idStr, out Guid guidId) && branches.ContainsKey(guidId))
+                        {
+                            names.Add(branches[guidId]);
+                        }
+                        else
+                        {
+                            names.Add(idStr);
+                        }
+                    }
+                    item.BranchNamesStr = string.Join(", ", names);
+                }
+
+                if (item.DepartmentNames != null && item.DepartmentNames.Any())
+                {
+                    var names = new List<string>();
+                    foreach (var idStr in item.DepartmentNames)
+                    {
+                        if (Guid.TryParse(idStr, out Guid guidId) && departments.ContainsKey(guidId))
+                        {
+                            names.Add(departments[guidId]);
+                        }
+                        else
+                        {
+                            names.Add(idStr);
+                        }
+                    }
+                    item.DepartmentNamesStr = string.Join(", ", names);
+                }
+
+                if (item.DesignationNames != null && item.DesignationNames.Any())
+                {
+                    var names = new List<string>();
+                    foreach (var idStr in item.DesignationNames)
+                    {
+                        if (Guid.TryParse(idStr, out Guid guidId) && designations.ContainsKey(guidId))
+                        {
+                            names.Add(designations[guidId]);
+                        }
+                        else
+                        {
+                            names.Add(idStr);
+                        }
+                    }
+                    item.DesignationNamesStr = string.Join(", ", names);
                 }
             }
             return result;

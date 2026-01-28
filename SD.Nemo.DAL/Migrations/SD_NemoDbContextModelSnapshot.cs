@@ -1073,6 +1073,9 @@ namespace SD.Nemo.DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("EmployeeEsiDetailId");
 
+                    b.Property<bool>("Applicable")
+                        .HasColumnType("bit");
+
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -8008,8 +8011,8 @@ namespace SD.Nemo.DAL.Migrations
                         new
                         {
                             MenuID = new Guid("df65a9d2-1413-4e71-bc21-43cd4cc73e78"),
-                            MenuDisplayName = "Reimbursement Request",
-                            MenuName = "Request",
+                            MenuDisplayName = "Reimbursement Claim",
+                            MenuName = "Reimbursement Claim",
                             MenuParentId = new Guid("a88b9bd6-14a4-4e72-9781-a465aabb3576"),
                             MenuPath = "/reimbursement/reimbursement-request",
                             Remarks = "Testing",

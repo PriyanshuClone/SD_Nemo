@@ -237,6 +237,8 @@ namespace SD.Nemo.DAL.IRepositories
 
         Task<bool> InactiveCurrentCTC(Guid employeeCtcId);
 
+        Task<EmployeePfDetail> GetEmployeePfDetailByEmployeeId(Guid employeeId);
+
 
     }
 }
