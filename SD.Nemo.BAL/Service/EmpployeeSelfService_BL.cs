@@ -95,6 +95,18 @@ namespace SD.Nemo.BAL.Service
                 contactDetail.PersonalEmailId = model.Email;
                 contactDetail.PrimaryMobileNo = model.PrimaryMobileNo;
             }
+            else
+            {
+                contactDetail = new EmployeeContactDetail
+                {
+                    EmployeeId = employee.EmployeeId,
+                    PersonalEmailId = model.Email,
+                    PrimaryMobileNo = model.PrimaryMobileNo,
+                    Email = model.Email, // Assuming Email is the same or available from model for required field
+                    Status = 1
+                };
+                employee.EmployeeContactDetails.Add(contactDetail);
+            }
             var address = employee.AddressDetailes.FirstOrDefault();
             if (address != null)
             {
@@ -104,11 +116,37 @@ namespace SD.Nemo.BAL.Service
                 address.StateId = model.StateId;
                 address.CountryId = model.CountryId;
             }
+            else
+            {
+                address = new AddressDetail
+                {
+                    EmployeeId = employee.EmployeeId,
+                    AddressLine = model.AddressLine,
+                    PinCode = model.PinCode,
+                    CityId = model.CityId,
+                    StateId = model.StateId,
+                    CountryId = model.CountryId,
+                    Status = 1
+                };
+                employee.AddressDetailes.Add(address);
+            }
             var employeepersonal = employee.EmployeePersonalDetails.FirstOrDefault();
             if (employeepersonal != null)
             {
                 employeepersonal.EmployeePhoto = model.EmployeePhoto;
 
+            }
+            else
+            {
+                employeepersonal = new EmployeePersonalDetail
+                {
+                    EmployeeId = employee.EmployeeId,
+                    EmployeePhoto = model.EmployeePhoto,
+                    EmployeeNationality = "Indian", // Defaulting to satisfy required
+                    GenderId = "Male", // Default/Placeholder
+                    Status = 1
+                };
+                employee.EmployeePersonalDetails.Add(employeepersonal);
             }
 
             return await _employeeSelfService_DL.UpdateEmployee(employee);
@@ -124,25 +162,67 @@ namespace SD.Nemo.BAL.Service
                 return false;
             }
 
+            // Find family detail by ID. If ID is empty (Create mode), this will be null.
             var familyDetail = employee.EmployeeFamilyDetails
                 .FirstOrDefault(f => f.EmployeeFamilyId == model.employeefamilyid);
+
             if (familyDetail != null)
             {
                 familyDetail.MemberName = model.MemberName;
                 familyDetail.MemberRelation = model.MemberRelation;
-
-                var familyContact = familyDetail.EmployeeContactDetailsFamilies
-                    .FirstOrDefault(fc => fc.Id == model.employeefamilcontactid);
-
-                if (familyContact != null)
-                {
-                    familyContact.PersonalEmailId = model.MemberEmailId;
-                    familyContact.PrimaryMobileNo = model.MemberPhoneNo;
-                }
             }
             else
             {
-                return false;
+                // Create new Family Detail
+                familyDetail = new EmployeeFamilyDetail
+                {
+                     EmployeeId = model.EmployeeId,
+                     MemberName = model.MemberName,
+                     MemberRelation = model.MemberRelation,
+                     Status = 1,
+                     EmployeeContactDetailsFamilies = new List<EmployeeContactDetailsFamily>()
+                };
+                employee.EmployeeFamilyDetails.Add(familyDetail);
+            }
+
+            // Ensure collection exists (for existing records where it might not be loaded/null)
+            if (familyDetail.EmployeeContactDetailsFamilies == null)
+            {
+                familyDetail.EmployeeContactDetailsFamilies = new List<EmployeeContactDetailsFamily>();
+            }
+
+            // Find contact. 
+            var familyContact = familyDetail.EmployeeContactDetailsFamilies
+                .FirstOrDefault(fc => fc.Id == model.employeefamilcontactid);
+
+            // If not found by ID, and if we are not explicitly creating a NEW separate contact (which we assume happens if id is emptry),
+            // We might checking if ANY contact exists if the intention was just "update the contact for this family member".
+            // However, assuming the client manages IDs correctly:
+            // - If ID provided and found -> Update.
+            // - If ID provided and NOT found -> Treat as new (safe fallback).
+            // - If ID empty -> Create new.
+            
+            // To be robust for "Update the existing one if acts like 1-to-1", we can try fetching the first one if ID wasn't specific.
+            if (familyContact == null && model.employeefamilcontactid == Guid.Empty)
+            {
+                 familyContact = familyDetail.EmployeeContactDetailsFamilies.FirstOrDefault();
+            }
+
+            if (familyContact != null)
+            {
+                familyContact.PersonalEmailId = model.MemberEmailId;
+                familyContact.PrimaryMobileNo = model.MemberPhoneNo ?? string.Empty;
+            }
+            else
+            {
+                // Create new Contact
+                familyContact = new EmployeeContactDetailsFamily
+                {
+                    PersonalEmailId = model.MemberEmailId,
+                    PrimaryMobileNo = model.MemberPhoneNo ?? string.Empty,
+                    Status = 1
+                };
+                familyDetail.EmployeeContactDetailsFamilies.Add(familyContact);
             }
 
             return await _employeeSelfService_DL.UpdateEmployee(employee);

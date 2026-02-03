@@ -60,5 +60,70 @@ namespace SD.Nemo.DAL.Repositories
                 }).ToListAsync();
         }
 
+        public async Task<bool> SaveMovementAsync(EmployeeMovement movement)
+        {
+            await _dbContext.EmployeeMovements.AddAsync(movement);
+            return await _dbContext.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> IsDuplicatePunchAsync(Guid employeeId, string type, DateTime timestamp)
+        {
+            var unixTime = new DateTimeOffset(timestamp.ToUniversalTime()).ToUnixTimeSeconds();
+            // Check for same type within 1 minute (60 seconds)
+            return await _dbContext.EmployeeMovements
+                .AnyAsync(m => m.EmployeeAttendanceSource.EmployeeId == employeeId &&
+                               m.MovementType == type &&
+                               Math.Abs(m.MovementTimeUnix - unixTime) < 60);
+        }
+
+        public async Task<Shift> GetShiftTimingAsync(Guid employeeId)
+        {
+            var allocation = await _dbContext.ShiftAllocations
+                .Include(s => s.Shift)
+                .Where(s => s.EmployeeId == employeeId && s.Status == 1)
+                .OrderByDescending(s => s.EffectiveDate)
+                .FirstOrDefaultAsync();
+
+            return allocation?.Shift;
+        }
+
+        public async Task<EmployeeBasicDetail> GetEmployeeDetailsAsync(Guid employeeId)
+        {
+            return await _dbContext.EmployeeBasicDetails
+                .FirstOrDefaultAsync(e => e.EmployeeId == employeeId);
+        }
+        public async Task<Guid?> GetSourceIdByNameAsync(string name)
+        {
+            return await _dbContext.AttendenceSources
+                .Where(s => s.Name == name)
+                .Select(s => (Guid?)s.SourceID)
+                .FirstOrDefaultAsync();
+        }
+        public async Task<Guid?> GetEmployeeAttendanceSourceIdAsync(Guid employeeId, string sourceName)
+        {
+            var source = await _dbContext.AttendenceSources
+                .FirstOrDefaultAsync(s => s.Name == sourceName);
+
+            if (source == null) return null;
+
+            var empSource = await _dbContext.EmployeeAttendanceSources
+                .FirstOrDefaultAsync(es => es.EmployeeId == employeeId && es.SourceID == source.SourceID);
+
+            if (empSource == null)
+            {
+                empSource = new EmployeeAttendanceSource
+                {
+                    EmployeeAttendanceSouceId = Guid.NewGuid(),
+                    EmployeeId = employeeId,
+                    SourceID = source.SourceID,
+                    CreatedDate = DateTime.Now,
+                    CreatedBy = "System"
+                };
+                await _dbContext.EmployeeAttendanceSources.AddAsync(empSource);
+                await _dbContext.SaveChangesAsync();
+            }
+
+            return empSource.EmployeeAttendanceSouceId;
+        }
     }
 }

@@ -256,6 +256,14 @@ namespace SD.Nemo.BAL.Service
                             PayHeadType = sd.PayHead.PayHeadType,
                             SerialNumber = sd.PayHead.SerialNumber,
                             PayHeadGroupName = sd.PayHead.PayHeadGroup != null ? sd.PayHead.PayHeadGroup.PayHeadGroupName : null
+                        },
+                        EmployeeCtcDetail = sd.EmployeeCtcDetail == null ? null : new EmployeeCtcDetailSimpleDto
+                        {
+                            EmployeeCtcDetailId = sd.EmployeeCtcDetail.EmployeeCtcDetailId,
+                            EmployeeCtcId = sd.EmployeeCtcDetail.EmployeeCtcId,
+                            PayHeadId = sd.EmployeeCtcDetail.PayHeadId,
+                            Value = sd.EmployeeCtcDetail.Value,
+                            Status = sd.EmployeeCtcDetail.Status
                         }
                     })
                     .OrderBy(sd => sd.PayHead?.PayHeadGroupName ?? "")
@@ -954,12 +962,89 @@ namespace SD.Nemo.BAL.Service
         public async Task<List<EmployeePersonalDetailFieldDto>> EmployeeBasicDetailAndPersonalListFiltered(
               Guid? branchId, Guid? departmentId, Guid? designationId, int? status, string? orderBy, string? groupBy)
         {
+            // 1. Fetch Core Data (Basic Joins only)
             var employeePersonalFromDb = await _Report_DL.EmployeeBasicDetailAndPersonalListFiltered(branchId, departmentId, designationId, status, orderBy, groupBy);
 
-            List<EmployeePersonalDetailFieldDto> employeePersonalDetailDtos =
-                _mapper.Map<List<EmployeePersonalDetailFieldDto>>(employeePersonalFromDb);
+            if (employeePersonalFromDb == null || !employeePersonalFromDb.Any())
+                return new List<EmployeePersonalDetailFieldDto>();
 
-            return employeePersonalDetailDtos;
+            // 2. Fetch Bulk Data for collections sequentially to avoid DB context threading issues
+            var employeeIds = employeePersonalFromDb.Select(x => x.EmployeeId).Distinct().ToList();
+
+            var bankDetails = await _Report_DL.GetEmployeeBankDetailsInBulk(employeeIds);
+            var addressDetails = await _Report_DL.GetEmployeeAddressDetailsInBulk(employeeIds);
+            var contactDetails = await _Report_DL.GetEmployeeContactDetailsInBulk(employeeIds);
+            var statutoryDetails = await _Report_DL.GetEmployeeStatutoryDetailsInBulk(employeeIds);
+            var identificationProofs = await _Report_DL.GetEmployeeIdentificationProofsInBulk(employeeIds);
+
+            // Create Lookup Maps for O(1) access
+            var bankMap = bankDetails.ToLookup(x => x.EmployeeId);
+            var addressMap = addressDetails.ToLookup(x => x.EmployeeId);
+            var contactMap = contactDetails.ToLookup(x => x.EmployeeId);
+            var statutoryMap = statutoryDetails.ToLookup(x => x.EmployeeId);
+            var identityMap = identificationProofs.ToLookup(x => x.EmployeeId);
+
+            // 3. Map the main result set in bulk (much faster than individual calls in a loop)
+            var resultDtos = _mapper.Map<List<EmployeePersonalDetailFieldDto>>(employeePersonalFromDb);
+
+            // Zip them together so we have both DTO and original entity (for ID access) in the loop
+            var pairedData = resultDtos.Zip(employeePersonalFromDb, (dto, entity) => new { Dto = dto, Entity = entity }).ToList();
+
+            // 4. Stitch Collections and Computed Fields (Parallel for CPU efficiency during decryption and sub-mapping)
+            Parallel.ForEach(pairedData, pair =>
+            {
+                var dto = pair.Dto;
+                var personal = pair.Entity;
+                var empId = personal.EmployeeId;
+
+                if (dto.EmployeeBasicDetail != null)
+                {
+                    // Stitch Collections
+                    var banks = bankMap[empId];
+                    if (banks.Any())
+                        dto.EmployeeBasicDetail.EmployeeBankDetails = _mapper.Map<List<EmployeeBankDetailSimpleDto>>(banks.ToList());
+
+                    var addresses = addressMap[empId];
+                    if (addresses.Any())
+                        dto.EmployeeBasicDetail.AddressDetails = _mapper.Map<List<AddressDetailSimpleDto>>(addresses.ToList());
+
+                    var contacts = contactMap[empId];
+                    if (contacts.Any())
+                        dto.EmployeeBasicDetail.EmployeeContactDetails = _mapper.Map<List<EmployeeContactDetailSimpleDto>>(contacts.ToList());
+
+                    var statutoryList = statutoryMap[empId];
+                    if (statutoryList.Any())
+                        dto.EmployeeBasicDetail.EmployeeStatutoryIdentityNos = _mapper.Map<List<EmployeeStatutoryIdentityNoSimpleDto>>(statutoryList.ToList());
+
+                    // Stitch Summary/Computed Fields
+                    var identity = identityMap[empId].FirstOrDefault();
+                    if (identity != null && !string.IsNullOrEmpty(identity.EmployeeIdentificationNo))
+                    {
+                        try
+                        {
+                            dto.EmployeeBasicDetail.AadharNo = EncryptDecryptManager.Decrypt(identity.EmployeeIdentificationNo);
+                        }
+                        catch { /* Skip decryption if it fails */ }
+                    }
+
+                    var statutory = statutoryList.FirstOrDefault();
+                    if (statutory != null)
+                    {
+                        dto.EmployeeBasicDetail.PanNo = statutory.EmployeePanno;
+                    }
+
+                    var primaryAddress = addresses.FirstOrDefault();
+                    if (primaryAddress != null)
+                    {
+                        dto.EmployeeBasicDetail.AddressLine = primaryAddress.AddressLine;
+                        dto.EmployeeBasicDetail.CityName = primaryAddress.City?.LocationName;
+                        dto.EmployeeBasicDetail.StateName = primaryAddress.State?.LocationName;
+                        dto.EmployeeBasicDetail.CountryName = primaryAddress.Country?.LocationName;
+                    }
+                }
+            });
+
+            return resultDtos;
         }
 
 

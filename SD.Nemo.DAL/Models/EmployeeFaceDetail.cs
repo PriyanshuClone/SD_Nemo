@@ -21,10 +21,7 @@ namespace SD.Nemo.DAL.Models
         [ForeignKey(nameof(EmployeeAttendanceSouceId))]
         public virtual EmployeeAttendanceSource? EmployeeAttendanceSource { get; set; }
 
-        public Guid? ShiftId { get; set; }
 
-        [ForeignKey(nameof(ShiftId))]
-        public virtual Shift? Shift { get; set; }
 
         public string FaceDescriptor { get; set; } // Stored as JSON string
     }

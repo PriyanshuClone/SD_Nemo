@@ -236,6 +236,42 @@ namespace SD.Nemo.DAL.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<EmployeeBankDetail>> GetEmployeeBankDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeBankDetails
+                .AsNoTracking()
+                .Where(ebd => employeeIds.Contains(ebd.EmployeeId))
+                .Include(ebd => ebd.BankMaster)
+                .ToListAsync();
+        }
+
+        public async Task<List<AddressDetail>> GetEmployeeAddressDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.AddressDetails
+                .AsNoTracking()
+                .Where(ad => employeeIds.Contains(ad.EmployeeId))
+                .Include(ad => ad.Country)
+                .Include(ad => ad.State)
+                .Include(ad => ad.City)
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeContactDetail>> GetEmployeeContactDetailsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeContactDetails
+                .AsNoTracking()
+                .Where(ecd => employeeIds.Contains(ecd.EmployeeId))
+                .ToListAsync();
+        }
+
+        public async Task<List<EmployeeIdentificationProof>> GetEmployeeIdentificationProofsInBulk(List<Guid> employeeIds)
+        {
+            return await _SD_NemoDbContext.EmployeeIdentificationProofs
+                .AsNoTracking()
+                .Where(eip => employeeIds.Contains(eip.EmployeeId) && eip.EmployeeIdentificationType == "Aadhar Card")
+                .ToListAsync();
+        }
+
         public async Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles()
         {
             // Optimized approach: 2 queries for better performance
@@ -245,7 +281,7 @@ namespace SD.Nemo.DAL.Repositories
             var employeesWithEmails = await (from e in _SD_NemoDbContext.EmployeeBasicDetails
                                       join ecd in _SD_NemoDbContext.EmployeeContactDetails on e.EmployeeId equals ecd.EmployeeId into ecdGroup
                                       from ecd in ecdGroup.DefaultIfEmpty()
-                                      where e.Status == 1 && (ecd == null || ecd.Status == 1)
+                                      where e.Status == 1 && e.CompanyBranch.Status == 1 && (ecd == null || ecd.Status == 1)
                                       select new
                                       {
                                           e.EmployeeId,
@@ -372,7 +408,7 @@ int? status = null, string? orderBy = null,
                 .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
                 .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
                 .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
-                .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
+                .Where(e => (!status.HasValue || e.EmployeeBasicDetail.Status == status.Value) && e.EmployeeBasicDetail.CompanyBranch.Status == 1);
             if (!string.IsNullOrEmpty(orderBy))
             {
                 switch (orderBy.ToLower())
@@ -582,7 +618,7 @@ int? status = null, string? orderBy = null,
                 .Where(e => !branchId.HasValue || e.EmployeeBasicDetail.CompanyBranchId == branchId.Value)
                 .Where(e => !departmentId.HasValue || e.EmployeeBasicDetail.DepartmentId == departmentId.Value)
                 .Where(e => !designationId.HasValue || e.EmployeeBasicDetail.DesignationId == designationId.Value)
-                .Where(e => !status.HasValue || e.EmployeeBasicDetail.Status == status.Value);
+                .Where(e => (!status.HasValue || e.EmployeeBasicDetail.Status == status.Value) && e.EmployeeBasicDetail.CompanyBranch.Status == 1);
 
             return query;
         }
@@ -1705,29 +1741,18 @@ int? status = null, string? orderBy = null,
                         Guid? branchId, Guid? departmentId, Guid? designationId, int? status, string? orderBy, string? groupBy)
         {
             var query = _SD_NemoDbContext.EmployeePersonalDetails
+                .AsNoTracking()
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Designation)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Department)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.CompanyBranch)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Company)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeContactDetails)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeStatutoryIdentityNo)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeBankDetails)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes).ThenInclude(a => a.Country)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes).ThenInclude(a => a.State)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.AddressDetailes).ThenInclude(a => a.City)
-                .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.EmployeeIdentificationProofs)
                 .Include(e => e.EmployeeBasicDetail).ThenInclude(d => d.Manager)
-                .AsSplitQuery()
                 .AsQueryable();
 
-            // ✅ Apply Status Filter (if provided, otherwise return all employees - active and inactive)
+            // ✅ Apply Filters
             if (status.HasValue)
-            {
                 query = query.Where(e => e.EmployeeBasicDetail.Status == status.Value);
-            }
-            // If status is not provided, don't filter by status - return all employees
 
-            // ✅ Apply Filters (optional)
             if (branchId.HasValue)
                 query = query.Where(e => e.EmployeeBasicDetail.CompanyBranchId == branchId.Value);
 
@@ -1737,6 +1762,7 @@ int? status = null, string? orderBy = null,
             if (designationId.HasValue)
                 query = query.Where(e => e.EmployeeBasicDetail.DesignationId == designationId.Value);
 
+            // ✅ Apply Ordering
             if (!string.IsNullOrEmpty(orderBy))
             {
                 switch (orderBy.ToLower())
@@ -1748,34 +1774,35 @@ int? status = null, string? orderBy = null,
                         query = query.OrderBy(e => e.EmployeeBasicDetail.Designation.DesignationName);
                         break;
                     case "employeename":
-                        query = query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName + " " + e.EmployeeBasicDetail.EmployeeLastName);
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName).ThenBy(e => e.EmployeeBasicDetail.EmployeeLastName);
+                        break;
+                    default:
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName);
                         break;
                 }
             }
+            else
+            {
+                // Default order for better index usage
+                query = query.OrderBy(e => e.EmployeeBasicDetail.EmployeeFirstName);
+            }
 
-            // ✅ Apply GroupBy
+            // ✅ Apply Grouping (Simulated by Ordering for this report)
             if (!string.IsNullOrEmpty(groupBy))
             {
                 switch (groupBy.ToLower())
                 {
                     case "department":
-                        return await query
-                            .GroupBy(e => e.EmployeeBasicDetail.Department.DepartmentName)
-                            .SelectMany(g => g) // flatten group
-                            .ToListAsync();
-
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Department.DepartmentName).ThenBy(e => e.EmployeeBasicDetail.EmployeeFirstName);
+                        break;
                     case "designation":
-                        return await query
-                            .GroupBy(e => e.EmployeeBasicDetail.Designation.DesignationName)
-                            .SelectMany(g => g)
-                            .ToListAsync();
+                        query = query.OrderBy(e => e.EmployeeBasicDetail.Designation.DesignationName).ThenBy(e => e.EmployeeBasicDetail.EmployeeFirstName);
+                        break;
                 }
             }
 
-
-            return await query.AsNoTracking().ToListAsync();
+            return await query.ToListAsync();
         }
-
 
 
 

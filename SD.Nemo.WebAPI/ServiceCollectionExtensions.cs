@@ -62,6 +62,7 @@ namespace SD.Nemo.WebAPI
             services.AddScoped<IBranchProbationSetting_BL, BranchProbationSetting_BL>();
             services.AddScoped<IResponsblity_BL, Responsblity_BL>();
             services.AddScoped<IFaceService_BL, FaceService_BL>();
+            services.AddScoped<IAttendanceService_BL, AttendanceService_BL>();
 
             return services;
         }

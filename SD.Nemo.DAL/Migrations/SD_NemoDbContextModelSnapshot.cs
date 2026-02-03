@@ -1690,67 +1690,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.ToTable("EmployeeVpfDetails", "dbo");
                 });
 
-            modelBuilder.Entity("SD_Nemo_API.Data.Esirule", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("EsiRulesId");
-
-                    b.Property<Guid>("CompanyBranchId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CompanyId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("EsiDeductionCycle")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("EsiEffectiveDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("EsiEmployeeContributionRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("EsiEmployerContributionRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("EsiSalaryBasis")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal?>("EsiSalaryLimit")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<bool>("IncludeEmployerContributionInCtc")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CompanyBranchId");
-
-                    b.HasIndex("CompanyId");
-
-                    b.ToTable("Esirules", "dbo");
-                });
-
             modelBuilder.Entity("SD_Nemo_API.Data.ItHomeLoanRepayment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2615,81 +2554,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("PerquisitesHeads", "dbo");
-                });
-
-            modelBuilder.Entity("SD_Nemo_API.Data.Pfrule", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PfRulesId");
-
-                    b.Property<Guid>("CompanyBranchId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("CompanyId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IncludeEdliInCtcCompanyValue")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IncludeEmployerContributionInCtcCompanyValue")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IncludePfAdminChargesInCtcCompanyValue")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("OverridePfEmployeeLevel")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("PfDeductionCycle")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PfEffectiveDate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("PfEmployeeContributionRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("PfEmployerContributionRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("PfEmployerPensionRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("PfSalaryBasis")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("PfsalaryLimit")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CompanyBranchId");
-
-                    b.HasIndex("CompanyId");
-
-                    b.ToTable("Pfrules", "dbo");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTax", b =>
@@ -5184,16 +5048,11 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("ShiftId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("EmployeeFaceDetailId");
 
                     b.HasIndex("EmployeeAttendanceSouceId");
 
                     b.HasIndex("EmployeeId");
-
-                    b.HasIndex("ShiftId");
 
                     b.ToTable("EmployeeFaceDetails", "dbo");
                 });
@@ -5576,11 +5435,24 @@ namespace SD.Nemo.DAL.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DeviceId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<Guid>("EmployeeAttendanceSouceId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("EmployeeBasicDetailEmployeeId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasColumnType("decimal(10,8)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasColumnType("decimal(11,8)");
+
+                    b.Property<decimal?>("MatchConfidence")
+                        .HasColumnType("decimal(5,4)");
 
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
@@ -11918,25 +11790,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("EmployeeBasicDetail");
                 });
 
-            modelBuilder.Entity("SD_Nemo_API.Data.Esirule", b =>
-                {
-                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
-                        .WithMany()
-                        .HasForeignKey("CompanyBranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Company");
-
-                    b.Navigation("CompanyBranch");
-                });
-
             modelBuilder.Entity("SD_Nemo_API.Data.ItHomeLoanRepayment", b =>
                 {
                     b.HasOne("SD_Nemo_API.Data.EmployeeBasicDetail", "EmployeeBasicDetail")
@@ -12172,25 +12025,6 @@ namespace SD.Nemo.DAL.Migrations
                     b.Navigation("PayHeadTemplate");
 
                     b.Navigation("PayHeadTemplateMapping");
-                });
-
-            modelBuilder.Entity("SD_Nemo_API.Data.Pfrule", b =>
-                {
-                    b.HasOne("SD_Nemo_API.Data.CompanyBranch", "CompanyBranch")
-                        .WithMany()
-                        .HasForeignKey("CompanyBranchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SD_Nemo_API.Data.Company", "Company")
-                        .WithMany()
-                        .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Company");
-
-                    b.Navigation("CompanyBranch");
                 });
 
             modelBuilder.Entity("SD_Nemo_API.Data.ProfessionalTax", b =>
@@ -12985,15 +12819,9 @@ namespace SD.Nemo.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SD.Nemo.DAL.Models.Shift", "Shift")
-                        .WithMany()
-                        .HasForeignKey("ShiftId");
-
                     b.Navigation("EmployeeAttendanceSource");
 
                     b.Navigation("EmployeeBasicDetail");
-
-                    b.Navigation("Shift");
                 });
 
             modelBuilder.Entity("SD.Nemo.DAL.Models.EmployeeFamilyIdentificationProof", b =>

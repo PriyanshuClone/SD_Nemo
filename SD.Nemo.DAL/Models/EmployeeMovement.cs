@@ -38,7 +38,16 @@ namespace SD.Nemo.DAL.Models
         [Column("MovementTime")]
         public long MovementTimeUnix { get; set; }
 
-        //public int? LateIn { get; set; }
-        //public int? EarlyOut { get; set; }
+        [Column(TypeName = "decimal(10, 8)")]
+        public decimal? Latitude { get; set; }
+
+        [Column(TypeName = "decimal(11, 8)")]
+        public decimal? Longitude { get; set; }
+
+        [StringLength(100)]
+        public string? DeviceId { get; set; }
+
+        [Column(TypeName = "decimal(5, 4)")]
+        public decimal? MatchConfidence { get; set; }
     }
 }

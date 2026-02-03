@@ -8,5 +8,6 @@ namespace SD.Nemo.BAL.IService
     {
         Task SaveFaceAsync(SaveFaceRequestDto request);
         Task<List<KioskDataResponseDto>> GetKioskDataAsync();
+        Task<(bool matched, Guid? employeeId, double confidence)> MatchFaceAsync(List<float> embedding);
     }
 }

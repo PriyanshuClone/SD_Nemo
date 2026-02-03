@@ -28,6 +28,11 @@ namespace SD.Nemo.DAL.IRepositories
         Task<List<EmployeeStatutoryIdentityNo>> GetEmployeeStatutoryDetailsInBulk(List<Guid> employeeIds);
         Task<List<EmployeeFamilyDetail>> GetEmployeeFamilyDetailsInBulk(List<Guid> employeeIds);
         Task<List<EmployeeWithRolesDto>> GetEmployeesWithRoles();
+        Task<List<EmployeeBankDetail>> GetEmployeeBankDetailsInBulk(List<Guid> employeeIds);
+        Task<List<AddressDetail>> GetEmployeeAddressDetailsInBulk(List<Guid> employeeIds);
+        Task<List<EmployeeContactDetail>> GetEmployeeContactDetailsInBulk(List<Guid> employeeIds);
+        Task<List<EmployeeIdentificationProof>> GetEmployeeIdentificationProofsInBulk(List<Guid> employeeIds);
+
 
 
 

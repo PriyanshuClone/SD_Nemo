@@ -25,7 +25,8 @@ namespace SD.Nemo.DAL.Repositories
             {
                 existing.FaceDescriptor = detail.FaceDescriptor;
                 existing.EmployeeAttendanceSouceId = detail.EmployeeAttendanceSouceId;
-                existing.ShiftId = detail.ShiftId;
+                existing.EmployeeAttendanceSouceId = detail.EmployeeAttendanceSouceId;
+                // existing.ShiftId = detail.ShiftId; // Removed from model
                 _context.EmployeeFaceDetails.Update(existing);
             }
             else

@@ -296,7 +296,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("ResetPassword")]
-        public async Task<IActionResult> ResetPassword(string email)
+        public async Task<IActionResult> ResetPassword([FromQuery] string email)
         {
             // Update: Since the requirement is to generate passwords, we ignore token and newPassword from user
             // and instead use the ForgotPassword logic to generate and email a new one.
@@ -309,7 +309,7 @@ namespace SD.Nemo.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost("CreatePassword")]
-        public async Task<IActionResult> CreatePassword(string email)
+        public async Task<IActionResult> CreatePassword([FromQuery] string email)
         {
             // CreatePassword now follows the same logic: generate and email.
             var result = await _accountService_BL.ForgotPasswordAsync(email);

@@ -57,7 +57,7 @@ namespace SD.Nemo.DAL.Repositories
         public List<CompanyBranch> CompanyBranchListByCompanyGuid(Guid CompanyId)
         {
             _logger.LogInformation("CompanyBranchListByCompanyGuid in  DAl start here..");
-            var companyBranch = _SD_NemoDbContext.CompanyBranches.Include(C => C.Currency).Where(x => x.CompanyId == CompanyId).ToList();
+            var companyBranch = _SD_NemoDbContext.CompanyBranches.Include(C => C.Currency).Where(x => x.CompanyId == CompanyId && x.Status == 1).ToList();
             //var result = _SD_NemoDbContext.CompanyBranches.ToList(companyBranchdto);
             _logger.LogInformation("CompanyBranchListByCompanyGuid in  DAl end here..");
 

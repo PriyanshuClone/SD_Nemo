@@ -484,6 +484,7 @@ namespace SD.Nemo.DAL.Repositories
                     MonthlySalaryAmount = s.MonthlySalaryAmount,
                     MonthlySalaryDeduction = s.MonthlySalaryDeduction,
                     MonthlySalaryNetAmount = s.MonthlySalaryNetAmount,
+                    EmployeeBankDetailId = s.EmployeeBankDetailId,
 
                     EmployeeBasicDetail = new EmployeeBasicDetail
                     {
@@ -532,19 +533,35 @@ namespace SD.Nemo.DAL.Repositories
                             }).ToList()
                     },
 
-                    EmployeeBankDetail = new EmployeeBankDetail
-                    {
-                        Id = s.EmployeeBankDetailId ?? Guid.Empty,
-                        Bank = s.EmployeeBankDetail.Bank,
-                        AccountNumber = s.EmployeeBankDetail.AccountNumber,
-                        Ifsccode = s.EmployeeBankDetail.Ifsccode,
-                        AccountType = s.EmployeeBankDetail.AccountType,
-                        IBANNumber = s.EmployeeBankDetail.IBANNumber,
-                        AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
-                        BranchAddress = s.EmployeeBankDetail.BranchAddress,
-                        BranchName = s.EmployeeBankDetail.BranchName,
-                        PaymentType = s.EmployeeBankDetail.PaymentType,
-                    },
+                    EmployeeBankDetail = s.EmployeeBankDetailId.HasValue
+                        ? new EmployeeBankDetail
+                        {
+                            Id = s.EmployeeBankDetailId.Value,
+                            Bank = s.EmployeeBankDetail.Bank,
+                            AccountNumber = s.EmployeeBankDetail.AccountNumber,
+                            Ifsccode = s.EmployeeBankDetail.Ifsccode,
+                            AccountType = s.EmployeeBankDetail.AccountType,
+                            IBANNumber = s.EmployeeBankDetail.IBANNumber,
+                            AccountHolderName = s.EmployeeBankDetail.AccountHolderName,
+                            BranchAddress = s.EmployeeBankDetail.BranchAddress,
+                            BranchName = s.EmployeeBankDetail.BranchName,
+                            PaymentType = s.EmployeeBankDetail.PaymentType,
+                        }
+                        : s.EmployeeBasicDetail.EmployeeBankDetails.Any()
+                            ? s.EmployeeBasicDetail.EmployeeBankDetails.Select(bd => new EmployeeBankDetail
+                            {
+                                Id = bd.Id,
+                                Bank = bd.Bank,
+                                AccountNumber = bd.AccountNumber,
+                                Ifsccode = bd.Ifsccode,
+                                AccountType = bd.AccountType,
+                                IBANNumber = bd.IBANNumber,
+                                AccountHolderName = bd.AccountHolderName,
+                                BranchAddress = bd.BranchAddress,
+                                BranchName = bd.BranchName,
+                                PaymentType = bd.PaymentType
+                            }).FirstOrDefault()
+                            : new EmployeeBankDetail { Id = Guid.Empty },
 
                     EmployeeAttendance = new EmployeeAttendance
                     {

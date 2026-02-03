@@ -1693,6 +1693,24 @@ WHERE fkSchema.name = 'dbo'"; // Use only base schema
                     updatedUser.Email
                 );
 
+                // Sync to Tenant Schema
+                if (!string.IsNullOrEmpty(updatedUser.TenantSchema) && updatedUser.TenantSchema.ToLower() != "dbo")
+                {
+                    var tenantSql = $@"
+                UPDATE [{updatedUser.TenantSchema}].[Employees]
+                SET PasswordHash = @p0,
+                    SecurityStamp = @p1,
+                    ConcurrencyStamp = @p2
+                WHERE Email = @p3";
+
+                    await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(tenantSql,
+                        updatedUser.PasswordHash,
+                        updatedUser.SecurityStamp,
+                        updatedUser.ConcurrencyStamp,
+                        updatedUser.Email
+                    );
+                }
+
                 await transaction.CommitAsync();
                 return IdentityResult.Success;
             }

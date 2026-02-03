@@ -57,7 +57,7 @@ namespace SD.Nemo.WebAPI.Controllers
         [HttpPut("UpdateEmployeeFamily")]
         public async Task<IActionResult> UpdateEmployeeFamily([FromBody] EmployeeFamilyUpdatedDTO model)
         {
-            if (model == null || model.EmployeeId == Guid.Empty || model.employeefamilyid == Guid.Empty)
+            if (model == null || model.EmployeeId == Guid.Empty)
             {
                 return BadRequest("Invalid input data.");
             }

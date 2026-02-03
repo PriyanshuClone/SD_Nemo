@@ -458,7 +458,45 @@ namespace SD.Nemo.BAL.Service
                 return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            return await _userManager.ResetPasswordAsync(user, token, newPassword);
+            var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+
+            if (result.Succeeded)
+            {
+                // Sync to dbo.Employees
+                var sql = @"
+                    UPDATE [dbo].[Employees]
+                    SET PasswordHash = @p0,
+                        SecurityStamp = @p1,
+                        ConcurrencyStamp = @p2
+                    WHERE Email = @p3";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    user.PasswordHash,
+                    user.SecurityStamp,
+                    user.ConcurrencyStamp,
+                    user.Email
+                );
+
+                // Sync to Tenant Schema
+                if (!string.IsNullOrEmpty(user.TenantSchema) && user.TenantSchema.ToLower() != "dbo")
+                {
+                    var tenantSql = $@"
+                        UPDATE [{user.TenantSchema}].[Employees]
+                        SET PasswordHash = @p0,
+                            SecurityStamp = @p1,
+                            ConcurrencyStamp = @p2
+                        WHERE Email = @p3";
+
+                    await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(tenantSql,
+                        user.PasswordHash,
+                        user.SecurityStamp,
+                        user.ConcurrencyStamp,
+                        user.Email
+                    );
+                }
+            }
+
+            return result;
         }
 
 
@@ -950,6 +988,39 @@ namespace SD.Nemo.BAL.Service
 
             if (result.Succeeded)
             {
+                // Sync to dbo.Employees
+                var sql = @"
+                    UPDATE [dbo].[Employees]
+                    SET PasswordHash = @p0,
+                        SecurityStamp = @p1,
+                        ConcurrencyStamp = @p2
+                    WHERE Email = @p3";
+
+                await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(sql,
+                    user.PasswordHash,
+                    user.SecurityStamp,
+                    user.ConcurrencyStamp,
+                    user.Email
+                );
+
+                // Sync to Tenant Schema
+                if (!string.IsNullOrEmpty(user.TenantSchema) && user.TenantSchema.ToLower() != "dbo")
+                {
+                    var tenantSql = $@"
+                        UPDATE [{user.TenantSchema}].[Employees]
+                        SET PasswordHash = @p0,
+                            SecurityStamp = @p1,
+                            ConcurrencyStamp = @p2
+                        WHERE Email = @p3";
+
+                    await _SD_NemoDbContext.Database.ExecuteSqlRawAsync(tenantSql,
+                        user.PasswordHash,
+                        user.SecurityStamp,
+                        user.ConcurrencyStamp,
+                        user.Email
+                    );
+                }
+
                 string loginLink = _configuration["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
                 string emailSubject = "Password Reset - New Credentials";
                 string emailBody = $@"
@@ -967,7 +1038,7 @@ namespace SD.Nemo.BAL.Service
                         <p>Best regards,<br/>The Team</p>
                     </body>
                     </html>";
-                
+
                 await _otpService.SendGenericEmailAsync(email, emailSubject, emailBody);
                 return true;
             }
@@ -1445,6 +1516,40 @@ namespace SD.Nemo.BAL.Service
 
                             if (result.Succeeded)
                             {
+                                var dbContext = scope.ServiceProvider.GetRequiredService<SD_NemoDbContext>();
+                                // Sync to dbo.Employees
+                                var sql = @"
+                                    UPDATE [dbo].[Employees]
+                                    SET PasswordHash = @p0,
+                                        SecurityStamp = @p1,
+                                        ConcurrencyStamp = @p2
+                                    WHERE Email = @p3";
+
+                                await dbContext.Database.ExecuteSqlRawAsync(sql,
+                                    user.PasswordHash,
+                                    user.SecurityStamp,
+                                    user.ConcurrencyStamp,
+                                    user.Email
+                                );
+
+                                // Sync to Tenant Schema
+                                if (!string.IsNullOrEmpty(user.TenantSchema) && user.TenantSchema.ToLower() != "dbo")
+                                {
+                                    var tenantSql = $@"
+                                        UPDATE [{user.TenantSchema}].[Employees]
+                                        SET PasswordHash = @p0,
+                                            SecurityStamp = @p1,
+                                            ConcurrencyStamp = @p2
+                                        WHERE Email = @p3";
+
+                                    await dbContext.Database.ExecuteSqlRawAsync(tenantSql,
+                                        user.PasswordHash,
+                                        user.SecurityStamp,
+                                        user.ConcurrencyStamp,
+                                        user.Email
+                                    );
+                                }
+
                                 string loginLink = config["AppLinks:LoginLink"] ?? "https://fovestta.com/dist/#/login";
                                 string emailSubject = "Account Credentials Update - Fovestta!";
                                 string emailBody = $@"

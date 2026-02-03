@@ -8,5 +8,7 @@ namespace SD.Nemo.BAL.DtoModels
         public string EmployeeCode { get; set; }
         public List<float> FaceData { get; set; }
         public string SourceName { get; set; }
+        public string DeviceId { get; set; }
+        public DateTime? Timestamp { get; set; }
     }
 }

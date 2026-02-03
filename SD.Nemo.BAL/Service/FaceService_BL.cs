@@ -30,9 +30,11 @@ namespace SD.Nemo.BAL.Service
 
             if (employee == null) return;
 
+            var sourceName = !string.IsNullOrEmpty(request.DeviceId) ? request.DeviceId : request.SourceName;
+
             var source = await _context.AttendenceSources
                 .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Name == request.SourceName);
+                .FirstOrDefaultAsync(s => s.Name == sourceName);
 
             if (source == null) return;
 
@@ -40,18 +42,13 @@ namespace SD.Nemo.BAL.Service
                 .AsNoTracking()
                 .FirstOrDefaultAsync(e => e.EmployeeId == employee.EmployeeId && e.SourceID == source.SourceID);
 
-            var latestShift = await _context.ShiftAllocations
-                .AsNoTracking()
-                .Where(s => s.EmployeeId == employee.EmployeeId)
-                .OrderByDescending(s => s.EffectiveDate)
-                .FirstOrDefaultAsync();
-
             var detail = new EmployeeFaceDetail
             {
                 EmployeeId = employee.EmployeeId,
                 EmployeeAttendanceSouceId = empSource?.EmployeeAttendanceSouceId,
-                ShiftId = latestShift?.ShiftID,
-                FaceDescriptor = JsonConvert.SerializeObject(request.FaceData)
+                FaceDescriptor = JsonConvert.SerializeObject(request.FaceData),
+                CreatedBy = request.DeviceId ?? "System",
+                CreatedDate = request.Timestamp ?? DateTime.UtcNow
             };
 
             await _faceRepository.SaveFaceAsync(detail);
@@ -66,11 +63,56 @@ namespace SD.Nemo.BAL.Service
                 EmployeeId = d.EmployeeId,
                 EmployeeName = $"{d.EmployeeBasicDetail?.EmployeeFirstName} {d.EmployeeBasicDetail?.EmployeeMiddleName} {d.EmployeeBasicDetail?.EmployeeLastName}".Replace("  ", " ").Trim(),
                 EmployeeAttendanceSouceId = d.EmployeeAttendanceSouceId,
-                ShiftId = d.ShiftId,
+                // ShiftId = d.ShiftId, // Removed from model
                 Descriptor = string.IsNullOrEmpty(d.FaceDescriptor) 
                     ? new List<float>() 
                     : JsonConvert.DeserializeObject<List<float>>(d.FaceDescriptor)
             }).ToList();
+        }
+        public async Task<(bool matched, Guid? employeeId, double confidence)> MatchFaceAsync(List<float> embedding)
+        {
+            const double SIMILARITY_THRESHOLD = 0.85;
+
+            var storedFaces = await GetKioskDataAsync();
+            
+            double bestSimilarity = 0;
+            Guid? bestMatchEmployeeId = null;
+
+            foreach (var storedFace in storedFaces)
+            {
+                if (storedFace.Descriptor == null || !storedFace.Descriptor.Any()) continue;
+
+                double similarity = CosineSimilarity(embedding, storedFace.Descriptor);
+
+                if (similarity > bestSimilarity)
+                {
+                    bestSimilarity = similarity;
+                    bestMatchEmployeeId = storedFace.EmployeeId;
+                }
+            }
+
+            bool matched = bestSimilarity >= SIMILARITY_THRESHOLD;
+            return (matched, bestMatchEmployeeId, bestSimilarity);
+        }
+
+        private double CosineSimilarity(List<float> v1, List<float> v2)
+        {
+            if (v1.Count != v2.Count) return 0;
+
+            double dot = 0.0;
+            double mag1 = 0.0;
+            double mag2 = 0.0;
+
+            for (int i = 0; i < v1.Count; i++)
+            {
+                dot += v1[i] * v2[i];
+                mag1 += v1[i] * v1[i];
+                mag2 += v2[i] * v2[i];
+            }
+
+            if (mag1 == 0 || mag2 == 0) return 0;
+
+            return dot / (Math.Sqrt(mag1) * Math.Sqrt(mag2));
         }
     }
 }

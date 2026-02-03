@@ -689,7 +689,11 @@ namespace SD.Nemo.BAL.Mapper
                 .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department != null ? src.Department.DepartmentName : null))
                 .ForMember(dest => dest.CompanyName, opt => opt.MapFrom(src => src.Company != null ? src.Company.CompanyName : null))
                 .ForMember(dest => dest.CompanyBranchName, opt => opt.MapFrom(src => src.CompanyBranch != null ? src.CompanyBranch.CompanyBranchName : null))
-                .ForMember(dest => dest.ManagerName, opt => opt.MapFrom(src => src.Manager != null ? $"{src.Manager.EmployeeFirstName} {src.Manager.EmployeeMiddleName ?? ""} {src.Manager.EmployeeLastName ?? ""}".Trim() : null));
+                .ForMember(dest => dest.ManagerName, opt => opt.MapFrom(src => src.Manager != null ? $"{src.Manager.EmployeeFirstName} {src.Manager.EmployeeMiddleName ?? ""} {src.Manager.EmployeeLastName ?? ""}".Trim() : null))
+                .ForMember(dest => dest.EmployeePfno, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo != null ? src.EmployeeStatutoryIdentityNo.Select(x => x.EmployeePfno).FirstOrDefault() : null))
+                .ForMember(dest => dest.EmployeeEsino, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo != null ? src.EmployeeStatutoryIdentityNo.Select(x => x.EmployeeEsino).FirstOrDefault() : null))
+                .ForMember(dest => dest.EmployeeUanno, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo != null ? src.EmployeeStatutoryIdentityNo.Select(x => x.EmployeeUanno).FirstOrDefault() : null))
+                .ForMember(dest => dest.EmployeePanno, opt => opt.MapFrom(src => src.EmployeeStatutoryIdentityNo != null ? src.EmployeeStatutoryIdentityNo.Select(x => x.EmployeePanno).FirstOrDefault() : null));
 
             CreateMap<EmployeeAttendance, EmployeeAttendanceSimpleDto>();
 

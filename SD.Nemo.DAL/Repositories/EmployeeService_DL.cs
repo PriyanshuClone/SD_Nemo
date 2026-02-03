@@ -563,7 +563,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var dtoList = await _SD_NemoDbContext.EmployeeBasicDetails
                 .AsNoTracking()
-                .Where(e => companyBranchId == null || e.CompanyBranchId == companyBranchId)
+                .Where(e => (companyBranchId == null || e.CompanyBranchId == companyBranchId) && e.Status == 1 && e.CompanyBranch.Status == 1)
                 .Select(employee => new EmployeedataDto
                 {
                     EmployeeId = employee.EmployeeId,
@@ -729,6 +729,7 @@ namespace SD.Nemo.DAL.Repositories
             var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .Include(x => x.EmployeeBankDetails)
                 .Include(x => x.EmployeeStatutoryIdentityNo)
+                .Where(e => e.Status == 1 && e.CompanyBranch.Status == 1)
                 .ToListAsync();
 
             var result = employees.Select(employee => new EmployeeSelectResponseDto
@@ -781,10 +782,11 @@ namespace SD.Nemo.DAL.Repositories
 
         public async Task<List<string>> GetAllEmployeeEmailsAsync()
         {
-            // Query all emails from [dbo].[Employees] table
+            // Query emails only for active employees in active branches
             return await _SD_NemoDbContext.Employees
                 .AsNoTracking()
-                .Where(e => !string.IsNullOrWhiteSpace(e.Email))
+                .Where(e => !string.IsNullOrWhiteSpace(e.Email) && 
+                            e.EmployeeContactDetailes.Any(ecd => ecd.EmployeeBasicDetail.Status == 1 && ecd.EmployeeBasicDetail.CompanyBranch.Status == 1))
                 .Select(e => e.Email!.Trim())
                 .Distinct()
                 .OrderBy(email => email)
@@ -795,6 +797,7 @@ namespace SD.Nemo.DAL.Repositories
         {
             var employees = await _SD_NemoDbContext.EmployeeBasicDetails
                 .AsNoTracking()
+                .Where(e => e.Status == 1 && e.CompanyBranch.Status == 1)
                 .Select(e => new
                 {
                     e.EmployeeId,
