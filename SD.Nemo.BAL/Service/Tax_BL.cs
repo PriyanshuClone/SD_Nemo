@@ -3,6 +3,7 @@ using SD.Nemo.BAL.DtoModels;
 using SD.Nemo.BAL.IService;
 using SD.Nemo.DAL.IRepositories;
 using SD.Nemo.DAL.Models;
+using SD.Nemo.DAL.Repositories;
 using SD_Nemo_API.Data;
 using System;
 using System.Collections.Generic;
@@ -17,12 +18,13 @@ namespace SD.Nemo.BAL.Service
 
         private readonly ITax_DL _Tax_DL;
         private readonly IMapper _mapper;
+        private readonly ISalary_DL _Salary_DL;
 
-
-        public Tax_BL(ITax_DL Tax_DL, IMapper mapper)
+        public Tax_BL(ITax_DL Tax_DL, IMapper mapper , ISalary_DL salary_DL)
         {
             _Tax_DL = Tax_DL;
             _mapper = mapper;
+            _Salary_DL = salary_DL;
         }
         //........................................x.............................................x......................................x........................................x........................x
         public async Task<ProfessionalTaxResponse> CreateTDSStandardDeduction(TDSStandardDeductionDto obj_ProfessionalTax)
@@ -156,115 +158,202 @@ namespace SD.Nemo.BAL.Service
         }
 
 
-        //public async Task<List<TDSCalculationResponseDto>> CalculateTDSAsync(List<EmployeeDetailTDSResponseDto> employees)
+
+        //public async Task<List<TDSCalculationResponseDto>> CalculateTDSAsync( List<EmployeeDetailTDSResponseDto> employees)
         //{
         //    var responseList = new List<TDSCalculationResponseDto>();
 
-        //    // ✅ Get Standard Deduction and its ID (via repo)
-        //    var (stdDeductionId, stdDeductionAmount) = await _Tax_DL.GetLatestStandardDeductionAsync();
+        //    // 1️⃣ Get Standard Deduction
+        //    var (stdDeductionId, stdDeductionAmount) =
+        //        await _Tax_DL.GetLatestStandardDeductionAsync();
 
-        //    // ✅ Get all slabs linked to that ID
-        //    var tdsSlabs = await _Tax_DL.GetTDSSlabsAsync(stdDeductionId);
-        //    // Sort slabs by MinAmount (IMPORTANT)
-        //    var sortedSlabs = tdsSlabs
-        //        .OrderBy(s => s.MinAmount ?? 0m)
-        //        .ToList();
+        //    // 2️⃣ Get & sort slabs
+        //    var slabs = await _Tax_DL.GetTDSSlabsAsync(stdDeductionId);
+        //    var sortedSlabs = slabs.OrderBy(x => x.MinAmount ?? 0).ToList();
 
-        //    // ✅ Loop through each employee and calculate TDS
         //    foreach (var emp in employees)
         //    {
-        //        var annualSalary = emp.AnnualSalary ?? 0;
-        //        var taxableIncome = annualSalary - stdDeductionAmount;                
-        //        if (taxableIncome < 0) taxableIncome = 0;
+        //        // ===============================
+        //        // 🔹 BASIC CALCULATION
+        //        // ===============================
+        //        decimal annualSalary = emp.AnnualSalary ?? 0;
+        //        decimal taxableIncome = Math.Max(annualSalary - (stdDeductionAmount ?? 0), 0);
 
-        //        decimal? totalTax = 0;
+        //        decimal totalTax = 0;
+        //        decimal income = taxableIncome;
 
-        //        decimal income = taxableIncome ?? 0;
-
-
-        //        // --- Calculate Tax According to Slabs ---
-
-
-        //        foreach (var slab in tdsSlabs)
+        //        // ===============================
+        //        // 🔹 SLAB-WISE TAX CALCULATION
+        //        // ===============================
+        //        foreach (var slab in sortedSlabs)
         //        {
-        //            if (taxableIncome > (slab.MinAmount ?? 0))
+        //            decimal min = slab.MinAmount ?? 0;
+        //            decimal max = (slab.MaxAmount == null || slab.MaxAmount == 0)
+        //                ? decimal.MaxValue
+        //                : slab.MaxAmount.Value;
+
+        //            if (income <= min) continue;
+
+        //            decimal taxableAmount = Math.Min(income, max) - min;
+        //            if (taxableAmount <= 0) continue;
+
+        //            decimal rawRate = slab.Rate ?? 0;
+        //            decimal rate = rawRate > 1 ? rawRate / 100 : rawRate;
+
+        //            totalTax += taxableAmount * rate;
+        //        }
+
+        //        totalTax = Math.Round(totalTax, 0);
+
+        //        // ===============================
+        //        // 🔹 CHECK EXISTING TDS HEADER
+        //        // ===============================
+        //        var existingHeader =
+        //            await _Tax_DL.GetEmployeeTDSHeaderAsync(emp.EmployeeId, emp.FinancialYearID);
+
+        //        // =====================================================
+        //        // 🟢 CASE 1: NO OLD RECORD (OLD LOGIC – SAME AS BEFORE)
+        //        // =====================================================
+        //        if (existingHeader == null)
+        //        {
+        //            int currentMonth = DateTime.Now.Month;
+        //            int remainingMonths = (currentMonth >= 4)
+        //                ? (16 - currentMonth)
+        //                : (4 - currentMonth + 12);
+
+
+
+
+
+
+        //            if (remainingMonths <= 0) remainingMonths = 12;
+
+        //            decimal monthlyTax = remainingMonths > 0
+        //                ? totalTax / remainingMonths
+        //                : 0;
+
+        //            DateTime startMonth =
+        //                new DateTime(DateTime.Now.Year, currentMonth, 1);
+
+        //            var schedules = new List<TDSCalculationScheduleDto>();
+
+        //            for (int i = 0; i < remainingMonths; i++)
         //            {
-        //                decimal minAmount = slab.MinAmount ?? 0m;
-
-        //                decimal upperLimit =
-        //        (slab.MaxAmount == null || slab.MaxAmount == 0m)
-        //        ? decimal.MaxValue
-        //        : slab.MaxAmount.Value;
-        //                // decimal upperLimit = slab.MaxAmount ?? taxableIncome ?? 0;
-        //                // decimal minAmount = slab.MinAmount ?? 0;
-
-        //                if (income <= minAmount)
-        //                    continue;
-
-        //                decimal taxableAmount = Math.Min(income, upperLimit) - minAmount;
-
-        //                //if (taxableAmount > 0)
-        //                //    totalTax += taxableAmount * ((slab.Rate ?? 0) / 100);
-
-        //                if (taxableAmount <= 0) continue;
-
-        //                // FIX: Support both rate types
-        //                decimal rawRate = slab.Rate ?? 0m;
-        //                decimal rate = rawRate > 1m ? rawRate / 100m : rawRate;
-
-        //                totalTax += taxableAmount * rate;
+        //                schedules.Add(new TDSCalculationScheduleDto
+        //                {
+        //                    MonthAndYear = startMonth.AddMonths(i),
+        //                    MonthlyIncome = emp.MonthlySalary ?? 0,
+        //                    TaxDeduction = Math.Round(monthlyTax, 2),
+        //                    TDSStatus = "Pending",
+        //                    Revised = "No"
+        //                });
         //            }
-        //        }
 
-
-
-
-        //        // --- Determine Remaining FY Months ---
-        //        int currentMonth = DateTime.Now.Month;
-        //        int remainingMonths = (currentMonth >= 4)
-        //            ? (16 - currentMonth)
-        //            : (4 - currentMonth + 12);
-        //        if (remainingMonths <= 0) remainingMonths = 12;
-
-        //        decimal? monthlyTax = totalTax / remainingMonths;
-
-        //        // --- Build Schedule ---
-        //        var schedules = new List<TDSCalculationScheduleDto>();
-        //        DateTime startMonth = new DateTime(DateTime.Now.Year, currentMonth, 1);
-
-        //        for (int i = 0; i < remainingMonths; i++)
-        //        {
-        //            schedules.Add(new TDSCalculationScheduleDto
+        //            responseList.Add(new TDSCalculationResponseDto
         //            {
-        //                MonthAndYear = startMonth.AddMonths(i),
-        //                MonthlyIncome = emp.MonthlySalary ?? 0,
-        //                TaxDeduction = Math.Round(monthlyTax ?? 0, 2),
-        //                TDSStatus = "Pending",
-        //                Revised = "No"
+        //                EmployeeId = emp.EmployeeId,
+        //                EmployeeCode = emp.EmployeeCode,
+        //                Name = emp.Name,
+        //                MonthlySalary = emp.MonthlySalary,
+        //                AnnualSalary = emp.AnnualSalary,
+        //                TaxableIncome = taxableIncome,
+        //                AnnualTax = totalTax,
+        //                MonthlyTax = Math.Round(monthlyTax, 0),
+        //                TDSSchedules = schedules
         //            });
+
+        //            continue;
         //        }
 
-        //        // --- Final DTO ---
+        //        // =====================================================
+        //        // 🔁 CASE 2: OLD RECORD EXISTS (REVISION LOGIC)
+        //        // =====================================================
+
+        //        // 🔹 Old values
+        //        //decimal oldTotalTax = existingHeader.TotalTax ?? 0;
+        //        //decimal oldBalanceTax = existingHeader.BalanceTaxAmount ?? 0;
+        //        decimal oldTotalTax = existingHeader.TotalTax < 0
+        //                     ? 0
+        //                     : existingHeader.TotalTax;
+
+        //        decimal oldBalanceTax = existingHeader.BalanceTaxAmount < 0
+        //            ? 0
+        //            : existingHeader.BalanceTaxAmount;
+
+        //        // 🔹 Paid Tax = Total - Balance
+        //        decimal paidTax = oldTotalTax - oldBalanceTax;
+        //        if (paidTax < 0) paidTax = 0;
+
+        //        // 🔹 Adjust new tax (avoid double deduction)
+        //        decimal revisedTotalTax = totalTax - paidTax;
+        //        if (revisedTotalTax < 0) revisedTotalTax = 0;
+
+        //        // 🔹 Get old schedules
+        //        var oldSchedules =
+        //            await _Tax_DL.GetEmployeeTDSSchedulesAsync(
+        //                existingHeader.EmployeeTDSHeaderID);
+
+        //        // 🔹 Paid schedules (unchanged)
+        //        var paidSchedules = oldSchedules
+        //            .Where(x => x.TDSStatus == "Paid")
+        //            .Select(x => new TDSCalculationScheduleDto
+        //            {
+        //                MonthAndYear = x.MonthAndYear,
+        //                MonthlyIncome = x.MonthlyIncome,
+        //                TaxDeduction = (decimal)x.TaxDeduction,
+        //                TDSStatus = "Paid",
+        //                Revised = "No"
+        //            }).ToList();
+
+        //        // 🔹 Pending schedules
+        //        var pendingSchedules = oldSchedules
+        //            .Where(x => x.TDSStatus != "Paid")
+        //            .OrderBy(x => x.MonthAndYear)
+        //            .ToList();
+
+        //        int pendingMonths = pendingSchedules.Count;
+
+        //        decimal revisedMonthlyTax = pendingMonths > 0
+        //            ? revisedTotalTax / pendingMonths
+        //            : 0;
+
+        //        var revisedPendingSchedules = pendingSchedules
+        //            .Select(x => new TDSCalculationScheduleDto
+        //            {
+        //                MonthAndYear = x.MonthAndYear,
+        //                MonthlyIncome = x.MonthlyIncome,
+        //                TaxDeduction = Math.Round(revisedMonthlyTax, 2),
+        //                TDSStatus = "Pending",
+        //                Revised = "Yes"
+        //            }).ToList();
+
+        //        // 🔹 Combine schedules
+        //        var finalSchedules = new List<TDSCalculationScheduleDto>();
+        //        finalSchedules.AddRange(paidSchedules);
+        //        finalSchedules.AddRange(revisedPendingSchedules);
+
+        //        // 🔹 Final response
         //        responseList.Add(new TDSCalculationResponseDto
         //        {
         //            EmployeeId = emp.EmployeeId,
-        //            Name = emp.Name,
         //            EmployeeCode = emp.EmployeeCode,
+        //            Name = emp.Name,
         //            MonthlySalary = emp.MonthlySalary,
         //            AnnualSalary = emp.AnnualSalary,
         //            TaxableIncome = taxableIncome,
-        //            AnnualTax = Math.Round(totalTax ?? 0, 0), 
-        //            MonthlyTax = Math.Round(monthlyTax ?? 0, 0),
-        //            TDSSchedules = schedules
-
+        //            AnnualTax = revisedTotalTax,
+        //            MonthlyTax = Math.Round(revisedMonthlyTax, 0),
+        //            TDSSchedules = finalSchedules
         //        });
         //    }
 
         //    return responseList;
         //}
 
-        public async Task<List<TDSCalculationResponseDto>> CalculateTDSAsync(
-    List<EmployeeDetailTDSResponseDto> employees)
+
+
+
+        public async Task<List<TDSCalculationResponseDto>> CalculateTDSAsync(List<EmployeeDetailTDSResponseDto> employees)
         {
             var responseList = new List<TDSCalculationResponseDto>();
 
@@ -317,31 +406,73 @@ namespace SD.Nemo.BAL.Service
                     await _Tax_DL.GetEmployeeTDSHeaderAsync(emp.EmployeeId, emp.FinancialYearID);
 
                 // =====================================================
-                // 🟢 CASE 1: NO OLD RECORD (OLD LOGIC – SAME AS BEFORE)
+                // 🟢 CASE 1: NO OLD RECORD (UPDATED FY LOGIC)
                 // =====================================================
+             
                 if (existingHeader == null)
                 {
-                    int currentMonth = DateTime.Now.Month;
-                    int remainingMonths = (currentMonth >= 4)
-                        ? (16 - currentMonth)
-                        : (4 - currentMonth + 12);
+                    // 🔹 Get all freeze records (existing method)
+                    var freezeList = _Salary_DL.SalaryFreezingList();
 
-                    if (remainingMonths <= 0) remainingMonths = 12;
+                                  var freezeRecord = freezeList
+                   .Where(x =>
+                       x.FeozenStatus &&
+                       x.SalaryMonthAndYear.HasValue &&
+                       (
+                           emp.CompanyBranchId == null ||
+                           x.CompanyBranchId == emp.CompanyBranchId
+                       )
+                   )
+                   .OrderByDescending(x => x.SalaryMonthAndYear)
+                   .FirstOrDefault();
+                 
+
+
+                    DateTime startMonth;
+
+                    if (freezeRecord != null && freezeRecord.SalaryMonthAndYear.HasValue)
+                    {
+                        // Start from next month after freeze
+                        startMonth = freezeRecord.SalaryMonthAndYear.Value.AddMonths(1);
+                    }
+                    else
+                    {
+                        var today = DateTime.Now;
+                        startMonth = new DateTime(today.Year, today.Month, 1);
+                    }
+
+                    // 🔹 Financial Year End (March)
+                    DateTime fyEnd;
+
+                    if (startMonth.Month >= 4)
+                        fyEnd = new DateTime(startMonth.Year + 1, 3, 31);
+                    else
+                        fyEnd = new DateTime(startMonth.Year, 3, 31);
+
+                    // 🔹 Calculate remaining months
+                    int remainingMonths =
+                        ((fyEnd.Year - startMonth.Year) * 12) +
+                        fyEnd.Month - startMonth.Month + 1;
+
+                    if (remainingMonths < 0)
+                        remainingMonths = 0;
 
                     decimal monthlyTax = remainingMonths > 0
                         ? totalTax / remainingMonths
                         : 0;
 
-                    DateTime startMonth =
-                        new DateTime(DateTime.Now.Year, currentMonth, 1);
-
                     var schedules = new List<TDSCalculationScheduleDto>();
 
                     for (int i = 0; i < remainingMonths; i++)
                     {
+                        DateTime scheduleMonth = startMonth.AddMonths(i);
+
+                        if (scheduleMonth > fyEnd)
+                            break;
+
                         schedules.Add(new TDSCalculationScheduleDto
                         {
-                            MonthAndYear = startMonth.AddMonths(i),
+                            MonthAndYear = scheduleMonth,
                             MonthlyIncome = emp.MonthlySalary ?? 0,
                             TaxDeduction = Math.Round(monthlyTax, 2),
                             TDSStatus = "Pending",
@@ -364,6 +495,10 @@ namespace SD.Nemo.BAL.Service
 
                     continue;
                 }
+
+
+
+
 
                 // =====================================================
                 // 🔁 CASE 2: OLD RECORD EXISTS (REVISION LOGIC)
@@ -454,76 +589,28 @@ namespace SD.Nemo.BAL.Service
 
 
 
-        //public async Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(List<EmployeeTDSHeaderDto> headers)
-        //{
-        //    try
-        //    {
-        //        foreach (var headerDto in headers)
-        //        {
-        //            var header = new EmployeeTDSHeader
-        //            {
-        //                EmployeeTDSHeaderID = headerDto.EmployeeTDSHeaderID == Guid.Empty ? Guid.NewGuid() : headerDto.EmployeeTDSHeaderID,
-        //                EmployeeID = headerDto.EmployeeID,
-        //                FromDate = headerDto.FromDate,
-        //                ToDate = headerDto.ToDate,
-        //                MonthlySalary = headerDto.MonthlySalary,
-        //                AnnualSalary = headerDto.AnnualSalary,
-        //                ActualAnnualEarning = headerDto.ActualAnnualEarning,
-        //                TaxableIncome = headerDto.TaxableIncome,
-        //                TotalTax = headerDto.TotalTax,
-        //                MonthlyTax = headerDto.MonthlyTax,
-        //                BalanceTaxAmount = headerDto.BalanceTaxAmount,
-        //                Status = headerDto.Status,
-        //                UtilityFinancialYearId = headerDto.UtilityFinancialYearId,
-        //                CreatedDate = DateTime.Now
-        //            };
-
-        //            await _Tax_DL.AddHeaderAsync(header);
-
-        //            // Insert related schedules
-        //            foreach (var scheduleDto in headerDto.Schedules)
-        //            {
-        //                var schedule = new EmployeeTDSSchedule
-        //                {
-        //                    EmployeeTDSScheduleID = Guid.NewGuid(),
-        //                    EmployeeTDSHeaderID = header.EmployeeTDSHeaderID,
-        //                    MonthAndYear = scheduleDto.MonthAndYear,
-        //                    MonthlyIncome = scheduleDto.MonthlyIncome,
-        //                    TaxDeduction = scheduleDto.TaxDeduction,
-        //                    TDSStatus = scheduleDto.TDSStatus,
-        //                    Revised = scheduleDto.Revised,
-        //                    CreatedDate = DateTime.Now
-        //                };
-
-        //                await _Tax_DL.AddScheduleAsync(schedule);
-        //            }
-
-        //            var activeCtc = await _Tax_DL.GetActiveEmployeeCtcAsync(headerDto.EmployeeID);
-
-        //            if (activeCtc != null)
-        //            {
-        //                var tdsDetail = await _Tax_DL.GetTdsCtcDetailAsync(activeCtc.EmployeeCtcId);
-
-        //                if (tdsDetail != null)
-        //                {
-        //                    tdsDetail.Value = headerDto.MonthlyTax;
-        //                    tdsDetail.ModifiedDate = DateTime.Now;
-
-        //                    _Tax_DL.UpdateEmployeeCtcDetail(tdsDetail);
-        //                }
-        //            }
 
 
-        //        }
 
-        //        await _Tax_DL.SaveChangesAsync();
-        //        return (true, "TDS data saved successfully.");
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return (false, $"Error while saving TDS data: {ex.Message}");
-        //    }
-        //}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         public async Task<(bool IsSaved, string Message)> SaveBulkTDSAsync(
     List<EmployeeTDSHeaderDto> headers)
