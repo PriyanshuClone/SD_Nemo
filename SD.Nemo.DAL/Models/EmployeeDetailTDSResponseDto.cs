@@ -18,5 +18,7 @@ namespace SD.Nemo.DAL.Models
         public string PanNumber { get; set; }
         public Guid FinancialYearID { get; set; }
 
+        public Guid? CompanyBranchId { get; set; }
+
     }
 }
